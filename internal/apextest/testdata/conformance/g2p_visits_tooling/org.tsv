@@ -1,0 +1,116 @@
+shape	api	route	case	observation
+retail	50.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	50.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	50.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	51.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	51.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	51.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	52.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	52.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	52.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	53.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	53.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	53.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	54.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	54.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	54.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	55.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	55.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	55.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	56.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	56.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	56.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	57.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	57.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	57.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	58.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	58.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	58.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	59.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	59.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	59.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	60.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	60.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	60.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	61.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	61.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	61.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	62.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	62.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	62.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	63.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	63.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	63.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	64.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	64.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	64.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	65.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	65.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	65.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	65.0	tooling-post	orders-field	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	66.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	66.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	66.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	67.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	67.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	67.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	68.0	tooling-get	control	HTTP 200|compiled=true|success=true
+retail	68.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+retail	68.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	50.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	50.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	50.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	51.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	51.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	51.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	52.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	52.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	52.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	53.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	53.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	53.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	54.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	54.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	54.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	55.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	55.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	55.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	56.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	56.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	56.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	57.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	57.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	57.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	58.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	58.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	58.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	59.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	59.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	59.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	60.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	60.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	60.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	61.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	61.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	61.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	62.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	62.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	62.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	63.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	63.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	63.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	64.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	64.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	64.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	65.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	65.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	65.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	66.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	66.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	66.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	67.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	67.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	67.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	68.0	tooling-get	control	HTTP 200|compiled=true|success=true
+visits	68.0	tooling-post	control	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET
+visits	68.0	tooling-post	bulk	HTTP 405|METHOD_NOT_ALLOWED|HTTP Method 'POST' not allowed. Allowed are HEAD,GET|Allow=HEAD,GET

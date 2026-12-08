@@ -1,0 +1,6 @@
+cluster	status	api_versions	evidence
+U0275	NOT-REPRODUCED	56.0,65.0	docs/native-captures/immediate_event_flow/native-run.md:11
+U0325	HARNESS	67.0	internal/apextest/testdata/conformance/permission_set_inventory/repeat_capture/org.tsv:2
+U0326	HARNESS	68.0	internal/apextest/testdata/conformance/permission_set_inventory/repeat_capture/org.tsv:4
+U0327	ALREADY-MATCHES	56.0	docs/native-captures/created_date_ties/native-run.md:11
+U0329	HARNESS	50.0	docs/native-captures/case_sharing_phase/native-run.md:9

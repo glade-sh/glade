@@ -80,9 +80,10 @@ func runSavedApexNativeMatrix(t *testing.T, fixture, probe string, expectedRows 
 	if len(rows) != expectedRows+1 || strings.Join(rows[0], "/") != "api/route/observation" {
 		t.Fatalf("unexpected native matrix: %v", rows)
 	}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		api, route, want := row[0], row[1], row[2]
 		t.Run(api+"/"+route, func(t *testing.T) {
+			t.Logf("NATIVE %s %s/org.tsv:%d %s %s", probe, fixture, i+2, route, api)
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
 				`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))

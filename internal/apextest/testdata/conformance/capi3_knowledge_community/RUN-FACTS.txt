@@ -1,0 +1,35 @@
+Capture date: 2026-12-02 UTC
+Source: KnowNetTest.cls
+Class API versions: 50.0 through 61.0 and 63.0 through 66.0
+Route: Data-siloed @IsTest methods, run by Metadata API deployment validation with RunSpecifiedTests.
+
+Each capture deployed a copy of the probe with a distinct class name and an
+explicit class metadata API version. A Tooling API query verified the deployed
+versions. observeTop supplies networkCount and top.* rows. observeTrendingFake,
+observeTrendingReal and observeTrendTopicReal supply the trending rows. A
+missing matching test result must identify the specific Knowledge method.
+The original capture convention abbreviates that failure as
+NO_MATCHING_TEST_RESULT and the full data-siloed exception as SILOED.
+
+Salesforce truncated the aggregate top failure message. Complete lines from
+that failure were retained. For the omitted inputs the original loop evaluated
+at most two remaining inputs per failure, with the same source expressions,
+Network query, test isolation and API version. Each follow-up confirmed the
+same Network count. The user and real Network identifiers are scrubbed in the
+probe. Synthetic case literals are retained.
+
+The Developer scratch org was observed successively with Knowledge enabled
+and Networks disabled, with Networks enabled and no site, and with Networks
+enabled and one Synthetic Portal site. Each transition followed completion of
+the preceding shape's captures. The Enterprise scratch org had Knowledge
+enabled and no Network object in global describe. Its rows carry a separate
+shape label from the historical Enterprise trial rows. The settings were read
+back and the site inventory checked before and after each capture.
+
+Existing 62.0, 67.0 and 68.0 rows were retained from the earlier capture.
+KnowInternalTest.cls and internal.tsv are a separate literal-input probe.
+
+The 16 added APIs each contribute 48 rows: 11 Knowledge-only, 11 Networks
+without a site, 15 Networks with one site, and 11 Enterprise scratch.
+The Dev Hub verified deletion for each owned scratch org by its Deleted
+signup status and absence from ActiveScratchOrg.

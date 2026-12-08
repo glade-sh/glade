@@ -1,0 +1,6 @@
+cluster	status	api_versions	evidence
+U0237	FIXED	50.0-61.0,63.0-66.0	docs/native-evidence/standard_checkbox_new_sobject_get/native-run.md:9
+U0238	FIXED	50.0-61.0,63.0-66.0	docs/native-evidence/standard_checkbox_new_sobject_get/native-run.md:10
+U0239	FIXED	50.0-61.0,63.0-66.0	docs/native-evidence/standard_checkbox_new_sobject_get/native-run.md:11
+U0240	FIXED	50.0-61.0,63.0-66.0	docs/native-evidence/standard_checkbox_new_sobject_get/native-run.md:12
+U0241	FIXED	50.0-61.0,63.0-66.0	docs/native-evidence/standard_checkbox_new_sobject_get/native-run.md:13

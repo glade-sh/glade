@@ -1,0 +1,7 @@
+run_flow	mode	http	success	error	lookup
+deny	DefaultMode	400	false	UNKNOWN_EXCEPTION	absent
+deny	SystemModeWithSharing	400	false	UNKNOWN_EXCEPTION	absent
+deny	SystemModeWithoutSharing	400	false	UNKNOWN_EXCEPTION	absent
+grant	DefaultMode	400	false	INVALID_TYPE	absent
+grant	SystemModeWithSharing	200	true	-	found
+grant	SystemModeWithoutSharing	200	true	-	found

@@ -14,6 +14,75 @@ import (
 	"testing"
 )
 
+func TestBulkQueryJobAndResultsInvalidatedByOrgIdentityChange(t *testing.T) {
+	org := testOrg()
+	addAccountForTest(&org, "001000000000001", "Original account")
+	handler := New(&org)
+	t.Cleanup(func() { handler.Close() })
+
+	jobsPath := serverTestDataPath + "/jobs/query"
+	create := neighborHTTPRequest(handler, http.MethodPost, jobsPath, "application/json",
+		`{"operation":"query","query":"SELECT Name FROM Account"}`)
+	var job struct{ ID string }
+	if create.Code != http.StatusOK || json.Unmarshal(create.Body.Bytes(), &job) != nil || job.ID == "" {
+		t.Fatalf("create query job: HTTP %d", create.Code)
+	}
+	jobPath := jobsPath + "/" + job.ID
+	results := neighborHTTPRequest(handler, http.MethodGet, jobPath+"/results", "", "")
+	rows, err := csv.NewReader(results.Body).ReadAll()
+	if results.Code != http.StatusOK || err != nil || len(rows) != 2 || len(rows[1]) != 1 || rows[1][0] != "Original account" {
+		t.Fatalf("before identity change: results HTTP %d, CSV rows %q, error %v", results.Code, rows, err)
+	}
+
+	previousIdentity := org.OrgID
+	fixture := neighborHTTPRequest(handler, http.MethodPost, serverTestDataPath+"/glade/fixture?mode=merge", "application/json",
+		`{"version":"glade.storage.v1","org":{"orgId":"replacement-fixture-org"}}`)
+	if fixture.Code != http.StatusOK || org.OrgID == previousIdentity {
+		t.Fatalf("fixture did not change org identity: HTTP %d", fixture.Code)
+	}
+
+	for _, endpoint := range []struct{ name, suffix string }{
+		{"job", ""},
+		{"results", "/results"},
+	} {
+		t.Run(endpoint.name, func(t *testing.T) {
+			missing := neighborHTTPRequest(handler, http.MethodGet, jobsPath+"/missing"+endpoint.suffix, "", "")
+			assertSalesforceError(t, missing, http.StatusNotFound, "NOT_FOUND", "Bulk API v2 query job not found")
+			stale := neighborHTTPRequest(handler, http.MethodGet, jobPath+endpoint.suffix, "", "")
+			if stale.Code != missing.Code || stale.Body.String() != missing.Body.String() {
+				t.Errorf("stale job response HTTP %d does not match unknown job response HTTP %d and body", stale.Code, missing.Code)
+			}
+		})
+	}
+}
+
+func TestBulkAPIHistoricalQueryResultsRejectIncompatibleFormat(t *testing.T) {
+	org := testOrg()
+	addAccountForTest(&org, "001000000000001", "A")
+	addAccountForTest(&org, "001000000000002", "B")
+	handler := New(&org)
+
+	create := httptest.NewRecorder()
+	body := strings.NewReader(`{"operation":"query","query":"SELECT Id FROM Account ORDER BY Id"}`)
+	handler.ServeHTTP(create, httptest.NewRequest(http.MethodPost, serverTestDataPath+"/jobs/query", body))
+	if create.Code != http.StatusOK {
+		t.Fatalf("create job: HTTP %d: %s", create.Code, create.Body)
+	}
+	var job struct{ ID string }
+	if err := json.Unmarshal(create.Body.Bytes(), &job); err != nil || job.ID == "" {
+		t.Fatalf("invalid job response: %s (%v)", create.Body, err)
+	}
+
+	path := "/services/data/v47.0/jobs/query/" + job.ID + "/results"
+	for _, query := range []string{"maxRecords=1", "locator=1"} {
+		t.Run(query, func(t *testing.T) {
+			result := httptest.NewRecorder()
+			handler.ServeHTTP(result, httptest.NewRequest(http.MethodGet, path+"?"+query, nil))
+			assertSalesforceError(t, result, http.StatusConflict, "CONFLICT", "The API version must match the version that was specified in the request that created the job.")
+		})
+	}
+}
+
 func TestBulkQueryResultVersionsNativeConformance(t *testing.T) {
 	const first = "001000000000001"
 	const second = "001000000000002"

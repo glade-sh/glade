@@ -7,6 +7,8 @@ import (
 	"io"
 	"strings"
 	"sync"
+
+	"github.com/glade-sh/glade/internal/project"
 )
 
 // The packed describe catalog sorts fields for deterministic hashing. Keep the
@@ -65,6 +67,7 @@ func AppendOrderedStandardFields(dst []string, objectName string, selected []str
 // VisitStandardRESTDescribeFields visits the versioned REST sequence for the
 // captured org profile, falling back to the default REST sequence if present.
 func VisitStandardRESTDescribeFields(objectName, api string, features []string, visit func(string)) {
+	features = project.WithoutDeveloperOrdersShape(features)
 	orders := standardRESTFieldOrder()
 	profile := "P0"
 	if len(features) != 0 {

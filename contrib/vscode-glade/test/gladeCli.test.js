@@ -105,27 +105,28 @@ function assertSfResolutionIgnoresCwd() {
 
 assertSfResolutionIgnoresCwd();
 
-async function assertDirectFileOutput() {
-  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-glade-export-"));
-  const outputPath = path.join(directory, "local data & backups.json");
-  const payload = Buffer.from([0x7b, 0x22, 0x26, 0xff, 0x22, 0x7d]);
-  const script = `process.stdout.write(Buffer.from("${payload.toString("base64")}", "base64"))`;
+// runGlade must never run a glade planted in the project directory it uses as cwd.
+async function assertRunGladeIgnoresProjectDirectory() {
+  const directory = fs.mkdtempSync(path.join(os.tmpdir(), "vscode-glade-run-"));
+  const previousPath = process.env.PATH;
+  const marker = path.join(directory, "planted-ran");
   try {
-    const result = await glade.runCommandToFile(process.execPath, ["-e", script], outputPath);
-    assert.deepStrictEqual(result, { code: 0, stdout: "", stderr: "" });
-    assert.deepStrictEqual(fs.readFileSync(outputPath), payload);
-    const failed = await glade.runCommandToFile(process.execPath, [
-      "-e", "process.stdout.write('incomplete'); process.stderr.write('export stopped'); process.exitCode = 3;",
-    ], outputPath);
-    assert.deepStrictEqual(failed, { code: 3, stdout: "", stderr: "export stopped" });
-    assert.deepStrictEqual(fs.readFileSync(outputPath), payload);
-    assert.deepStrictEqual(fs.readdirSync(directory), [path.basename(outputPath)]);
+    const filename = process.platform === "win32" ? "glade.exe" : "glade";
+    fs.writeFileSync(path.join(directory, filename), `#!/bin/sh\ntouch '${marker}'\n`, { mode: 0o700 });
+    process.env.PATH = ["", "."].join(path.delimiter);
+    await assert.rejects(glade.runGlade(["version"], { cwd: directory }), /extension host PATH/);
+    assert(!fs.existsSync(marker), "runGlade ran the project-directory glade");
   } finally {
+    if (previousPath === undefined) {
+      delete process.env.PATH;
+    } else {
+      process.env.PATH = previousPath;
+    }
     fs.rmSync(directory, { recursive: true, force: true });
   }
 }
 
-void assertDirectFileOutput().catch((error) => {
+void assertRunGladeIgnoresProjectDirectory().catch((error) => {
   console.error(error);
   process.exitCode = 1;
 });

@@ -8,6 +8,7 @@ import (
 func (t RuntimeTemplate) CloneSnapshotOrg() OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := t.Org
+	out.SingleEmailRemaining = cloneSampledBalance(t.Org.SingleEmailRemaining)
 	out.Features = slices.Clone(t.Org.Features)
 	out.Metadata.FixtureFeatures = slices.Clone(t.Org.Metadata.FixtureFeatures)
 	if t.Org.Objects != nil {
@@ -40,6 +41,7 @@ func SnapshotRuntimeOrg(org *OrgState) OrgState {
 		return OrgState{}
 	}
 	out := *org
+	out.SingleEmailRemaining = cloneSampledBalance(org.SingleEmailRemaining)
 	out.Features = slices.Clone(org.Features)
 	out.Metadata.FixtureFeatures = slices.Clone(org.Metadata.FixtureFeatures)
 	if org.Objects != nil {

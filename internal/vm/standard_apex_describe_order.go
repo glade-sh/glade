@@ -3,6 +3,7 @@ package vm
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -25,11 +26,31 @@ func (vm *VM) capturedApexDescribeAPI(object string) string {
 // fields in the same sequence as the plain Developer API 62 describe catalog.
 func (vm *VM) developerFieldOrderCatalog(objectName string) string {
 	for _, object := range []string{"Lead", "Order"} {
-		if strings.EqualFold(objectName, object) && vm.plainDeveloperFieldOrderTest() {
+		if strings.EqualFold(objectName, object) && vm.savedFieldOrderContext() &&
+			(vm.defaultDeveloperFieldOrg() || vm.Org.HasDeveloperOrdersShape() && vm.describeAsEnglishUSAdministrator()) {
 			return object
 		}
 	}
 	return ""
+}
+
+// The Orders-enabled capture establishes the complete standard projection.
+// Both traversal routes follow the P0 catalog with the executing source API's
+// Lead identity fields. Explicit custom fields retain their schema metadata.
+func (vm *VM) apexFieldMapProjection(objectName string) storage.ApexDescribeFieldMap {
+	if vm.Org.HasDeveloperOrdersShape() {
+		if catalog := vm.developerFieldOrderCatalog(objectName); catalog != "" {
+			var projection storage.ApexDescribeFieldMap
+			olderLead := catalog == "Lead" && apexversion.Before(vm.currentMethod.APIVersion, 57)
+			storage.VisitStandardRESTDescribeFields(catalog, "62.0", nil, func(name string) {
+				if !olderLead || !identityPicklistDescribeField(name) {
+					projection.CatalogOrder = append(projection.CatalogOrder, strings.ToLower(name))
+				}
+			})
+			return projection
+		}
+	}
+	return storage.CapturedApexDescribeOrder(objectName, vm.capturedApexDescribeAPI(objectName))
 }
 
 // capturedDescribeOrderFields supplies only fields established by a capture.

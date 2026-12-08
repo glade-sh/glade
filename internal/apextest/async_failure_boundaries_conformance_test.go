@@ -154,3 +154,24 @@ func TestAsyncFailureBoundariesNativeConformance(t *testing.T) {
 		}
 	}
 }
+
+func TestDrainDeferredFinalizerWithoutOrg(t *testing.T) {
+	const api = "67.0"
+	index := nativeBoundaryIndex(t, api, map[string]string{"Worker": `public class Worker implements Queueable, Finalizer {
+		@future public static void submit() { System.enqueueJob(new Worker()); }
+		public void execute(QueueableContext c) { System.attachFinalizer(this); }
+		public void execute(FinalizerContext c) { throw new IllegalArgumentException('finalizer failed'); }
+	}`}, nil)
+	machine := vm.New(nil)
+	machine.SetToolingExecuteAnonymous(true)
+	machine.EnableDeferredFutures()
+	if err := RegisterProjectRuntimeForRequest(machine, index); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := runAnonymousObservationOnMachine(t, machine, index, "Worker.submit();", api); err != nil {
+		t.Fatal(err)
+	}
+	if ran, err := machine.DrainDeferredFutures(nil); !ran || err == nil || !strings.Contains(err.Error(), "finalizer failed") {
+		t.Fatalf("drain = (%v, %v), want the finalizer error", ran, err)
+	}
+}

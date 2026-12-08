@@ -1,0 +1,41 @@
+@IsTest private class NeighborProjectionVERSION {
+
+    @TestSetup static void grantAccess() {
+        PermissionSet grant = [SELECT Id FROM PermissionSet WHERE Name='ProjectionFixture' LIMIT 1];
+        insert new PermissionSetAssignment(AssigneeId=UserInfo.getUserId(),PermissionSetId=grant.Id);
+    }
+    @IsTest static void localCast() {
+User actor = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(actor) {
+            ProbeParent__c parent = new ProbeParent__c(Name='Test parent'); insert parent;
+            insert new List<ProbeLeaf__c>{new ProbeLeaf__c(Name='kept',Link__c=parent.Id),new ProbeLeaf__c(Name='other',Link__c=parent.Id)};
+            List<SObject> parents = Database.query('SELECT Id,(SELECT Id,Name FROM LinkItems__r WHERE Name=\'kept\') FROM ProbeParent__c WITH USER_MODE');
+            System.assertEquals(1,parents.size());
+            SObject one = parents[0];
+            System.assertEquals(1,one.getSObjects('LinkItems__r').size());
+            Object boxed = one.getPopulatedFieldsAsMap().get('LinkItems__r');
+            System.assertNotEquals(null,boxed);
+            String result;
+            try { SObject scalar = (SObject)boxed; result = scalar.getSObjectType().getDescribe().getName(); }
+            catch (Exception e) { result=e.getTypeName()+'|'+e.getMessage(); }
+            System.assert(false,'OBS|'+result);
+        }
+    }
+    @IsTest static void olderCast() {
+User actor = [SELECT Id FROM User WHERE Id = :UserInfo.getUserId()];
+        System.runAs(actor) {
+            ProbeParent__c parent = new ProbeParent__c(Name='Test parent'); insert parent;
+            insert new List<ProbeLeaf__c>{new ProbeLeaf__c(Name='kept',Link__c=parent.Id),new ProbeLeaf__c(Name='other',Link__c=parent.Id)};
+            List<SObject> parents = Database.query('SELECT Id,(SELECT Id,Name FROM LinkItems__r WHERE Name=\'kept\') FROM ProbeParent__c WITH USER_MODE');
+            System.assertEquals(1,parents.size());
+            SObject one = parents[0];
+            System.assertEquals(1,one.getSObjects('LinkItems__r').size());
+            Object boxed = one.getPopulatedFieldsAsMap().get('LinkItems__r');
+            System.assertNotEquals(null,boxed);
+            String result;
+            try { SObject scalar = EarlierScalarCast.scalar(boxed); result = scalar.getSObjectType().getDescribe().getName(); }
+            catch (Exception e) { result=e.getTypeName()+'|'+e.getMessage(); }
+            System.assert(false,'OBS|'+result);
+        }
+    }
+}

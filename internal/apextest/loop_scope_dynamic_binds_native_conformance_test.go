@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -21,21 +22,14 @@ type loopScopeRow struct {
 
 // TestLoopScopeDynamicBindsNativeConformance replays native rows for locals
 // declared in while and do-while bodies and for the locals a dynamic SOQL
-// string binds (anonymous and named-class routes, API 62.0 and 67.0).
-// Rows named in parked.tsv are native observations Glade does not match yet;
-// they are listed with a reason and skipped by id, never edited.
+// string binds, on both the anonymous and named-class routes at APIs 50.0–68.0.
 func TestLoopScopeDynamicBindsNativeConformance(t *testing.T) {
 	rows := readLoopScopeTSV(t, "org.tsv")
 	cases := map[string]string{}
 	for _, row := range readLoopScopeTSV(t, "cases.tsv") {
 		cases[row[0]+"/"+row[1]] = row[2]
 	}
-	parked := map[string]bool{}
-	if _, err := os.Stat(filepath.Join(loopScopeFixture, "parked.tsv")); err == nil {
-		for _, row := range readLoopScopeTSV(t, "parked.tsv") {
-			parked[row[0]] = true
-		}
-	}
+	seen := map[[3]string]bool{}
 	var native []loopScopeRow
 	for _, row := range rows {
 		if len(row) != 5 || (row[3] != "true" && row[3] != "false") {
@@ -44,15 +38,26 @@ func TestLoopScopeDynamicBindsNativeConformance(t *testing.T) {
 		if _, ok := cases[row[0]+"/"+row[2]]; !ok {
 			t.Fatalf("native row names unknown case %q", row[0])
 		}
+		key := [3]string{row[0], row[1], row[2]}
+		if seen[key] {
+			t.Fatalf("duplicate native row: %v", key)
+		}
+		seen[key] = true
 		native = append(native, loopScopeRow{id: row[0], api: row[1], route: row[2], compiled: row[3] == "true", observation: row[4]})
 	}
-	if len(native) == 0 {
-		t.Fatal("no native rows")
+	if len(cases) == 0 {
+		t.Fatal("no probe cases")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
-		api := api
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		for key := range cases {
+			id, route, _ := strings.Cut(key, "/")
+			if !seen[[3]string{id, api, route}] {
+				t.Fatalf("missing native row at API %s for %s", api, key)
+			}
+		}
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
-			runLoopScopeAPI(t, api, native, cases, parked)
+			runLoopScopeAPI(t, api, native, cases)
 		})
 	}
 }
@@ -82,7 +87,7 @@ func loopScopeSource(t *testing.T, relative string) string {
 	return string(body)
 }
 
-func runLoopScopeAPI(t *testing.T, api string, native []loopScopeRow, cases map[string]string, parked map[string]bool) {
+func runLoopScopeAPI(t *testing.T, api string, native []loopScopeRow, cases map[string]string) {
 	classes := map[string]string{}
 	classOf := map[string]string{}
 	for _, row := range native {
@@ -106,7 +111,7 @@ func runLoopScopeAPI(t *testing.T, api string, native []loopScopeRow, cases map[
 	anonymousIndex := nativeBoundaryIndex(t, api, map[string]string{}, nil)
 
 	for _, row := range native {
-		if row.api != api || parked[row.id] {
+		if row.api != api {
 			continue
 		}
 		row := row

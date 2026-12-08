@@ -2,6 +2,7 @@ package vm
 
 import (
 	"errors"
+	"strings"
 	"testing"
 )
 
@@ -61,6 +62,34 @@ func TestExceptionCallPositionAfterImplicitGetter(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestFieldGetterPreservesCallerStatementLine(t *testing.T) {
+	for _, receiver := range []string{"(holder).", "holder?."} {
+		t.Run(receiver, func(t *testing.T) {
+			machine := New(nil)
+			getter := getterHelperProgram(t, "throw new IllegalArgumentException('getter');")
+			caller := getterHelperProgram(t, "Holder holder = new Holder();\nInteger v = "+receiver+"\nvalue;")
+			if got, want := caller.Instructions[1].Expr.Pos, strings.Index(caller.Source, "value;"); got != want {
+				t.Errorf("compiled field position = %d, want %d", got, want)
+			}
+			if err := machine.RegisterClass(Class{
+				Name: "Holder",
+				Fields: map[string]Field{"value": {
+					Name: "value", Type: "Integer", Property: true,
+					Getter: &Method{Name: "Holder.value.get", ClassName: "Holder", ReturnType: "Integer", Program: getter},
+				}},
+				Methods: map[string]Method{"run": {Name: "Holder.run", ClassName: "Holder", IsStatic: true, Program: caller}},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			_, err := machine.Execute(getterHelperProgram(t, "Holder.run();"))
+			var fault *RuntimeError
+			if !errors.As(err, &fault) || len(fault.Stack) < 2 || fault.Stack[1].Symbol != "Holder.run" || fault.Stack[1].Line != 2 {
+				t.Fatalf("expected getter exception with caller at line 2, got %#v", fault)
+			}
+		})
 	}
 }
 

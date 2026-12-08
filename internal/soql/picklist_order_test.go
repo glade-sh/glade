@@ -3,6 +3,7 @@ package soql
 import (
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -107,9 +108,7 @@ func TestPicklistOrderUsesDefinitionSequence(t *testing.T) {
 	})
 }
 
-// org.tsv rows 2–13 capture restricted picklist order at source API 62/67.
-// Outside the captured source APIs (62.0, 67.0) a restricted picklist keeps the
-// pre-change null policy: the legacy policy alone must not reorder it.
+// The unrestricted setting alone must preserve the restricted picklist policy.
 func TestRestrictedPicklistLegacyPolicyOutsideCaptureUnchanged(t *testing.T) {
 	org := storage.NewOrgState()
 	definition := storage.ObjectDefinition{APIName: "Item__c", Fields: map[string]storage.Field{
@@ -147,13 +146,14 @@ func TestRestrictedPicklistNullOrderBySourcePolicy(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 13 || lines[0] != "source_api\troute\torder\tresult" {
+	if len(lines) != 1+19*6 || lines[0] != "source_api\troute\torder\tresult" {
 		t.Fatal("invalid native observation table")
 	}
 	seen := make(map[string]bool)
 	for _, line := range lines[1:] {
 		cells := strings.Split(line, "\t")
-		if len(cells) != 4 || cells[1] != "anonymous" || (cells[0] != "62.0" && cells[0] != "67.0") {
+		major, err := strconv.Atoi(strings.TrimSuffix(cells[0], ".0"))
+		if len(cells) != 4 || cells[1] != "anonymous" || err != nil || major < 50 || major > 68 || cells[0] != strconv.Itoa(major)+".0" {
 			t.Fatalf("invalid observation: %q", line)
 		}
 		key := cells[0] + "/" + cells[2]
@@ -174,7 +174,7 @@ func TestRestrictedPicklistNullOrderBySourcePolicy(t *testing.T) {
 		}
 		t.Run(key, func(t *testing.T) {
 			rows := append([]storage.Record(nil), records...)
-			sortRecordsByOrder(org, definition, rows, []OrderSpec{{Field: "Rank__c", Desc: parts[0] == "DESC", Nulls: nulls}}, cells[0] == "62.0", cells[0] == "62.0")
+			sortRecordsByOrder(org, definition, rows, []OrderSpec{{Field: "Rank__c", Desc: parts[0] == "DESC", Nulls: nulls}}, major >= 62 && major < 66, major < 66)
 			var got []string
 			for _, record := range rows {
 				got = append(got, record.Fields["Name"].String)

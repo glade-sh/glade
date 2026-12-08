@@ -1,0 +1,11 @@
+Captured on 2026-12-02 in the disposable Developer scratch org used for the cursor and host-action captures. All sources are synthetic. APIMAJOR in the templates expands to the integer major version used in the class name and companion metadata.
+
+The platform matrix used ApexClass metadata at each source API from 50.0 through 68.0. The capture verified the saved class bodies and API versions and ran the named observe methods using Tooling API runTestsAsynchronous. It matched each class and method to its ApexTestResult in the completed job. The deliberate final assertion returned the observed JSON. EXCEPTION records preserve the native assertion failure that ended execution earlier. Debug observations come from the ApexLogId on the corresponding test result, between the two fixture markers.
+
+The existing setMessage observations for APIs 62.0, 67.0 and 68.0 are in internal/apextest/testdata/conformance/handled_message_boundary/org.tsv at lines 3, 5 and 7. The Set form fills the intervening versions.
+
+After the platform and host observations, a separate deployment installed the owned top-level AuraHandledException and its synthetic named test at each source version. The capture checked that the source name was unused before the first deployment. Each pair was observed with runTestsSynchronous and with executeAnonymous against the matching versioned endpoint. The marker method distinguishes the declared class from System.AuraHandledException.
+
+The supplied text for ledger 1934 completes the source pointer at the end of 1933, forming internal/vm/construct_runtime.go:1865 at c40ed5baf4. The ledger cites the same source-shadow observation for both entries.
+
+Scratch deletion was verified on 2026-12-02 by querying ActiveScratchOrg in the creating Dev Hub. No matching active record remained.

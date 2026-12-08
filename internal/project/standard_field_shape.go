@@ -2,6 +2,7 @@ package project
 
 import (
 	"encoding/json"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/config"
@@ -26,6 +27,18 @@ const (
 // Only then does the native plain object inventory establish object absence.
 const PlainDeveloperObjectShape = "__glade_plain_developer_objects"
 
+// DeveloperOrdersShape identifies the Developer capture with only the Orders setting enabled.
+const DeveloperOrdersShape = "__glade_developer_orders"
+
+// WithoutDeveloperOrdersShape returns the feature profile used before Orders
+// provenance was recorded. Other policy markers keep their existing meaning.
+func WithoutDeveloperOrdersShape(features []string) []string {
+	if !slices.Contains(features, DeveloperOrdersShape) {
+		return features
+	}
+	return slices.DeleteFunc(slices.Clone(features), func(feature string) bool { return feature == DeveloperOrdersShape })
+}
+
 // PlainDeveloperDescribeShape identifies the narrower definition captured for field describes.
 const PlainDeveloperDescribeShape = "__glade_plain_developer_describe"
 
@@ -39,9 +52,9 @@ func StandardFieldPolicyFeatures(p Project) []string {
 		features = append(features, edition)
 	}
 	if p.Root == "" || declaresStandardFieldShape(p.inputs, p.Root) {
-		if plainDeveloperObjectShape(p, features) {
-			features = append(features, PlainDeveloperObjectShape)
-			if plainDeveloperDescribeShape(p.inputs, p.Root) {
+		if shape := capturedDeveloperObjectShape(p); shape != "" {
+			features = append(features, shape)
+			if shape == PlainDeveloperObjectShape && hasDefaultScratchSettings(p.inputs, p.Root, true) {
 				features = append(features, PlainDeveloperDescribeShape)
 			}
 		}
@@ -104,93 +117,96 @@ func declaresStandardFieldShape(v *inputview.View, root string) bool {
 	return false
 }
 
-// plainDeveloperObjectShape reports that the consuming project declares only
-// shapes whose native global describe was captured (plain_global_describe):
-// Developer edition with at most the EnableSetPasswordInApi feature and the
-// lightningExperienceSettings.enableS1DesktopEnabled setting. Any other
-// feature, setting, deployed settings file, dependency or org config keeps the
-// catalog fallback, because Glade cannot tell which objects it adds.
-func plainDeveloperObjectShape(p Project, features []string) bool {
+// Distinguish the captured object inventory from the Orders-enabled capture,
+// whose saved field traversal was measured without the full object inventory.
+func capturedDeveloperObjectShape(p Project) string {
 	if standardFieldRootEdition(p.inputs, p.Root) != StandardFieldEditionDeveloper {
-		return false
-	}
-	for _, feature := range features {
-		switch feature {
-		case StandardFieldEditionDeveloper:
-		default:
-			// LightningExperience is the trigger-table name of the captured
-			// lightningExperienceSettings.enableS1DesktopEnabled setting.
-			if !strings.EqualFold(strings.TrimSpace(feature), "EnableSetPasswordInApi") && !strings.EqualFold(strings.TrimSpace(feature), "LightningExperience") {
-				return false
-			}
-		}
+		return ""
 	}
 	if roots := effectiveOrgShapeRoots(p); len(roots) != 1 {
-		return false
+		return ""
 	}
 	if cfg, _, err := config.LoadNearestWithInputs(p.Root, p.inputs); err == nil && len(cfg.Org.Features) > 0 {
-		return false
+		return ""
 	}
-	if _, ok := sourceSettingsDefinition(p.inputs, p.Root); ok {
-		return false
+	settings, personAccounts := orgShapeEvidenceScan(p.inputs, p.Root)
+	if len(personAccounts) != 0 {
+		return ""
 	}
-	found := false
+	if _, ok := sourceSettingsDefinitionFromFiles(p.inputs, settings); ok {
+		return ""
+	}
+	shape := ""
 	for _, path := range scratchOrgConfigFiles(p.inputs, p.Root) {
 		data, err := p.ReadFile(path)
 		if err != nil {
 			continue
 		}
-		if !plainDeveloperDefinition(data) {
-			return false
+		current := developerDefinitionShape(data)
+		if current == "" || shape != "" && current != shape {
+			return ""
 		}
-		found = true
+		shape = current
 	}
-	return found
+	return shape
 }
 
-func plainDeveloperDefinition(data []byte) bool {
+func developerDefinitionShape(data []byte) string {
 	var definition map[string]json.RawMessage
 	if json.Unmarshal(data, &definition) != nil {
-		return false
+		return ""
 	}
+	shape := PlainDeveloperObjectShape
+	otherOverrides := false
 	for key, raw := range definition {
 		switch key {
-		case "orgName", "description", "edition", "country", "language":
+		case "orgName", "description", "edition":
+		case "country", "language":
+			otherOverrides = true
 		case "features":
 			var features scratchFeatureNames
 			if json.Unmarshal(raw, &features) != nil {
-				return false
+				return ""
 			}
 			for _, feature := range features {
+				otherOverrides = true
 				if !strings.EqualFold(strings.TrimSpace(feature), "EnableSetPasswordInApi") {
-					return false
+					return ""
 				}
 			}
 		case "settings":
 			var settings map[string]map[string]any
 			if json.Unmarshal(raw, &settings) != nil {
-				return false
+				return ""
 			}
 			for group, values := range settings {
+				if strings.EqualFold(group, "orderSettings") && len(settings) == 1 && len(values) == 1 && values["enableOrders"] == true {
+					shape = DeveloperOrdersShape
+					continue
+				}
+				otherOverrides = true
 				if group != "lightningExperienceSettings" {
-					return false
+					return ""
 				}
 				for name, value := range values {
 					if name != "enableS1DesktopEnabled" || value != true {
-						return false
+						return ""
 					}
 				}
 			}
 		default:
-			return false
+			return ""
 		}
 	}
-	return true
+	if shape == DeveloperOrdersShape && otherOverrides {
+		return ""
+	}
+	return shape
 }
 
-// The field capture used the default Developer definition, without feature,
-// setting, country or language overrides. Object inventory evidence is broader.
-func plainDeveloperDescribeShape(v *inputview.View, root string) bool {
+// Both captures used the default Developer settings. The field describe
+// capture declared empty features and settings. The DML capture omitted them.
+func hasDefaultScratchSettings(v *inputview.View, root string, requireExplicit bool) bool {
 	for _, path := range scratchOrgConfigFiles(v, root) {
 		data, err := v.ReadFile(path)
 		if err != nil {
@@ -202,7 +218,10 @@ func plainDeveloperDescribeShape(v *inputview.View, root string) bool {
 		}
 		featuresRaw, hasFeatures := definition["features"]
 		settingsRaw, hasSettings := definition["settings"]
-		if !hasFeatures || !hasSettings || string(featuresRaw) == "null" || string(settingsRaw) == "null" {
+		if requireExplicit && (!hasFeatures || !hasSettings) {
+			return false
+		}
+		if string(featuresRaw) == "null" || string(settingsRaw) == "null" {
 			return false
 		}
 		for key, raw := range definition {

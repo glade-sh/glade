@@ -59,11 +59,11 @@ func runOrg(ctx context.Context, args []string, w io.Writer, progressW io.Writer
 	}
 	switch args[0] {
 	case "create":
-		return runOrgCreate(args[1:], w)
+		return runOrgCreate(args[1:], w, progressW)
 	case "suggest":
 		return runOrgSuggest(args[1:], w)
 	case "list":
-		return runOrgList(args[1:], w)
+		return runOrgList(args[1:], w, progressW)
 	case "status":
 		return runOrgStatus(ctx, args[1:], w)
 	case "start":
@@ -159,7 +159,7 @@ func runOrgSuggest(args []string, w io.Writer) error {
 	return nil
 }
 
-func runOrgCreate(args []string, w io.Writer) error {
+func runOrgCreate(args []string, w, stderr io.Writer) error {
 	if len(args) == 0 {
 		return flagparse.UsageError("usage: glade org create <alias> [--project <root>] [--db <path>] [--addr <host:port>] [--json]")
 	}
@@ -210,7 +210,7 @@ func runOrgCreate(args []string, w io.Writer) error {
 	}
 	if addr == "" {
 		var err error
-		addr, err = nextOrgAddr(projectRoot)
+		addr, err = nextOrgAddr(projectRoot, stderr)
 		if err != nil {
 			return err
 		}
@@ -247,7 +247,7 @@ func runOrgCreate(args []string, w io.Writer) error {
 	return nil
 }
 
-func runOrgList(args []string, w io.Writer) error {
+func runOrgList(args []string, w, stderr io.Writer) error {
 	jsonOut := false
 	projectRoot := "."
 	for i := 0; i < len(args); i++ {
@@ -264,7 +264,7 @@ func runOrgList(args []string, w io.Writer) error {
 			return usageErrorf("unknown flag %q", args[i])
 		}
 	}
-	orgs, err := loadOrgConfigs(projectRoot)
+	orgs, _, err := loadOrgConfigs(projectRoot, stderr)
 	if err != nil {
 		return err
 	}
@@ -465,7 +465,9 @@ func (e orgEndpoint) requestToken(ctx context.Context, userID string) (string, e
 	}
 	req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 	req.Header.Set("X-Glade-Client", "1")
-	req.Header.Set("X-GLADE-User-Id", userID)
+	if userID != "" {
+		req.Header.Set("X-GLADE-User-Id", userID)
+	}
 	if e.capability != "" {
 		if err := e.requireCapabilityEndpoint(); err != nil {
 			return "", err
@@ -540,7 +542,7 @@ func (e orgEndpoint) url(path string) string {
 func (e orgEndpoint) client(timeout time.Duration) http.Client {
 	client := http.Client{
 		Timeout:       timeout,
-		CheckRedirect: orgNoRedirect,
+		CheckRedirect: orgCheckRedirect,
 	}
 	if e.transport != nil {
 		client.Transport = e.transport
@@ -548,9 +550,32 @@ func (e orgEndpoint) client(timeout time.Duration) http.Client {
 	return client
 }
 
-// orgNoRedirect stops org requests from following redirects, so request headers
-// cannot be forwarded to another host.
-func orgNoRedirect(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
+// Allow credential-free org requests to follow cross-origin redirects.
+func orgCheckRedirect(req *http.Request, via []*http.Request) error {
+	if len(via) == 0 || len(via) >= 10 || req.URL.User != nil {
+		return http.ErrUseLastResponse
+	}
+	original := via[0]
+	if !sameOrgOrigin(req.URL, original.URL) {
+		if original.URL.User != nil {
+			return http.ErrUseLastResponse
+		}
+		for _, header := range []string{"Authorization", "Proxy-Authorization", "Cookie", "X-Glade-Capability", "X-Glade-User-Id"} {
+			if original.Header.Get(header) != "" {
+				return http.ErrUseLastResponse
+			}
+		}
+	}
+	if !sameOrgOrigin(req.URL, via[len(via)-1].URL) {
+		// Keep the previous request URL inside its own origin.
+		req.Header.Del("Referer")
+	}
+	return nil
+}
+
+func sameOrgOrigin(a, b *url.URL) bool {
+	return a.Scheme == b.Scheme && strings.EqualFold(a.Host, b.Host)
+}
 
 // orgCapabilityEndpointAllowed reports whether raw is a local server endpoint
 // that may receive the server capability: http(s), a loopback literal or exactly
@@ -698,6 +723,8 @@ func writeOrgConfig(projectRoot string, cfg orgConfig) error {
 	return os.WriteFile(path, data, 0o644)
 }
 
+var errInvalidOrgID = errors.New("invalid org id")
+
 func readOrgConfig(projectRoot, alias string) (orgConfig, error) {
 	data, err := os.ReadFile(orgConfigPath(projectRoot, alias))
 	if err != nil {
@@ -707,25 +734,23 @@ func readOrgConfig(projectRoot, alias string) (orgConfig, error) {
 	if err := json.Unmarshal(data, &cfg); err != nil {
 		return orgConfig{}, err
 	}
-	if cfg.OrgID != "" {
-		if err := storage.ValidateID(storage.ID(cfg.OrgID)); err != nil {
-			return orgConfig{}, fmt.Errorf("invalid org id: %w", err)
-		}
+	if cfg.OrgID != "" && storage.ValidateID(storage.ID(cfg.OrgID)) != nil {
+		return cfg, fmt.Errorf("org %q: %w", alias, errInvalidOrgID)
 	}
 	cfg.ownerKey = &orgListenerKey{project: projectRoot, alias: alias}
 	return cfg, nil
 }
 
-func loadOrgConfigs(projectRoot string) ([]orgConfig, error) {
+func loadOrgConfigs(projectRoot string, stderr io.Writer) (orgs, invalid []orgConfig, err error) {
 	root := filepath.Join(projectRoot, ".glade", "orgs")
 	entries, err := os.ReadDir(root)
 	if os.IsNotExist(err) {
-		return nil, nil
+		return nil, nil, nil
 	}
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	orgs := []orgConfig{}
+	orgs = []orgConfig{}
 	for _, entry := range entries {
 		if !entry.IsDir() {
 			continue
@@ -734,24 +759,30 @@ func loadOrgConfigs(projectRoot string) ([]orgConfig, error) {
 		if os.IsNotExist(err) {
 			continue
 		}
+		if errors.Is(err, errInvalidOrgID) {
+			fmt.Fprintf(stderr, "warning: %v\n", err)
+			invalid = append(invalid, cfg)
+			continue
+		}
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		orgs = append(orgs, cfg)
 	}
 	sort.Slice(orgs, func(i, j int) bool {
 		return orgs[i].Alias < orgs[j].Alias
 	})
-	return orgs, nil
+	return orgs, invalid, nil
 }
 
-func nextOrgAddr(projectRoot string) (string, error) {
-	orgs, err := loadOrgConfigs(projectRoot)
+func nextOrgAddr(projectRoot string, stderr io.Writer) (string, error) {
+	orgs, invalid, err := loadOrgConfigs(projectRoot, stderr)
 	if err != nil {
 		return "", err
 	}
+	// An invalid ID does not free the alias's configured port.
 	used := map[int]bool{}
-	for _, cfg := range orgs {
+	for _, cfg := range append(orgs, invalid...) {
 		host, portText, err := net.SplitHostPort(cfg.Addr)
 		if err != nil || host != defaultOrgHost {
 			continue

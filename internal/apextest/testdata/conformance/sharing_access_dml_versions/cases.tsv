@@ -22,3 +22,4 @@ d2_upd_own_W_usr	50-68	apex-test	SamProbe62.d2_upd_own_W_usr
 f_undelete_obj_stmt_user	50-68	apex-test	SamFollow62.f_undelete_obj_stmt_user
 n_hidden_upd_user	54,58,61,67	apex-test	SamNeighbor54.n_hidden_upd_user
 n_readonly_ins_user	54,58,61,67	apex-test	SamNeighbor54.n_readonly_ins_user
+f_undelete_obj_partial_user	50-68	apex-test	SamFollow62.f_undelete_obj_partial_user

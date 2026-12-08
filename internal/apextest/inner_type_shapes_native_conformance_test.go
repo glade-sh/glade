@@ -35,7 +35,7 @@ type innerShapeCase struct {
 }
 
 func TestInnerTypeShapesNativeConformance(t *testing.T) {
-	runInnerShapeNativeRows(t, "testdata/conformance/inner_type_shapes", []string{"62.0", "67.0"}, 20, 84)
+	runInnerShapeNativeRows(t, "testdata/conformance/inner_type_shapes", testutil.ApexCaptureAPIs(), 20, 798)
 }
 
 func TestInnerTypeScopeRestoredNativeConformance(t *testing.T) {
@@ -82,26 +82,11 @@ func runInnerShapeNativeRows(t *testing.T, dir string, apis []string, wantCases,
 			original[key] = strings.Join([]string{strconv.FormatBool(row.Compiled), strconv.FormatBool(row.Success), row.Outcome}, "\t")
 		}
 	}
-	rows := testutil.ReadCaptureTSV(t, filepath.Join(dir, "org.tsv"))
-	if len(rows) != wantRows+1 || len(expected) != wantRows || strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome" {
-		t.Fatal("incomplete native table")
+	if len(original)*len(apis) != 2*wantRows {
+		t.Fatal("incomplete original capture matrix")
 	}
-	seen := map[string]bool{}
-	for _, row := range rows[1:] {
-		if len(row) != 6 {
-			t.Fatalf("invalid native row %v", row)
-		}
+	for _, row := range innerNativeMatrix(t, dir, wantRows, expected, original) {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || !expected[key] {
-			t.Fatalf("unexpected or duplicate native cell %s", key)
-		}
-		if old, ok := original[key]; ok && old != strings.Join(row[3:], "\t") {
-			t.Fatalf("native table differs from captured cell %s", key)
-		}
-		if (row[3] != "true" && row[3] != "false") || (row[4] != "true" && row[4] != "false") || row[5] == "" {
-			t.Fatalf("invalid native outcome for %s", key)
-		}
-		seen[key] = true
 		c := byID[row[0]]
 		t.Run(key, func(t *testing.T) {
 			files := map[string]string{}
@@ -234,6 +219,32 @@ func runInnerShapeNativeRows(t *testing.T, dir string, apis []string, wantCases,
 			}
 		})
 	}
+}
+
+func innerNativeMatrix(t *testing.T, dir string, wantRows int, expected map[string]bool, original map[string]string) [][]string {
+	t.Helper()
+	rows := testutil.ReadCaptureTSV(t, filepath.Join(dir, "org.tsv"))
+	if len(rows) != wantRows+1 || len(expected) != wantRows || strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome" {
+		t.Fatal("incomplete native table")
+	}
+	seen := map[string]bool{}
+	for _, row := range rows[1:] {
+		if len(row) != 6 {
+			t.Fatalf("invalid native row %v", row)
+		}
+		key := strings.Join(row[:3], "/")
+		if seen[key] || !expected[key] {
+			t.Fatalf("unexpected or duplicate native cell %s", key)
+		}
+		if old, ok := original[key]; ok && old != strings.Join(row[3:], "\t") {
+			t.Fatalf("native table differs from captured cell %s", key)
+		}
+		if (row[3] != "true" && row[3] != "false") || (row[4] != "true" && row[4] != "false") || row[5] == "" {
+			t.Fatalf("invalid native outcome for %s", key)
+		}
+		seen[key] = true
+	}
+	return rows[1:]
 }
 
 func innerShapeOutcomesEqual(got, want string) bool {

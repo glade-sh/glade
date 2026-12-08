@@ -2,6 +2,7 @@ package server
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -15,6 +16,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexlog"
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -36,7 +38,7 @@ func decodeCompositeJSONBody(w http.ResponseWriter, r *http.Request, dest any) b
 	if rejectOversizeRequestBody(w, r) {
 		return false
 	}
-	if err := decodeJSONDocument(json.NewDecoder(r.Body), dest); err != nil {
+	if err := decodeRESTJSONDocument(r, r.Body, dest); err != nil {
 		if writeRequestBodyLimitError(w, err) {
 			return false
 		}
@@ -217,12 +219,21 @@ func hasServerModifier(modifiers []string, expected string) bool {
 	return false
 }
 
-func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, apiVersion string, soap bool) {
+type anonymousRoute int
+
+const (
+	anonymousTooling anonymousRoute = iota
+	legacyAnonymousSOAP
+	nativeAnonymousSOAP
+	debugAnonymousSOAP
+)
+
+func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, apiVersion string, route anonymousRoute) {
 	if r.Method != http.MethodGet && r.Method != http.MethodPost {
 		writeMethodNotAllowed(w, http.MethodGet, http.MethodPost)
 		return
 	}
-	toolingGET := !soap && toolingExecuteAnonymousGETWindow(r, apiVersion)
+	toolingGET := route == anonymousTooling && toolingExecuteAnonymousGETWindow(r, apiVersion)
 	legacyToolingGET := toolingGET && capturedRESTMajor(apiVersion) < 60
 	if toolingGET {
 		w.Header().Set("Cache-Control", "no-cache,must-revalidate,max-age=0,no-store,private")
@@ -255,7 +266,9 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	// REST and SOAP routing have already admitted the endpoint version.
 	// Tooling GET captures cover older versions than the project source window.
 	apiVersion = storage.NormalizeRESTAPIVersion(apiVersion)
-	if !toolingExecuteAnonymousGETWindow(r, apiVersion) {
+	soapWindow := (route == nativeAnonymousSOAP || route == debugAnonymousSOAP) && nativeExecuteAnonymousVersion(apiVersion) ||
+		route == legacyAnonymousSOAP && capturedRESTMajor(apiVersion) != 0
+	if !toolingGET && !soapWindow {
 		var err error
 		apiVersion, err = apexversion.ResolveSource(apiVersion)
 		if err != nil {
@@ -305,18 +318,14 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	source = prepared.Body
 	index = apextest.MergeAnonymousIndex(index, prepared.Index)
 	currentUser := s.currentUser(r, "")
-	var next storage.OrgState
-	hasNext := false
+	probe := vm.New(nil)
+	probe.Org = new(s.Org.CloneObjectsShallow(0))
+	probe.SetCurrentUser(currentUser)
 	communityCaseDeleteDenied := false
 	if userString(currentUser, "UserType", "") == "CspLitePortal" && (apiVersion == "62.0" || apiVersion == "67.0") && strings.Contains(strings.ToLower(source), "delete") {
-		next = s.Org.Clone()
-		hasNext = true
-		probe := vm.New(nil)
-		probe.Org = &next
-		probe.SetCurrentUser(currentUser)
 		communityCaseDeleteDenied = probe.AnonymousCommunityCaseDeleteCompileDenied(apiVersion)
 	}
-	analysis := sema.AnalyzeAnonymousWithCommunityCaseDeletePolicy(index, source, apiVersion, communityCaseDeleteDenied)
+	analysis := sema.AnalyzeAnonymousWithAccess(index, source, apiVersion, communityCaseDeleteDenied, probe.AnonymousConstructorFieldHidden)
 	if len(analysis.Diagnostics) > 0 {
 		writeJSON(w, http.StatusOK, executeAnonymousDiagnosticFailure(analysis.Diagnostics[0], analysis.ReceiverTriviaDiagnostic || analysis.Diagnostics[0].HasNativeTokenRange))
 		return
@@ -337,9 +346,6 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	if err != nil {
 		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, err.Error(), nil))
 		return
-	}
-	if !hasNext {
-		next = s.Org.Clone()
 	}
 	if s.runtimeErr != nil {
 		writeJSON(w, http.StatusOK, executeAnonymousFailure(false, "project runtime setup failed: "+s.runtimeErr.Error(), nil))
@@ -373,10 +379,11 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 	}
 	visualforce.SetVMRenderEnvironment(machine, s.Source.Project)
 	defer visualforce.ClearVMRenderEnvironment(machine)
-	// The response uses debug messages and has no consumer for the execution trace.
-	machine.SetTraceEnabled(false)
+	machine.SetTraceEnabled(route == debugAnonymousSOAP)
 	machine.SetToolingExecuteAnonymous(true)
+	machine.EnableDeferredFutures()
 	machine.OrderedGroupFields = toolingExecuteAnonymousGETWindow(r, apiVersion) && apexversion.AtLeast(apiVersion, 62)
+	next := s.Org.Clone()
 	machine.SetOrg(&next)
 	machine.SetCurrentNamespace(next.Namespace)
 	machine.SetCurrentUser(currentUser)
@@ -395,18 +402,19 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		machine.SetLimitCaps(s.LimitCaps)
 	}
 	result, err := machine.Execute(program)
-	if err != nil {
-		failure := executeAnonymousFailure(true, err.Error(), result.Debug)
-		toolingGET68 := !soap && r.Method == http.MethodGet && apiVersion == "68.0"
-		if toolingGET68 {
-			if line := vm.AnonymousCollectionMutationLine(err); line > 0 {
-				failure["line"] = line
-			}
+	responseLogs := func(runErr error) []string {
+		if route == debugAnonymousSOAP {
+			return []string{apexlog.Format(&result, runErr, apexlog.Options{APIVersion: apiVersion})}
 		}
+		return result.Debug
+	}
+	if err != nil {
+		failure := executeAnonymousFailure(true, err.Error(), responseLogs(err))
+		toolingGET68 := toolingGET && apiVersion == "68.0"
 		var runtimeErr *vm.RuntimeError
 		if errors.As(err, &runtimeErr) {
 			if runtimeErr.ExactChildAliasFault() {
-				if !soap && r.Method == http.MethodPost {
+				if route == anonymousTooling && r.Method == http.MethodPost {
 					w.Header().Set("Allow", "HEAD,GET")
 					writeSalesforceError(w, errMethodNotAllowed, "HTTP Method 'POST' not allowed. Allowed are HEAD,GET")
 					return
@@ -425,11 +433,14 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			if message, line := runtimeErr.CapturedAnonymousFailure(); line > 0 {
 				failure["exceptionMessage"] = message
 				failure["line"] = line
+				if toolingGET {
+					failure["exceptionStackTrace"] = fmt.Sprintf("AnonymousBlock: line %d, column 1", line)
+				}
 			}
 			assertionFailure := runtimeErr.Type == "System.AssertException" && !runtimeErr.ExceptionFromClassInstance()
 			if stack, ok := runtimeErr.CapturedAnonymousStackTrace(); ok {
 				failure["exceptionStackTrace"] = stack
-			} else if toolingGET68 || legacyToolingGET || (toolingGET && assertionFailure) {
+			} else if toolingGET68 || legacyToolingGET || (toolingGET && (assertionFailure || runtimeErr.Type == "System.ListException")) {
 				if line, stack := runtimeErr.DirectAnonymousFailure(); line > 0 {
 					failure["line"] = line
 					failure["exceptionStackTrace"] = stack
@@ -437,6 +448,11 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 			}
 			if runtimeErr.AnonymousFailureUnlocated() {
 				failure["line"], failure["column"] = -1, -1
+			}
+		}
+		if toolingGET {
+			if line, stack := vm.AnonymousCollectionMutationLocation(err); line > 0 {
+				failure["line"], failure["exceptionStackTrace"] = line, stack
 			}
 		}
 		if toolingGET68 {
@@ -449,8 +465,22 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		writeJSON(w, http.StatusOK, failure)
 		return
 	}
-	if err := machine.DrainAsync(&result); err != nil {
-		writeJSON(w, http.StatusOK, executeAnonymousFailure(true, err.Error(), result.Debug))
+	if machine.HasPendingCommittedAsyncWork() {
+		var subscriber *storage.Record
+		if toolingGET && (apiVersion == "62.0" || apiVersion == "67.0") {
+			subscriber = &storage.Record{}
+			forPlatformUser(next.Objects["User"], false, func(user storage.Record) {
+				if userString(user, "Name", "") == "Automated Process" {
+					*subscriber = user
+				}
+			})
+		}
+		if err := machine.DrainAsyncBeforeCommit(&result, subscriber); err != nil {
+			writeSalesforceError(w, errStoreFailure, err.Error())
+			return
+		}
+	} else if _, err := machine.DrainDeferredFutures(&result); err != nil {
+		writeJSON(w, http.StatusOK, executeAnonymousFailure(true, err.Error(), responseLogs(err)))
 		return
 	}
 	if err := s.commitOrg(next); err != nil {
@@ -465,7 +495,7 @@ func (s *Server) handleExecuteAnonymous(w http.ResponseWriter, r *http.Request, 
 		"exceptionStackTrace": nil,
 		"line":                -1,
 		"column":              -1,
-		"logs":                strings.Join(result.Debug, "\n"),
+		"logs":                strings.Join(responseLogs(nil), "\n"),
 	})
 }
 
@@ -860,6 +890,8 @@ func (s *Server) executeCompositeSubrequest(parent *http.Request, version string
 	}
 }
 
+type compositeSubrequestKey struct{}
+
 func newCompositeHTTPRequest(parent *http.Request, method, target string, body io.Reader) (*http.Request, error) {
 	if strings.TrimSpace(method) == "" {
 		return nil, fmt.Errorf("Composite subrequest method is required")
@@ -875,7 +907,7 @@ func newCompositeHTTPRequest(parent *http.Request, method, target string, body i
 	if err != nil {
 		return nil, err
 	}
-	req = req.WithContext(parent.Context())
+	req = req.WithContext(context.WithValue(parent.Context(), compositeSubrequestKey{}, true))
 	req.RequestURI = ""
 	req.Host = parent.Host
 	req.RemoteAddr = parent.RemoteAddr

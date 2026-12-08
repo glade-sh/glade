@@ -1,0 +1,8 @@
+trigger G2pIdentityTriggerAPI on Account (before insert) {
+    for (Account row : Trigger.new) {
+        if (row.Name == 'G2pIdentityAPI') {
+            // FIELD_MAP
+            row.Description = bits;
+        }
+    }
+}

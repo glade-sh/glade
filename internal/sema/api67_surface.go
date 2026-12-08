@@ -282,6 +282,18 @@ func semaAPI67RejectedPlatformCallAtVersion(version, receiverType, method, recei
 	return false
 }
 
+// StringJoinSetMinAPI is the first API that accepts a Set in String.join (cs07).
+const StringJoinSetMinAPI = 58
+
+func semaStringJoinSetUnavailable(version, receiver, method string, argTypes []string) bool {
+	if !apexversion.Before(version, StringJoinSetMinAPI) || len(argTypes) != 2 ||
+		!strings.EqualFold(semaCanonicalPlatformAlias(receiver), "String") || !strings.EqualFold(method, "join") {
+		return false
+	}
+	base, _ := semaGenericBaseAndArgs(semaCanonicalPlatformAlias(argTypes[0]))
+	return strings.EqualFold(base, "Set")
+}
+
 func semaAPI67RejectedPlatformCallArgs(version, receiverType, method string, argTypes []string) bool {
 	receiverBase, _ := semaGenericBaseAndArgs(semaCanonicalPlatformAlias(receiverType))
 	// The Org List<String> get/remove overloads were
@@ -314,7 +326,7 @@ func semaAPI67RejectedPlatformCallArgs(version, receiverType, method string, arg
 		}
 		return !strings.EqualFold(base, "Set") && (!strings.EqualFold(base, "List") || !apexversion.Enabled(version, apexversion.LegacyCacheValidateKeys))
 	}
-	if strings.EqualFold(receiverType, "String") && strings.EqualFold(method, "join") {
+	if strings.EqualFold(receiverBase, "String") && strings.EqualFold(method, "join") {
 		if len(argTypes) != 2 {
 			return true
 		}
@@ -322,8 +334,11 @@ func semaAPI67RejectedPlatformCallArgs(version, receiverType, method string, arg
 			// An argument whose type inference found nothing is not a rejection.
 			return false
 		}
-		base, _ := semaGenericBaseAndArgs(argTypes[0])
-		return !strings.EqualFold(base, "List") && !strings.EqualFold(base, "Set") && !strings.EqualFold(base, "Iterable")
+		base, _ := semaGenericBaseAndArgs(semaCanonicalPlatformAlias(argTypes[0]))
+		if strings.EqualFold(base, "Set") {
+			return semaStringJoinSetUnavailable(version, receiverType, method, argTypes)
+		}
+		return !strings.EqualFold(base, "List") && !strings.EqualFold(base, "Iterable")
 	}
 	if !strings.EqualFold(method, "pow") && !strings.EqualFold(method, "valueOf") {
 		return false

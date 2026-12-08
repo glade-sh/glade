@@ -26,16 +26,13 @@ import (
 
 var lwcParamRouteArgs = map[string]string{
 	"missing": ``, "null": `null`, "str_x": `"x"`, "num_42": `42`, "num_frac": `4.5`, "num_big": `3000000000`,
+	"str_TRUE": `"TRUE"`, "str_datetime_offset": `"2024-01-02T03:04:05.000+0100"`,
 	"bool_true": `true`, "str_42": `"42"`, "str_empty": `""`, "str_date": `"2024-01-02"`,
 	"str_datetime_z": `"2024-01-02T03:04:05.000Z"`, "str_datetime_noz": `"2024-01-02T03:04:05.000"`,
 	"str_id15": `"001000000000000"`, "str_id18": `"001000000000000AAA"`,
 	"obj_name": `{"Name":"n"}`, "obj_sobj": `{"sobjectType":"Account","Name":"n"}`,
 	"arr_str": `["a","b"]`, "arr_num": `[1,2]`, "str_json_arr": `"[\"a\"]"`,
 }
-
-// Cells the capture answered but Glade does not reproduce yet; the VM test
-// carries the same list.
-var lwcParamRouteParked = map[string]bool{"Date/str_datetime_z": true}
 
 func lwcParamRouteCells(t *testing.T) map[string]map[string]bool {
 	t.Helper()
@@ -57,6 +54,13 @@ func lwcParamRouteCells(t *testing.T) map[string]map[string]bool {
 		if len(fields) != 7 || strings.Contains(fields[6], "aura:systemError") {
 			continue
 		}
+		// These components give identical HTTP requests to the disputed SObject
+		// calls, with two agreeing arms. The VM replay also checks the disputes.
+		grid := fields[2] == "67.0" && fields[3] == "67.0"
+		olderRecord := (fields[2] == "54.0" || fields[2] == "62.0") && fields[3] == "59.0" && (fields[4] == "Account" || fields[4] == "SObject")
+		if !grid && !olderRecord {
+			continue
+		}
 		key := fields[4] + "/" + fields[5]
 		if cells[key] == nil {
 			cells[key] = map[string]bool{}
@@ -70,15 +74,7 @@ func lwcParamRouteCells(t *testing.T) map[string]map[string]bool {
 }
 
 func TestLWCParameterConversionHTTPRoutes(t *testing.T) {
-	source, err := os.ReadFile(filepath.Join("..", "apextest", "testdata", "conformance", "lwc_param_conversion", "project", "force-app", "main", "default", "classes", "Cv67.cls"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	root := t.TempDir()
-	writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
-	writeServerTestFile(t, filepath.Join(root, "force-app/main/default/classes/Cv67.cls"), string(source))
-	writeServerTestFile(t, filepath.Join(root, "force-app/main/default/classes/Cv67.cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>`)
-	p, err := project.Load(root)
+	p, err := project.Load(filepath.Join("..", "apextest", "testdata", "conformance", "lwc_param_conversion", "project"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -101,7 +97,7 @@ func TestLWCParameterConversionHTTPRoutes(t *testing.T) {
 	for key, outcomes := range lwcParamRouteCells(t) {
 		typeName, argName, _ := strings.Cut(key, "/")
 		argJSON, ok := lwcParamRouteArgs[argName]
-		if !ok || len(outcomes) != 1 || lwcParamRouteParked[key] {
+		if !ok || len(outcomes) != 1 {
 			continue
 		}
 		var want string
@@ -113,10 +109,17 @@ func TestLWCParameterConversionHTTPRoutes(t *testing.T) {
 		if argJSON == "" {
 			params = `{}`
 		}
-		for _, route := range []struct{ name, method, path, body string }{
+		type httpRoute struct{ name, method, path, body string }
+		routes := []httpRoute{
 			{"imperative", http.MethodPost, "/lightning/apex/Cv67/t" + method, params},
 			{"wire", http.MethodPost, "/lightning/wire/apex", `{"className":"Cv67","method":"w` + method + `","params":` + params + `,"cacheable":true}`},
-		} {
+		}
+		if typeName == "Account" || typeName == "SObject" {
+			routes = append(routes, httpRoute{"imperative54", http.MethodPost, "/lightning/apex/Cv54/t" + method, params},
+				httpRoute{"imperative62", http.MethodPost, "/lightning/apex/Cv62/t" + method, params},
+				httpRoute{"imperative-cacheable67", http.MethodPost, "/lightning/apex/Cv67/w" + method, params})
+		}
+		for _, route := range routes {
 			t.Run(route.name+"/"+key, func(t *testing.T) {
 				req := httptest.NewRequest(route.method, route.path, strings.NewReader(route.body))
 				req.Header.Set("Content-Type", "application/json")
@@ -134,10 +137,8 @@ func TestLWCParameterConversionHTTPRoutes(t *testing.T) {
 					if out.Error == nil {
 						t.Fatalf("native rejected %s; got data %#v", argJSON, out.Data)
 					}
-					if strings.HasPrefix(message, "Value provided is invalid for action parameter") || message == "Unable to read SObject" {
-						if out.Error.Body == nil || out.Error.Body.Message != message {
-							t.Fatalf("error = %#v, want %s", out.Error, message)
-						}
+					if out.Error.Body == nil || out.Error.Body.Message != message {
+						t.Fatalf("error = %#v, want %s", out.Error, message)
 					}
 					return
 				}
@@ -151,7 +152,7 @@ func TestLWCParameterConversionHTTPRoutes(t *testing.T) {
 			checked++
 		}
 	}
-	if checked < 300 {
-		t.Fatalf("expected at least 300 route cells, got %d", checked)
+	if n := (2*13 + 3*2) * len(lwcParamRouteArgs); checked != n {
+		t.Fatalf("checked %d route cells, want %d", checked, n)
 	}
 }

@@ -136,7 +136,38 @@ System.assertEquals(false, fields.containsKey('RecordTypeId'));
 	}
 }
 
-func executeDefaultDeveloperGridProbe(t *testing.T, version, source string) error {
+func TestApprovalLockPreferenceWithPersonAccounts(t *testing.T) {
+	const source = `
+Account a = new Account(Name='Lock probe'); insert a;
+Approval.lock(a);
+`
+	for _, features := range [][]string{nil, {"PersonAccounts"}} {
+		err := executeDefaultDeveloperGridProbe(t, "62.0", source, features...)
+		assertApprovalLockFault(t, err, "System.UnexpectedException", approvalLockPreferenceDisabledMessage)
+	}
+	if err := executeDefaultDeveloperGridProbe(t, "62.0", source, "PersonAccounts", "ApexApprovalLockUnlock"); err != nil {
+		t.Fatalf("lock with enabled approval preference: %v", err)
+	}
+}
+
+// A plain Developer org without the declared edition feature keeps the
+// disabled approval preference in a saved method.
+func TestApprovalLockPreferencePlainDeveloperShapeOnly(t *testing.T) {
+	const source = `
+Account a = new Account(Name='Lock probe'); insert a;
+Approval.lock(a);
+`
+	err := executeDeveloperGridProbeWithFeatures(t, "62.0", source, []string{project.PlainDeveloperObjectShape})
+	assertApprovalLockFault(t, err, "System.UnexpectedException", approvalLockPreferenceDisabledMessage)
+}
+
+func executeDefaultDeveloperGridProbe(t *testing.T, version, source string, extraFeatures ...string) error {
+	t.Helper()
+	return executeDeveloperGridProbeWithFeatures(t, version, source,
+		append([]string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}, extraFeatures...))
+}
+
+func executeDeveloperGridProbeWithFeatures(t *testing.T, version, source string, features []string) error {
 	t.Helper()
 	options := CompileOptions{APIVersion: version}
 	program, err := CompileAnonymousWithOptions(source, options)
@@ -148,7 +179,7 @@ func executeDefaultDeveloperGridProbe(t *testing.T, version, source string) erro
 		t.Fatal(err)
 	}
 	machine := newFinanceOrderProbeVM(version)
-	machine.Org.Features = []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}
+	machine.Org.Features = features
 	machine.EnableTestContext()
 	if err := machine.RegisterClass(Class{
 		Name: "DeveloperGridProbe", APIVersion: version,

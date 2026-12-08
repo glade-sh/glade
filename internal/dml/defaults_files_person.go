@@ -178,6 +178,10 @@ func (e *Engine) applyDefaultRecordTypeID(objectName string, definition storage.
 	if record.ExplicitNulls != nil && record.ExplicitNulls["RecordTypeId"] {
 		return
 	}
+	if id := ApexProfileRecordTypeDefault(e.Org, definition, e.Options.ApexRecordTypeInsertProfile); id != "" {
+		record.Fields["RecordTypeId"] = storage.IDValue(id)
+		return
+	}
 	if e.Options.ApexRecordTypeInsertMode != "" && UsesImplicitMasterRecordType(definition) {
 		return
 	}

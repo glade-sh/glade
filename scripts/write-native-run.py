@@ -40,6 +40,7 @@ def capture_time(value):
 
 def read_run(path):
     versions = []
+    run_versions = []
     times = []
     for line in path.read_text(encoding="utf-8").splitlines():
         field, _, value = line.partition(": ")
@@ -49,11 +50,13 @@ def read_run(path):
             if not match:
                 raise ValueError("invalid API version field")
             versions.append(api_version(match[1]))
+        elif field == "run api version":
+            run_versions.append(api_version(value))
         elif field in {"date", "run start"}:
             times.append(capture_time(value))
-    if not versions or not times:
+    if not (versions or run_versions) or not times:
         raise ValueError("incomplete run summary")
-    return versions, times
+    return versions, run_versions, times
 
 
 def write_summary(target, entry, *, append_to_prose=False):
@@ -112,16 +115,18 @@ def main():
     )
     args = parser.parse_args()
 
+    run_versions = []
     if args.from_run:
         if args.api or args.captured_at:
             parser.error("use either --from-run or explicit API versions and capture times")
         args.api, args.captured_at = [], []
         for run in args.from_run:
             try:
-                versions, times = read_run(run)
+                versions, run_apis, times = read_run(run)
             except (OSError, ValueError, argparse.ArgumentTypeError):
                 parser.error("run summary needs a valid API version and capture time")
             args.api.extend(versions)
+            run_versions.extend(run_apis)
             args.captured_at.extend(times)
     elif not args.api or not args.captured_at:
         parser.error("supply both --api and --captured-at, or --from-run")
@@ -129,11 +134,15 @@ def main():
     if not (args.fixture / "org.tsv").is_file():
         parser.error("the fixture directory must contain org.tsv")
     target = args.fixture / "RUN-FACTS.txt"
-    versions = ", ".join(sorted(set(args.api), key=float))
+    version_lines = "".join(
+        f"{label}: {', '.join(sorted(set(versions), key=float))}\n"
+        for label, versions in [("Source API versions", args.api), ("Run API versions", run_versions)]
+        if versions
+    )
     times = ", ".join(sorted(set(args.captured_at)))
     entry = TITLE + (
         "\n\n"
-        f"Source API versions: {versions}\n"
+        f"{version_lines}"
         f"Captured at: {times}\n"
         "Observed outcomes: org.tsv\n"
     ).encode("utf-8")

@@ -1,0 +1,10 @@
+public class CatalogJobPVERSION implements Queueable {
+    public void execute(QueueableContext context) {
+        Map<String,Schema.SObjectType> catalog = Schema.getGlobalDescribe();
+        Set<String> keys=catalog.keySet(); List<Schema.SObjectType> entries=catalog.values();
+        Boolean inValues=false;
+        for (Schema.SObjectType entry : entries) if (String.valueOf(entry).equalsIgnoreCase('PrivacyRTBFRequest')) inValues=true;
+        System.assert(catalog.containsKey('Account')); System.assert(!catalog.containsKey('NonexistentProbe__c'));
+        insert new Account(Name='catalog observation',Description='lookup='+(catalog.get('PrivacyRTBFRequest')!=null)+',key='+keys.contains('privacyrtbfrequest')+',value='+inValues+',keySize='+(keys.size()==catalog.size())+',valueSize='+(entries.size()==catalog.size()));
+    }
+}

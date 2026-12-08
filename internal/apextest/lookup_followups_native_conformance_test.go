@@ -20,7 +20,8 @@ func TestLookupFollowupsNativeConformance(t *testing.T) {
 	restore := EnableDiskCacheForTesting()
 	t.Cleanup(restore)
 	t.Cleanup(InvalidateRuntimeCaches)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			var expected []string
 			for _, row := range rows[1:] {
@@ -71,7 +72,7 @@ func TestLookupFollowupsNativeConformance(t *testing.T) {
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes/LookupFollowupsOutcome.cls-meta.xml"), "<ApexClass xmlns=\"http://soap.sforce.com/2006/04/metadata\"><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 			anonymous = strings.Replace(anonymous, helper, "", 1)
 			anonymous = strings.ReplaceAll(anonymous, "outcome(", "LookupFollowupsOutcome.outcome(")
-			// ORG-RUN.txt step 3: FollowupAccess was deployed and assigned to the
+			// FollowupAccess was deployed and assigned to the
 			// scratch administrator before both routes.
 			writeCapturedAssignments(t, root, "FollowupAccess")
 			index := loadTestIndex(t, root)

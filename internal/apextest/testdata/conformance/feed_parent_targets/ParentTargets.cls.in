@@ -1,0 +1,34 @@
+@IsTest private class ParentTargetsXX {
+    static void collect(Integer start) {
+        List<Schema.SObjectType> targets = FeedItem.ParentId.getDescribe().getReferenceTo();
+        System.assert(!targets.isEmpty());
+        System.assert(!Schema.getGlobalDescribe().containsKey('UnregisteredG3Parent__c'));
+        List<String> names = new List<String>();
+        for (Integer i = start; i < Math.min(start + 20, targets.size()); i++) {
+            Schema.SObjectType t = targets[i];
+            Schema.DescribeSObjectResult d = t.getDescribe();
+            names.add(d.getName() + '=' + (d.isCreateable() ? '1' : '0') + (d.isQueryable() ? '1' : '0'));
+        }
+
+        Schema.SObjectType policy = Schema.getGlobalDescribe().get('privacypolicydefinition');
+        System.assert(false, 'G3ROW ' + targets.size() + ' ' + (policy == null ? 'absent' : String.valueOf(policy.getDescribe().isCreateable())) + ' ' + JSON.serialize(names));
+    }
+    @IsTest static void block00() { collect(0); }
+    @IsTest static void block01() { collect(20); }
+    @IsTest static void block02() { collect(40); }
+    @IsTest static void block03() { collect(60); }
+    @IsTest static void block04() { collect(80); }
+    @IsTest static void block05() { collect(100); }
+    @IsTest static void block06() { collect(120); }
+    @IsTest static void block07() { collect(140); }
+    @IsTest static void block08() { collect(160); }
+    @IsTest static void block09() { collect(180); }
+    @IsTest static void block10() { collect(200); }
+    @IsTest static void block11() { collect(220); }
+    @IsTest static void block12() { collect(240); }
+    @IsTest static void block13() { collect(260); }
+    @IsTest static void block14() { collect(280); }
+    @IsTest static void block15() { collect(300); }
+    @IsTest static void block16() { collect(320); }
+    @IsTest static void block17() { collect(340); }
+}

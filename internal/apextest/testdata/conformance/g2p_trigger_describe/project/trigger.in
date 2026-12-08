@@ -1,0 +1,20 @@
+trigger G2p013Describe__MAJOR__ on G2p013Describe__c (before insert) {
+    for (G2p013Describe__c r : Trigger.new) {
+        if (r.Name == '__MAJOR__') {
+            Map<String, Schema.SObjectType> types = Schema.getGlobalDescribe();
+            Schema.SObjectType captureType = types.get('DynamicDataCapture');
+            String answer = 'account=' + types.get('Account').getDescribe().fields.getMap().containsKey('Name');
+            answer += ';global=' + (captureType != null);
+            if (captureType != null) {
+                answer += ';paused=' + captureType.getDescribe().fields.getMap().containsKey('PausedFlowInterviewId');
+            }
+            try {
+                Schema.DescribeSObjectResult result = Schema.describeSObjects(new List<String>{'DynamicDataCapture'})[0];
+                answer += ';describe=' + result.fields.getMap().containsKey('PausedFlowInterviewId');
+            } catch (Exception e) {
+                answer += ';describe=' + e.getTypeName() + ':' + e.getMessage();
+            }
+            r.Answer__c = answer;
+        }
+    }
+}

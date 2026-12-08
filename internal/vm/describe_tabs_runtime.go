@@ -2,9 +2,11 @@ package vm
 
 import (
 	"fmt"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -75,7 +77,11 @@ func (vm *VM) validateDataCategorySObject(value Value) error {
 }
 func (vm *VM) schemaDescribeTabs() Value {
 	vm.ensureMetadataCacheGeneration()
-	if vm.describeTabsCache != nil {
+	// The saved-test grant view depends on the current permission assignments.
+	restrictComponents := methodHasModifier(vm.currentMethod.Modifiers, "IsTest") && vm.testExecutionEntry != nil &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) && vm.defaultDeveloperFieldOrg() && vm.Org.Namespace == "" &&
+		slices.ContainsFunc(vm.Org.Metadata.Tabs, func(t storage.TabMetadata) bool { return t.ComponentBundleID != "" })
+	if !restrictComponents && vm.describeTabsCache != nil {
 		return *vm.describeTabsCache
 	}
 	localTabs := vm.schemaDescribeTabValues()
@@ -88,6 +94,10 @@ func (vm *VM) schemaDescribeTabs() Value {
 		tabSets = append(tabSets, describeTabSetValue(template, tabs))
 	}
 	if vm.Org != nil {
+		var visibleApps, visibleTabs map[string]bool
+		if restrictComponents {
+			visibleApps, visibleTabs = vm.componentTabGrants()
+		}
 		for _, app := range vm.Org.Metadata.Applications {
 			var tabs []Value
 			for _, name := range app.Tabs {
@@ -102,6 +112,10 @@ func (vm *VM) schemaDescribeTabs() Value {
 				}
 				for _, tab := range vm.Org.Metadata.Tabs {
 					if strings.EqualFold(tab.Name, name) {
+						if restrictComponents && tab.ComponentBundleID != "" &&
+							!(visibleApps[strings.ToLower(app.Name)] && visibleTabs[strings.ToLower(tab.Name)]) {
+							break
+						}
 						tabs = append(tabs, vm.describeTabValue(tab))
 						break
 					}
@@ -118,8 +132,36 @@ func (vm *VM) schemaDescribeTabs() Value {
 		}
 	}
 	value := List(tabSets...)
-	vm.describeTabsCache = &value
+	if !restrictComponents {
+		vm.describeTabsCache = &value
+	}
 	return value
+}
+
+func (vm *VM) componentTabGrants() (map[string]bool, map[string]bool) {
+	parents := make(map[storage.ID]bool)
+	profile := vm.currentUserInfoField("ProfileId", "")
+	ids := append(vm.assignedPermissionSetIDsFiltered(vm.currentUserID(), true), vm.profileOwnedPermissionSetID(profile), profile)
+	for _, id := range ids {
+		if id != "" {
+			parents[storage.IDIdentityKey(storage.ID(id))] = true
+		}
+	}
+	apps := make(map[string]bool)
+	for id, record := range vm.Org.Objects["CustomApplication"].Records {
+		grants := vm.Org.Metadata.ApplicationMenuGrants[storage.IDIdentityKey(id)]
+		if !record.System.IsDeleted && slices.ContainsFunc(grants, func(id storage.ID) bool { return parents[id] }) {
+			apps[strings.ToLower(record.Fields["DeveloperName"].String)] = true
+		}
+	}
+	tabs := make(map[string]bool)
+	for _, row := range vm.Org.Objects["PermissionSetTabSetting"].Records {
+		id := storage.IDIdentityKey(storageIDFromValueOrString(row, "ParentId"))
+		if !row.System.IsDeleted && parents[id] && storageStringValueEquals(row.Fields["Visibility"], "DefaultOn") {
+			tabs[strings.ToLower(row.Fields["Name"].String)] = true
+		}
+	}
+	return apps, tabs
 }
 
 type describeTabSetTemplate struct {

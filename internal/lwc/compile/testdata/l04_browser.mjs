@@ -27,7 +27,7 @@ async function rowWorker(context) {
     if (["warning", "error"].includes(message.type())) report(message.type(), message.text());
   });
   page.on("pageerror", error => report("pageerror", error.message));
-  await page.goto(config.url, { waitUntil: "domcontentloaded", timeout: 30000 });
+  await page.goto(config.url, { waitUntil: "domcontentloaded", timeout: config.navigationTimeoutMs });
   await page.locator('[data-case="' + config.specs[0].id + '"]').waitFor({ state: "attached", timeout: 30000 });
   const settle = () => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
   return async spec => {

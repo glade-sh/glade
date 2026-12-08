@@ -670,8 +670,11 @@
      "message": "The requested resource does not exist"
     }
    },
-   "keyMode": "subset",
-   "keyReason": "Deliberate product difference: local Tooling queries return done, records and totalSize for source-backed results; hosted cursor and duplicate size/type fields are omitted."
+   "localVersions": [
+    "59.0",
+    "64.0"
+   ],
+   "keyMode": "exact"
   },
   {
    "id": "rest_tooling_sobjects",
@@ -741,6 +744,10 @@
    "keyMode": "subset",
    "keyReason": "Deliberate product difference: limits exposes only deterministic local counters, not the full org-specific hosted limits inventory or live accounting. Native key observations are truncated to 40 sorted keys.",
    "owner": "REST resource body shapes vs native rows",
+   "localVersions": [
+    "59.0",
+    "64.0"
+   ],
    "native": {
     "59.0": {
      "status": 200,
@@ -1023,6 +1030,10 @@
    "id": "rest_composite_root",
    "path": "/services/data/v%s/composite",
    "keyMode": "exact",
+   "localVersions": [
+    "59.0",
+    "64.0"
+   ],
    "native": {
     "59.0": {
      "status": 200,

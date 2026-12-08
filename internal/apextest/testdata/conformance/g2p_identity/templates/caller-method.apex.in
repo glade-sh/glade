@@ -1,0 +1,6 @@
+    @IsTest static void captureAPI() {
+        Account row = new Account(Name = 'G2pIdentityAPI');
+        insert row;
+        Account saved = [SELECT Description FROM Account WHERE Id = :row.Id];
+        System.assert(false, 'G2PID|' + saved.Description);
+    }

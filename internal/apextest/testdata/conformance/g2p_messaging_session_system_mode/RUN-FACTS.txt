@@ -1,0 +1,20 @@
+Captured 2026-12-02 UTC on one fresh disposable Developer scratch org.
+The scratch definition was ../nulls_order_messaging_conversation_boundary/scratch-def.json.
+LiveAgent and LiveMessage were enabled. The tests used Database.insert(record,
+false, AccessLevel.SYSTEM_MODE) and enumerated every Database.Error in order.
+
+sf project deploy start deployed 19 saved copies of
+../g2p_dml_references/MessagingSessionSystemModeTest.cls.
+The class names were MessagingSessionMode50 through MessagingSessionMode68.
+Each class metadata file specified its corresponding API version. All 19 compiled.
+sf apex run test ran the three methods on every deployed class. Each method
+transported its observation in a deliberate assertion prefixed with CAPTURE|.
+org.tsv retains the complete payload from each of the 57 assertions.
+
+sf org delete scratch deleted the org. A separate Dev Hub ScratchOrgInfo query
+confirmed Deleted for the scratch signup created for this capture.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 57 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

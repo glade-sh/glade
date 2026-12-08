@@ -424,3 +424,100 @@ func TestSQLiteStoreRejectsInvalidOrgDomainURLWithoutReplacingState(t *testing.T
 		t.Fatal("Load accepted an invalid persisted origin")
 	}
 }
+
+func TestSQLiteDowngradeProtection(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		write func(*SQLiteStore, OrgState, OrgState) error
+	}{
+		{"project binding", func(s *SQLiteStore, _, _ OrgState) error {
+			return s.SetProjectBinding(ProjectBinding{ProjectRoot: t.TempDir()})
+		}},
+		{"fixture save", func(s *SQLiteStore, _, after OrgState) error { return s.Save(after) }},
+		{"fixture changed save", func(s *SQLiteStore, _, after OrgState) error { return s.SaveIfChanged(after) }},
+		{"fixture delta", (*SQLiteStore).SaveDelta},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "org.sqlite")
+			store := openSQLiteSaveTest(t, path)
+			before := NewOrgState()
+			if err := store.Save(before); err != nil {
+				t.Fatal(err)
+			}
+			if version, err := store.SchemaVersion(); err != nil || version != 1 {
+				t.Fatalf("standalone schema version = %d, err %v", version, err)
+			}
+			after := before.Clone()
+			after.Metadata.FixtureFeatures = []string{"EnableSetPasswordInApi"}
+			if err := tc.write(store, before, after); err != nil {
+				t.Fatal(err)
+			}
+			reopened := openSQLiteSaveTest(t, "file:"+filepath.ToSlash(path)+"?mode=ro")
+			if version, err := reopened.SchemaVersion(); err != nil || version != sqliteSchemaVersion {
+				t.Fatalf("table schema = %d, err %v", version, err)
+			}
+			var version int
+			if err := reopened.db.QueryRow(`pragma user_version`).Scan(&version); err != nil || version != sqliteProjectStateVersion {
+				t.Fatalf("minimum reader = %d, err %v", version, err)
+			}
+		})
+	}
+}
+
+func TestSQLiteSaveRefusesNewerReaderVersion(t *testing.T) {
+	store := openSQLiteSaveTest(t, "")
+	org := NewOrgState()
+	org.Namespace = "saved"
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	// A newer writer opened the database after this store.
+	execSQLiteSaveTest(t, store, `pragma user_version = 99`)
+	org.Namespace = "replacement"
+	if err := store.Save(org); err == nil || !strings.Contains(err.Error(), "newer than supported") {
+		t.Fatalf("save over newer database: %v", err)
+	}
+	loaded, err := store.Load()
+	if err != nil || loaded.Namespace != "saved" {
+		t.Fatalf("refused save changed the namespace; got %q, err %v", loaded.Namespace, err)
+	}
+}
+
+func TestSQLiteToolingStateRequiresNewerReader(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		change func(*OrgState)
+	}{
+		{"Tooling write", func(org *OrgState) {
+			org.Metadata.ToolingRecords = []SavedToolingRecord{{Object: "MetadataContainer", Name: "Saved", ID: "1dc000000000001"}}
+		}},
+		{"purged record", func(org *OrgState) {
+			object := org.Objects["Widget__c"]
+			object.SetPurgedID("a00000000000001", true)
+			org.Objects["Widget__c"] = object
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			path := filepath.Join(t.TempDir(), "org.sqlite")
+			store := openSQLiteSaveTest(t, path)
+			before := NewOrgState()
+			before.Objects["Widget__c"] = ObjectState{Definition: ObjectDefinition{APIName: "Widget__c"}}
+			if err := store.Save(before); err != nil {
+				t.Fatal(err)
+			}
+			after := before.Clone()
+			tc.change(&after)
+			if err := store.SaveDelta(before, after); err != nil {
+				t.Fatal(err)
+			}
+			reopened := openSQLiteSaveTest(t, "file:"+filepath.ToSlash(path)+"?mode=ro")
+			if version, err := reopened.SchemaVersion(); err != nil || version != sqliteSchemaVersion {
+				t.Fatalf("table schema = %d, err %v", version, err)
+			}
+			var version int
+			if err := reopened.db.QueryRow(`pragma user_version`).Scan(&version); err != nil || version != sqliteToolingStateVersion {
+				t.Fatalf("minimum reader = %d, err %v", version, err)
+			}
+		})
+	}
+}

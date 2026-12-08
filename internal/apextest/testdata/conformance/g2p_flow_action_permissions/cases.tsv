@@ -1,0 +1,7 @@
+run_flow	mode	request
+deny	DefaultMode	POST custom/flow, owned Account, no Account read
+deny	SystemModeWithSharing	POST custom/flow, owned Account, no Account read
+deny	SystemModeWithoutSharing	POST custom/flow, owned Account, no Account read
+grant	DefaultMode	POST custom/flow, owned Account, no Account read
+grant	SystemModeWithSharing	POST custom/flow, owned Account, no Account read
+grant	SystemModeWithoutSharing	POST custom/flow, owned Account, no Account read

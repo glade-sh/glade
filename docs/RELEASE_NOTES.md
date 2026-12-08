@@ -2,6 +2,97 @@
 
 ## Unreleased
 
+<a name="v041"></a>
+
+## v0.4.1
+
+### Behavior changes / upgrading
+
+- Local Apex tests enforce governor limits by default again, including the
+  heap limit. Strict heap accounting can make tests that build large
+  collections run noticeably slower. The
+  [v0.4.1 known issues](KNOWN-ISSUES.md) cover the heap limit, DataWeave and
+  Slack, and Windows.
+- Stop local servers and test daemons and back up writable SQLite stores
+  before upgrading. After upgrading to v0.4.1, saving local Tooling API
+  metadata or permanently purging a record requires the v0.4.1 reader. The
+  first run rebuilds the derived caches: the release uses `sema-v107`,
+  `salesforce-platform-v84` and `apextest-runtime-v66`, up from `sema-v106`,
+  `salesforce-platform-v83` and `apextest-runtime-v65` in v0.4.0.
+  [Upgrade guide](release/v040-upgrade.md)
+
+### Apex and queries
+
+- Saved Apex uses the caller’s API version to resolve standard lookup fields in
+  dynamic `SYSTEM_MODE` queries. For missing fields and invalid method calls,
+  `glade check` identifies the offending occurrence even after a valid call on
+  the same line.
+- Saved tests on the default Developer shape honor field and tab grants,
+  record type visibility and active standard duplicate rules. An explicit
+  `duplicateRules.standard` setting takes precedence. Tests using
+  `test.permissionSetGroups` apply the group’s muting permission set.
+- SOQL applies field access to grouping, sorting and `TYPEOF` in user mode.
+  Restricted picklist sorts honor explicit null placement starting at API 66.0.
+  Inline SOSL can project a parent field and filter on a date literal in the
+  same `RETURNING` clause.
+- In saved Apex tests, `SObject.get` returns null for an unset standard
+  checkbox on a new record. Reading the field directly or querying the
+  inserted record returns false.
+- Integration test methods can read records created in `@BeforeClass` and
+  start with fresh SOQL and DML counters. Saved Apex heap samples include
+  startup and source-line costs. Set `test.heapBaselineBytes` when replaying a
+  measured startup heap. A schema type token shared by a local and a static
+  field counts once toward the strict heap limit.
+- Local Apex tests enforce governor limits by default again, including the
+  heap limit. v0.4.0 defaulted to permissive limits. Use
+  `glade test --limit-mode permissive` to run without enforcement.
+- In a `SeeAllData=false` test, backdating a live record created by the
+  test with `Test.setCreatedDate` refreshes `SystemModstamp` and preserves
+  `LastModifiedDate`.
+- Cart tests can follow a stored item to its delivery group. Buyer action
+  details retain item, coupon and delivery group changes during calculation.
+
+### Transactions and APIs
+
+- A failed Queueable rolls back its own writes and email. Independent
+  publish-immediately subscribers retain their committed work. Apex REST runs
+  queued callbacks after the request commits and persists their resulting
+  records and job statuses across server restarts.
+- Partial user-mode inserts report denied fields in the affected row’s
+  `SaveResult`. If a before-delete Flow rejects a record, its writes roll
+  back, including queued email. Rolling back a savepoint restores the
+  pending Queueable jobs and their duplicate signatures.
+- A Flow Send Email action that logs an email with a recipient address and
+  a related record also creates a completed Task.
+- Historical REST Account query pages and Contact-to-Account links preserve
+  the requested API version. SOAP Apex and Tooling GET run anonymous Apex
+  at the requested API version. Tooling GET returns debug output from both
+  `@future` and Queueable callbacks.
+- Bulk ingest responses include the CSV delimiter. Bulk query result pages
+  can be read across API versions that use the same CSV column order. A
+  read across the API 50.0 format boundary returns HTTP 409.
+
+### Local development
+
+- Fixture loading reserves explicit record IDs before generating missing
+  ones, so a generated ID cannot overwrite a later fixture row.
+- Reopening a Visualforce Site preserves a guest user’s saved inactive state.
+  Visualforce stops an external PDF renderer when its output exceeds the PDF
+  size limit.
+- VS Code retains test results when a local data refresh fails and protects
+  SQLite companion files during local data export. The language server can
+  finish shutting down if the client stops reading responses.
+- Playground reports a database load error before an edit can overwrite saved
+  data.
+- The LWC toolchain recognizes an outdated installation stamp even when the
+  pinned files still match.
+
+### Performance
+
+- Batching bundles by API version reduced the measured LWC compiler window
+  test from 124.81 seconds to 13.74 seconds with the same 19 passing subtests.
+  [Fresh-process measurements](performance/lwc-compile-conformance.md#fresh-process-profiles)
+
 <a name="v040"></a>
 
 ## v0.4.0

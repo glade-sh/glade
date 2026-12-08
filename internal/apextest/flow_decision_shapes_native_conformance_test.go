@@ -14,7 +14,7 @@ import (
 
 // TestFlowDecisionShapesAnonymousAndIsTestNativeConformance replays a synthetic project of
 // record-triggered Flows through the anonymous and @IsTest routes and compares
-// the observed rows with the native org.tsv at API 62.0 and 67.0.
+// the observed rows with the native org.tsv across source APIs 50.0 through 68.0.
 func TestFlowDecisionShapesAnonymousAndIsTestNativeConformance(t *testing.T) {
 	fixture := filepath.Join("testdata/conformance/flow_decision_shapes")
 	data, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
@@ -22,12 +22,22 @@ func TestFlowDecisionShapesAnonymousAndIsTestNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string][]string{}
+	seen := map[[3]string]bool{}
 	for _, line := range strings.Split(strings.TrimSuffix(string(data), "\n"), "\n")[1:] {
 		cell := strings.SplitN(line, "\t", 4)
 		if len(cell) != 4 {
 			t.Fatalf("invalid native row %q", line)
 		}
-		kind, _, _ := strings.Cut(cell[2], ":")
+		keyParts := [3]string{cell[0], cell[1], cell[2]}
+		if seen[keyParts] {
+			t.Fatalf("duplicate native row %v", keyParts)
+		}
+		seen[keyParts] = true
+		kind, label, ok := strings.Cut(cell[2], ":")
+		first, _, _ := strings.Cut(cell[3], "|")
+		if !ok || label != first {
+			t.Fatalf("invalid observation label %q for %q", cell[2], cell[3])
+		}
 		key := cell[0] + "/" + cell[1]
 		want[key] = append(want[key], kind+"|"+cell[3])
 	}
@@ -39,7 +49,16 @@ func TestFlowDecisionShapesAnonymousAndIsTestNativeConformance(t *testing.T) {
 		}
 		anonymous[i] = string(source)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	if len(seen) != 19*2*30 {
+		t.Fatalf("native rows=%d, want 30 observations per route per version", len(seen))
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		for _, route := range []string{"anonymous", "istest"} {
+			if len(want[api+"/"+route]) != 30 {
+				t.Fatalf("missing decision observations for %s/%s", api, route)
+			}
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.Walk(filepath.Join(fixture, "project"), func(path string, info os.FileInfo, err error) error {
@@ -52,14 +71,20 @@ func TestFlowDecisionShapesAnonymousAndIsTestNativeConformance(t *testing.T) {
 					return err
 				}
 				text := string(source)
-				if strings.HasSuffix(path, ".xml") && !strings.HasSuffix(path, "sfdx-project.json") {
+				if strings.HasSuffix(path, ".xml") {
 					text = strings.ReplaceAll(text, "<apiVersion>67.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+				}
+				if filepath.Base(path) == "sfdx-project.json" {
+					text = strings.Replace(text, `"sourceApiVersion":"67.0"`, `"sourceApiVersion":"`+api+`"`, 1)
 				}
 				writeFile(t, filepath.Join(root, rel), text)
 				return nil
 			})
 			if err != nil {
 				t.Fatal(err)
+			}
+			if api != "62.0" {
+				writeCapturedAssignments(t, root, "Linden_PS")
 			}
 			index := loadTestIndex(t, root)
 			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
@@ -72,8 +97,7 @@ func TestFlowDecisionShapesAnonymousAndIsTestNativeConformance(t *testing.T) {
 							var got []string
 							var message string
 							if route == "anonymous" {
-								org := orgFromIndex(index)
-								org.APIVersion = api
+								org := capturedFixtureOrg(t, index, api)
 								runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 								program, err := vm.CompileAnonymousWithOptions(anonymous[part-1], vm.CompileOptions{APIVersion: api})
 								if err != nil {

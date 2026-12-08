@@ -6,12 +6,13 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
 )
 
-// Native profile_access_local org.tsv (59.0 and 67.0): profile
+// Native profile_access_local org.tsv (50.0 through 68.0): profile
 // classAccesses and pageAccesses entries are validated like permission set
 // entries, including a missing name on a disabled entry and a non-boolean
 // enabled value.
@@ -26,7 +27,7 @@ func TestProfileAccessEntriesNativeConformance(t *testing.T) {
 		defer f.Close()
 		r := csv.NewReader(f)
 		r.Comma = '\t'
-		r.FieldsPerRecord = -1
+		r.FieldsPerRecord = 4
 		rows, err := r.ReadAll()
 		if err != nil {
 			t.Fatal(err)
@@ -38,15 +39,34 @@ func TestProfileAccessEntriesNativeConformance(t *testing.T) {
 		cases[row[0]] = row
 	}
 	rows := read("org.tsv")
-	if len(rows) != 12 || len(cases) != 6 {
+	if len(rows) != 19*6 || len(cases) != 6 {
 		t.Fatalf("native rows=%d cases=%d", len(rows), len(cases))
 	}
+	expected := map[[2]string]bool{}
+	for version := 50; version <= 68; version++ {
+		for id := range cases {
+			expected[[2]string{fmt.Sprintf("%d.0", version), id}] = true
+		}
+	}
 	for _, row := range rows {
+		key := [2]string{row[0], row[1]}
+		if !expected[key] {
+			t.Fatalf("unexpected or repeated profile observation %v", key)
+		}
+		delete(expected, key)
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			c := cases[row[1]]
 			root := t.TempDir()
 			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 				t.Fatal(err)
+			}
+			for _, name := range []string{"sfdx-project.json", "src/classes/R378Cls.cls-meta.xml", "src/pages/R378Page.page-meta.xml"} {
+				path := filepath.Join(root, name)
+				data, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeFile(t, path, strings.ReplaceAll(string(data), "62.0", row[0]))
 			}
 			entries := ""
 			if c[1] != "" {
@@ -75,6 +95,9 @@ func TestProfileAccessEntriesNativeConformance(t *testing.T) {
 					t.Fatalf("native accepted access: %v", err)
 				}
 				return
+			}
+			if row[2] != "DEPLOY_ERROR" {
+				t.Fatalf("unknown deployment outcome %q", row[2])
 			}
 			var access *VisualforceAccessMetadataError
 			if !errors.As(err, &access) || access.Message != row[3] || access.File != path {

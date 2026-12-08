@@ -13,6 +13,14 @@ type b5b9TokenRow struct{ API, Route, Object, Profile, Result, Source string }
 // A source-67 provider passes tokens into each caller version. Native rows
 // capture both the anonymous and named paths, including read-only fields.
 func TestB5B9FeatureTokenNativeRoutes(t *testing.T) {
+	testB5B9FeatureTokenRoutes(t, "gift")
+}
+
+func TestB5B9FeatureTokenDocumentGenerationNativeRoutes(t *testing.T) {
+	testB5B9FeatureTokenRoutes(t, "doc")
+}
+
+func testB5B9FeatureTokenRoutes(t *testing.T, profile string) {
 	const dir = "testdata/conformance/standard_describe_profiles/b5b9_feature_objects/token-overloads/"
 	data, err := os.ReadFile(dir + "fulltoken-observations.json")
 	if err != nil {
@@ -30,7 +38,7 @@ func TestB5B9FeatureTokenNativeRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, anon := range rows {
-		if anon.Route != "anonymous" {
+		if anon.Route != "anonymous" || !b5b9ProfileSelected(t, anon.Profile, profile) {
 			continue
 		}
 		var named *b5b9TokenRow
@@ -43,7 +51,7 @@ func TestB5B9FeatureTokenNativeRoutes(t *testing.T) {
 		if named == nil {
 			t.Fatalf("missing named token row for %+v", anon)
 		}
-		t.Run(anon.Profile+"/"+anon.API+"/"+anon.Object, func(t *testing.T) {
+		runConformanceSubtestParallel(t, anon.Profile+"/"+anon.API+"/"+anon.Object, func(t *testing.T) {
 			root := b5b9AccessProject(t, anon.Profile, anon.API)
 			path := filepath.Join(root, "force-app/main/default/classes/OwnedFullTokenSource.cls")
 			writeFile(t, path, string(provider))

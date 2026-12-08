@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -103,11 +104,8 @@ func semaTypeReferenceKnownAtVersion(a *Analyzer, model *semaTypeMemberView, own
 		return false
 	}
 	typeKey := normalizeName(reference)
-	if observedSavedPaginationTypeReference(version, typeKey) && model != nil && !model.anonymous {
-		if current, found := model.lookupName(owner); found && current.isTest && !current.dependency &&
-			!hasModifier(current.modifiers, vm.AnonymousClassModifier) && !semaProjectTypeShadowsPlatform(model, reference) {
-			return true
-		}
+	if observedSavedPaginationTypeReference(version, typeKey) && (savedPaginationReferenceScope(model, reference) || model.allowsSavedNestedCursorLocal(owner, reference)) {
+		return true
 	}
 	switch typeKey {
 	case "schema.address":
@@ -672,6 +670,49 @@ func semaSObjectIdentityEstablished(a *Analyzer, name string, model *semaTypeMem
 	return false
 }
 
+// A saved Schema.SObjectType.<custom object> read needs an object declared
+// in metadata. A provisional object inferred from the read itself cannot
+// satisfy it. Opaque package dependencies retain their own resolution.
+func (a *Analyzer) missingCustomObjectDescribe(name, owner, namespace string, scope irSemaScope, model *semaTypeMemberView) (string, bool) {
+	const prefix = "Schema.SObjectType."
+	if len(name) <= len(prefix) || !strings.EqualFold(name[:len(prefix)], prefix) {
+		return "", false
+	}
+	object := name[len(prefix):]
+	if strings.Contains(object, ".") || !strings.HasSuffix(normalizeName(object), "__c") {
+		return "", false
+	}
+	if _, bound := scope.lookup("Schema"); bound {
+		return "", false
+	}
+	resolved := resolveNestedTypeName(model, owner, "Schema")
+	if receiver, known := model.lookupName(resolved); known && !receiver.platform &&
+		semaDependencyAliasVisible(model, owner, resolved, receiver) {
+		return "", false
+	}
+	if ns, tail, ok := strings.Cut(object, "__"); ok && strings.Contains(tail, "__") && a.opaqueDeps[normalizeName(ns)] {
+		return "", false
+	}
+	if semaSObjectIdentityEstablished(a, object, model) {
+		return "", false
+	}
+	declared := a.declaredDescribeObjects()
+	// The caller's namespace can supply a match even when the lookup in the
+	// org namespace is ambiguous. Only the declared object names are needed.
+	if namespace != "" && namespace != declared.Namespace {
+		org := declared
+		org.Namespace = namespace
+		if _, ok := storage.ResolveObjectName(org, object); ok {
+			return "", false
+		}
+	}
+	_, exists := storage.ResolveObjectName(declared, object)
+	if exists {
+		return "", false
+	}
+	return object, true
+}
+
 func semaMissingSObjectFieldsObject(a *Analyzer, name string, scope irSemaScope, model *semaTypeMemberView) (string, bool) {
 	if _, scoped := scope.lookup("Schema"); scoped || semaProjectTypeShadowsPlatform(model, "Schema") {
 		return "", false
@@ -727,4 +768,21 @@ func semaCompleteLocalInterface(model *semaTypeMemberView, members typeMembers, 
 		}
 	}
 	return true
+}
+
+// NATIVE DynamicDataCapture does not exist before API 62, so its static
+// field-map token is a missing variable: g2p_vmcore/org.tsv:173 anonymous 50.0.
+func semaPreIntroductionDynamicDataFields(name, api string, scope irSemaScope, model *semaTypeMemberView) (string, bool) {
+	parts := strings.Split(strings.TrimSpace(name), ".")
+	if len(parts) < 4 || !strings.EqualFold(parts[0], "Schema") || !strings.EqualFold(parts[1], "SObjectType") ||
+		!strings.EqualFold(parts[2], "DynamicDataCapture") || !strings.EqualFold(parts[3], "fields") {
+		return "", false
+	}
+	if _, scoped := scope.lookup("Schema"); scoped || semaProjectTypeShadowsPlatform(model, "Schema") {
+		return "", false
+	}
+	if major, ok := apexversion.Major(api); !ok || major >= 62 {
+		return "", false
+	}
+	return strings.Join(parts[:4], "."), true
 }

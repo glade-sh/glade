@@ -1,0 +1,4 @@
+Native Salesforce REST capture on one disposable scratch org.
+Started (UTC) 2026-12-02T13:21:25+00:00
+2983, 2984, 2985; three owned Accounts, Name then Id, empty and populated jobs, query and queryAll, every create/read pair 47.0 through 68.0; same-job locator at create version read through request version; cross-boundary malformed/repeated options
+Synthetic resource names and IDs normalized. Authentication and instance-specific addresses omitted.

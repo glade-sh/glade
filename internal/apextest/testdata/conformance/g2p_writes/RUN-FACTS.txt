@@ -1,0 +1,11 @@
+Native Salesforce REST capture on one disposable scratch org.
+Started (UTC) 2026-12-02T13:36:44+00:00
+2986; owned Account, MetadataContainer, Bulk ingest job and StaticResource mutation witnesses; API 67 independent readback for records, same-version job status readback for ingest; valid, trailing boolean, trailing number, malformed suffix; Metadata multipart JSON options control and application/json
+Synthetic resource names and IDs normalized. Authentication and instance-specific addresses omitted.
+
+Native Salesforce REST capture on one disposable scratch org.
+Started (UTC) 2026-12-02T13:34:03+00:00
+2986; successful UI API write projection compares submitted Name to returned Name and created ID to independently queried ID, omitting layout, timestamp and identity fields.
+Synthetic resource names and IDs normalized. Authentication and instance-specific addresses omitted.
+
+The first twenty completed responses precede the resumed deployment-status reads. All rejected writes retain the original native diagnostics. Each successful UI API control was recaptured on the same scratch org and compares the submitted Name, the returned record ID with an independent SOQL readback, and matching record counts before and after the POST. Transient UI layout values are excluded from this projection.

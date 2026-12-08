@@ -143,3 +143,25 @@ func TestOrgAuthPrintRejectsReenrolledOrigin(t *testing.T) {
 		t.Errorf("stale command ran sf: %q", output.String())
 	}
 }
+
+func TestOrgManagementNegotiatesHTTP2(t *testing.T) {
+	cfg, _ := startTestOrgManagement(t, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.TLS == nil || r.ProtoMajor != 2 || r.TLS.NegotiatedProtocol != "h2" {
+			t.Errorf("management request used %s, want HTTP/2 over TLS", r.Proto)
+		}
+		switch r.URL.Path {
+		case "/services/oauth2/token":
+			_, _ = w.Write([]byte(`{"access_token":"fixture"}`))
+		case "/services/oauth2/userinfo":
+			w.WriteHeader(http.StatusNoContent)
+		default:
+			http.NotFound(w, r)
+		}
+	}))
+	if token, err := requestOrgAccessToken(t.Context(), cfg, ""); err != nil || token != "fixture" {
+		t.Error("management token request failed")
+	}
+	if status := checkOrgStatus(t.Context(), cfg); status.Status != "running" {
+		t.Error("management status request failed")
+	}
+}

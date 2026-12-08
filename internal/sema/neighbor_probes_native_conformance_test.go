@@ -17,8 +17,15 @@ import (
 func TestNeighborProbeDiagnosticsNativeConformance(t *testing.T) {
 	const root = "../apextest/testdata/conformance/"
 	t.Run("surf_collections_strings", func(t *testing.T) {
-		testNeighborProbeDiagnostics(t, filepath.Join(root, "surf_collections_strings/neighbor-probes-r2/exec/G6-23/org.tsv"))
-		testNeighborProbeDiagnostics(t, filepath.Join(root, "surf_collections_strings/neighbor-probes-r2/G6-27/org.tsv"))
+		base := filepath.Join(root, "surf_collections_strings/neighbor-probes-r2")
+		for _, probe := range []struct{ dir, token string }{
+			{"exec/G6-23", ""},
+			{"exec/G6-25", "addDays"},
+			{"exec/G6-26", "addDays"},
+			{"G6-27", "lastDate"},
+		} {
+			testNeighborProbeDiagnostics(t, filepath.Join(base, probe.dir, "org.tsv"), probe.token)
+		}
 	})
 	t.Run("missing_custom_object_type", func(t *testing.T) {
 		tables, err := filepath.Glob(filepath.Join(root, "missing_custom_object_type/neighbor-probes-r2/G6-*/org.tsv"))
@@ -26,12 +33,12 @@ func TestNeighborProbeDiagnosticsNativeConformance(t *testing.T) {
 			t.Fatalf("find custom object probe tables: %v (%v)", tables, err)
 		}
 		for _, table := range tables {
-			testNeighborProbeDiagnostics(t, table)
+			testNeighborProbeDiagnostics(t, table, "")
 		}
 	})
 }
 
-func testNeighborProbeDiagnostics(t *testing.T, table string) {
+func testNeighborProbeDiagnostics(t *testing.T, table, token string) {
 	t.Helper()
 	f, err := os.Open(table)
 	if err != nil {
@@ -44,8 +51,10 @@ func testNeighborProbeDiagnostics(t *testing.T, table string) {
 	if err != nil || len(rows) < 2 {
 		t.Fatalf("read %s: %v (%d rows)", table, err, len(rows))
 	}
+	native := filepath.ToSlash(filepath.Join("internal/sema", table))
 	for i, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+			t.Logf("NATIVE %s %s:%d %s %s", row[5], native, i+2, row[2], row[1])
 			versionDir := filepath.Join(filepath.Dir(table), "v"+strings.TrimSuffix(row[1], ".0"))
 			var result Result
 			if row[2] == "anonymous" {
@@ -88,6 +97,9 @@ func testNeighborProbeDiagnostics(t *testing.T, table string) {
 					if d.Message != d.NativeMessage {
 						t.Fatalf("check diagnostic = %q, want native %q", d.Message, d.NativeMessage)
 					}
+				}
+				if token != "" && (!d.HasNativeTokenRange || d.Range.End.Offset-d.Range.Start.Offset != len(token)) {
+					t.Fatalf("expected native %s token range, got %+v", token, d)
 				}
 				got := fmt.Sprintf("%s @ %d:%d", d.NativeMessage, d.Range.Start.Line, d.Range.Start.Column)
 				if got != row[5] {

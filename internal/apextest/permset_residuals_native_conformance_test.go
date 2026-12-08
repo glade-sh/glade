@@ -9,7 +9,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -23,6 +22,22 @@ import (
 // masks its milliseconds. Visualforce rendering is forbidden in a test, so the
 // rendered $Permission value was not observed.
 func TestPermissionSetResidualsNativeConformance(t *testing.T) {
+	testPermissionSetResidualsAtAPI(t, "62.0", false)
+}
+
+func TestPermissionSetResidualsNativeConformance67(t *testing.T) {
+	testPermissionSetResidualsAtAPI(t, "67.0", false)
+}
+
+func TestPermissionSetResidualsAsyncAndFinishNativeConformance(t *testing.T) {
+	testPermissionSetResidualsAtAPI(t, "62.0", true)
+}
+
+func TestPermissionSetResidualsAsyncAndFinishNativeConformance67(t *testing.T) {
+	testPermissionSetResidualsAtAPI(t, "67.0", true)
+}
+
+func testPermissionSetResidualsAtAPI(t *testing.T, api string, withAsyncAndFinish bool) {
 	family := filepath.Join("testdata/conformance/permset_in_test")
 	raw, err := os.Open(filepath.Join(family, "residuals.tsv"))
 	if err != nil {
@@ -40,35 +55,45 @@ func TestPermissionSetResidualsNativeConformance(t *testing.T) {
 	if len(rows) != 1+78 || strings.Join(rows[0], ",") != "api,method,observation" {
 		t.Fatalf("incomplete native rows: %d", len(rows))
 	}
-	indexes := map[string]*residualProject{}
-	for _, api := range []string{"62.0", "67.0"} {
-		root := t.TempDir()
-		project := filepath.Join(family, "residuals", "api"+strings.TrimSuffix(api, ".0"))
-		err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
-			if err != nil || entry.IsDir() {
-				return err
-			}
-			body, err := os.ReadFile(path)
-			if err != nil {
-				return err
-			}
-			rel, _ := filepath.Rel(project, path)
-			writeFile(t, filepath.Join(root, rel), string(body))
-			return nil
-		})
-		if err != nil {
-			t.Fatal(err)
+	root := t.TempDir()
+	project := filepath.Join(family, "residuals", "api"+strings.TrimSuffix(api, ".0"))
+	err = filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
 		}
-		indexes[api] = &residualProject{index: loadTestIndex(t, root)}
+		body, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, _ := filepath.Rel(project, path)
+		writeFile(t, filepath.Join(root, rel), string(body))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
 	}
+	index := loadTestIndex(t, root)
 	msNative := regexp.MustCompile(`ms=\d+`)
 	psaRowsNative := regexp.MustCompile(`psaRows=\d+`)
 	whitespace := strings.NewReplacer("\n", " ", "\r", " ", "\t", " ")
 	for i, row := range rows[1:] {
-		api, method, want := row[0], row[1], row[2]
+		if row[0] != "62.0" && row[0] != "67.0" {
+			t.Fatalf("unexpected residual API %q", row[0])
+		}
+		if row[0] != api {
+			continue
+		}
+		method, want := row[1], row[2]
+		class, name, _ := strings.Cut(method, ".")
+		asyncOrFinishClass := strings.HasPrefix(class, "PsrAsync") || strings.HasPrefix(class, "Asy_") || strings.HasPrefix(class, "PsrFinish")
+		// Group the standalone flow and access probes with the async and
+		// finish cases to balance each API without splitting a saved method.
+		flowOrAccessProbe := class == "PsrFlowTest" || class == "FlowShapes" || class == "UraProbe"
+		if (asyncOrFinishClass || flowOrAccessProbe) != withAsyncAndFinish {
+			continue
+		}
 		line := i + 2
 		t.Run(api+"/"+method, func(t *testing.T) {
-			class, name, _ := strings.Cut(method, ".")
 			limitMode := vm.LimitModeStrict
 			if class == "PsrFinishPerfTest" {
 				// The timing row only measures a 5000-row insert. The strict
@@ -78,7 +103,7 @@ func TestPermissionSetResidualsNativeConformance(t *testing.T) {
 				// accounting.
 				limitMode = vm.LimitModePermissive
 			}
-			run := Run(indexes[api].index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1, LimitMode: limitMode})
+			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1, LimitMode: limitMode})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {
 				t.Fatalf("missing runner observation %+v", run.Summary())
 			}
@@ -97,8 +122,4 @@ func TestPermissionSetResidualsNativeConformance(t *testing.T) {
 			}
 		})
 	}
-}
-
-type residualProject struct {
-	index typesys.Index
 }

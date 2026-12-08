@@ -28,6 +28,9 @@ func BenchmarkEventSubscriberParentCounts(b *testing.B) {
 				}
 				text := string(raw)
 				if strings.HasSuffix(name, "ShareEventProbeTest.cls") {
+					if fixture == "event_trigger_parent_visibility" {
+						text = eventParentRuntimeClass(text)
+					}
 					text = strings.ReplaceAll(text, "System.assert(false, 'OUT:' + run(true));", "System.assert(run(true).contains('trig=parent'));")
 					text = strings.ReplaceAll(text, "System.assert(false, 'OUT:' + run(false));", "System.assert(run(false).contains('trig=parent'));")
 				}

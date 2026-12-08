@@ -4,11 +4,14 @@ import "github.com/glade-sh/glade/internal/apexversion"
 
 // Assignment history belongs to the query view, including same-value writes.
 // DML alone does not set it, and updating a modified view does not clear it.
-func markSObjectModifiedSinceQuery(value *Value) {
+func (vm *VM) markSObjectModifiedSinceQuery(value *Value) {
 	if value == nil || value.Kind != ValueObject || dmlAccessibleSObject(*value) {
 		return
 	}
 	if selected := value.Fields[sobjectQueriedFieldsField]; selected.Kind == ValueMap {
+		if vm != nil {
+			vm.heapFieldChange(*value, sobjectModifiedSinceQueryField, Bool(true))
+		}
 		value.Fields[sobjectModifiedSinceQueryField] = Bool(true)
 	}
 }

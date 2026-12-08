@@ -91,3 +91,785 @@ source_api	case_id	route	outcome	diagnostic
 67.0	publicparam_custom_args_super	named	accepted	""
 67.0	publicparam_custom_args_super	anonymous	accepted	""
 67.0	visibility_runtime	isTest	accepted	""
+50.0	privateparam_default	named	accepted	""
+50.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+50.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+50.0	protectedparam_default	named	accepted	""
+50.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+50.0	publicparam_default	named	accepted	""
+50.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+50.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+50.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+50.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+50.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+50.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+50.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+50.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+50.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+50.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+50.0	ordinaryprotectedzero_default	named	accepted	""
+50.0	ordinaryprotectedzero_explicit	named	accepted	""
+50.0	ordinaryprotectedzero_super	named	accepted	""
+50.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+50.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+50.0	privateparam_custom	named	accepted	""
+50.0	privateparam_custom_super	named	accepted	""
+50.0	protectedparam_custom	named	accepted	""
+50.0	protectedparam_custom_super	named	accepted	""
+50.0	publicparam_custom	named	accepted	""
+50.0	publicparam_custom_super	named	accepted	""
+50.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+50.0	protectedparam_custom_args_super	named	accepted	""
+50.0	publicparam_custom_args_super	named	accepted	""
+50.0	privateparam_default	anonymous	accepted	""
+50.0	protectedparam_default	anonymous	accepted	""
+50.0	publicparam_default	anonymous	accepted	""
+50.0	ordinaryprotectedzero_default	anonymous	accepted	""
+50.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+50.0	ordinaryprotectedzero_super	anonymous	accepted	""
+50.0	privateparam_custom	anonymous	accepted	""
+50.0	privateparam_custom_super	anonymous	accepted	""
+50.0	protectedparam_custom	anonymous	accepted	""
+50.0	protectedparam_custom_super	anonymous	accepted	""
+50.0	publicparam_custom	anonymous	accepted	""
+50.0	publicparam_custom_super	anonymous	accepted	""
+50.0	protectedparam_custom_args_super	anonymous	accepted	""
+50.0	publicparam_custom_args_super	anonymous	accepted	""
+50.0	visibility_runtime	isTest	accepted	""
+51.0	privateparam_default	named	accepted	""
+51.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+51.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+51.0	protectedparam_default	named	accepted	""
+51.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+51.0	publicparam_default	named	accepted	""
+51.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+51.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+51.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+51.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+51.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+51.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+51.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+51.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+51.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+51.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+51.0	ordinaryprotectedzero_default	named	accepted	""
+51.0	ordinaryprotectedzero_explicit	named	accepted	""
+51.0	ordinaryprotectedzero_super	named	accepted	""
+51.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+51.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+51.0	privateparam_custom	named	accepted	""
+51.0	privateparam_custom_super	named	accepted	""
+51.0	protectedparam_custom	named	accepted	""
+51.0	protectedparam_custom_super	named	accepted	""
+51.0	publicparam_custom	named	accepted	""
+51.0	publicparam_custom_super	named	accepted	""
+51.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+51.0	protectedparam_custom_args_super	named	accepted	""
+51.0	publicparam_custom_args_super	named	accepted	""
+51.0	privateparam_default	anonymous	accepted	""
+51.0	protectedparam_default	anonymous	accepted	""
+51.0	publicparam_default	anonymous	accepted	""
+51.0	ordinaryprotectedzero_default	anonymous	accepted	""
+51.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+51.0	ordinaryprotectedzero_super	anonymous	accepted	""
+51.0	privateparam_custom	anonymous	accepted	""
+51.0	privateparam_custom_super	anonymous	accepted	""
+51.0	protectedparam_custom	anonymous	accepted	""
+51.0	protectedparam_custom_super	anonymous	accepted	""
+51.0	publicparam_custom	anonymous	accepted	""
+51.0	publicparam_custom_super	anonymous	accepted	""
+51.0	protectedparam_custom_args_super	anonymous	accepted	""
+51.0	publicparam_custom_args_super	anonymous	accepted	""
+51.0	visibility_runtime	isTest	accepted	""
+52.0	privateparam_default	named	accepted	""
+52.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+52.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+52.0	protectedparam_default	named	accepted	""
+52.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+52.0	publicparam_default	named	accepted	""
+52.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+52.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+52.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+52.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+52.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+52.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+52.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+52.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+52.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+52.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+52.0	ordinaryprotectedzero_default	named	accepted	""
+52.0	ordinaryprotectedzero_explicit	named	accepted	""
+52.0	ordinaryprotectedzero_super	named	accepted	""
+52.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+52.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+52.0	privateparam_custom	named	accepted	""
+52.0	privateparam_custom_super	named	accepted	""
+52.0	protectedparam_custom	named	accepted	""
+52.0	protectedparam_custom_super	named	accepted	""
+52.0	publicparam_custom	named	accepted	""
+52.0	publicparam_custom_super	named	accepted	""
+52.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+52.0	protectedparam_custom_args_super	named	accepted	""
+52.0	publicparam_custom_args_super	named	accepted	""
+52.0	privateparam_default	anonymous	accepted	""
+52.0	protectedparam_default	anonymous	accepted	""
+52.0	publicparam_default	anonymous	accepted	""
+52.0	ordinaryprotectedzero_default	anonymous	accepted	""
+52.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+52.0	ordinaryprotectedzero_super	anonymous	accepted	""
+52.0	privateparam_custom	anonymous	accepted	""
+52.0	privateparam_custom_super	anonymous	accepted	""
+52.0	protectedparam_custom	anonymous	accepted	""
+52.0	protectedparam_custom_super	anonymous	accepted	""
+52.0	publicparam_custom	anonymous	accepted	""
+52.0	publicparam_custom_super	anonymous	accepted	""
+52.0	protectedparam_custom_args_super	anonymous	accepted	""
+52.0	publicparam_custom_args_super	anonymous	accepted	""
+52.0	visibility_runtime	isTest	accepted	""
+53.0	privateparam_default	named	accepted	""
+53.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+53.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+53.0	protectedparam_default	named	accepted	""
+53.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+53.0	publicparam_default	named	accepted	""
+53.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+53.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+53.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+53.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+53.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+53.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+53.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+53.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+53.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+53.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+53.0	ordinaryprotectedzero_default	named	accepted	""
+53.0	ordinaryprotectedzero_explicit	named	accepted	""
+53.0	ordinaryprotectedzero_super	named	accepted	""
+53.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+53.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+53.0	privateparam_custom	named	accepted	""
+53.0	privateparam_custom_super	named	accepted	""
+53.0	protectedparam_custom	named	accepted	""
+53.0	protectedparam_custom_super	named	accepted	""
+53.0	publicparam_custom	named	accepted	""
+53.0	publicparam_custom_super	named	accepted	""
+53.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+53.0	protectedparam_custom_args_super	named	accepted	""
+53.0	publicparam_custom_args_super	named	accepted	""
+53.0	privateparam_default	anonymous	accepted	""
+53.0	protectedparam_default	anonymous	accepted	""
+53.0	publicparam_default	anonymous	accepted	""
+53.0	ordinaryprotectedzero_default	anonymous	accepted	""
+53.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+53.0	ordinaryprotectedzero_super	anonymous	accepted	""
+53.0	privateparam_custom	anonymous	accepted	""
+53.0	privateparam_custom_super	anonymous	accepted	""
+53.0	protectedparam_custom	anonymous	accepted	""
+53.0	protectedparam_custom_super	anonymous	accepted	""
+53.0	publicparam_custom	anonymous	accepted	""
+53.0	publicparam_custom_super	anonymous	accepted	""
+53.0	protectedparam_custom_args_super	anonymous	accepted	""
+53.0	publicparam_custom_args_super	anonymous	accepted	""
+53.0	visibility_runtime	isTest	accepted	""
+54.0	privateparam_default	named	accepted	""
+54.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+54.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+54.0	protectedparam_default	named	accepted	""
+54.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+54.0	publicparam_default	named	accepted	""
+54.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+54.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+54.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+54.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+54.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+54.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+54.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+54.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+54.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+54.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+54.0	ordinaryprotectedzero_default	named	accepted	""
+54.0	ordinaryprotectedzero_explicit	named	accepted	""
+54.0	ordinaryprotectedzero_super	named	accepted	""
+54.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+54.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+54.0	privateparam_custom	named	accepted	""
+54.0	privateparam_custom_super	named	accepted	""
+54.0	protectedparam_custom	named	accepted	""
+54.0	protectedparam_custom_super	named	accepted	""
+54.0	publicparam_custom	named	accepted	""
+54.0	publicparam_custom_super	named	accepted	""
+54.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+54.0	protectedparam_custom_args_super	named	accepted	""
+54.0	publicparam_custom_args_super	named	accepted	""
+54.0	privateparam_default	anonymous	accepted	""
+54.0	protectedparam_default	anonymous	accepted	""
+54.0	publicparam_default	anonymous	accepted	""
+54.0	ordinaryprotectedzero_default	anonymous	accepted	""
+54.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+54.0	ordinaryprotectedzero_super	anonymous	accepted	""
+54.0	privateparam_custom	anonymous	accepted	""
+54.0	privateparam_custom_super	anonymous	accepted	""
+54.0	protectedparam_custom	anonymous	accepted	""
+54.0	protectedparam_custom_super	anonymous	accepted	""
+54.0	publicparam_custom	anonymous	accepted	""
+54.0	publicparam_custom_super	anonymous	accepted	""
+54.0	protectedparam_custom_args_super	anonymous	accepted	""
+54.0	publicparam_custom_args_super	anonymous	accepted	""
+54.0	visibility_runtime	isTest	accepted	""
+55.0	privateparam_default	named	accepted	""
+55.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+55.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+55.0	protectedparam_default	named	accepted	""
+55.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+55.0	publicparam_default	named	accepted	""
+55.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+55.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+55.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+55.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+55.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+55.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+55.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+55.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+55.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+55.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+55.0	ordinaryprotectedzero_default	named	accepted	""
+55.0	ordinaryprotectedzero_explicit	named	accepted	""
+55.0	ordinaryprotectedzero_super	named	accepted	""
+55.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+55.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+55.0	privateparam_custom	named	accepted	""
+55.0	privateparam_custom_super	named	accepted	""
+55.0	protectedparam_custom	named	accepted	""
+55.0	protectedparam_custom_super	named	accepted	""
+55.0	publicparam_custom	named	accepted	""
+55.0	publicparam_custom_super	named	accepted	""
+55.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+55.0	protectedparam_custom_args_super	named	accepted	""
+55.0	publicparam_custom_args_super	named	accepted	""
+55.0	privateparam_default	anonymous	accepted	""
+55.0	protectedparam_default	anonymous	accepted	""
+55.0	publicparam_default	anonymous	accepted	""
+55.0	ordinaryprotectedzero_default	anonymous	accepted	""
+55.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+55.0	ordinaryprotectedzero_super	anonymous	accepted	""
+55.0	privateparam_custom	anonymous	accepted	""
+55.0	privateparam_custom_super	anonymous	accepted	""
+55.0	protectedparam_custom	anonymous	accepted	""
+55.0	protectedparam_custom_super	anonymous	accepted	""
+55.0	publicparam_custom	anonymous	accepted	""
+55.0	publicparam_custom_super	anonymous	accepted	""
+55.0	protectedparam_custom_args_super	anonymous	accepted	""
+55.0	publicparam_custom_args_super	anonymous	accepted	""
+55.0	visibility_runtime	isTest	accepted	""
+56.0	privateparam_default	named	accepted	""
+56.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+56.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+56.0	protectedparam_default	named	accepted	""
+56.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+56.0	publicparam_default	named	accepted	""
+56.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+56.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+56.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+56.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+56.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+56.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+56.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+56.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+56.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+56.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+56.0	ordinaryprotectedzero_default	named	accepted	""
+56.0	ordinaryprotectedzero_explicit	named	accepted	""
+56.0	ordinaryprotectedzero_super	named	accepted	""
+56.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+56.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+56.0	privateparam_custom	named	accepted	""
+56.0	privateparam_custom_super	named	accepted	""
+56.0	protectedparam_custom	named	accepted	""
+56.0	protectedparam_custom_super	named	accepted	""
+56.0	publicparam_custom	named	accepted	""
+56.0	publicparam_custom_super	named	accepted	""
+56.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+56.0	protectedparam_custom_args_super	named	accepted	""
+56.0	publicparam_custom_args_super	named	accepted	""
+56.0	privateparam_default	anonymous	accepted	""
+56.0	protectedparam_default	anonymous	accepted	""
+56.0	publicparam_default	anonymous	accepted	""
+56.0	ordinaryprotectedzero_default	anonymous	accepted	""
+56.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+56.0	ordinaryprotectedzero_super	anonymous	accepted	""
+56.0	privateparam_custom	anonymous	accepted	""
+56.0	privateparam_custom_super	anonymous	accepted	""
+56.0	protectedparam_custom	anonymous	accepted	""
+56.0	protectedparam_custom_super	anonymous	accepted	""
+56.0	publicparam_custom	anonymous	accepted	""
+56.0	publicparam_custom_super	anonymous	accepted	""
+56.0	protectedparam_custom_args_super	anonymous	accepted	""
+56.0	publicparam_custom_args_super	anonymous	accepted	""
+56.0	visibility_runtime	isTest	accepted	""
+57.0	privateparam_default	named	accepted	""
+57.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+57.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+57.0	protectedparam_default	named	accepted	""
+57.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+57.0	publicparam_default	named	accepted	""
+57.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+57.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+57.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+57.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+57.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+57.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+57.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+57.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+57.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+57.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+57.0	ordinaryprotectedzero_default	named	accepted	""
+57.0	ordinaryprotectedzero_explicit	named	accepted	""
+57.0	ordinaryprotectedzero_super	named	accepted	""
+57.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+57.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+57.0	privateparam_custom	named	accepted	""
+57.0	privateparam_custom_super	named	accepted	""
+57.0	protectedparam_custom	named	accepted	""
+57.0	protectedparam_custom_super	named	accepted	""
+57.0	publicparam_custom	named	accepted	""
+57.0	publicparam_custom_super	named	accepted	""
+57.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+57.0	protectedparam_custom_args_super	named	accepted	""
+57.0	publicparam_custom_args_super	named	accepted	""
+57.0	privateparam_default	anonymous	accepted	""
+57.0	protectedparam_default	anonymous	accepted	""
+57.0	publicparam_default	anonymous	accepted	""
+57.0	ordinaryprotectedzero_default	anonymous	accepted	""
+57.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+57.0	ordinaryprotectedzero_super	anonymous	accepted	""
+57.0	privateparam_custom	anonymous	accepted	""
+57.0	privateparam_custom_super	anonymous	accepted	""
+57.0	protectedparam_custom	anonymous	accepted	""
+57.0	protectedparam_custom_super	anonymous	accepted	""
+57.0	publicparam_custom	anonymous	accepted	""
+57.0	publicparam_custom_super	anonymous	accepted	""
+57.0	protectedparam_custom_args_super	anonymous	accepted	""
+57.0	publicparam_custom_args_super	anonymous	accepted	""
+57.0	visibility_runtime	isTest	accepted	""
+58.0	privateparam_default	named	accepted	""
+58.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+58.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+58.0	protectedparam_default	named	accepted	""
+58.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+58.0	publicparam_default	named	accepted	""
+58.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+58.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+58.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+58.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+58.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+58.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+58.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+58.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+58.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+58.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+58.0	ordinaryprotectedzero_default	named	accepted	""
+58.0	ordinaryprotectedzero_explicit	named	accepted	""
+58.0	ordinaryprotectedzero_super	named	accepted	""
+58.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+58.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+58.0	privateparam_custom	named	accepted	""
+58.0	privateparam_custom_super	named	accepted	""
+58.0	protectedparam_custom	named	accepted	""
+58.0	protectedparam_custom_super	named	accepted	""
+58.0	publicparam_custom	named	accepted	""
+58.0	publicparam_custom_super	named	accepted	""
+58.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+58.0	protectedparam_custom_args_super	named	accepted	""
+58.0	publicparam_custom_args_super	named	accepted	""
+58.0	privateparam_default	anonymous	accepted	""
+58.0	protectedparam_default	anonymous	accepted	""
+58.0	publicparam_default	anonymous	accepted	""
+58.0	ordinaryprotectedzero_default	anonymous	accepted	""
+58.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+58.0	ordinaryprotectedzero_super	anonymous	accepted	""
+58.0	privateparam_custom	anonymous	accepted	""
+58.0	privateparam_custom_super	anonymous	accepted	""
+58.0	protectedparam_custom	anonymous	accepted	""
+58.0	protectedparam_custom_super	anonymous	accepted	""
+58.0	publicparam_custom	anonymous	accepted	""
+58.0	publicparam_custom_super	anonymous	accepted	""
+58.0	protectedparam_custom_args_super	anonymous	accepted	""
+58.0	publicparam_custom_args_super	anonymous	accepted	""
+58.0	visibility_runtime	isTest	accepted	""
+59.0	privateparam_default	named	accepted	""
+59.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+59.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+59.0	protectedparam_default	named	accepted	""
+59.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+59.0	publicparam_default	named	accepted	""
+59.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+59.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+59.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+59.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+59.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+59.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+59.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+59.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+59.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+59.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+59.0	ordinaryprotectedzero_default	named	accepted	""
+59.0	ordinaryprotectedzero_explicit	named	accepted	""
+59.0	ordinaryprotectedzero_super	named	accepted	""
+59.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+59.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+59.0	privateparam_custom	named	accepted	""
+59.0	privateparam_custom_super	named	accepted	""
+59.0	protectedparam_custom	named	accepted	""
+59.0	protectedparam_custom_super	named	accepted	""
+59.0	publicparam_custom	named	accepted	""
+59.0	publicparam_custom_super	named	accepted	""
+59.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+59.0	protectedparam_custom_args_super	named	accepted	""
+59.0	publicparam_custom_args_super	named	accepted	""
+59.0	privateparam_default	anonymous	accepted	""
+59.0	protectedparam_default	anonymous	accepted	""
+59.0	publicparam_default	anonymous	accepted	""
+59.0	ordinaryprotectedzero_default	anonymous	accepted	""
+59.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+59.0	ordinaryprotectedzero_super	anonymous	accepted	""
+59.0	privateparam_custom	anonymous	accepted	""
+59.0	privateparam_custom_super	anonymous	accepted	""
+59.0	protectedparam_custom	anonymous	accepted	""
+59.0	protectedparam_custom_super	anonymous	accepted	""
+59.0	publicparam_custom	anonymous	accepted	""
+59.0	publicparam_custom_super	anonymous	accepted	""
+59.0	protectedparam_custom_args_super	anonymous	accepted	""
+59.0	publicparam_custom_args_super	anonymous	accepted	""
+59.0	visibility_runtime	isTest	accepted	""
+60.0	privateparam_default	named	accepted	""
+60.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+60.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+60.0	protectedparam_default	named	accepted	""
+60.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+60.0	publicparam_default	named	accepted	""
+60.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+60.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+60.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+60.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+60.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+60.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+60.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+60.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+60.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+60.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+60.0	ordinaryprotectedzero_default	named	accepted	""
+60.0	ordinaryprotectedzero_explicit	named	accepted	""
+60.0	ordinaryprotectedzero_super	named	accepted	""
+60.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+60.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+60.0	privateparam_custom	named	accepted	""
+60.0	privateparam_custom_super	named	accepted	""
+60.0	protectedparam_custom	named	accepted	""
+60.0	protectedparam_custom_super	named	accepted	""
+60.0	publicparam_custom	named	accepted	""
+60.0	publicparam_custom_super	named	accepted	""
+60.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+60.0	protectedparam_custom_args_super	named	accepted	""
+60.0	publicparam_custom_args_super	named	accepted	""
+60.0	privateparam_default	anonymous	accepted	""
+60.0	protectedparam_default	anonymous	accepted	""
+60.0	publicparam_default	anonymous	accepted	""
+60.0	ordinaryprotectedzero_default	anonymous	accepted	""
+60.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+60.0	ordinaryprotectedzero_super	anonymous	accepted	""
+60.0	privateparam_custom	anonymous	accepted	""
+60.0	privateparam_custom_super	anonymous	accepted	""
+60.0	protectedparam_custom	anonymous	accepted	""
+60.0	protectedparam_custom_super	anonymous	accepted	""
+60.0	publicparam_custom	anonymous	accepted	""
+60.0	publicparam_custom_super	anonymous	accepted	""
+60.0	protectedparam_custom_args_super	anonymous	accepted	""
+60.0	publicparam_custom_args_super	anonymous	accepted	""
+60.0	visibility_runtime	isTest	accepted	""
+61.0	privateparam_default	named	accepted	""
+61.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+61.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+61.0	protectedparam_default	named	accepted	""
+61.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+61.0	publicparam_default	named	accepted	""
+61.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+61.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+61.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+61.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+61.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+61.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+61.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+61.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+61.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+61.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+61.0	ordinaryprotectedzero_default	named	accepted	""
+61.0	ordinaryprotectedzero_explicit	named	accepted	""
+61.0	ordinaryprotectedzero_super	named	accepted	""
+61.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+61.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+61.0	privateparam_custom	named	accepted	""
+61.0	privateparam_custom_super	named	accepted	""
+61.0	protectedparam_custom	named	accepted	""
+61.0	protectedparam_custom_super	named	accepted	""
+61.0	publicparam_custom	named	accepted	""
+61.0	publicparam_custom_super	named	accepted	""
+61.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+61.0	protectedparam_custom_args_super	named	accepted	""
+61.0	publicparam_custom_args_super	named	accepted	""
+61.0	privateparam_default	anonymous	accepted	""
+61.0	protectedparam_default	anonymous	accepted	""
+61.0	publicparam_default	anonymous	accepted	""
+61.0	ordinaryprotectedzero_default	anonymous	accepted	""
+61.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+61.0	ordinaryprotectedzero_super	anonymous	accepted	""
+61.0	privateparam_custom	anonymous	accepted	""
+61.0	privateparam_custom_super	anonymous	accepted	""
+61.0	protectedparam_custom	anonymous	accepted	""
+61.0	protectedparam_custom_super	anonymous	accepted	""
+61.0	publicparam_custom	anonymous	accepted	""
+61.0	publicparam_custom_super	anonymous	accepted	""
+61.0	protectedparam_custom_args_super	anonymous	accepted	""
+61.0	publicparam_custom_args_super	anonymous	accepted	""
+61.0	visibility_runtime	isTest	accepted	""
+63.0	privateparam_default	named	accepted	""
+63.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+63.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+63.0	protectedparam_default	named	accepted	""
+63.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+63.0	publicparam_default	named	accepted	""
+63.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+63.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+63.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+63.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+63.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+63.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+63.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+63.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+63.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+63.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+63.0	ordinaryprotectedzero_default	named	accepted	""
+63.0	ordinaryprotectedzero_explicit	named	accepted	""
+63.0	ordinaryprotectedzero_super	named	accepted	""
+63.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+63.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+63.0	privateparam_custom	named	accepted	""
+63.0	privateparam_custom_super	named	accepted	""
+63.0	protectedparam_custom	named	accepted	""
+63.0	protectedparam_custom_super	named	accepted	""
+63.0	publicparam_custom	named	accepted	""
+63.0	publicparam_custom_super	named	accepted	""
+63.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+63.0	protectedparam_custom_args_super	named	accepted	""
+63.0	publicparam_custom_args_super	named	accepted	""
+63.0	privateparam_default	anonymous	accepted	""
+63.0	protectedparam_default	anonymous	accepted	""
+63.0	publicparam_default	anonymous	accepted	""
+63.0	ordinaryprotectedzero_default	anonymous	accepted	""
+63.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+63.0	ordinaryprotectedzero_super	anonymous	accepted	""
+63.0	privateparam_custom	anonymous	accepted	""
+63.0	privateparam_custom_super	anonymous	accepted	""
+63.0	protectedparam_custom	anonymous	accepted	""
+63.0	protectedparam_custom_super	anonymous	accepted	""
+63.0	publicparam_custom	anonymous	accepted	""
+63.0	publicparam_custom_super	anonymous	accepted	""
+63.0	protectedparam_custom_args_super	anonymous	accepted	""
+63.0	publicparam_custom_args_super	anonymous	accepted	""
+63.0	visibility_runtime	isTest	accepted	""
+64.0	privateparam_default	named	accepted	""
+64.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+64.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+64.0	protectedparam_default	named	accepted	""
+64.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+64.0	publicparam_default	named	accepted	""
+64.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+64.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+64.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+64.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+64.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+64.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+64.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+64.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+64.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+64.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+64.0	ordinaryprotectedzero_default	named	accepted	""
+64.0	ordinaryprotectedzero_explicit	named	accepted	""
+64.0	ordinaryprotectedzero_super	named	accepted	""
+64.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+64.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+64.0	privateparam_custom	named	accepted	""
+64.0	privateparam_custom_super	named	accepted	""
+64.0	protectedparam_custom	named	accepted	""
+64.0	protectedparam_custom_super	named	accepted	""
+64.0	publicparam_custom	named	accepted	""
+64.0	publicparam_custom_super	named	accepted	""
+64.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+64.0	protectedparam_custom_args_super	named	accepted	""
+64.0	publicparam_custom_args_super	named	accepted	""
+64.0	privateparam_default	anonymous	accepted	""
+64.0	protectedparam_default	anonymous	accepted	""
+64.0	publicparam_default	anonymous	accepted	""
+64.0	ordinaryprotectedzero_default	anonymous	accepted	""
+64.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+64.0	ordinaryprotectedzero_super	anonymous	accepted	""
+64.0	privateparam_custom	anonymous	accepted	""
+64.0	privateparam_custom_super	anonymous	accepted	""
+64.0	protectedparam_custom	anonymous	accepted	""
+64.0	protectedparam_custom_super	anonymous	accepted	""
+64.0	publicparam_custom	anonymous	accepted	""
+64.0	publicparam_custom_super	anonymous	accepted	""
+64.0	protectedparam_custom_args_super	anonymous	accepted	""
+64.0	publicparam_custom_args_super	anonymous	accepted	""
+64.0	visibility_runtime	isTest	accepted	""
+65.0	privateparam_default	named	accepted	""
+65.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+65.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+65.0	protectedparam_default	named	accepted	""
+65.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+65.0	publicparam_default	named	accepted	""
+65.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+65.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+65.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+65.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+65.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+65.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+65.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+65.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+65.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+65.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+65.0	ordinaryprotectedzero_default	named	accepted	""
+65.0	ordinaryprotectedzero_explicit	named	accepted	""
+65.0	ordinaryprotectedzero_super	named	accepted	""
+65.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+65.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+65.0	privateparam_custom	named	accepted	""
+65.0	privateparam_custom_super	named	accepted	""
+65.0	protectedparam_custom	named	accepted	""
+65.0	protectedparam_custom_super	named	accepted	""
+65.0	publicparam_custom	named	accepted	""
+65.0	publicparam_custom_super	named	accepted	""
+65.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+65.0	protectedparam_custom_args_super	named	accepted	""
+65.0	publicparam_custom_args_super	named	accepted	""
+65.0	privateparam_default	anonymous	accepted	""
+65.0	protectedparam_default	anonymous	accepted	""
+65.0	publicparam_default	anonymous	accepted	""
+65.0	ordinaryprotectedzero_default	anonymous	accepted	""
+65.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+65.0	ordinaryprotectedzero_super	anonymous	accepted	""
+65.0	privateparam_custom	anonymous	accepted	""
+65.0	privateparam_custom_super	anonymous	accepted	""
+65.0	protectedparam_custom	anonymous	accepted	""
+65.0	protectedparam_custom_super	anonymous	accepted	""
+65.0	publicparam_custom	anonymous	accepted	""
+65.0	publicparam_custom_super	anonymous	accepted	""
+65.0	protectedparam_custom_args_super	anonymous	accepted	""
+65.0	publicparam_custom_args_super	anonymous	accepted	""
+65.0	visibility_runtime	isTest	accepted	""
+66.0	privateparam_default	named	accepted	""
+66.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+66.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+66.0	protectedparam_default	named	accepted	""
+66.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+66.0	publicparam_default	named	accepted	""
+66.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+66.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+66.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+66.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+66.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+66.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+66.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+66.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+66.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+66.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+66.0	ordinaryprotectedzero_default	named	accepted	""
+66.0	ordinaryprotectedzero_explicit	named	accepted	""
+66.0	ordinaryprotectedzero_super	named	accepted	""
+66.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+66.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+66.0	privateparam_custom	named	accepted	""
+66.0	privateparam_custom_super	named	accepted	""
+66.0	protectedparam_custom	named	accepted	""
+66.0	protectedparam_custom_super	named	accepted	""
+66.0	publicparam_custom	named	accepted	""
+66.0	publicparam_custom_super	named	accepted	""
+66.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+66.0	protectedparam_custom_args_super	named	accepted	""
+66.0	publicparam_custom_args_super	named	accepted	""
+66.0	privateparam_default	anonymous	accepted	""
+66.0	protectedparam_default	anonymous	accepted	""
+66.0	publicparam_default	anonymous	accepted	""
+66.0	ordinaryprotectedzero_default	anonymous	accepted	""
+66.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+66.0	ordinaryprotectedzero_super	anonymous	accepted	""
+66.0	privateparam_custom	anonymous	accepted	""
+66.0	privateparam_custom_super	anonymous	accepted	""
+66.0	protectedparam_custom	anonymous	accepted	""
+66.0	protectedparam_custom_super	anonymous	accepted	""
+66.0	publicparam_custom	anonymous	accepted	""
+66.0	publicparam_custom_super	anonymous	accepted	""
+66.0	protectedparam_custom_args_super	anonymous	accepted	""
+66.0	publicparam_custom_args_super	anonymous	accepted	""
+66.0	visibility_runtime	isTest	accepted	""
+68.0	privateparam_default	named	accepted	""
+68.0	privateparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+68.0	privateparam_super	named	rejected	System exception constructor already defined: void <init>()
+68.0	protectedparam_default	named	accepted	""
+68.0	protectedparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+68.0	publicparam_default	named	accepted	""
+68.0	publicparam_explicit	named	rejected	System exception constructor already defined: void <init>()
+68.0	privatezero_default	named	rejected	Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | Method is not visible: void PrivateZeroException.<init>() | System exception constructor already defined: void <init>()
+68.0	privatezero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+68.0	privatezero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>() | Method is not visible: void PrivateZeroException.<init>()
+68.0	protectedzero_default	named	rejected	"Dependent class is invalid and needs recompilation:
+ Class ProtectedZeroException : System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()"
+68.0	protectedzero_explicit	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+68.0	protectedzero_super	named	rejected	System exception constructor already defined: void <init>() | System exception constructor already defined: void <init>()
+68.0	ordinaryprivatezero_default	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+68.0	ordinaryprivatezero_explicit	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+68.0	ordinaryprivatezero_super	named	rejected	Method is not visible: void OrdinaryPrivateZeroBase.<init>()
+68.0	ordinaryprotectedzero_default	named	accepted	""
+68.0	ordinaryprotectedzero_explicit	named	accepted	""
+68.0	ordinaryprotectedzero_super	named	accepted	""
+68.0	ordinaryprivateparam_default	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+68.0	ordinaryprivateparam_explicit	named	rejected	No default constructor available in super type: OrdinaryPrivateParamBase
+68.0	privateparam_custom	named	accepted	""
+68.0	privateparam_custom_super	named	accepted	""
+68.0	protectedparam_custom	named	accepted	""
+68.0	protectedparam_custom_super	named	accepted	""
+68.0	publicparam_custom	named	accepted	""
+68.0	publicparam_custom_super	named	accepted	""
+68.0	privateparam_custom_args_super	named	rejected	Method is not visible: void PrivateParamException.<init>(String, Integer)
+68.0	protectedparam_custom_args_super	named	accepted	""
+68.0	publicparam_custom_args_super	named	accepted	""
+68.0	privateparam_default	anonymous	accepted	""
+68.0	protectedparam_default	anonymous	accepted	""
+68.0	publicparam_default	anonymous	accepted	""
+68.0	ordinaryprotectedzero_default	anonymous	accepted	""
+68.0	ordinaryprotectedzero_explicit	anonymous	accepted	""
+68.0	ordinaryprotectedzero_super	anonymous	accepted	""
+68.0	privateparam_custom	anonymous	accepted	""
+68.0	privateparam_custom_super	anonymous	accepted	""
+68.0	protectedparam_custom	anonymous	accepted	""
+68.0	protectedparam_custom_super	anonymous	accepted	""
+68.0	publicparam_custom	anonymous	accepted	""
+68.0	publicparam_custom_super	anonymous	accepted	""
+68.0	protectedparam_custom_args_super	anonymous	accepted	""
+68.0	publicparam_custom_args_super	anonymous	accepted	""
+68.0	visibility_runtime	isTest	accepted	""

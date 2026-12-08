@@ -2,13 +2,13 @@ package apextest
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"testing"
 )
 
 // The native Knowledge rows were captured through REST describe and query.
-// They do not establish Apex describe or SOQL behavior. Preserve and validate
-// the evidence here while the Apex replay is parked pending route-matched rows.
+// Saved Apex probes have their own fixture and replay.
 func TestKnowledgeVersionFieldsNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/knowledge_version_fields/"
 	f, err := os.Open(dir + "org.tsv")
@@ -45,10 +45,10 @@ func TestKnowledgeVersionFieldsNativeConformance(t *testing.T) {
 	if len(apis) == 0 {
 		t.Fatal("no native rows")
 	}
-	for _, api := range []string{"57.0", "58.0", "59.0", "60.0", "61.0", "62.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		if !apis[api] || len(describe[api])+len(soql[api]) == 0 {
 			t.Fatalf("missing REST evidence for %s", api)
 		}
 	}
-	t.Log("parked REST-to-Apex replay: no route-matched Apex boundary evidence")
 }

@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -867,11 +868,23 @@ func validateRequired(definition storage.ObjectDefinition, record storage.Record
 }
 
 const (
-	scorecardObject materializedDMLObject = "Scorecard"
-	workTypeObject  materializedDMLObject = "WorkType"
+	announcementObject    materializedDMLObject = "Announcement"
+	feedItemObject        materializedDMLObject = "FeedItem"
+	liveChatVisitorObject materializedDMLObject = "LiveChatVisitor"
+	scorecardObject       materializedDMLObject = "Scorecard"
+	workTypeObject        materializedDMLObject = "WorkType"
 )
 
 func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, record storage.Record, duplicateReportSet bool) error {
+	if materializedDMLObject(definition.APIName) == feedItemObject && e.SavedApexTest &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(e.ApexSourceVersion) && e.Org.HasFeature(project.PlainDeveloperObjectShape) &&
+		missingInsertField(record, "Body") {
+		kind, _ := record.GetField("Type")
+		if strings.EqualFold(kind.String, "TextPost") || kind.String == "" && missingInsertField(record, "LinkUrl") &&
+			missingInsertField(record, "ContentData") && missingInsertField(record, "RelatedRecordId") {
+			return missingStandardInsertFields(record, "Body")
+		}
+	}
 	// Service appointments require their parent independently of the
 	// scheduling window. The dates may be omitted or explicitly null.
 	if strings.EqualFold(definition.APIName, "ServiceAppointment") && missingInsertField(record, "ParentRecordId") {
@@ -933,7 +946,7 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 			version = e.Org.APIVersion
 		}
 		fields := []string{"MessagingChannelId", "MessagingEndUserId"}
-		if (apexversion.Range{Since: 68, Until: 69}).Allows(version) {
+		if (apexversion.Range{Since: 50, Until: 69}).Allows(version) {
 			fields = append(fields, "Status")
 		}
 		if err := missingStandardInsertFields(record, fields...); err != nil {
@@ -985,12 +998,19 @@ func (e *Engine) validateRequiredInsert(definition storage.ObjectDefinition, rec
 			return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"CommunityId"}, "Required fields are missing: [CommunityId]")
 		}
 	}
+	if materializedDMLObject(definition.APIName) == liveChatVisitorObject &&
+		!e.Org.HasFeature(project.UnspecifiedStandardFieldShape) && !e.Org.HasFeature("LiveAgentEnabled") {
+		return dmlErrorf("INSUFFICIENT_ACCESS_OR_READONLY", []string{"Id"}, "You can't create or update this record because Live Agent isn't configured in your org. You can still view and delete existing records.")
+	}
 	if strings.EqualFold(definition.APIName, "MessagingChannel") && !e.Org.HasFeature("LiveMessageEnabled") {
 		version, _ := apexversion.Major(e.Org.APIVersion)
 		if version >= 62 && version <= 68 {
 			return validateDisabledMessagingChannelInsert(definition, record)
 		}
 		return dmlErrorf("UNKNOWN_EXCEPTION", []string{"MessageType"}, "MessagingDisabled")
+	}
+	if err := e.validateRequiredPaymentFields(definition, record); err != nil {
+		return err
 	}
 	if err := validateRequiredWithInsertDefaults(definition, record, e.Org, e.Options.ApexMultirowInput); err != nil {
 		return err
@@ -1803,6 +1823,12 @@ func (e *Engine) validateReferencesWithLoadedView(definition storage.ObjectDefin
 						return dmlErrorf("INVALID_CROSS_REFERENCE_KEY", []string{name}, "Record Type ID: this ID value isn't valid for the user: %s", id)
 					}
 				}
+				if !update && !parent.System.IsDeleted && materializedDMLObject(definition.APIName) == announcementObject && name == "FeedItemId" {
+					postType, _ := parent.GetField("Type")
+					if postType.String != "AdvancedTextPost" {
+						return dmlErrorf("INVALID_OPERATION", nil, "Error: You can create an announcement only with the AdvancedTextPost feed item type.")
+					}
+				}
 				if update && e.AnonymousApex && (e.ApexSourceVersion == "50.0" || e.ApexSourceVersion == "62.0" || e.ApexSourceVersion == "68.0") &&
 					strings.EqualFold(name, "ContactId") && strings.EqualFold(definition.APIName, "Asset") && strings.EqualFold(canonical, "Contact") {
 					if err := validateAssetContactParent(parent); err != nil {
@@ -1950,24 +1976,36 @@ func (e *Engine) validateUnmatchedLookupInsertTarget(definition storage.ObjectDe
 			return dmlErrorf("MALFORMED_ID", []string{name}, "%s: id value of incorrect type: %s", name, id)
 		}
 	}
-	if storage.ValidateID(id) != nil {
-		return nil
-	}
 	if strings.HasPrefix(string(id), parent.KeyPrefix) {
-		return inaccessibleLookupIDError(id)
+		if storage.ValidateID(id) == nil {
+			return inaccessibleLookupIDError(id)
+		}
+		return nil
 	}
 	// The wrong-type probe covers a declared custom parent in Apex.
 	if !customChild || !e.Options.ApexValidateCustomLookupInsert || !hasSuffixFold(target, "__c") || storage.IsCustomSettingDefinition(parent) {
 		return nil
 	}
-	if e.Org.HasDMLKeyPrefix(string(id[:3])) {
-		label := field.Label
-		if label == "" {
-			label = name
-		}
-		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{name}, "%s: id value of incorrect type: %s", label, storage.ID18(string(id)))
+	if len(id) != 15 && len(id) != 18 {
+		return nil
 	}
-	return nil
+	// At APIs 50–53 a cast Id may contain punctuation. Its key prefix
+	// still identifies the referenced type when Apex assigns the lookup.
+	if storage.ValidateID(id) != nil && !(apexversion.Range{Since: 50, Until: 54}).Allows(e.ApexSourceVersion) {
+		return nil
+	}
+	if !e.Org.HasDMLKeyPrefix(string(id[:3])) {
+		return nil
+	}
+	label := field.Label
+	if label == "" {
+		label = name
+	}
+	status := "FIELD_INTEGRITY_EXCEPTION"
+	if len(id) == 18 && storage.ID18(string(id[:15])) != string(id) {
+		status = "MALFORMED_ID"
+	}
+	return dmlErrorf(status, []string{name}, "%s: id value of incorrect type: %s", label, storage.ID18(string(id)))
 }
 
 // Both lookup checks validate the ID before reporting it.

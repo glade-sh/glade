@@ -1,0 +1,9 @@
+Salesforce CLI scratch-org capture, 2026-12-02 UTC.
+Synthetic Apex and metadata on disposable scratch orgs. The profile column identifies the scratch definition for each row.
+ApexClass.ApiVersion was verified through the Tooling API for every test class and helper. All deployments succeeded.
+Each test observer records its result via an assertion. The stage column distinguishes deployment diagnostics from executed methods.
+Source templates and scratch definitions: internal/apextest/testdata/saved_neighbor_routes/.
+Capture intervals (deploy result through test result, UTC):
+  commerce: 14:15:16 to 14:18:47
+  construct: 14:17:19 to 14:17:44
+The Developer and Enterprise scratch orgs created for this capture were deleted and their absence was verified.

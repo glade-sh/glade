@@ -22,6 +22,7 @@ func TestStandardFieldSupplementInlineNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	nativeRowCount := len(rows)
 	// Exercise the version boundary and the system-mode escape for both
 	// clauses alongside the captured implicit-mode rejections.
 	for _, clause := range []string{"order", "where"} {
@@ -30,13 +31,16 @@ func TestStandardFieldSupplementInlineNativeConformance(t *testing.T) {
 			rows = append(rows, []string{version, "istest-inline-system-" + clause, "query=ok"})
 		}
 	}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		clause, ok := strings.CutPrefix(row[1], "istest-inline-")
 		if !ok {
 			continue
 		}
 		version := row[0]
 		t.Run(clause+"/"+version, func(t *testing.T) {
+			if i+1 < nativeRowCount {
+				t.Logf("NATIVE %s %s/org.tsv:%d %s %s", row[2], dir, i+2, row[1], version)
+			}
 			source, systemMode := strings.CutPrefix(clause, "system-")
 			body, err := os.ReadFile(filepath.Join(dir, "inline-"+source+".apex"))
 			if err != nil {
@@ -51,6 +55,7 @@ func TestStandardFieldSupplementInlineNativeConformance(t *testing.T) {
 				}
 			}
 			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, version))
 			class := filepath.Join(root, "force-app/main/default/classes/LeadInlineQueryTest.cls")
 			writeFile(t, class, "@IsTest private class LeadInlineQueryTest { @IsTest static void observe() {\n"+text+"\n} }\n")

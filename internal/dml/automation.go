@@ -4,10 +4,12 @@ import (
 	"errors"
 	"fmt"
 	"html"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf16"
 
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -373,13 +375,13 @@ func flowStepsBeforeSaveSafe(steps []storage.FlowStep, allowApexActions bool) bo
 }
 
 func flowStepsBeforeSaveSafeWithTargets(steps []storage.FlowStep, allowApexActions, allowDeleteEffects bool, targets map[string][]storage.FlowStep) bool {
-	// An explicit delete flow may create records from decision branches (native
-	// flow_null_comparisons before_delete rows). A flow that also reads Get
-	// Records output keeps the root-only boundary: no native row covers lookup
-	// criteria that gate a create (TestFlowDeleteLookupEqualityProjectRoutes).
-	nestedCreates := allowDeleteEffects && flowStepsSatisfyWithLoopBodies(steps, targets, func(step storage.FlowStep, _ bool) bool {
-		return step.Kind != "recordLookup"
-	}, true)
+	// Without a lookup, explicit before-delete flows can create records on
+	// either decision branch. Get Records followed by a decision additionally
+	// requires a supported criterion on the returned record.
+	nestedCreates := allowDeleteEffects && (flowDeleteLookupDecisionSupported(steps, targets) ||
+		flowStepsSatisfyWithLoopBodies(steps, targets, func(step storage.FlowStep, _ bool) bool {
+			return step.Kind != "recordLookup"
+		}, true))
 	return flowStepsSatisfyWithLoopBodies(steps, targets, func(step storage.FlowStep, root bool) bool {
 		switch step.Kind {
 		case "fieldUpdate", "assignment", "recordLookup", "customError", "decision":
@@ -928,12 +930,31 @@ type flowFrame struct {
 	autolaunched bool
 	// userMode marks an interview of a Flow with runInMode UserMode.
 	userMode                bool
+	lookupSharing           flowLookupSharing
 	outputAssignmentLookups map[string]bool
 	// Automatic single-output Apex results belong to this interview.
 	actionOutputs         map[string]storage.Value
 	preparedAction        *flowPreparedAction
 	batchUpdatedFields    map[string]bool
 	batchLaterFieldUpdate bool
+}
+
+// flowLookupSharing records the effective Get Records policy for an interview.
+type flowLookupSharing struct {
+	visible  func(objectName string, record storage.Record) bool
+	enforced bool
+}
+
+func (sharing flowLookupSharing) forMode(runInMode string) flowLookupSharing {
+	switch strings.ToLower(strings.TrimSpace(runInMode)) {
+	case "systemmodewithsharing":
+		sharing.enforced = sharing.visible != nil
+	case "", "defaultmode":
+		// A default-mode flow inherits the caller's effective mode.
+	default:
+		sharing.enforced = false
+	}
+	return sharing
 }
 
 // A prepared result is consumed once by the original action node. Nested
@@ -3230,11 +3251,16 @@ func (e *Engine) executeFlowEmailSimple(flowName string, action storage.FlowActi
 	if err := e.flowEmailOrgWideSenderFault(action, inputs); err != nil {
 		return err
 	}
-	if handled, err := e.flowEmailToRecipientID(flowName, action, inputs, frame); handled {
+	if err := e.flowEmailCapacityFault(action, inputs, frame); err != nil {
 		return err
 	}
 	isAlert := strings.EqualFold(action.ActionType, "emailAlert") || strings.EqualFold(action.ActionName, "emailAlert")
+	recipientID := strings.TrimSpace(workflowValueString(inputs["recipientid"]))
+	interviewRecipient := frame != nil && frame.autolaunched && recipientID != ""
 	if (!isAlert || frame != nil && frame.autolaunched) && !flowEmailLogOnSend(inputs["logemailonsend"]) {
+		if interviewRecipient {
+			return &FlowActionInputError{Cause: errors.New("0 recipients\n")}
+		}
 		// Send Email records an EmailMessage only when logEmailOnSend is true.
 		e.traceAutomation("apex.flow.email", map[string]any{
 			"flow":   flowName,
@@ -3242,6 +3268,23 @@ func (e *Engine) executeFlowEmailSimple(flowName string, action storage.FlowActi
 			"record": string(source.ID),
 			"logged": false,
 		})
+		return nil
+	}
+	relatedID := strings.TrimSpace(workflowValueString(inputs["relatedrecordid"]))
+	addresses := workflowValueString(inputs["emailaddresses"])
+	addressedRecord := !isAlert && recipientID == "" && relatedID != "" && strings.TrimSpace(addresses) != ""
+	if interviewRecipient || addressedRecord {
+		publish := e.bufferChanges()
+		snapshot := e.flowEmailActivityNeedsSnapshot(addressedRecord)
+		finish := e.beginDMLTransaction(snapshot, snapshot || e.duplicates.insertMatched)
+		err := finish(e.insertFlowEmailActivity(flowName, action, inputs, recipientID, relatedID, source.ID))
+		publish(err == nil)
+		if err != nil {
+			if fault, ok := err.(*flowElementFault); ok {
+				return fault
+			}
+			return dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow action %s emailSimple failed: %v", action.Name, err)
+		}
 		return nil
 	}
 	storage.EnsureStandardObject(e.Org, "EmailMessage")
@@ -3793,6 +3836,7 @@ func (e *Engine) executeFlowSubflow(subflow storage.FlowSubflow, source storage.
 func (e *Engine) subflowInputFrame(rule storage.FlowRule, subflow storage.FlowSubflow, source storage.Record, sourceDefinition storage.ObjectDefinition, frame *flowFrame) *flowFrame {
 	subflowFrame := newFlowFrame()
 	subflowFrame.autolaunched = frame.autolaunched
+	subflowFrame.lookupSharing = frame.lookupSharing.forMode(rule.RunInMode)
 	subflowFrame.stepTargets = rule.StepTargets
 	subflowFrame.textTemplates = cloneFlowTextTemplates(rule.TextTemplates)
 	flowCoreSeedScalarDefaults(rule.Variables, subflowFrame)
@@ -4246,7 +4290,8 @@ func (e *Engine) flowRecordLookupRecords(lookup storage.FlowRecordLookup, source
 		strings.EqualFold(frame.afterSaveTrigger, "Create") && flowCapturedPricebookNameLookup(lookup, targetName))
 	var records []storage.Record
 	for _, candidate := range target.Records {
-		if candidate.System.IsDeleted || !e.flowRecordVisible(frame, targetName, candidate) {
+		if candidate.System.IsDeleted || !e.flowRecordVisible(frame, targetName, candidate) ||
+			frame != nil && frame.lookupSharing.enforced && !frame.lookupSharing.visible(targetName, candidate) {
 			continue
 		}
 		disjunction := strings.EqualFold(lookup.CriteriaLogic, "or") && len(lookup.Criteria) > 0
@@ -5033,47 +5078,63 @@ func flowEmailLogOnSend(value storage.Value) bool {
 	return strings.EqualFold(strings.TrimSpace(workflowValueString(value)), "true")
 }
 
-// flowEmailToRecipientID handles an interview Send Email action addressed by
-// recipientId (flow_email_log_activity). A Contact or Lead recipient with
-// logEmailOnSend true records a sent EmailMessage and a completed Email task;
-// with logging off the action finds no recipient and the interview faults.
-func (e *Engine) flowEmailToRecipientID(flowName string, action storage.FlowAction, inputs map[string]storage.Value, frame *flowFrame) (bool, error) {
-	recipient, ok := inputs["recipientid"]
-	if !ok || recipient.Kind == storage.ValueNull || frame == nil || !frame.autolaunched {
-		return false, nil
+// Salesforce abbreviates the Task copy to 255 UTF-16 units, including the
+// ellipsis. The EmailMessage keeps the full subject.
+func flowEmailTaskSubject(subject string) string {
+	const maxUnits = 255
+	const suffix = "..."
+	prefixed := "Email: " + subject
+	if len(prefixed) <= maxUnits {
+		return prefixed
 	}
-	recipientID := strings.TrimSpace(workflowValueString(recipient))
-	if recipientID == "" {
-		return false, nil
+	units := utf16.Encode([]rune(prefixed))
+	if len(units) <= maxUnits {
+		return prefixed
 	}
-	if !flowEmailLogOnSend(inputs["logemailonsend"]) {
-		return true, &FlowActionInputError{Cause: errors.New("0 recipients\n")}
+	return string(utf16.Decode(units[:maxUnits-len(suffix)])) + suffix
+}
+
+// A prepared activity only writes the Task, message, and generated recipients.
+// Schema changes, automation, and roll-up updates can also modify state that
+// the record journal does not track.
+func (e *Engine) flowEmailActivityNeedsSnapshot(addressed bool) bool {
+	for _, name := range []string{"Task", "EmailMessage"} {
+		if !storage.StandardObjectPrepared(e.Org, name) ||
+			!e.DeferAutomation && hasObjectAutomation(e.Org.Objects[name].Definition) ||
+			len(e.summaryRelationsForChild(name)) != 0 {
+			return true
+		}
 	}
-	related := ""
-	if value, ok := inputs["relatedrecordid"]; ok && value.Kind != storage.ValueNull {
-		related = strings.TrimSpace(workflowValueString(value))
-	}
-	subject := ""
-	if value, ok := inputs["emailsubject"]; ok && value.Kind != storage.ValueNull {
-		subject = workflowValueString(value)
-	}
+	return addressed && !storage.StandardObjectPrepared(e.Org, "EmailMessageRelation")
+}
+
+// Logged Send Email actions store the completed Task and link the sent message to it.
+func (e *Engine) insertFlowEmailActivity(flowName string, action storage.FlowAction, inputs map[string]storage.Value, recipientID, relatedID string, sourceID storage.ID) error {
+	subject := workflowValueString(inputs["emailsubject"])
 	storage.EnsureStandardObject(e.Org, "Task")
 	storage.EnsureStandardObject(e.Org, "EmailMessage")
 	taskFields := map[string]storage.Value{
-		"Subject":     storage.StringValue("Email: " + subject),
+		"Subject":     storage.StringValue(flowEmailTaskSubject(subject)),
 		"Status":      storage.StringValue("Completed"),
 		"TaskSubtype": storage.StringValue("Email"),
 		"Priority":    storage.StringValue("Normal"),
 	}
-	if related != "" {
-		taskFields["WhatId"] = storage.IDValue(storage.ID(related))
+	if relatedID != "" {
+		taskFields["WhatId"] = storage.IDValue(storage.ID(relatedID))
 	}
 	if prefix := recipientID; len(prefix) >= 3 && (prefix[:3] == "003" || prefix[:3] == "00Q") {
 		taskFields["WhoId"] = storage.IDValue(storage.ID(recipientID))
 	}
 	taskID, err := e.insertOne(storage.Record{Object: "Task", Fields: taskFields}, nil)
 	if err != nil {
-		return true, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow action %s emailSimple failed: %v", action.Name, err)
+		var rejected dmlError
+		if recipientID == "" && errors.As(err, &rejected) && rejected.code == "FIELD_INTEGRITY_EXCEPTION" && slices.Equal(rejected.fields, []string{"WhatId"}) {
+			id := storage.ID(relatedID)
+			if storage.ValidateID(id) == nil && !e.validTaskWhatReferenceType(e.Org.Objects["Task"].Definition.Fields["WhatId"], id) {
+				return e.flowEmailRelatedRecordFault()
+			}
+		}
+		return err
 	}
 	if e.IDs.Prefixes["EmailMessage"] == "" && e.Org.Objects["EmailMessage"].Definition.KeyPrefix != "" {
 		e.IDs.Prefixes["EmailMessage"] = e.Org.Objects["EmailMessage"].Definition.KeyPrefix
@@ -5083,23 +5144,29 @@ func (e *Engine) flowEmailToRecipientID(flowName string, action storage.FlowActi
 		"Subject":    storage.StringValue(subject),
 		"ActivityId": storage.IDValue(taskID),
 	}
+	if recipientID == "" {
+		emailFields["ToAddress"] = storage.StringValue(workflowValueString(inputs["emailaddresses"]))
+	}
 	if value, ok := inputs["emailbody"]; ok && value.Kind != storage.ValueNull {
 		emailFields["TextBody"] = storage.StringValue(workflowValueString(value))
 	}
-	if related != "" {
-		emailFields["RelatedToId"] = storage.IDValue(storage.ID(related))
+	if relatedID != "" {
+		emailFields["RelatedToId"] = storage.IDValue(storage.ID(relatedID))
 	}
 	emailID, err := e.insertOne(storage.Record{Object: "EmailMessage", Fields: emailFields}, nil)
 	if err != nil {
-		return true, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow action %s emailSimple failed: %v", action.Name, err)
+		// The provisional Task can still be awaiting deferred automation.
+		delete(e.pendingCreatedAutomation, taskID)
+		return err
 	}
 	e.traceAutomation("apex.flow.email", map[string]any{
 		"flow":    flowName,
 		"action":  action.Name,
 		"emailId": string(emailID),
 		"taskId":  string(taskID),
+		"record":  string(sourceID),
 	})
-	return true, nil
+	return nil
 }
 
 // pauseFlowInterview records the interview that a Wait element paused. Native

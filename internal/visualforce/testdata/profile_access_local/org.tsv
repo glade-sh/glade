@@ -1,13 +1,115 @@
 source_api	case_id	outcome	message
+50.0	ok	DEPLOY_OK	
+50.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+50.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+50.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+50.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+50.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+51.0	ok	DEPLOY_OK	
+51.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+51.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+51.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+51.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+51.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+52.0	ok	DEPLOY_OK	
+52.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+52.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+52.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+52.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+52.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+53.0	ok	DEPLOY_OK	
+53.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+53.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+53.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+53.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+53.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+54.0	ok	DEPLOY_OK	
+54.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+54.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+54.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+54.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+54.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+55.0	ok	DEPLOY_OK	
+55.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+55.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+55.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+55.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+55.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+56.0	ok	DEPLOY_OK	
+56.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+56.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+56.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+56.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+56.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+57.0	ok	DEPLOY_OK	
+57.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+57.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+57.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+57.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+57.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+58.0	ok	DEPLOY_OK	
+58.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+58.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+58.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+58.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+58.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
 59.0	ok	DEPLOY_OK	
 59.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
 59.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
 59.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
 59.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
 59.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+60.0	ok	DEPLOY_OK	
+60.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+60.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+60.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+60.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+60.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+61.0	ok	DEPLOY_OK	
+61.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+61.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+61.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+61.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+61.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+62.0	ok	DEPLOY_OK	
+62.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+62.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+62.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+62.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+62.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+63.0	ok	DEPLOY_OK	
+63.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+63.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+63.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+63.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+63.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+64.0	ok	DEPLOY_OK	
+64.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+64.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+64.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+64.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+64.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+65.0	ok	DEPLOY_OK	
+65.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+65.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+65.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+65.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+65.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+66.0	ok	DEPLOY_OK	
+66.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+66.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+66.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+66.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+66.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
 67.0	ok	DEPLOY_OK	
 67.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
 67.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
 67.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
 67.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
 67.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+68.0	ok	DEPLOY_OK	
+68.0	missing_class	DEPLOY_ERROR	In field: apexClass - no ApexClass named NoSuchClass378 found
+68.0	missing_page	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+68.0	missing_page_disabled	DEPLOY_ERROR	In field: apexPage - no ApexPage named NoSuchPage378 found
+68.0	bad_enabled_class	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'
+68.0	bad_enabled_page	DEPLOY_ERROR	Error parsing file: 'maybe' is not valid for type xsd:boolean, should be '0', '1', 'true' or 'false'

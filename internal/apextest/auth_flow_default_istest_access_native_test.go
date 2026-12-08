@@ -21,8 +21,8 @@ func TestAuthFlowDefaultIsTestFieldNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("native observations=%d, want 24", len(rows)-1)
+	if len(rows) != 77 {
+		t.Fatalf("native observations=%d, want 76", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row
@@ -47,6 +47,7 @@ func TestAuthFlowDefaultIsTestFieldNativeRoutes(t *testing.T) {
 			if index.HasErrors() || analysis.HasErrors() {
 				got = "rejected"
 			}
+			checkAuthFlowCompilerDiagnostic(t, row[1], row[5], analysis)
 			if got != row[4] {
 				t.Errorf("got %s, native %s; index=%v diagnostics=%v", got, row[4], index.Diagnostics, analysis.Diagnostics)
 			}

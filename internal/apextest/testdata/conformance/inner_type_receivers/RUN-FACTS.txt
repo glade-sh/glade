@@ -1,0 +1,8 @@
+Live recapture 2026-12-02
+started=2026-12-02T00:20:04.806375+00:00
+finished=2026-12-02T00:43:58.782401+00:00
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+new_rows=1836
+org=One fresh Developer scratch org with Knowledge enabled, shared by the eight fixture families.
+probe=cases.json classes, anonymous bodies and saved test methods; cases.tsv identifies receiver forms. Saved test methods ran through synchronous and asynchronous native Apex test APIs. At APIs 63–66 and 68, successful anonymous probes also ran with an assertion carrying the identical expression when the org reached its debug-log header limit
+cleanup=Scratch org deleted and the matching ScratchOrgInfo record verified Deleted on the Dev Hub.

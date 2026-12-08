@@ -15,8 +15,18 @@ func TestEmailRelationGridNativeConformance(t *testing.T) {
 	runEmailRelationNamedNativeRows(t, "email_relation_runtime_boundaries", "grid-r3-org.tsv", 19)
 }
 
+func TestEmailRelationRuntimeNativeConformance(t *testing.T) {
+	apis := conformanceAPIs50Through68()
+	runSettingsJSONBoundaryRoutes(t, "email_relation_runtime_boundaries", "RuntimeMessageCases", "RuntimeMessageBoundaryProbe", apis, apis)
+}
+
 func TestEmailRelationVersionNativeConformance(t *testing.T) {
-	runEmailRelationNamedNativeRows(t, "email_relation_version_boundaries", "org.tsv", 6)
+	runEmailRelationNamedNativeRows(t, "email_relation_version_boundaries", "org.tsv", 19)
+}
+
+func TestEmailRelationVersionRoutesNativeConformance(t *testing.T) {
+	apis := conformanceAPIs50Through68()
+	runSettingsJSONBoundaryRoutes(t, "email_relation_version_boundaries", "RuntimeMessageCases", "RuntimeMessageBoundaryProbe", apis, apis)
 }
 
 func TestEmailRelationUpsertNativeConformance(t *testing.T) {

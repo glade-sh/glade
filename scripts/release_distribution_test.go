@@ -18,6 +18,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	lwcassets "github.com/glade-sh/glade/third_party/lwc"
 )
 
 func TestUpgradeGuideBacksUpCommittedWAL(t *testing.T) {
@@ -591,8 +593,16 @@ func TestReleaseBuildSharedPlatformAndDefaultModes(t *testing.T) {
 		}
 		fmt.Fprintf(&wantStamp, "%x  %s\n", sha256.Sum256(data), name)
 	}
+	wantStamp.WriteString("# glade-lwc-stamp-v2\n")
 	if got := string(files[lwcDir+".glade-toolchain.sha256"]); got != wantStamp.String() {
 		t.Fatalf("LWC stamp = %q, want %q", got, wantStamp.String())
+	}
+	buildStamp, err := lwcassets.Stamp(os.DirFS(filepath.Join(root, "third_party", "lwc")), os.DirFS(filepath.Join(root, "lwcruntime")))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got := string(files[lwcDir+".glade-toolchain.sha256"]); got != buildStamp {
+		t.Fatalf("release stamp differs from Go toolchain stamp: got %q, want %q", got, buildStamp)
 	}
 	assertReleasePayloadOnlyRegularFilesAndDirectories(t, payload)
 	assertReleaseArchiveShareMatchesPayloadManifest(t, payload)

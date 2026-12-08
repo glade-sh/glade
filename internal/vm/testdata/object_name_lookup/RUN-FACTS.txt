@@ -1,0 +1,13 @@
+Native Salesforce recapture
+
+Scratch org ready 2026-12-02 21:05:11 UTC
+Last observation 2026-12-02 21:10:15 UTC
+Salesforce CLI 2.159.7
+Edition Developer
+New source APIs 50.0–61.0, 63.0–66.0, 68.0
+New rows 68
+Total rows 76
+
+Executed the checked-in probe.apex as anonymous Apex at each missing API. Extracted and verified the four ROW debug records against cases.tsv.
+
+All five fixtures used the same fresh disposable org. Scratch org deletion was verified on 2026-12-02 21:17:43 UTC.

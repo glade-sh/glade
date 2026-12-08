@@ -169,3 +169,50 @@ func TestDescribeExpressionKeySetsKeepSnapshotLifetime(t *testing.T) {
 		}
 	}
 }
+
+// App/module writes and mutable token payloads are local compatibility behavior.
+func TestRawDescribeOverwritePreservesSyntheticTokens(t *testing.T) {
+	for _, route := range []string{"getAppDescribe('app')", "getModuleDescribe()"} {
+		for _, name := range []string{"AccountChangeEvent", "FieldServiceMobileExtension"} {
+			for _, write := range []struct {
+				label, setup, mutation, key string
+			}{
+				{"detachedPut", "Schema." + route + ".put('private', Account.SObjectType);", "put('private', Contact.SObjectType)", "private"},
+				{"firstPut", "", "put('account', Contact.SObjectType)", "account"},
+				{"firstPutAll", "", "putAll(new Map<String, Schema.SObjectType>{'account' => Contact.SObjectType})", "account"},
+			} {
+				t.Run(route+"/"+name+"/"+write.label, func(t *testing.T) {
+					machine := describeShareUnprimed()
+					if err := machine.RegisterClass(Class{Name: "DescribeProbe"}); err != nil {
+						t.Fatal(err)
+					}
+					source := fmt.Sprintf(`
+%s
+Boolean edited = false;
+for (Schema.SObjectType token : Schema.getGlobalDescribe().values()) {
+	if (String.valueOf(token) == '%s') {
+		token.object = 'EditedToken';
+		edited = true;
+	}
+}
+System.assert(edited, 'missing synthetic token');
+Schema.%s.%s;
+Boolean found = false;
+for (Schema.SObjectType token : Schema.getGlobalDescribe().values()) {
+	if (String.valueOf(token) == 'EditedToken') { found = true; }
+}
+System.assert(found, 'lost synthetic token edit');
+System.assertEquals(Contact.SObjectType, Schema.getGlobalDescribe().get('%s'));
+`, write.setup, name, route, write.mutation, write.key)
+					program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: "67.0"})
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, err := machine.ExecuteInClass(program, "DescribeProbe"); err != nil {
+						t.Fatal(err)
+					}
+				})
+			}
+		}
+	}
+}

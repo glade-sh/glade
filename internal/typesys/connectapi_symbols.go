@@ -450,6 +450,19 @@ func ConnectAPICapturedType(name string) bool {
 	return ok
 }
 
+// ConnectAPICapturedTypeName returns the type's spelling in the captured shape.
+func ConnectAPICapturedTypeName(name string) string {
+	name = strings.TrimSpace(name)
+	if !hasConnectAPIPrefix(name) {
+		return ""
+	}
+	shape := connectAPICapturedShape()
+	if index, ok := shape.specIndex[strings.ToLower(name)]; ok {
+		return shape.specs[index].Name
+	}
+	return ""
+}
+
 // ConnectAPIJSONProfile returns the captured JSON.serialize profile of a
 // ConnectApi output class that deviates from the default.
 func ConnectAPIJSONProfile(name string) (*ConnectAPIJSON, bool) {

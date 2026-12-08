@@ -8,24 +8,22 @@ import (
 // Restores the pre-train behavior for the qualified SELECT / unqualified GROUP
 // shape; these synthetic tests are regression evidence, not new native rows.
 func TestAggregateNamespaceProjectionProjectRoutes(t *testing.T) {
-	for _, declared := range []bool{true, false} {
-		name := "declared"
-		if !declared {
-			name = "undeclared"
-		}
-		t.Run(name, func(t *testing.T) { aggregateNamespaceProjectionProjectRoutes(t, declared) })
+	for _, shape := range []string{"declared", "undeclared", "undeclared-developer"} {
+		t.Run(shape, func(t *testing.T) { aggregateNamespaceProjectionProjectRoutes(t, shape) })
 	}
 }
 
 // With no namespace declared by the project, the same spelling must still
 // keep the selected group value.
-func aggregateNamespaceProjectionProjectRoutes(t *testing.T, declared bool) {
+func aggregateNamespaceProjectionProjectRoutes(t *testing.T, shape string) {
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			ns := ""
-			if declared {
+			if shape == "declared" {
 				ns = `"namespace":"pkg",`
+			} else if shape == "undeclared-developer" {
+				writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{`+ns+`"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 			fields := filepath.Join(root, "force-app/main/default/objects/Account/fields")

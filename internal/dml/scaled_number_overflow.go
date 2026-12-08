@@ -8,10 +8,10 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Native dec_DecHashProbe_F17 and F20 (surf_collections_strings, API 62.0 and
-// 67.0): inserting 123456.789 into Percent(3,2) or Number(10,8) fails with
-// NUMBER_OUTSIDE_VALID_RANGE. API 62.0 words it "<label>: value outside of
-// valid range on numeric field: <value>"; API 67.0 adds "the number <value> is
+// Native dec_DecHashProbe_F17 and F20 (surf_collections_strings, APIs 50.0
+// through 68.0): inserting 123456.789 into Percent(3,2) or Number(10,8) fails with
+// NUMBER_OUTSIDE_VALID_RANGE. Through API 64 the message is "<label>: value outside of
+// valid range on numeric field: <value>"; API 65 and later add "the number <value> is
 // too large; please enter a value with no more than N digits and S decimal
 // places". The check covers Percent and Number fields that declare a nonzero
 // scale, and rejects a value whose integer part has more than precision-scale

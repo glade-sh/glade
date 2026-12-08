@@ -224,6 +224,38 @@ func TestPagePDFExternalCommandFromUserEnvironment(t *testing.T) {
 	}
 }
 
+func TestPDFCommandStopsAtOutputLimit(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("external renderer fixture requires a POSIX executable script")
+	}
+	root := t.TempDir()
+	command := filepath.Join(root, "render-pdf")
+	script := "#!/bin/sh\nset -e\ncount=$1\nwhile [ \"$count\" -gt 0 ]; do\n  printf '%01000000d' 0\n  count=$((count - 1))\ndone\n: > finished\n"
+	if err := os.WriteFile(command, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	ctx := context.Background()
+	t.Run("at limit", func(t *testing.T) {
+		out, err := runPDFCommand(ctx, command, "", strconv.Itoa(MaxVisualforcePDFBytes/1000000))
+		if err != nil || len(out) != MaxVisualforcePDFBytes {
+			t.Fatalf("renderer at limit returned %d bytes and error %v", len(out), err)
+		}
+	})
+	if err := os.Remove(filepath.Join(root, "finished")); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("above limit", func(t *testing.T) {
+		out, err := runPDFCommand(ctx, command, "", strconv.Itoa(MaxVisualforcePDFBytes/1000000+2))
+		want := CheckVisualforcePDFSize(MaxVisualforcePDFBytes + 1)
+		if err == nil || err.Error() != want.Error() || out != nil {
+			t.Errorf("renderer above limit returned %d bytes and error %v, want %v", len(out), err, want)
+		}
+		if _, err := os.Stat(filepath.Join(root, "finished")); !os.IsNotExist(err) {
+			t.Errorf("renderer reached the end of its script: stat error = %v", err)
+		}
+	})
+}
+
 func TestPDFCommandUsesControlledProcessContext(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("external renderer fixture requires a POSIX executable script")

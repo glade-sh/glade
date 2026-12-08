@@ -1,0 +1,10 @@
+2026-12-02 UTC. One fresh disposable Enterprise scratch org with B2B Commerce,
+Communities and Apex Integration Tests.
+The local/force-app classes were deployed at API 65.0. For the packaged enum
+cases the same org installed a synthetic unnamespaced unlocked package, source
+API 65.0, containing three global enum owners with saved APIs 62.0, 65.0 and
+67.0. Their source and metadata are in local/installed for the Glade replay.
+Each anonymous/ fixture ran independently through Tooling REST GET
+executeAnonymous at every request API from 50.0 through 68.0. Each native
+JSON response records compile and execution status, coordinates, compile
+problem, exception message and stack. 494 observations, 26 fixtures.

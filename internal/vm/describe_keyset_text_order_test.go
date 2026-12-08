@@ -31,7 +31,8 @@ System.assert(('' + filled).startsWith(expected), 'review_round9 ks_u_addall: ' 
 Set<String> cloned = keys.clone(); cloned.add('aaa_added'); cloned.addAll(new Set<String>{'zzz_added'});
 System.assert(cloned.contains('aaa_added') && cloned.contains('zzz_added'), 'review_round9 ks_clone_add: a clone is writable');
 Set<String> plainFirst = new Set<String>{'zeta', 'alpha'};
-System.assert(('' + plainFirst).startsWith('{zeta'), 'an ordinary Set keeps its own order');
+System.assertEquals(new List<String>{'zeta', 'alpha'}, new List<String>(plainFirst), 'ordinary Set iteration');
+System.assertEquals('{alpha, zeta}', '' + plainFirst, 'ordinary Set text');
 `)
 	if err != nil {
 		t.Fatal(err)

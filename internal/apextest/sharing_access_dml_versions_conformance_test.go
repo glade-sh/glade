@@ -32,7 +32,7 @@ func TestSharingAccessDMLVersionsNativeConformance(t *testing.T) {
 					want[row[1]] = "Assertion Failed: RESULT => " + row[2]
 				}
 			}
-			count := 21
+			count := 22
 			switch major {
 			case 54, 58, 61, 67:
 				count += 2 // Direct statement controls from SamNeighbor54.

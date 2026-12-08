@@ -14,27 +14,16 @@ import (
 )
 
 func OracleDeploymentDiagnostics(index typesys.Index, artifacts *typesys.BuildArtifacts, diagnostics []diagnostic.Diagnostic) ([]diagnostic.Diagnostic, error) {
-	rows := append([]diagnostic.Diagnostic(nil), diagnostics...)
-	for i, d := range rows {
-		if d.NativeMessage != "" {
-			rows[i].Message = d.NativeMessage
-		}
-		if d.NativePosition != nil {
-			rows[i].Range = &diagnostic.Range{Start: *d.NativePosition, End: *d.NativePosition}
-		}
-	}
 	units := newCompileGateUnits(index)
-	byFile, attributed := units.attribute(rows)
+	byFile, attributed := units.attribute(diagnostics)
+	rows := slices.Clone(diagnostics)
+	for i, d := range rows {
+		rows[i] = oracleDeploymentDiagnostic(d)
+	}
 	if !attributed || len(byFile) == 0 {
 		return rows, nil
 	}
-	for _, failures := range byFile {
-		// Deployment wraps the first source error in each dependent diagnostic.
-		sort.SliceStable(failures, func(i, j int) bool {
-			a, b := failures[i].Range, failures[j].Range
-			return a != nil && (b == nil || a.Start.Offset < b.Start.Offset)
-		})
-	}
+	orderOracleDeploymentBodies(index, byFile)
 	sources := newSourceCache()
 	if err := sources.seedBuildArtifacts(index, artifacts); err != nil {
 		return nil, err
@@ -44,12 +33,8 @@ func OracleDeploymentDiagnostics(index typesys.Index, artifacts *typesys.BuildAr
 	if !gate.exclude(index, units, byFile, sources) {
 		return nil, fmt.Errorf("could not resolve deployment dependencies")
 	}
-	// A unit classified as a dependent has no independent compile error.
-	// Replace its inherited diagnostics with the dependency failure.
-	rows = slices.DeleteFunc(rows, func(d diagnostic.Diagnostic) bool {
-		entry, excluded := gate.fileEntry[filepath.Clean(d.File)]
-		return d.Severity == diagnostic.Error && excluded && gate.excluded[entry].DependsOn != ""
-	})
+	// Report dependency failures in their own component's position.
+	dependents := make(map[string][]diagnostic.Diagnostic)
 	for _, excluded := range gate.sortedExclusions() {
 		if excluded.DependsOn == "" {
 			continue
@@ -69,8 +54,68 @@ func OracleDeploymentDiagnostics(index typesys.Index, artifacts *typesys.BuildAr
 			}
 			location = &diagnostic.Range{Start: position, End: position}
 		}
-		rows = append(rows, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_DEPENDENCY",
+		dependents[excluded.File] = append(dependents[excluded.File], diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_DEPENDENCY",
 			File: excluded.File, Range: location, Message: excluded.Message})
 	}
+	rows = slices.DeleteFunc(rows, func(d diagnostic.Diagnostic) bool { return d.Severity == diagnostic.Error })
+	for _, file := range units.order {
+		if failures := dependents[file]; len(failures) > 0 {
+			rows = append(rows, failures...)
+			continue
+		}
+		for _, problem := range byFile[file] {
+			rows = append(rows, oracleDeploymentDiagnostic(problem))
+		}
+	}
 	return rows, nil
+}
+
+// Deployment preserves declaration diagnostics in compile order. Executable
+// diagnostics, including ones from different methods, follow source order.
+func orderOracleDeploymentBodies(index typesys.Index, byFile map[string][]diagnostic.Diagnostic) {
+	bodies := make(map[string][]diagnostic.Range)
+	for _, typ := range index.Types {
+		file := filepath.Clean(typ.File)
+		if len(byFile[file]) < 2 {
+			continue
+		}
+		for _, member := range typ.Members {
+			if member.BodyRange != nil {
+				bodies[file] = append(bodies[file], *member.BodyRange)
+			}
+		}
+	}
+	for file, ranges := range bodies {
+		problems := byFile[file]
+		var slots []int
+		var ordered []diagnostic.Diagnostic
+		for i, problem := range problems {
+			if problem.Range == nil {
+				continue
+			}
+			offset := problem.Range.Start.Offset
+			if slices.ContainsFunc(ranges, func(body diagnostic.Range) bool {
+				return body.Start.Offset <= offset && offset < body.End.Offset
+			}) {
+				slots = append(slots, i)
+				ordered = append(ordered, problem)
+			}
+		}
+		sort.SliceStable(ordered, func(i, j int) bool {
+			return ordered[i].Range.Start.Offset < ordered[j].Range.Start.Offset
+		})
+		for i, slot := range slots {
+			problems[slot] = ordered[i]
+		}
+	}
+}
+
+func oracleDeploymentDiagnostic(d diagnostic.Diagnostic) diagnostic.Diagnostic {
+	if d.NativeMessage != "" {
+		d.Message = d.NativeMessage
+	}
+	if d.NativePosition != nil {
+		d.Range = &diagnostic.Range{Start: *d.NativePosition, End: *d.NativePosition}
+	}
+	return d
 }

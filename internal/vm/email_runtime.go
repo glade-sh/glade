@@ -73,10 +73,10 @@ func writeMessagingTemplateResultText(w *textWriter, value Value) bool {
 	return true
 }
 
-func newFailedSendEmailResult(message string) Value {
+func newFailedSendEmailResult(errors ...Value) Value {
 	result := Object("Messaging.SendEmailResult")
 	result.Fields["success"] = Bool(false)
-	result.Fields["errors"] = List(newSendEmailError(message))
+	result.Fields["errors"] = List(errors...)
 	return result
 }
 func newSingleEmailMessage() Value {
@@ -262,7 +262,7 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 			for _, field := range validation.Fields["fields"].List {
 				fields = append(fields, field.String())
 			}
-			return Null, newExceptionError("EmailException", fmt.Sprintf("SendEmail failed. First exception on row %d; first error: %s, %s: [%s]", i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text, strings.Join(fields, ", ")))
+			return Null, sendEmailException(i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text, fields)
 		}
 	}
 	if err := vm.incrementLimit("emailInvocations", 1); err != nil {
@@ -272,13 +272,12 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 		vm.markCalloutPendingWork()
 	}
 	appendTrace(result, "apex.email.send", "apex.email", map[string]any{"messages": len(args[0].List)})
+	rollback := vm.beginDMLRollbackPoint(allOrNothing && vm.Org != nil, false)
+	defer vm.finishDMLRollbackPoint(rollback)
 	results := make([]Value, 0, len(args[0].List))
 	for i, message := range args[0].List {
 		if len(validationErrors[i]) > 0 {
-			failed := newSendEmailResult()
-			failed.Fields["success"] = Bool(false)
-			failed.Fields["errors"] = List(validationErrors[i]...)
-			results = append(results, failed)
+			results = append(results, newFailedSendEmailResult(validationErrors[i]...))
 			continue
 		}
 		captured := vm.captureEmail(message, sendOptions)
@@ -288,16 +287,31 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 			message.Fields["htmlBody"] = String(captured.HTMLBody)
 			vm.setListElement(args[0], i, message)
 		}
-		if err := vm.persistSentEmailMessage(captured, result); err != nil {
+		failure, err := vm.persistSentEmail(captured, result, rollback)
+		if err != nil {
 			return Null, err
 		}
-		if err := vm.persistSentEmailActivity(captured, result); err != nil {
-			return Null, err
+		if failure != nil {
+			if allOrNothing {
+				return Null, sendEmailException(i, failure.StatusCode, failure.Error, failure.Fields)
+			}
+			var errors []Value
+			for _, detail := range dmlResultErrors(*failure) {
+				sendError := newSendEmailValidationError(detail.Message, detail.StatusCode, captured.TargetObjectID)
+				sendError.Fields["fields"] = stringList(detail.Fields)
+				errors = append(errors, sendError)
+			}
+			results = append(results, newFailedSendEmailResult(errors...))
+			continue
 		}
 		vm.capturedEmails = append(vm.capturedEmails, captured)
 		results = append(results, newSendEmailResult())
 	}
 	return List(results...), nil
+}
+
+func sendEmailException(row int, status, message string, fields []string) error {
+	return newExceptionError("EmailException", fmt.Sprintf("SendEmail failed. First exception on row %d; first error: %s, %s: [%s]", row, status, message, strings.Join(fields, ", ")))
 }
 
 func isSendEmailOptions(value Value) bool {
@@ -690,7 +704,9 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 		if validation := vm.currentUserTargetActivityValidation(message, validateOrgWideSender, singlePartialSend); validation.Kind != ValueNull {
 			errors = append(errors, validation)
 		}
-		if object, known := vm.sObjectNameForID(targetID); known && object != "User" && object != "Contact" && object != "Lead" && object != "Person" {
+		object, known := vm.sObjectNameForID(targetID)
+		invalidTargetType := known && object != "User" && object != "Contact" && object != "Lead" && object != "Person"
+		if invalidTargetType {
 			shortID := targetID
 			if len(shortID) == 18 {
 				shortID = shortID[:15]
@@ -724,6 +740,10 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 					validation := newSendEmailValidationError("Email address is invalid: "+text, "INVALID_EMAIL_ADDRESS", targetID)
 					validation.Fields["fields"] = List(String(field), String(text))
 					nonNullErrors = append(nonNullErrors, validation)
+				} else if !invalidTargetType && dml.EmailUsesAngleAddress(text) {
+					// M027 and M029: an invalid target still reports malformed addresses,
+					// but suppresses the generic error for a parsed angle address.
+					nonNullErrors = append(nonNullErrors, newSendEmailValidationError("One or more email addresses failed validation", "INVALID_EMAIL_ADDRESS", targetID))
 				}
 			}
 			errors = append(errors, nonNullErrors...)
@@ -874,9 +894,30 @@ func (vm *VM) emailActivityWhatValidation(message Value) Value {
 	return Null
 }
 
+// An atomic send supplies one rollback point for the whole call. A partial
+// send groups the message, its relations, and its activity in one row transaction.
+func (vm *VM) persistSentEmail(captured CapturedEmail, result *Result, point vmDMLRollbackPoint) (*dml.Result, error) {
+	if !point.enabled {
+		point = vm.beginDMLRollbackPoint(vm.Org != nil, false)
+		defer vm.finishDMLRollbackPoint(point)
+	}
+	failure := vm.persistSentEmailMessage(captured, result)
+	if failure == nil {
+		failure = vm.persistSentEmailActivity(captured, result)
+	}
+	if failure != nil {
+		if err := vm.restoreDMLRollbackPoint(point); err != nil {
+			return failure, err
+		}
+		failure.RestoreAllocatorRepair(vm.Org, vm.isolationJournal)
+		return failure, nil
+	}
+	return nil, nil
+}
+
 // Activity logging consumes the rendered send, and uses the same transactional
 // DML engine as EmailMessage persistence so savepoint rollback restores both.
-func (vm *VM) persistSentEmailActivity(captured CapturedEmail, result *Result) error {
+func (vm *VM) persistSentEmailActivity(captured CapturedEmail, result *Result) *dml.Result {
 	if captured.Kind != "Messaging.SingleEmailMessage" || !captured.SaveAsActivity {
 		return nil
 	}
@@ -908,15 +949,12 @@ func (vm *VM) persistSentEmailActivity(captured CapturedEmail, result *Result) e
 		fields["WhatId"] = storage.IDValue(storage.ID(captured.WhatID))
 	}
 	engine := vm.newDMLEngine(result)
-	inserted := engine.Insert([]storage.Record{{Object: "Task", Fields: fields}})
-	if len(inserted) != 1 || !inserted[0].Success {
-		if len(inserted) == 1 && inserted[0].Error != "" {
-			return fmt.Errorf("Messaging.sendEmail could not persist Task: %s", inserted[0].Error)
-		}
-		return fmt.Errorf("Messaging.sendEmail could not persist Task")
+	inserted := engine.Insert([]storage.Record{{Object: "Task", Fields: fields}})[0]
+	if !inserted.Success {
+		return &inserted
 	}
 	object := vm.Org.Objects["Task"]
-	if storedID, record, ok := storage.LookupRecordByID(object.Records, inserted[0].ID); ok {
+	if storedID, record, ok := storage.LookupRecordByID(object.Records, inserted.ID); ok {
 		// The sent activity is closed by the platform, rather than by a caller
 		// writing the read-only IsClosed field through ordinary Task DML.
 		record.Fields["IsClosed"] = storage.BooleanValue(true)
@@ -926,7 +964,7 @@ func (vm *VM) persistSentEmailActivity(captured CapturedEmail, result *Result) e
 	return nil
 }
 
-func (vm *VM) persistSentEmailMessage(captured CapturedEmail, result *Result) error {
+func (vm *VM) persistSentEmailMessage(captured CapturedEmail, result *Result) *dml.Result {
 	if vm == nil || vm.Org == nil {
 		return nil
 	}
@@ -967,16 +1005,13 @@ func (vm *VM) persistSentEmailMessage(captured CapturedEmail, result *Result) er
 	}
 	engine := vm.newDMLEngine(result)
 	engine.SkipEmailAddressValidation = true
-	inserted := engine.Insert([]storage.Record{{Object: "EmailMessage", Fields: fields}})
-	if len(inserted) != 1 || !inserted[0].Success {
-		if len(inserted) == 1 && inserted[0].Error != "" {
-			return fmt.Errorf("Messaging.sendEmail could not persist EmailMessage: %s", inserted[0].Error)
-		}
-		return fmt.Errorf("Messaging.sendEmail could not persist EmailMessage")
+	inserted := engine.Insert([]storage.Record{{Object: "EmailMessage", Fields: fields}})[0]
+	if !inserted.Success {
+		return &inserted
 	}
 	if deferredTemplateID != "" || deferredWhatID != "" {
 		object := vm.Org.Objects["EmailMessage"]
-		if storedID, record, ok := storage.LookupRecordByID(object.Records, inserted[0].ID); ok {
+		if storedID, record, ok := storage.LookupRecordByID(object.Records, inserted.ID); ok {
 			if record.Fields == nil {
 				record.Fields = make(map[string]storage.Value)
 			}

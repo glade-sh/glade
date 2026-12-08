@@ -1,0 +1,9 @@
+Recapture UTC 2026-12-02T08:06:51+00:00 to 2026-12-02T08:07:50+00:00
+APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 61.0, 62.0, 63.0, 64.0, 66.0
+Fresh Developer scratch org with Sites and Communities and no sample data.
+Sent authenticated GET requests to /services/data/v<api>/ and /services/data/v<api>/limits. Recorded HTTP status and the first 40 lexicographically sorted top-level JSON keys for each response.
+The composite, batch and graph cases replay direct limits through local composition. Historical resource indexes outside the merge-base routing window are retained on rc50-072-rest.
+A repeat GET of /services/data/v64.0/limits with Content-Type application/json returned status 200 and the same first 40 sorted keys.
+Used sf api request rest with --include to read the HTTP status and JSON body.
+
+Deleted the shared scratch org after capture. The Dev Hub reported Deleted and zero matching ActiveScratchOrg records.

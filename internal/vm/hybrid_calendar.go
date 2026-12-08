@@ -298,8 +298,16 @@ func newHybridDatetimeFields(localDays int64, locale, api string) *hybridDatetim
 	// The native pattern formatter uses English weekday names in each of the
 	// captured profiles, independently of the user's locale and language.
 	observedLocale := false
-	switch api {
-	case "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0":
+	api = strings.TrimSpace(api)
+	if whole, fraction, ok := strings.Cut(api, "."); ok && fraction != "" && strings.Trim(fraction, "0") == "" {
+		api = whole
+	}
+	version, _ := strconv.ParseUint(api, 10, 64)
+	switch {
+	case version >= 50 && version <= 61:
+		// Saved classes, triggers and async callers agree across these source APIs.
+		observedLocale = locale == "fr_FR"
+	case version >= 62 && version <= 68:
 		switch locale {
 		case "de_DE", "es_ES", "fr_FR", "ja_JP", "no", "no_NO", "sv_SE", "zh_CN":
 			observedLocale = true

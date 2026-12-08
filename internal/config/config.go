@@ -26,10 +26,11 @@ type Config struct {
 }
 
 // DuplicateRulesConfig configures duplicate rules. Standard turns on the
-// standard Account, Contact and Lead rules that no project metadata defines;
-// it is off by default. A project's duplicateRules metadata is always honored.
+// standard Account, Contact and Lead rules that no project metadata defines.
+// StandardSet distinguishes an explicit override from the target scratch org's default.
 type DuplicateRulesConfig struct {
-	Standard bool `json:"standard"`
+	Standard    bool `json:"standard"`
+	StandardSet bool `json:"-"`
 }
 
 type ProjectConfig struct {
@@ -69,6 +70,7 @@ type PackageShim struct {
 
 // TestConfig supplies the default test user's environment and permissions.
 type TestConfig struct {
+	HeapBaselineBytes   int             `json:"heapBaselineBytes,omitempty"`
 	PermissionSets      []string        `json:"permissionSets,omitempty"`
 	PermissionSetGroups []string        `json:"permissionSetGroups,omitempty"`
 	User                TestUserConfig  `json:"user,omitzero"`
@@ -79,6 +81,8 @@ type OrgConfig struct {
 	Features               []string `json:"features"`
 	DomainURL              string   `json:"domainUrl,omitempty"`
 	HierarchyAccessObjects []string `json:"hierarchyAccessObjects,omitempty"`
+
+	ProfilePermissionSetLabelsByName bool `json:"profilePermissionSetLabelsByName,omitempty"`
 }
 
 // NormalizeOrgDomainURL validates an optional canonical HTTP origin and removes
@@ -188,6 +192,12 @@ func parseYAMLSubset(src string) (Config, error) {
 		}
 
 		switch configKey {
+		case "test.heapBaselineBytes":
+			n, err := strconv.ParseInt(trimScalar(value), 10, 32)
+			if err != nil || n < 0 {
+				return Config{}, fmt.Errorf("glade.yml:%d: %s: expected a nonnegative byte count", lineNo+1, configKey)
+			}
+			cfg.Test.HeapBaselineBytes = int(n)
 		case "pdf.command":
 			if trimScalar(value) != "" {
 				return Config{}, fmt.Errorf("glade.yml:%d: pdf.command cannot select an executable from project configuration; set GLADE_PDF_COMMAND in the user environment", lineNo+1)
@@ -318,6 +328,15 @@ func parseYAMLSubset(src string) (Config, error) {
 			cfg.Project.SchemaSnapshot = trimScalar(value)
 		case "project.schemaSnapshotSHA256":
 			cfg.Project.SchemaSnapshotSHA256 = strings.ToLower(trimScalar(value))
+		case "org.profilePermissionSetLabels":
+			switch trimScalar(value) {
+			case "legacy":
+				cfg.Org.ProfilePermissionSetLabelsByName = false
+			case "name-suffix":
+				cfg.Org.ProfilePermissionSetLabelsByName = true
+			default:
+				return Config{}, fmt.Errorf("glade.yml:%d: org.profilePermissionSetLabels: expected legacy or name-suffix", lineNo+1)
+			}
 		case "org.domainUrl":
 			_, rawValue, _ := strings.Cut(raw, ":")
 			domainURL, err := NormalizeOrgDomainURL(trimScalar(stripDomainURLComment(rawValue)))
@@ -341,6 +360,7 @@ func parseYAMLSubset(src string) (Config, error) {
 				cfg.Test.PermissionSetGroups = values
 			}
 		case "duplicateRules.standard":
+			cfg.DuplicateRules.StandardSet = true
 			switch strings.ToLower(trimScalar(value)) {
 			case "on", "true":
 				cfg.DuplicateRules.Standard = true

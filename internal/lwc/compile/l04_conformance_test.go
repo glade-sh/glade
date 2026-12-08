@@ -15,7 +15,6 @@ import (
 	"sort"
 	"strings"
 	"testing"
-	"time"
 	"unicode/utf16"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -420,11 +419,13 @@ func l04ObserveDOM(t *testing.T, api string, cases []l04Case, dependencyRoot, so
 	for index, c := range cases {
 		specs[index] = map[string]any{"id": c.ID, "controls": c.Controls}
 	}
-	config, err := json.Marshal(map[string]any{"url": server.URL, "specs": specs, "playwrightModule": playwright, "executablePath": os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE")})
+	testDeadline, _ := t.Deadline()
+	navigation, watchdog := browserapi.NavigationBudgets(1, testDeadline)
+	config, err := json.Marshal(map[string]any{"url": server.URL, "navigationTimeoutMs": navigation.Milliseconds(), "specs": specs, "playwrightModule": playwright, "executablePath": os.Getenv("GLADE_LWC_BROWSER_EXECUTABLE")})
 	if err != nil {
 		return nil, nil, err
 	}
-	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+	ctx, cancel := context.WithTimeout(t.Context(), watchdog)
 	defer cancel()
 	cmd := exec.CommandContext(ctx, "node", filepath.Join(repo, "internal/lwc/compile/testdata/l04_browser.mjs"))
 	cmd.Stdin = bytes.NewReader(config)

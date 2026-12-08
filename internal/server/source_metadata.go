@@ -30,11 +30,14 @@ type SourceMetadata struct {
 }
 
 type metadataComponent struct {
-	Type     string
-	FullName string
-	FileName string
-	ID       storage.ID
-	Content  string
+	Type         string
+	FullName     string
+	FileName     string
+	ID           storage.ID
+	Content      string
+	ContentType  string
+	CacheControl string
+	Deployed     bool
 }
 
 type listViewMetadata struct {
@@ -254,21 +257,25 @@ func codeIntelSymbolID(raw string, graph codeintel.Graph) (codeintel.SymbolID, b
 
 func (m *SourceMetadata) loadToolingObjects() error {
 	defs := map[string]storage.ObjectDefinition{
-		"ApexClass":      toolingObjectDefinition("ApexClass", "Apex Class", "01p", []string{"Name", "Body", "BodyCrc", "ApiVersion", "Status", "IsValid", "LengthWithoutComments", "NamespacePrefix"}),
-		"ApexTrigger":    toolingObjectDefinition("ApexTrigger", "Apex Trigger", "01q", []string{"Name", "Body", "BodyCrc", "ApiVersion", "Status", "IsValid", "LengthWithoutComments", "TableEnumOrId"}),
-		"ApexPage":       toolingObjectDefinition("ApexPage", "Apex Page", "066", []string{"Name", "Markup", "ApiVersion", "MasterLabel"}),
-		"ApexComponent":  toolingObjectDefinition("ApexComponent", "Apex Component", "099", []string{"Name", "Markup", "ApiVersion", "MasterLabel"}),
-		"StaticResource": toolingObjectDefinition("StaticResource", "Static Resource", "081", []string{"Name", "Body", "ContentType", "CacheControl", "Description"}),
-		"CustomObject":   toolingObjectDefinition("CustomObject", "Custom Object", "01I", []string{"DeveloperName", "FullName", "MasterLabel", "NamespacePrefix", "ManageableState"}),
-		"CustomField":    toolingObjectDefinition("CustomField", "Custom Field", "00N", []string{"DeveloperName", "FullName", "TableEnumOrId", "NamespacePrefix", "ManageableState", "MetadataType"}),
-		"Layout":         toolingObjectDefinition("Layout", "Layout", "00h", []string{"Name", "FullName", "TableEnumOrId", "ManageableState"}),
-		"CompactLayout":  toolingObjectDefinition("CompactLayout", "Compact Layout", "0CL", []string{"DeveloperName", "FullName", "MasterLabel", "SobjectType", "NamespacePrefix", "ManageableState"}),
-		"RecordType":     toolingObjectDefinition("RecordType", "Record Type", "012", []string{"DeveloperName", "FullName", "Name", "SobjectType", "Active", "IsActive"}),
-		"ValidationRule": toolingObjectDefinition("ValidationRule", "Validation Rule", "03d", []string{"ValidationName", "FullName", "EntityDefinitionId", "Active", "ErrorMessage", "Description"}),
+		"ApexClass":         writableToolingDefinition("ApexClass"),
+		"ApexTrigger":       toolingObjectDefinition("ApexTrigger", "Apex Trigger", "01q", []string{"Name", "Body", "BodyCrc", "ApiVersion", "Status", "IsValid", "LengthWithoutComments", "TableEnumOrId"}),
+		"ApexPage":          toolingObjectDefinition("ApexPage", "Apex Page", "066", []string{"Name", "Markup", "ApiVersion", "MasterLabel"}),
+		"ApexComponent":     toolingObjectDefinition("ApexComponent", "Apex Component", "099", []string{"Name", "Markup", "ApiVersion", "MasterLabel"}),
+		"StaticResource":    writableToolingDefinition("StaticResource"),
+		"MetadataContainer": writableToolingDefinition("MetadataContainer"),
+		"CustomObject":      toolingObjectDefinition("CustomObject", "Custom Object", "01I", []string{"DeveloperName", "FullName", "MasterLabel", "NamespacePrefix", "ManageableState"}),
+		"CustomField":       toolingObjectDefinition("CustomField", "Custom Field", "00N", []string{"DeveloperName", "FullName", "TableEnumOrId", "NamespacePrefix", "ManageableState", "MetadataType"}),
+		"Layout":            toolingObjectDefinition("Layout", "Layout", "00h", []string{"Name", "FullName", "TableEnumOrId", "ManageableState"}),
+		"CompactLayout":     toolingObjectDefinition("CompactLayout", "Compact Layout", "0CL", []string{"DeveloperName", "FullName", "MasterLabel", "SobjectType", "NamespacePrefix", "ManageableState"}),
+		"RecordType":        toolingObjectDefinition("RecordType", "Record Type", "012", []string{"DeveloperName", "FullName", "Name", "SobjectType", "Active", "IsActive"}),
+		"ValidationRule":    toolingObjectDefinition("ValidationRule", "Validation Rule", "03d", []string{"ValidationName", "FullName", "EntityDefinitionId", "Active", "ErrorMessage", "Description"}),
 	}
 	for name := range generatedToolingObjectAvailability {
 		defs[name] = toolingObjectDefinition(name, name, "", []string{"DeveloperName", "FullName"})
 	}
+	member := toolingObjectDefinition("ApexClassMember", "Apex Class Member", "", []string{"ContentEntityId", "MetadataContainerId", "Body"})
+	member.Relations = []storage.Relationship{{Field: "ContentEntityId", ParentObjects: []string{"ApexClass"}, ParentRelationship: "ContentEntity"}}
+	defs["ApexClassMember"] = member
 	for name, def := range defs {
 		m.ToolingOrg.Objects[name] = storage.ObjectState{Definition: def, Records: make(map[storage.ID]storage.Record)}
 	}
@@ -371,15 +378,7 @@ func (m *SourceMetadata) addSourceComponents(objectName, prefix string, paths []
 		if err != nil {
 			return fmt.Errorf("load %s API version for %s: %w", objectName, path, err)
 		}
-		fields := map[string]storage.Value{
-			"Name":                  storage.StringValue(name),
-			"Body":                  storage.StringValue(body),
-			"BodyCrc":               storage.IntegerValue(int64(crc32.ChecksumIEEE(bodyBytes))),
-			"ApiVersion":            storage.DecimalValue(apiVersion),
-			"Status":                storage.StringValue("Active"),
-			"IsValid":               storage.BooleanValue(true),
-			"LengthWithoutComments": storage.IntegerValue(int64(len(body))),
-		}
+		fields := apexToolingSourceFields(name, body, apiVersion)
 		if objectName == "ApexTrigger" {
 			fields["TableEnumOrId"] = storage.StringValue(triggerObjectName(body))
 		} else if objectName == "ApexClass" && m.Project.Namespace != "" {
@@ -398,6 +397,18 @@ func (m *SourceMetadata) addSourceComponents(objectName, prefix string, paths []
 		m.Components = append(m.Components, metadataComponent{Type: objectName, FullName: name, FileName: path, ID: id, Content: body})
 	}
 	return nil
+}
+
+func apexToolingSourceFields(name, body, apiVersion string) map[string]storage.Value {
+	return map[string]storage.Value{
+		"Name":                  storage.StringValue(name),
+		"Body":                  storage.StringValue(body),
+		"BodyCrc":               storage.IntegerValue(int64(crc32.ChecksumIEEE([]byte(body)))),
+		"ApiVersion":            storage.DecimalValue(apiVersion),
+		"Status":                storage.StringValue("Active"),
+		"IsValid":               storage.BooleanValue(true),
+		"LengthWithoutComments": storage.IntegerValue(int64(len(body))),
+	}
 }
 
 func (m *SourceMetadata) loadObjectMetadata() error {

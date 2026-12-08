@@ -1,0 +1,514 @@
+source_api	deployment	component	outcome	line	column	problem
+50.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+50.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+50.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+50.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+50.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+50.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+50.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+50.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+51.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+51.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+51.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+51.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+51.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+51.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+51.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+51.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+52.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+52.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+52.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+52.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+52.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+52.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+52.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+52.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+53.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+53.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+53.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+53.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+53.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+53.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+53.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+53.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+54.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+54.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+54.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+54.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+54.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+54.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+54.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+54.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+55.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+55.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+55.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+55.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+55.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+55.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+55.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+55.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+56.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+56.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+56.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+56.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+56.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+56.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+56.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+56.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+57.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+57.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+57.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+57.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+57.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+57.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+57.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+57.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+58.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+58.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+58.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+58.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+58.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+58.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+58.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+58.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+59.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+59.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+59.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+59.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+59.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+59.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+59.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+59.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+60.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+60.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+60.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+60.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+60.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+60.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+60.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+60.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+61.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+61.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+61.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+61.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+61.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+61.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+61.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+61.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+62.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+62.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+62.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+62.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+62.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+62.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+62.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+62.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+63.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+63.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+63.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+63.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+63.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+63.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+63.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+63.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+64.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+64.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+64.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+64.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+64.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+64.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+64.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+64.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+65.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+65.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+65.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+65.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+65.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+65.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+65.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+65.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+66.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+66.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+66.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+66.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+66.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+66.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+66.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+66.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+67.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+67.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+67.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+67.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+67.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+67.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+67.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+67.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-
+68.0	clean	DootSoqlQ12TestB1031	Succeeded	-	-	-
+68.0	clean	DootSoqlQ7TestB1031	Succeeded	-	-	-
+68.0	clean	DootSoqlQ8TestB1031	Succeeded	-	-	-
+68.0	clean	DootSoqlU10TestB1031	Succeeded	-	-	-
+68.0	clean	DootSoqlU8TestB1031	Succeeded	-	-	-
+68.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	19	104	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	25	104	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ12TestB1031	Failed	31	104	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	73	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	19	134	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	73	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	25	134	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	73	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	31	134	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	73	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	37	134	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	73	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ7TestB1031	Failed	43	134	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlQ8TestB1031	Failed	19	264	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	19	60	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	25	60	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	31	60	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlU10TestB1031	Failed	37	60	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	19	76	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	DootSoqlU8TestB1031	Failed	25	76	Variable does not exist: SYSTEM_MODE
+68.0	AccessLevel-class	AccessLevel	Succeeded	-	-	-
+68.0	AccessLevel-class	SystemModeControl	Succeeded	-	-	-

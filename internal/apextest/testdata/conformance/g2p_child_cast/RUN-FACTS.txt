@@ -1,0 +1,11 @@
+Salesforce CLI scratch-org capture, 2026-12-02 UTC.
+Synthetic Apex and metadata on disposable scratch orgs. The profile column identifies the scratch definition for each row.
+ApexClass.ApiVersion was verified through the Tooling API for every test class and helper. All deployments succeeded.
+Each test observer records its result via an assertion. The stage column distinguishes deployment diagnostics from executed methods.
+Source templates and scratch definitions: internal/apextest/testdata/saved_neighbor_routes/.
+The test setup grants CRUD and lookup field permissions. The filtered child query returns exactly one child. The cross-version scalar cast is in a class saved at API 49.0.
+Capture intervals (deploy result through test result, UTC):
+  projection: 14:10:46 to 14:11:07
+The Developer and Enterprise scratch orgs created for this capture were deleted and their absence was verified.
+An initial attempt without lookup-field permissions failed before the cast. These rows are from the subsequent run with the permission set assigned.
+The caller-local and API 49 helper casts produced the same TypeException at all 19 query versions. Moving the cast across the API 50 boundary did not change the result.

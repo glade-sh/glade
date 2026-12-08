@@ -1,0 +1,286 @@
+[
+  {
+    "ledger": "2961",
+    "case": "trigger22to24",
+    "orgDefault": "absent",
+    "method": "m2961trigger22to24Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nAccount a = new Account(Name='G2p113-construct'); insert a;\n    String value = [SELECT Description FROM Account WHERE Id=:a.Id].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2961",
+    "case": "trigger22to24",
+    "orgDefault": "present",
+    "method": "m2961trigger22to24Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nAccount a = new Account(Name='G2p113-construct'); insert a;\n    String value = [SELECT Description FROM Account WHERE Id=:a.Id].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2962",
+    "case": "nested20",
+    "orgDefault": "absent",
+    "method": "m2962nested20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pNested20 x = G2pFactory20.nest(); String value = x.item22.pair() + x.block22.pair() + x.item23.pair() + x.block23.pair() + x.item24.pair() + x.block24.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2962",
+    "case": "nested20",
+    "orgDefault": "present",
+    "method": "m2962nested20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pNested20 x = G2pFactory20.nest(); String value = x.item22.pair() + x.block22.pair() + x.item23.pair() + x.block23.pair() + x.item24.pair() + x.block24.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2963",
+    "case": "tree20",
+    "orgDefault": "absent",
+    "method": "m2963tree20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pChild20 x=G2pFactory20.tree(); String value = G2pUtil.bit(x.grandF) + G2pUtil.bit(x.grandB) + G2pUtil.bit(x.parF) + G2pUtil.bit(x.parB) + G2pUtil.bit(x.leafF) + G2pUtil.bit(x.leafB);\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2963",
+    "case": "tree20",
+    "orgDefault": "present",
+    "method": "m2963tree20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pChild20 x=G2pFactory20.tree(); String value = G2pUtil.bit(x.grandF) + G2pUtil.bit(x.grandB) + G2pUtil.bit(x.parF) + G2pUtil.bit(x.parB) + G2pUtil.bit(x.leafF) + G2pUtil.bit(x.leafB);\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2962",
+    "case": "nested24",
+    "orgDefault": "absent",
+    "method": "m2962nested24Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pNested20 x = G2pFactory24.nest(); String value = x.item22.pair() + x.block22.pair() + x.item23.pair() + x.block23.pair() + x.item24.pair() + x.block24.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2962",
+    "case": "nested24",
+    "orgDefault": "present",
+    "method": "m2962nested24Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pNested20 x = G2pFactory24.nest(); String value = x.item22.pair() + x.block22.pair() + x.item23.pair() + x.block23.pair() + x.item24.pair() + x.block24.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2963",
+    "case": "tree24",
+    "orgDefault": "absent",
+    "method": "m2963tree24Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pChild20 x=G2pFactory24.tree(); String value = G2pUtil.bit(x.grandF) + G2pUtil.bit(x.grandB) + G2pUtil.bit(x.parF) + G2pUtil.bit(x.parB) + G2pUtil.bit(x.leafF) + G2pUtil.bit(x.leafB);\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2963",
+    "case": "tree24",
+    "orgDefault": "present",
+    "method": "m2963tree24Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pChild20 x=G2pFactory24.tree(); String value = G2pUtil.bit(x.grandF) + G2pUtil.bit(x.grandB) + G2pUtil.bit(x.parF) + G2pUtil.bit(x.parB) + G2pUtil.bit(x.leafF) + G2pUtil.bit(x.leafB);\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "empty20",
+    "orgDefault": "absent",
+    "method": "m2964empty20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pItem20 x=(G2pItem20)JSON.deserialize('{}',G2pItem20.class); String value = x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "empty20",
+    "orgDefault": "present",
+    "method": "m2964empty20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pItem20 x=(G2pItem20)JSON.deserialize('{}',G2pItem20.class); String value = x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "explicit20",
+    "orgDefault": "absent",
+    "method": "m2964explicit20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pItem20 x=(G2pItem20)JSON.deserialize('{\"innerF\":true,\"innerB\":false}',G2pItem20.class); String value=x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "explicit20",
+    "orgDefault": "present",
+    "method": "m2964explicit20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pItem20 x=(G2pItem20)JSON.deserialize('{\"innerF\":true,\"innerB\":false}',G2pItem20.class); String value=x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "null20",
+    "orgDefault": "absent",
+    "method": "m2965null20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName(null,'G2pItem20'); String value=target==null?'missing':((G2pItem20)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "null20",
+    "orgDefault": "present",
+    "method": "m2965null20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName(null,'G2pItem20'); String value=target==null?'missing':((G2pItem20)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "empty20",
+    "orgDefault": "absent",
+    "method": "m2965empty20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName('','G2pItem20'); String value=target==null?'missing':((G2pItem20)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "empty20",
+    "orgDefault": "present",
+    "method": "m2965empty20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName('','G2pItem20'); String value=target==null?'missing':((G2pItem20)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "missing20",
+    "orgDefault": "absent",
+    "method": "m2965missing20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName('G2pMissing113','G2pItem20'); String value=target==null?'missing':((G2pItem20)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "missing20",
+    "orgDefault": "present",
+    "method": "m2965missing20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName('G2pMissing113','G2pItem20'); String value=target==null?'missing':((G2pItem20)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "empty22",
+    "orgDefault": "absent",
+    "method": "m2964empty22Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pItem22 x=(G2pItem22)JSON.deserialize('{}',G2pItem22.class); String value = x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "empty22",
+    "orgDefault": "present",
+    "method": "m2964empty22Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pItem22 x=(G2pItem22)JSON.deserialize('{}',G2pItem22.class); String value = x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "explicit22",
+    "orgDefault": "absent",
+    "method": "m2964explicit22Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nG2pItem22 x=(G2pItem22)JSON.deserialize('{\"innerF\":true,\"innerB\":false}',G2pItem22.class); String value=x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2964",
+    "case": "explicit22",
+    "orgDefault": "present",
+    "method": "m2964explicit22Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nG2pItem22 x=(G2pItem22)JSON.deserialize('{\"innerF\":true,\"innerB\":false}',G2pItem22.class); String value=x.pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "null22",
+    "orgDefault": "absent",
+    "method": "m2965null22Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName(null,'G2pItem22'); String value=target==null?'missing':((G2pItem22)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "null22",
+    "orgDefault": "present",
+    "method": "m2965null22Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName(null,'G2pItem22'); String value=target==null?'missing':((G2pItem22)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "empty22",
+    "orgDefault": "absent",
+    "method": "m2965empty22Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName('','G2pItem22'); String value=target==null?'missing':((G2pItem22)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "empty22",
+    "orgDefault": "present",
+    "method": "m2965empty22Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName('','G2pItem22'); String value=target==null?'missing':((G2pItem22)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "missing22",
+    "orgDefault": "absent",
+    "method": "m2965missing22Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName('G2pMissing113','G2pItem22'); String value=target==null?'missing':((G2pItem22)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "missing22",
+    "orgDefault": "present",
+    "method": "m2965missing22Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName('G2pMissing113','G2pItem22'); String value=target==null?'missing':((G2pItem22)target.newInstance()).pair();\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "systemNamespace",
+    "orgDefault": "absent",
+    "method": "m2965systemNamespaceEmpty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nType target=Type.forName('System','String');\n    String value;\n    if (target==null) value='missing'; else {\n        try { Object x=target.newInstance(); value=(x==null?'nullobject':'instance'); }\n        catch (Exception e) {value=e.getTypeName();}\n    }\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2965",
+    "case": "systemNamespace",
+    "orgDefault": "present",
+    "method": "m2965systemNamespaceSeed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nType target=Type.forName('System','String');\n    String value;\n    if (target==null) value='missing'; else {\n        try { Object x=target.newInstance(); value=(x==null?'nullobject':'instance'); }\n        catch (Exception e) {value=e.getTypeName();}\n    }\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2968",
+    "case": "future20",
+    "orgDefault": "absent",
+    "method": "m2968future20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nTest.startTest(); G2pFuture20.reportBit(); Test.stopTest();\n        String value=[SELECT Description FROM Account WHERE Name='G2p113-future-20' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2968",
+    "case": "future20",
+    "orgDefault": "present",
+    "method": "m2968future20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nTest.startTest(); G2pFuture20.reportBit(); Test.stopTest();\n        String value=[SELECT Description FROM Account WHERE Name='G2p113-future-20' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2968",
+    "case": "future22",
+    "orgDefault": "absent",
+    "method": "m2968future22Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nTest.startTest(); G2pFuture22.reportBit(); Test.stopTest();\n        String value=[SELECT Description FROM Account WHERE Name='G2p113-future-22' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2968",
+    "case": "future22",
+    "orgDefault": "present",
+    "method": "m2968future22Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nTest.startTest(); G2pFuture22.reportBit(); Test.stopTest();\n        String value=[SELECT Description FROM Account WHERE Name='G2p113-future-22' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');"
+  },
+  {
+    "ledger": "2968",
+    "case": "queueable20",
+    "orgDefault": "absent",
+    "method": "m2968queueable20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\nTest.startTest(); System.enqueueJob(new G2pQueueable20()); Test.stopTest();\nString value=[SELECT Description FROM Account WHERE Name='G2p113-queueable-20' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');",
+    "api": "67.0"
+  },
+  {
+    "ledger": "2968",
+    "case": "queueable20",
+    "orgDefault": "present",
+    "method": "m2968queueable20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\nTest.startTest(); System.enqueueJob(new G2pQueueable20()); Test.stopTest();\nString value=[SELECT Description FROM Account WHERE Name='G2p113-queueable-20' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');",
+    "api": "67.0"
+  },
+  {
+    "ledger": "2968",
+    "case": "batch20",
+    "orgDefault": "absent",
+    "method": "m2968batch20Empty",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new Account(Name='G2p113-batch-seed');\nTest.startTest(); Database.executeBatch(new G2pBatch20()); Test.stopTest();\nString value=[SELECT Description FROM Account WHERE Name='G2p113-batch-20' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');",
+    "api": "67.0"
+  },
+  {
+    "ledger": "2968",
+    "case": "batch20",
+    "orgDefault": "present",
+    "method": "m2968batch20Seed",
+    "body": "System.assertEquals(0,[SELECT count() FROM G2pPrefs__c], 'G2PFIXTURE_NONEMPTY');\ninsert new G2pPrefs__c(SetupOwnerId=UserInfo.getOrganizationId());\ninsert new Account(Name='G2p113-batch-seed');\nTest.startTest(); Database.executeBatch(new G2pBatch20()); Test.stopTest();\nString value=[SELECT Description FROM Account WHERE Name='G2p113-batch-20' LIMIT 1].Description;\nSystem.assert(false,'G2P113OBS|'+value+'|STOP');",
+    "api": "67.0"
+  }
+]

@@ -19,11 +19,11 @@ import (
 // event and for a list; granting create restores success. Below 67.0 it
 // succeeds.
 func TestEventPublishListProfilesNativeConformance(t *testing.T) {
-	runInnerTypeNativeRoutes(t, "event_publish_list_profiles", "PubAccessProbeTest", []string{"isTest"}, func(t *testing.T, got, want any) {
+	runInnerTypeNativeRoutes(t, "event_publish_list_profiles", "PubAccessProbeTest", []string{"anonymous", "isTest"}, func(t *testing.T, got, want any) {
 		if diffs := observationDiffs("", got, want); len(diffs) != 0 {
 			t.Fatalf("native/Glade differences: %s", strings.Join(diffs, "; "))
 		}
-	}, "62.0", "66.0", "67.0", "68.0")
+	}, conformanceAPIs50Through68()...)
 }
 
 // automated_process_user_mode: WITH USER_MODE reads and Database USER_MODE

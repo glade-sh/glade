@@ -130,3 +130,35 @@ de_AT, de_CH 2. January 2026; es_ES, es_MX, pt_BR 2 de January de 2026; ja_JP an
 Only these nineteen locales are modeled. For any other LocaleSidKey (it is a run-time check on the running user, so
 a bare language such as de also falls out) the merge keeps the unrewritten text it had before typed merges.
 Unobserved: other locales and Time or Datetime variables.
+
+2026-12-02 UTC, 01:27 to 01:43. One fresh Developer Edition scratch org
+supplied 4,131 observations for the 17 missing Apex versions (50.0 through
+61.0, 63.0 through 66.0, and 68.0). The existing 62.0 and 67.0 rows complete
+the 19-version matrix. Each version has the same 192 test cases and 51
+anonymous cases from cases.tsv.
+
+The run deployed the project objects, flows, page and permission sets once.
+PsrPage used its PsrPerm custom permission from the api67 permset_in_test
+residuals fixture. The running user had HcAccess, Dec_Hash_Access and
+Rng_Access. For each source API the project's Apex classes were redeployed
+with that version in their metadata. The Tooling API reported the expected
+class versions before the selected classes ran. Each test row uses its
+method's outcome and message.
+
+Anonymous cases used executeAnonymous at the requested SOAP API version.
+The running user's language was en_US, with locale en_US and time zone
+America/Los_Angeles unless cases.tsv specified a different locale or zone.
+The Decimal anonymous probes wrote their joined lines to Dec_Log__c.Payload__c
+using the original capture mechanism. Each payload was queried and its log
+record deleted before the next probe. Debug output decodes the log's escaped
+pipe delimiter. Generated record IDs are masked as in the existing rows.
+The scratch org was deleted and its absence verified in the Dev Hub.
+
+API 51 changes String.format quoting and error wording (cs05, cs11, cs12).
+Through API 52 the Datetime field decoded from SObject JSON has the Sunday/1
+week term for both user locales. From API 53 its hash follows the constructing
+user's locale (dth_r2_stp_ab and dth_r2_stp_ba).
+String.join(Set<String>, String) fails compilation through API 57 and
+executes from API 58 (cs07).
+API 65 starts reporting the permitted integer digits and decimal places on
+numeric field overflow (dec_DecHashProbe_F17, dec_DecHashProbe_F20, dec_a01).

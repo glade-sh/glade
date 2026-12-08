@@ -13,8 +13,11 @@ import (
 	"math"
 	"os"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/testutil/testshard"
 )
 
 const apexTestPackage = "github.com/glade-sh/glade/internal/apextest"
@@ -114,6 +117,7 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	shards := fs.Int("shards", 2, "number of shards")
 	requestedPackage := fs.String("package", apexTestPackage, "exact Go import path for the test package")
 	testsPath := fs.String("tests", "", "newline-delimited discovered tests (default: stdin)")
+	durationTable := fs.String("duration-table", "", "checked-in duration table for split Int6 tests")
 	historyPath := fs.String("history", "", "JSON test duration history")
 	index := fs.Int("index", -1, "emit only the zero-based shard index")
 	packageManifestPath := fs.String("package-manifest", "", "checked CI package ownership manifest")
@@ -193,7 +197,11 @@ func run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 			fmt.Fprintf(stderr, "cishard: history rejected: %v; using deterministic fallback\n", err)
 		}
 	}
-	result, diagnostic, err := buildPlanForPackage(*requestedPackage, names, *shards, history)
+	result, diagnostic, err := buildPlanWithTable(*requestedPackage, names, *shards, history, *durationTable)
+	if diagnostic != "" && len(history) > 0 && *durationTable != "" {
+		// The rejected cache contributes no observations. Use the same weights as a cold plan.
+		result, _, err = buildPlanWithTable(*requestedPackage, names, *shards, nil, *durationTable)
+	}
 	if err != nil {
 		fmt.Fprintf(stderr, "cishard: %v\n", err)
 		return 1
@@ -455,6 +463,10 @@ func buildPlan(names []string, shardCount int, history []byte) (plan, string, er
 }
 
 func buildPlanForPackage(packageName string, names []string, shardCount int, history []byte) (plan, string, error) {
+	return buildPlanWithTable(packageName, names, shardCount, history, "")
+}
+
+func buildPlanWithTable(packageName string, names []string, shardCount int, history []byte, durationTable string) (plan, string, error) {
 	if err := validateImportPath(packageName); err != nil {
 		return plan{}, "", err
 	}
@@ -469,10 +481,55 @@ func buildPlanForPackage(packageName string, names []string, shardCount int, his
 		return plan{}, "", fmt.Errorf("shard count %d exceeds test count %d", shardCount, len(canonical))
 	}
 
-	weights, diagnostic := historyWeightsForPackage(packageName, canonical, history)
+	const int6Parent = "TestInt6ProbeNativeConformance"
+	historyNames := canonical
+	var replacements []string
+	if packageName == "github.com/glade-sh/glade/internal/gladecli" && !slices.Contains(canonical, int6Parent) {
+		for i := range 4 {
+			name := fmt.Sprintf("%sShard%d", int6Parent, i)
+			if slices.Contains(canonical, name) {
+				replacements = append(replacements, name)
+			}
+		}
+		if len(replacements) == 4 {
+			// Validate the retired parent's observation with the rest of its history.
+			historyNames = append(slices.Clone(canonical), int6Parent)
+		}
+	}
+	weights, diagnostic := historyWeightsForPackage(packageName, historyNames, history)
 	historyUsed := diagnostic == ""
+	if len(replacements) == 4 {
+		delete(weights, int6Parent)
+		historyUsed = len(weights) > 0
+		if durationTable != "" && (len(history) == 0 || diagnostic == "") {
+			seeds := replacements
+			if !historyUsed {
+				// Cold plans need a representative median for still-unmeasured tests.
+				seeds = canonical
+			}
+			var measured map[string]int64
+			for _, name := range seeds {
+				if _, observed := weights[name]; observed {
+					continue
+				}
+				if measured == nil {
+					measured, err = testshard.LoadDurationTable(durationTable, packageName)
+					if err != nil {
+						return plan{}, "", err
+					}
+				}
+				if duration, ok := measured[name]; ok {
+					weights[name] = duration
+				} else if slices.Contains(replacements, name) {
+					return plan{}, "", fmt.Errorf("missing measured duration for %s", name)
+				}
+			}
+			diagnostic = ""
+		}
+	}
+	weighted := diagnostic == ""
 	var estimate int64 = 1
-	if historyUsed {
+	if weighted {
 		// Use the lower observed median, floored at 1 ms; this is a placement
 		// estimate, not a recorded observation. Bound the sum for plan encoding.
 		var total int64
@@ -486,7 +543,7 @@ func buildPlanForPackage(packageName string, names []string, shardCount int, his
 			if duration > math.MaxInt64-total {
 				weights = nil
 				diagnostic = "history rejected: estimated duration total overflows int64; using deterministic fallback"
-				historyUsed = false
+				weighted = false
 				break
 			}
 			total += duration
@@ -497,7 +554,7 @@ func buildPlanForPackage(packageName string, names []string, shardCount int, his
 			estimate = durations[(len(durations)-1)/2]
 		}
 		missing := len(canonical) - len(weights)
-		if !historyUsed {
+		if !weighted {
 			missing = 0
 		}
 		if missing > 0 && (math.MaxInt64-total)/int64(missing) < estimate {
@@ -506,20 +563,20 @@ func buildPlanForPackage(packageName string, names []string, shardCount int, his
 		if estimate == 0 {
 			weights = nil
 			diagnostic = "history rejected: estimated duration total overflows int64; using deterministic fallback"
-			historyUsed = false
+			weighted = false
 		}
 	}
 	items := make([]weightedTest, 0, len(canonical))
 	for _, name := range canonical {
 		duration, observed := weights[name]
-		if historyUsed && !observed {
+		if weighted && !observed {
 			duration = estimate
-		} else if historyUsed && duration == 0 {
+		} else if weighted && duration == 0 {
 			duration = 1
 		}
 		items = append(items, weightedTest{name: name, duration: duration, hash: sha256.Sum256([]byte(name))})
 	}
-	if historyUsed {
+	if weighted {
 		sort.Slice(items, func(i, j int) bool {
 			// Preserve placement of observed tests before missing tests.
 			_, observedI := weights[items[i].name]
@@ -541,7 +598,7 @@ func buildPlanForPackage(packageName string, names []string, shardCount int, his
 		})
 	}
 
-	result := plan{Version: 1, Package: packageName, HistoryUsed: historyUsed, Shards: make([]shardPlan, shardCount)}
+	result := plan{Version: 1, Package: packageName, HistoryUsed: weighted && historyUsed, Shards: make([]shardPlan, shardCount)}
 	counts := make([]int, shardCount)
 	for i := range result.Shards {
 		result.Shards[i].Index = i
@@ -556,7 +613,7 @@ func buildPlanForPackage(packageName string, names []string, shardCount int, his
 			}
 		}
 		for i := 1; counts[target] != 0 && i < shardCount; i++ {
-			if historyUsed {
+			if weighted {
 				if result.Shards[i].EstimatedDurationMillis < result.Shards[target].EstimatedDurationMillis {
 					target = i
 				}

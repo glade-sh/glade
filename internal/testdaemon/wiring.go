@@ -198,7 +198,7 @@ func (d *Daemon) runRequestV1Attempt(
 		if err := ctx.Err(); err != nil {
 			return testreport.Run{}, watch.TestSelection{}, nil, err
 		}
-		changes, err := watch.GitChangesSince(d.root, changedSince)
+		changes, err := watch.GitChangesSinceInProject(d.root, changedSince, generation.project)
 		if err != nil {
 			return testreport.Run{}, watch.TestSelection{}, nil, err
 		}

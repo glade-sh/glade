@@ -19,7 +19,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-func callStdlibMember(receiver Value, method string, args []Value, capturedAPI bool) (Value, Value, bool, bool, error) {
+func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capturedAPI bool) (Value, Value, bool, bool, error) {
 	switch receiver.Kind {
 	case ValueInt:
 		method = canonicalStdlibMemberName(method, "format", "intValue", "longValue", "decimalValue")
@@ -39,7 +39,7 @@ func callStdlibMember(receiver Value, method string, args []Value, capturedAPI b
 		return callSetStdlibMember(receiver, method, args)
 	case ValueMap:
 		method = canonicalStdlibMemberName(method, "clear", "clone", "containsKey", "containsValue", "deepClone", "get", "getSObjectType", "isEmpty", "keySet", "put", "putAll", "remove", "size", "values")
-		return callMapStdlibMember(receiver, method, args)
+		return vm.callMapStdlibMember(receiver, method, args)
 	case ValueObject:
 		if isIteratorValue(receiver) {
 			method = canonicalStdlibMemberName(method, "hasNext", "next")
@@ -3581,15 +3581,24 @@ func decodeJavaEscapes(name, text string, getChars bool) (string, error) {
 						i++
 					}
 				}
-				if i+4 >= len(text) {
-					return "", fmt.Errorf("%s invalid unicode escape", name)
+				if getChars {
+					unit, size, ok := getCharsHexUnit(text[i+1:])
+					if !ok {
+						return "", fmt.Errorf("%s invalid unicode escape", name)
+					}
+					units = append(units, unit)
+					i += size
+				} else {
+					if i+4 >= len(text) {
+						return "", fmt.Errorf("%s invalid unicode escape", name)
+					}
+					value, err := strconv.ParseUint(text[i+1:i+5], 16, 16)
+					if err != nil {
+						return "", fmt.Errorf("%s invalid unicode escape", name)
+					}
+					units = append(units, uint16(value))
+					i += 4
 				}
-				value, err := strconv.ParseUint(text[i+1:i+5], 16, 16)
-				if err != nil {
-					return "", fmt.Errorf("%s invalid unicode escape", name)
-				}
-				units = append(units, uint16(value))
-				i += 4
 				if i+2 >= len(text) || text[i+1] != '\\' || text[i+2] != 'u' {
 					break
 				}
@@ -3603,12 +3612,45 @@ func decodeJavaEscapes(name, text string, getChars bool) (string, error) {
 	return string(out), nil
 }
 
+// getCharsHexUnit reads the four characters after a String.getChars unicode
+// marker as one signed base-16 integer and returns the bytes consumed. A sign
+// takes one of the four places, a negative value wraps to its code unit, and
+// full-width decimal digits count as digits.
+func getCharsHexUnit(text string) (uint16, int, bool) {
+	value, size, negative := 0, 0, false
+	for place := 0; place < 4; place++ {
+		if size >= len(text) {
+			return 0, 0, false
+		}
+		r, width := decodeApexRune(text[size:])
+		size += width
+		switch {
+		case place == 0 && (r == '-' || r == '+'):
+			negative = r == '-'
+		case r >= '0' && r <= '9':
+			value = value*16 + int(r-'0')
+		case r >= 'a' && r <= 'f':
+			value = value*16 + int(r-'a') + 10
+		case r >= 'A' && r <= 'F':
+			value = value*16 + int(r-'A') + 10
+		case r >= '０' && r <= '９':
+			value = value*16 + int(r-'０')
+		default:
+			return 0, 0, false
+		}
+	}
+	if negative {
+		value = -value
+	}
+	return uint16(value), size, true
+}
+
 func formatString(pattern string, args []Value, display func(Value) (string, error)) (string, error) {
 	return formatStringWithQuoteMode(pattern, args, display, false)
 }
 
 // formatStringWithQuoteMode formats one String.format pattern. Below API
-// 51.0 (legacyQuoteSpans, NATIVE api50_51_gates fmt_quotes rows at
+// 51.0 (legacyFormat, NATIVE api50_51_gates fmt_quotes rows at
 // saved-class API 50.0: lone=[its {0}]) a single quote opens a quoted
 // span that ends at the next quote or the end of the pattern, the quote
 // characters drop, and braces inside the span stay literal — the
@@ -3616,7 +3658,7 @@ func formatString(pattern string, args []Value, display func(Value) (string, err
 // 51.0 (NATIVE rows at 51.0: lone=[it's X]) a quote is literal unless it
 // immediately precedes a syntax brace; the paired-quote form and the
 // no-quote control are identical at both versions.
-func formatStringWithQuoteMode(pattern string, args []Value, display func(Value) (string, error), legacyQuoteSpans bool) (string, error) {
+func formatStringWithQuoteMode(pattern string, args []Value, display func(Value) (string, error), legacyFormat bool) (string, error) {
 	var out strings.Builder
 	inQuote := false
 	displayCache := make(map[int]string, len(args))
@@ -3635,7 +3677,7 @@ func formatStringWithQuoteMode(pattern string, args []Value, display func(Value)
 				i++
 				continue
 			}
-			if legacyQuoteSpans {
+			if legacyFormat {
 				inQuote = !inQuote
 				continue
 			}
@@ -3655,12 +3697,29 @@ func formatStringWithQuoteMode(pattern string, args []Value, display func(Value)
 			}
 			end := strings.IndexByte(pattern[i+1:], '}')
 			if end < 0 {
+				if legacyFormat {
+					return "", newExceptionError("System.StringException", "Unmatched braces in the pattern.")
+				}
 				// Native cs05 (surf_collections_strings): a StringException that
 				// quotes the whole raw pattern; quotes, backslashes, newlines and non-ASCII are not escaped (fm01, fm02).
 				return "", newExceptionError("System.StringException", "Unmatched '{' braces in message \""+pattern+"\"")
 			}
-			token := strings.TrimSpace(pattern[i+1 : i+1+end])
-			replacement, err := formatStringTokenCached(token, args, display, displayCache)
+			raw := pattern[i+1 : i+1+end]
+			token := strings.TrimSpace(raw)
+			if negative, err := strconv.Atoi(token); err == nil && negative < 0 && legacyFormat {
+				// NATIVE API 50 spells the same failure with the raw token
+				// g2p_vmcore/org.tsv:363 anonymous 50.0.
+				if raw == token {
+					return "", newExceptionError("System.StringException", "negative argument number: "+token)
+				}
+				return "", newExceptionError("System.StringException", "can't parse argument number: "+raw)
+			} else if err == nil && negative < 0 {
+				// NATIVE negative placeholder index g2p_vmcore/org.tsv:375 anonymous 62.0
+				// reports the trimmed token's pattern offset, not the brace's.
+				start := i + 1 + strings.Index(raw, token)
+				return "", newExceptionError("System.StringException", fmt.Sprintf("Bad argument syntax: [at pattern index %d] \"%s}\"", start, token))
+			}
+			replacement, err := formatStringTokenCached(token, args, display, displayCache, legacyFormat)
 			if err != nil {
 				return "", err
 			}
@@ -3679,7 +3738,7 @@ func formatStringWithQuoteMode(pattern string, args []Value, display func(Value)
 	return out.String(), nil
 }
 
-func formatStringTokenCached(token string, args []Value, display func(Value) (string, error), cache map[int]string) (string, error) {
+func formatStringTokenCached(token string, args []Value, display func(Value) (string, error), cache map[int]string, legacyFormat bool) (string, error) {
 	if index, formatType, typed, err := formatStringTypedTokenParts(token); typed {
 		if err != nil {
 			return "", err
@@ -3687,14 +3746,14 @@ func formatStringTokenCached(token string, args []Value, display func(Value) (st
 		if index >= len(args) {
 			return "{" + strconv.Itoa(index) + "}", nil
 		}
-		return formatStringTypedToken(formatType, args[index])
+		return formatStringTypedToken(formatType, args[index], legacyFormat)
 	}
 	index, ok, err := formatStringTokenIndex(token)
 	if err != nil {
 		return "", err
 	}
 	if !ok {
-		return formatStringToken(token, args, display)
+		return "", fmt.Errorf("String.format invalid argument index %q", token)
 	}
 	if index >= len(args) {
 		return "{" + strconv.Itoa(index) + "}", nil
@@ -3722,29 +3781,6 @@ func formatStringTokenIndex(token string) (int, bool, error) {
 		return 0, false, nil
 	}
 	return index, true, nil
-}
-
-func formatStringToken(token string, args []Value, display func(Value) (string, error)) (string, error) {
-	if token == "" {
-		return "", fmt.Errorf("String.format empty argument index")
-	}
-	if index, formatType, typed, err := formatStringTypedTokenParts(token); typed {
-		if err != nil {
-			return "", err
-		}
-		if index >= len(args) {
-			return "{" + strconv.Itoa(index) + "}", nil
-		}
-		return formatStringTypedToken(formatType, args[index])
-	}
-	index, err := strconv.Atoi(token)
-	if err != nil || index < 0 {
-		return "", fmt.Errorf("String.format invalid argument index %q", token)
-	}
-	if index >= len(args) {
-		return "{" + strconv.Itoa(index) + "}", nil
-	}
-	return display(args[index])
 }
 
 func formatStringTypedTokenParts(token string) (int, string, bool, error) {
@@ -3775,11 +3811,14 @@ func formatStringTypedTokenParts(token string) (int, string, bool, error) {
 	return index, formatToken, true, nil
 }
 
-func formatStringTypedToken(formatType string, value Value) (string, error) {
+func formatStringTypedToken(formatType string, value Value, legacyFormat bool) (string, error) {
 	switch strings.ToLower(formatType) {
 	case "number":
 		return "", newExceptionError("StringException", "Cannot format given Object as a Number")
 	case "date", "time":
+		if legacyFormat {
+			return "", newExceptionError("StringException", "Cannot format given Object as a Date")
+		}
 		return "", newExceptionError("StringException", "Cannot format given Object (java.lang.String) as a Date")
 	case "choice":
 		return "", newExceptionError("StringException", fmt.Sprintf("'%s' is not a Number", value.String()))
@@ -4811,7 +4850,7 @@ func platformTemporalHashCode(env hashEnv, value Value) (int32, bool) {
 			// The hash is Long.hashCode of the real instant of a Julian civil date.
 			return long(days * 86400000), true
 		}
-		date, err := parsePlatformDate(value)
+		date, err := platformDateInstant(value)
 		if err != nil {
 			return 0, false
 		}

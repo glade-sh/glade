@@ -202,6 +202,7 @@
     "./internal/gladecli": 115,
     "./internal/gladehome": 8,
     "./internal/inputview": 2,
+    "./internal/lwc/compile": 3,
     "./internal/lwcbrowser": 2,
     "./internal/playground": 4,
     "./internal/pluginhost": 5,

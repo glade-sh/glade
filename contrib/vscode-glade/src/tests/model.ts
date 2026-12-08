@@ -14,6 +14,7 @@ export interface GladeTestCase {
   name?: string;
   className?: string;
   methodName?: string;
+  reason?: string;
   status: "pass" | "fail" | "skipped" | "compile_error" | "runtime_error" | "unsupported";
   durationMs?: number;
   problem?: {
@@ -31,6 +32,8 @@ export interface GladeTestSuite {
 }
 
 export interface GladeTestRun {
+  commandExitCode?: number;
+  excludedClasses?: Array<{ className: string; message: string }>;
   name?: string;
   durationMs?: number;
   summary: GladeRunSummary;

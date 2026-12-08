@@ -323,3 +323,27 @@ echo "compat plugin"
 		t.Fatalf("unexpected installed state: %#v", state)
 	}
 }
+
+func TestLoadManifestFromExecutableRejectsOversizedOutput(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell helper uses sh")
+	}
+	for _, stream := range []string{"stdout", "stderr"} {
+		t.Run(stream, func(t *testing.T) {
+			padding := `cat "$0.output"`
+			if stream == "stderr" {
+				padding += " >&2"
+			}
+			exe := writeShellPlugin(t, t.TempDir(), "compat", `#!/bin/sh
+printf '{"apiVersion":"glade.plugin.v1","name":"compat","version":"0.1.0","commands":[{"path":["compat"],"summary":"Compat commands."}]}'
+`+padding+"\n")
+			if err := os.WriteFile(exe+".output", []byte(strings.Repeat(" ", maxPluginManifestBytes+1)), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			_, err := LoadManifestFromExecutable(t.Context(), exe)
+			if err == nil || !strings.Contains(err.Error(), stream+" exceeded") {
+				t.Fatalf("expected an output limit error for %s, got error: %t", stream, err != nil)
+			}
+		})
+	}
+}

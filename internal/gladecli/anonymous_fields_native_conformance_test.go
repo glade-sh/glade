@@ -32,10 +32,11 @@ func checkAnonymousFieldsRows(t *testing.T, probe string, count int) {
 		t.Fatalf("got %d oracle rows, want %d", len(rows)-1, count)
 	}
 	releaseStaleRuntimeCaches(t)
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		id, api, route, compiled, success, outcome := row[0], row[1], row[2], row[3], row[4], row[5]
 		t.Run(id, func(t *testing.T) {
 			t.Parallel()
+			t.Logf("NATIVE %s internal/apextest/testdata/conformance/api50_51_gates/neighbor-%s/org.tsv:%d %s %s", id, probe, i+2, route, api)
 			if route != "anonymous-local" || compiled != "false" || success != "false" {
 				t.Fatalf("unexpected native case %v", row)
 			}

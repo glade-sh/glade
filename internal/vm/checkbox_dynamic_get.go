@@ -37,7 +37,7 @@ func (vm *VM) freshDefaultedCheckboxGetIsNull(receiver Value, field string, valu
 // inserted caller and a clone, as from a constructed record; dotted reads stay
 // false. Queried, trigger, parent-projection and JSON-origin records keep
 // their separate read paths.
-func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string, stringGet bool) bool {
+func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string) bool {
 	if vm == nil || vm.Org == nil || vm.Org.Namespace != "" || vm.currentCallerNamespace() != "" ||
 		isTriggerSObject(receiver) || isParentProjectionSObject(receiver) {
 		return false
@@ -48,32 +48,33 @@ func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string,
 	if marker := receiver.Fields[sobjectExplicitFieldsField]; marker.Runtime == jsonDeserializedSObjectFieldOrder {
 		return false
 	}
-	// INT6 chunk 07, StdCheckboxProbeTest.dot (APIs 50–68): the
-	// String getter observes an unset IsActive on a fresh Schema Product2.
-	if stringGet && receiver.schemaBlankConstructor && strings.EqualFold(receiver.Type, "Product2") &&
-		strings.EqualFold(field, "IsActive") && vm.testContext != nil && vm.currentMethod.ClassName != "" &&
-		!vm.testContext.Draining && vm.currentAsyncKind == "" && !vm.currentTrigger &&
-		(apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentSourceExecutionPolicy().APIVersion) &&
-		sObjectIDFromFields(receiver.Fields) == "" {
-		if _, cloned := receiver.Fields[sobjectCloneMarkerField]; !cloned {
-			return true
-		}
-	}
 	return vm.observedStandardCheckboxField(receiver, field, false)
 }
 
-// observedStandardCheckboxField checks the source API and the underlying standard Boolean field.
+// Saved Apex tests observe the same raw null across API 50–68. Anonymous
+// captures cover API 62, 67 and 68. Field availability is checked by get
+// before it reaches this value-defaulting path.
 func (vm *VM) observedStandardCheckboxField(receiver Value, field string, checkStored bool) bool {
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
-	if !known {
+	if !known || major < 50 || major > 68 {
 		return false
 	}
-	// case289_followups OPV3: a saved method reads null at APIs 50–55 and
-	// 63–68, whether called by a test or anonymous Apex.
-	historicalViewAllFieldsGet := vm.currentMethod.ClassName != "" &&
-		isObjectPermissionsViewAllFields(receiver.Type, field) && (major >= 50 && major <= 55 || major >= 63 && major <= 66)
-	if major != 62 && major != 67 && major != 68 && !historicalViewAllFieldsGet {
-		return false
+	// A fresh zero-argument Schema constructor also leaves checkboxes unset
+	// when the historical getter is called outside a saved test method.
+	_, cloned := receiver.Fields[sobjectCloneMarkerField]
+	schemaBlank := receiver.schemaBlankConstructor && !cloned && sObjectIDFromFields(receiver.Fields) == ""
+	if major != 62 && major != 67 && major != 68 && !schemaBlank {
+		if vm.currentMethod.ClassName == "" {
+			return false
+		}
+		if isObjectPermissionsViewAllFields(receiver.Type, field) {
+			// OPV3 covers saved methods called from tests and anonymous Apex.
+			if major >= 56 && major < 62 {
+				return false
+			}
+		} else if vm.testContext == nil || vm.testContext.Draining || vm.currentAsyncKind != "" || vm.currentTrigger || isLoadedSObjectDefault(receiver, field) {
+			return false
+		}
 	}
 	definition, fieldDef, ok := vm.sObjectFieldDefinition(receiver.Type, field)
 	if !ok || fieldDef.Type != storage.FieldBoolean || strings.TrimSpace(fieldDef.Formula) != "" ||

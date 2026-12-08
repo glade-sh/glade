@@ -96,7 +96,7 @@ func (vm *VM) api62DynamicSecurePermissionDenial(query soql.Query, permissionSet
 // ordered four-field projection below; its exact native maps remain pending.
 // At API 62 to 68 the user_mode_inaccessible_shapes rows replace these shape
 // gates with one rule (user_mode_access_scan.go). Scoped permissions and
-// API 59 to 61 keep the shape-gated checks.
+// API 50 to 61 keep the shape-gated checks.
 func (vm *VM) userModeInaccessibleDenial(query soql.Query, permissionSetID string) error {
 	if (apexversion.Range{Since: 62, Until: 69}).Allows(vm.currentMethod.APIVersion) {
 		// Native rows for 104 query shapes (user_mode_inaccessible_shapes) show
@@ -175,8 +175,16 @@ func (vm *VM) userModeInaccessibleChildLookup(query soql.Query, permissionSetID 
 // Captured Task.What custom-object TYPEOF queries reject an inaccessible WHEN
 // projection with the target object and field in the exception details.
 func (vm *VM) userModeInaccessibleTypeofField(query soql.Query, permissionSetID string) (string, string, bool) {
+	object, field, ok := vm.userModeTypeofField(query, permissionSetID)
+	if ok && !vm.currentUserFieldPermissionWithScope(object, field, "isAccessible", "") {
+		return object, field, true
+	}
+	return "", "", false
+}
+
+func (vm *VM) userModeTypeofField(query soql.Query, permissionSetID string) (string, string, bool) {
 	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth == 0 || permissionSetID != "" ||
-		!(apexversion.Range{Since: 62, Until: 69}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
+		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) || !strings.EqualFold(query.SecurityMode, "USER_MODE") ||
 		!strings.EqualFold(query.Object, "Task") || len(query.Fields) != 1 || !strings.EqualFold(query.Fields[0], "Id") ||
 		len(query.Typeofs) != 1 || len(query.ChildQueries) != 0 || len(query.Aggregates) != 0 || len(query.GroupBy) != 0 || query.Having != nil || len(query.Order) != 0 ||
 		query.HasLimit || query.HasOffset || query.ForUpdate || query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" {
@@ -199,9 +207,7 @@ func (vm *VM) userModeInaccessibleTypeofField(query soql.Query, permissionSetID 
 		}
 		definition := vm.Org.Objects[objectName].Definition
 		field, ok := storage.ResolveFieldName(definition, vm.soqlExecutionNamespace(), fields[0])
-		if ok && !vm.currentUserFieldPermissionWithScope(objectName, field, "isAccessible", "") {
-			return objectName, field, true
-		}
+		return objectName, field, ok
 	}
 	return "", "", false
 }

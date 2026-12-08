@@ -407,7 +407,7 @@ func (vm *VM) isSObjectLikeType(typeName string) bool {
 	if strings.EqualFold(typeName, "AggregateResult") {
 		return true
 	}
-	if isCommonSObjectTypeName(typeName) || isCustomObjectLikeName(typeName) {
+	if isCommonSObjectTypeName(typeName) || isCustomObjectLikeName(typeName) || vm.hasCapturedAnalyticsTaskStatusEvent(typeName) {
 		return true
 	}
 	if _, ok := vm.namedApexReferenceObjectName(typeName); ok {
@@ -560,7 +560,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			strings.EqualFold(field, "IsPortalEnabled") && (apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) &&
 			vm.currentMethod.ClassName != "" && vm.currentAsyncKind == "" && vm.defaultDeveloperFieldTest() && !vm.testContext.Draining &&
 			sObjectIDFromFields(receiver.Fields) == "" && len(explicitSObjectFieldNamesInInsertionOrder(receiver)) == 0 {
-			return Null, true, newExceptionError("System.SObjectException", "Invalid field "+field+" for User")
+			return Null, true, newExceptionError("System.SObjectException", "Invalid field "+fieldArg+" for User")
 		}
 		// Native named tests reject this dynamic Product2 field read at
 		// APIs 50 and 51; the same newSObject values expose it from API 52.
@@ -573,7 +573,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 		}
-		if vm.featureFieldHiddenForAccess(receiver.Type, field) {
+		if vm.featureFieldHiddenForAccess(&receiver, field) {
 			if args[0].Kind == ValueString {
 				return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 			}
@@ -643,7 +643,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 					return typedNull("Boolean"), true, nil
 				}
 			}
-			if vm.unpopulatedStandardCheckboxGetIsNull(receiver, field, args[0].Kind == ValueString) {
+			if vm.unpopulatedStandardCheckboxGetIsNull(receiver, field) {
 				return typedNull("Boolean"), true, nil
 			}
 			if value, ok := vm.missingSObjectFieldValue(receiver, field); ok {
@@ -729,7 +729,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if vm.permissionViewAllFieldsHidden(receiver.Type, field, args[0]) || vm.anonymousPolicyHiddenField(receiver.Type, field) {
 			return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 		}
-		if vm.featureFieldHiddenForAccess(receiver.Type, field) {
+		if vm.featureFieldHiddenForAccess(&receiver, field) {
 			if args[0].Kind == ValueString {
 				return Null, true, newExceptionError("SObjectException", "Invalid field "+field+" for "+receiver.Type)
 			}
@@ -875,9 +875,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		}
 		vm.setExplicitSObjectFieldValue(&receiver, actualField, value)
 		vm.rememberScaleZeroNumberDynamicInput(&receiver, actualField, args[0], args[1])
-		markSetSObjectField(&receiver, actualField)
-		markUserSetSObjectField(&receiver, actualField)
-		markQueriedSObjectField(&receiver, actualField)
+		vm.markAssignedSObjectField(&receiver, actualField)
 		if !vm.shouldElideRecordScopeWalk(receiverBefore, receiver) {
 			vm.propagateAliasSnapshotToScope(vm.Globals, previousReceiver, receiver)
 		}
@@ -972,8 +970,8 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			previous = value
 		}
 		vm.setExplicitSObjectFieldValue(&receiver, relationshipName, args[1])
-		markSObjectModifiedSinceQuery(&receiver)
-		markQueriedSObjectField(&receiver, relationshipName)
+		vm.markSObjectModifiedSinceQuery(&receiver)
+		vm.markQueriedSObjectField(&receiver, relationshipName)
 		vm.propagateAliasSnapshotToScope(vm.Globals, previousReceiver, receiver)
 		vm.propagateAliasSnapshotToStatics(previousReceiver, receiver)
 		return previous, true, nil
@@ -1008,6 +1006,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if reason, ok := sobjectReadOnlyReason(receiver); ok {
 			return Null, true, fmt.Errorf("cannot modify read-only %s", reason)
 		}
+		vm.heapClear(receiver)
 		for field := range receiver.Fields {
 			delete(receiver.Fields, field)
 		}
@@ -1047,8 +1046,8 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			return ok && strings.EqualFold(definition.DisplayType, "CURRENCY")
 		}
 		addField := func(field string, value Value, includeSystem bool) {
-			if value.Kind == ValueNull && receiver.aggregateNullLabelAliases != nil {
-				if _, omit := receiver.aggregateNullLabelAliases[strings.ToLower(field)]; omit {
+			if value.Kind == ValueNull && receiver.soqlProjection != nil {
+				if _, omit := receiver.soqlProjection.nullLabelAliases[strings.ToLower(field)]; omit {
 					return
 				}
 			}
@@ -1067,6 +1066,13 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 			out.MapKeys[encoded] = String(field)
 			out.MapOrder = append(out.MapOrder, encoded)
 			added[strings.ToLower(field)] = struct{}{}
+		}
+		if projection := receiver.Fields[jsonSObjectQueryProjectionField]; projection.Bool {
+			for field := range strings.SplitSeq(projection.Text, "\x00") {
+				if value, ok := receiver.Fields[field]; ok {
+					addField(field, value, true)
+				}
+			}
 		}
 		for _, key := range receiver.Fields[sobjectPopulatedFieldsOrderField].List {
 			if value, ok := receiver.Fields[key.Text]; ok {
@@ -1254,7 +1260,7 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		}
 		deep := len(args) > 1 && args[1].Bool
 		cloned := cloneSObjectValue(receiver, deep)
-		markSObjectModifiedSinceQuery(&cloned)
+		vm.markSObjectModifiedSinceQuery(&cloned)
 		if cloned.Fields == nil {
 			cloned.Fields = make(map[string]Value)
 		}
@@ -1265,9 +1271,11 @@ func (vm *VM) callSObjectMember(receiver Value, method string, args []Value) (ou
 		if !preserveID || !queried || dmlAccessibleSObject(receiver) {
 			vm.hydrateCloneRecordTypeID(receiver, &cloned)
 		}
+		_, originalID, hasID := objectFieldValue(receiver, "Id")
+		cloned.sobjectClonedFromIdentifiedRecord = hasID && originalID.Kind != ValueNull
 		sourceID := Null
-		if _, value, ok := objectFieldValue(receiver, "Id"); ok {
-			sourceID = cloneValue(value)
+		if cloned.sobjectClonedFromIdentifiedRecord && !preserveID {
+			sourceID = cloneValue(originalID)
 		}
 		cloned.Fields[sobjectCloneMarkerField] = Bool(sourceID.Kind != ValueNull)
 		cloned.Fields[sobjectCloneSourceIDField] = sourceID

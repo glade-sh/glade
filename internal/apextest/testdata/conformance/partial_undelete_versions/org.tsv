@@ -1,0 +1,77 @@
+api	class	message	capture
+50.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2633
+50.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3213
+50.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2873
+50.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3143
+51.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2634
+51.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3214
+51.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2874
+51.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3144
+52.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2635
+52.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3215
+52.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2875
+52.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3145
+53.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2636
+53.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3216
+53.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2876
+53.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3146
+54.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2637
+54.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3217
+54.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2877
+54.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3147
+55.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2638
+55.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3218
+55.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2878
+55.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3148
+56.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2639
+56.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3219
+56.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2879
+56.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3149
+57.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2640
+57.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3220
+57.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2880
+57.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3150
+58.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2641
+58.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3221
+58.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2881
+58.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3151
+59.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2642
+59.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3222
+59.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2882
+59.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3152
+60.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2643
+60.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3223
+60.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2883
+60.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3153
+61.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-00.jsonl:2644
+61.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-04.jsonl:3224
+61.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:2884
+61.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-03.jsonl:3154
+62.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:25
+62.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:25
+62.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:25
+62.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:25
+63.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+63.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+63.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+63.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+64.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+64.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+64.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+64.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+65.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+65.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+65.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+65.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	supplemental scratch capture
+66.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:52
+66.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:52
+66.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:52
+66.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:52
+67.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:79
+67.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:79
+67.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:79
+67.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:79
+68.0	SamFollow62	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:106
+68.0	SamFollow66	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:106
+68.0	SamFollow67	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:106
+68.0	SamFollow68	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	internal/apextest/testdata/conformance/sharing_access_follow/org.tsv:106

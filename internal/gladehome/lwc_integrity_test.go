@@ -2,7 +2,9 @@ package gladehome
 
 import (
 	"context"
+	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -189,6 +191,81 @@ func TestLWCOverrideChecksPinsThroughNodeModulesLink(t *testing.T) {
 		t.Run(route.name, func(t *testing.T) {
 			if err := probe(route.dir); err == nil || !strings.Contains(err.Error(), "different dependency pins") {
 				t.Fatalf("override with different dependency pins: %v", err)
+			}
+		})
+	}
+}
+
+const lwcV2StampFooter = "# glade-lwc-stamp-v2\n"
+
+func TestLWCIntegrityRejectsUnversionedStamp(t *testing.T) {
+	root := unstampedCheckout(t)
+	// Keep every checksum current. Only the manifest version is stale.
+	oldStamp := strings.TrimSuffix(pinnedLWCStamp, lwcV2StampFooter)
+	path := filepath.Join(root, lwcRelativeDir, lwcassets.StampName)
+	if err := os.WriteFile(path, []byte(oldStamp), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := verifyLWCStamp(root, true); err == nil || !strings.Contains(err.Error(), "different LWC pins") {
+		t.Fatalf("verify unversioned stamp = %v, want stale pins error", err)
+	}
+}
+
+func TestLWCStampCoversCompilerImportGraph(t *testing.T) {
+	if _, err := exec.LookPath("node"); err != nil {
+		t.Skip("Node is required")
+	}
+	// Discover imports from the checkout. A new module might be missing
+	// from both the embedded files and the manifest.
+	cmd := exec.Command("node", "--experimental-vm-modules", "testdata/compiler-imports.mjs")
+	cmd.Stderr = t.Output()
+	out, err := cmd.Output()
+	if err != nil {
+		t.Fatalf("discover compiler imports: %v", err)
+	}
+	var modules []string
+	if err := json.Unmarshal(out, &modules); err != nil {
+		t.Fatal(err)
+	}
+	if len(modules) == 0 {
+		t.Fatal("empty compiler import graph")
+	}
+	t.Run("versioned manifest", func(t *testing.T) {
+		dir := filepath.Join(unstampedCheckout(t), lwcRelativeDir)
+		if err := writeLWCStamp(dir); err != nil {
+			t.Fatal(err)
+		}
+		stamp, err := os.ReadFile(filepath.Join(dir, lwcassets.StampName))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !strings.HasSuffix(string(stamp), lwcV2StampFooter) {
+			t.Fatal("written compiler manifest is missing its v2 footer")
+		}
+	})
+	for _, module := range modules {
+		t.Run(filepath.ToSlash(module), func(t *testing.T) {
+			if !filepath.IsLocal(module) {
+				t.Fatalf("compiler import outside toolchain root: %s", module)
+			}
+			root := unstampedCheckout(t)
+			dir := filepath.Join(root, lwcRelativeDir)
+			if err := writeLWCStamp(dir); err != nil {
+				t.Fatal(err)
+			}
+			if err := verifyLWCStamp(root, true); err != nil {
+				t.Fatalf("verify installed stamp: %v", err)
+			}
+			file := filepath.Join(root, module)
+			data, err := os.ReadFile(file)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, append(data, []byte("\n// stamp probe\n")...), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := verifyLWCStamp(root, true); err == nil || !strings.Contains(err.Error(), "LWC inputs that differ") {
+				t.Fatalf("verify installed stamp after editing %s = %v, want mismatched inputs error", module, err)
 			}
 		})
 	}

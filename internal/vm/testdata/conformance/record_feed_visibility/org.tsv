@@ -1,0 +1,13 @@
+source_api	route	reader	parent	id	id_parent	count	internal_count	child
+62.0	istest	internal	Account	2	2	2	1	2
+62.0	istest	internal	Contact	2	2	2	1	2
+62.0	istest	external	Account	1	1	1	0	1
+62.0	istest	external	Contact	1	1	1	0	1
+62.0	anonymous	internal	Account	2	2	2	1	2
+62.0	anonymous	internal	Contact	2	2	2	1	2
+67.0	istest	internal	Account	2	2	2	1	2
+67.0	istest	internal	Contact	2	2	2	1	2
+67.0	istest	external	Account	1	1	1	0	1
+67.0	istest	external	Contact	1	1	1	0	1
+67.0	anonymous	internal	Account	2	2	2	1	2
+67.0	anonymous	internal	Contact	2	2	2	1	2

@@ -17,11 +17,19 @@ func (vm *VM) uuidRandomSource() io.Reader {
 }
 
 func (vm *VM) randomUUID() (Value, error) {
+	text, err := vm.randomUUIDText()
+	if err != nil {
+		return Null, err
+	}
+	return uuidValue(text), nil
+}
+
+func (vm *VM) randomUUIDText() (string, error) {
 	var randomBytes [16]byte
 	if _, err := io.ReadFull(vm.uuidRandomSource(), randomBytes[:]); err != nil {
-		return Null, fmt.Errorf("UUID.randomUUID secure random read: %w", err)
+		return "", fmt.Errorf("UUID.randomUUID secure random read: %w", err)
 	}
-	return uuidValue(formatUUIDv4(randomBytes)), nil
+	return formatUUIDv4(randomBytes), nil
 }
 
 // Event identities must be unique across transactions, including independent VMs.

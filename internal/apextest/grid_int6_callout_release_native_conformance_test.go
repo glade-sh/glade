@@ -67,8 +67,9 @@ func TestLegacyQueueableCalloutReleaseNativeConformance(t *testing.T) {
 		"QueueableRollbackRelease": read("QueueableRollbackRelease.cls"),
 		testClass:                  read(testClass + ".cls"),
 	}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		t.Run(row[1], func(t *testing.T) {
+			t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", row[0], fixture, i+2, row[2], row[1])
 			if row[0] != "queueable_rollback_release" || row[2] != "istest_stoptest" {
 				t.Fatalf("unexpected native row: %v", row)
 			}
@@ -78,7 +79,7 @@ func TestLegacyQueueableCalloutReleaseNativeConformance(t *testing.T) {
 				t.Fatalf("expected one test, got %+v", run.Summary())
 			}
 			problem := run.Suites[0].Cases[0].Problem
-			if problem == nil || strings.TrimPrefix(problem.Type, "System.") != strings.TrimPrefix(row[3], "System.") || strings.TrimSuffix(problem.Message, ".") != strings.TrimSuffix(row[4], ".") {
+			if problem == nil || problem.Type != row[3] || problem.Message != row[4] {
 				t.Fatalf("got %+v, want %s: %s", problem, row[3], row[4])
 			}
 		})

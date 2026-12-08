@@ -287,3 +287,1547 @@ keyGranted	68.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Op
 keyGranted	68.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
 keyGranted	68.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
 keyGranted	68.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmt_upd	ok id=base
+keyUngranted	50.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	50.0	dbDefault_upd	ok created=false id=base
+keyUngranted	50.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	50.0	dbFalse_upd	ok created=false id=base
+keyUngranted	50.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	50.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmt_ins	ok id=new
+keyUngranted	50.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	50.0	dbDefault_ins	ok created=true id=new
+keyUngranted	50.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	50.0	dbFalse_ins	ok created=true id=new
+keyUngranted	50.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	50.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmt_ctl	ok id=base
+keyUngranted	50.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	50.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	50.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	50.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	50.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	50.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmt_updId	ok id=base
+keyUngranted	50.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	50.0	dbDefault_updId	ok created=false id=base
+keyUngranted	50.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	50.0	dbFalse_updId	ok created=false id=base
+keyUngranted	50.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	50.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	50.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	50.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	stmt_upd	ok id=base
+keyGranted	50.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	50.0	dbDefault_upd	ok created=false id=base
+keyGranted	50.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	50.0	dbFalse_upd	ok created=false id=base
+keyGranted	50.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	50.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	50.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	50.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	50.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	stmt_ins	ok id=new
+keyGranted	50.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	50.0	dbDefault_ins	ok created=true id=new
+keyGranted	50.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	50.0	dbFalse_ins	ok created=true id=new
+keyGranted	50.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	50.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	50.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	50.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	50.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	stmt_ctl	ok id=base
+keyGranted	50.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	50.0	dbDefault_ctl	ok created=false id=base
+keyGranted	50.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	50.0	dbFalse_ctl	ok created=false id=base
+keyGranted	50.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	50.0	dbUser_ctl	ok created=false id=base
+keyGranted	50.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	50.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	50.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	50.0	stmtUser_ctl	ok id=base
+keyGranted	50.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	50.0	stmt_updId	ok id=base
+keyGranted	50.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	50.0	dbDefault_updId	ok created=false id=base
+keyGranted	50.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	50.0	dbFalse_updId	ok created=false id=base
+keyGranted	50.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	50.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	50.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	50.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	50.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	50.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmt_upd	ok id=base
+keyUngranted	51.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	51.0	dbDefault_upd	ok created=false id=base
+keyUngranted	51.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	51.0	dbFalse_upd	ok created=false id=base
+keyUngranted	51.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	51.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmt_ins	ok id=new
+keyUngranted	51.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	51.0	dbDefault_ins	ok created=true id=new
+keyUngranted	51.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	51.0	dbFalse_ins	ok created=true id=new
+keyUngranted	51.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	51.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmt_ctl	ok id=base
+keyUngranted	51.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	51.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	51.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	51.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	51.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	51.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmt_updId	ok id=base
+keyUngranted	51.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	51.0	dbDefault_updId	ok created=false id=base
+keyUngranted	51.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	51.0	dbFalse_updId	ok created=false id=base
+keyUngranted	51.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	51.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	51.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	51.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	stmt_upd	ok id=base
+keyGranted	51.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	51.0	dbDefault_upd	ok created=false id=base
+keyGranted	51.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	51.0	dbFalse_upd	ok created=false id=base
+keyGranted	51.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	51.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	51.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	51.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	51.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	stmt_ins	ok id=new
+keyGranted	51.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	51.0	dbDefault_ins	ok created=true id=new
+keyGranted	51.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	51.0	dbFalse_ins	ok created=true id=new
+keyGranted	51.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	51.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	51.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	51.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	51.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	stmt_ctl	ok id=base
+keyGranted	51.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	51.0	dbDefault_ctl	ok created=false id=base
+keyGranted	51.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	51.0	dbFalse_ctl	ok created=false id=base
+keyGranted	51.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	51.0	dbUser_ctl	ok created=false id=base
+keyGranted	51.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	51.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	51.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	51.0	stmtUser_ctl	ok id=base
+keyGranted	51.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	51.0	stmt_updId	ok id=base
+keyGranted	51.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	51.0	dbDefault_updId	ok created=false id=base
+keyGranted	51.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	51.0	dbFalse_updId	ok created=false id=base
+keyGranted	51.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	51.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	51.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	51.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	51.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	51.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmt_upd	ok id=base
+keyUngranted	52.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	52.0	dbDefault_upd	ok created=false id=base
+keyUngranted	52.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	52.0	dbFalse_upd	ok created=false id=base
+keyUngranted	52.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	52.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmt_ins	ok id=new
+keyUngranted	52.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	52.0	dbDefault_ins	ok created=true id=new
+keyUngranted	52.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	52.0	dbFalse_ins	ok created=true id=new
+keyUngranted	52.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	52.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmt_ctl	ok id=base
+keyUngranted	52.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	52.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	52.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	52.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	52.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	52.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmt_updId	ok id=base
+keyUngranted	52.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	52.0	dbDefault_updId	ok created=false id=base
+keyUngranted	52.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	52.0	dbFalse_updId	ok created=false id=base
+keyUngranted	52.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	52.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	52.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	52.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	stmt_upd	ok id=base
+keyGranted	52.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	52.0	dbDefault_upd	ok created=false id=base
+keyGranted	52.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	52.0	dbFalse_upd	ok created=false id=base
+keyGranted	52.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	52.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	52.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	52.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	52.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	stmt_ins	ok id=new
+keyGranted	52.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	52.0	dbDefault_ins	ok created=true id=new
+keyGranted	52.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	52.0	dbFalse_ins	ok created=true id=new
+keyGranted	52.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	52.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	52.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	52.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	52.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	stmt_ctl	ok id=base
+keyGranted	52.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	52.0	dbDefault_ctl	ok created=false id=base
+keyGranted	52.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	52.0	dbFalse_ctl	ok created=false id=base
+keyGranted	52.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	52.0	dbUser_ctl	ok created=false id=base
+keyGranted	52.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	52.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	52.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	52.0	stmtUser_ctl	ok id=base
+keyGranted	52.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	52.0	stmt_updId	ok id=base
+keyGranted	52.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	52.0	dbDefault_updId	ok created=false id=base
+keyGranted	52.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	52.0	dbFalse_updId	ok created=false id=base
+keyGranted	52.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	52.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	52.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	52.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	52.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	52.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmt_upd	ok id=base
+keyUngranted	53.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	53.0	dbDefault_upd	ok created=false id=base
+keyUngranted	53.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	53.0	dbFalse_upd	ok created=false id=base
+keyUngranted	53.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	53.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmt_ins	ok id=new
+keyUngranted	53.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	53.0	dbDefault_ins	ok created=true id=new
+keyUngranted	53.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	53.0	dbFalse_ins	ok created=true id=new
+keyUngranted	53.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	53.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmt_ctl	ok id=base
+keyUngranted	53.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	53.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	53.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	53.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	53.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	53.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmt_updId	ok id=base
+keyUngranted	53.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	53.0	dbDefault_updId	ok created=false id=base
+keyUngranted	53.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	53.0	dbFalse_updId	ok created=false id=base
+keyUngranted	53.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	53.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	53.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	53.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	stmt_upd	ok id=base
+keyGranted	53.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	53.0	dbDefault_upd	ok created=false id=base
+keyGranted	53.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	53.0	dbFalse_upd	ok created=false id=base
+keyGranted	53.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	53.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	53.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	53.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	53.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	stmt_ins	ok id=new
+keyGranted	53.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	53.0	dbDefault_ins	ok created=true id=new
+keyGranted	53.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	53.0	dbFalse_ins	ok created=true id=new
+keyGranted	53.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	53.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	53.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	53.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	53.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	stmt_ctl	ok id=base
+keyGranted	53.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	53.0	dbDefault_ctl	ok created=false id=base
+keyGranted	53.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	53.0	dbFalse_ctl	ok created=false id=base
+keyGranted	53.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	53.0	dbUser_ctl	ok created=false id=base
+keyGranted	53.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	53.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	53.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	53.0	stmtUser_ctl	ok id=base
+keyGranted	53.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	53.0	stmt_updId	ok id=base
+keyGranted	53.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	53.0	dbDefault_updId	ok created=false id=base
+keyGranted	53.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	53.0	dbFalse_updId	ok created=false id=base
+keyGranted	53.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	53.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	53.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	53.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	53.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	53.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmt_upd	ok id=base
+keyUngranted	54.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	54.0	dbDefault_upd	ok created=false id=base
+keyUngranted	54.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	54.0	dbFalse_upd	ok created=false id=base
+keyUngranted	54.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	54.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmt_ins	ok id=new
+keyUngranted	54.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	54.0	dbDefault_ins	ok created=true id=new
+keyUngranted	54.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	54.0	dbFalse_ins	ok created=true id=new
+keyUngranted	54.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	54.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmt_ctl	ok id=base
+keyUngranted	54.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	54.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	54.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	54.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	54.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	54.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmt_updId	ok id=base
+keyUngranted	54.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	54.0	dbDefault_updId	ok created=false id=base
+keyUngranted	54.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	54.0	dbFalse_updId	ok created=false id=base
+keyUngranted	54.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	54.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	54.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	54.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	stmt_upd	ok id=base
+keyGranted	54.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	54.0	dbDefault_upd	ok created=false id=base
+keyGranted	54.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	54.0	dbFalse_upd	ok created=false id=base
+keyGranted	54.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	54.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	54.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	54.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	54.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	stmt_ins	ok id=new
+keyGranted	54.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	54.0	dbDefault_ins	ok created=true id=new
+keyGranted	54.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	54.0	dbFalse_ins	ok created=true id=new
+keyGranted	54.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	54.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	54.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	54.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	54.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	stmt_ctl	ok id=base
+keyGranted	54.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	54.0	dbDefault_ctl	ok created=false id=base
+keyGranted	54.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	54.0	dbFalse_ctl	ok created=false id=base
+keyGranted	54.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	54.0	dbUser_ctl	ok created=false id=base
+keyGranted	54.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	54.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	54.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	54.0	stmtUser_ctl	ok id=base
+keyGranted	54.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	54.0	stmt_updId	ok id=base
+keyGranted	54.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	54.0	dbDefault_updId	ok created=false id=base
+keyGranted	54.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	54.0	dbFalse_updId	ok created=false id=base
+keyGranted	54.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	54.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	54.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	54.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	54.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	54.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmt_upd	ok id=base
+keyUngranted	55.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	55.0	dbDefault_upd	ok created=false id=base
+keyUngranted	55.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	55.0	dbFalse_upd	ok created=false id=base
+keyUngranted	55.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	55.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmt_ins	ok id=new
+keyUngranted	55.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	55.0	dbDefault_ins	ok created=true id=new
+keyUngranted	55.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	55.0	dbFalse_ins	ok created=true id=new
+keyUngranted	55.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	55.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmt_ctl	ok id=base
+keyUngranted	55.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	55.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	55.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	55.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	55.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	55.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmt_updId	ok id=base
+keyUngranted	55.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	55.0	dbDefault_updId	ok created=false id=base
+keyUngranted	55.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	55.0	dbFalse_updId	ok created=false id=base
+keyUngranted	55.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	55.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	55.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	55.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	stmt_upd	ok id=base
+keyGranted	55.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	55.0	dbDefault_upd	ok created=false id=base
+keyGranted	55.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	55.0	dbFalse_upd	ok created=false id=base
+keyGranted	55.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	55.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	55.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	55.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	55.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	stmt_ins	ok id=new
+keyGranted	55.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	55.0	dbDefault_ins	ok created=true id=new
+keyGranted	55.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	55.0	dbFalse_ins	ok created=true id=new
+keyGranted	55.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	55.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	55.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	55.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	55.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	stmt_ctl	ok id=base
+keyGranted	55.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	55.0	dbDefault_ctl	ok created=false id=base
+keyGranted	55.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	55.0	dbFalse_ctl	ok created=false id=base
+keyGranted	55.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	55.0	dbUser_ctl	ok created=false id=base
+keyGranted	55.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	55.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	55.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	55.0	stmtUser_ctl	ok id=base
+keyGranted	55.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	55.0	stmt_updId	ok id=base
+keyGranted	55.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	55.0	dbDefault_updId	ok created=false id=base
+keyGranted	55.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	55.0	dbFalse_updId	ok created=false id=base
+keyGranted	55.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	55.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	55.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	55.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	55.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	55.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmt_upd	ok id=base
+keyUngranted	56.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	56.0	dbDefault_upd	ok created=false id=base
+keyUngranted	56.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	56.0	dbFalse_upd	ok created=false id=base
+keyUngranted	56.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	56.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmt_ins	ok id=new
+keyUngranted	56.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	56.0	dbDefault_ins	ok created=true id=new
+keyUngranted	56.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	56.0	dbFalse_ins	ok created=true id=new
+keyUngranted	56.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	56.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmt_ctl	ok id=base
+keyUngranted	56.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	56.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	56.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	56.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	56.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	56.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmt_updId	ok id=base
+keyUngranted	56.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	56.0	dbDefault_updId	ok created=false id=base
+keyUngranted	56.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	56.0	dbFalse_updId	ok created=false id=base
+keyUngranted	56.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	56.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	56.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	56.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	stmt_upd	ok id=base
+keyGranted	56.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	56.0	dbDefault_upd	ok created=false id=base
+keyGranted	56.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	56.0	dbFalse_upd	ok created=false id=base
+keyGranted	56.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	56.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	56.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	56.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	56.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	stmt_ins	ok id=new
+keyGranted	56.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	56.0	dbDefault_ins	ok created=true id=new
+keyGranted	56.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	56.0	dbFalse_ins	ok created=true id=new
+keyGranted	56.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	56.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	56.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	56.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	56.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	stmt_ctl	ok id=base
+keyGranted	56.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	56.0	dbDefault_ctl	ok created=false id=base
+keyGranted	56.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	56.0	dbFalse_ctl	ok created=false id=base
+keyGranted	56.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	56.0	dbUser_ctl	ok created=false id=base
+keyGranted	56.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	56.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	56.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	56.0	stmtUser_ctl	ok id=base
+keyGranted	56.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	56.0	stmt_updId	ok id=base
+keyGranted	56.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	56.0	dbDefault_updId	ok created=false id=base
+keyGranted	56.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	56.0	dbFalse_updId	ok created=false id=base
+keyGranted	56.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	56.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	56.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	56.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	56.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	56.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmt_upd	ok id=base
+keyUngranted	57.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	57.0	dbDefault_upd	ok created=false id=base
+keyUngranted	57.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	57.0	dbFalse_upd	ok created=false id=base
+keyUngranted	57.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	57.0	dbUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	dbFalseUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmtUser_upd	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmt_ins	ok id=new
+keyUngranted	57.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	57.0	dbDefault_ins	ok created=true id=new
+keyUngranted	57.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	57.0	dbFalse_ins	ok created=true id=new
+keyUngranted	57.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	57.0	dbUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	dbFalseUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmtUser_ins	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmt_ctl	ok id=base
+keyUngranted	57.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	57.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	57.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	57.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	57.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	57.0	dbUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	dbFalseUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmtUser_ctl	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmt_updId	ok id=base
+keyUngranted	57.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	57.0	dbDefault_updId	ok created=false id=base
+keyUngranted	57.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	57.0	dbFalse_updId	ok created=false id=base
+keyUngranted	57.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	57.0	dbUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	dbFalseUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	57.0	stmtUser_updId	EX System.SecurityException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	57.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	stmt_upd	ok id=base
+keyGranted	57.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	57.0	dbDefault_upd	ok created=false id=base
+keyGranted	57.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	57.0	dbFalse_upd	ok created=false id=base
+keyGranted	57.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	57.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	57.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	57.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	57.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	stmt_ins	ok id=new
+keyGranted	57.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	57.0	dbDefault_ins	ok created=true id=new
+keyGranted	57.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	57.0	dbFalse_ins	ok created=true id=new
+keyGranted	57.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	57.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	57.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	57.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	57.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	stmt_ctl	ok id=base
+keyGranted	57.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	57.0	dbDefault_ctl	ok created=false id=base
+keyGranted	57.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	57.0	dbFalse_ctl	ok created=false id=base
+keyGranted	57.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	57.0	dbUser_ctl	ok created=false id=base
+keyGranted	57.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	57.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	57.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	57.0	stmtUser_ctl	ok id=base
+keyGranted	57.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	57.0	stmt_updId	ok id=base
+keyGranted	57.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	57.0	dbDefault_updId	ok created=false id=base
+keyGranted	57.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	57.0	dbFalse_updId	ok created=false id=base
+keyGranted	57.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	57.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	57.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	57.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	57.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	57.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmt_upd	ok id=base
+keyUngranted	58.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	58.0	dbDefault_upd	ok created=false id=base
+keyUngranted	58.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	58.0	dbFalse_upd	ok created=false id=base
+keyUngranted	58.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	58.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmt_ins	ok id=new
+keyUngranted	58.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	58.0	dbDefault_ins	ok created=true id=new
+keyUngranted	58.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	58.0	dbFalse_ins	ok created=true id=new
+keyUngranted	58.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	58.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmt_ctl	ok id=base
+keyUngranted	58.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	58.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	58.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	58.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	58.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	58.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmt_updId	ok id=base
+keyUngranted	58.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	58.0	dbDefault_updId	ok created=false id=base
+keyUngranted	58.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	58.0	dbFalse_updId	ok created=false id=base
+keyUngranted	58.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	58.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	58.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	58.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	stmt_upd	ok id=base
+keyGranted	58.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	58.0	dbDefault_upd	ok created=false id=base
+keyGranted	58.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	58.0	dbFalse_upd	ok created=false id=base
+keyGranted	58.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	58.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	58.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	58.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	58.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	stmt_ins	ok id=new
+keyGranted	58.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	58.0	dbDefault_ins	ok created=true id=new
+keyGranted	58.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	58.0	dbFalse_ins	ok created=true id=new
+keyGranted	58.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	58.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	58.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	58.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	58.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	stmt_ctl	ok id=base
+keyGranted	58.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	58.0	dbDefault_ctl	ok created=false id=base
+keyGranted	58.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	58.0	dbFalse_ctl	ok created=false id=base
+keyGranted	58.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	58.0	dbUser_ctl	ok created=false id=base
+keyGranted	58.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	58.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	58.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	58.0	stmtUser_ctl	ok id=base
+keyGranted	58.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	58.0	stmt_updId	ok id=base
+keyGranted	58.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	58.0	dbDefault_updId	ok created=false id=base
+keyGranted	58.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	58.0	dbFalse_updId	ok created=false id=base
+keyGranted	58.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	58.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	58.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	58.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	58.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	58.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmt_upd	ok id=base
+keyUngranted	59.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	59.0	dbDefault_upd	ok created=false id=base
+keyUngranted	59.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	59.0	dbFalse_upd	ok created=false id=base
+keyUngranted	59.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	59.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmt_ins	ok id=new
+keyUngranted	59.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	59.0	dbDefault_ins	ok created=true id=new
+keyUngranted	59.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	59.0	dbFalse_ins	ok created=true id=new
+keyUngranted	59.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	59.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmt_ctl	ok id=base
+keyUngranted	59.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	59.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	59.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	59.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	59.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	59.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmt_updId	ok id=base
+keyUngranted	59.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	59.0	dbDefault_updId	ok created=false id=base
+keyUngranted	59.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	59.0	dbFalse_updId	ok created=false id=base
+keyUngranted	59.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	59.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	59.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	59.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	stmt_upd	ok id=base
+keyGranted	59.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	59.0	dbDefault_upd	ok created=false id=base
+keyGranted	59.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	59.0	dbFalse_upd	ok created=false id=base
+keyGranted	59.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	59.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	59.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	59.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	59.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	stmt_ins	ok id=new
+keyGranted	59.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	59.0	dbDefault_ins	ok created=true id=new
+keyGranted	59.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	59.0	dbFalse_ins	ok created=true id=new
+keyGranted	59.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	59.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	59.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	59.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	59.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	stmt_ctl	ok id=base
+keyGranted	59.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	59.0	dbDefault_ctl	ok created=false id=base
+keyGranted	59.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	59.0	dbFalse_ctl	ok created=false id=base
+keyGranted	59.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	59.0	dbUser_ctl	ok created=false id=base
+keyGranted	59.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	59.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	59.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	59.0	stmtUser_ctl	ok id=base
+keyGranted	59.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	59.0	stmt_updId	ok id=base
+keyGranted	59.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	59.0	dbDefault_updId	ok created=false id=base
+keyGranted	59.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	59.0	dbFalse_updId	ok created=false id=base
+keyGranted	59.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	59.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	59.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	59.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	59.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	59.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmt_upd	ok id=base
+keyUngranted	60.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	60.0	dbDefault_upd	ok created=false id=base
+keyUngranted	60.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	60.0	dbFalse_upd	ok created=false id=base
+keyUngranted	60.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	60.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmt_ins	ok id=new
+keyUngranted	60.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	60.0	dbDefault_ins	ok created=true id=new
+keyUngranted	60.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	60.0	dbFalse_ins	ok created=true id=new
+keyUngranted	60.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	60.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmt_ctl	ok id=base
+keyUngranted	60.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	60.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	60.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	60.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	60.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	60.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmt_updId	ok id=base
+keyUngranted	60.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	60.0	dbDefault_updId	ok created=false id=base
+keyUngranted	60.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	60.0	dbFalse_updId	ok created=false id=base
+keyUngranted	60.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	60.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	60.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	60.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	stmt_upd	ok id=base
+keyGranted	60.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	60.0	dbDefault_upd	ok created=false id=base
+keyGranted	60.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	60.0	dbFalse_upd	ok created=false id=base
+keyGranted	60.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	60.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	60.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	60.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	60.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	stmt_ins	ok id=new
+keyGranted	60.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	60.0	dbDefault_ins	ok created=true id=new
+keyGranted	60.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	60.0	dbFalse_ins	ok created=true id=new
+keyGranted	60.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	60.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	60.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	60.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	60.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	stmt_ctl	ok id=base
+keyGranted	60.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	60.0	dbDefault_ctl	ok created=false id=base
+keyGranted	60.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	60.0	dbFalse_ctl	ok created=false id=base
+keyGranted	60.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	60.0	dbUser_ctl	ok created=false id=base
+keyGranted	60.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	60.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	60.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	60.0	stmtUser_ctl	ok id=base
+keyGranted	60.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	60.0	stmt_updId	ok id=base
+keyGranted	60.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	60.0	dbDefault_updId	ok created=false id=base
+keyGranted	60.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	60.0	dbFalse_updId	ok created=false id=base
+keyGranted	60.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	60.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	60.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	60.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	60.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	60.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmt_upd	ok id=base
+keyUngranted	61.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	61.0	dbDefault_upd	ok created=false id=base
+keyUngranted	61.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	61.0	dbFalse_upd	ok created=false id=base
+keyUngranted	61.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	61.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmt_ins	ok id=new
+keyUngranted	61.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	61.0	dbDefault_ins	ok created=true id=new
+keyUngranted	61.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	61.0	dbFalse_ins	ok created=true id=new
+keyUngranted	61.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	61.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmt_ctl	ok id=base
+keyUngranted	61.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	61.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	61.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	61.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	61.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	61.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmt_updId	ok id=base
+keyUngranted	61.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	61.0	dbDefault_updId	ok created=false id=base
+keyUngranted	61.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	61.0	dbFalse_updId	ok created=false id=base
+keyUngranted	61.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	61.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	61.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	61.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	stmt_upd	ok id=base
+keyGranted	61.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	61.0	dbDefault_upd	ok created=false id=base
+keyGranted	61.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	61.0	dbFalse_upd	ok created=false id=base
+keyGranted	61.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	61.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	61.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	61.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	61.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	stmt_ins	ok id=new
+keyGranted	61.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	61.0	dbDefault_ins	ok created=true id=new
+keyGranted	61.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	61.0	dbFalse_ins	ok created=true id=new
+keyGranted	61.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	61.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	61.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	61.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	61.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	stmt_ctl	ok id=base
+keyGranted	61.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	61.0	dbDefault_ctl	ok created=false id=base
+keyGranted	61.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	61.0	dbFalse_ctl	ok created=false id=base
+keyGranted	61.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	61.0	dbUser_ctl	ok created=false id=base
+keyGranted	61.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	61.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	61.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	61.0	stmtUser_ctl	ok id=base
+keyGranted	61.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	61.0	stmt_updId	ok id=base
+keyGranted	61.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	61.0	dbDefault_updId	ok created=false id=base
+keyGranted	61.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	61.0	dbFalse_updId	ok created=false id=base
+keyGranted	61.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	61.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	61.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	61.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	61.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	61.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmt_upd	ok id=base
+keyUngranted	63.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	63.0	dbDefault_upd	ok created=false id=base
+keyUngranted	63.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	63.0	dbFalse_upd	ok created=false id=base
+keyUngranted	63.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	63.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmt_ins	ok id=new
+keyUngranted	63.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	63.0	dbDefault_ins	ok created=true id=new
+keyUngranted	63.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	63.0	dbFalse_ins	ok created=true id=new
+keyUngranted	63.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	63.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmt_ctl	ok id=base
+keyUngranted	63.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	63.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	63.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	63.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	63.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	63.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmt_updId	ok id=base
+keyUngranted	63.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	63.0	dbDefault_updId	ok created=false id=base
+keyUngranted	63.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	63.0	dbFalse_updId	ok created=false id=base
+keyUngranted	63.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	63.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	63.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	63.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	stmt_upd	ok id=base
+keyGranted	63.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	63.0	dbDefault_upd	ok created=false id=base
+keyGranted	63.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	63.0	dbFalse_upd	ok created=false id=base
+keyGranted	63.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	63.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	63.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	63.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	63.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	stmt_ins	ok id=new
+keyGranted	63.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	63.0	dbDefault_ins	ok created=true id=new
+keyGranted	63.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	63.0	dbFalse_ins	ok created=true id=new
+keyGranted	63.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	63.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	63.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	63.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	63.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	stmt_ctl	ok id=base
+keyGranted	63.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	63.0	dbDefault_ctl	ok created=false id=base
+keyGranted	63.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	63.0	dbFalse_ctl	ok created=false id=base
+keyGranted	63.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	63.0	dbUser_ctl	ok created=false id=base
+keyGranted	63.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	63.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	63.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	63.0	stmtUser_ctl	ok id=base
+keyGranted	63.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	63.0	stmt_updId	ok id=base
+keyGranted	63.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	63.0	dbDefault_updId	ok created=false id=base
+keyGranted	63.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	63.0	dbFalse_updId	ok created=false id=base
+keyGranted	63.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	63.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	63.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	63.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	63.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	63.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmt_upd	ok id=base
+keyUngranted	64.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	64.0	dbDefault_upd	ok created=false id=base
+keyUngranted	64.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	64.0	dbFalse_upd	ok created=false id=base
+keyUngranted	64.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	64.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmt_ins	ok id=new
+keyUngranted	64.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	64.0	dbDefault_ins	ok created=true id=new
+keyUngranted	64.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	64.0	dbFalse_ins	ok created=true id=new
+keyUngranted	64.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	64.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmt_ctl	ok id=base
+keyUngranted	64.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	64.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	64.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	64.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	64.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	64.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmt_updId	ok id=base
+keyUngranted	64.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	64.0	dbDefault_updId	ok created=false id=base
+keyUngranted	64.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	64.0	dbFalse_updId	ok created=false id=base
+keyUngranted	64.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	64.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	64.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	64.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	stmt_upd	ok id=base
+keyGranted	64.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	64.0	dbDefault_upd	ok created=false id=base
+keyGranted	64.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	64.0	dbFalse_upd	ok created=false id=base
+keyGranted	64.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	64.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	64.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	64.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	64.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	stmt_ins	ok id=new
+keyGranted	64.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	64.0	dbDefault_ins	ok created=true id=new
+keyGranted	64.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	64.0	dbFalse_ins	ok created=true id=new
+keyGranted	64.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	64.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	64.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	64.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	64.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	stmt_ctl	ok id=base
+keyGranted	64.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	64.0	dbDefault_ctl	ok created=false id=base
+keyGranted	64.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	64.0	dbFalse_ctl	ok created=false id=base
+keyGranted	64.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	64.0	dbUser_ctl	ok created=false id=base
+keyGranted	64.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	64.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	64.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	64.0	stmtUser_ctl	ok id=base
+keyGranted	64.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	64.0	stmt_updId	ok id=base
+keyGranted	64.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	64.0	dbDefault_updId	ok created=false id=base
+keyGranted	64.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	64.0	dbFalse_updId	ok created=false id=base
+keyGranted	64.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	64.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	64.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	64.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	64.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	64.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmt_upd	ok id=base
+keyUngranted	65.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	65.0	dbDefault_upd	ok created=false id=base
+keyUngranted	65.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	65.0	dbFalse_upd	ok created=false id=base
+keyUngranted	65.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	65.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmt_ins	ok id=new
+keyUngranted	65.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	65.0	dbDefault_ins	ok created=true id=new
+keyUngranted	65.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	65.0	dbFalse_ins	ok created=true id=new
+keyUngranted	65.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	65.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmt_ctl	ok id=base
+keyUngranted	65.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	65.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	65.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	65.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	65.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	65.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmt_updId	ok id=base
+keyUngranted	65.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	65.0	dbDefault_updId	ok created=false id=base
+keyUngranted	65.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	65.0	dbFalse_updId	ok created=false id=base
+keyUngranted	65.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	65.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	65.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	65.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	stmt_upd	ok id=base
+keyGranted	65.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	65.0	dbDefault_upd	ok created=false id=base
+keyGranted	65.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	65.0	dbFalse_upd	ok created=false id=base
+keyGranted	65.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	65.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	65.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	65.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	65.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	stmt_ins	ok id=new
+keyGranted	65.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	65.0	dbDefault_ins	ok created=true id=new
+keyGranted	65.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	65.0	dbFalse_ins	ok created=true id=new
+keyGranted	65.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	65.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	65.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	65.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	65.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	stmt_ctl	ok id=base
+keyGranted	65.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	65.0	dbDefault_ctl	ok created=false id=base
+keyGranted	65.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	65.0	dbFalse_ctl	ok created=false id=base
+keyGranted	65.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	65.0	dbUser_ctl	ok created=false id=base
+keyGranted	65.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	65.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	65.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	65.0	stmtUser_ctl	ok id=base
+keyGranted	65.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	65.0	stmt_updId	ok id=base
+keyGranted	65.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	65.0	dbDefault_updId	ok created=false id=base
+keyGranted	65.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	65.0	dbFalse_updId	ok created=false id=base
+keyGranted	65.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	65.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	65.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	65.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	65.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	65.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmt_upd	ok id=base
+keyUngranted	66.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	66.0	dbDefault_upd	ok created=false id=base
+keyUngranted	66.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	66.0	dbFalse_upd	ok created=false id=base
+keyUngranted	66.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	66.0	dbUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	dbFalseUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmtUser_upd	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmt_ins	ok id=new
+keyUngranted	66.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	66.0	dbDefault_ins	ok created=true id=new
+keyUngranted	66.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	66.0	dbFalse_ins	ok created=true id=new
+keyUngranted	66.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyUngranted	66.0	dbUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	dbFalseUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmtUser_ins	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmt_ctl	ok id=base
+keyUngranted	66.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	66.0	dbDefault_ctl	ok created=false id=base
+keyUngranted	66.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	66.0	dbFalse_ctl	ok created=false id=base
+keyUngranted	66.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyUngranted	66.0	dbUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	dbFalseUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbFalseUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmtUser_ctl	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	stmtUser_ctl.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmt_updId	ok id=base
+keyUngranted	66.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	66.0	dbDefault_updId	ok created=false id=base
+keyUngranted	66.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	66.0	dbFalse_updId	ok created=false id=base
+keyUngranted	66.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyUngranted	66.0	dbUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	dbFalseUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyUngranted	66.0	stmtUser_updId	EX System.SObjectException|Field Ext_Item__c.Ext__c is inaccessible in this context
+keyUngranted	66.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	stmt_upd	ok id=base
+keyGranted	66.0	stmt_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	66.0	dbDefault_upd	ok created=false id=base
+keyGranted	66.0	dbDefault_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	66.0	dbFalse_upd	ok created=false id=base
+keyGranted	66.0	dbFalse_upd.state	n=1 name=changed text=y | newExt n=0
+keyGranted	66.0	dbUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	66.0	dbUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	dbFalseUser_upd	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	66.0	dbFalseUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	stmtUser_upd	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	66.0	stmtUser_upd.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	stmt_ins	ok id=new
+keyGranted	66.0	stmt_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	66.0	dbDefault_ins	ok created=true id=new
+keyGranted	66.0	dbDefault_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	66.0	dbFalse_ins	ok created=true id=new
+keyGranted	66.0	dbFalse_ins.state	n=1 name=base text=null | newExt n=1 name=fresh text=y
+keyGranted	66.0	dbUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	66.0	dbUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	dbFalseUser_ins	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	66.0	dbFalseUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	stmtUser_ins	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	66.0	stmtUser_ins.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	stmt_ctl	ok id=base
+keyGranted	66.0	stmt_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	66.0	dbDefault_ctl	ok created=false id=base
+keyGranted	66.0	dbDefault_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	66.0	dbFalse_ctl	ok created=false id=base
+keyGranted	66.0	dbFalse_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	66.0	dbUser_ctl	ok created=false id=base
+keyGranted	66.0	dbUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	66.0	dbFalseUser_ctl	ok created=false id=base
+keyGranted	66.0	dbFalseUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	66.0	stmtUser_ctl	ok id=base
+keyGranted	66.0	stmtUser_ctl.state	n=1 name=changed text=null | newExt n=0
+keyGranted	66.0	stmt_updId	ok id=base
+keyGranted	66.0	stmt_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	66.0	dbDefault_updId	ok created=false id=base
+keyGranted	66.0	dbDefault_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	66.0	dbFalse_updId	ok created=false id=base
+keyGranted	66.0	dbFalse_updId.state	n=1 name=changed text=y | newExt n=0
+keyGranted	66.0	dbUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	66.0	dbUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	dbFalseUser_updId	rowErr CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result!  fieldNames: Text__c|(Text__c)
+keyGranted	66.0	dbFalseUser_updId.state	n=1 name=base text=null | newExt n=0
+keyGranted	66.0	stmtUser_updId	EX System.DmlException|Operation failed due to fields being inaccessible on Sobject Ext_Item__c, check errors on Exception or Result! 
+keyGranted	66.0	stmtUser_updId.state	n=1 name=base text=null | newExt n=0
+invalidSelector	50.0	anonymous	System.SecurityException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	50.0	istest	System.SecurityException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	57.0	anonymous	System.SecurityException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	57.0	istest	System.SecurityException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	58.0	anonymous	System.SObjectException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	58.0	istest	System.SObjectException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	61.0	anonymous	System.SObjectException|Field Ext_Item__c.Text__c is inaccessible in this context
+invalidSelector	61.0	istest	System.SObjectException|Field Ext_Item__c.Text__c is inaccessible in this context

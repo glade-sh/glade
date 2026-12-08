@@ -516,7 +516,7 @@ func callStringMemberWithPolicy(receiver Value, method string, args []Value, asc
 		text, err := decodeJavaEscapes("String.getChars", receiver.Text, getChars)
 		if err != nil {
 			if getChars {
-				return Null, true, &RuntimeError{Type: "System.UnexpectedException", Message: "Salesforce System Error"}
+				return Null, true, &RuntimeError{Type: "System.UnexpectedException", Message: "Salesforce System Error", charEscapeFault: true}
 			}
 			return Null, true, err
 		}

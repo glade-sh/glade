@@ -1,4 +1,136 @@
 api	org	case	result
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+50.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+51.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+52.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+53.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+54.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+55.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+56.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+57.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+58.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+59.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+60.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+61.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
 62.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
 62.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
 62.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
@@ -10,6 +142,50 @@ api	org	case	result
 62.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
 62.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
 62.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+63.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+64.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+65.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB15	SILOED
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBother	SILOED
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.internal	SILOED
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+66.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
 67.0	Developer scratch: knowledgeSettings.enableKnowledge only	networkCount	0
 67.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.null	SILOED
 67.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DB18	SILOED
@@ -32,6 +208,138 @@ api	org	case	result
 68.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
 68.0	Developer scratch: knowledgeSettings.enableKnowledge only	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
 68.0	Developer scratch: knowledgeSettings.enableKnowledge only	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+50.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+51.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+52.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+53.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+54.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+55.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+56.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+57.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+58.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+59.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+60.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+61.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
 62.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
 62.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
 62.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
@@ -43,6 +351,50 @@ api	org	case	result
 62.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
 62.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
 62.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+63.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+64.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+65.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB15	SILOED
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBother	SILOED
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.internal	SILOED
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+66.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
 67.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	networkCount	0
 67.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.null	SILOED
 67.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DB18	SILOED
@@ -65,6 +417,186 @@ api	org	case	result
 68.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
 68.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
 68.0	Developer scratch: knowledge + communitiesSettings.enableNetworksEnabled, no site	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+50.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+51.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+52.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+53.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+54.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+55.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+56.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+57.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+58.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+59.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+60.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+61.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
 62.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
 62.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
 62.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
@@ -80,6 +612,66 @@ api	org	case	result
 62.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
 62.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
 62.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+63.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+64.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+65.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId15	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB18	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DB15	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBother	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.internal	SILOED
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticles.realId18	NO_MATCHING_TEST_RESULT
+66.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	getTrendingArticlesForTopic.realId18	NO_MATCHING_TEST_RESULT
 67.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	networkCount	1
 67.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.null	SILOED
 67.0	Developer scratch: knowledge + networks setting + one site (Synthetic Portal)	top.realId18	SILOED
@@ -143,3 +735,179 @@ api	org	case	result
 68.0	Enterprise trial org (no Network object)	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
 68.0	Enterprise trial org (no Network object)	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
 68.0	Enterprise trial org (no Network object)	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+50.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+50.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+50.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+51.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+51.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+51.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+52.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+52.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+52.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+53.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+53.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+53.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+54.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+54.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+54.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+55.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+55.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+55.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+56.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+56.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+56.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+57.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+57.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+57.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+58.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+58.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+58.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+59.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+59.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+59.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+60.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+60.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+60.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+61.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+61.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+61.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+63.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+63.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+63.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+64.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+64.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+64.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+65.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+65.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+65.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT
+66.0	Enterprise scratch: knowledge enabled, no Network object	networkCount	0
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.null	SILOED
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB18	SILOED
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DB15	SILOED
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBother	SILOED
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.internal	SILOED
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.me	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': me
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.fake001	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 001000000000001AAA
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.userId	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': {userId}
+66.0	Enterprise scratch: knowledge enabled, no Network object	top.fake0DBmalformed	ConnectApi.ConnectApiException|Illegal value for parameter: 'communityId': 0DB00000000000
+66.0	Enterprise scratch: knowledge enabled, no Network object	getTrendingArticles.fake0DB15	NO_MATCHING_TEST_RESULT

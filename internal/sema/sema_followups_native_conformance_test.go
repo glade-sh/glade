@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -27,6 +28,11 @@ func readSemaFollowupRows(t *testing.T, path string, columns int) [][]string {
 	return rows[1:]
 }
 
+func followupCaptureAPI(api string) bool {
+	version, err := strconv.Atoi(strings.TrimSuffix(api, ".0"))
+	return err == nil && version >= 50 && version <= 68 && api == strconv.Itoa(version)+".0"
+}
+
 // The parent and child are separate top-level types so private access cannot
 // accidentally pass through a shared enclosing class.
 func TestExceptionConstructorVisibilityNativeConformance(t *testing.T) {
@@ -41,7 +47,7 @@ func TestExceptionConstructorVisibilityNativeConformance(t *testing.T) {
 			continue
 		}
 		key := row[0] + "/" + row[1]
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") {
+		if seen[key] || !followupCaptureAPI(row[0]) {
 			t.Fatalf("invalid native key %s", key)
 		}
 		seen[key] = true
@@ -81,8 +87,8 @@ func TestExceptionConstructorVisibilityNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 2*len(cases) {
-		t.Fatalf("native coverage=%d, want %d", len(seen), 2*len(cases))
+	if len(seen) != 19*len(cases) {
+		t.Fatalf("native coverage=%d, want %d", len(seen), 19*len(cases))
 	}
 }
 
@@ -99,7 +105,7 @@ func TestNamespaceStaticCallNativeConformance(t *testing.T) {
 	seen := map[string]bool{}
 	for _, row := range readSemaFollowupRows(t, filepath.Join(dir, "org.tsv"), 5) {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") {
+		if seen[key] || !followupCaptureAPI(row[0]) {
 			t.Fatalf("invalid native key %s", key)
 		}
 		seen[key] = true
@@ -133,7 +139,7 @@ func TestNamespaceStaticCallNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 2*3*len(cases) {
-		t.Fatalf("native coverage=%d, want %d", len(seen), 2*3*len(cases))
+	if len(seen) != 19*3*len(cases) {
+		t.Fatalf("native coverage=%d, want %d", len(seen), 19*3*len(cases))
 	}
 }

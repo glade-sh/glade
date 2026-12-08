@@ -1,0 +1,13 @@
+ledger	case	apex
+427	relationshipOrder UserAppMenuCustomization.ApplicationId	outcomes.add(String.valueOf(Schema.getGlobalDescribe().get('UserAppMenuCustomization').getDescribe().fields.getMap().get('ApplicationId').getDescribe().getRelationshipOrder()));
+427	relationshipOrder FinanceTransaction.LegalEntityId	outcomes.add(String.valueOf(Schema.getGlobalDescribe().get('FinanceTransaction').getDescribe().fields.getMap().get('LegalEntityId').getDescribe().getRelationshipOrder()));
+integer	integer-null	Integer n; outcomes.add(JSON.serialize(n));
+integer	integer-null-string	Integer n; outcomes.add(JSON.serialize(String.valueOf(n)));
+integer	integer-positive-string	Integer p = 7; outcomes.add(JSON.serialize(String.valueOf(p)));
+integer	join-null	outcomes.add(JSON.serialize(String.join(new List<String>{'a',null,'z'},',')));
+integer	UserAppMenuCustomization.ApplicationId.ordinal	Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('UserAppMenuCustomization').getDescribe().fields.getMap().get('ApplicationId').getDescribe(); outcomes.add(JSON.serialize(d.getRelationshipOrder()));
+integer	UserAppMenuCustomization.ApplicationId.ordinal-string	Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('UserAppMenuCustomization').getDescribe().fields.getMap().get('ApplicationId').getDescribe(); outcomes.add(JSON.serialize(String.valueOf(d.getRelationshipOrder())));
+integer	UserAppMenuCustomization.ApplicationId.ordinal-join	Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('UserAppMenuCustomization').getDescribe().fields.getMap().get('ApplicationId').getDescribe(); outcomes.add(String.join(new List<String>{'a',String.valueOf(d.getRelationshipOrder()),'z'},','));
+integer	FinanceTransaction.LegalEntityId.ordinal	Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('FinanceTransaction').getDescribe().fields.getMap().get('LegalEntityId').getDescribe(); outcomes.add(JSON.serialize(d.getRelationshipOrder()));
+integer	FinanceTransaction.LegalEntityId.ordinal-string	Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('FinanceTransaction').getDescribe().fields.getMap().get('LegalEntityId').getDescribe(); outcomes.add(JSON.serialize(String.valueOf(d.getRelationshipOrder())));
+integer	FinanceTransaction.LegalEntityId.ordinal-join	Schema.DescribeFieldResult d = Schema.getGlobalDescribe().get('FinanceTransaction').getDescribe().fields.getMap().get('LegalEntityId').getDescribe(); outcomes.add(String.join(new List<String>{'a',String.valueOf(d.getRelationshipOrder()),'z'},','));

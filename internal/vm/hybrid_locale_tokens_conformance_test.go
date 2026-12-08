@@ -76,15 +76,23 @@ func testHybridLocaleTokens(t *testing.T, locale string) {
 
 func TestHybridLocaleTokensUncapturedNeighbor(t *testing.T) {
 	days := hybridDays(1500, 2, 28)
-	for _, tc := range []struct{ pattern, locale, api string }{
-		{"EEEEEE|uu", "fr_FR", "67.0"},
-		{"EEE|EEEE|u", "es_MX", "67.0"},
-		{"EEE|EEEE|u", "fr_FR", "61.0"},
+	for _, tc := range []struct {
+		pattern, locale, api string
+		want                 []string
+	}{
+		{"EEEEEE|uu", "fr_FR", "67.0", []string{"", ""}},
+		{"EEE|EEEE|u", "es_MX", "67.0", []string{"", "", ""}},
+		// NATIVE hybrid-weekday-format internal/apextest/testdata/conformance/g2p_mixed_api/org.tsv:32 class 55.0
+		// The saved API 55 caller also observes these tokens in its API 61 helper.
+		{"EEE|EEEE|u", "fr_FR", "61.0", []string{"Fri", "Friday", "5"}},
+		{"EEE|EEEE|u", "fr_FR", "61.00", []string{"Fri", "Friday", "5"}},
+		{"EEE|EEEE|u", "de_DE", "61.0", []string{"", "", ""}},
+		{"EEE|EEEE|u", "fr_FR", "49.0", []string{"", "", ""}},
 	} {
 		fields := newHybridDatetimeFields(days, tc.locale, tc.api)
-		for _, token := range strings.Split(tc.pattern, "|") {
-			if got := fields.formatToken(token); got != "" {
-				t.Errorf("locale %s, API %s: token %q unexpectedly rendered as %q", tc.locale, tc.api, token, got)
+		for i, token := range strings.Split(tc.pattern, "|") {
+			if got := fields.formatToken(token); got != tc.want[i] {
+				t.Errorf("locale %s, API %s: token %q rendered as %q, want %q", tc.locale, tc.api, token, got, tc.want[i])
 			}
 		}
 	}

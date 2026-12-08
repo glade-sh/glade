@@ -1,0 +1,7 @@
+{
+  "apis": [
+    "65.0"
+  ],
+  "route": "trigger",
+  "mode": "compile"
+}

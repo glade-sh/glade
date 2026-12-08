@@ -78,8 +78,7 @@ func runNativeProjectRouteCounts(t *testing.T, family, class string, apis []stri
 				if index.HasErrors() || analysis.HasErrors() {
 					t.Fatalf("native source compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 				}
-				org := orgFromIndex(index)
-				org.APIVersion = api
+				org := capturedFixtureOrg(t, index, api)
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 				program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
 				if err != nil {

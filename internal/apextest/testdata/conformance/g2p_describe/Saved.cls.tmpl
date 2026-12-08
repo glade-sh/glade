@@ -1,0 +1,99 @@
+@IsTest private class G2D{{.Object}}{{.Version}} {
+
+    private static String keys(Map<String, Schema.SObjectField> fields) {
+        List<String> names = new List<String>();
+        for (String name : fields.keySet()) names.add(name);
+        return String.join(names, ',');
+    }
+    private static String tokens(Map<String, Schema.SObjectField> fields) {
+        List<String> names = new List<String>();
+        for (Schema.SObjectField token : fields.values()) names.add(token.getDescribe().getName());
+        return String.join(names, ',');
+    }
+        @IsTest static void globalKeys() {
+        System.assert(false, 'G2P|' + keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap()));
+    }
+    @IsTest static void globalValues() {
+        System.assert(false, 'G2P|' + tokens(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap()));
+    }
+    @IsTest static void staticKeys() {
+        System.assert(false, 'G2P|' + keys({{.Object}}.SObjectType.getDescribe().fields.getMap()));
+    }
+    @IsTest static void recordKeys() {
+        System.assert(false, 'G2P|' + keys(new {{.Object}}().getSObjectType().getDescribe().fields.getMap()));
+    }
+    @IsTest static void bulkKeys() {
+        System.assert(false, 'G2P|' + keys(Schema.describeSObjects(new List<String>{'{{.Object}}'})[0].fields.getMap()));
+    }
+{{if ne .Version "50"}}    @IsTest static void v50First() {
+        String first = G2DFrame{{.Object}}50.read();
+        String second = keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap());
+        System.assert(false, 'G2P|' + first + '/' + second);
+    }
+    @IsTest static void v50Second() {
+        String first = keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap());
+        String second = G2DFrame{{.Object}}50.read();
+        System.assert(false, 'G2P|' + first + '/' + second);
+    }
+{{end}}{{if ne .Version "68"}}    @IsTest static void v68First() {
+        String first = G2DFrame{{.Object}}68.read();
+        String second = keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap());
+        System.assert(false, 'G2P|' + first + '/' + second);
+    }
+    @IsTest static void v68Second() {
+        String first = keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap());
+        String second = G2DFrame{{.Object}}68.read();
+        System.assert(false, 'G2P|' + first + '/' + second);
+    }
+{{end}}    @IsTest(SeeAllData=true) static void withData() {
+        System.assert(false, 'G2P|' + keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap()));
+    }
+    @IsTest static void runAsControl() {
+        User actor = [SELECT Id, LocaleSidKey, LanguageLocaleKey FROM User WHERE Id = :UserInfo.getUserId()];
+        System.assertEquals('en_US', actor.LocaleSidKey);
+        System.assertEquals('en_US', actor.LanguageLocaleKey);
+        System.runAs(actor) { System.assert(false, 'G2P|' + keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap())); }
+    }
+    @IsTest static void runAsGrant() {
+        User actor = [SELECT Id, LocaleSidKey, LanguageLocaleKey FROM User WHERE Id = :UserInfo.getUserId()];
+        System.assertEquals('en_US', actor.LocaleSidKey);
+        System.assertEquals('en_US', actor.LanguageLocaleKey);
+        PermissionSet explicitGrant = [SELECT Id FROM PermissionSet WHERE Name = 'G2DReadGrant' LIMIT 1];
+        insert new PermissionSetAssignment(AssigneeId=actor.Id, PermissionSetId=explicitGrant.Id);
+        System.runAs(actor) { System.assert(false, 'G2P|' + keys(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap())); }
+    }
+    @IsTest static void mapJSON() {
+        String captured;
+        try {
+            captured = 'OK|' + JSON.serialize(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap());
+        } catch (Exception e) {
+            captured = e.getTypeName() + '|' + e.getMessage();
+        }
+        System.assert(false, 'G2P|' + captured);
+    }
+    @IsTest static void keyJSON() {
+        String captured;
+        try {
+            captured = 'OK|' + JSON.serialize(Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap().keySet());
+        } catch (Exception e) {
+            captured = e.getTypeName() + '|' + e.getMessage();
+        }
+        System.assert(false, 'G2P|' + captured);
+    }
+    @IsTest static void memberControl() {
+        Map<String,Schema.SObjectField> fields = Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap();
+        System.assert(false, 'G2P|' + String.valueOf(fields.containsKey('Id')) + '/' + String.valueOf(fields.containsKey('G2DAbsent__c')));
+    }
+    @IsTest static void badBulkControl() {
+        String captured;
+        try {
+            captured = 'OK|' + String.valueOf(Schema.describeSObjects(new List<String>{'G2DAbsent__c'}).size());
+        } catch (Exception e) {
+            captured = e.getTypeName() + '|' + e.getMessage();
+        }
+        System.assert(false, 'G2P|' + captured);
+    }
+    @IsTest static void jsonControl() {
+        System.assert(false, 'G2P|' + JSON.serialize(new List<String>{'Id','Name'}));
+    }
+}

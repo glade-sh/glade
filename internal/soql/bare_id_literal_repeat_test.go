@@ -36,8 +36,9 @@ func TestRepeatedBareIDLiteralListResolvesOnce(t *testing.T) {
 			if len(where.Values) != repeats {
 				t.Fatalf("parsed %d list values, want %d", len(where.Values), repeats)
 			}
-			guarded, ok := where.withBareIDLiteral(org, object.Definition)
-			if !ok {
+			scratch := &predicateScratch{}
+			guarded, _ := scratch.bindLiteral(org, object.Definition, where)
+			if guarded == where {
 				t.Fatal("guard did not apply to an Id comparison")
 			}
 			// The base read 2000 amounts; the quadratic guard read
@@ -51,7 +52,7 @@ func TestRepeatedBareIDLiteralListResolvesOnce(t *testing.T) {
 			// Each evaluation reuses the parse-time list: one small copy of
 			// the condition, never a rebuilt slice.
 			allocs := testing.AllocsPerRun(50, func() {
-				if _, ok := where.withBareIDLiteral(org, object.Definition); !ok {
+				if guarded, _ := scratch.bindLiteral(org, object.Definition, where); guarded == where {
 					t.Fatal("guard did not apply")
 				}
 			})
@@ -84,8 +85,9 @@ func TestBareIDLiteralListWithSharedAmountStaysLinear(t *testing.T) {
 	}
 	org := storage.NewOrgState()
 	storage.EnsureStandardObject(&org, "Account")
-	guarded, ok := query.Where.withBareIDLiteral(org, org.Objects["Account"].Definition)
-	if !ok {
+	scratch := &predicateScratch{}
+	guarded, _ := scratch.bindLiteral(org, org.Objects["Account"].Definition, query.Where)
+	if guarded == query.Where {
 		t.Fatal("guard did not apply to an Id comparison")
 	}
 	if len(guarded.Values) != len(tokens) {

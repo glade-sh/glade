@@ -1,0 +1,5 @@
+2026-12-03 UTC. A fresh Developer scratch org ran a saved test with matching Flow and Apex source versions from 50 through 68. A Minimum Access user without Account CRUD looked up an owned and a private unshared Account in each Flow mode.
+
+The Tooling executeAnonymous route ran the same three Flows with an administrator-owned Account at each API. Its final assertion returned the observed output and rolled back the insert.
+
+2026-12-03 UTC. A Developer scratch org with private Account sharing ran Tooling executeAnonymous at API 67.0 with API 67.0 Flows. A Standard User granted Author Apex and Run Flow passed the IDs of their own Account and the administrator’s unshared Account to the three interviews. The final assertion recorded the results in owned, unshared order. The existing API 67.0 ModeCheck.compareRows test was also replayed and matched its captured observation.

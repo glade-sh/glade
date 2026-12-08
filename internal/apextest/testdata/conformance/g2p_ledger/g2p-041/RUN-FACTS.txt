@@ -1,0 +1,9 @@
+Review rows with no Salesforce operation to invoke. Each cited review explicitly supplied no neighbor probe.
+1100	heapsyncthrow at e992f9097f	None introduced by the branch.
+1101	perf2-digests at 4a04127559	None.
+1102	perf2methodval at fdcb0d8838	None.
+1103	perf2fieldmarks at e039864691	None.
+1109	perf2startup at 4eac9c06be	None.
+1110	perf2-orgclone at 0d3de9b3ee	None.
+
+Row 1094 completes the question in row 1093. Both cite the same shared-list observation.

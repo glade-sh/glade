@@ -1,0 +1,9 @@
+INCONCLUSIVE for API 50.0–61.0, 63.0–66.0 and 68.0.
+
+The original capture deployed the base class and page in their owning namespace.
+The shared Developer scratch org has no namespace. A subscriber installation
+would resolve unprefixed names differently from the owner. The 24 existing
+observations at API 62.0 and 67.0 are the only native rows for this fixture.
+
+On 2026-12-04, all eight configured Dev Hubs returned zero NamespaceRegistry
+entries for the owning namespace. None could create its namespaced scratch org.

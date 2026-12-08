@@ -31,3 +31,4 @@ sharing_access_gate	apex-test	SamGate55	d5_12_ins_user_outside	50.0-68.0
 standard_custom_field_scoped	apex-test	Probe62	scopedAll	50.0-68.0
 standard_custom_field_scoped	apex-test	Probe62	scopedGrant	50.0-68.0
 standard_custom_field_scoped	apex-test	Probe62	scopedPartial	50.0-68.0
+sharing_access_gate	apex-test	SamGate55	d5_04b_dbins_f_mixed	50.0-54.0

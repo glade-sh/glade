@@ -12,19 +12,6 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// case174DirectGaps pins the captured `direct` rows (SELECT ... FROM
-// UserRecordAccess) whose Glade value still differs from native, keyed by
-// api/route/object/grant/actor/ownership with the exact fields that differ.
-// Any other difference fails, and so does a listed field that now matches:
-// remove it from the table when that happens. Every unlisted row matches on
-// all six fields.
-// Each native method ran the relationship query (no clause, WITH USER_MODE in
-// Case174ModeUSER, WITH SYSTEM_MODE in Case174ModeSYSTEM) on the same record
-// just before the direct query, so the test does the same: a system-mode
-// relationship query warms the direct Contract and Order rows
-// (ura_direct_carry).
-var case174DirectGaps = map[string][]string{}
-
 // Every access matrix row starts from this same seed and owns its deep clone.
 var recordAccessPlatformSeed = sync.OnceValue(func() storage.OrgState {
 	org := testDataOrg()
@@ -32,6 +19,11 @@ var recordAccessPlatformSeed = sync.OnceValue(func() storage.OrgState {
 	return org
 })
 
+// Each native method ran the relationship query (no clause, WITH USER_MODE in
+// Case174ModeUSER, WITH SYSTEM_MODE in Case174ModeSYSTEM) on the same record
+// just before the direct query, so the test does the same: a system-mode
+// relationship query warms the direct Contract and Order rows
+// (ura_direct_carry).
 func TestCase174DirectUserRecordAccessNative(t *testing.T) {
 	f, err := os.Open("../apextest/testdata/conformance/case174_access_matrix/org.tsv")
 	if err != nil {
@@ -109,42 +101,26 @@ func TestCase174DirectUserRecordAccessNative(t *testing.T) {
 				t.Fatal(err)
 			}
 			var src strings.Builder
+			fmt.Fprintf(&src, "Id rid='%s';", id)
 			mode := map[string]string{"istest-user": " WITH USER_MODE", "istest-system": " WITH SYSTEM_MODE"}[row[1]]
 			if row[3] != "-" {
 				// The OrderBoundary methods (grant "-") ran the direct query alone.
 				fmt.Fprintf(&src, "List<SObject> rel=Database.query('SELECT UserRecordAccess.HasReadAccess,UserRecordAccess.HasEditAccess,UserRecordAccess.HasDeleteAccess,UserRecordAccess.HasTransferAccess,UserRecordAccess.HasAllAccess,UserRecordAccess.MaxAccessLevel FROM %s WHERE Id=:rid%s');", row[2], mode)
 			}
 			fmt.Fprintf(&src, "List<UserRecordAccess> rows=[SELECT %s FROM UserRecordAccess WHERE UserId=:UserInfo.getUserId() AND RecordId=:rid];System.assertEquals(1,rows.size());UserRecordAccess a=rows[0];", strings.Join(fields, ","))
-			var mismatches []string
 			for i, field := range fields {
 				literal := fmt.Sprint(want[i])
 				if s, ok := want[i].(string); ok {
 					literal = "'" + s + "'"
 				}
-				prog, err := CompileAnonymousWithOptions(fmt.Sprintf("Id rid='%s';%sSystem.assertEquals(%s,a.get('%s'));", id, src.String(), literal, field), CompileOptions{APIVersion: row[0]})
-				if err != nil {
-					t.Fatal(err)
-				}
-				if _, err := machine.ExecuteInClass(prog, "Case174Direct"); err != nil {
-					mismatches = append(mismatches, field)
-				}
+				fmt.Fprintf(&src, "System.assertEquals(%s,a.get('%s'),'%s');", literal, field, field)
 			}
-			key := strings.Join(row[:6], "/")
-			allowed := map[string]bool{}
-			for _, field := range case174DirectGaps[key] {
-				allowed[field] = true
+			prog, err := CompileAnonymousWithOptions(src.String(), CompileOptions{APIVersion: row[0]})
+			if err != nil {
+				t.Fatal(err)
 			}
-			got := map[string]bool{}
-			for _, field := range mismatches {
-				got[field] = true
-				if !allowed[field] {
-					t.Errorf("native %s: %s differs and is not a pinned gap", row[7], field)
-				}
-			}
-			for field := range allowed {
-				if !got[field] {
-					t.Errorf("pinned gap %s now matches native %s: remove it from case174DirectGaps", field, row[7])
-				}
+			if _, err := machine.ExecuteInClass(prog, "Case174Direct"); err != nil {
+				t.Fatalf("native %s: %v", row[7], err)
 			}
 		})
 	}

@@ -1,0 +1,13 @@
+Native Salesforce recapture
+
+Scratch org ready 2026-12-02 21:05:11 UTC
+Last observation 2026-12-02 21:08:54 UTC
+Salesforce CLI 2.159.7
+Edition Developer
+New source APIs 50.0–61.0, 63.0–66.0, 68.0
+New rows 51
+Total rows 57
+
+Retargeted DescribeSharingProbe62 and its metadata to each missing source API. Invoked run through anonymous Apex at the matching transport API and extracted the three ROW debug records in probe order.
+
+All five fixtures used the same fresh disposable org. Scratch org deletion was verified on 2026-12-02 21:17:43 UTC.

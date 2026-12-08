@@ -205,6 +205,7 @@ func cloneValue(value Value) Value {
 func cloneValueWithSeen(value Value, seen map[uint64]bool) Value {
 	value = value.currentMapKeySet()
 	out := value
+	out.detachOptionalCheck()
 	out.jsonGeneratorBuffer = nil
 	out.primitiveSetState = clonePrimitiveSetState(value.primitiveSetState)
 	out.mapKeySetSource = nil

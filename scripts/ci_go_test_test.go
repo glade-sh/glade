@@ -34,12 +34,14 @@ var nodeIntegrationTests = map[string][]string{
 		"TestRunDoctorReportsProjectLocalDataEnvironment",
 	},
 	"github.com/glade-sh/glade/internal/gladehome": {
+		"TestLWCStampCoversCompilerImportGraph",
 		"TestValidateRootFindsRepoCheckout",
 		"TestInstallFromCWDSkipsGlobalShareAsSource",
 		"TestInstallFromCopiesToolchain",
 		"TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare",
 	},
 	"github.com/glade-sh/glade/internal/lwc/compile": {
+		"TestBrowserDriversPassNavigationTimeout",
 		"TestBuildCompileConfigAPIVersionMatrix",
 		"TestCompileProjectLWCBundles",
 		"TestCompileRewritesTemplateStylesheetImports",
@@ -52,6 +54,7 @@ var nodeIntegrationTests = map[string][]string{
 		"TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions",
 		"TestLWCModuleAvailabilityFollowsBundleAPIVersion",
 		"TestLWCCompileRoutesUseDependencyOverride",
+		"TestLWCDependencyOverrideLoadsFixtureCompiler",
 		"TestCompilePreservesDeclaredAPI67",
 	},
 	"github.com/glade-sh/glade/internal/lwcbrowser": {
@@ -76,7 +79,8 @@ var nodeIntegrationTests = map[string][]string{
 }
 
 var nodeIntegrationRunNames = []string{
-	"TestBuildCompileConfigAPIVersionMatrix", "TestLWCCompileRoutesUseDependencyOverride", "TestLWCModuleAvailabilityFollowsBundleAPIVersion",
+	"TestBrowserDriversPassNavigationTimeout", "TestBuildCompileConfigAPIVersionMatrix", "TestLWCCompileRoutesUseDependencyOverride", "TestLWCDependencyOverrideLoadsFixtureCompiler",
+	"TestLWCModuleAvailabilityFollowsBundleAPIVersion",
 	"TestComplexTemplateExpressionsFollowBundleAPIVersion", "TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions",
 	"TestCompilePreservesDeclaredAPI67",
 	"TestCompileProjectLWCBundles", "TestCompileRewritesTemplateStylesheetImports", "TestCompileEmitsSiblingJSModules",
@@ -89,7 +93,7 @@ var nodeIntegrationRunNames = []string{
 	"TestLWCShellTabRouteIncludesPreviewRouteCatalog", "TestServerRootRendersLWCHomeWhenProjectHasLWCs",
 	"TestLWCShellRendersApplicationNavAndConsoleMode", "TestLWCShellAppRouteFallsBackToApplicationDefaultTab",
 	"TestLWCShellUnsupportedCustomTabReturnsDiagnostic", "TestLWCShellMixedPageDiagnosticsStillRendersValidComponents",
-	"TestValidateRootFindsRepoCheckout", "TestInstallFromCWDSkipsGlobalShareAsSource", "TestInstallFromCopiesToolchain",
+	"TestLWCStampCoversCompilerImportGraph", "TestValidateRootFindsRepoCheckout", "TestInstallFromCWDSkipsGlobalShareAsSource", "TestInstallFromCopiesToolchain",
 	"TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare", "TestRunDoctorReportsParser", "TestRunDoctorJSON",
 	"TestRunDoctorShortFlags", "TestRunDoctorReportsProjectLocalDataEnvironment",
 }
@@ -135,11 +139,14 @@ func semaPassEvent(name string) string {
 		`{"Action":"pass","Package":"` + semaFixturePackage + `","Elapsed":1}` + "\n"
 }
 
-const lwcCompileFixturePackage = "github.com/glade-sh/glade/internal/lwc/compile"
+const (
+	lwcCompileFixturePackage    = "github.com/glade-sh/glade/internal/lwc/compile"
+	lwcCompileFixtureShardCount = 12
+)
 
 func lwcCompileFixtureDiscovery() string {
 	names := append([]string{}, nodeIntegrationTests[lwcCompileFixturePackage]...)
-	for index := range 12 {
+	for index := range lwcCompileFixtureShardCount {
 		names = append(names, fmt.Sprintf("TestFamily%d", index))
 	}
 	sort.Strings(names)
@@ -149,7 +156,7 @@ func lwcCompileFixtureDiscovery() string {
 func lwcCompileFixturePlan(t *testing.T) string {
 	t.Helper()
 	var shards []map[string]any
-	for index := range 12 {
+	for index := range lwcCompileFixtureShardCount {
 		name := fmt.Sprintf("TestFamily%d", index)
 		shards = append(shards, map[string]any{"index": index, "tests": []string{name}, "estimatedDurationMillis": 0, "regex": "^(?:" + name + ")$"})
 	}
@@ -196,8 +203,10 @@ cat "$FIXTURE_ROOT/plan"
 }
 
 func TestLWCCompileShardsPartitionDiscoveryAndNodeAuthority(t *testing.T) {
+	nodeTests := nodeIntegrationTests[lwcCompileFixturePackage]
+	wantFull := len(nodeTests) + lwcCompileFixtureShardCount
 	var union []string
-	for index := range 12 {
+	for index := range lwcCompileFixtureShardCount {
 		name := fmt.Sprintf("TestFamily%d", index)
 		out, err, artifacts := runLWCCompileShardFixture(t, strconv.Itoa(index), lwcCompileFixtureDiscovery(), lwcCompileFixturePlan(t), lwcCompilePassEvent(name), 0)
 		if err != nil {
@@ -216,14 +225,15 @@ func TestLWCCompileShardsPartitionDiscoveryAndNodeAuthority(t *testing.T) {
 		if calls != wantCall {
 			t.Errorf("shard %d native call = %q, want %q", index, calls, wantCall)
 		}
-		if args := read("../planner-args"); !strings.Contains(args, "--package "+lwcCompileFixturePackage+" --shards 12 --tests "+filepath.Join(artifacts, "discovery.txt")) {
+		wantPlannerArgs := fmt.Sprintf("--package %s --shards %d --tests %s", lwcCompileFixturePackage, lwcCompileFixtureShardCount, filepath.Join(artifacts, "discovery.txt"))
+		if args := read("../planner-args"); !strings.Contains(args, wantPlannerArgs) {
 			t.Errorf("planner args = %q", args)
 		}
 		full, filtered := strings.Fields(read("discovery-full.txt")), strings.Fields(read("discovery.txt"))
-		if len(full) != 25 || len(filtered) != 12 {
-			t.Fatalf("full/filtered counts = %d/%d, want 25/12", len(full), len(filtered))
+		if len(full) != wantFull || len(filtered) != lwcCompileFixtureShardCount {
+			t.Fatalf("full/filtered counts = %d/%d, want %d/%d", len(full), len(filtered), wantFull, lwcCompileFixtureShardCount)
 		}
-		for _, authority := range nodeIntegrationTests[lwcCompileFixturePackage] {
+		for _, authority := range nodeTests {
 			if !strings.Contains(read("node-integration-expected.tsv"), lwcCompileFixturePackage+"\t"+authority+"\n") {
 				t.Errorf("missing Node authority %s", authority)
 			}
@@ -253,7 +263,7 @@ func TestLWCCompileShardsPartitionDiscoveryAndNodeAuthority(t *testing.T) {
 		}
 	}
 	var want []string
-	for index := range 12 {
+	for index := range lwcCompileFixtureShardCount {
 		want = append(want, fmt.Sprintf("TestFamily%d", index))
 	}
 	if !reflect.DeepEqual(union, want) {
@@ -2941,8 +2951,8 @@ exit "$FIXTURE_NATIVE_RC"
 }
 
 func TestCINodeIntegrationCommandExactSelectionAndEvidence(t *testing.T) {
-	if got := len(nodeIntegrationExpectedPairs()); got != 36 {
-		t.Fatalf("node integration expected pair count = %d, want 36", got)
+	if got := len(nodeIntegrationExpectedPairs()); got != 39 {
+		t.Fatalf("node integration expected pair count = %d, want 39", got)
 	}
 	out, err, artifacts, calls := runNodeIntegrationFixture(t, nodeIntegrationEvents("pass"), 0, nil)
 	if err != nil {
@@ -2974,7 +2984,7 @@ func TestCINodeIntegrationCommandExactSelectionAndEvidence(t *testing.T) {
 	if err != nil {
 		t.Fatalf("read validation summary: %v", err)
 	}
-	for _, marker := range []string{`"tests": 36`, `"passed": 36`, `"skipped": 0`, `"failed": 0`, `"valid": true`} {
+	for _, marker := range []string{`"tests": 39`, `"passed": 39`, `"skipped": 0`, `"failed": 0`, `"valid": true`} {
 		if !strings.Contains(string(summary), marker) {
 			t.Errorf("validation summary missing %s: %s", marker, summary)
 		}
@@ -3038,15 +3048,15 @@ func TestCINodeIntegrationValidatorBodyControls(t *testing.T) {
 	expected := extract("write_node_integration_expected", "EOF")
 	validator := extract("validate_node_integration_events", "PY")
 	pairs := nodeIntegrationExpectedPairs()
-	if len(pairs) != 36 {
-		t.Fatalf("expected pairs = %d, want 36", len(pairs))
+	if len(pairs) != 39 {
+		t.Fatalf("expected pairs = %d, want 39", len(pairs))
 	}
 	var want strings.Builder
 	for _, pair := range pairs {
 		fmt.Fprintf(&want, "%s\t%s\n", pair[0], pair[1])
 	}
 	if expected != want.String() {
-		t.Fatal("actual expected set does not match 36 sorted fixture pairs")
+		t.Fatal("actual expected set does not match 39 sorted fixture pairs")
 	}
 	valid := nodeIntegrationEvents("pass")
 	first := pairs[0]
@@ -3055,9 +3065,9 @@ func TestCINodeIntegrationValidatorBodyControls(t *testing.T) {
 		name, events, rejection string
 		pass                    bool
 	}{
-		{"complete36", valid, "", true},
-		{"missing", strings.Replace(valid, terminal, "", 1), "terminal count is 35, want 36", false},
-		{"duplicate", valid + terminal, "terminal count is 37, want 36", false},
+		{"complete39", valid, "", true},
+		{"missing", strings.Replace(valid, terminal, "", 1), "terminal count is 38, want 39", false},
+		{"duplicate", valid + terminal, "terminal count is 40, want 39", false},
 		{"skipped", strings.Replace(valid, `"Action":"pass"`, `"Action":"skip"`, 1), "skip event for selected test", false},
 		{"failed", strings.Replace(valid, `"Action":"pass"`, `"Action":"fail"`, 1), "non-pass terminal results:", false},
 	} {
@@ -3084,19 +3094,19 @@ func TestCINodeIntegrationValidatorBodyControls(t *testing.T) {
 				return
 			}
 			if err != nil {
-				t.Fatalf("complete35 rejected: %v\n%s", err, out)
+				t.Fatalf("complete39 rejected: %v\n%s", err, out)
 			}
 			body, err := os.ReadFile(summaryPath)
 			var summary struct {
 				Valid                          bool
 				Tests, Passed, Skipped, Failed int
 			}
-			if err != nil || json.Unmarshal(body, &summary) != nil || !summary.Valid || summary.Tests != 36 || summary.Passed != 36 || summary.Skipped != 0 || summary.Failed != 0 {
-				t.Fatalf("invalid complete35 summary: %v %s", err, body)
+			if err != nil || json.Unmarshal(body, &summary) != nil || !summary.Valid || summary.Tests != 39 || summary.Passed != 39 || summary.Skipped != 0 || summary.Failed != 0 {
+				t.Fatalf("invalid complete39 summary: %v %s", err, body)
 			}
 			discovery, err := os.ReadFile(discoveryPath)
 			if err != nil || string(discovery) != expected {
-				t.Fatalf("complete35 discovery does not match exact expected set: %v %s", err, discovery)
+				t.Fatalf("complete39 discovery does not match exact expected set: %v %s", err, discovery)
 			}
 		})
 	}
@@ -3287,7 +3297,7 @@ func TestCINodeIntegrationPureLaneSkipSelectors(t *testing.T) {
 		"gladecli":              "^(?:TestRunDoctorReportsParser|TestRunDoctorJSON|TestRunDoctorShortFlags|TestRunDoctorReportsProjectLocalDataEnvironment)$",
 		"server-and-playground": "^(?:TestVFPageBootstrapsLightningOut|TestVFPageBootstrapsMultiWidgetLightningOut|TestLightningModulesServesCompiledJS|TestLightningModulesServesSiblingModuleWithoutJSExtension|TestLWCShellComponentRouteServesHTML|TestLWCShellRootRendersHomeWithFormalTabsAndBuilderLink|TestLWCShellBuilderRouteRendersBuilderNavigationLayoutAndSampleRecord|TestLWCShellTabRouteIncludesPreviewRouteCatalog|TestServerRootRendersLWCHomeWhenProjectHasLWCs|TestLWCShellRendersApplicationNavAndConsoleMode|TestLWCShellAppRouteFallsBackToApplicationDefaultTab|TestLWCShellUnsupportedCustomTabReturnsDiagnostic|TestLWCShellMixedPageDiagnosticsStillRendersValidComponents|TestL08SalesforceConformance|TestProcessBuilder.*Hosts)$",
 		"repoguard":             "",
-		"remaining-go":          "^(?:TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$",
+		"remaining-go":          "^(?:TestBrowserDriversPassNavigationTimeout|TestBuildCompileConfigAPIVersionMatrix|TestLWCCompileRoutesUseDependencyOverride|TestLWCDependencyOverrideLoadsFixtureCompiler|TestLWCModuleAvailabilityFollowsBundleAPIVersion|TestComplexTemplateExpressionsFollowBundleAPIVersion|TestHTMLDetailsNameAcceptedAcrossBundleAPIVersions|TestCompilePreservesDeclaredAPI67|TestCompileProjectLWCBundles|TestCompileRewritesTemplateStylesheetImports|TestCompileEmitsSiblingJSModules|TestCompileEmitsUtilityOnlyLWCModules|TestCompileEmitsAdditionalHTMLTemplateModules|TestCompileTransformsCustomRenderComponentWithoutSameNameTemplate|TestCompileEnablesLwcOnDirective|TestSetupBundleIncludesLabelsSibling|TestSetupImportMapIncludesLocalComponents|TestLWCStampCoversCompilerImportGraph|TestValidateRootFindsRepoCheckout|TestInstallFromCWDSkipsGlobalShareAsSource|TestInstallFromCopiesToolchain|TestEnsureRootHonorsExplicitGladeHomeBeforeUserShare|TestBrowserRuntimeSuite|TestGeneratedPhase3BaseComponentsRunInBrowser|TestLWCAPI67RegistrationRunsInBrowser|TestLWCAPI68RegistrationRunsInBrowser)$",
 	}
 	for lane, skip := range wantSkip {
 		t.Run(lane, func(t *testing.T) {

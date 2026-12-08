@@ -3,6 +3,8 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"fmt"
+	"os"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -77,6 +79,49 @@ func TestRunExecPreservesFractionalTriggerAPIVersion(t *testing.T) {
 	}
 }
 
+// Replay the qualified and FieldControl anonymous rows from string-join-set/org.tsv.
+func TestRunExecStringJoinSetNativeConformance(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"57.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+
+	for _, tc := range []struct {
+		name   string
+		source string
+		column int
+	}{
+		{"System.String", "System.debug(System.String.join(new Set<String>{'b', 'a'}, '-'));", 28},
+		{"String", "String joined = String.join(new Set<String>{'b', 'a'}, '-'); System.debug(joined);", 24},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			const message = "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String"
+			var stdout, stderr bytes.Buffer
+			code := Run(context.Background(), []string{"exec", "--project", root, tc.source}, &stdout, &stderr)
+			want := fmt.Sprintf("glade: GLADESEMA023: line 1, column %d: %s\n", tc.column, message)
+			if code == 0 || stderr.String() != want {
+				t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr.String(), want)
+			}
+		})
+	}
+}
+
+func TestRunExecShowsEntityDefinitionNativeSOQLExcerpt(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"62.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	source, err := os.ReadFile("../apextest/testdata/conformance/g2p_entity_models/static-unknown-field.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"exec", "--project", root, string(source)}, &stdout, &stderr)
+	// API 62 Developer/omitted static unknown-field observation in org.tsv.
+	const want = "glade: 1:35\nSELECT NoSuchSharingControl__c FROM EntityDefinition\n       ^\nERROR at Row:1:Column:8\n" +
+		"No such column 'NoSuchSharingControl__c' on entity 'EntityDefinition'. If you are attempting to use a custom field, " +
+		"be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.\n"
+	if code != 1 || stderr.String() != want {
+		t.Fatalf("exec code=%d stdout=%q stderr=%q, want exit 1 and stderr=%q", code, stdout.String(), stderr.String(), want)
+	}
+}
+
 func TestRunExecRejectsInvalidHistoricalApexVersions(t *testing.T) {
 	for _, version := range []string{"69.0", "53.5", "0.0"} {
 		t.Run(version, func(t *testing.T) {
@@ -89,5 +134,18 @@ func TestRunExecRejectsInvalidHistoricalApexVersions(t *testing.T) {
 				t.Fatalf("code=%d stdout=%s stderr=%s", code, stdout.String(), stderr.String())
 			}
 		})
+	}
+}
+
+func TestRunExecLocatesEntityDefinitionProjection(t *testing.T) {
+	const source = "List<EntityDefinition> entities = [SELECT /* MissingColumn__c */ MissingColumn__c FROM EntityDefinition];"
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"62.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"exec", "--project", root, source}, &stdout, &stderr)
+	want := "glade: 1:66\nSELECT /* MissingColumn__c */ MissingColumn__c FROM EntityDefinition\n" +
+		strings.Repeat(" ", 30) + "^\nERROR at Row:1:Column:31\nNo such column 'MissingColumn__c'"
+	if code != 1 || !strings.HasPrefix(stderr.String(), want) {
+		t.Fatalf("exit=%d stdout=%q stderr=%q, want Apex column 66 and query column 31", code, stdout.String(), stderr.String())
 	}
 }

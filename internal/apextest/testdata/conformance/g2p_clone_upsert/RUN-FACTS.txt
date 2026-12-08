@@ -1,0 +1,8 @@
+The Developer scratch org had CloneKeyFixture__c.ExtAuto__c (AutoNumber
+external ID) and the assigned CloneKeyRead permission set. Anonymous Apex
+and a saved @IsTest method at APIs 62.0, 67.0 and 68.0 ran clear-id.apex.
+An assertion transported each observation. The scratch orgs were deleted.
+
+Both routes retained the readable AutoNumber value after clearing the
+preserve-ID clone's Id. Upsert returned MISSING_ARGUMENT and left the
+original record unchanged. Apex exposed no public clone metadata.

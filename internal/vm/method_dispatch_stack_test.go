@@ -1,6 +1,11 @@
 package vm
 
-import "testing"
+import (
+	"errors"
+	"testing"
+
+	"github.com/glade-sh/glade/internal/ir"
+)
 
 func TestCallMethodStackUsesCallerCallSite(t *testing.T) {
 	calleeProgram, err := CompileAnonymous(`
@@ -92,5 +97,45 @@ func TestInstanceofOperandPreservesGetterCallerLine(t *testing.T) {
 	}
 	if _, err := machine.Execute(entry); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestStopTestQueueableAssertionStack(t *testing.T) {
+	const api = "67.0"
+	compile := func(source string) ir.Program {
+		t.Helper()
+		body, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return body
+	}
+	machine := New(nil)
+	org := testDataOrg()
+	org.APIVersion = api
+	machine.SetOrg(&org)
+	machine.EnableTestContext()
+	job := Method{
+		Name: "ProbeJob.execute", ClassName: "ProbeJob", ReturnType: "void", APIVersion: api,
+		Params: []Param{{Name: "ctx", Type: "QueueableContext"}}, Program: compile("System.assert(false, 'from job');"),
+	}
+	if err := machine.RegisterClass(Class{Name: "ProbeJob", Interfaces: []string{"Queueable"}, Methods: map[string]Method{"execute": job}}); err != nil {
+		t.Fatal(err)
+	}
+	caller := Method{
+		Name: "ProbeStackTest.fromQueue", ClassName: "ProbeStackTest", ReturnType: "void", APIVersion: api,
+		IsStatic: true, Modifiers: []string{"istest"},
+		Program: compile("Test.startTest();\nSystem.enqueueJob(new ProbeJob());\nTest.stopTest();"),
+	}
+	if err := machine.RegisterClass(Class{Name: "ProbeStackTest", Modifiers: []string{"istest"}, Methods: map[string]Method{"fromQueue": caller}}); err != nil {
+		t.Fatal(err)
+	}
+	_, err := machine.ExecuteTestInClass(compile("fromQueue();"), "ProbeStackTest")
+	var fault *RuntimeError
+	if !errors.As(err, &fault) || fault.Type != "System.AssertException" {
+		t.Fatalf("expected job assertion: %v", err)
+	}
+	if got, want := fault.TestApexStackTraceString(), "Class.ProbeJob.execute: line 1, column 1"; got != want {
+		t.Errorf("job assertion stack = %q, want %q", got, want)
 	}
 }

@@ -1,0 +1,2 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G2pLeadClock	66.0	istest	true	Failed	"obs=Fail System.AssertException: Assertion Failed: OBS|transfer=2026-12-02|today=2026-12-02|created=2026-12-02 14:34:41|gmt=2026-12-02|local=2026-12-02|json=""2026-12-02""|jsonD=""2026-12-02""|jsonDT=""2026-12-02T22:34:41.000Z""|describe=DATE|typeD=true|typeDT=true|days=0|eq=false|self=true|equalMethod=false"	66.0	n/a	n/a

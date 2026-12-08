@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/testutil"
+
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
@@ -19,7 +21,7 @@ import (
 // Replay the captured named sources through each body checker independently.
 // checkBodyText itself invokes IR, so the text route below calls only its text
 // scope, assignment, return and call checks. Anonymous syntax and runtime
-// observations remain covered by TestInnerTypeReceiverNativeConformance.
+// observations run in TestInnerTypeReceiverNativeConformance and TestInnerTypeReceiverNativeConformance67.
 func TestInnerTypeReceiverNativeIRAndTextRoutes(t *testing.T) {
 	const dir = "../apextest/testdata/conformance/inner_type_receivers"
 	var cases []struct {
@@ -57,7 +59,11 @@ func TestInnerTypeReceiverNativeIRAndTextRoutes(t *testing.T) {
 	}
 	// Retain the deployed helper project, including foreign duplicate inner
 	// names, so a reduced project cannot accidentally create a unique alias.
-	projects := map[string]map[string]string{"62.0": {}, "67.0": {}}
+	projects := map[string]map[string]string{}
+	apis := testutil.ApexCaptureAPIs()
+	for _, api := range apis {
+		projects[api] = map[string]string{}
+	}
 	named := map[string][]string{}
 	rowNumbers := map[string]int{}
 	for i, row := range rows[1:] {
@@ -95,7 +101,7 @@ func TestInnerTypeReceiverNativeIRAndTextRoutes(t *testing.T) {
 			t.Fatalf("missing captured source: %s", id)
 		}
 		c := cases[caseIndex]
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range apis {
 			t.Run(id+"/"+api, func(t *testing.T) {
 				key := id + "/" + api
 				row := named[key]

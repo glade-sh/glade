@@ -1,0 +1,1 @@
+public virtual class SELF extends PARENT { public Boolean childf = FramePrefs__c.getOrgDefaults() == null; public Boolean childb; { childb = FramePrefs__c.getOrgDefaults() == null; } public String childBits() { return (basef ? '1' : '0')+(baseb ? '1' : '0')+(childf ? '1' : '0')+(childb ? '1' : '0'); } }

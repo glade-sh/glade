@@ -2,6 +2,7 @@ package sosl_test
 
 import (
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sosl"
@@ -54,14 +55,15 @@ func TestSOSLCoreContractFamily(t *testing.T) {
 		}
 		for _, tc := range []struct{ query, want string }{
 			{`FIND {Literal\*\*} RETURNING Contact(Id)`, "Literal**"},
-			{`FIND '"Literal\*\*"' RETURNING Contact(Id)`, "Literal**"},
+			{`FIND '"Literal\*\*"' RETURNING Contact(Id)`, `"Literal**"`},
 			{"FIND 'Literal\\*\uE000\\*' RETURNING Contact(Id)", "Literal*\uE000*"},
-			{`FIND '"Literal\*Token"' RETURNING Contact(Id)`, "Literal*Token"},
+			{`FIND '"Literal\*Token"' RETURNING Contact(Id)`, `"Literal*Token"`},
 			{"FIND 'Literal\uE000Token' RETURNING Contact(Id)", "Literal\uE000Token"},
-			{"FIND '\"Literal\uE000Token\"' RETURNING Contact(Id)", "Literal\uE000Token"},
+			{"FIND '\"Literal\uE000Token\"' RETURNING Contact(Id)", "\"Literal\uE000Token\""},
 		} {
 			parsed, err := sosl.Parse(tc.query)
-			if err != nil || !reflect.DeepEqual(parsed.Terms, []sosl.SearchTerm{{Text: tc.want}}) {
+			want := sosl.SearchTerm{Text: strings.Trim(tc.want, `"`), Quoted: strings.HasPrefix(tc.want, `"`)}
+			if err != nil || !reflect.DeepEqual(parsed.Terms, []sosl.SearchTerm{want}) {
 				t.Errorf("Parse(%q) terms=%#v err=%v", tc.query, parsed.Terms, err)
 			}
 		}

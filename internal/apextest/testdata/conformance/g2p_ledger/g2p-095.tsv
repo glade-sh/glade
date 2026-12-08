@@ -1,0 +1,19 @@
+ledger_row	status	evidence
+2522	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:219
+2523	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:231
+2524	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:233
+2525	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:222
+2526	NOT-CAPTURABLE	advisor-followup:NOT-CAPTURABLE authenticated cross-transaction committed share
+2527	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:223
+2528	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:220
+2529	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:232
+2530	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:228
+2531	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:307
+2532	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:218
+2533	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:229
+2534	CAPTURED-MATCH	g2p_runas_filtered_query_visibility/org.tsv:311
+2535	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:315
+2536	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:312
+2537	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:314
+2538	CAPTURED-FIXED	g2p_runas_filtered_query_visibility/org.tsv:219
+2539	ANSWERED-EXISTING	review item states no probe

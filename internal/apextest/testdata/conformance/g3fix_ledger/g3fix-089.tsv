@@ -1,0 +1,11 @@
+cluster	status	api_versions	evidence
+U0424	ALREADY-MATCHES	50.0	internal/apextest/testdata/conformance/automation_residual_paths/versioned/org.tsv:6
+U0312	ALREADY-MATCHES	50.0-58.0	internal/apextest/testdata/conformance/test_context_permissions/org.tsv:21
+U0184	ALREADY-MATCHES	50.0-68.0	5c5dde830e4d1d12ff5f9bb42af1484f826b1e01:grid-retriage-int6/chunks/chunk-09.jsonl:3694
+U0357	FIXED	67.0-68.0	internal/apextest/testdata/conformance/plain_global_describe/sort-grant-controls/org.tsv:2
+U0337	FIXED	67.0-68.0	internal/apextest/testdata/conformance/plain_global_describe/contact_lookup_sort_grid.tsv:36
+U0240	FIXED	50.0-61.0,63.0-66.0	internal/apextest/testdata/conformance/g3fix_ledger/g3fix-089-replay.tsv:15
+U0087	FIXED	50.0-68.0	internal/apextest/testdata/conformance/g3fix_ledger/g3fix-089-replay.tsv:31
+U0095	FIXED	50.0-68.0	internal/apextest/testdata/conformance/g3fix_ledger/g3fix-089-replay.tsv:69
+U0075	FIXED	50.0-68.0	internal/apextest/testdata/conformance/g3fix_ledger/g3fix-089-replay.tsv:107
+U0134	NOT-REPRODUCED	12 versions within 51.0-67.0 (exact subset unavailable)	internal/apextest/testdata/conformance/permset_muting_multiple/record_access/repaired-replay.tsv:5

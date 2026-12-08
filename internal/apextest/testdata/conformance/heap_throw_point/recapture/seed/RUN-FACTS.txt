@@ -1,0 +1,26 @@
+Observed on December 2, 2026 UTC, in a fresh Developer Edition scratch org.
+Each deployment set sourceApiVersion and all ApexClass metadata versions to the
+row's API. Salesforce CLI submitted the saved test methods synchronously.
+
+The source consisted of the five classes in ../../project, the two synthetic
+classes in ../controls, and the following additional saved class on one line.
+@IsTest private class HeapSeedGateTest { @IsTest static void sample() { Integer h=Limits.getHeapSize(); System.assert(false,'seed='+h); } @IsTest static void accept() { HeapLimitProbe.grow('list',50000000); System.assertEquals(true,HeapLimitProbe.complete); System.assertEquals(499,HeapLimitProbe.count); } }
+
+The accept control completed 499 iterations. The sample and six seed methods
+returned the first heap reading using an intentional assertion. The six limit
+methods exceeded the heap threshold at every version. The result column
+retains each observed exception type and message.
+
+The first sample was 175 bytes at APIs 50–66 and 180 at 67–68. A diagnostic
+log showed pre-entry heap allocations of 3, 152 and 6 bytes. A separate org
+with a first direct sample 816 bytes larger had two additional 408-byte
+pre-entry allocations. Subtracting the one-byte executable-line table and
+the version's frame cost gives startup baselines of 174 and 990 bytes.
+
+A temporary FINEST Apex debug trace was active during the API 54–58 map
+observations. Those 15 outcomes were 2,092 bytes lower than the corresponding
+untraced release rows. List outcomes and seed controls agreed throughout.
+The untraced grid and independent 19-version sweep are in ../org.tsv.
+
+After the final API, Salesforce CLI deleted the scratch org. A query against
+the creating Dev Hub verified that it had no matching ActiveScratchOrg row.

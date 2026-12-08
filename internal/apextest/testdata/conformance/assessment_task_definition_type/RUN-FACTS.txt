@@ -1,0 +1,6 @@
+Supplemental native capture, 2026-12-01 UTC
+One fresh Enterprise scratch org shared across the eight probe families. Its definition enabled EinsteinVisits and Retail Execution. Salesforce CLI 2.159.7.
+Source APIs captured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+New observations: 688 (43 per source API).
+Deployed TaskLinkProbe and TaskLinkProbeTest with matching class API and name suffixes. The named run emitted 42 ordered observations. The synchronous savedTypes test ran against the same source API.
+Scratch deletion verified on the Dev Hub.

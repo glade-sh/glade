@@ -1,0 +1,5 @@
+2026-12-02. Salesforce CLI 2.159.7. One fresh Developer scratch org was shared across the capture. Dev Hub deletion was verified.
+
+Added 420 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 66.0, 67.0, 68.0.
+
+The cases replay the requests cited by the server tests, including soft-deleted records, Contact relationships, custom metadata, User profile projections and Lead defaults. The 207-Account query and queryAll datasets used an isolated name prefix so their deleted rows stayed outside the single-record deletion case. Cross-version pagination issued a 407-Account query at API 67 with a batch size of 200, then followed the next two pages at the requested API. The anonymous Lead case and named Apex test used the requested API. The named test asserted the User and Lead observations.

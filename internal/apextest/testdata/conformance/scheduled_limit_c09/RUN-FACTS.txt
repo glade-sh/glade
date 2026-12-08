@@ -1,0 +1,7 @@
+Native capture on 2026-12-02 UTC.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Added 17 native rows.
+One fresh Developer scratch org with Communities, Networks enabled and EventLogFile.
+Deployed the api62 case0 probe with its class names, markers and source API set to each missing version. Ran case0 synchronously. The observation includes the scheduled callback and its governor limits. The org field was removed.
+Capture window 2026-12-02 14:05:52 to 2026-12-02 14:27:32 UTC.
+Scratch deletion verified by the Dev Hub and the local scratch-org list.

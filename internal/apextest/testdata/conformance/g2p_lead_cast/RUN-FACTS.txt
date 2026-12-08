@@ -1,0 +1,6 @@
+Started 2026-12-02T22:36:00Z
+Finished 2026-12-02T22:37:46Z
+Developer scratch org. Metadata API deployed a separate copy of the synthetic class at API 66.0. Tooling API confirmed the saved class version.
+Assigned G2pLeadTransferRead to the test principal before running sf apex run test. Saved test observed the Date and Datetime representations of a newly inserted Lead transfer date. All test data rolled back.
+Verified removal of the temporary permission set assignment after the test run.
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

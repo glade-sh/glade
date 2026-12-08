@@ -1,0 +1,38 @@
+public with sharing class G2ActionV@VERSION@ {
+    public String resultText {get;private set;}
+    private static List<String> readings(Exception e) {
+        return new List<String>{e.getMessage(), e.toString(), String.valueOf(e)};
+    }
+    private static String observe(String routeName) {
+        Exception exc = new System.AuraHandledException('G2 payload');
+        Map<String,Object> values = new Map<String,Object>();
+        values.put('route', routeName);
+        values.put('api', '@VERSION@.0');
+        values.put('before', readings(exc));
+        try {
+            throw exc;
+        } catch (Exception caught) {
+            values.put('after', readings(caught));
+            caught.setMessage('G2 replacement');
+            values.put('explicit', readings(caught));
+        }
+        values.put('accepted', Integer.valueOf('42'));
+        try {
+            Integer.valueOf('invalid');
+            values.put('rejected', false);
+        } catch (System.TypeException rejected) {
+            values.put('rejected', true);
+        }
+        return JSON.serialize(values);
+    }
+    @AuraEnabled public static String auraAction() { return observe('aura'); }
+    @AuraEnabled public static String lwcAction() { return observe('lwc'); }
+    public PageReference recordPage() {
+        if (ApexPages.currentPage() == null) {
+            resultText = 'missing active page';
+        } else {
+            resultText = observe('vf');
+        }
+        return null;
+    }
+}

@@ -27,7 +27,7 @@ func ensureDefaultCommunityLicense(org *OrgState) {
 }
 
 // Developer orgs expose these entitlement records without an installed package.
-// Their presence supplies setup query data, not package classes or execution.
+// Keep the seed sequence stable so persisted fixture references retain their meaning.
 func ensureDefaultPackageLicenses(org *OrgState) {
 	for _, seed := range []struct{ name, label string }{
 		{"SalesforceCPQ_CPQStandardPerm", "Salesforce CPQ License"},

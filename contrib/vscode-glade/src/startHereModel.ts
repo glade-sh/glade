@@ -7,6 +7,12 @@ export interface StartHereRunSummary {
   passed: number;
   failed: number;
   durationMs?: number;
+  commandError?: string;
+}
+
+export function describeTestRun(run: StartHereRunSummary): string {
+  const counts = `${run.passed} pass, ${run.failed} fail`;
+  return run.commandError ? `${counts} — command failed: ${run.commandError}` : counts;
 }
 
 export interface StartHereSnapshot {
@@ -81,8 +87,8 @@ export function buildStartHereRows(snapshot: StartHereSnapshot): StartHereRow[] 
     rows.push({
       id: "last-run",
       label: lastRun.label,
-      description: `${lastRun.passed} passed, ${lastRun.failed} failed`,
-      tooltip: `Last local run: ${lastRun.passed} passed, ${lastRun.failed} failed.`,
+      description: lastRun.commandError ? describeTestRun(lastRun) : `${lastRun.passed} passed, ${lastRun.failed} failed`,
+      tooltip: lastRun.commandError || `Last local run: ${lastRun.passed} passed, ${lastRun.failed} failed.`,
       contextValue: "gladeStartHereStatus",
     });
   }

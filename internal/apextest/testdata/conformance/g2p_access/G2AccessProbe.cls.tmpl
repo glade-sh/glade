@@ -1,0 +1,75 @@
+@IsTest private class G2AccessProbe {
+    private static User makeUser(String tag, String profileName, Id roleId, Id contactId) {
+        return new User(Alias=tag, LastName=tag, UserName=tag+'.'+UserInfo.getOrganizationId()+'.'+String.valueOf(Crypto.getRandomInteger())+'@example.invalid',
+            Email=tag+'@example.invalid', EmailEncodingKey='UTF-8', LanguageLocaleKey='en_US', LocaleSidKey='en_US',
+            TimeZoneSidKey='America/Los_Angeles', ProfileId=[SELECT Id FROM Profile WHERE Name=:profileName LIMIT 1].Id,
+            UserRoleId=roleId, ContactId=contactId);
+    }
+    private static String userAccess(Id subject, Id recordKey) {
+        try {
+            List<UserRecordAccess> rows = [SELECT RecordId,HasEditAccess,MaxAccessLevel FROM UserRecordAccess WHERE UserId=:subject AND RecordId=:recordKey];
+            String result = String.valueOf(rows.size());
+            for (UserRecordAccess row : rows) result += '/' + row.HasEditAccess + '/' + row.MaxAccessLevel;
+            return result;
+        } catch (Exception e) {
+            return e.getTypeName();
+        }
+    }
+    private static void access(Boolean assigned) {
+        User subject = makeUser('g2std', 'Standard User', null, null);
+        insert subject;
+        if (assigned) {
+            Id permission = [SELECT Id FROM PermissionSet WHERE Name='G2AccessGrant' LIMIT 1].Id;
+            insert new PermissionSetAssignment(AssigneeId=subject.Id, PermissionSetId=permission);
+        }
+        System.runAs(new User(Id=UserInfo.getUserId())) {
+            Case c = new Case(Subject='Access case');
+            Lead l = new Lead(LastName='Access',Company='Access');
+            insert c;
+            insert l;
+            System.assert(false, 'G2ACCESS|case='+userAccess(subject.Id,c.Id)+'|lead='+userAccess(subject.Id,l.Id));
+        }
+    }
+    @IsTest static void grantedAccess() { access(true); }
+    @IsTest static void plainAccess() { access(false); }
+
+    private static String leadCount(Id recordKey) {
+        try {
+            return String.valueOf(Database.countQuery('SELECT count() FROM Lead WHERE Id = \'' + recordKey + '\''));
+        } catch (Exception e) {
+            return e.getTypeName();
+        }
+    }
+    private static void counts(String profileName) {
+        UserRole role = new UserRole(Name='G2 Owner');
+        insert role;
+        User owner = makeUser('g2own', 'System Administrator', role.Id, null);
+        insert owner;
+        Lead original = new Lead(LastName='Original',Company='Access');
+        Lead other = new Lead(LastName='Alternate',Company='Access');
+        Id contactId;
+        System.runAs(owner) {
+            Account a = new Account(Name='G2 account');
+            insert a;
+            Contact c = new Contact(LastName='G2 contact',AccountId=a.Id);
+            insert c;
+            contactId=c.Id;
+            insert original;
+        }
+        System.runAs(new User(Id=UserInfo.getUserId())) { insert other; }
+        Id missing = '00Q000000000000';
+        Id firstOwner = [SELECT OwnerId FROM Lead WHERE Id=:original.Id].OwnerId;
+        Id secondOwner = [SELECT OwnerId FROM Lead WHERE Id=:other.Id].OwnerId;
+        System.assertNotEquals(firstOwner, secondOwner, 'Independent record owners required');
+        System.assertEquals(0,[SELECT COUNT() FROM Lead WHERE Id=:missing], 'Empty ID control');
+        Boolean portal = profileName != 'Standard User';
+        User actor = makeUser('g2count', profileName, null, portal ? contactId : null);
+        insert actor;
+        System.runAs(actor) {
+            System.assert(false,'G2ACCESS|primary='+leadCount(original.Id)+'|alternate='+leadCount(other.Id)+'|missing='+leadCount(missing));
+        }
+    }
+    @IsTest static void communityCount() { counts('Customer Community User'); }
+    @IsTest static void loginCount() { counts('Customer Community Login User'); }
+    @IsTest static void standardCount() { counts('Standard User'); }
+}

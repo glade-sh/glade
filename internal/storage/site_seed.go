@@ -14,14 +14,14 @@ func SeedInitialProjectVisualforceSite(org *OrgState, name, label, pathPrefix st
 		sites.DeleteRecord(localSiteID)
 		org.Objects["Site"] = sites
 	}
-	SeedProjectVisualforceSite(org, name, label, pathPrefix, active)
+	SeedProjectVisualforceSite(org, name, label, pathPrefix, active, false)
 }
 
 // SeedProjectVisualforceSite installs the deployed Site and its guest
 // principal as setup data without enabling a hosted Site request. It resolves
 // the guest by identity and always links the Site to it, so a link left by an
 // earlier seed never survives.
-func SeedProjectVisualforceSite(org *OrgState, name, label, pathPrefix string, active bool) {
+func SeedProjectVisualforceSite(org *OrgState, name, label, pathPrefix string, active, repair bool) ID {
 	licenseID := putDefaultSetupRecord(org, "UserLicense", "LicenseDefinitionKey", 4, map[string]Value{
 		"Name": StringValue("Guest User License"), "LicenseDefinitionKey": StringValue("PID_Guest_User"),
 	})
@@ -37,10 +37,24 @@ func SeedProjectVisualforceSite(org *OrgState, name, label, pathPrefix string, a
 	// Usernames are unique, and a user of another type can hold this one.
 	const domain = "@site-guest.example.invalid"
 	login := strings.ToLower(name) + domain
+	sameSite := func(site Record) bool {
+		return site.Fields["SiteType"].String == "Visualforce" && strings.EqualFold(site.Fields["Name"].String, name)
+	}
 	held := func() bool {
-		for _, user := range org.Objects["User"].Records {
-			if user.Fields["UserType"].String != "Guest" && strings.EqualFold(user.Fields["Username"].String, login) {
+		for id, user := range org.Objects["User"].Records {
+			if !strings.EqualFold(user.Fields["Username"].String, login) {
+				continue
+			}
+			if user.Fields["UserType"].String != "Guest" {
 				return true
+			}
+			if !repair {
+				continue
+			}
+			for _, site := range org.Objects["Site"].Records {
+				if IDsEqual(site.Fields["GuestUserId"].ID, id) && !sameSite(site) {
+					return true
+				}
 			}
 		}
 		return false
@@ -64,9 +78,7 @@ func SeedProjectVisualforceSite(org *OrgState, name, label, pathPrefix string, a
 		"Name": StringValue(name), "MasterLabel": StringValue(label), "SiteType": StringValue("Visualforce"),
 		"UrlPathPrefix": StringValue(pathPrefix), "AdminId": IDValue(ID(DefaultUserID)),
 		"GuestUserId": IDValue(userID), "IsActive": BooleanValue(active),
-	}, func(record Record) bool {
-		return record.Fields["SiteType"].String == "Visualforce" && strings.EqualFold(record.Fields["Name"].String, name)
-	})
+	}, sameSite)
 	sites := mutableSeedObject(org, "Site")
 	if site := sites.Records[siteID]; !IDsEqual(site.Fields["GuestUserId"].ID, userID) {
 		site.Fields["GuestUserId"] = IDValue(userID)
@@ -74,6 +86,7 @@ func SeedProjectVisualforceSite(org *OrgState, name, label, pathPrefix string, a
 		sites.PutRecord(siteID, site)
 		org.Objects["Site"] = sites
 	}
+	return userID
 }
 
 // SeedSiteGuestPermissionInventory installs the setup rows for a Site guest's profile.

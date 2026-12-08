@@ -1,0 +1,26 @@
+ledger_row	status	evidence
+889	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:146 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:147 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:148 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:149
+890	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:150 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:151 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:152
+891	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:155 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:156
+892	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:155 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:156
+893	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:22
+894	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:232 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:233 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:234 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:237 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:238 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:239
+895	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:232
+896	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:231 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:236
+897	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_compiler/org.tsv:240
+898	CAPTURED-MATCH	advisor/oracle/fold11-deployment/native-deploy-compile-local-executed/native.jsonl:27 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:243 internal/apextest/testdata/conformance/g2p_compiler/org.tsv:248
+899	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_pdf/org.tsv:2 internal/apextest/testdata/conformance/g2p_pdf/org.tsv:21
+900	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_pdf/org.tsv:2
+901	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_pdf/org.tsv:12
+902	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_pdf/org.tsv:171 internal/apextest/testdata/conformance/g2p_pdf/org.tsv:172 internal/apextest/testdata/conformance/g2p_pdf/org.tsv:176 internal/apextest/testdata/conformance/g2p_pdf/org.tsv:177
+903	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_pdf/org.tsv:6 internal/apextest/testdata/conformance/g2p_pdf/org.tsv:11
+904	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:4
+905	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:80 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:232 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:308
+906	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:156 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:384
+907	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:12
+908	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:12
+909	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:80 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:156 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:232 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:308 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:384
+910	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_whatid/org.tsv:2 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:3 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:5 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:78 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:79 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:81 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:154 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:155 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:157 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:230 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:231 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:233 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:306 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:307 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:309 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:382 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:383 internal/apextest/testdata/conformance/g2p_whatid/org.tsv:385
+911	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_identity/org.tsv:2
+912	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_identity/org.tsv:59 internal/apextest/testdata/conformance/g2p_identity/org.tsv:116
+913	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_identity/org.tsv:3 internal/apextest/testdata/conformance/g2p_identity/org.tsv:60

@@ -1,0 +1,7 @@
+Native capture on 2026-12-02 UTC.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Added 204 native rows.
+One fresh Developer scratch org with Communities, Networks enabled and EventLogFile.
+Deployed both SetterRead62 sources (project and project-observe) as version-specific classes. Verified their ApexClass.ApiVersion. The two routes exercise seven assertion methods and five observation methods.
+Capture window 2026-12-02 14:07:57 to 2026-12-02 14:10:09 UTC.
+Scratch deletion verified by the Dev Hub and the local scratch-org list.

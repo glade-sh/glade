@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 
@@ -24,26 +25,20 @@ func TestScheduledLimitC09NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 3 {
+	apis := nativeAPIs50Through68()
+	if err != nil || len(rows) != len(apis)+1 {
 		t.Fatalf("invalid native rows: %v", err)
 	}
+	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		row := row
+		if len(row) != 3 || !slices.Contains(apis, row[0]) || seen[row[0]] || row[1] != "case0" {
+			t.Fatalf("invalid native case: %v", row)
+		}
+		seen[row[0]] = true
 		t.Run(row[0], func(t *testing.T) {
 			api := strings.TrimSuffix(row[0], ".0")
 			root := t.TempDir()
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+row[0]+`"}`)
-			entries, err := os.ReadDir(filepath.Join(dir, "api"+api))
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, entry := range entries {
-				body, err := os.ReadFile(filepath.Join(dir, "api"+api, entry.Name()))
-				if err != nil {
-					t.Fatal(err)
-				}
-				writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", entry.Name()), string(body))
-			}
+			writeScheduledLimitProject(t, dir, root, row[0])
 			index := loadTestIndex(t, root)
 			analysis := sema.Analyze(index)
 			if index.HasErrors() || analysis.HasErrors() {
@@ -75,4 +70,30 @@ func TestScheduledLimitC09NativeConformance(t *testing.T) {
 			}
 		})
 	}
+}
+
+// API 67 retains its original, narrower getter projection. For other APIs the
+// capture deploys the full API 62 probe with its version identifiers updated.
+func writeScheduledLimitProject(t *testing.T, dir, root, api string) {
+	t.Helper()
+	template := "62"
+	if api == "67.0" {
+		template = "67"
+	}
+	major := strings.TrimSuffix(api, ".0")
+	source := filepath.Join(dir, "api"+template)
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	version := strings.NewReplacer(template+"C6C09", major+"C6C09",
+		"C09_"+template+"_6_", "C09_"+major+"_6_", template+".0", api)
+	for _, entry := range entries {
+		body, err := os.ReadFile(filepath.Join(source, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", version.Replace(entry.Name())), version.Replace(string(body)))
+	}
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+api+`"}`)
 }

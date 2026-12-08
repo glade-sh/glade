@@ -116,7 +116,7 @@ or [Choose a Glade workflow](https://glade.sh/guide/workflows).
   harness row does not implement the corresponding live hosted service.
 
 Use [What Glade runs locally](https://glade.sh/guide/support-map),
-[v0.4.0 known issues](docs/KNOWN-ISSUES.md),
+[v0.4.1 known issues](docs/KNOWN-ISSUES.md),
 [Known limitations](https://glade.sh/guide/known-limitations), [stdlib ledger](docs/STDLIB_COVERAGE.md),
 [compatibility policy](docs/COMPATIBILITY.md), and
 [Apex language contract](docs/APEX_LANGUAGE_COMPATIBILITY.md) for detail.

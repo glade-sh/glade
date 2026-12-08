@@ -85,9 +85,9 @@ type globalDescribeExtensionKey struct {
 // registerSharedMap records a map backing that VMs share. Callers hold share.mu.
 func (share *describeShareCache) registerSharedMap(entries map[string]Value) {
 	if share.sharedMaps == nil {
-		share.sharedMaps = make(map[uintptr]struct{})
+		share.sharedMaps = make(map[uintptr]*describeMapHeap)
 	}
-	share.sharedMaps[reflect.ValueOf(entries).Pointer()] = struct{}{}
+	share.sharedMaps[reflect.ValueOf(entries).Pointer()] = nil
 }
 
 // sharesMap reports whether entries is a backing map this VM shares with other
@@ -224,6 +224,9 @@ func (vm *VM) privatizeSharedDescribeToken(token *Value) {
 	if !shared {
 		return
 	}
+	// The extension maps below can repoint a token in place. Rebuild any
+	// availability projection from those updated entries on the next call.
+	vm.globalDescribeOmission = nil
 	sharedFields := token.Fields
 	token.Fields = maps.Clone(sharedFields)
 	// A map holds the token by value. Repoint the entries at the private copy;

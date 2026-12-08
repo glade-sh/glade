@@ -103,7 +103,10 @@ func newAutomationResidualRun(t *testing.T, api, actionAPI string, assignFields 
 		}
 		version := api
 		switch {
-		case strings.HasSuffix(name, ".flow-meta.xml"), entry.Name() == "ResidualThrow.cls-meta.xml", entry.Name() == "ResidualCallout.cls-meta.xml":
+		// The deployment manifest must admit the Flow properties. Only
+		// the Apex callers vary independently of the Flow and its actions.
+		case name == "sfdx-project.json", strings.HasSuffix(name, ".flow-meta.xml"),
+			entry.Name() == "ResidualThrow.cls-meta.xml", entry.Name() == "ResidualCallout.cls-meta.xml":
 			version = actionAPI
 		}
 		writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", version))

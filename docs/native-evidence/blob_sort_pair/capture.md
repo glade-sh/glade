@@ -1,0 +1,7 @@
+# Sorting a pair of Blob values
+
+On 2026-11-30, the initial Salesforce scratch-org capture ran Tooling Execute Anonymous and saved `@IsTest` methods at every API from 50.0 through 68.0. The probe sorted a `List<Blob>` containing `Blob.valueOf('b')` and `Blob.valueOf('a')`, with an Apex `catch (Exception)` around the sort and a debug marker after the catch. At every version, both routes reported an uncaught `System.UnexpectedException` from the sort before the marker. The probe did not observe the post-sort order.
+
+On the same date, a scratch-org recapture repeated the two routes at every API from 50.0 through 68.0. The generic catch stored `getTypeName()` and `getMessage()` for an assertion after the catch. Every row reached that assertion with `System.ListException` and the message `One or more of the items in this list is not Comparable.` This recapture supersedes the initial results. An independent scratch org reproduced both API 67.0 rows. At that API, the anonymous catch-and-debug control completed successfully, and an anonymous run without a catch reported `System.ListException`.
+
+[Initial observations](../../../internal/apextest/testdata/conformance/blob_sort_pair/org.tsv) · [Recaptured observations](../../../internal/apextest/testdata/conformance/blob_sort_pair/recapture/org.tsv) · [Recapture run facts](../../../internal/apextest/testdata/conformance/blob_sort_pair/recapture/RUN-FACTS.txt) · [Regression test](../../../internal/apextest/blob_sort_pair_native_conformance_test.go)

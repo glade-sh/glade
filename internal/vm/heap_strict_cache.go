@@ -647,8 +647,10 @@ func (vm *VM) heapSharedRefs(expr ir.Expr, out []uint64) []uint64 {
 }
 
 // heapPureStaticCalls are builtin static calls with a scalar result that run
-// no Apex code and write nothing.
+// no Apex code and leave reachable values unchanged. The first heap probe's
+// own charge is read separately by heapOverhead after the statement.
 var heapPureStaticCalls = map[string]bool{
+	"limits.getheapsize": true, "limits.getlimitheapsize": true,
 	"math.mod": true, "math.abs": true, "math.min": true, "math.max": true,
 	"math.floor": true, "math.ceil": true, "math.round": true, "math.signum": true,
 }
@@ -1359,9 +1361,11 @@ func (vm *VM) heapSizeAndArm() int {
 		clear(c.roots)
 	}
 	clear(c.appended)
+	clear(c.loopVars)
 	c.long = false
 	c.windowMark = nextValueRef.Load()
 	seen := vm.heapSeenScratch()
+	seen.describeShares = vm.describeTokenShares
 	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
 		vm.buildStaticHeapFlat()
 	}

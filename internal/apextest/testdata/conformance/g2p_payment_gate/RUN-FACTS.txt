@@ -1,0 +1,16 @@
+Source: synthetic Apex and one fresh disposable scratch org.
+Routes: Tooling executeAnonymous with versioned endpoint; Metadata API check-only deployment with per-class API version and RunSpecifiedTests.
+Class and method names identify individual compile and runtime outcomes.
+Start: 2026-12-02T00:08:01.160920+00:00
+Finish: 2026-12-02T00:14:23.791560+00:00
+API versions: 50.0 through 68.0 inclusive.
+Cases: 92
+Rows: 1748
+Supplemental payment expressions and anonymous context controls: 29 cases at APIs 50.0 through 68.0.
+Typed-null extensions: 6 existing G4-18 inputs at the 17 other APIs.
+API 62.0/67.0 two-argument typed-null evidence: internal/apextest/testdata/conformance/payment_flow_shapes/neighbor-g4/G4-18/org.tsv:2-13.
+Supplemental capture started 2026-12-02T00:10:05.246300+00:00, finished 2026-12-02T00:12:55.936727+00:00.
+Supplemental native observations: 653.
+Three additional anonymous controls compare the Object request declaration at 62.0 and 67.0 and the gateway interface declaration at 63.0.
+Combined observations: 2404. SHA-256 of org.tsv: d4874ba0db2a06637b67787ca3f52467ffed2e24572cb15d682441325e77ca16
+Cleanup: deleted the disposable scratch org. Verified its active Dev Hub record was removed and its alias was absent from the CLI scratch list.

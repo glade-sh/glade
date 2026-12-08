@@ -1,0 +1,25 @@
+# Permission inventory assertion replay
+
+Both owned `capture_matrix` fixtures ran at saved Apex APIs 50.0 through 68.0. Their class bodies were unchanged, including the fixture source constants 62.0 and 67.0. The project and component metadata selected the saved API. All 38 original native assertions and the 38 Glade baseline runs reached the intentional `System.AssertException` with 149 payload rows, phase A, route test and the expected fixture source constant.
+
+The original native assertions are in `grid-retriage-int6/chunks/chunk-11.jsonl` for IspInventoryTest62 and `chunk-10.jsonl` for IspInventoryTest67 at commit `5c5dde830e4d1d12ff5f9bb42af1484f826b1e01`. The probe keys are `loose-1021c0f8def7c627fc6c5a78` and `loose-4cb57a104818def4749c7df4`. Their archived source blobs match the four linked Apex files. The baseline table preserves the archived native and recomputed Glade digests at 481bd97873. [Baseline replay](../../../internal/apextest/testdata/conformance/permission_set_inventory/carrier-replay.tsv)
+
+## Fresh native capture
+
+A fresh Developer scratch org ran the four original classes on 2026-12-02. For each API the capture deployed the classes, verified all four stored ApexClass.ApiVersion values through Tooling, and called runTestsSynchronous at the matching API. The first and last completed captures were at 07:09 and 07:31 UTC. The capture included an independent repeat of IspInventoryTest62 at API 66.0. The Dev Hub confirmed that the owned ActiveScratchOrg record was absent after deletion.
+
+For each native result the capture decoded the ISP_END assertion and retrieved the test's debug log. It decoded the escaped delimiters and validated the contiguous ISP_ROW ordinals 0–148. Joining the decoded row bytes with a single newline reproduced the exact terminal SHA-256 for every execution. The API 66.0 repeat changed only the CPU measurement in row 148, from 99 ms to 82 ms. That alone changed the digest. The table preserves each native digest, CPU and heap measurements, query and DML counters, and label relationship counts. [Native observations](../../../internal/apextest/testdata/conformance/permission_set_inventory/carrier-native.tsv)
+
+## Profile-owned permission set labels
+
+All 38 profile-owned sets satisfied `Name == 'X' + Label` in the fresh captures. None of the 50 standalone sets satisfied it. A separate REST query verified the profile relationships. The prior seed satisfied the relationship for seven profile-owned sets. The before-fix comparison isolated 31 stock Label fields in each of the 39 captures. The older supplemental fixture contains different ID-shaped labels for those rows and remains available in its original form. [Supplemental query rows](../../../internal/apextest/testdata/conformance/permission_set_inventory/org.tsv)
+
+The older Apex and REST SOQL fixtures agree on the 31 different labels at APIs 62.0 and 67.0. An independent Developer recapture documented in commit `d84474e84` observed the suffix relationship in both saved Apex and direct SOQL, along with other inventory differences. Saved Apex tests use the earlier inventory by default. Set `org.profilePermissionSetLabels: name-suffix` in `glade.yml` to replay the later inventory on the test run’s private org. The two captures overlap in API version.
+
+## Complete payload check
+
+The Glade replay collected the original test runner's debug lines and independently recomputed the digest of each run. The comparison covered all 149 rows in order, including every serialized key, value and query index. It verified ascending unique IDs within each query, the ordered non-profile subset, the three query counts of 88, 50 and one, and exact equality of the query and DML governor counters. The post-fix table records the original native digest, the recomputed Glade digest and Glade's local CPU and heap measurements. [Verified executions](../../../internal/apextest/testdata/conformance/permission_set_inventory/carrier-verified.tsv)
+
+Independent permission set, profile, license and actor queries bound the per-org identity fields. Each permission record has a unique combination of stable permission or profile name and license type and key. The check followed the administrator assignment to the same permission set and profile, checked its display name against the current user, and verified the two names and labels derived from the linked profile ID. It compared the 36 stock names and labels literally before scrubbing template IDs for publication. CPU and heap are execution measurements and remain recorded separately for both runtimes.
+
+The resulting ordered projection was identical for every API and both fixture bodies. Its 149 JSON lines use `$fixtureSourceApi` for the validated source constant. Template IDs embedded in stock names and labels have consistent hash references. The comparison digest covers these exact lines, including the final newline. [Complete comparable payload](../../../internal/apextest/testdata/conformance/permission_set_inventory/carrier-payload.jsonl)

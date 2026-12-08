@@ -24,7 +24,8 @@ import (
 // with a RequestCancelled error when the client sends $/cancelRequest.
 // Diagnostics are published off the read loop; didChange diagnostics are
 // debounced and always reflect the latest document text.
-// After exit without shutdown, the caller can close w to release a blocked write.
+// After exit without shutdown or a shutdown write timeout, the caller can
+// close w to release a blocked write.
 func Serve(r io.Reader, w io.Writer, handler *Handler) error {
 	return ServeContext(context.Background(), r, w, handler)
 }
@@ -102,11 +103,12 @@ func ServeContext(ctx context.Context, r io.Reader, w io.Writer, handler *Handle
 			}
 			return finish()
 		}
-		// The client may wait for the shutdown response before sending exit.
-		if handler.Shutdown() {
-			if s.output.firstError() != nil {
-				return finish()
+		// A client with a failed shutdown reply may never send exit.
+		if s.controlWriteErr != nil {
+			if err := ctx.Err(); err != nil {
+				return err
 			}
+			return s.controlWriteErr
 		}
 	}
 }
@@ -116,10 +118,11 @@ type diagJob struct {
 }
 
 type server struct {
-	h      *Handler
-	output *messageWriter
-	ctx    context.Context
-	cancel context.CancelFunc
+	h               *Handler
+	output          *messageWriter
+	ctx             context.Context
+	cancel          context.CancelFunc
+	controlWriteErr error // set by the read loop
 
 	reqWG sync.WaitGroup
 	mu    sync.Mutex // guards inflight and pending
@@ -227,8 +230,8 @@ func (o *messageWriter) enqueue(body any, written chan struct{}) {
 	o.wake()
 }
 
-func (o *messageWriter) write(body any) {
-	o.waitWritten(o.enqueueWrite(body))
+func (o *messageWriter) write(ctx context.Context, body any) error {
+	return o.waitWritten(ctx, o.enqueueWrite(body))
 }
 
 func (o *messageWriter) enqueueWrite(body any) <-chan struct{} {
@@ -237,20 +240,16 @@ func (o *messageWriter) enqueueWrite(body any) <-chan struct{} {
 	return written
 }
 
-func (o *messageWriter) waitWritten(written <-chan struct{}) {
+func (o *messageWriter) waitWritten(ctx context.Context, written <-chan struct{}) error {
 	select {
 	case <-written:
-	case <-o.stopped:
-	case <-o.ctx.Done():
-	}
-}
-
-func (o *messageWriter) firstError() error {
-	select {
+		return nil
 	case <-o.stopped:
 		return o.err
-	default:
-		return nil
+	case <-o.ctx.Done():
+		return o.ctx.Err()
+	case <-ctx.Done():
+		return ctx.Err()
 	}
 }
 
@@ -266,8 +265,10 @@ func (o *messageWriter) finish() error {
 
 func (s *server) writeControl(response Response) {
 	if s.h.Shutdown() {
-		// Report write errors without waiting for an exit that may never come.
-		s.output.write(response)
+		// Give a reading client time to receive its reply before waiting for exit.
+		ctx, cancel := context.WithTimeout(s.output.ctx, 500*time.Millisecond)
+		defer cancel()
+		s.controlWriteErr = s.output.write(ctx, response)
 		return
 	}
 	s.output.enqueue(response, nil)
@@ -330,7 +331,7 @@ func (s *server) dispatch(data []byte) bool {
 			rpcErr = indexError(ctx.Err())
 			result = nil
 		}
-		s.output.write(Response{JSONRPC: jsonRPCVersion, ID: req.ID, Result: result, Error: rpcErr})
+		s.output.write(s.ctx, Response{JSONRPC: jsonRPCVersion, ID: req.ID, Result: result, Error: rpcErr})
 	}()
 	return false
 }
@@ -470,7 +471,7 @@ func (s *server) runDiagnostics(uri DocumentURI, job *diagJob) {
 		}
 		written := s.output.enqueueWrite(n)
 		s.h.docMu.Unlock()
-		s.output.waitWritten(written)
+		s.output.waitWritten(s.ctx, written)
 	}
 }
 
@@ -808,7 +809,7 @@ func (s *server) publishClosedDiagnostics(file string, diagnostics []diagnostic.
 		}
 		written := s.output.enqueueWrite(params.notification())
 		s.h.docMu.Unlock()
-		s.output.waitWritten(written)
+		s.output.waitWritten(s.ctx, written)
 	}
 }
 

@@ -18,6 +18,7 @@ func NewRuntimeTemplate(org OrgState) RuntimeTemplate {
 func (t RuntimeTemplate) CloneRuntimeOrg() OrgState {
 	cloneStats.cloneRuntime.Add(1)
 	out := t.Org
+	out.SingleEmailRemaining = cloneSampledBalance(t.Org.SingleEmailRemaining)
 	out.Features = slices.Clone(t.Org.Features)
 	out.Metadata.FixtureFeatures = slices.Clone(t.Org.Metadata.FixtureFeatures)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), t.Org.Metadata.FeatureParameters...)

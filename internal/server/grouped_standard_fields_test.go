@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -65,5 +66,33 @@ func TestToolingAnonymousGroupedStandardFields(t *testing.T) {
 				t.Fatalf("HTTP %d %s, want compiled runtime failure %q", rec.Code, rec.Body, cell[5])
 			}
 		})
+	}
+}
+
+// standard_describe_profiles/P0/org.tsv:1782,1819 (default anonymous API 68).
+func TestToolingAnonymousStandardConstructorGrants(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureDeterministicPlatformData(&org)
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
+	storage.EnsureStandardObject(&org, "Contact")
+	storage.EnsureStandardObject(&org, "Account")
+	handler := New(&org)
+	for _, tc := range []struct{ body, problem string }{
+		{"SObject value = new Contact(GenderIdentity=null);", "Field does not exist: GenderIdentity on Contact"},
+		{"SObject value = new Account(Id=null);", ""},
+	} {
+		path := "/services/data/v68.0/tooling/executeAnonymous?" + url.Values{"anonymousBody": {tc.body}}.Encode()
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		var got struct {
+			Compiled, Success bool
+			CompileProblem    string
+		}
+		if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+			t.Fatal(err)
+		}
+		if rec.Code != http.StatusOK || got.Compiled != (tc.problem == "") || got.Success != got.Compiled || got.CompileProblem != tc.problem {
+			t.Fatalf("%s: HTTP %d, got %+v, want compile problem %q", tc.body, rec.Code, got, tc.problem)
+		}
 	}
 }

@@ -39,9 +39,10 @@ func testNeighborOverrides(t *testing.T, evidence string, probe int, sources map
 	if err != nil || len(rows) < 2 {
 		t.Fatalf("read native rows: %v", err)
 	}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		id, version, route := row[0], row[1], row[2]
 		t.Run(id, func(t *testing.T) {
+			t.Logf("NATIVE %s %s/org.tsv:%d %s %s", id, filepath.Clean(filepath.Join("internal/gladecli", evidence)), i+2, route, version)
 			want := strings.TrimPrefix(row[5], "compile error: ")
 			sourceKey := strings.TrimPrefix(id, fmt.Sprintf("neighbor_g2_%d_", probe))
 			sourceKey = strings.TrimSuffix(sourceKey, "_"+strings.ReplaceAll(route, "-", "_")+"_"+strings.ReplaceAll(version, ".", "_"))
@@ -58,7 +59,8 @@ func testNeighborOverrides(t *testing.T, evidence string, probe int, sources map
 				}
 				var stdout, stderr bytes.Buffer
 				code := Run(context.Background(), []string{"exec", "--project", root, "--json", source}, &stdout, &stderr)
-				if code == 0 || !strings.Contains(stderr.String(), want) {
+				_, message, ok := strings.Cut(strings.TrimPrefix(stderr.String(), "glade: "), ": ")
+				if code == 0 || !ok || message != want+"\n" {
 					t.Fatalf("anonymous exit %d, diagnostics %q, want %q", code, stderr.String(), want)
 				}
 				return

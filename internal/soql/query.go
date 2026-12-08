@@ -46,6 +46,9 @@ type Query struct {
 	// in this SELECT list, or zero when absent.
 	FieldsFunctionOffset int `json:"-"`
 
+	// selectFieldOffsets parallels Fields in the parsed SELECT list.
+	selectFieldOffsets []int
+
 	// TimeZoneID is the user zone the query was parsed for; convertTimezone()
 	// in grouped date functions shifts into it.
 	TimeZoneID string
@@ -59,14 +62,24 @@ type Query struct {
 	// textComparator is private to this execution and never cached with syntax.
 	textComparator *textComparator
 	textLocale     string
-	// LegacyPicklistNullOrder is execution state, separate from cached syntax.
+	// LegacyPicklistNullOrder applies to unrestricted picklists on this execution.
 	LegacyPicklistNullOrder bool `json:"-"`
-	// LegacyRestrictedPicklistNullOrder extends the legacy policy to restricted
-	// picklists; native source-version rows place the transition at 66.0.
+	// LegacyRestrictedPicklistNullOrder applies to restricted picklists.
 	LegacyRestrictedPicklistNullOrder bool `json:"-"`
+	// ApexChildRelationshipAPI validates child edges at query creation.
+	ApexChildRelationshipAPI string `json:"-"`
 	// ExplicitOnlyField can be queried by name but is omitted from FIELDS().
 	// It is set on the execution's query copy.
 	ExplicitOnlyField string `json:"-"`
+}
+
+// SelectFieldOffset returns the byte offset of a parsed SELECT field name,
+// after any qualifier, or -1 when the source position is unavailable.
+func (q Query) SelectFieldOffset(index int) int {
+	if index < 0 || index >= len(q.selectFieldOffsets) {
+		return -1
+	}
+	return q.selectFieldOffsets[index]
 }
 
 // fromRelationship retains an additional FROM path in source order.
@@ -157,6 +170,10 @@ type Aggregate struct {
 	textComparator *textComparator
 }
 type Condition struct {
+	// ResolvedLookupField marks a null comparison whose field was resolved by
+	// saved Apex SYSTEM_MODE lookup policy on this execution's condition copy.
+	ResolvedLookupField bool `json:"-"`
+
 	Parenthesized bool
 	// RewrittenAggregate marks an authored HAVING function, not an alias reference.
 	RewrittenAggregate bool
@@ -261,94 +278,102 @@ func ChildQueryDepth(query Query) int {
 // matched by name, including fields implicitly selected by a FIELDS expansion.
 // Relationship paths contribute their terminal field name.
 func (query Query) ReferencesStandardField(matches func(string) bool) bool {
+	return query.ReferencesFieldPath(func(path string) bool {
+		return path == "*" || matches(path[strings.LastIndexByte(path, '.')+1:])
+	})
+}
+
+// ReferencesFieldPath visits explicit field paths throughout a query. It passes
+// "*" for FIELDS(ALL) or FIELDS(STANDARD) and preserves parent qualifiers.
+func (query Query) ReferencesFieldPath(matches func(string) bool) bool {
 	for _, field := range query.Fields {
-		if queryStandardFieldReference(field, matches) {
+		if queryFieldPathReference(field, matches) {
 			return true
 		}
 	}
 	for _, field := range query.GroupBy {
-		if queryStandardFieldReference(field, matches) {
+		if queryFieldPathReference(field, matches) {
 			return true
 		}
 	}
-	if len(query.Order) == 0 && queryStandardFieldReference(query.OrderBy, matches) {
+	if len(query.Order) == 0 && queryFieldPathReference(query.OrderBy, matches) {
 		return true
 	}
 	for _, order := range query.Order {
-		if !order.RewrittenAggregate && queryStandardFieldReference(order.Field, matches) {
+		if !order.RewrittenAggregate && queryFieldPathReference(order.Field, matches) {
 			return true
 		}
 	}
 	for _, aggregates := range [][]Aggregate{query.Aggregates, query.HavingAggregates, query.orderAggregates} {
 		for _, aggregate := range aggregates {
-			if queryStandardFieldReference(aggregate.Field, matches) {
+			if queryFieldPathReference(aggregate.Field, matches) {
 				return true
 			}
 		}
 	}
 	for _, child := range query.ChildQueries {
-		if child.Query.ReferencesStandardField(matches) {
+		if child.Query.ReferencesFieldPath(matches) {
 			return true
 		}
 	}
 	for _, spec := range query.Typeofs {
 		for _, field := range spec.Else {
-			if queryStandardFieldReference(field, matches) {
+			if queryFieldPathReference(field, matches) {
 				return true
 			}
 		}
 		for _, fields := range spec.When {
 			for _, field := range fields {
-				if queryStandardFieldReference(field, matches) {
+				if queryFieldPathReference(field, matches) {
 					return true
 				}
 			}
 		}
 	}
-	return conditionReferencesStandardField(query.Where, matches) || conditionReferencesStandardField(query.Having, matches)
+	return conditionReferencesFieldPath(query.Where, matches) || conditionReferencesFieldPath(query.Having, matches)
 }
 
-func conditionReferencesStandardField(condition *Condition, matches func(string) bool) bool {
+func conditionReferencesFieldPath(condition *Condition, matches func(string) bool) bool {
 	if condition == nil {
 		return false
 	}
-	if !condition.RewrittenAggregate && queryStandardFieldReference(condition.Field, matches) {
+	if !condition.RewrittenAggregate && queryFieldPathReference(condition.Field, matches) {
 		return true
 	}
 	if formula := condition.Formula; formula != nil &&
-		(queryStandardFieldReference(formula.Left, matches) || queryStandardFieldReference(formula.Right, matches)) {
+		(queryFieldPathReference(formula.Left, matches) || queryFieldPathReference(formula.Right, matches)) {
 		return true
 	}
-	if condition.Subquery != nil && condition.Subquery.ReferencesStandardField(matches) {
+	if condition.Subquery != nil && condition.Subquery.ReferencesFieldPath(matches) {
 		return true
 	}
 	for i := range condition.And {
-		if conditionReferencesStandardField(&condition.And[i], matches) {
+		if conditionReferencesFieldPath(&condition.And[i], matches) {
 			return true
 		}
 	}
 	for i := range condition.Or {
-		if conditionReferencesStandardField(&condition.Or[i], matches) {
+		if conditionReferencesFieldPath(&condition.Or[i], matches) {
 			return true
 		}
 	}
 	return false
 }
 
-func queryStandardFieldReference(expression string, matches func(string) bool) bool {
+func queryFieldPathReference(expression string, matches func(string) bool) bool {
 	if expression == "" {
 		return false
 	}
 	if strings.ContainsRune(expression, '(') {
 		if mode, ok := fieldsFunctionMode(expression); ok {
-			return mode == "ALL" || mode == "STANDARD"
+			return (mode == "ALL" || mode == "STANDARD") && matches("*")
 		}
 		if aggregate, ok, _ := parseAggregateField(expression); ok {
-			return queryStandardFieldReference(aggregate.Field, matches)
+			return queryFieldPathReference(aggregate.Field, matches)
 		}
 		if function, ok := parseSelectFieldExpression(expression); ok {
 			for _, argument := range function.Args {
-				if queryStandardFieldReference(selectFunctionFieldArg(argument), matches) {
+				if queryFieldPathReference(selectFunctionFieldArg(argument), matches) {
 					return true
 				}
 			}
@@ -360,6 +385,5 @@ func queryStandardFieldReference(expression string, matches func(string) bool) b
 			expression = raw
 		}
 	}
-	field := expression[strings.LastIndexByte(expression, '.')+1:]
-	return matches(field)
+	return matches(expression)
 }

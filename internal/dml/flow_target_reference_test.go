@@ -136,6 +136,43 @@ func TestFlowTargetReferenceStaticWalk(t *testing.T) {
 	}
 }
 
+func TestFlowBeforeDeleteLookupContainsCreationScope(t *testing.T) {
+	lookup := storage.FlowStep{Kind: "recordLookup", RecordLookup: storage.FlowRecordLookup{
+		Name: "Find", StoreOutputAutomatically: true, GetFirstRecordOnly: true,
+	}}
+	create := storage.FlowStep{Kind: "recordCreate"}
+	contains := storage.WorkflowCriteriaItem{Field: "Find.Title", Operation: "contains", Value: "guide"}
+	equal := storage.WorkflowCriteriaItem{Field: "Find.Title", Operation: "equals", Value: "Guide"}
+	decision := func(criterion storage.WorkflowCriteriaItem, effect storage.FlowStep) storage.FlowStep {
+		return storage.FlowStep{Kind: "decision", Branches: []storage.FlowBranch{{
+			Criteria: []storage.WorkflowCriteriaItem{criterion}, Steps: []storage.FlowStep{effect},
+		}}}
+	}
+	for _, tc := range []struct {
+		name   string
+		effect storage.FlowStep
+		want   bool
+	}{
+		{"direct create", create, true},
+		{"create gated by another decision", decision(equal, create), false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			steps := []storage.FlowStep{lookup, decision(contains, tc.effect)}
+			if got := flowStepsBeforeSaveSafeWithTargets(steps, true, true, nil); got != tc.want {
+				t.Fatalf("inline steps: got %v, want %v", got, tc.want)
+			}
+			effectRef := storage.FlowStep{Kind: "reference", Target: "effect"}
+			targets := map[string][]storage.FlowStep{
+				"root": {lookup, decision(contains, effectRef)}, "effect": {tc.effect},
+			}
+			root := []storage.FlowStep{{Kind: "reference", Target: "root"}}
+			if got := flowStepsBeforeSaveSafeWithTargets(root, true, true, targets); got != tc.want {
+				t.Fatalf("referenced steps: got %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func TestFlowTargetReferenceSafetyPreservesLegacyRestrictions(t *testing.T) {
 	create := storage.FlowStep{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{ObjectName: "Account"}}
 	rule := storage.FlowRule{

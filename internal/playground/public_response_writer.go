@@ -36,7 +36,12 @@ func (w *deadlineResponseWriter) WriteHeader(status int) {
 	w.started = true
 	// Some standard-library error paths clear cache headers before writing.
 	w.Header().Set("Cache-Control", "no-store")
-	if err := http.NewResponseController(w.ResponseWriter).SetWriteDeadline(time.Now().Add(defaultPublicWriteTimeout)); err != nil {
+	controller := http.NewResponseController(w.ResponseWriter)
+	if status >= http.StatusBadRequest {
+		// Send the route error before net/http drains any unread HTTP/1 body.
+		_ = controller.EnableFullDuplex()
+	}
+	if err := controller.SetWriteDeadline(time.Now().Add(defaultPublicWriteTimeout)); err != nil {
 		w.failed = true
 		writeError(w.ResponseWriter, http.StatusServiceUnavailable, "public response deadlines are unavailable")
 		return

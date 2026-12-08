@@ -419,10 +419,10 @@ func (vm *VM) customDataGetInstance(objectName string, definition storage.Object
 	}
 	if len(args) == 1 && args[0].Kind == ValueNull {
 		if kind == "custom setting" && strings.EqualFold(definition.Metadata["customSettingsType"], "List") {
-			// R263 returns raw null at the supported API floor and ceiling.
-			// Retain the accepted API-37 first-inserted behavior below that floor.
-			major, known := apexversion.Major(vm.currentMethod.APIVersion)
-			if !known || major >= 62 {
+			// A null name selects the first record through API 41. Beginning
+			// with API 42 the same lookup returns null, even with seeded rows.
+			major, known := apexversion.Major(storage.NormalizeRESTAPIVersion(vm.currentMethod.APIVersion))
+			if !known || major >= 42 {
 				return storage.Record{}, false, nil
 			}
 			// Generated IDs retain the per-object insertion sequence. Names and

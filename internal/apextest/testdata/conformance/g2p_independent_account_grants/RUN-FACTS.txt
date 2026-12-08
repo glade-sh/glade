@@ -1,0 +1,8 @@
+Date: 2026-12-02 UTC
+One fresh Developer scratch org. Metadata deployment and synchronous Apex tests via Salesforce CLI.
+Account, Opportunity and Case organization defaults verified Private. Contact default verified ControlledByParent.
+Explicit ControlledByParent Contact metadata deployed.
+Deployed one uniquely named copy of each Apex class per source API, with matching class metadata.
+Each row came from its method’s OBSERVED assertion under the named API.
+A reader belonged to a regular public group and an internal role. The owner granted both the user and the group access, removed each grant, rolled the last removal back and regranted direct access. A separate Role group grant was inserted and deleted. Each observation counts the selected Account, the unshared control Account and the selected Account’s Contacts.
+The scratch org created for this capture was deleted. Its Dev Hub reported no matching active scratch org after deletion.

@@ -1,0 +1,16 @@
+Logger component native recapture
+First completed browser capture UTC 2026-12-02T08:03:14+00:00
+Last completed browser capture UTC 2026-12-02T08:12:16+00:00
+APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Org: one fresh Developer scratch org shared with the other captures.
+Probe: probe.js, probe.html and observations.js in this directory.
+For each API, deploy telemetryProbe<V> with its component and project API
+versions set to the row version. Use sf project deploy start --api-version
+at that same version. Expose the bundle to lightning__Tab and assign a
+permission set granting access to its Lightning tab.
+The compile row records the deployment result. In a fresh Chromium session,
+open the tab as the scratch admin and read pre[data-logger-observation]
+after the component invokes observeLogger(log) in connectedCallback.
+The 13 runtime rows contain the JSON pairs rendered by the deployed probe.
+
+Deleted the shared scratch org after capture. The Dev Hub reported Deleted and zero matching ActiveScratchOrg records.

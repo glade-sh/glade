@@ -3,6 +3,7 @@ package vm
 import (
 	"testing"
 
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -36,5 +37,23 @@ func TestChildRelationshipMissKeepsLazySpread(t *testing.T) {
 	}
 	if installed := len(org.Objects); installed > held+50 {
 		t.Fatalf("org holds %d objects after the misses, %d before", installed, held)
+	}
+}
+
+func TestDeveloperOrdersChildRelationshipMissKeepsLazySpread(t *testing.T) {
+	for _, features := range [][]string{
+		{project.StandardFieldEditionDeveloper},
+		{project.StandardFieldEditionDeveloper, project.DeveloperOrdersShape},
+	} {
+		org := shapedLazyOrg(features)
+		machine := New(nil)
+		machine.SetOrg(&org)
+		before := len(org.Objects)
+		if got, found := machine.jsonSObjectChildRelationshipType("Account", "Nonsense__r"); found || got != "" {
+			t.Errorf("features %v: unexpected Account.Nonsense__r = %q", features, got)
+		}
+		if after := len(org.Objects); after != before || !org.LazyStandardSpreadEnabled() {
+			t.Errorf("features %v: relationship miss changed lazy spread (%d objects before, %d after)", features, before, after)
+		}
 	}
 }

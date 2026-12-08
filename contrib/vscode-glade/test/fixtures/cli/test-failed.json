@@ -1,0 +1,106 @@
+{
+  "schemaVersion": "1.0",
+  "command": "test",
+  "status": "failed",
+  "exitCode": 100,
+  "summary": {
+    "total": 2,
+    "passed": 1,
+    "failed": 1,
+    "skipped": 0,
+    "compileErrors": 0,
+    "runtimeErrors": 0,
+    "unsupported": 0,
+    "errors": 0,
+    "durationMs": 508
+  },
+  "suggestions": [
+    "glade test --watch",
+    "glade test failed"
+  ],
+  "tests": [
+    {
+      "className": "ATest",
+      "durationMs": 9,
+      "methodName": "bad",
+      "name": "ATest.bad",
+      "problem": {
+        "type": "System.AssertException",
+        "message": "Assertion Failed: Expected: 1, Actual: 2",
+        "stack": [
+          {
+            "symbol": "ATest.bad",
+            "file": "/work/project/force-app/main/default/classes/ATest.cls",
+            "line": 3,
+            "column": 31
+          }
+        ]
+      },
+      "reason": "assertion",
+      "selectedSourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+      "sourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+      "status": "fail"
+    },
+    {
+      "className": "ATest",
+      "durationMs": 9,
+      "methodName": "good",
+      "name": "ATest.good",
+      "selectedSourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+      "sourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+      "status": "pass"
+    }
+  ],
+  "data": {
+    "runtimeRestApiVersion": "65.0",
+    "name": "glade test",
+    "durationMs": 508,
+    "summary": {
+      "total": 2,
+      "passed": 1,
+      "failed": 1,
+      "skipped": 0,
+      "compileErrors": 0,
+      "runtimeErrors": 0,
+      "unsupported": 0,
+      "errors": 0,
+      "durationMs": 508
+    },
+    "suites": [
+      {
+        "name": "ATest",
+        "cases": [
+          {
+            "className": "ATest",
+            "methodName": "bad",
+            "sourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+            "selectedSourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+            "status": "fail",
+            "reason": "assertion",
+            "durationMs": 9,
+            "problem": {
+              "type": "System.AssertException",
+              "message": "Assertion Failed: Expected: 1, Actual: 2",
+              "stack": [
+                {
+                  "symbol": "ATest.bad",
+                  "file": "/work/project/force-app/main/default/classes/ATest.cls",
+                  "line": 3,
+                  "column": 31
+                }
+              ]
+            }
+          },
+          {
+            "className": "ATest",
+            "methodName": "good",
+            "sourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+            "selectedSourceFile": "/work/project/force-app/main/default/classes/ATest.cls",
+            "status": "pass",
+            "durationMs": 9
+          }
+        ]
+      }
+    ]
+  }
+}

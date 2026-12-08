@@ -54,7 +54,7 @@ func TestSchemaAPINativeConformance(t *testing.T) {
 					_, present = fields.Map[mapKey(String(strings.ToLower(field)))]
 				}
 				got = strconv.FormatBool(present)
-			case "createable", "referenceTo", "namePointing", "relationshipOrder":
+			case "accessible", "createable", "referenceTo", "namePointing", "relationshipOrder", "searchPrefilterable":
 				desc, err := machine.describeFieldValue(object, field)
 				if err != nil {
 					t.Fatal(err)

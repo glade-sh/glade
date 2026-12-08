@@ -1,0 +1,112 @@
+ledger_row	api	profile	route	class	method	stage	outcome
+1092	50.0	plain	istest	CalloutFrames50	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	50.0	plain	istest	CalloutFrames50	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	50.0	plain	istest	CalloutFrames50	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	50.0	plain	istest	CalloutFrames50	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	50.0	plain	istest	MixedCallout50	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	51.0	plain	istest	CalloutFrames51	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	51.0	plain	istest	CalloutFrames51	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	51.0	plain	istest	CalloutFrames51	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	51.0	plain	istest	CalloutFrames51	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	51.0	plain	istest	MixedCallout51	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	52.0	plain	istest	CalloutFrames52	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	52.0	plain	istest	CalloutFrames52	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	52.0	plain	istest	CalloutFrames52	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	52.0	plain	istest	CalloutFrames52	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	52.0	plain	istest	MixedCallout52	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	53.0	plain	istest	CalloutFrames53	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	53.0	plain	istest	CalloutFrames53	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	53.0	plain	istest	CalloutFrames53	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	53.0	plain	istest	CalloutFrames53	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	53.0	plain	istest	MixedCallout53	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	54.0	plain	istest	CalloutFrames54	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	54.0	plain	istest	CalloutFrames54	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	54.0	plain	istest	CalloutFrames54	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	54.0	plain	istest	CalloutFrames54	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	54.0	plain	istest	MixedCallout54	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	55.0	plain	istest	CalloutFrames55	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	55.0	plain	istest	CalloutFrames55	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	55.0	plain	istest	CalloutFrames55	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	55.0	plain	istest	CalloutFrames55	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	55.0	plain	istest	MixedCallout55	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	56.0	plain	istest	CalloutFrames56	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	56.0	plain	istest	CalloutFrames56	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	56.0	plain	istest	CalloutFrames56	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	56.0	plain	istest	CalloutFrames56	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	56.0	plain	istest	MixedCallout56	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	57.0	plain	istest	CalloutFrames57	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	57.0	plain	istest	CalloutFrames57	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	57.0	plain	istest	CalloutFrames57	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	57.0	plain	istest	CalloutFrames57	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	57.0	plain	istest	MixedCallout57	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	58.0	plain	istest	CalloutFrames58	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	58.0	plain	istest	CalloutFrames58	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	58.0	plain	istest	CalloutFrames58	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	58.0	plain	istest	CalloutFrames58	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	58.0	plain	istest	MixedCallout58	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutFrames59	allInHelper	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutFrames59	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutFrames59	sameFrame	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutFrames59	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutWindow59	rollback59release59send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutWindow59	rollback59release59send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	59.0	plain	istest	CalloutWindow59	rollback59release60send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutWindow59	rollback59release60send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	59.0	plain	istest	CalloutWindow59	rollback60release59send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutWindow59	rollback60release59send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	59.0	plain	istest	CalloutWindow59	rollback60release60send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	59.0	plain	istest	CalloutWindow59	rollback60release60send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	59.0	plain	istest	MixedCallout59	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	60.0	plain	istest	CalloutFrames60	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	CalloutFrames60	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	CalloutFrames60	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	CalloutFrames60	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	60.0	plain	istest	CalloutWindow60	rollback59release59send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	60.0	plain	istest	CalloutWindow60	rollback59release59send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	CalloutWindow60	rollback59release60send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	60.0	plain	istest	CalloutWindow60	rollback59release60send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	CalloutWindow60	rollback60release59send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	60.0	plain	istest	CalloutWindow60	rollback60release59send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	CalloutWindow60	rollback60release60send59	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	60.0	plain	istest	CalloutWindow60	rollback60release60send60	test	System.AssertException: Assertion Failed: OBS|203
+1092	60.0	plain	istest	MixedCallout60	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	61.0	plain	istest	CalloutFrames61	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	61.0	plain	istest	CalloutFrames61	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	61.0	plain	istest	CalloutFrames61	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	61.0	plain	istest	CalloutFrames61	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	61.0	plain	istest	MixedCallout61	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	62.0	plain	istest	CalloutFrames62	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	62.0	plain	istest	CalloutFrames62	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	62.0	plain	istest	CalloutFrames62	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	62.0	plain	istest	CalloutFrames62	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	62.0	plain	istest	MixedCallout62	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	63.0	plain	istest	CalloutFrames63	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	63.0	plain	istest	CalloutFrames63	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	63.0	plain	istest	CalloutFrames63	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	63.0	plain	istest	CalloutFrames63	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	63.0	plain	istest	MixedCallout63	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	64.0	plain	istest	CalloutFrames64	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	64.0	plain	istest	CalloutFrames64	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	64.0	plain	istest	CalloutFrames64	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	64.0	plain	istest	CalloutFrames64	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	64.0	plain	istest	MixedCallout64	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	65.0	plain	istest	CalloutFrames65	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	65.0	plain	istest	CalloutFrames65	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	65.0	plain	istest	CalloutFrames65	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	65.0	plain	istest	CalloutFrames65	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	65.0	plain	istest	MixedCallout65	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	66.0	plain	istest	CalloutFrames66	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	66.0	plain	istest	CalloutFrames66	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	66.0	plain	istest	CalloutFrames66	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	66.0	plain	istest	CalloutFrames66	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	66.0	plain	istest	MixedCallout66	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	67.0	plain	istest	CalloutFrames67	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	67.0	plain	istest	CalloutFrames67	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	67.0	plain	istest	CalloutFrames67	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	67.0	plain	istest	CalloutFrames67	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	67.0	plain	istest	MixedCallout67	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	68.0	plain	istest	CalloutFrames68	allInHelper	test	System.AssertException: Assertion Failed: OBS|203
+1092	68.0	plain	istest	CalloutFrames68	sameApiSplit	test	System.AssertException: Assertion Failed: OBS|203
+1092	68.0	plain	istest	CalloutFrames68	sameFrame	test	System.AssertException: Assertion Failed: OBS|203
+1092	68.0	plain	istest	CalloutFrames68	splitOnly	test	System.AssertException: Assertion Failed: OBS|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+1092	68.0	plain	istest	MixedCallout68	mixed	test	System.AssertException: Assertion Failed: OBS|203|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out|System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out

@@ -3,7 +3,6 @@ package vm
 import (
 	"strings"
 
-	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -71,25 +70,9 @@ func (vm *VM) loadedContentChildRelationship(receiver Value, field string) bool 
 	return false
 }
 
-// Source-version boundaries apply to describe even when the newer child object
-// has already been loaded into the org. Bind the rule to the platform field so
-// an authored relationship with the same name keeps its own metadata.
 func (vm *VM) childDescribeRelationshipVisible(parent, child string, relation storage.Relationship, api string) bool {
-	if strings.HasSuffix(strings.ToLower(parent), "__c") {
-		switch child {
-		case "ApprovalSubmission", "ApprovalWorkItem":
-			if relation.Field == "RelatedRecordId" && apexversion.Before(api, 62) {
-				return false
-			}
-		case "FlowOrchestrationWorkItem":
-			if relation.Field == "RelatedRecordId" && apexversion.Before(api, 54) {
-				return false
-			}
-		case "UserDefinedLabelAssignment":
-			if relation.Field == "ItemId" && apexversion.Before(api, 54) {
-				return false
-			}
-		}
+	if !storage.CustomPlatformChildFieldVisible(parent, child, relation.Field, api) {
+		return false
 	}
 	// CD06A and CD06C establish the content edges on Account and ordinary custom objects.
 	switch strings.ToLower(relation.ChildRelationship) {

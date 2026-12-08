@@ -1,0 +1,52 @@
+Salesforce native run
+
+Source API versions: 67.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+In a fresh Developer scratch org, the fixture metadata from ../project was deployed
+with separate copies of LaneHProbe at source APIs 67.0 and 68.0. Named Apex tests
+at the same source and endpoint API ran nullOrder(0) and nullOrder(2). Each test
+returned its observation through the fixture's OBS assertion. The retained field
+entries are the external-ID text field and the optional Account lookup on Contact.
+
+The scratch administrator ran both tests twice per API before and after assignment
+of LaneHFields. A third test in each run counted PermissionSetAssignment rows for
+LaneHFields and the current user. It confirmed zero before assignment and one
+afterward. Both repetitions of each observation agreed. The scratch owner deleted
+the org and verified deletion through its Dev Hub.
+
+On 2026-12-03, a fresh Developer scratch org ran LaneHProbe67Test.nullOrder0
+at each class API from 50.0 through 66.0. The runner deployed the classes and
+dependencies from the immutable INT6 manifest for fixture-d423b4fc2c69884fb0d1
+at each version, verified the saved class versions and ran the named Apex test.
+LaneHFields was deployed and remained unassigned. The Dev Hub confirmed deletion.
+
+../null_order_grid.tsv contains the complete assertion message at all 19 APIs.
+The 50.0–66.0 observations come from this capture. The 67.0 and 68.0 observations
+come from grid-retriage-int6/chunks/chunk-00.jsonl lines 539 and 540 at commit
+5c5dde830e4d1d12ff5f9bb42af1484f826b1e01.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-04
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org received the fixture objects and LaneHFields.
+For every API from 50.0 through 68.0 the deployment included a separate copy
+of LaneHProbe and its test class. A Tooling API query verified both saved
+class versions at each API. All 38 classes compiled.
+
+At each matching endpoint the scratch administrator ran nullOrder0, nullOrder2
+and assignmentCount together twice in separate synchronous test invocations.
+After all unassigned runs, the administrator received LaneHFields and repeated
+the same 38 invocations. The count of LaneHFields assignments for the current
+user was zero before assignment and one afterward in every invocation.
+
+The original eight sort observations retain their line numbers in org.tsv.
+The first and repeat rows retain each field's sort map or query exception and
+each assignment count. The two captures agreed at every API. Without the
+grant, both sorts succeeded at APIs 50.0 through 66.0 and returned a
+System.QueryException at 67.0 and 68.0. With the grant, both sorts succeeded
+at every API. The Dev Hub reported the owned org as Deleted with zero matching ActiveScratchOrg rows.

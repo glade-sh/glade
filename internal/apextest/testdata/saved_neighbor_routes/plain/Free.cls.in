@@ -1,0 +1,1 @@
+public class FreeVERSION {public static void apply(Savepoint p){ Database.releaseSavepoint(p); } }

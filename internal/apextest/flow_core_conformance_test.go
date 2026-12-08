@@ -122,6 +122,10 @@ func runFlowCoreConformance(t *testing.T, cluster string, shapes, cells, carried
 	if observations != cells || carries != carried {
 		t.Fatalf("native cells/carries=%d/%d, want %d/%d", observations, carries, cells, carried)
 	}
+	if cluster == "entry-condition-neighbours" {
+		data.APIVersions = conformanceAPIs50Through68()
+		loadFlowNeighbourObservations(t, data.Rows, data.APIVersions)
+	}
 	bases := newConformanceSchemaCache(t)
 	for _, api := range data.APIVersions {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
@@ -216,6 +220,55 @@ func runFlowCoreConformance(t *testing.T, cluster string, shapes, cells, carried
 				})
 			}
 		})
+	}
+}
+
+// The two original APIs have source digests and observations in the JSON
+// fixture. The recapture deploys those same sources at each target API.
+func loadFlowNeighbourObservations(t *testing.T, rows []flowCoreRow, apis []string) {
+	t.Helper()
+	const path = "testdata/conformance/flow_core_entry_neighbours/org.tsv"
+	observations := make(map[[3]string]json.RawMessage)
+	for _, cols := range readReleaseGateTSV(t, path, "source_api,case_id,route,observation") {
+		key := [3]string{cols[0], cols[1], cols[2]}
+		payload := json.RawMessage(cols[3])
+		if _, duplicate := observations[key]; duplicate || !json.Valid(payload) {
+			t.Fatalf("%s: duplicate or invalid observation %v", path, key)
+		}
+		observations[key] = payload
+	}
+	if len(observations) != len(apis)*len(rows)*2 {
+		t.Fatalf("%s: got %d observations, want %d", path, len(observations), len(apis)*len(rows)*2)
+	}
+	for _, row := range rows {
+		template := row.ByAPI["62.0"]
+		for _, api := range apis {
+			fixture, original := row.ByAPI[api]
+			if !original {
+				fixture = flowCoreAPI{Files: make(map[string]string), Routes: make(map[string]flowCoreRoute)}
+				for name, text := range template.Files {
+					fixture.Files[name] = strings.ReplaceAll(text, "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+				}
+			}
+			for _, route := range []string{"anonymous", "istest"} {
+				key := [3]string{api, row.ID, route}
+				payload, ok := observations[key]
+				if !ok {
+					t.Fatalf("%s: missing observation %v", path, key)
+				}
+				if original {
+					var embedded, exported any
+					if json.Unmarshal(fixture.Routes[route].Expected.Value, &embedded) != nil || json.Unmarshal(payload, &exported) != nil || !reflect.DeepEqual(embedded, exported) {
+						t.Fatalf("%s: %v differs from original observation", path, key)
+					}
+					continue
+				}
+				source := template.Routes[route]
+				source.Expected = flowCoreExpected{Outcome: "runtime", Value: payload, Native: payload}
+				fixture.Routes[route] = source
+			}
+			row.ByAPI[api] = fixture
+		}
 	}
 }
 

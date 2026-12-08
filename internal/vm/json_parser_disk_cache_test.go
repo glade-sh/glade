@@ -51,8 +51,9 @@ func TestJSONParserDiskCachePayloadIdentity(t *testing.T) {
 	if got := fmt.Sprintf("%x", sha256.Sum256(jsonData)); got != "1d2ea948b35bf7c842ebfc80ff7b884941f2f961ba77d832a4815efde0b0d237" {
 		t.Fatalf("debug runtime digest %s", got)
 	}
+	// The cache payload includes the gob descriptor for the org metadata registry.
 	got := fmt.Sprintf("%x", sha256.Sum256(data))
-	if got != "e62e999486b9cecaf191132e36b2e073896010bc201c9993344a9cc940d74a9e" {
+	if got != "e59c78affa1d60a3682e0a9efb544a7df0a40630dc983a5371ae9078ecf4936e" {
 		t.Fatalf("disk payload digest %s", got)
 	}
 }

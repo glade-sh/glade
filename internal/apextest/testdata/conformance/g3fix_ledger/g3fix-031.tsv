@@ -1,0 +1,5 @@
+cluster	status	api_versions	evidence
+U0124	ALREADY-MATCHES	50.0-68.0	internal/apextest/testdata/conformance/re_timestamps/clock_replay/org.tsv:21
+U0135	ALREADY-MATCHES	50.0-68.0	internal/apextest/testdata/conformance/re_timestamps/clock_replay/org.tsv:78
+U0140	FIXED	50.0-68.0	internal/apextest/testdata/conformance/re_timestamps/clock_replay/org.tsv:59
+U0146	FIXED	50.0-68.0	internal/apextest/testdata/conformance/re_timestamps/clock_replay/org.tsv:2

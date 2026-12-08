@@ -194,6 +194,7 @@ func readOrgManagement(key orgListenerKey) (orgEndpoint, bool, error) {
 		managementOrigin: "https://" + address.String(),
 		transport: &http.Transport{
 			DisableKeepAlives: true,
+			ForceAttemptHTTP2: true,
 			TLSClientConfig:   &tls.Config{RootCAs: certificates, MinVersion: tls.VersionTLS12},
 		},
 	}, true, nil

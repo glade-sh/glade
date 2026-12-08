@@ -85,6 +85,13 @@ func (s *Server) handleStaticResource(w http.ResponseWriter, r *http.Request, pa
 }
 
 func (s *Server) lookupStaticResource(name, subpath string) (content []byte, filename string, contentType string, ok bool, readErr error) {
+	if resource, found := s.Source.componentBy[metadataComponentKey("StaticResource", name)]; found && resource.Deployed {
+		if subpath == "" {
+			return []byte(resource.Content), resource.FileName, resource.ContentType, true, nil
+		}
+		content, filename, ok, err := deployedResourceMember(resource.Content, subpath)
+		return content, filename, staticResourceMemberContentType(filename), ok, err
+	}
 	if s.Org != nil {
 		for _, resource := range s.Org.Metadata.StaticResources {
 			if strings.EqualFold(resource.Name, name) {
@@ -223,6 +230,38 @@ func staticResourceSubpath(resource storage.StaticResourceMetadata, subpath stri
 				return nil, normalizedSubpath + "/", true, nil
 			}
 		}
+	}
+	return nil, "", false, nil
+}
+
+func deployedResourceMember(body, subpath string) ([]byte, string, bool, error) {
+	subpath, err := visualforce.NormalizeStaticResourceSubpath(strings.Trim(strings.TrimSpace(subpath), "/"))
+	if err != nil || subpath == "" {
+		return nil, "", false, nil
+	}
+	archive, err := zip.NewReader(strings.NewReader(body), int64(len(body)))
+	if err != nil {
+		return nil, "", false, err
+	}
+	directory := false
+	for _, entry := range archive.File {
+		name, err := visualforce.NormalizeStaticResourceSubpath(strings.TrimSuffix(entry.Name, "/"))
+		if err != nil {
+			continue
+		}
+		if name == subpath && !entry.FileInfo().IsDir() {
+			file, err := entry.Open()
+			if err != nil {
+				return nil, "", false, err
+			}
+			defer file.Close()
+			content, err := readDeployFile(file, maxLocalRequestBodyBytes)
+			return content, name, err == nil, err
+		}
+		directory = directory || strings.HasPrefix(name, subpath+"/") || (name == subpath && entry.FileInfo().IsDir())
+	}
+	if directory {
+		return nil, subpath + "/", true, nil
 	}
 	return nil, "", false, nil
 }

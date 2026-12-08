@@ -8,7 +8,6 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
-	"slices"
 	"strings"
 	"testing"
 
@@ -20,12 +19,8 @@ import (
 const defaultPermissionFixture = "../vm/testdata/default_object_permissions"
 
 func TestDefaultObjectPermissionsNativeDMLRoutes(t *testing.T) {
-	testDefaultObjectPermissionsMatrix(t, []string{"userFieldInsert", "inlineUserFieldInsert", "userFieldUpdate", "inlineUserFieldUpdate"})
-}
-
-func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
-	t.Helper()
 	var fixture struct {
+		SourceAPIs             []string          `json:"sourceAPIs"`
 		Files                  map[string]string `json:"files"`
 		NativeObservationCount int               `json:"nativeObservationCount"`
 	}
@@ -36,7 +31,9 @@ func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
 	if err := json.Unmarshal(raw, &fixture); err != nil {
 		t.Fatal(err)
 	}
-	if fixture.NativeObservationCount != 39 || len(fixture.Files) != 13 {
+	const apiCount = 68 - 50 + 1
+	const casesPerAPI = 13
+	if len(fixture.SourceAPIs) != apiCount || fixture.NativeObservationCount != apiCount*casesPerAPI || len(fixture.Files) != 13 {
 		t.Fatal("incomplete native permission sources")
 	}
 	readSource := func(name string) string {
@@ -59,24 +56,32 @@ func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 40 || strings.Join(rows[0], "|") != "source_api|configuration|route|actor|observation" {
+	if len(rows) != 1+fixture.NativeObservationCount || strings.Join(rows[0], "|") != "source_api|configuration|route|actor|observation" {
 		t.Fatal("incomplete native permission matrix")
 	}
-	seen := map[string]bool{}
 	wants := map[string]map[string]any{}
 	for _, row := range rows[1:] {
 		key := strings.Join(row[:4], "/")
-		if seen[key] {
+		if _, exists := wants[key]; exists {
 			t.Fatalf("duplicate native cell %s", key)
 		}
-		seen[key] = true
 		var value map[string]any
 		if err := json.Unmarshal([]byte(row[4]), &value); err != nil {
 			t.Fatal(err)
 		}
+		if row[3] != "runAs-rejection" {
+			for _, field := range []string{"userFieldInsert", "inlineUserFieldInsert", "userFieldUpdate", "inlineUserFieldUpdate"} {
+				if _, ok := value[field]; !ok {
+					t.Fatalf("missing native DML field %s in %s", field, key)
+				}
+			}
+		}
 		wants[key] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for i, api := range fixture.SourceAPIs {
+		if api != fmt.Sprintf("%d.0", 50+i) {
+			t.Fatalf("unexpected source API at position %d: %s", i, api)
+		}
 		for _, configuration := range []string{"baseline", "granted", "object-granted"} {
 			t.Run(api+"/"+configuration, func(t *testing.T) {
 				root := t.TempDir()
@@ -104,37 +109,6 @@ func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
 					t.Fatal(err)
 				}
 				class := string(source)
-				var setup strings.Builder
-				setup.WriteString("static void emit(String actor,String value) { String expectedText;\n")
-				for _, actor := range []string{"admin", "adminRunAs", "standardRunAs"} {
-					key := api + "/" + configuration + "/istest/" + actor
-					want, ok := wants[key]
-					if !ok {
-						t.Fatalf("missing %s", key)
-					}
-					expected := make(map[string]any, len(want))
-					for k, v := range want {
-						if len(fields) == 0 || slices.Contains(fields, k) {
-							expected[k] = v
-						}
-					}
-					if len(fields) > 0 && len(expected) != len(fields) {
-						t.Fatalf("missing native DML field in %s", key)
-					}
-					// The plain COUNT exception dispatch is an existing carry, independent
-					// of the captured CRUD/FLS defaults. Keep its native result in org.tsv.
-					if configuration == "baseline" && actor == "standardRunAs" && api != "62.0" {
-						delete(expected, "plainCount")
-						t.Log("carry plainCount: native SecurityException; existing local QueryException dispatch")
-					}
-					raw, _ := json.Marshal(expected)
-					fmt.Fprintf(&setup, "if(actor=='%s') expectedText='%s';\n", actor, strings.ReplaceAll(string(raw), "'", "\\'"))
-				}
-				setup.WriteString("Map<String,Object> expected=(Map<String,Object>)JSON.deserializeUntyped(expectedText); Map<String,Object> actual=(Map<String,Object>)JSON.deserializeUntyped(value); for(String key:expected.keySet()) { System.assertEquals(JSON.serialize(expected.get(key)),JSON.serialize(actual.get(key)),actor+':'+key); } }")
-				class = strings.Replace(class, "static void emit(String value) { System.assert(false,'OBSERVED|'+value); }", setup.String(), 1)
-				for _, actor := range []string{"admin", "adminRunAs", "standardRunAs"} {
-					class = strings.Replace(class, "emit(DefaultPermissionProbe.observe());", "emit('"+actor+"',DefaultPermissionProbe.observe());", 1)
-				}
 				if configuration != "baseline" {
 					class = strings.Replace(class, "insert actor;", "insert actor; insert new PermissionSetAssignment(AssigneeId=actor.Id,PermissionSetId=[SELECT Id FROM PermissionSet WHERE Name='"+permissionName+"'].Id);", 1)
 				}
@@ -146,13 +120,44 @@ func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
 				if index.HasErrors() {
 					t.Fatalf("index: %v", index.Diagnostics)
 				}
+				compare := func(t *testing.T, route, payload string) {
+					t.Helper()
+					key := api + "/" + configuration + "/" + route
+					want, ok := wants[key]
+					if !ok {
+						t.Fatalf("missing native cell %s", key)
+					}
+					var got map[string]any
+					if err := json.Unmarshal([]byte(payload), &got); err != nil {
+						t.Fatalf("%s: invalid observed payload %q: %v", key, payload, err)
+					}
+					if len(got) != len(want) {
+						t.Errorf("%s: got %d fields, native %d", key, len(got), len(want))
+					}
+					for field, expected := range want {
+						if actual, ok := got[field]; !ok || !reflect.DeepEqual(actual, expected) {
+							t.Errorf("%s/%s: got %v, native %v", key, field, actual, expected)
+						}
+					}
+				}
 				t.Run("named-istest-runner-admin-and-runAs-twins", func(t *testing.T) {
-					options := Options{SelectedClasses: []string{"DefaultPermissionRouteTest"}, NoDiskCache: true, Parallelism: 1}
-
-					run := Run(index, options)
-					if summary := run.Summary(); summary.Total != 3 || summary.Passed != 3 || !summary.OK() {
-						data, _ := json.Marshal(run)
-						t.Fatalf("summary=%+v report=%s", summary, data)
+					// The native probe emits each payload through a deliberate assertion failure.
+					run := Run(index, Options{SelectedClasses: []string{"DefaultPermissionRouteTest"}, NoDiskCache: true, Parallelism: 1})
+					if summary := run.Summary(); len(run.Suites) != 1 || summary.Total != 3 || summary.Failed != 3 || summary.ExcludedClasses != 0 {
+						t.Fatalf("unexpected permission test run: %+v", summary)
+					}
+					actors := map[string]bool{"admin": true, "adminRunAs": true, "standardRunAs": true}
+					for _, result := range run.Suites[0].Cases {
+						actor := result.MethodName
+						if !actors[actor] || result.Problem == nil || strings.TrimPrefix(result.Problem.Type, "System.") != "AssertException" {
+							t.Fatalf("unexpected observation for %s: %+v", actor, result.Problem)
+						}
+						delete(actors, actor)
+						payload, ok := strings.CutPrefix(result.Problem.ResultMessage(), "Assertion Failed: OBSERVED|")
+						if !ok {
+							t.Fatalf("%s: missing assertion payload: %s", actor, result.Problem.Message)
+						}
+						compare(t, "istest/"+actor, payload)
 					}
 				})
 				t.Run("anonymous-named-helper", func(t *testing.T) {
@@ -175,29 +180,16 @@ func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					var got map[string]any
+					var payloads []string
 					for _, line := range result.Debug {
-						if strings.HasPrefix(line, "OBSERVED|") {
-							if err := json.Unmarshal([]byte(strings.TrimPrefix(line, "OBSERVED|")), &got); err != nil {
-								t.Fatal(err)
-							}
+						if payload, ok := strings.CutPrefix(line, "OBSERVED|"); ok {
+							payloads = append(payloads, payload)
 						}
 					}
-					want := wants[api+"/"+configuration+"/anonymous/admin"]
-					if len(fields) > 0 {
-						actualFields := map[string]any{}
-						expectedFields := map[string]any{}
-						for _, field := range fields {
-							actualFields[field] = got[field]
-							expectedFields[field] = want[field]
-						}
-						got, want = actualFields, expectedFields
+					if len(payloads) != 1 {
+						t.Fatalf("got %d anonymous observations, want 1", len(payloads))
 					}
-					if want == nil || !reflect.DeepEqual(got, want) {
-						a, _ := json.Marshal(got)
-						b, _ := json.Marshal(want)
-						t.Fatalf("anonymous got=%s; native=%s", a, b)
-					}
+					compare(t, "anonymous/admin", payloads[0])
 				})
 				if configuration == "baseline" {
 					t.Run("anonymous-runAs-rejection", func(t *testing.T) {
@@ -217,6 +209,9 @@ func testDefaultObjectPermissionsMatrix(t *testing.T, fields []string) {
 						var runtimeErr *vm.RuntimeError
 						if !errors.As(err, &runtimeErr) || strings.TrimPrefix(runtimeErr.Type, "System.") != "TypeException" {
 							t.Fatalf("native rejects runAs: %v", err)
+						}
+						if message := "System.TypeException: " + runtimeErr.ExceptionMessage(); message != want["message"] {
+							t.Fatalf("runAs rejection %q, native %q", message, want["message"])
 						}
 					})
 				}

@@ -1,0 +1,54 @@
+Saved Apex ran as the default System Administrator in Developer scratch orgs.
+The class and trigger metadata use the source API in each row. The test run
+used API 67.0 transport. The three describe bits are accessible, createable,
+and updateable, in that order. The replay retains its original 12-bit result.
+
+The trigger helper runs during before insert of a CapObj__c record
+with its required field set. The direct and trigger rows use the CapObj__c
+metadata from admin_optional_field_api_matrix. The master-detail field allows
+reparenting and had no profile fieldPermissions row in either setup. The
+profile-grant setup grants only the two optional Text fields and serves as a
+positive control alongside the master-detail observations.
+
+The replay runs the original C168RP_075 saved class and API 59 fixture metadata
+from replay_describe/ordinary_controls.json in two independent scratch orgs.
+Both runs first had no deployed grant, then deployed the historical permission
+set without assigning it, then added a read/edit grant in the Admin profile.
+The profile row flipped the same three flags that historical row 19 records.
+
+All 13 describe assertions passed on Salesforce in each profile setup.
+Both orgs were deleted. The corresponding Dev Hub active counts changed from
+one to zero, and the local scratch aliases were absent after deletion.
+
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:2 istest-before-insert-helper 50.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:3 istest-before-insert-helper 50.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:4 istest-before-insert-helper 55.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:5 istest-before-insert-helper 55.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:6 istest-before-insert-helper 59.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:7 istest-before-insert-helper 59.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:8 istest-before-insert-helper 61.0
+NATIVE trigger_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:9 istest-before-insert-helper 61.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:10 istest-direct 55.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:11 istest-direct 55.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:12 istest-direct 61.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:13 istest-direct 61.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:14 istest-direct 62.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:15 istest-direct 62.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:16 istest-direct 67.0
+NATIVE md_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:17 istest-direct 67.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:18 istest-direct 51.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:19 istest-direct 51.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:20 istest-direct 52.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:21 istest-direct 52.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:22 istest-direct 54.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:23 istest-direct 54.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:24 istest-direct 56.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:25 istest-direct 56.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:26 istest-direct 57.0
+NATIVE direct_describe internal/apextest/testdata/conformance/admin_field_describe/org.tsv:27 istest-direct 57.0
+NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:28 istest 59.0
+NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:29 istest 59.0
+NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:30 istest 59.0
+NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:31 istest 59.0
+NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:32 istest 59.0
+NATIVE api59_text_replay internal/apextest/testdata/conformance/admin_field_describe/org.tsv:33 istest 59.0

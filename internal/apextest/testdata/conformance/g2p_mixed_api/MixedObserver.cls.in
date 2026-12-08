@@ -1,0 +1,35 @@
+@IsTest private class MixedObserver {
+    private static User actor() {
+        return new User(Alias='probe', LastName='Probe', Email='probe@example.invalid',
+            EmailEncodingKey='UTF-8', LanguageLocaleKey='fr', LocaleSidKey='fr_FR',
+            ProfileId=UserInfo.getProfileId(), TimeZoneSidKey='GMT',
+            Username=String.valueOf(Crypto.getRandomLong()) + '@example.invalid');
+    }
+    @IsTest static void savedClass() {
+        System.runAs(actor()) {
+            String inlineValue = Datetime.newInstanceGmt(1500, 2, 28, 12, 0, 0).format('E|EE|EEE|EEEE|EEEEE|u', 'GMT');
+            System.assert(false, 'OBS|' + inlineValue + '/' + WeekdayFormat.observed());
+        }
+    }
+    @IsTest static void savedTrigger() {
+        System.runAs(actor()) {
+            Account a = new Account(Name='trigger weekday');
+            insert a;
+            System.assert(false, 'OBS|' + [SELECT Description FROM Account WHERE Id=:a.Id].Description);
+        }
+    }
+    private static void asyncCase(Boolean queue) {
+        System.runAs(actor()) {
+            Account a = new Account(Name='async weekday');
+            insert a;
+            Test.startTest();
+            if (queue) { System.enqueueJob(new WeekdayJob(a.Id)); }
+            else { WeekdayJob.later(a.Id); }
+            Test.stopTest();
+            System.assert(false, 'OBS|' + [SELECT Description FROM Account WHERE Id=:a.Id].Description);
+        }
+    }
+    @IsTest static void savedQueueable() { asyncCase(true); }
+    @IsTest static void savedFuture() { asyncCase(false); }
+    // FINAL_METHODS
+}

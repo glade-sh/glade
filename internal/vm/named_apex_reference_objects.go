@@ -125,9 +125,8 @@ func (vm *VM) isNamedApexReferenceDescribe(objectName string) bool {
 }
 
 // namedGlobalDescribeExtension memoizes the extended global describe map for
-// one base map. A raw write to the base cache replaces its backing map (the
-// cache entry is cloned before the write), so the base map's identity and
-// length validate the entry; the name list covers a change of caller.
+// one base map and caller-visible name list. In-place raw writes refresh the
+// inherited entries through refreshGlobalDescribeExtensions.
 type namedGlobalDescribeExtension struct {
 	base     map[string]Value
 	baseLen  int

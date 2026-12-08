@@ -1,0 +1,22 @@
+On 2026-11-26 UTC the G6 capture ran saved Apex tests on one Enterprise
+scratch org. Each class and its Queueable used the requested source API.
+Test.startTest and Test.stopTest surrounded the Queueable submission.
+The worker inserted Limits.getLimitCallouts() into Account.Description.
+The test reported the stored value with a G6| assertion after Test.stopTest.
+
+org.tsv preserves the header and rows 294 through 310 of
+advisor/oracle/neighbor-probes-r3/G6/observations.tsv at
+e791c9f5c224b65eee5ca5ce921a6c76b1497cea. The glade and match
+columns record the comparison made during that capture. The replay
+test compares the current runner directly with the native column.
+
+LarchGovernorTest.cls comes from the governor directory of that capture.
+The Queueable source is the identical LarchQueue.cls already retained in
+../g10/committed_anonymous/r3g6. The renderer suffixed each class name
+with its source API major. The original run recorded scratch-org deletion
+and verified that the Dev Hub had zero active records for it.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 19 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

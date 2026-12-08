@@ -1,0 +1,7 @@
+Native capture on 2026-12-01 UTC. Source revision 65cbf1f02a5de2732840bf28b54a1842a2330f14
+Source evidence internal/apextest/testdata/conformance/custom_lookup_missing_insert/neighbor-0z4/org.tsv and ORG-RUN.txt
+The anonymous rows here are copied verbatim in source order.
+
+The two Enterprise scratch orgs enabled EinsteinVisits. Retail also enabled retailExecutionSettings.enableRetailExecution. Both were deleted after capture.
+
+The capture deployed project/force-app and assigned ColdLookupCapture to the executing user. At each API from 62.0 through 68.0, sf apex run --api-version executed probe.apex against each org. The Salesforce CLI Apex ExecuteService sends executeAnonymous using Apex SOAP and reads its DebuggingInfo header. The probe records scalar status, field list and message for both ID widths, partial results, all-or-none failure index, and persisted row-count changes before rollback.

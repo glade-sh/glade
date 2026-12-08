@@ -75,6 +75,7 @@ func TestQueryTemporalRouteNativeConformance(t *testing.T) {
 			}); err != nil {
 				t.Fatal(err)
 			}
+			replayRecordedPermissionSetAssignments(t, fixture, root, "force-app/main/default/permissionsets")
 			index := loadTestIndex(t, root)
 			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 				t.Fatalf("native project compiles; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)

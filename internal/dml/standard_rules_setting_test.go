@@ -1,9 +1,13 @@
 package dml_test
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/dml"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -113,5 +117,68 @@ func TestCustomDuplicateRulesIgnoreStandardSetting(t *testing.T) {
 	}
 	if r := insertRow(engine, "Account", map[string]string{"Name": "Acme Widgets"}); !blocked(r) {
 		t.Fatalf("the custom rule must be enforced with the setting off: %+v", r)
+	}
+}
+
+// Fresh Developer Contact duplicates compare the exact surname and email even
+// with both first names blank. A different email remains an independent insert.
+func TestStandardContactDuplicateRuleActivation(t *testing.T) {
+	for _, tc := range []struct {
+		name     string
+		config   string
+		override string
+		block    bool
+	}{
+		{name: "developer_default", block: true},
+		{name: "explicit_off", config: "duplicateRules:\n  standard: off\n", override: "off"},
+		{name: "environment_on", config: "duplicateRules:\n  standard: off\n", override: "on", block: true},
+		{name: "developer_default_with_environment_off", override: "off", block: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", tc.override)
+			root := t.TempDir()
+			write := func(name, contents string) {
+				t.Helper()
+				path := filepath.Join(root, name)
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			write("sfdx-project.json", "{}")
+			write("config/project-scratch-def.json", `{"edition":"Developer"}`)
+			if tc.config != "" {
+				write("glade.yml", tc.config)
+			}
+			loaded, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			policies, err := automation.LoadProject(loaded)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(policies.Diagnostics) != 0 {
+				t.Fatalf("load policies: %v", policies.Diagnostics)
+			}
+			org := seededAccountOrg(t)
+			automation.ApplyToOrg(org, policies)
+			engine := dml.NewEngine(org)
+			engine.Options.EnforceDuplicateRules = true
+			insert := func(email string) dml.Result {
+				return insertRow(engine, "Contact", map[string]string{"LastName": "Example", "Email": email})
+			}
+			for _, email := range []string{"first@example.invalid", "second@example.invalid"} {
+				if r := insert(email); !r.Success {
+					t.Fatalf("unique email: %+v", r)
+				}
+			}
+			r := insert("first@example.invalid")
+			if (tc.block && !blocked(r)) || (!tc.block && !r.Success) {
+				t.Fatalf("repeated email: %+v, expected duplicate rejection %v", r, tc.block)
+			}
+		})
 	}
 }

@@ -55,7 +55,7 @@
     {
       "Source": "setup/provider/force-app/main/default/customMetadata/OwnerFlag.ProviderSeed.md",
       "SHA256": "9fb8d6f9e9f40cd5df8e606977b61e9a7b9fd53908743111fce0bfea68f1c536",
-      "Export": "fixture/provider/force-app/main/default/customMetadata/OwnerFlag.ProviderSeed.md"
+      "Export": "fixture/provider/force-app/main/default/customMetadata/OwnerFlag.ProviderSeed.md-meta.xml"
     }
   ],
   "Replacements": {

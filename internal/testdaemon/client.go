@@ -163,6 +163,10 @@ func callV1OnConn(ctx context.Context, conn net.Conn, req RequestV1) (ResponseV1
 		if resp.Error == "" {
 			resp.Error = "test server request failed"
 		}
+		// Older strict readers reject executionABI before a run can start.
+		if req.Op == OpRun && strings.HasPrefix(resp.Error, "decode test daemon protocol frame:") {
+			return resp, fmt.Errorf("incompatible test server protocol; restart the test server: %s", resp.Error)
+		}
 		return resp, errors.New(resp.Error)
 	}
 	return resp, nil

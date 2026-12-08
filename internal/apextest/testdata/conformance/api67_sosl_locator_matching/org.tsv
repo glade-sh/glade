@@ -131,3 +131,707 @@ source_api	test	row	observation
 68.0	std_sosl_edge	1	sosl_sec_def_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
 68.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
 68.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	adm_loc	0	loc_acc_plain=OK rows=1
+50.0	adm_loc	1	loc_sec_plain=OK rows=1
+50.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+50.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+50.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+50.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+50.0	adm_loc	6	loc_acc_departedint=OK rows=1
+50.0	adm_loc	7	loc_sec_departedint=OK rows=1
+50.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+50.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+50.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+50.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+50.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+50.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+50.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+50.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+50.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+50.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+50.0	std_loc	0	loc_acc_plain=OK rows=1
+50.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+50.0	std_loc	2	loc_acc_scopeint=OK rows=1
+50.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+50.0	std_loc	4	loc_acc_scopestr=OK rows=1
+50.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+50.0	std_loc	6	loc_acc_departedint=OK rows=1
+50.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+50.0	std_loc	8	loc_acc_departedstr=OK rows=1
+50.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+50.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+50.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+50.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+50.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+50.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+50.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+50.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	adm_loc	0	loc_acc_plain=OK rows=1
+51.0	adm_loc	1	loc_sec_plain=OK rows=1
+51.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+51.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+51.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+51.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+51.0	adm_loc	6	loc_acc_departedint=OK rows=1
+51.0	adm_loc	7	loc_sec_departedint=OK rows=1
+51.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+51.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+51.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+51.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+51.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+51.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	std_loc	0	loc_acc_plain=OK rows=1
+51.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+51.0	std_loc	2	loc_acc_scopeint=OK rows=1
+51.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+51.0	std_loc	4	loc_acc_scopestr=OK rows=1
+51.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+51.0	std_loc	6	loc_acc_departedint=OK rows=1
+51.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+51.0	std_loc	8	loc_acc_departedstr=OK rows=1
+51.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+51.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+51.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+51.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+51.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+51.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+51.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+51.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	adm_loc	0	loc_acc_plain=OK rows=1
+52.0	adm_loc	1	loc_sec_plain=OK rows=1
+52.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+52.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+52.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+52.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+52.0	adm_loc	6	loc_acc_departedint=OK rows=1
+52.0	adm_loc	7	loc_sec_departedint=OK rows=1
+52.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+52.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+52.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+52.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+52.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+52.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	std_loc	0	loc_acc_plain=OK rows=1
+52.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+52.0	std_loc	2	loc_acc_scopeint=OK rows=1
+52.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+52.0	std_loc	4	loc_acc_scopestr=OK rows=1
+52.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+52.0	std_loc	6	loc_acc_departedint=OK rows=1
+52.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+52.0	std_loc	8	loc_acc_departedstr=OK rows=1
+52.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+52.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+52.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+52.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+52.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+52.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+52.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+52.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	adm_loc	0	loc_acc_plain=OK rows=1
+53.0	adm_loc	1	loc_sec_plain=OK rows=1
+53.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+53.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+53.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+53.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+53.0	adm_loc	6	loc_acc_departedint=OK rows=1
+53.0	adm_loc	7	loc_sec_departedint=OK rows=1
+53.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+53.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+53.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+53.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+53.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+53.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	std_loc	0	loc_acc_plain=OK rows=1
+53.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+53.0	std_loc	2	loc_acc_scopeint=OK rows=1
+53.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+53.0	std_loc	4	loc_acc_scopestr=OK rows=1
+53.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+53.0	std_loc	6	loc_acc_departedint=OK rows=1
+53.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+53.0	std_loc	8	loc_acc_departedstr=OK rows=1
+53.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+53.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+53.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+53.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+53.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+53.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+53.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+53.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	adm_loc	0	loc_acc_plain=OK rows=1
+54.0	adm_loc	1	loc_sec_plain=OK rows=1
+54.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+54.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+54.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+54.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+54.0	adm_loc	6	loc_acc_departedint=OK rows=1
+54.0	adm_loc	7	loc_sec_departedint=OK rows=1
+54.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+54.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+54.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+54.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+54.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+54.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	std_loc	0	loc_acc_plain=OK rows=1
+54.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+54.0	std_loc	2	loc_acc_scopeint=OK rows=1
+54.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+54.0	std_loc	4	loc_acc_scopestr=OK rows=1
+54.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+54.0	std_loc	6	loc_acc_departedint=OK rows=1
+54.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+54.0	std_loc	8	loc_acc_departedstr=OK rows=1
+54.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+54.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+54.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+54.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+54.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+54.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+54.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+54.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	adm_loc	0	loc_acc_plain=OK rows=1
+55.0	adm_loc	1	loc_sec_plain=OK rows=1
+55.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+55.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+55.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+55.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+55.0	adm_loc	6	loc_acc_departedint=OK rows=1
+55.0	adm_loc	7	loc_sec_departedint=OK rows=1
+55.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+55.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+55.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+55.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+55.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+55.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	std_loc	0	loc_acc_plain=OK rows=1
+55.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+55.0	std_loc	2	loc_acc_scopeint=OK rows=1
+55.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+55.0	std_loc	4	loc_acc_scopestr=OK rows=1
+55.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+55.0	std_loc	6	loc_acc_departedint=OK rows=1
+55.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+55.0	std_loc	8	loc_acc_departedstr=OK rows=1
+55.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+55.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+55.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+55.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+55.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+55.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+55.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+55.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	adm_loc	0	loc_acc_plain=OK rows=1
+56.0	adm_loc	1	loc_sec_plain=OK rows=1
+56.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+56.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+56.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+56.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+56.0	adm_loc	6	loc_acc_departedint=OK rows=1
+56.0	adm_loc	7	loc_sec_departedint=OK rows=1
+56.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+56.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+56.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+56.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+56.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+56.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	std_loc	0	loc_acc_plain=OK rows=1
+56.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+56.0	std_loc	2	loc_acc_scopeint=OK rows=1
+56.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+56.0	std_loc	4	loc_acc_scopestr=OK rows=1
+56.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+56.0	std_loc	6	loc_acc_departedint=OK rows=1
+56.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+56.0	std_loc	8	loc_acc_departedstr=OK rows=1
+56.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+56.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+56.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+56.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+56.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+56.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+56.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+56.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	adm_loc	0	loc_acc_plain=OK rows=1
+57.0	adm_loc	1	loc_sec_plain=OK rows=1
+57.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+57.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+57.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+57.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+57.0	adm_loc	6	loc_acc_departedint=OK rows=1
+57.0	adm_loc	7	loc_sec_departedint=OK rows=1
+57.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+57.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+57.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+57.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+57.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+57.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	std_loc	0	loc_acc_plain=OK rows=1
+57.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+57.0	std_loc	2	loc_acc_scopeint=OK rows=1
+57.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+57.0	std_loc	4	loc_acc_scopestr=OK rows=1
+57.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+57.0	std_loc	6	loc_acc_departedint=OK rows=1
+57.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+57.0	std_loc	8	loc_acc_departedstr=OK rows=1
+57.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+57.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+57.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+57.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+57.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+57.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+57.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+57.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	adm_loc	0	loc_acc_plain=OK rows=1
+58.0	adm_loc	1	loc_sec_plain=OK rows=1
+58.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+58.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+58.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+58.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+58.0	adm_loc	6	loc_acc_departedint=OK rows=1
+58.0	adm_loc	7	loc_sec_departedint=OK rows=1
+58.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+58.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+58.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+58.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+58.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+58.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	std_loc	0	loc_acc_plain=OK rows=1
+58.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+58.0	std_loc	2	loc_acc_scopeint=OK rows=1
+58.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+58.0	std_loc	4	loc_acc_scopestr=OK rows=1
+58.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+58.0	std_loc	6	loc_acc_departedint=OK rows=1
+58.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+58.0	std_loc	8	loc_acc_departedstr=OK rows=1
+58.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+58.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+58.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+58.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+58.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+58.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+58.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+58.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	adm_loc	0	loc_acc_plain=OK rows=1
+59.0	adm_loc	1	loc_sec_plain=OK rows=1
+59.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+59.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+59.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+59.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+59.0	adm_loc	6	loc_acc_departedint=OK rows=1
+59.0	adm_loc	7	loc_sec_departedint=OK rows=1
+59.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+59.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+59.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+59.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+59.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+59.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	std_loc	0	loc_acc_plain=OK rows=1
+59.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+59.0	std_loc	2	loc_acc_scopeint=OK rows=1
+59.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+59.0	std_loc	4	loc_acc_scopestr=OK rows=1
+59.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+59.0	std_loc	6	loc_acc_departedint=OK rows=1
+59.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+59.0	std_loc	8	loc_acc_departedstr=OK rows=1
+59.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+59.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+59.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+59.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+59.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+59.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+59.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+59.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	adm_loc	0	loc_acc_plain=OK rows=1
+60.0	adm_loc	1	loc_sec_plain=OK rows=1
+60.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+60.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+60.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+60.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+60.0	adm_loc	6	loc_acc_departedint=OK rows=1
+60.0	adm_loc	7	loc_sec_departedint=OK rows=1
+60.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+60.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+60.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+60.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+60.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+60.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	std_loc	0	loc_acc_plain=OK rows=1
+60.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+60.0	std_loc	2	loc_acc_scopeint=OK rows=1
+60.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+60.0	std_loc	4	loc_acc_scopestr=OK rows=1
+60.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+60.0	std_loc	6	loc_acc_departedint=OK rows=1
+60.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+60.0	std_loc	8	loc_acc_departedstr=OK rows=1
+60.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+60.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+60.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+60.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+60.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+60.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+60.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+60.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	adm_loc	0	loc_acc_plain=OK rows=1
+61.0	adm_loc	1	loc_sec_plain=OK rows=1
+61.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+61.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+61.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+61.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+61.0	adm_loc	6	loc_acc_departedint=OK rows=1
+61.0	adm_loc	7	loc_sec_departedint=OK rows=1
+61.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+61.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+61.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+61.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+61.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+61.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	std_loc	0	loc_acc_plain=OK rows=1
+61.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+61.0	std_loc	2	loc_acc_scopeint=OK rows=1
+61.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+61.0	std_loc	4	loc_acc_scopestr=OK rows=1
+61.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+61.0	std_loc	6	loc_acc_departedint=OK rows=1
+61.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+61.0	std_loc	8	loc_acc_departedstr=OK rows=1
+61.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+61.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+61.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+61.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+61.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+61.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+61.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+61.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	adm_loc	0	loc_acc_plain=OK rows=1
+62.0	adm_loc	1	loc_sec_plain=OK rows=1
+62.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+62.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+62.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+62.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+62.0	adm_loc	6	loc_acc_departedint=OK rows=1
+62.0	adm_loc	7	loc_sec_departedint=OK rows=1
+62.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+62.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+62.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+62.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+62.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+62.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	std_loc	0	loc_acc_plain=OK rows=1
+62.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+62.0	std_loc	2	loc_acc_scopeint=OK rows=1
+62.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+62.0	std_loc	4	loc_acc_scopestr=OK rows=1
+62.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+62.0	std_loc	6	loc_acc_departedint=OK rows=1
+62.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+62.0	std_loc	8	loc_acc_departedstr=OK rows=1
+62.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+62.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+62.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+62.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+62.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+62.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+62.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+62.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+62.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+62.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+62.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	adm_loc	0	loc_acc_plain=OK rows=1
+63.0	adm_loc	1	loc_sec_plain=OK rows=1
+63.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+63.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+63.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+63.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+63.0	adm_loc	6	loc_acc_departedint=OK rows=1
+63.0	adm_loc	7	loc_sec_departedint=OK rows=1
+63.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+63.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+63.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+63.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+63.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+63.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	std_loc	0	loc_acc_plain=OK rows=1
+63.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+63.0	std_loc	2	loc_acc_scopeint=OK rows=1
+63.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+63.0	std_loc	4	loc_acc_scopestr=OK rows=1
+63.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+63.0	std_loc	6	loc_acc_departedint=OK rows=1
+63.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+63.0	std_loc	8	loc_acc_departedstr=OK rows=1
+63.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+63.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+63.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+63.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+63.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+63.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+63.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+63.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	adm_loc	0	loc_acc_plain=OK rows=1
+64.0	adm_loc	1	loc_sec_plain=OK rows=1
+64.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+64.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+64.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+64.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+64.0	adm_loc	6	loc_acc_departedint=OK rows=1
+64.0	adm_loc	7	loc_sec_departedint=OK rows=1
+64.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+64.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+64.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+64.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+64.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+64.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	std_loc	0	loc_acc_plain=OK rows=1
+64.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+64.0	std_loc	2	loc_acc_scopeint=OK rows=1
+64.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+64.0	std_loc	4	loc_acc_scopestr=OK rows=1
+64.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+64.0	std_loc	6	loc_acc_departedint=OK rows=1
+64.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+64.0	std_loc	8	loc_acc_departedstr=OK rows=1
+64.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+64.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+64.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+64.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+64.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+64.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+64.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+64.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	adm_loc	0	loc_acc_plain=OK rows=1
+65.0	adm_loc	1	loc_sec_plain=OK rows=1
+65.0	adm_loc	2	loc_acc_scopeint=OK rows=1
+65.0	adm_loc	3	loc_sec_scopeint=OK rows=1
+65.0	adm_loc	4	loc_acc_scopestr=OK rows=1
+65.0	adm_loc	5	loc_sec_scopestr=OK rows=1
+65.0	adm_loc	6	loc_acc_departedint=OK rows=1
+65.0	adm_loc	7	loc_sec_departedint=OK rows=1
+65.0	adm_loc	8	loc_acc_departedstr=OK rows=1
+65.0	adm_loc	9	loc_sec_departedstr=OK rows=1
+65.0	adm_sosl	0	sosl_sec_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	adm_sosl	1	sosl_sec_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	adm_sosl	2	sosl_mix_def=n=2 [open=o secret=x] [open=o secret=x]
+65.0	adm_sosl	3	sosl_mix_user=n=2 [open=o secret=x] [open=o secret=x]
+65.0	adm_sosl	4	sosl_open_def=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	adm_sosl	5	sosl_open_user=n=2 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	adm_sosl	6	sosl_sec_where_def=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	adm_sosl	7	sosl_sec_where_user=n=2 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c] [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	adm_sosl_edge	0	sosl_sec_def_none=n=0
+65.0	adm_sosl_edge	1	sosl_sec_def_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	adm_sosl_edge	2	sosl_sec_user_otherowner=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	adm_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	std_loc	0	loc_acc_plain=OK rows=1
+65.0	std_loc	1	loc_sec_plain=EX System.QueryException: Variable does not exist: n | inacc={}
+65.0	std_loc	2	loc_acc_scopeint=OK rows=1
+65.0	std_loc	3	loc_sec_scopeint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+65.0	std_loc	4	loc_acc_scopestr=OK rows=1
+65.0	std_loc	5	loc_sec_scopestr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+65.0	std_loc	6	loc_acc_departedint=OK rows=1
+65.0	std_loc	7	loc_sec_departedint=EX System.QueryException: Invalid bind expression type of Integer for column of type String | inacc={}
+65.0	std_loc	8	loc_acc_departedstr=OK rows=1
+65.0	std_loc	9	loc_sec_departedstr=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={Gl_Obj__c={Secret__c}}
+65.0	std_sosl	0	sosl_sec_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]
+65.0	std_sosl	1	sosl_sec_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	std_sosl	2	sosl_mix_def=n=1 [open=o secret=x]
+65.0	std_sosl	3	sosl_mix_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	std_sosl	4	sosl_open_def=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	std_sosl	5	sosl_open_user=n=1 [open=o secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	std_sosl	6	sosl_sec_where_def=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Secret__c]
+65.0	std_sosl	7	sosl_sec_where_user=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	std_sosl_edge	0	sosl_sec_def_none=n=0
+65.0	std_sosl_edge	1	sosl_sec_def_otherowner=n=0
+65.0	std_sosl_edge	2	sosl_sec_user_otherowner=EX System.QueryException: No such column 'Secret__c' on entity 'Gl_Obj__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names. | inacc={}
+65.0	std_sosl_edge	3	sosl_sec_def_nomatchterm=n=1 [open=System.SObjectException/SObject row was retrieved via SOQL without querying the requested field: Gl_Obj__c.Open__c secret=x]

@@ -1,0 +1,267 @@
+api	route	name	user_type	profile	is_request_user
+50.0	query	Automated Process	AutomatedProcess	<null>	False
+50.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+50.0	query	Data.com Clean	AutomatedProcess	<null>	False
+50.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+50.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+50.0	query	Security User	Standard	Analytics Cloud Security User	False
+50.0	query	<current user>	Standard	System Administrator	True
+50.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+50.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+50.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+50.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+50.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+50.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+50.0	queryAll	<current user>	Standard	System Administrator	True
+51.0	query	Automated Process	AutomatedProcess	<null>	False
+51.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+51.0	query	Data.com Clean	AutomatedProcess	<null>	False
+51.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+51.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+51.0	query	Security User	Standard	Analytics Cloud Security User	False
+51.0	query	<current user>	Standard	System Administrator	True
+51.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+51.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+51.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+51.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+51.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+51.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+51.0	queryAll	<current user>	Standard	System Administrator	True
+52.0	query	Automated Process	AutomatedProcess	<null>	False
+52.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+52.0	query	Data.com Clean	AutomatedProcess	<null>	False
+52.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+52.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+52.0	query	Security User	Standard	Analytics Cloud Security User	False
+52.0	query	<current user>	Standard	System Administrator	True
+52.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+52.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+52.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+52.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+52.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+52.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+52.0	queryAll	<current user>	Standard	System Administrator	True
+53.0	query	Automated Process	AutomatedProcess	<null>	False
+53.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+53.0	query	Data.com Clean	AutomatedProcess	<null>	False
+53.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+53.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+53.0	query	Security User	Standard	Analytics Cloud Security User	False
+53.0	query	<current user>	Standard	System Administrator	True
+53.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+53.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+53.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+53.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+53.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+53.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+53.0	queryAll	<current user>	Standard	System Administrator	True
+54.0	query	Automated Process	AutomatedProcess	<null>	False
+54.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+54.0	query	Data.com Clean	AutomatedProcess	<null>	False
+54.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+54.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+54.0	query	Security User	Standard	Analytics Cloud Security User	False
+54.0	query	<current user>	Standard	System Administrator	True
+54.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+54.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+54.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+54.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+54.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+54.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+54.0	queryAll	<current user>	Standard	System Administrator	True
+55.0	query	Automated Process	AutomatedProcess	<null>	False
+55.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+55.0	query	Data.com Clean	AutomatedProcess	<null>	False
+55.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+55.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+55.0	query	Security User	Standard	Analytics Cloud Security User	False
+55.0	query	<current user>	Standard	System Administrator	True
+55.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+55.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+55.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+55.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+55.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+55.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+55.0	queryAll	<current user>	Standard	System Administrator	True
+56.0	query	Automated Process	AutomatedProcess	<null>	False
+56.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+56.0	query	Data.com Clean	AutomatedProcess	<null>	False
+56.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+56.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+56.0	query	Security User	Standard	Analytics Cloud Security User	False
+56.0	query	<current user>	Standard	System Administrator	True
+56.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+56.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+56.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+56.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+56.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+56.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+56.0	queryAll	<current user>	Standard	System Administrator	True
+57.0	query	Automated Process	AutomatedProcess	<null>	False
+57.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+57.0	query	Data.com Clean	AutomatedProcess	<null>	False
+57.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+57.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+57.0	query	Security User	Standard	Analytics Cloud Security User	False
+57.0	query	<current user>	Standard	System Administrator	True
+57.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+57.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+57.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+57.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+57.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+57.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+57.0	queryAll	<current user>	Standard	System Administrator	True
+58.0	query	Automated Process	AutomatedProcess	<null>	False
+58.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+58.0	query	Data.com Clean	AutomatedProcess	<null>	False
+58.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+58.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+58.0	query	Security User	Standard	Analytics Cloud Security User	False
+58.0	query	<current user>	Standard	System Administrator	True
+58.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+58.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+58.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+58.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+58.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+58.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+58.0	queryAll	<current user>	Standard	System Administrator	True
+59.0	query	Automated Process	AutomatedProcess	<null>	False
+59.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+59.0	query	Data.com Clean	AutomatedProcess	<null>	False
+59.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+59.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+59.0	query	Security User	Standard	Analytics Cloud Security User	False
+59.0	query	<current user>	Standard	System Administrator	True
+59.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+59.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+59.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+59.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+59.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+59.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+59.0	queryAll	<current user>	Standard	System Administrator	True
+60.0	query	Automated Process	AutomatedProcess	<null>	False
+60.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+60.0	query	Data.com Clean	AutomatedProcess	<null>	False
+60.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+60.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+60.0	query	Security User	Standard	Analytics Cloud Security User	False
+60.0	query	<current user>	Standard	System Administrator	True
+60.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+60.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+60.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+60.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+60.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+60.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+60.0	queryAll	<current user>	Standard	System Administrator	True
+61.0	query	Automated Process	AutomatedProcess	<null>	False
+61.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+61.0	query	Data.com Clean	AutomatedProcess	<null>	False
+61.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+61.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+61.0	query	Security User	Standard	Analytics Cloud Security User	False
+61.0	query	<current user>	Standard	System Administrator	True
+61.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+61.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+61.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+61.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+61.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+61.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+61.0	queryAll	<current user>	Standard	System Administrator	True
+62.0	query	Automated Process	AutomatedProcess	<null>	False
+62.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+62.0	query	Data.com Clean	AutomatedProcess	<null>	False
+62.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+62.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+62.0	query	Security User	Standard	Analytics Cloud Security User	False
+62.0	query	<current user>	Standard	System Administrator	True
+62.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+62.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+62.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+62.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+62.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+62.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+62.0	queryAll	<current user>	Standard	System Administrator	True
+63.0	query	Automated Process	AutomatedProcess	<null>	False
+63.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+63.0	query	Data.com Clean	AutomatedProcess	<null>	False
+63.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+63.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+63.0	query	Security User	Standard	Analytics Cloud Security User	False
+63.0	query	<current user>	Standard	System Administrator	True
+63.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+63.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+63.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+63.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+63.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+63.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+63.0	queryAll	<current user>	Standard	System Administrator	True
+64.0	query	Automated Process	AutomatedProcess	<null>	False
+64.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+64.0	query	Data.com Clean	AutomatedProcess	<null>	False
+64.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+64.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+64.0	query	Security User	Standard	Analytics Cloud Security User	False
+64.0	query	<current user>	Standard	System Administrator	True
+64.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+64.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+64.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+64.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+64.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+64.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+64.0	queryAll	<current user>	Standard	System Administrator	True
+65.0	query	Automated Process	AutomatedProcess	<null>	False
+65.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+65.0	query	Data.com Clean	AutomatedProcess	<null>	False
+65.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+65.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+65.0	query	Security User	Standard	Analytics Cloud Security User	False
+65.0	query	<current user>	Standard	System Administrator	True
+65.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+65.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+65.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+65.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+65.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+65.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+65.0	queryAll	<current user>	Standard	System Administrator	True
+66.0	query	Automated Process	AutomatedProcess	<null>	False
+66.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+66.0	query	Data.com Clean	AutomatedProcess	<null>	False
+66.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+66.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+66.0	query	Security User	Standard	Analytics Cloud Security User	False
+66.0	query	<current user>	Standard	System Administrator	True
+66.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+66.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+66.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+66.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+66.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+66.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+66.0	queryAll	<current user>	Standard	System Administrator	True
+67.0	query	Automated Process	AutomatedProcess	<null>	False
+67.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+67.0	query	Data.com Clean	AutomatedProcess	<null>	False
+67.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+67.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+67.0	query	Security User	Standard	Analytics Cloud Security User	False
+67.0	query	<current user>	Standard	System Administrator	True
+67.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+67.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+67.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+67.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+67.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+67.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+67.0	queryAll	<current user>	Standard	System Administrator	True
+68.0	query	Automated Process	AutomatedProcess	<null>	False
+68.0	query	Chatter Expert	CsnOnly	Chatter Free User	False
+68.0	query	Data.com Clean	AutomatedProcess	<null>	False
+68.0	query	Integration User	Standard	Analytics Cloud Integration User	False
+68.0	query	Platform Integration User	CloudIntegrationUser	<null>	False
+68.0	query	Security User	Standard	Analytics Cloud Security User	False
+68.0	query	<current user>	Standard	System Administrator	True
+68.0	queryAll	Automated Process	AutomatedProcess	<null>	False
+68.0	queryAll	Chatter Expert	CsnOnly	Chatter Free User	False
+68.0	queryAll	Data.com Clean	AutomatedProcess	<null>	False
+68.0	queryAll	Integration User	Standard	Analytics Cloud Integration User	False
+68.0	queryAll	Platform Integration User	CloudIntegrationUser	<null>	False
+68.0	queryAll	Security User	Standard	Analytics Cloud Security User	False
+68.0	queryAll	<current user>	Standard	System Administrator	True

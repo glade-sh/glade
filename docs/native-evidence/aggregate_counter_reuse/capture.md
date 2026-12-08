@@ -1,0 +1,5 @@
+# SOQL aggregate counter reuse
+
+A Salesforce Developer scratch org ran saved `@IsTest` methods and Execute Anonymous at APIs 62.0, 67.0, and 68.0. The deployed test class names append the two-digit API version to each linked class name. For example, at API 67.0 the deployed names were `AggregateCounterReuse67` and `AggregateCounterControl67`. The 12 observations cover two test methods sharing test setup, a saved test without setup, and repeated aggregate queries in Execute Anonymous.
+
+[Captured observations](../../../internal/apextest/testdata/conformance/aggregate_counter_reuse/org.tsv) · [Anonymous probe](../../../internal/apextest/testdata/conformance/aggregate_counter_reuse/anonymous.apex) · [Saved tests](../../../internal/apextest/testdata/conformance/aggregate_counter_reuse/AggregateCounterReuse.cls) · [No-setup control](../../../internal/apextest/testdata/conformance/aggregate_counter_reuse/AggregateCounterControl.cls) · [Regression test](../../../internal/apextest/aggregate_counter_reuse_native_conformance_test.go)

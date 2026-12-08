@@ -86,6 +86,14 @@ func fuzzyPanelResiduals(t *testing.T) map[string]fuzzyPanelResidual {
 // three fuzzy items, through Datacloud.FindDuplicates on both Apex routes. The
 // two native repeats agree; every confidence is compared exactly.
 func TestDuplicateFuzzyPanelsNativeRoutes(t *testing.T) {
+	testDuplicateFuzzyPanelRoutes(t, true)
+}
+
+func TestDuplicateFuzzyPanelsUnpinnedNativeRoutes(t *testing.T) {
+	testDuplicateFuzzyPanelRoutes(t, false)
+}
+
+func testDuplicateFuzzyPanelRoutes(t *testing.T, withResiduals bool) {
 	var groups map[string]map[string]string
 	body, err := os.ReadFile(filepath.Join(fuzzyPanelsDir, "cases.json"))
 	if err != nil {
@@ -129,8 +137,13 @@ func TestDuplicateFuzzyPanelsNativeRoutes(t *testing.T) {
 		}
 	}
 	residuals := fuzzyPanelResiduals(t)
-	used := map[string]bool{}
-	compare := func(t *testing.T, method, want, got string) {
+	pinnedMethods := make(map[string]bool)
+	for key := range residuals {
+		method, _, _ := strings.Cut(key, "/")
+		pinnedMethods[method] = true
+	}
+	var usedByRoute []map[string]bool
+	compare := func(t *testing.T, used map[string]bool, method, want, got string) {
 		t.Helper()
 		wn, native := fuzzyPanelPairs(t, want)
 		gn, glade := fuzzyPanelPairs(t, got)
@@ -167,8 +180,20 @@ func TestDuplicateFuzzyPanelsNativeRoutes(t *testing.T) {
 	}
 	for _, group := range slices.Sorted(maps.Keys(groups)) {
 		cases := groups[group]
+		groupPinned := false
+		for method := range cases {
+			if pinnedMethods[method] {
+				groupPinned = true
+				break
+			}
+		}
+		if groupPinned != withResiduals {
+			continue
+		}
 		for _, api := range []string{"62.0", "67.0"} {
-			t.Run(group+"/"+api, func(t *testing.T) {
+			used := map[string]bool{}
+			usedByRoute = append(usedByRoute, used)
+			runConformanceSubtestParallel(t, group+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				base := filepath.Join(root, "force-app/main/default")
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
@@ -211,7 +236,7 @@ func TestDuplicateFuzzyPanelsNativeRoutes(t *testing.T) {
 					if !ok || !sized || !ended || size != strconv.Itoa(len(got)) {
 						t.Fatalf("invalid observation frame: %s", message)
 					}
-					compare(t, method, want, got)
+					compare(t, used, method, want, got)
 				}
 				for _, method := range slices.Sorted(maps.Keys(expressions)) {
 					t.Run("anonymous/"+method, func(t *testing.T) {
@@ -251,11 +276,19 @@ func TestDuplicateFuzzyPanelsNativeRoutes(t *testing.T) {
 			})
 		}
 	}
-	if !t.Failed() {
+	// Every group that can consume a pin runs in the same top-level test.
+	// Check the full inventory after its route workers have joined.
+	if !withResiduals {
+		return
+	}
+	t.Cleanup(func() {
+		if t.Failed() {
+			return
+		}
 		for key := range residuals {
-			if !used[key] {
+			if !slices.ContainsFunc(usedByRoute, func(used map[string]bool) bool { return used[key] }) {
 				t.Errorf("unused residual %s", key)
 			}
 		}
-	}
+	})
 }

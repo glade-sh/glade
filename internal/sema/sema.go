@@ -23,12 +23,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v106"
+const SemanticABI = "sema-v107"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v83"
+const PlatformABI = "salesforce-platform-v84"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -67,6 +67,7 @@ type Analyzer struct {
 	// to the method token (dependent-class reports only).
 	nativeCallTokenRanges              bool
 	anonymousCommunityCaseDeleteDenied bool
+	anonymousConstructorFieldHidden    func(string, string) bool
 	anonymousEnclosingMethods          map[string][]resolvedMember
 	known                              map[string]TypeReference
 	namedApexReferenceObjects          bool
@@ -78,6 +79,7 @@ type Analyzer struct {
 	depSourceNamespaces                map[string]bool
 	includePerformanceDiagnostics      bool
 	queryDeclaredObjects               []schema.Object
+	declaredDescribeObjects            func() storage.OrgState
 	visualforcePageNames               map[string]bool
 	visualforcePagesKnown              bool
 	sources                            *semaSources
@@ -127,6 +129,15 @@ func NewAnalyzer() *Analyzer {
 		known:          maps.Clone(semaBaseKnownTypes()),
 		canonicalNames: newSemaCanonicalNames(semaAnalysisCanonicalNameLimit),
 	}
+}
+
+func (a *Analyzer) buildDeclaredDescribeObjects() storage.OrgState {
+	org := storage.NewOrgState()
+	org.Namespace = a.namespace
+	for _, declared := range a.queryDeclaredObjects {
+		org.Objects[declared.Name] = storage.ObjectState{}
+	}
+	return org
 }
 
 var semaBaseKnownTypesCache struct {
@@ -208,6 +219,13 @@ func (a *Analyzer) analyzeWithOptions(index typesys.Index, opts AnalyzeOptions, 
 // analyzeWithOptionsIncremental is analyzeWithOptions with an optional
 // incremental run. A nil run is the plain analysis.
 func (a *Analyzer) analyzeWithOptionsIncremental(index typesys.Index, opts AnalyzeOptions, recorder *perfRecorder, incr *incrementalRun) (result Result) {
+	if opts.Diagnostics {
+		a.declaredDescribeObjects = sync.OnceValue(a.buildDeclaredDescribeObjects)
+	}
+	return a.analyzeInContext(index, opts, recorder, incr)
+}
+
+func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, recorder *perfRecorder, incr *incrementalRun) (result Result) {
 	a.prepareAnalysisContext(index, opts, recorder)
 	if incr != nil && incr.prev != nil {
 		a.sources.previousFacts = incr.prev.sourceFacts
@@ -276,7 +294,7 @@ func (a *Analyzer) analyzeWithOptionsIncremental(index typesys.Index, opts Analy
 		result.Diagnostics = append(result.Diagnostics, a.checkInheritanceContractsWithView(index, typeMemberView, recorder)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkSchemaReferences(index)...)
 		queryStarted := recorder.beginPhase()
-		result.Diagnostics = append(result.Diagnostics, a.checkQuerySemantics(index)...)
+		result.Diagnostics = mergeQueryDiagnostics(index, result.Diagnostics, a.checkQuerySemantics(index))
 		if recorder != nil {
 			recorder.endPhase(&recorder.counters.QuerySemantics, queryStarted)
 		}
@@ -495,9 +513,14 @@ func downgradeSourceDependencySemanticDiagnostics(index typesys.Index, diagnosti
 		if out[i].Severity != diagnostic.Error {
 			continue
 		}
+		// A package can only supply a missing custom object in its own namespace.
+		if object := out[i].SchemaObject; out[i].Code == "GLADESEMA013" && object != "" && !a.deps[normalizeName(semaNamespaceFromAPIName(object))] {
+			continue
+		}
 		// A file that never names a loaded source dependency, directly or
 		// through its supertypes, cannot be made incomplete by that source.
-		if scope.localToFile(out[i]) {
+		// A return attributed to a resolved local publisher is also definitive.
+		if scope.localToFile(out[i]) || (out[i].Code == "GLADESEMA019" && out[i].IncompatibleMethodOwner != "") {
 			continue
 		}
 		// Same-owner declaration/member collisions must stay hard errors even when
@@ -1389,7 +1412,9 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 		value := trimSemaArg(body, match[1], semaLocalInitializerEnd(body, match[1]))
 		bindings := scopes.flatAtCopy(value.start)
 		valueType := semaResolveConstructedExpressionType(model, typ.Name, value.text, bindings)
-		if valueType != "" && valueType != "null" && !(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) && semaPaymentFlowResponseAssignment(typ, model, resolvedTypeName, valueType)) && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
+		paymentResponse := semaPaymentFlowResponseAssignment(typ, model, resolvedTypeName, valueType) &&
+			(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) || semaReceiverExprResolvesFieldPath(value.text, bindings, model))
+		if valueType != "" && valueType != "null" && !paymentResponse && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
 			message := fmt.Sprintf("%s %q initializes %s local %q with %s", member.Kind, member.Name, typeName, name, valueType)
 			code := "GLADESEMA018"
 			message = semaRelationshipAssignmentMessage(resolvedTypeName, valueType, value.text, bindings, model, message)
@@ -3008,12 +3033,27 @@ func semaArgsMatch(params, args []string, model *semaTypeMemberView) bool {
 
 func collectionCallDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, method string, argc, start, end int, source string) diagnostic.Diagnostic {
 	return diagnostic.Diagnostic{
-		Severity: diagnostic.Error,
-		Code:     "GLADESEMA023",
-		Message:  fmt.Sprintf("%s %q has invalid collection call %q with %d argument(s)", member.Kind, member.Name, method, argc),
-		File:     typ.File,
-		Range:    semaRange(source, start, end),
+		Severity:     diagnostic.Error,
+		Code:         "GLADESEMA023",
+		Message:      fmt.Sprintf("%s %q has invalid collection call %q with %d argument(s)", member.Kind, member.Name, method, argc),
+		File:         typ.File,
+		Range:        semaRange(source, start, end),
+		CallTokenEnd: semaCallTokenEnd(source, end-len(method), method),
 	}
+}
+
+// semaCallTokenEnd identifies the method token even when the displayed
+// diagnostic uses a different source range.
+func semaCallTokenEnd(source string, start int, method string) int {
+	end := start + len(method)
+	if method == "" || start < 0 || end > len(source) || !strings.EqualFold(source[start:end], method) ||
+		(start > 0 && isApexIdentifierChar(source[start-1])) {
+		return 0
+	}
+	if next := semaQueryStart(source, end); next < len(source) && source[next] == '(' {
+		return end
+	}
+	return 0
 }
 
 func collectionConstructorDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, typeName string, argc, start int, source string) diagnostic.Diagnostic {
@@ -3302,41 +3342,7 @@ func semaChainedCallReceiverWithWork(body string, callStart int, scope map[strin
 	if receiverType == "" {
 		return "", "", false
 	}
-	method := body[methodStart:methodEnd]
-	if (receiverType == "Schema.Address" || receiverType == "System.Address") && strings.EqualFold(method, "getState") {
-		group, getter, args, ok := splitLastSemaCall(receiverExpr)
-		if ok && strings.EqualFold(getter, "getDeliverToAddress") && len(args) == 0 {
-			if args, ok := callArgumentsAt(body, methodEnd); ok && len(args) == 0 {
-				receiverType = semaCartDeliveryStateAddressType(receiverType, inferSemaArgTypeWithModel(group, scope, model), model, currentType)
-			}
-		}
-	}
-	return receiverType, method, true
-}
-
-// Resolve the direct cart delivery getState() chain in the caller's API.
-// The catalog qualifies the getter as System.Address. API 66 retains the
-// unsupported record-getter diagnostic, while the price_controls and
-// calculator_route captures at 62, 67 and 68 use the compound value.
-func semaCartDeliveryStateAddressType(addressType, groupType string, model *semaTypeMemberView, callerType string) string {
-	if (addressType != "Schema.Address" && addressType != "System.Address") ||
-		!strings.EqualFold(groupType, "CartExtension.CartDeliveryGroup") || !model.namedApexReferenceObjects {
-		return addressType
-	}
-	caller, ok := model.lookupName(callerType)
-	if !ok {
-		return addressType
-	}
-	group, ok := model.lookupName(groupType)
-	if ok && group.platform {
-		switch caller.effectiveAPIVersion {
-		case "62.0", "67.0", "68.0":
-			return "System.Address"
-		case "66.0":
-			return "Schema.Address"
-		}
-	}
-	return addressType
+	return receiverType, body[methodStart:methodEnd], true
 }
 
 func semaReceiverProbeIsBounded(expr string) bool {

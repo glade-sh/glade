@@ -16,6 +16,7 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/soql"
@@ -194,6 +195,12 @@ type VM struct {
 	heapMapLiteral  *heapMapLiteral
 	heapSeen        *heapVisitSet
 	heapVerified    int
+	heapAccount     *heapAccount
+	heapWindow      bool // in an interpreted frame with observable writes
+	heapChanged     bool // a mutation in the current statement
+	// Reads priced by the current graph, consecutive graphs discarded before
+	// breaking even, and rebuilds left to skip (see heapAccountDiscarded).
+	heapAccountReads, heapAccountIdle, heapAccountHold int
 	// heapEvalSeq counts expression evaluations; heapCheck prices strict
 	// heap checks after simple statements (see heap_strict_cache.go).
 	heapEvalSeq uint64
@@ -257,6 +264,7 @@ type VM struct {
 	permAssignmentsPreexisting bool
 	localAsyncJobs             []AsyncJob
 	localAsyncSeq              int
+	platformEventPublisher     uint64
 	flowAsyncSeq               uint64
 	flowPathSavepoints         map[string]uint64
 	runningProcessRecords      map[storage.ID]int
@@ -265,16 +273,17 @@ type VM struct {
 	localAsyncChain            bool
 	rejectAsyncActions         bool
 	isolateAsyncJobFailures    bool
-	localAsyncSavepoints       map[string]localAsyncSavepoint
+	asyncLedger                asyncLedger
 	asyncActionViolation       bool
 	executionUser              Value
 	// Captured once from the runner's initial org, before test setup inserts.
 	// Clones share this immutable ID set; EnableTestContext must not recapture it.
+	testExistingRecordIDs         map[storage.ID]struct{}
 	testDocumentBaseline          map[storage.ID]struct{}
 	testReportBaseline            map[storage.ID]struct{}
 	testReportSource              map[string]storage.ObjectState
 	reportSource                  map[string]storage.ObjectState
-	reportTransactionDepth        int
+	reportTransactionActive       bool
 	reportInvalidSavepointOrder   int
 	testDashboardBaseline         map[storage.ID]struct{}
 	testStandardPricebookBaseline map[storage.ID]struct{}
@@ -282,7 +291,9 @@ type VM struct {
 	// Traversals belong to this VM, independently of method frames and clones.
 	activeCollectionTraversals        map[collectionTraversalKey]int
 	enhancedCollectionTraversals      map[collectionTraversalKey]int
+	explicitListIterators             map[uint64]int
 	collectionTraversalMutationEpochs map[uint64]uint64
+	legacySetTraversal                *legacySetTraversal
 	// Auth validation failures belong to this runtime, never a shared template.
 	authTotpFailures map[string]int
 	// --- Governor limits ---
@@ -302,9 +313,11 @@ type VM struct {
 	nowSpin             int
 	nowWork             int
 
-	testClockStart    time.Time
-	hasTestClockStart bool
-	blobPDFSequence   uint64
+	testClockStart        time.Time
+	hasTestClockStart     bool
+	testHeapBaselineBytes int
+	blobPDFDepth          int
+	blobPDFSequence       uint64
 
 	// --- Async/queueable scheduling ---
 	currentAsyncKind             string
@@ -459,6 +472,7 @@ type VM struct {
 	describeCache               map[describeCacheKey]Value
 	fieldDescribeCache          map[describeCacheKey]Value
 	standardAPI68Memo           *standardAPI68ProfileMemo
+	globalDescribeOmission      *globalDescribeOmission
 	globalDescribeCache         *Value
 	globalDescribeVersionCaches map[string]*Value
 	// eagerGlobalDescribe completes a lazy spread before the global describe
@@ -494,6 +508,7 @@ type VM struct {
 	loadedChildRelCache          *loadedChildRelationshipLookupCache
 	lazyChildRelCache            *lazyChildRelationshipLookupCache
 	childDescribePlan            *childDescribePlan
+	preparedChildTargets         *childDescribeTargets
 	childRelCandidates           *childRelationshipCandidateIndex
 	objectNameCache              map[objectNameLookupKey]objectNameLookup
 	recentlyViewed               map[string]map[storage.ID]recentlyViewedEntry
@@ -773,6 +788,7 @@ type Result struct {
 }
 
 type CapturedEmail struct {
+	immediateEventSeq            uint64
 	Kind                         string            `json:"kind"`
 	ToAddresses                  []string          `json:"toAddresses,omitempty"`
 	CcAddresses                  []string          `json:"ccAddresses,omitempty"`
@@ -842,6 +858,7 @@ type RuntimeError struct {
 	reportPlatformFaultType    bool
 	callStackLimit             bool
 	builtinUnexpectedException bool
+	charEscapeFault            bool
 	// Preserve the Apex message before adding local diagnostic context.
 	exceptionMessage      *string
 	fromClassInstance     bool
@@ -873,6 +890,10 @@ func (e *RuntimeError) ReportsPlatformFaultType() bool {
 // TestResultMessageOnly reports whether native named test results omit the
 // exception type for this platform fault.
 func (e *RuntimeError) TestResultMessageOnly() bool { return e.testResultMessageOnly }
+
+// CharEscapeFault identifies the uncatchable String.getChars failure for a
+// malformed escape. Apex REST reports it with its Apex stack.
+func (e *RuntimeError) CharEscapeFault() bool { return e.charEscapeFault }
 
 // BuiltinUnexpectedException reports the origin of an unqualified platform exception.
 func (e *RuntimeError) BuiltinUnexpectedException() bool { return e.builtinUnexpectedException }
@@ -969,28 +990,35 @@ func (e *RuntimeError) CapturedAnonymousFailure() (message string, line int) {
 }
 
 type anonymousCollectionMutationError struct {
-	cause error
-	line  int
+	cause    error
+	line     int
+	iterator bool
 }
 
 func (e *anonymousCollectionMutationError) Error() string { return e.cause.Error() }
 func (e *anonymousCollectionMutationError) Unwrap() error { return e.cause }
 
-func (vm *VM) locateAnonymousCollectionMutation(err error) error {
+func (vm *VM) locateAnonymousCollectionMutation(err error, iterator bool) error {
 	if !vm.anonymousEntry || vm.currentMethod.Name != "" || vm.currentTrigger || !vm.hasStatement {
 		return err
 	}
-	return &anonymousCollectionMutationError{cause: err, line: vm.currentStatement.Line}
+	return &anonymousCollectionMutationError{cause: err, line: vm.currentCallLine(), iterator: iterator}
 }
 
-// AnonymousCollectionMutationLine reports the failing statement for a
-// direct anonymous collection mutation measured on Tooling GET API 68.0.
-func AnonymousCollectionMutationLine(err error) int {
+// AnonymousCollectionMutationLocation reports the method-token coordinate
+// and native stack projection for a direct Tooling GET collection failure.
+func AnonymousCollectionMutationLocation(err error) (int, string) {
 	var mutation *anonymousCollectionMutationError
-	if errors.As(err, &mutation) {
-		return mutation.line
+	if !errors.As(err, &mutation) {
+		return 0, ""
 	}
-	return 0
+	frame := StackFrame{Symbol: "AnonymousBlock", Line: mutation.line}
+	frames := []StackFrame{frame}
+	if mutation.iterator {
+		// Native cursor checks report both iterator and caller at this call.
+		frames = append(frames, frame)
+	}
+	return mutation.line, apexStackTraceString(frames)
 }
 
 // A system method has its own reported line. Apex frames are recorded as the
@@ -1044,6 +1072,7 @@ func unsupportedCallError(callee string) error {
 }
 
 type testExecutionEntry struct {
+	heapBase  int
 	className string
 	file      string
 	depth     int
@@ -1137,12 +1166,9 @@ type eventPublishCallback struct {
 	Fail       bool
 }
 
-type localAsyncSavepoint struct {
-	pending      []AsyncJob
-	jobsConsumed int
-}
-
 type AsyncJob struct {
+	anonymousFutureAPI string
+
 	// RunAsUser holds the principal inherited from the event subscriber or runAs.
 	RunAsUser Value
 
@@ -1153,6 +1179,9 @@ type AsyncJob struct {
 
 	// Shared by a pending Queueable and savepoints that captured its payload.
 	replayWritesOnRollback *bool
+
+	// ledgerSeq identifies a queued callback to the async ledger.
+	ledgerSeq uint64
 
 	ID                  string
 	Kind                string
@@ -1169,10 +1198,14 @@ type AsyncJob struct {
 	Deferred            bool
 	// EventSeq orders pending platform-event deliveries against savepoints.
 	eventRecords            []storage.Record
+	toolingEventSubscriber  *storage.Record
+	eventApexBatch          uint64
 	EventSeq                uint64
 	EventPublishImmediately bool
 	// Finish-created schedules remain eligible between stopTest drain passes.
 	RunAtTestStop bool
+	// Direct subscriber jobs from explicit delivery after stopTest run at method completion.
+	postStopSubscriberJob bool
 
 	// Direct submissions retain the observed phase state at a batch fault.
 	DirectBatchSubmission bool
@@ -1330,6 +1363,7 @@ func (vm *VM) CloneRuntimeFrozenShared(stdout io.Writer) *VM {
 
 func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	clone := newVM(stdout, vm.perfRecorder)
+	clone.testHeapBaselineBytes = vm.testHeapBaselineBytes
 	clone.testClockStart = vm.testClockStart
 	clone.hasTestClockStart = vm.hasTestClockStart
 	if clone.hasTestClockStart {
@@ -1491,6 +1525,7 @@ func (vm *VM) cloneRuntime(stdout io.Writer, shareFrozenStatics bool) *VM {
 	clone.managedFeatureParameters = copyFeatureParameterMetadataMap(vm.managedFeatureParameters)
 	clone.managedFeatureValues = copyValueMap(vm.managedFeatureValues)
 	clone.isolationJournal = vm.isolationJournal
+	clone.testExistingRecordIDs = vm.testExistingRecordIDs
 	clone.testDocumentBaseline = vm.testDocumentBaseline
 	clone.testReportBaseline = vm.testReportBaseline
 	clone.testReportSource = vm.testReportSource
@@ -2240,6 +2275,9 @@ func (vm *VM) SetCurrentPageURLNull() {
 }
 
 func (vm *VM) SetOrg(org *storage.OrgState) {
+	if vm.testContext != nil && vm.Org != org {
+		vm.SetTestExistingRecordIDs(org)
+	}
 	vm.lazySingleInstalls = 0
 	vm.knowledgeIssuedParents = nil
 	vm.localeCase = localeCaseCache{}
@@ -2766,6 +2804,16 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 		engine.ChangeObserver = vm.observeChangeDataCapture
 		engine.ChangeCheckpoint = vm.changeDataCaptureCheckpoint
 	}
+	// A DML snapshot can replace independent subscriber writes even inside a
+	// publisher journal. Restore the captures from that same snapshot.
+	engine.SnapshotSideEffects = func() func() {
+		emails := slices.Clone(vm.capturedEmails)
+		async := vm.asyncMark()
+		return func() {
+			vm.capturedEmails = emails
+			vm.rollbackAsyncTo(async, false)
+		}
+	}
 	engine.IsolationJournal = vm.isolationJournal
 	engine.RecordCreations = vm.recordCreationState()
 	engine.LookupHistoryScope = vm.lookupHistoryState()
@@ -2783,6 +2831,13 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 	}
 	engine.FlowFaultDetail = vm.flowApexFaultDetail
 	engine.FlowFaultInTest = func() bool { return vm.testContext != nil }
+	sharingVisible := func(objectName string, record storage.Record) bool {
+		return vm.userModeRecordVisible(objectName, record, vm.currentUserID())
+	}
+	engine.SharingRecordVisible = sharingVisible
+	engine.UserModeRecordVisible = func(objectName string, record storage.Record) bool {
+		return vm.currentUserObjectPermission(objectName, "isAccessible") && sharingVisible(objectName, record)
+	}
 	engine.ApexSourceVersion = vm.currentMethod.APIVersion
 	if engine.ApexSourceVersion == "" && vm.Org != nil {
 		engine.ApexSourceVersion = vm.Org.APIVersion
@@ -2814,7 +2869,7 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 	engine.FlowPathEnqueuer = vm.enqueueFlowAsyncPath
 	engine.DeleteSideEffectCheckpoint = func() func() {
 		snapshot := vm.snapshotSideEffects()
-		return func() { vm.restoreSideEffects(snapshot) }
+		return func() { vm.restoreSideEffects(snapshot, true) }
 	}
 	if vm.currentAsyncKind == "FlowAsyncPath" {
 		vm.configureFlowAsyncPathEngine(&engine, result)
@@ -3292,7 +3347,7 @@ func flowActionTargetName(action storage.FlowAction) string {
 	return strings.TrimSpace(action.ActionName)
 }
 
-func (vm *VM) applyDeferredAutomation(engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+func (vm *VM) applyDeferredAutomation(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
 	if engine == nil {
 		return nil
 	}
@@ -3300,7 +3355,6 @@ func (vm *VM) applyDeferredAutomation(engine *dml.Engine, records, oldRecords []
 	if handled, err := vm.applyProcessObjectAutomation(engine, records, oldRecords, allOrNone, rollback, result); handled {
 		return err
 	}
-	sideEffects := vm.snapshotSideEffects()
 	// The native bulk capture uses atomic inserts. Partial-save scheduling
 	// retains its existing per-record path.
 	if allOrNone {
@@ -3344,17 +3398,16 @@ func (vm *VM) applyDeferredAutomation(engine *dml.Engine, records, oldRecords []
 				before = append(before, old)
 				positions = append(positions, i)
 			}
-			return vm.refireAutomationUpdateTriggerBatch(changed, before, positions, len(records), rule, allOrNone, rollback, result)
+			return vm.refireAutomationUpdateTriggerBatch(insertSize == len(records), changed, before, positions, len(records), rule, result)
 		})
 		if handled && err == nil && len(refireIDs) > 0 {
-			err = vm.refireAutomationUpdateTriggersFor(records[0].Object, refireIDs, refireOld, allOrNone, rollback, result)
+			err = vm.refireAutomationUpdateTriggersFor(records[0].Object, refireIDs, refireOld, result)
 		}
 		if handled {
 			if err != nil && allOrNone {
 				if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 					return rollbackErr
 				}
-				vm.restoreSideEffects(sideEffects)
 				appendTrace(result, "apex.automation.rollback", "apex.automation", map[string]any{
 					"count": len(records), "reason": err.Error(),
 				})
@@ -3378,7 +3431,6 @@ func (vm *VM) applyDeferredAutomation(engine *dml.Engine, records, oldRecords []
 				if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 					return rollbackErr
 				}
-				vm.restoreSideEffects(sideEffects)
 				appendTrace(result, "apex.automation.rollback", "apex.automation", map[string]any{
 					"object": record.Object,
 					"id":     string(record.ID),
@@ -3392,12 +3444,11 @@ func (vm *VM) applyDeferredAutomation(engine *dml.Engine, records, oldRecords []
 			if i < len(oldRecords) {
 				oldRecord = oldRecords[i]
 			}
-			if err := vm.refireAutomationUpdateTriggers(record.Object, record.ID, oldRecord, allOrNone, rollback, result); err != nil {
+			if err := vm.refireAutomationUpdateTriggers(record.Object, record.ID, oldRecord, result); err != nil {
 				if allOrNone {
 					if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 						return rollbackErr
 					}
-					vm.restoreSideEffects(sideEffects)
 				}
 				return err
 			}
@@ -3417,11 +3468,11 @@ func cloneStorageRecords(records []storage.Record) []storage.Record {
 	return out
 }
 
-func (vm *VM) refireAutomationUpdateTriggers(objectName string, id storage.ID, oldRecord storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
-	return vm.refireAutomationUpdateTriggersFor(objectName, []storage.ID{id}, []storage.Record{oldRecord}, allOrNone, rollback, result)
+func (vm *VM) refireAutomationUpdateTriggers(objectName string, id storage.ID, oldRecord storage.Record, result *Result) error {
+	return vm.refireAutomationUpdateTriggersFor(objectName, []storage.ID{id}, []storage.Record{oldRecord}, result)
 }
 
-func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage.ID, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage.ID, oldRecords []storage.Record, result *Result) error {
 	if vm == nil || vm.Org == nil || objectName == "" || len(ids) == 0 {
 		return nil
 	}
@@ -3463,11 +3514,6 @@ func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage
 		return dmlExceptionFromTriggerError("update", err)
 	}
 	if hasDMLFailures(failures) {
-		if allOrNone {
-			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-				return rollbackErr
-			}
-		}
 		return fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failures[0].Error)
 	}
 	if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
@@ -3482,12 +3528,12 @@ func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage
 // The captured action-output Flow finishes all selected record writes before
 // refiring update triggers on the batch. Snapshot the stored records together
 // so nested trigger DML cannot make a later record's new image stale.
-func (vm *VM) refireAutomationUpdateTriggerBatch(records, oldRecords []storage.Record, positions []int, inputCount int, rule storage.FlowRule, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+func (vm *VM) refireAutomationUpdateTriggerBatch(completeInsert bool, records, oldRecords []storage.Record, positions []int, inputCount int, rule storage.FlowRule, result *Result) error {
 	if vm == nil || vm.Org == nil || len(records) == 0 {
 		return nil
 	}
 	if len(records) == 1 {
-		return vm.refireAutomationUpdateTriggers(records[0].Object, records[0].ID, oldRecords[0], allOrNone, rollback, result)
+		return vm.refireAutomationUpdateTriggers(records[0].Object, records[0].ID, oldRecords[0], result)
 	}
 	objectName := records[0].Object
 	if canonical, ok := vm.resolveObjectName(objectName); ok {
@@ -3529,7 +3575,7 @@ func (vm *VM) refireAutomationUpdateTriggerBatch(records, oldRecords []storage.R
 		return dmlExceptionFromTriggerError("update", err)
 	}
 	if hasDMLFailures(failures) {
-		captured, capturedOK := flowRefireCapturedTriggerFailure(failures, current, currentPositions, inputCount, rule)
+		captured, capturedOK := flowRefireCapturedTriggerFailure(completeInsert, failures, current, currentPositions, inputCount, rule)
 		// The caller owns rollback for an error from the batch callback. A
 		// second restore of a temporary journal would replace the org with the
 		// unused snapshot and lose metadata for the next DML statement.
@@ -3547,10 +3593,10 @@ func (vm *VM) refireAutomationUpdateTriggerBatch(records, oldRecords []storage.R
 	return nil
 }
 
-// Native Flow sources 62-67 capture a single record-level trigger rejection
+// Native Flow sources 50-68 capture a single record-level trigger rejection
 // during an atomic 2-200 record action-output refire. Other error shapes
 // retain the existing workflow failure handling until captured.
-func flowRefireCapturedTriggerFailure(failures []dml.Result, records []storage.Record, positions []int, inputCount int, rule storage.FlowRule) (error, bool) {
+func flowRefireCapturedTriggerFailure(completeInsert bool, failures []dml.Result, records []storage.Record, positions []int, inputCount int, rule storage.FlowRule) (error, bool) {
 	if inputCount < 2 || inputCount > 200 || len(records) < 2 || len(failures) != len(records) || len(positions) != len(records) || strings.TrimSpace(rule.Label) == "" {
 		return nil, false
 	}
@@ -3559,12 +3605,13 @@ func flowRefireCapturedTriggerFailure(failures []dml.Result, records []storage.R
 			return nil, false
 		}
 	}
-	plainMessage := false
-	switch rule.APIVersion {
-	case "62.0", "63.0", "64.0", "65.0", "66.0":
-		plainMessage = true
-	case "67.0":
-	default:
+	// The extended version matrix covers complete insert statements. A
+	// chunk or process cohort has local positions, not statement indexes.
+	if !completeInsert && !slices.Contains([]string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"}, rule.APIVersion) {
+		return nil, false
+	}
+	api, ok := apexversion.Major(rule.APIVersion)
+	if !ok || api < 50 || api > 68 {
 		return nil, false
 	}
 	index := -1
@@ -3583,18 +3630,27 @@ func flowRefireCapturedTriggerFailure(failures []dml.Result, records []storage.R
 		return nil, false
 	}
 	prefix := fmt.Sprintf("We can't save this record because the “%s” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: ", rule.Label)
-	if plainMessage {
+	if api < 67 {
 		detail.Message = prefix + "This error occurred when the flow tried to update records: " + detail.StatusCode + ": " + detail.Message + ". You can look up ExceptionCode values in the SOAP API Developer Guide."
 	} else {
 		detail.Message = prefix + "The flow tried to update these records: " + apexIDTo18(string(records[index].ID)) + ". This error occurred: " + detail.StatusCode + ": " + detail.Message + ". You can look up ExceptionCode values in the <a href='https://developer.salesforce.com/docs/atlas.en-us.api.meta/api/sforce_api_calls_concepts_core_data_objects.htm#'>SOAP API Developer Guide</a>."
 	}
+	// At Flow API 50 a failed refire reports the error on each participating
+	// record. API 51 and later report only the original rejected record.
+	errorPositions := positions[index : index+1]
+	if api == 50 {
+		errorPositions = positions
+	}
 	results := make([]dml.Result, inputCount)
-	results[positions[index]] = dml.Result{Error: detail.Message, StatusCode: detail.StatusCode, Errors: []dml.Error{detail}}
+	rowError := dml.Result{Error: detail.Message, StatusCode: detail.StatusCode, Errors: []dml.Error{detail}}
+	for _, position := range errorPositions {
+		results[position] = rowError
+	}
 	err := rowDMLException("insert", results, nil)
 	if thrown, ok := err.(*apexThrowError); ok {
 		values := thrown.value.Fields["__dmlErrors"]
-		if len(values.List) == 1 {
-			values.List[0].Fields["fieldTokens"] = Null
+		for _, row := range values.List {
+			row.Fields["fieldTokens"] = Null
 		}
 	}
 	return err, true
@@ -3609,11 +3665,28 @@ func (vm *VM) snapshotSideEffects() sideEffectSnapshot {
 	}
 }
 
-func (vm *VM) restoreSideEffects(snapshot sideEffectSnapshot) {
+func (vm *VM) restoreSideEffects(snapshot sideEffectSnapshot, journalRollback bool) {
 	vm.restoreChangeDataCapture(snapshot.changeJournal)
-	vm.capturedEmails = append([]CapturedEmail(nil), snapshot.capturedEmails...)
-	snapshot.recordCreations.restore()
-	vm.rollbackFlowPathsAfter(snapshot.flowPathMark)
+	if journalRollback {
+		vm.restoreCapturedEmails(snapshot.capturedEmails, snapshot.flowPathMark)
+	} else {
+		// Replacing the full org also replaces the subscriber's independently stored email.
+		vm.capturedEmails = slices.Clip(snapshot.capturedEmails)
+	}
+	snapshot.recordCreations.restoreAfterOrgRollback(journalRollback)
+}
+
+// An immediately published event's subscriber commits separately from its publisher.
+func (vm *VM) restoreCapturedEmails(before []CapturedEmail, mark uint64) {
+	restored := slices.Clip(before)
+	if vm.flowAsyncSeq > mark {
+		for _, email := range vm.capturedEmails {
+			if email.immediateEventSeq > mark {
+				restored = append(restored, email)
+			}
+		}
+	}
+	vm.capturedEmails = restored
 }
 
 func (vm *VM) RegisterTrigger(trigger Trigger) error {
@@ -3668,6 +3741,9 @@ func (vm *VM) EnableTestContext() {
 	vm.ensureAsyncObjects()
 	storage.SetProjectEventSubscriberTestPositions(vm.Org)
 	vm.restoreChangeDataCaptureTestSetup()
+	if vm.testExistingRecordIDs == nil && vm.Org != nil {
+		vm.SetTestExistingRecordIDs(vm.Org)
+	}
 }
 
 func (vm *VM) SetTestSeeAllData(enabled bool) {
@@ -3676,6 +3752,22 @@ func (vm *VM) SetTestSeeAllData(enabled bool) {
 	}
 	vm.testContext.SeeAllData = enabled
 	vm.testContext.SeeAllDataSet = true
+}
+
+// SetTestExistingRecordIDs snapshots the rows that predate the entire test,
+// including its setup methods. Test VM clones share these immutable IDs.
+func (vm *VM) SetTestExistingRecordIDs(org *storage.OrgState) {
+	vm.testExistingRecordIDs = nil
+	if org == nil {
+		return
+	}
+	ids := make(map[storage.ID]struct{})
+	for _, object := range org.Objects {
+		for id := range object.Records {
+			ids[storage.IDIdentityKey(id)] = struct{}{}
+		}
+	}
+	vm.testExistingRecordIDs = ids
 }
 
 // SetTestPrivateRecordBaseline records the private custom rows present before
@@ -4022,9 +4114,7 @@ func (vm *VM) executeTestInClass(program ir.Program, className, file string) (Re
 }
 
 func (vm *VM) execute(program ir.Program, className string) (result Result, err error) {
-	previousPDFSequence := vm.blobPDFSequence
-	vm.blobPDFSequence = 0
-	defer func() { vm.blobPDFSequence = previousPDFSequence }()
+	defer vm.enterAsyncLedgerHost()()
 	vm.matcherInputCache.reset()
 	defer vm.matcherInputCache.release()
 	vm.invalidateHeapCheckCache()
@@ -4219,10 +4309,16 @@ func (vm *VM) EnableDeferredFutures() {
 	vm.isolateAsyncJobFailures = true
 }
 
-// DrainDeferredFutures runs futures after a successful caller transaction.
-// Jobs already queued by other APIs retain their drain policy.
-func (vm *VM) DrainDeferredFutures() (ran bool, err error) {
+// DrainDeferredFutures runs futures after a successful caller transaction and
+// collects their output into result, the caller's. Jobs already queued by
+// other APIs retain their drain policy.
+func (vm *VM) DrainDeferredFutures(result *Result) (ran bool, err error) {
+	defer vm.enterAsyncLedgerHost()()
 	defer recoverJSONConversionError(&err)
+	if result == nil {
+		result = &Result{}
+	}
+	defer vm.syncResultCapturedEmails(result)
 	var futures []AsyncJob
 	for _, job := range vm.localAsyncJobs {
 		if job.Kind == "Future" {
@@ -4239,25 +4335,26 @@ func (vm *VM) DrainDeferredFutures() (ran bool, err error) {
 		vm.localAsyncJobs = append(pending, vm.localAsyncJobs...)
 		vm.isolateAsyncJobFailures = isolate
 	}()
-	result := &Result{}
 	if vm.testContext != nil {
 		return true, vm.drainTestAsync(result)
 	}
 	// Deferred futures have no durable worker, so their callbacks share the
 	// synchronous callback budget.
-	if err := vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, false, nil, true); err != nil {
+	if err := vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, false, asyncPersistence{}, drainBounded); err != nil {
 		return true, err
 	}
 	// The host is about to save the org and discard the VM. Run delayed
 	// batches submitted in this drain before their payloads are lost.
 	if vm.nextDrainableAsyncJobIndex(vm.localAsyncJobs, 0, true) >= 0 {
-		return true, vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, nil, true)
+		return true, vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, asyncPersistence{}, drainBounded)
 	}
 	return true, nil
 }
 
 func (vm *VM) DrainAsync(result *Result) (err error) {
+	defer vm.enterAsyncLedgerHost()()
 	defer recoverJSONConversionError(&err)
+	defer vm.syncResultCapturedEmails(result)
 	if vm.testContext != nil {
 		return vm.drainTestAsync(result)
 	}
@@ -4268,9 +4365,76 @@ func (vm *VM) DrainAsync(result *Result) (err error) {
 // submitting transaction. It persists failed jobs and drains eligible siblings
 // before reporting Queueable or scheduled callback errors. Batch Apex and
 // deferred future failures are reported on their job records.
-func (vm *VM) DrainCommittedAsync(result *Result, persistFailure func() error) (err error) {
+func (vm *VM) DrainCommittedAsync(result *Result, persistFailure func() error) error {
+	return vm.drainCommittedAsync(result, persistFailure, drainBounded)
+}
+
+// DrainAsyncBeforeCommit runs callbacks on the private org before the host
+// saves the submission. Callback failures are reported on their job records.
+func (vm *VM) DrainAsyncBeforeCommit(result *Result, toolingSubscriber *storage.Record) error {
+	reconcile := func() error { return dml.ReconcileCriteriaSharing(vm.Org) }
+	if err := reconcile(); err != nil {
+		return err
+	}
+	if toolingSubscriber != nil {
+		for i := range vm.localAsyncJobs {
+			job := &vm.localAsyncJobs[i]
+			if job.Kind == platformEventFlowJobKind && !job.EventPublishImmediately {
+				job.toolingEventSubscriber = toolingSubscriber
+			}
+		}
+	}
+	return vm.drainCommittedAsync(result, reconcile, drainBeforeCommit)
+}
+
+func (vm *VM) drainCommittedAsync(result *Result, persistFailure func() error, mode asyncDrainMode) (err error) {
+	defer vm.enterAsyncLedgerHost()()
 	defer recoverJSONConversionError(&err)
-	return vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, persistFailure, true)
+	defer vm.syncResultCapturedEmails(result)
+	return vm.drainAsyncJobsFrom(result, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, asyncPersistence{checkpoint: persistFailure}, mode)
+}
+
+// A drain's callbacks send and roll back messages after Execute returned.
+// The host serializes the drained result, so it carries the VM's captures.
+func (vm *VM) syncResultCapturedEmails(result *Result) {
+	if result != nil {
+		result.CapturedEmails = slices.Clone(vm.capturedEmails)
+	}
+}
+
+// DrainAndPersistAsync saves each callback before running its siblings. On a
+// save error the host must restore the last committed org before returning.
+func (vm *VM) DrainAndPersistAsync(save func() error) (err error) {
+	defer vm.enterAsyncLedgerHost()()
+	defer recoverJSONConversionError(&err)
+	var retryFailures []func() error
+	saveJob := func(job AsyncJob, outcome asyncJobOutcome) {
+		if err := save(); err != nil {
+			vm.rollbackAsyncTo(outcome.phaseMark, false)
+			if outcome.finalizerTransactions {
+				// The restored org already has the durable parent job status.
+				return
+			}
+			saveFailure := func() error {
+				if job.Kind == "ScheduledBatch" {
+					vm.recordCronTrigger(job, "Error")
+				}
+				vm.recordAsyncJob(job, "Failed", err.Error())
+				return save()
+			}
+			if saveFailure() != nil {
+				// Retry this status separately after the independent siblings.
+				retryFailures = append(retryFailures, saveFailure)
+			}
+		}
+	}
+	err = vm.drainAsyncJobsFrom(&Result{}, &vm.localAsyncJobs, 0, &vm.localAsyncDrain, &vm.localAsyncChain, true, asyncPersistence{checkpoint: save, saveJob: saveJob}, drainBounded)
+	for _, retry := range retryFailures {
+		if saveErr := retry(); saveErr != nil {
+			err = errors.Join(err, saveErr)
+		}
+	}
+	return err
 }
 
 type controlSignal string

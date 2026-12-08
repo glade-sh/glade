@@ -10,6 +10,8 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil/testshard"
 )
 
 func TestCIPackageManifestLoadsExactLivePackageSet(t *testing.T) {
@@ -430,6 +432,71 @@ func TestRunRejectsInvalidIndexAndMalformedDiscovery(t *testing.T) {
 			}
 			if stdout.Len() != 0 || stderr.Len() == 0 {
 				t.Fatalf("stdout/stderr = %q/%q", stdout.String(), stderr.String())
+			}
+		})
+	}
+}
+
+func TestInt6ShardPlanKeepsPredecessorAndUsesMeasuredWeights(t *testing.T) {
+	const table = "../../../internal/gladecli/testdata/shard_durations.json"
+	const pkg = "github.com/glade-sh/glade/internal/gladecli"
+	const parent = "TestInt6ProbeNativeConformance"
+	names := []string{"TestApplyTestMemoryLimitsAllocationCollectionCountRoute"}
+	for i := range 4 {
+		names = append(names, fmt.Sprintf("%sShard%d", parent, i))
+	}
+	measured, err := testshard.LoadDurationTable(table, pkg)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		name       string
+		previous   map[string]int64
+		useHistory bool
+	}{
+		{"cold", nil, false},
+		{"unreadable", nil, false},
+		{"parent only", map[string]int64{parent: 400000}, false},
+		{"predecessor", map[string]int64{parent: 400000, names[0]: 42}, true},
+		{"refreshed", map[string]int64{names[1]: 1985, names[0]: 42}, true},
+		{"stale neighbor", map[string]int64{"TestRetired": 10, names[1]: 1}, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			args := []string{"--package", pkg, "--shards", fmt.Sprint(len(names)), "--duration-table", table}
+			if tc.previous != nil {
+				var observed []string
+				for name := range tc.previous {
+					observed = append(observed, name)
+				}
+				history := bytes.Replace(validHistory(observed, tc.previous), []byte(apexTestPackage), []byte(pkg), 1)
+				path := filepath.Join(t.TempDir(), "history.json")
+				if err := os.WriteFile(path, history, 0600); err != nil {
+					t.Fatal(err)
+				}
+				args = append(args, "--history", path)
+			} else if tc.name == "unreadable" {
+				args = append(args, "--history", t.TempDir())
+			}
+			var stdout, stderr bytes.Buffer
+			if rc := run(args, strings.NewReader(strings.Join(names, "\n")), &stdout, &stderr); rc != 0 {
+				t.Fatalf("planner: %s", stderr.String())
+			}
+			var got plan
+			if err := json.Unmarshal(stdout.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if got.HistoryUsed != tc.useHistory {
+				t.Errorf("history used = %v", got.HistoryUsed)
+			}
+			for _, shard := range got.Shards {
+				name := shard.Tests[0]
+				want, ok := tc.previous[name]
+				if !ok || !tc.useHistory {
+					want, ok = measured[name]
+				}
+				if ok && shard.EstimatedDurationMillis != want {
+					t.Errorf("%s weight = %d, want %d", name, shard.EstimatedDurationMillis, want)
+				}
 			}
 		})
 	}

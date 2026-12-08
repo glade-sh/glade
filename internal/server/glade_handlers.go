@@ -46,6 +46,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			s.clearBulkIngestJobs()
 		}
 		if resetPlatform {
+			s.clearRecentUsers()
 			revokeServerTokens(s)
 		}
 		writeJSON(w, http.StatusOK, gladeResetPayload{
@@ -100,6 +101,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			return
 		}
 		if mode == fixtureLoadModeReplace {
+			s.clearRecentUsers()
 			s.clearBulkIngestJobs()
 			revokeServerTokens(s)
 		} else {
@@ -330,6 +332,9 @@ func applyResetScopes(org *storage.OrgState, scopes []string) (resetData, resetP
 }
 
 func removeAutomatedProcessUsers(org *storage.OrgState) {
+	if org == nil {
+		return
+	}
 	users, ok := org.Objects["User"]
 	if !ok || len(users.Records) == 0 {
 		return

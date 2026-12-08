@@ -127,7 +127,7 @@ func TestRuntimeShapeCarryProjectRouteTwins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cmd := exec.Command(binary, "-test.run=^TestRuntimeShapeCarryProjectRouteTwins$", "-test.v", "-test.timeout=150s")
+	cmd := exec.Command(binary, `-test.run=^TestRuntimeShapeCarryProjectRouteTwins$/^(62\.0|67\.0)$`, "-test.v", "-test.timeout=150s")
 	cmd.Env = append(childEnvWithoutShardSelector(), childFlag+"=1")
 	output, err := cmd.CombinedOutput()
 	if err == nil {

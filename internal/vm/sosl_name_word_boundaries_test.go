@@ -7,7 +7,7 @@ import (
 	"github.com/glade-sh/glade/internal/sosl"
 )
 
-// Keep unmeasured cases on the matcher path that preceded the indexed captures.
+// Check captured name-token controls alongside the unmeasured matcher boundaries.
 func TestSOSLNameTokenUnmeasuredBoundaries(t *testing.T) {
 	for _, tc := range []struct {
 		term, text  string
@@ -15,6 +15,12 @@ func TestSOSLNameTokenUnmeasuredBoundaries(t *testing.T) {
 		matched     bool
 		unsupported bool
 	}{
+		// Native anonymous sosl_name_tokens/org.tsv:122, :124, :142.
+		{"Beta", "AlphaBetamax", sosl.SearchScopeName, false, false},
+		{"runners", "Amberquartz runner", sosl.SearchScopeName, true, false},
+		{"bet", "Amberquartz Beta", sosl.SearchScopeName, true, false},
+		{"bet", "AlphaBetamax", sosl.SearchScopeName, false, false},
+		{`"bet"`, "AlphaBetamax", sosl.SearchScopeName, true, false}, // Preserve quoted substring matching.
 		{`"5551287"`, "+1 (415) 555-1287", sosl.SearchScopePhone, false, false},
 		{`"1287"`, "+1 (415) 555-1287", sosl.SearchScopePhone, true, false},
 		{"B*ta", "Baxeta", sosl.SearchScopeName, false, true},

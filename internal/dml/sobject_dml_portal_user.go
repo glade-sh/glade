@@ -97,6 +97,36 @@ func (e *Engine) afterInsertPortalUser(record storage.Record) {
 	})
 }
 
+// Reparenting removes the stored Plus-user share. Access to the new Account
+// follows the user's current Contact without creating another share row.
+func (e *Engine) removeReparentedPortalShares(before, after storage.Record) {
+	oldAccount := idFromStorageValue(before.Fields["AccountId"])
+	newAccount := idFromStorageValue(after.Fields["AccountId"])
+	if oldAccount == "" || storage.IDsEqual(oldAccount, newAccount) {
+		return
+	}
+	const object = "AccountShare"
+	shares := e.Org.Objects[object]
+	for id, share := range shares.Records {
+		if share.System.IsDeleted || share.Fields["RowCause"].String != "PortalImplicit" ||
+			!storage.IDsEqual(idFromStorageValue(share.Fields["AccountId"]), oldAccount) {
+			continue
+		}
+		userID := idFromStorageValue(share.Fields["UserOrGroupId"])
+		_, user, found := storage.LookupRecordByID(e.Org.Objects["User"].Records, userID)
+		if !found || !storage.IDsEqual(idFromStorageValue(user.Fields["ContactId"]), after.ID) {
+			continue
+		}
+		storage.EnsureMutableObjectRecords(e.Org, object)
+		shares = e.Org.Objects[object]
+		if e.IsolationJournal != nil {
+			e.IsolationJournal.RecordUpdate(object, id, share)
+		}
+		shares.DeleteRecord(id)
+		e.Org.Objects[object] = shares
+	}
+}
+
 func (e *Engine) insertPortalSetupRecord(objectName string, fields map[string]storage.Value) (storage.ID, bool) {
 	storage.EnsureStandardObject(e.Org, objectName)
 	e.recordJournalSequence(objectName)

@@ -1,0 +1,28 @@
+Existing native evidence from Salesforce saved Apex tests at
+c77222ea66b4b90826ec4b09bd19190e1f95c145 in
+advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G4.tsv.
+Rows 34, 36 and 37 group the native observation by saved class API.
+org.tsv expands each missing API from the native_observation column.
+The Fail outcome transports the result through a terminal assertion.
+
+messaging-status uses Database.insert(row, false) in the saved class at
+50.0 and 58.0, where Apex runs DML in system mode by default.
+API 62.0 and 67.0 system-mode rows are already retained in
+../nulls_order_messaging_conversation_boundary/org.tsv, lines 4 and 5.
+
+The WorkPlan classes match the retained standard_insert_validation
+work-plan-parent and work-plan-name probes. Their original fixtures cover
+the earlier versions. These rows supply both parent shapes with Name set,
+and the valid WorkOrder parent with Name omitted, from 54.0 through 68.0.
+
+Explicit system-mode capture for ledger row 457
+MessagingSessionSystemModeTest.cls supplied the synthetic probe and controls
+for ../g2p_session_system_mode/org.tsv. Its receipt records how the saved
+classes were versioned and how scratch deletion was verified.
+The independent capture in ../g2p_messaging_session_system_mode/org.tsv
+used the explicit SYSTEM_MODE overload at all 19 saved class versions.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 57 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

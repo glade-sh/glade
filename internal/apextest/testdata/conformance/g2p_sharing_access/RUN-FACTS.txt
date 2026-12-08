@@ -1,0 +1,5 @@
+Captured on 2026-12-02 UTC in one disposable Developer scratch org with Communities, ContactsToMultipleAccounts, networks and external profile user operations enabled. The Case and Lead overlays omitted externalSharingModel. Both explicitly set ReadWriteTransfer in the first phase. The second phase changed only Case to ReadWrite. EntityDefinition readback confirmed the active internal models before running the tests.
+
+Check-only Metadata API deployments ran all three methods at every Apex class API from 50.0 through 68.0. Each class used the adjacent synthetic source with its API major appended to the class name. The three assertion failures in each class transport observed values. The administrator count is a positive and negative control over the same three Lead IDs. The missing Lead was deleted in the test transaction. The named-user comparison assigns Lead read and edit through a permission set to one of two roleless Standard Users.
+
+The Developer scratch org was deleted. Its unique provisioning marker matched one ScratchOrgInfo record with status Deleted in its owning Dev Hub.

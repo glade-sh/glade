@@ -1054,7 +1054,7 @@ func runTestWithProgress(ctx context.Context, args []string, w io.Writer, progre
 		}); ok {
 			result = selectorRun
 		} else {
-			selection, err := changedSinceSelection(root, index, changedSince)
+			selection, err := changedSinceSelection(root, loadedProject, index, changedSince)
 			if err != nil {
 				return testreport.Run{}, err
 			}

@@ -22,7 +22,8 @@ func TestContactFlowModeNativeDeploy(t *testing.T) {
 			root := t.TempDir()
 			path := filepath.Join(root, name+".flow-meta.xml")
 			writeFile(t, path, strings.ReplaceAll(template, "{{.Major}}", strings.TrimSuffix(api, ".0")))
-			errors := project.FlowRunModeRejections(project.Project{Root: root, FlowFiles: []string{path}}, nil)
+			p := project.Project{Root: root, FlowFiles: []string{path}}
+			errors := project.FlowVersionRejectionsFromShapes(p, project.FlowVersionShapes(p, nil))
 			got := "deployed"
 			if len(errors) == 1 {
 				got = errors[0].Message

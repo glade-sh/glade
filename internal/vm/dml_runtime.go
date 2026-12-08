@@ -69,7 +69,7 @@ func (vm *VM) databaseGetDeleted(args []Value) (Value, error) {
 			if earliest.IsZero() || stamp.Before(earliest) {
 				earliest = stamp
 			}
-			if !databaseSyncStampInWindow(stamp, start, end) {
+			if stamp.Before(start) || !stamp.Before(end) {
 				continue
 			}
 			rawID := string(id)
@@ -252,7 +252,7 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 	// are charged here once, for the submitted list.
 	checked := args[0]
 	inputRows := func(results []dml.Result) []dml.Result { return results }
-	refusals, remaining := vm.setupInsertRowRefusals(op, args[0], allOrNone, idListInput)
+	refusals, remaining := vm.setupInsertRowRefusals(op, args[0], allOrNone, idListInput, dmlMode)
 	if refusals != nil {
 		if err := validateDMLListEntries(args[0]); err != nil {
 			return Null, err
@@ -338,7 +338,7 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 		}
 		if ordinaryDatabaseCall && isUserModeAccessLevel(accessLevel) && accessLevelPermissionSetID(accessLevel) == "" && externalIDField == "" {
 			if !allOrNone {
-				if failures, handled := vm.explicitRunAsPartialFailures(op, checked); handled {
+				if failures, handled := vm.explicitRunAsPartialFailures(op, checked, explicitAllOrNoneIDList); handled {
 					return fieldKeyDMLResultsValue(op, args[0], inputRows(failures)), nil
 				}
 			} else if op != "upsert" {
@@ -483,6 +483,7 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 	}
 	if op == "insert" {
 		dmlOptions.ApexRecordTypeInsertMode = vm.recordTypeDMLMode(dmlMode)
+		dmlOptions.ApexCheckPersonRecordTypeGrant = vm.checksPersonRecordTypeGrant()
 	}
 	if op == "update" {
 		dmlOptions.ApexRecordTypeUpdateMode = vm.recordTypeDMLMode(dmlMode)
@@ -547,17 +548,19 @@ func (vm *VM) executeDatabaseDMLWithOptions(op string, args []Value, result *Res
 		if version == "" && vm.Org != nil {
 			version = vm.Org.APIVersion
 		}
-		// Saved tests through API 57 report SecurityException for these explicit
-		// USER_MODE overloads, with the same message as the first failed row.
+		// Legacy USER_MODE overloads retain the first failing row's message
+		// under SecurityException in saved tests and overlapping future updates.
 		if ordinaryDatabaseCall && !convertedDeleteIDs && isUserModeAccessLevel(accessLevel) && accessLevelPermissionSetID(accessLevel) == "" &&
-			vm.testContext != nil && vm.currentMethod.ClassName != "" &&
-			(apexversion.Range{Since: 50, Until: 58}).Allows(vm.currentMethod.APIVersion) {
+			vm.currentMethod.ClassName != "" && (apexversion.Range{Since: 50, Until: 58}).Allows(vm.currentMethod.APIVersion) {
+			liveFutureUpdate := vm.testContext == nil && vm.platformEventSubscriberRoute == platformEventSubscriber &&
+				vm.currentAsyncKind == "Future" && op == "update" && len(args) == 2 && args[0].Kind == ValueObject
 			objectTypes := vm.dmlExceptionObjectTypes(args[0])
 			for index, item := range results {
 				if item.Success || item.Error == "" {
 					continue
 				}
-				if index < len(objectTypes) && vm.legacyUserModeRowFailure(op, args, objectTypes[index], item) {
+				if (vm.testContext != nil && index < len(objectTypes) && vm.legacyUserModeRowFailure(op, args, objectTypes[index], item)) ||
+					(liveFutureUpdate && item.StatusCode == "INVALID_ID_FIELD" && item.ID != "") {
 					return Null, legacyUserModeSecurityException(rowDMLException(op, results, objectTypes), "System.SecurityException")
 				}
 				break
@@ -1704,8 +1707,7 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 	if end > len(records.List) {
 		end = len(records.List)
 	}
-	page := List(append([]Value(nil), records.List[start:end]...)...)
-	page.Type = "List<SObject>"
+	var rows []Value
 	deletedRecords := 0
 	if strings.EqualFold(receiver.Type, "Database.PaginationCursor") && size > 0 {
 		// Native rows (pagination_cursor_fetch/org.tsv postCreationDelete,
@@ -1731,10 +1733,13 @@ func (vm *VM) databaseCursorFetch(receiver Value, method string, args []Value, d
 			live = append(live, records.List[pos])
 			walkEnd = pos + 1
 		}
-		page = List(live...)
-		page.Type = "List<SObject>"
+		rows = live
 		end = walkEnd
+	} else {
+		rows = append([]Value(nil), records.List[start:end]...)
 	}
+	page := List(rows...)
+	page.Type = "List<SObject>"
 	if deleted {
 		return Int(0), receiver, false, true, nil
 	}
@@ -2011,9 +2016,10 @@ func firstFailureHasRecordID(results []dml.Result) bool {
 	return false
 }
 
-// Native d5_05 reports SecurityException through API 57 for a singleton
-// Account missing Name in runAs, and DmlException from API 58. The d2 rows
-// place the same boundary on explicit updates and deletes of hidden records.
+// Native d5_05 reports SecurityException through API 57 and DmlException
+// from API 58. Below 55 the capture covers the singleton Account without
+// Name in runAs. The sharing_access_modes d2 rows place the same
+// boundary on explicit user-mode updates and deletes of hidden records.
 func (vm *VM) legacyUserModeStatementFailure(op string, value Value, result dml.Result) bool {
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	if !(apexversion.Range{Since: apexversion.MinSourceMajor, Until: 58}).Allows(version) {
@@ -2654,6 +2660,10 @@ func (vm *VM) preflightUpdateIdentityFailure(record storage.Record) (dml.Result,
 		}
 		return dml.Result{}, false
 	}
+	if dml.IsPurgedUpdateTarget(object, record.ID, vm.currentMethod.APIVersion) && vm.testContext == nil &&
+		(vm.toolingExecuteAnonymous && vm.inTopLevelAnonymousSource() || vm.currentAsyncKind == "Future" && vm.platformEventSubscriberRoute == platformEventSubscriber) {
+		return dmlFailure(record.ID, "entity is deleted", "ENTITY_IS_DELETED", nil), true
+	}
 	if prefix := object.Definition.KeyPrefix; prefix != "" && !strings.HasPrefix(string(record.ID), prefix) {
 		return dmlFailure(record.ID, "dml: id "+string(record.ID)+" does not belong to "+record.Object, "INVALID_FIELD", []string{"Id"}), true
 	}
@@ -2824,12 +2834,26 @@ func (vm *VM) finishDMLRollbackPoint(point vmDMLRollbackPoint) {
 	vm.isolationJournal = point.previousJournal
 }
 
+// failPartialAutomation rolls the statement back for an automation failure
+// that escapes as an exception. applyDeferredAutomation has already restored
+// an atomic statement; a partial one rolls back here, as it does for an
+// unhandled trigger failure on its own records.
+func (vm *VM) failPartialAutomation(allOrNone bool, rollback vmDMLRollbackPoint, err error) error {
+	if !allOrNone {
+		if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+			return rollbackErr
+		}
+	}
+	return err
+}
+
 func (vm *VM) restoreDMLRollbackPoint(point vmDMLRollbackPoint) error {
 	if vm == nil || vm.Org == nil || !point.enabled {
 		return nil
 	}
 	defer vm.finishDMLRollbackPoint(point)
-	if point.journal && vm.isolationJournal != nil {
+	journalRollback := point.journal && vm.isolationJournal != nil
+	if journalRollback {
 		if err := vm.isolationJournal.Rollback(point.mark); err != nil {
 			return err
 		}
@@ -2837,7 +2861,7 @@ func (vm *VM) restoreDMLRollbackPoint(point vmDMLRollbackPoint) error {
 		*vm.Org = point.org
 	}
 	if point.sideEffects != nil {
-		vm.restoreSideEffects(*point.sideEffects)
+		vm.restoreSideEffects(*point.sideEffects, journalRollback)
 	}
 	return nil
 }
@@ -3015,7 +3039,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 	// alias updates exactly as an ordinary partial insert does.
 	var setupRowRuns map[*Value]int
 	if options.ApexSetupInsertRowsRefused && !allOrNone && op == "insert" {
-		if failures := vm.setupInsertRecordFailures(records); failures != nil {
+		if failures := vm.setupInsertRecordFailures(records, resolvedMode); failures != nil {
 			setupRowRuns = setupInsertRowRuns(targets, failures)
 			records, _, targets = filterDMLInputs(records, nil, targets, failures)
 			// Rollup validation uses the ordinary operation size. Governor
@@ -3635,9 +3659,9 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 		partialAfterTriggerBackup = snapshotRuntimeOrgState(vm.Org)
 		partialAfterTriggerBackupReady = true
 	}
-	if contactRelations || summaryInsert || vm.hasAutomationForDML(records) || vm.needsEarlyDMLRollbackSnapshot(op, records, allOrNone) || vm.hasTriggerForDML(triggerTimingBefore, op, records) || vm.hasAfterTriggerForDML(op, records) || assignmentUpdateTriggers || (op == "insert" && (hasStoredInsertDerivedFields(records) || options.CaptureAutoResponseEmail || attachedEmailHeader)) {
-		// An unhandled trigger failure
-		// rolls back its DML even when Database allOrNone is false.
+	if contactRelations || vm.hasSummarySideEffectsForDML(records) || vm.hasAutomationForDML(records) || vm.needsEarlyDMLRollbackSnapshot(op, records, allOrNone) || vm.hasTriggerForDML(triggerTimingBefore, op, records) || vm.hasAfterTriggerForDML(op, records) || assignmentUpdateTriggers || (op == "insert" && (hasStoredInsertDerivedFields(records) || options.CaptureAutoResponseEmail || attachedEmailHeader)) {
+		// An unhandled trigger failure, on these records or on a roll-up
+		// parent, rolls back its DML even when Database allOrNone is false.
 		ensureRollback(false)
 	}
 	if op == "insert" && recordsIncludeObject(records, "MessagingChannel") {
@@ -3825,13 +3849,14 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 		engine.PendingContactRelations = make(map[storage.ID]dml.ContactRelationChanges)
 	}
 	engine.Options = options
+	engine.Options.ApexRecordTypeInsertProfile = vm.apexRecordTypeInsertProfile(options.ApexRecordTypeInsertMode)
 	engine.Options.ApexSourceAPIVersion = vm.currentSourceExecutionPolicy().APIVersion
 	engine.Options.AllowBatchUniqueValueSwap = allOrNone
 	engine.Options.EnforceDuplicateRules = op == "insert" || op == "update" || op == "upsert"
 	if op == "insert" {
 		// dec_DecHashProbe_F17/F20: the insert rejection wording follows the API.
 		engine.Options.ScaledNumberOverflow = 1
-		if apexversion.AtLeast(vm.currentMethod.APIVersion, 67) {
+		if apexversion.AtLeast(vm.currentMethod.APIVersion, 65) {
 			engine.Options.ScaledNumberOverflow = 2
 		}
 	}
@@ -4045,7 +4070,11 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 		return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, results, rollback, pass)
 	}
 	if op == "insert" || op == "update" || op == "upsert" {
-		if err := vm.applyDeferredAutomation(&engine, afterRecords, afterInputBefore, allOrNone, rollback, result); err != nil {
+		insertSize := 0
+		if op == "insert" {
+			insertSize = pass.operationSize
+		}
+		if err := vm.applyDeferredAutomation(insertSize, &engine, afterRecords, afterInputBefore, allOrNone, rollback, result); err != nil {
 			if failures, ok := flowActionInputDMLResults(op, results, err); ok || singleFlowRecordFailureResults(op, results, err) != nil {
 				if !ok {
 					failures = singleFlowRecordFailureResults(op, results, err)
@@ -4065,7 +4094,7 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 				}
 				return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, failures, rollback, pass)
 			}
-			return nil, err
+			return nil, vm.failPartialAutomation(allOrNone, rollback, err)
 		}
 	}
 	if hasDMLSuccess(results) {
@@ -4180,10 +4209,18 @@ func appendDMLResultTrace(result *Result, op string, records []storage.Record, r
 	})
 }
 
+func (vm *VM) apexRecordTypeInsertProfile(mode string) string {
+	if mode == "" || len(vm.Org.Metadata.RecordTypeDescribeProfiles) == 0 {
+		return ""
+	}
+	return strings.ToLower(vm.currentUserProfileName(vm.fieldPermissionPrincipal()))
+}
+
 func (vm *VM) applySObjectFieldDefaults(records []storage.Record, apexInsertMode string) {
 	if vm.Org == nil {
 		return
 	}
+	profile := vm.apexRecordTypeInsertProfile(apexInsertMode)
 	for i := range records {
 		objectName, ok := vm.resolveObjectName(records[i].Object)
 		if !ok {
@@ -4194,9 +4231,12 @@ func (vm *VM) applySObjectFieldDefaults(records []storage.Record, apexInsertMode
 			records[i].Fields = make(map[string]storage.Value)
 		}
 		retainDefaults := objectName == "Lead" || objectName == "Task"
-		allowRecordTypeDefault := apexInsertMode == "" || !dml.UsesImplicitMasterRecordType(definition)
-		if _, ok := records[i].GetField("RecordTypeId"); allowRecordTypeDefault && !ok && !records[i].HasExplicitNull("RecordTypeId") {
-			if recordTypeID := vm.defaultRecordTypeIDForRecord(objectName, definition, records[i]); recordTypeID != "" {
+		if _, ok := records[i].GetField("RecordTypeId"); !ok && !records[i].HasExplicitNull("RecordTypeId") {
+			recordTypeID := dml.ApexProfileRecordTypeDefault(vm.Org, definition, profile)
+			if recordTypeID == "" && (apexInsertMode == "" || !dml.UsesImplicitMasterRecordType(definition)) {
+				recordTypeID = vm.defaultRecordTypeIDForRecord(objectName, definition, records[i])
+			}
+			if recordTypeID != "" {
 				records[i].Fields["RecordTypeId"] = storage.IDValue(recordTypeID)
 				if strings.EqualFold(objectName, "Account") && records[i].HasExplicitNull("LastName") {
 					records[i].MarkDMLRecordTypeDefaulted()
@@ -4570,7 +4610,8 @@ func (vm *VM) applyUpsertDML(records []storage.Record, targets []*Value, allOrNo
 		partialAfterTriggerBackupReady = true
 	}
 	contactRelations := vm.managesDirectContactRelations(records)
-	if contactRelations || allOrNone || vm.hasAutomationForDML(records) || hasStoredInsertDerivedFields(records) {
+	// A roll-up failure rolls back a partial statement too.
+	if contactRelations || allOrNone || vm.hasAutomationForDML(records) || vm.hasSummarySideEffectsForDML(records) || hasStoredInsertDerivedFields(records) {
 		ensureRollback(false)
 	}
 	kinds := make([]string, len(records))
@@ -4831,7 +4872,7 @@ func (vm *VM) applyUpsertDML(records []storage.Record, targets []*Value, allOrNo
 		if summaryErr != nil {
 			return results, summaryErr
 		}
-		if err := vm.applyDeferredAutomation(&engine, afterRecords, groupBefore, allOrNone, rollback, result); err != nil {
+		if err := vm.applyDeferredAutomation(0, &engine, afterRecords, groupBefore, allOrNone, rollback, result); err != nil {
 			if failures, ok := flowActionInputDMLResults("upsert", results, err); ok {
 				if !allOrNone {
 					if rollbackErr := restoreRollback(); rollbackErr != nil {
@@ -4852,7 +4893,7 @@ func (vm *VM) applyUpsertDML(records []storage.Record, targets []*Value, allOrNo
 				vm.clearDMLResultFieldsForFailures(targets, failures, kinds)
 				return failures, nil
 			}
-			return results, err
+			return results, vm.failPartialAutomation(allOrNone, rollback, err)
 		}
 	}
 	if hasDMLSuccess(results) {
@@ -6764,7 +6805,7 @@ func storageValueFromVM(value Value) (storage.Value, error) {
 			case "id", "string":
 				return storage.StringValue(raw.Text), nil
 			case "date":
-				return storage.DateValue(raw.Text), nil
+				return storage.DateValueWithTime(raw.Text, value.Fields[dateSecondOfDayField].Int), nil
 			case "datetime":
 				return storage.DateTimeValue(raw.Text), nil
 			case "time":
@@ -6851,6 +6892,9 @@ func storageValueFromVMForField(value Value, field storage.Field) (storage.Value
 		}
 		if value.Kind == ValueObject && value.Type == "Date" {
 			if raw, ok := value.Fields["value"]; ok && raw.Kind == ValueString {
+				if field.APIName == "LastTransferDate" {
+					return storage.DateValueWithTime(raw.Text, value.Fields[dateSecondOfDayField].Int), nil
+				}
 				return storage.DateValue(raw.Text), nil
 			}
 		}
@@ -6932,7 +6976,11 @@ func vmValueFromStorage(value storage.Value) Value {
 	case storage.ValueString:
 		return String(value.String)
 	case storage.ValueDate:
-		return platformScalar("Date", value.String)
+		date := platformScalar("Date", value.String)
+		if value.Integer != 0 {
+			date.Fields[dateSecondOfDayField] = Int(value.Integer)
+		}
+		return date
 	case storage.ValueDateTime:
 		return platformScalar("Datetime", value.String)
 	case storage.ValueBlob:
@@ -7999,6 +8047,7 @@ func (vm *VM) capturedReadSharingUpdate(op string, value Value, objectName, chan
 }
 
 func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode ir.DMLMode, result *Result) error {
+	defer vm.suspendHeapAccount()()
 	if mode == ir.DMLModeSystem {
 		if err := vm.validateExplicitAccessLevel(accessLevelValue("SYSTEM_MODE")); err != nil {
 			return err
@@ -8185,7 +8234,7 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 			}
 		}
 		if op == "insert" && mode == ir.DMLModeDefault {
-			if err := vm.defaultCaseInsertFieldError(value); err != nil {
+			if err := vm.defaultInsertFieldError(value); err != nil {
 				return err
 			}
 		}
@@ -8208,6 +8257,7 @@ func (vm *VM) executeDML(op string, expr ir.Expr, externalIDField string, mode i
 	dmlOptions.ApexRejectNullPersonRecordType = op == "insert" || op == "upsert"
 	if op == "insert" {
 		dmlOptions.ApexRecordTypeInsertMode = vm.recordTypeDMLMode(dmlMode)
+		dmlOptions.ApexCheckPersonRecordTypeGrant = vm.checksPersonRecordTypeGrant()
 	}
 	if op == "update" {
 		dmlOptions.ApexRecordTypeUpdateMode = vm.recordTypeDMLMode(dmlMode)

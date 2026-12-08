@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -234,5 +235,40 @@ func TestFieldServiceLineProductBatchIsCaseInsensitive(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// The null child in nulls_order_staff_retry_lookup/org.tsv:100 was inserted
+// at API 66 with PayGroupId explicitly null.
+func TestFieldServicePayGroupLookupWrite(t *testing.T) {
+	org := storage.NewOrgState()
+	org.Features = []string{project.StandardFieldEditionDeveloper, "LiveAgent", "LiveAgentEnabled", "LiveMessage", "LiveMessageEnabled"}
+	for _, object := range []string{"User", "ServiceResource"} {
+		storage.EnsureStandardObject(&org, object)
+	}
+	users := org.Objects["User"]
+	userID := storage.ID("005000000000001")
+	users.PutRecord(userID, storage.Record{Object: "User", ID: userID})
+	org.Objects["User"] = users
+	engine := NewEngine(&org)
+	engine.SourceAPIVersion = "66.0"
+	engine.SavedApexTest = true
+	resource := storage.Record{Object: "ServiceResource", Fields: map[string]storage.Value{
+		"Name": storage.StringValue("Lookup probe"), "ResourceType": storage.StringValue("T"),
+		"RelatedRecordId": storage.IDValue(userID), "IsActive": storage.BooleanValue(true),
+	}, ExplicitNulls: map[string]bool{"PayGroupId": true}}
+	for _, write := range []func([]storage.Record) []Result{engine.Insert, engine.Update, engine.Upsert} {
+		result := write([]storage.Record{resource})[0]
+		if !result.Success {
+			t.Fatal(result.Error)
+		}
+		resource.ID = result.ID
+	}
+	current := org.Objects["ServiceResource"]
+	if _, exists := current.Definition.Fields["PayGroupId"]; exists {
+		t.Error("the saved class changed the shared object definition")
+	}
+	if _, found := current.Records[resource.ID]; !found {
+		t.Error("missing inserted service resource")
 	}
 }

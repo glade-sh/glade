@@ -136,12 +136,11 @@ func TestAuraScopeOutsideCapture(t *testing.T) {
 	}
 }
 
-// The String method and the void method with an argument retain the existing
-// fallback. The parameterless void method has a native deployment result at
-// API 62 (internal/apextest/testdata/conformance/g2p_annotations/org.tsv:144-145).
+// annotation-neighbors/org.tsv captures the String method at API 56.
+// g2p_annotations/org.tsv captures the parameterless void method at API 62.
 func TestAuraScopeSavedMethodSignatures(t *testing.T) {
 	for _, tc := range []struct{ api, method, message string }{
-		{"56.0", "public static String probe() { return 'ok'; }", ""},
+		{"56.0", "public static String probe() { return 'ok'; }", "Invalid combination of values for properties cacheable and scope on AuraEnabled"},
 		{"62.0", "public static void probe(Integer value) {}", ""},
 		{"62.0", "public static void probe() {}", "Invalid combination of values for properties cacheable and scope on AuraEnabled"},
 	} {

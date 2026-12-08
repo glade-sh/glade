@@ -1,0 +1,134 @@
+@IsTest private class G2DescStandardVERSION {
+    @IsTest static void globalKeysLead() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void globalValuesLead() {
+Map<String, Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap();
+        List<String> names = new List<String>();
+        for (Schema.SObjectField token : fm.values()) {
+            names.add(token.getDescribe().getName());
+        }
+        System.assert(false, 'G2D|' + String.join(names, ',') + '|G2END');
+    }
+    @IsTest static void staticKeysLead() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Lead.SObjectType.getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void recordKeysLead() {
+System.assert(false, 'G2D|' + String.join(new List<String>((new Lead()).getSObjectType().getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void bulkKeysLead() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Schema.describeSObjects(new List<String>{'Lead'})[0].fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void helperKeysLead() {
+String caller = String.join(new List<String>(Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap().keySet()), ',');
+System.assert(false, 'G2D|' + caller + ';' + G2DescFramePEER.sequence('Lead') + '|G2END');
+    }
+    @IsTest(SeeAllData=true) static void visibleKeysLead() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void actorKeysLead() {
+User actor = [SELECT Id, LocaleSidKey, LanguageLocaleKey, Profile.Name FROM User WHERE Id=:UserInfo.getUserId()];
+        System.assertEquals('en_US', actor.LocaleSidKey);
+        System.assertEquals('en_US', actor.LanguageLocaleKey);
+        System.assertEquals('System Administrator', actor.Profile.Name);
+        System.runAs(actor) {
+            System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+        }
+    }
+    @IsTest static void grantKeysLead() {
+User actor = [SELECT Id, LocaleSidKey, LanguageLocaleKey, Profile.Name FROM User WHERE Id=:UserInfo.getUserId()];
+        System.assertEquals('en_US', actor.LocaleSidKey);
+        System.assertEquals('en_US', actor.LanguageLocaleKey);
+        System.assertEquals('System Administrator', actor.Profile.Name);
+        PermissionSet ps = new PermissionSet(Name='G2DescGrantLeadVERSION', Label='G2 Describe Access');
+        insert ps;
+        insert new ObjectPermissions(ParentId=ps.Id, SObjectType='Lead', PermissionsRead=true);
+        insert new FieldPermissions(ParentId=ps.Id, SObjectType='Lead', Field='Lead.Industry', PermissionsRead=true);
+        insert new PermissionSetAssignment(AssigneeId=actor.Id, PermissionSetId=ps.Id);
+        System.runAs(actor) {
+            System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+        }
+    }
+    @IsTest static void jsonMapLead() {
+Map<String,Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap();
+        String value;
+        try { value = JSON.serialize(fm); } catch (Exception e) { value = 'ERROR|' + e.getTypeName() + '|' + e.getMessage(); }
+        System.assert(false, 'G2D|' + value + '|G2END');
+    }
+    @IsTest static void jsonKeysLead() {
+Map<String,Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap();
+        String value;
+        try { value = JSON.serialize(fm.keySet()); } catch (Exception e) { value = 'ERROR|' + e.getTypeName() + '|' + e.getMessage(); }
+        System.assert(false, 'G2D|' + value + '|G2END');
+    }
+    @IsTest static void fieldControlLead() {
+Map<String,Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Lead').getDescribe().fields.getMap();
+        System.assert(false, 'G2D|' + String.valueOf(fm.containsKey('Id')) + ',' + String.valueOf(fm.containsKey('G2NoSuchField__c')) + '|G2END');
+    }
+    @IsTest static void globalKeysOrder() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void globalValuesOrder() {
+Map<String, Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap();
+        List<String> names = new List<String>();
+        for (Schema.SObjectField token : fm.values()) {
+            names.add(token.getDescribe().getName());
+        }
+        System.assert(false, 'G2D|' + String.join(names, ',') + '|G2END');
+    }
+    @IsTest static void staticKeysOrder() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Order.SObjectType.getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void recordKeysOrder() {
+System.assert(false, 'G2D|' + String.join(new List<String>((new Order()).getSObjectType().getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void bulkKeysOrder() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Schema.describeSObjects(new List<String>{'Order'})[0].fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void helperKeysOrder() {
+String caller = String.join(new List<String>(Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap().keySet()), ',');
+System.assert(false, 'G2D|' + caller + ';' + G2DescFramePEER.sequence('Order') + '|G2END');
+    }
+    @IsTest(SeeAllData=true) static void visibleKeysOrder() {
+System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+    }
+    @IsTest static void actorKeysOrder() {
+User actor = [SELECT Id, LocaleSidKey, LanguageLocaleKey, Profile.Name FROM User WHERE Id=:UserInfo.getUserId()];
+        System.assertEquals('en_US', actor.LocaleSidKey);
+        System.assertEquals('en_US', actor.LanguageLocaleKey);
+        System.assertEquals('System Administrator', actor.Profile.Name);
+        System.runAs(actor) {
+            System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+        }
+    }
+    @IsTest static void grantKeysOrder() {
+User actor = [SELECT Id, LocaleSidKey, LanguageLocaleKey, Profile.Name FROM User WHERE Id=:UserInfo.getUserId()];
+        System.assertEquals('en_US', actor.LocaleSidKey);
+        System.assertEquals('en_US', actor.LanguageLocaleKey);
+        System.assertEquals('System Administrator', actor.Profile.Name);
+        PermissionSet ps = new PermissionSet(Name='G2DescGrantOrderVERSION', Label='G2 Describe Access');
+        insert ps;
+        insert new ObjectPermissions(ParentId=ps.Id, SObjectType='Order', PermissionsRead=true);
+        insert new FieldPermissions(ParentId=ps.Id, SObjectType='Order', Field='Order.Description', PermissionsRead=true);
+        insert new PermissionSetAssignment(AssigneeId=actor.Id, PermissionSetId=ps.Id);
+        System.runAs(actor) {
+            System.assert(false, 'G2D|' + String.join(new List<String>(Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap().keySet()), ',') + '|G2END');
+        }
+    }
+    @IsTest static void jsonMapOrder() {
+Map<String,Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap();
+        String value;
+        try { value = JSON.serialize(fm); } catch (Exception e) { value = 'ERROR|' + e.getTypeName() + '|' + e.getMessage(); }
+        System.assert(false, 'G2D|' + value + '|G2END');
+    }
+    @IsTest static void jsonKeysOrder() {
+Map<String,Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap();
+        String value;
+        try { value = JSON.serialize(fm.keySet()); } catch (Exception e) { value = 'ERROR|' + e.getTypeName() + '|' + e.getMessage(); }
+        System.assert(false, 'G2D|' + value + '|G2END');
+    }
+    @IsTest static void fieldControlOrder() {
+Map<String,Schema.SObjectField> fm = Schema.getGlobalDescribe().get('Order').getDescribe().fields.getMap();
+        System.assert(false, 'G2D|' + String.valueOf(fm.containsKey('Id')) + ',' + String.valueOf(fm.containsKey('G2NoSuchField__c')) + '|G2END');
+    }
+}

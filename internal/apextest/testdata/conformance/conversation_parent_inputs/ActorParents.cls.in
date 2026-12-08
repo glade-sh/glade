@@ -1,0 +1,74 @@
+@IsTest private class ActorParentsXX {
+ private static void probe(String obj,Integer page) {
+  Schema.SObjectType token=Schema.getGlobalDescribe().get(obj);
+  List<Object> head=new List<Object>{obj,page};
+  List<Object> rows=new List<Object>();
+  if (token!=null) {
+   Schema.DescribeSObjectResult sd=token.getDescribe();
+   Map<String,Schema.SObjectField> fields=sd.fields.getMap();
+   List<String> names=new List<String>(fields.keySet()); names.sort();
+   if(obj=='Account') names=new List<String>{'Name','ParentId','MissingCaptureControl__c'};
+   head.addAll(new List<Object>{sd.isAccessible(),sd.isCreateable(),sd.isQueryable(),names.size()});
+   SObject loaded=token.newSObject(null,true);
+   for(Integer i=page*6;i<names.size() && i<page*6+6;i++) {
+    String name=names[i];
+    Schema.SObjectField field=fields.get(name);
+    if(field==null) { rows.add(new List<Object>{name,null}); continue; }
+    Schema.DescribeFieldResult d=field.getDescribe();
+    List<String> refs=new List<String>();
+    if(d.isCreateable()&&!d.isNillable()&&!d.isDefaultedOnCreate()) {
+     for(Schema.SObjectType ref:d.getReferenceTo()) refs.add(ref.getDescribe().getName());
+    }
+    Object seed=loaded.get(d.getName());
+    rows.add(new List<Object>{d.getName(),String.valueOf(d.getType()),d.isAccessible(),d.isCreateable(),d.isUpdateable(),d.isNillable(),d.isDefaultedOnCreate(),seed!=null,refs});
+   }
+  }
+  System.assert(false,'OBS/'+JSON.serialize(new List<Object>{head,rows}));
+ }
+ @IsTest static void LiveChatVisitorPage0(){probe('LiveChatVisitor',0);}
+ @IsTest static void LiveChatVisitorPage1(){probe('LiveChatVisitor',1);}
+ @IsTest static void LiveChatVisitorPage2(){probe('LiveChatVisitor',2);}
+ @IsTest static void LiveChatVisitorPage3(){probe('LiveChatVisitor',3);}
+ @IsTest static void LiveChatVisitorPage4(){probe('LiveChatVisitor',4);}
+ @IsTest static void LiveChatVisitorPage5(){probe('LiveChatVisitor',5);}
+ @IsTest static void LiveChatVisitorPage6(){probe('LiveChatVisitor',6);}
+ @IsTest static void LiveChatVisitorPage7(){probe('LiveChatVisitor',7);}
+ @IsTest static void LiveChatVisitorPage8(){probe('LiveChatVisitor',8);}
+ @IsTest static void ConversationPage0(){probe('Conversation',0);}
+ @IsTest static void ConversationPage1(){probe('Conversation',1);}
+ @IsTest static void ConversationPage2(){probe('Conversation',2);}
+ @IsTest static void ConversationPage3(){probe('Conversation',3);}
+ @IsTest static void ConversationPage4(){probe('Conversation',4);}
+ @IsTest static void ConversationPage5(){probe('Conversation',5);}
+ @IsTest static void ConversationPage6(){probe('Conversation',6);}
+ @IsTest static void ConversationPage7(){probe('Conversation',7);}
+ @IsTest static void ConversationPage8(){probe('Conversation',8);}
+ @IsTest static void ConversationParticipantPage0(){probe('ConversationParticipant',0);}
+ @IsTest static void ConversationParticipantPage1(){probe('ConversationParticipant',1);}
+ @IsTest static void ConversationParticipantPage2(){probe('ConversationParticipant',2);}
+ @IsTest static void ConversationParticipantPage3(){probe('ConversationParticipant',3);}
+ @IsTest static void ConversationParticipantPage4(){probe('ConversationParticipant',4);}
+ @IsTest static void ConversationParticipantPage5(){probe('ConversationParticipant',5);}
+ @IsTest static void ConversationParticipantPage6(){probe('ConversationParticipant',6);}
+ @IsTest static void ConversationParticipantPage7(){probe('ConversationParticipant',7);}
+ @IsTest static void ConversationParticipantPage8(){probe('ConversationParticipant',8);}
+ @IsTest static void MessagingEndUserPage0(){probe('MessagingEndUser',0);}
+ @IsTest static void MessagingEndUserPage1(){probe('MessagingEndUser',1);}
+ @IsTest static void MessagingEndUserPage2(){probe('MessagingEndUser',2);}
+ @IsTest static void MessagingEndUserPage3(){probe('MessagingEndUser',3);}
+ @IsTest static void MessagingEndUserPage4(){probe('MessagingEndUser',4);}
+ @IsTest static void MessagingEndUserPage5(){probe('MessagingEndUser',5);}
+ @IsTest static void MessagingEndUserPage6(){probe('MessagingEndUser',6);}
+ @IsTest static void MessagingEndUserPage7(){probe('MessagingEndUser',7);}
+ @IsTest static void MessagingEndUserPage8(){probe('MessagingEndUser',8);}
+ @IsTest static void ConversationEntryPage0(){probe('ConversationEntry',0);}
+ @IsTest static void ConversationEntryPage1(){probe('ConversationEntry',1);}
+ @IsTest static void ConversationEntryPage2(){probe('ConversationEntry',2);}
+ @IsTest static void ConversationEntryPage3(){probe('ConversationEntry',3);}
+ @IsTest static void ConversationEntryPage4(){probe('ConversationEntry',4);}
+ @IsTest static void ConversationEntryPage5(){probe('ConversationEntry',5);}
+ @IsTest static void ConversationEntryPage6(){probe('ConversationEntry',6);}
+ @IsTest static void ConversationEntryPage7(){probe('ConversationEntry',7);}
+ @IsTest static void ConversationEntryPage8(){probe('ConversationEntry',8);}
+ @IsTest static void AccountPage0(){probe('Account',0);}
+}

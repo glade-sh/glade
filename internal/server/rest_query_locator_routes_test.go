@@ -52,14 +52,15 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 		return restLocatorRequest(handler, http.MethodGet, request, "200")
 	}
 	tooling := strings.HasPrefix(route, "tooling/")
-	if tooling && issue <= 64 {
-		assertLocatorRouteNotFound(t, open(), fmt.Sprintf("unsupported API version v%d.0", issue))
-		return
-	}
-	if route == "tooling/queryAll" && issue <= 67 {
+	if route == "tooling/queryAll" {
 		assertLocatorRouteNotFound(t, open(), "The requested resource does not exist")
 		return
 	}
+	if tooling && object == "Account" {
+		assertSalesforceError(t, open(), http.StatusBadRequest, "INVALID_TYPE", "sObject type 'Account' is not supported.")
+		return
+	}
+	// Historical modeled Tooling source rows are now served through the native version window.
 	own, other := "query/", "tooling/query/"
 	if tooling {
 		own, other = other, own
@@ -74,7 +75,6 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 		targets = append(targets, destination{version: issue, route: own, trailingSlash: true})
 	}
 	if issue <= 64 {
-		// The same-version Tooling route stops at version admission.
 		targets = append(targets, destination{version: 65, route: other})
 	} else {
 		targets = append(targets, destination{version: 64, route: "query/"})
@@ -104,9 +104,6 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 			}
 			page := get()
 			switch {
-			case dst.route == "tooling/query/" && dst.version <= 64:
-				assertLocatorRouteNotFound(t, page, fmt.Sprintf("unsupported API version v%d.0", dst.version))
-				return
 			case !tooling && issue == 65 && dst.version == 64:
 				assertLocatorRouteNotFound(t, page, "query locator not found or expired")
 				return

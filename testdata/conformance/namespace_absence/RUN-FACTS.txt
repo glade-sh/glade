@@ -1,0 +1,9 @@
+2026-12-02 UTC. One disposable Developer scratch org, default release.
+Added 357 observations to the existing API 62.0 and 67.0 capture.
+For each other API from 50.0 through 68.0, ran all seven native-cases.tsv
+sources through versioned Tooling executeAnonymous and wrapped the same
+statements in named and @IsTest class methods at that metadata API version.
+Captured each component's compile result. Invoked accepted named methods
+through executeAnonymous and accepted tests through runTestsSynchronous.
+The shared scratch org was deleted. The Dev Hub confirmed zero matching
+active scratch records on 2026-12-02 11:37 UTC.

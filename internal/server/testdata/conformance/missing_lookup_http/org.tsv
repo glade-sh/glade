@@ -17,3 +17,156 @@ G5-12-placeholder	67.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Paren
 G5-12-placeholder	67.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
 G5-12-placeholder	67.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
 G5-12-placeholder	67.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	50.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	50.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	50.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	50.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	50.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	50.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	50.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	50.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	50.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	51.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	51.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	51.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	51.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	51.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	51.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	51.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	51.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	51.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	52.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	52.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	52.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	52.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	52.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	52.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	52.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	52.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	52.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	53.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	53.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	53.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	53.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	53.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	53.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	53.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	53.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	53.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	54.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	54.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	54.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	54.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	54.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	54.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	54.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	54.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	54.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	55.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	55.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	55.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	55.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	55.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	55.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	55.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	55.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	55.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	56.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	56.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	56.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	56.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	56.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	56.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	56.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	56.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	56.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	57.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	57.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	57.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	57.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	57.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	57.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	57.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	57.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	57.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	58.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	58.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	58.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	58.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	58.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	58.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	58.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	58.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	58.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	59.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	59.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	59.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	59.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	59.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	59.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	59.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	59.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	59.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	60.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	60.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	60.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	60.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	60.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	60.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	60.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	60.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	60.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	61.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	61.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	61.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	61.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	61.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	61.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	61.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	61.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	61.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	63.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	63.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	63.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	63.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	63.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	63.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	63.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	63.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	63.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	64.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	64.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	64.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	64.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	64.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	64.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	64.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	64.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	64.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	65.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	65.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	65.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	65.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	65.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	65.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	65.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	65.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	65.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	66.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	66.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	66.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	66.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	66.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	66.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	66.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	66.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	66.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0
+G5-12	68.0	REST POST	n/a	false	HTTP 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	68.0	Composite	n/a	false	HTTP 200 / subrequest 400; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; fields []; ID15	n/a	n/a	0
+G5-12	68.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY; ID15	n/a	n/a	0
+G5-12	68.0	Lightning UI API	n/a	false	HTTP 403; INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY in output.errors; fieldErrors {}; ID15	n/a	n/a	0
+G5-12	68.0	REST query	n/a	true	HTTP 200; zero matching parents before create and no named rows persisted	n/a	n/a	0
+G5-12-placeholder	68.0	REST POST	n/a	false	HTTP 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	68.0	Composite	n/a	false	HTTP 200 / subrequest 400; MALFORMED_ID; fields [Parent__c]; ID15	n/a	n/a	0
+G5-12-placeholder	68.0	Bulk v2	n/a	false	JobComplete; processed 1; failed 1; MALFORMED_ID; ID15	n/a	n/a	0
+G5-12-placeholder	68.0	Lightning UI API	n/a	false	HTTP 400; no row created	n/a	n/a	0

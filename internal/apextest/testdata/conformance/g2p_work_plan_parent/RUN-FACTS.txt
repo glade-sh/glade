@@ -1,0 +1,10 @@
+Source commit c77222ea66b4b90826ec4b09bd19190e1f95c145
+Source table advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G4.tsv, row R3G4-35.
+Expanded the API lists in the native_observation column. Each row reports the
+terminal assertion payload of the saved Apex probe at its class API version.
+The source matches standard_insert_validation/work-plan-parent/probe.cls after class renaming.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 19 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

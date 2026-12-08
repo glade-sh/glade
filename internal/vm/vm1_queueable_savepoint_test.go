@@ -2,6 +2,7 @@ package vm
 
 import (
 	"slices"
+	"strings"
 	"testing"
 	"time"
 
@@ -40,6 +41,55 @@ func TestRollbackRetainsCompletedQueueableDML(t *testing.T) {
 	}
 	if _, err := machine.Execute(check); err != nil {
 		t.Fatal(err)
+	}
+}
+
+func TestCommittedQueueableFinalizerCannotRollBackBodySavepoint(t *testing.T) {
+	machine := New(nil)
+	org := testDataOrg()
+	machine.SetOrg(&org)
+	registerQueueableWorkerForMethodTest(t, machine, "Worker", `
+		RollbackFinalizer callback = new RollbackFinalizer();
+		callback.checkpoint = Database.setSavepoint();
+		insert new Account(Name='Body');
+		System.attachFinalizer(callback);
+	`)
+	finalize, err := CompileAnonymous(`
+		insert new Account(Name='Finalizer');
+		try { Database.rollback(this.checkpoint); } catch (Exception e) {}
+		throw new IllegalArgumentException('finalizer failed');
+	`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterClass(Class{
+		Name:       "RollbackFinalizer",
+		Interfaces: []string{"Finalizer"},
+		Fields:     map[string]Field{"checkpoint": {Name: "checkpoint", Type: "Savepoint"}},
+		Methods: map[string]Method{"execute": {
+			Name: "RollbackFinalizer.execute", ClassName: "RollbackFinalizer", ReturnType: "void",
+			Params: []Param{{Name: "ctx", Type: "FinalizerContext"}}, Program: finalize,
+		}},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	enqueue, err := CompileAnonymous("System.enqueueJob(new Worker());")
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := machine.Execute(enqueue)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = machine.DrainCommittedAsync(&result, func() error { return nil })
+	if err == nil || !strings.Contains(err.Error(), "finalizer failed") {
+		t.Fatalf("drain error = %v, want finalizer failure", err)
+	}
+	if got := countRecordsByName(t, org, "Account", "Body"); got != 1 {
+		t.Errorf("body records = %d, want 1", got)
+	}
+	if got := countRecordsByName(t, org, "Account", "Finalizer"); got != 0 {
+		t.Errorf("finalizer records = %d, want 0", got)
 	}
 }
 

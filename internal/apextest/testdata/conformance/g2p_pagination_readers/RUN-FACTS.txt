@@ -1,0 +1,11 @@
+Captured on 2026-12-02 in one disposable Salesforce scratch org for release gate 2.
+
+At each source API from 50.0 through 68.0, Tooling API saved an ordinary ApexClass containing the reader methods and a separate @IsTest class. Readback verified the ApiVersion of both classes. The saved test invoked every reader, asserting one for the current user's Id and zero for a nonmatching Id. The bound case supplied the Id and null in its bind map. Two executeAnonymous requests at the matching API invoked the ordinary nested readers outside the test run and asserted the same counts.
+
+Each of the 19 test runs passed, including all 11 case methods' assertions executed together. All 38 anonymous requests succeeded. A separate attempted class save at each API used getNumRecords(1) and recorded the compiler message verbatim. Each ledger question cites that shared reject control.
+
+Ledger 1834 supplies a source pointer to the saved-class getNumRecords change. Its controls reproduce the saved-test, nested-helper, one- and two-argument factory forms described in the source commit. For offline replay, the Apex fixtures use one set of class names across the versioned temporary projects.
+
+The supplemental saved-class capture on the same org used both Database and System.Database. For each factory, six cases supplied USER_MODE and SYSTEM_MODE through a method parameter, a typed local, and a System.AccessLevel-qualified constant. The two saved classes at every API had their versions verified. All 19 saved-test runs passed, each asserting both counts for all twelve cases. The 228 supplemental rows follow the original capture in org.tsv.
+
+The Dev Hub confirmed deletion of the disposable scratch org after the capture.

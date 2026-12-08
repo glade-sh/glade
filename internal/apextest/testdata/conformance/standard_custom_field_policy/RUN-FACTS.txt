@@ -5,3 +5,6 @@ metadata: Account.Probe_A__c and Account.Probe_B__c, Text(255); permission set P
 route: named @IsTest methods, one transaction each. Two fresh orgs, each run twice: all four runs agree on every row (36 methods x 2 APIs). The org.tsv holds one row per method and API.
 rows: insert and update by statement, default and explicit USER_MODE or SYSTEM_MODE, upsert, Database.insert allOrNone true and false with default, USER_MODE and SYSTEM_MODE, and a two-row list in which one row carries the field.
 observation: text after "=>" in the assertion message; "ok" means no exception; "fail <status>:<message>" is a failed SaveResult.
+
+2026-12-02 UTC. Salesforce CLI 2.159.7. One fresh Developer Edition scratch org with the P0 definition and no optional features. Deleted after capture; verified Deleted in ScratchOrgInfo and absent from ActiveScratchOrg.
+Additional class APIs: 50.0–61.0 and 63.0–66.0 and 68.0. Deployment and test requests used API 68.0. Only the PolicyProbe62 class name and companion apiVersion changed. The same two fields and Probe_Access permission set were deployed. All 17 classes compiled. All 36 methods per class returned their intentional assertion, yielding 612 new observations. Existing API 62.0 and 67.0 observations were retained.

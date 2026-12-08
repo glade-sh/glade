@@ -1,0 +1,8 @@
+Capture date 2026-12-03. The scratch org was deleted after capture.
+G2pFlowSharingReview ran at Apex APIs 62.0, 67.0 and 68.0, with the
+included Flow metadata at API 62.0. The Account sharing model was Private.
+The saved Apex tests used a reader who lacked access to the Contact.
+Each observation measures the same Flow through Flow.Interview and
+Invocable.Action. An explicit child mode wins and a default child inherits.
+Execute Anonymous owner controls at the same three Apex API versions
+returned the owned row in all direct and nested cases, then rolled back.

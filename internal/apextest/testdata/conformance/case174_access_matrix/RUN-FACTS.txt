@@ -1,0 +1,23 @@
+Capture date (UTC) = 2026-12-02
+Environment = one fresh Developer Edition scratch org with Orders enabled
+CLI = @salesforce/cli/2.159.7
+Source APIs recaptured = 50.0 through 61.0, 63.0, 68.0
+Historical source APIs retained = 62.0, 64.0, 65.0, 66.0, 67.0
+
+For each recaptured API, the four API 62 test classes in project/ were
+copied with the class name suffix and class metadata API version changed.
+All 56 classes deployed. A Tooling API query verified each class version.
+sf apex run test ran all 37 methods per API. The intentional assertion
+messages carried the CASE174M and CASE174O observations. Ownership in
+org.tsv is relative to the actor reading the record.
+
+The anonymous route used the setup and first projection loop from
+../case174_review_capture/probe.apex, with a savepoint and rollback in
+each run. sf apex run used the requested API version. Each execution log
+confirmed that version and contained eight CASE174R projection results.
+
+New rows = 336 per API at 50.0 through 61.0 and 63.0, and 264 at 68.0
+At 68.0 the restricted actor's Asset and Contract inserts threw
+System.DmlException. The probe queried only records that existed.
+Total = 924 historical rows plus 4,632 new rows, excluding the header
+Cleanup = scratch org deleted and absence verified in the creating Dev Hub

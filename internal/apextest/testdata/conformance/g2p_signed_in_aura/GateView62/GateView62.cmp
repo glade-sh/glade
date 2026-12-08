@@ -1,0 +1,5 @@
+<aura:component controller="VisibilityEntry62" access="global">
+    <aura:attribute name="outcome" type="String" default="pending"/>
+    <aura:handler name="init" value="{!this}" action="{!c.load}"/>
+    <span class="gateResult" data-version="62">{!v.outcome}</span>
+</aura:component>

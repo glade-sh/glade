@@ -20,3 +20,159 @@ residue rows: 0=16, n/a=18
 lifetime correction: the capture helper was invoked through a wrapper that changed --duration-days from 1 to 30; create results reported DurationDays=30.
 flow API: both orgs deployed the flows as authored at 67.0; only the Apex classes ran per API (62.0 and 67.0 copies), so api62 keeps the flows at 67.0.
 excluded: the rt_* rows of this run (record types unavailable to the user in the 67.0 org) are not used here; the deployed sources are kept whole.
+
+Native recapture, 2026-12-02 UTC
+The replacement Developer Edition scratch org was created with a one-day duration. The harness deployed 185 components and verified all 170 per-version Apex classes. The eight Flows remained at 67.0 under the 68.0 manifest.
+All 15 cases in cases.tsv ran on both original route types across the 17 missing Apex versions. There are 255 new rows. The original 30 rows are preserved.
+capture-v7 planned the matrix and ran the first 50 cases. The continuation used the same project, case plan, class-version proof, Salesforce Apex SOAP and synchronous Tooling test routes, and capture-v7 row and residue functions. Anonymous assertions rolled back. Each residue scan queried the five original objects including deleted records.
+SingleEmail maximum was 15. DailyWorkflowEmails maximum was 525. The table below records the remaining daily balances sampled before each email case. The balance is org state independent of Apex source version.
+capacity	50.0	ea_anonymous	15	525
+capacity	51.0	ea_anonymous	15	525
+capacity	52.0	ea_anonymous	15	525
+capacity	53.0	ea_anonymous	15	525
+capacity	54.0	ea_anonymous	15	525
+capacity	55.0	ea_anonymous	15	525
+capacity	56.0	ea_anonymous	15	525
+capacity	57.0	ea_anonymous	15	525
+capacity	58.0	ea_anonymous	15	525
+capacity	59.0	ea_anonymous	15	525
+capacity	60.0	ea_anonymous	15	525
+capacity	61.0	ea_anonymous	15	525
+capacity	63.0	ea_anonymous	15	525
+capacity	64.0	ea_anonymous	15	525
+capacity	65.0	ea_anonymous	15	525
+capacity	66.0	ea_anonymous	15	525
+capacity	68.0	ea_anonymous	15	525
+capacity	50.0	eb_anonymous	15	525
+capacity	51.0	eb_anonymous	15	525
+capacity	52.0	eb_anonymous	14	523
+capacity	53.0	eb_anonymous	15	525
+capacity	54.0	eb_anonymous	15	525
+capacity	55.0	eb_anonymous	15	525
+capacity	56.0	eb_anonymous	14	523
+capacity	57.0	eb_anonymous	15	525
+capacity	58.0	eb_anonymous	12	519
+capacity	59.0	eb_anonymous	14	523
+capacity	60.0	eb_anonymous	14	523
+capacity	61.0	eb_anonymous	14	523
+capacity	63.0	eb_anonymous	11	517
+capacity	64.0	eb_anonymous	11	517
+capacity	65.0	eb_anonymous	14	523
+capacity	66.0	eb_anonymous	14	523
+capacity	68.0	eb_anonymous	14	523
+capacity	50.0	ec_anonymous	14	523
+capacity	51.0	ec_anonymous	14	523
+capacity	52.0	ec_anonymous	14	523
+capacity	53.0	ec_anonymous	13	521
+capacity	54.0	ec_anonymous	13	521
+capacity	55.0	ec_anonymous	12	519
+capacity	56.0	ec_anonymous	9	513
+capacity	57.0	ec_anonymous	13	521
+capacity	58.0	ec_anonymous	9	513
+capacity	59.0	ec_anonymous	13	521
+capacity	60.0	ec_anonymous	10	517
+capacity	61.0	ec_anonymous	11	517
+capacity	63.0	ec_anonymous	13	521
+capacity	64.0	ec_anonymous	11	517
+capacity	65.0	ec_anonymous	10	515
+capacity	66.0	ec_anonymous	11	517
+capacity	68.0	ec_anonymous	7	509
+capacity	50.0	ea_test	-10	475
+capacity	51.0	ea_test	-10	475
+capacity	52.0	ea_test	-10	475
+capacity	53.0	ea_test	-14	467
+capacity	54.0	ea_test	-14	467
+capacity	55.0	ea_test	-14	467
+capacity	56.0	ea_test	-14	467
+capacity	57.0	ea_test	-15	465
+capacity	58.0	ea_test	-14	467
+capacity	59.0	ea_test	-14	467
+capacity	60.0	ea_test	-18	459
+capacity	61.0	ea_test	-14	467
+capacity	63.0	ea_test	-14	467
+capacity	64.0	ea_test	-14	467
+capacity	65.0	ea_test	-14	467
+capacity	66.0	ea_test	-14	467
+capacity	68.0	ea_test	-14	467
+capacity	50.0	eb_test	-15	465
+capacity	51.0	eb_test	-14	467
+capacity	52.0	eb_test	-15	467
+capacity	53.0	eb_test	-15	467
+capacity	54.0	eb_test	-14	467
+capacity	55.0	eb_test	-14	467
+capacity	56.0	eb_test	-14	467
+capacity	57.0	eb_test	-14	467
+capacity	58.0	eb_test	-15	467
+capacity	59.0	eb_test	-22	459
+capacity	60.0	eb_test	-20	459
+capacity	61.0	eb_test	-22	459
+capacity	63.0	eb_test	-21	459
+capacity	64.0	eb_test	-20	459
+capacity	65.0	eb_test	-20	459
+capacity	66.0	eb_test	-21	459
+capacity	68.0	eb_test	-23	459
+capacity	50.0	ec_test	-21	459
+capacity	51.0	ec_test	-21	459
+capacity	52.0	ec_test	-22	457
+capacity	53.0	ec_test	-22	459
+capacity	54.0	ec_test	-23	459
+capacity	55.0	ec_test	-22	459
+capacity	56.0	ec_test	-24	459
+capacity	57.0	ec_test	-21	459
+capacity	58.0	ec_test	-24	459
+capacity	59.0	ec_test	-22	459
+capacity	60.0	ec_test	-23	459
+capacity	61.0	ec_test	-22	459
+capacity	63.0	ec_test	-23	459
+capacity	64.0	ec_test	-25	457
+capacity	65.0	ec_test	-25	457
+capacity	66.0	ec_test	-24	457
+capacity	68.0	ec_test	-26	457
+
+The repeated API 50.0 eb_anonymous probe used the original versioned body in the same org after SingleEmail was exhausted. Its first run at 15 remaining succeeded. At -25 remaining the same body returned the following assertion. The per-request error ID is omitted.
+control	eb_anonymous	50.0	-25	System.AssertException: Assertion Failed: OBS=ERR:EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR:We can't save this record because the “CritEB” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients,emails=0
+
+Replacement scratch cleanup verified at 2026-12-02 10:27 UTC. The Dev Hub reported Deleted and zero matching active scratch org records.
+
+Single-org recapture on 2026-12-02 UTC
+One fresh Developer Edition scratch org ran all eight Flow fixtures. Ready at 2026-12-02T19:31:16+00:00.
+Source APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Observed 255 rows at 17 source API versions. Final version completed by 2026-12-02T19:45:58+00:00.
+The eight Flows stayed at API 67.0 under a 68.0 deployment. The ten ApexClass versions were checked before each phase. The original seven anonymous bodies and eight named methods ran per version. After every anonymous transaction the five fixture object inventories, including deleted rows, matched their starting values. The per-request numeric Error ID in appended rows is represented as 0-0 (0).
+A named control at each recaptured source API serialized a queried User. Its REST reference reported v68.0 at every matching synchronous Tooling endpoint. Generated record IDs were excluded.
+The table retains its archived rows and appends 34 observations from 34 repeated transactions with distinct outcomes. The sampled SingleEmail and DailyWorkflowEmails balances below belong to these appended observations.
+repeat-capacity	50.0	eb_test	14	523
+repeat-capacity	50.0	ec_test	15	525
+repeat-capacity	51.0	eb_test	13	521
+repeat-capacity	51.0	ec_test	13	521
+repeat-capacity	52.0	eb_test	12	519
+repeat-capacity	52.0	ec_test	11	517
+repeat-capacity	53.0	eb_test	11	517
+repeat-capacity	53.0	ec_test	9	513
+repeat-capacity	54.0	eb_test	9	513
+repeat-capacity	54.0	ec_test	8	511
+repeat-capacity	55.0	eb_test	5	505
+repeat-capacity	55.0	ec_test	5	505
+repeat-capacity	56.0	eb_test	5	505
+repeat-capacity	56.0	ec_test	5	505
+repeat-capacity	57.0	eb_test	1	497
+repeat-capacity	57.0	ec_test	1	497
+repeat-capacity	58.0	eb_anonymous	0	495
+repeat-capacity	58.0	ec_anonymous	0	495
+repeat-capacity	59.0	eb_anonymous	-1	495
+repeat-capacity	59.0	ec_anonymous	-2	495
+repeat-capacity	60.0	eb_anonymous	-8	493
+repeat-capacity	60.0	ec_anonymous	-8	493
+repeat-capacity	61.0	eb_anonymous	-9	493
+repeat-capacity	61.0	ec_anonymous	-10	493
+repeat-capacity	63.0	eb_anonymous	-12	493
+repeat-capacity	63.0	ec_anonymous	-12	493
+repeat-capacity	64.0	eb_anonymous	-19	493
+repeat-capacity	64.0	ec_anonymous	-19	493
+repeat-capacity	65.0	eb_anonymous	-22	493
+repeat-capacity	65.0	ec_anonymous	-22	493
+repeat-capacity	66.0	eb_anonymous	-23	493
+repeat-capacity	66.0	ec_anonymous	-24	493
+repeat-capacity	68.0	eb_anonymous	-30	493
+repeat-capacity	68.0	ec_anonymous	-30	493
+The Dev Hub verified Deleted and zero matching active scratch org records at 2026-12-02T20:42:49+00:00.

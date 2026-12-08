@@ -1,8 +1,10 @@
 package visualforce
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -111,17 +113,72 @@ func runPDFCommand(ctx context.Context, command string, html string, baseURL str
 	cmd.Dir = filepath.Dir(command)
 	cmd.Env = pdfCommandEnvironment()
 	cmd.Stdin = strings.NewReader(html)
-	out, err := cmd.Output()
+	// Bound the wait for inherited pipes after the renderer exits.
+	cmd.WaitDelay = 250 * time.Millisecond
+	var stderr pdfCommandStderr
+	cmd.Stderr = &stderr
+	stdout, err := cmd.StdoutPipe()
 	if err != nil {
-		if exitErr, ok := err.(*exec.ExitError); ok {
-			return nil, fmt.Errorf("PDF toolchain failed: %s", strings.TrimSpace(string(exitErr.Stderr)))
-		}
 		return nil, err
+	}
+	if err := cmd.Start(); err != nil {
+		return nil, err
+	}
+
+	out, readErr := io.ReadAll(io.LimitReader(stdout, MaxVisualforcePDFBytes+1))
+	sizeErr := CheckVisualforcePDFSize(len(out))
+	if sizeErr != nil || readErr != nil {
+		_ = cmd.Process.Kill()
+		_ = stdout.Close()
+	}
+	waitErr := cmd.Wait()
+	if sizeErr != nil {
+		return nil, sizeErr
+	}
+	if readErr != nil {
+		return nil, readErr
+	}
+	if waitErr != nil {
+		if _, ok := waitErr.(*exec.ExitError); ok {
+			return nil, fmt.Errorf("PDF toolchain failed: %s", strings.TrimSpace(stderr.String()))
+		}
+		return nil, waitErr
 	}
 	if len(out) == 0 {
 		return nil, fmt.Errorf("PDF toolchain produced no output")
 	}
 	return out, nil
+}
+
+// Preserve the first and last 32 KiB of diagnostics, as exec.Cmd.Output does.
+type pdfCommandStderr struct {
+	prefix, suffix bytes.Buffer
+	omitted        int64
+}
+
+func (s *pdfCommandStderr) Write(p []byte) (int, error) {
+	const keep = 32 << 10
+	prefixLen := min(len(p), keep-s.prefix.Len())
+	s.prefix.Write(p[:prefixLen])
+
+	tail := p[prefixLen:]
+	total := s.suffix.Len() + len(tail)
+	if len(tail) >= keep {
+		s.suffix.Reset()
+		tail = tail[len(tail)-keep:]
+	} else {
+		s.suffix.Next(max(0, total-keep))
+	}
+	s.suffix.Write(tail)
+	s.omitted += int64(total - s.suffix.Len())
+	return len(p), nil
+}
+
+func (s *pdfCommandStderr) String() string {
+	if s.omitted > 0 {
+		return fmt.Sprintf("%s\n... omitting %d bytes ...\n%s", &s.prefix, s.omitted, &s.suffix)
+	}
+	return s.prefix.String() + s.suffix.String()
 }
 
 func pdfCommandEnvironment() []string {

@@ -1,0 +1,2 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G2pLeadCast	66.0	istest	true	Failed	"obs=Fail System.AssertException: Assertion Failed: OBS|sameInput=true|sameCast=true|cast=""2026-12-02T22:37:18.000Z""|created=""2026-12-02T22:37:18.000Z""|midnight=""2026-12-02T00:00:00.000Z""|zone=America/Los_Angeles|midnightMatch=false|localMidnight=false|gmtMidnight=false|requery=true|jsonNormalized=false"	66.0	n/a	n/a

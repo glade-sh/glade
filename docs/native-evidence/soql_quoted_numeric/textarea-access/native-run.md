@@ -1,0 +1,1 @@
+On December 2, 2026, a fresh Developer scratch org received two optional Account TextArea fields. The test user received edit access to GateMemoAllowed__c through a permission set before the Apex test run. Each class used its own source API from 50.0 through 68.0. Each method reports the result of one default-mode insert. The retained project contains the API 62 class.

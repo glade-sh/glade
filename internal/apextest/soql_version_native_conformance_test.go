@@ -25,11 +25,7 @@ type savedSOQLObservation struct {
 }
 
 func nativeAPIs50Through68() []string {
-	apis := make([]string, 0, 19)
-	for api := 50; api <= 68; api++ {
-		apis = append(apis, fmt.Sprintf("%d.0", api))
-	}
-	return apis
+	return conformanceAPIs50Through68()
 }
 
 func replaySavedSOQLOracle(t *testing.T, family, table string, files map[string]string, apis []string, compareDebug func(*testing.T, string, []string, []string)) {

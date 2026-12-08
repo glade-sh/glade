@@ -1,0 +1,61 @@
+Archived Salesforce evidence from c77222ea66b4b90826ec4b09bd19190e1f95c145
+advisor/oracle/neighbor-probes-r3/G4
+
+Rows 2 through 233 reproduce 009/observations.tsv for ledger 423.
+Rows 234 through 1221 reproduce 010/observations.tsv for ledger 424.
+Rows 1222 through 2134 reproduce 013/observations.tsv for ledgers 427 and 428.
+The native column is copied verbatim. Class metadata determines the source API.
+The original capture deployed saved Apex tests to a Developer scratch org.
+sf project deploy start uploaded each project. sf apex run test --json collected
+the G4TAIL assertions. Each method collected at most five observations.
+The 013 project used System.runAs with a same-profile synthetic user, French
+language and the fr_FR locale. No extra optional org setting was enabled.
+
+The class and method templates reproduce the archived projects. The two
+relationshipOrder operations use the typed JSON transport described below. Each method executes its operations in the order recorded in org.tsv.
+The fixtures compare each observation exactly, including final punctuation.
+
+Relationship order is a nullable Integer. For the eight observations of
+UserAppMenuCustomization.ApplicationId and FinanceTransaction.LegalEntityId,
+the replay serializes getRelationshipOrder() directly with JSON.serialize
+before assembling the assertion. A JSON null produces the four bytes null.
+A string containing that word would produce a quoted JSON string. This
+compares the typed descriptor value independently of String.join's treatment
+of a null String element. The native TSV observations are unchanged.
+
+Independent typed Salesforce captures use probe IDs
+loose-b68ca2b397fa266b1e85990b and remaining-18fcebfe2544d940951b0441.
+Their source archive is oracle-fast-data.tgz at commit
+65637b95a09a6c4681f92dbdf9db49038cceeac5. Under sources, the two members are
+loose-2b73b31f623c03eb1945/force-app/main/default/classes/NullCore62.cls
+(lines 148 and 187), and
+remaining-a42cb892f19095b3cc5d/force-app/main/default/classes/NullCore62.cls
+(lines 73 and 107). Both put getRelationshipOrder() directly into a map of
+Object before JSON serialization. The checked-in native projections are in
+internal/vm/testdata/conformance/g2-schema-api/org.tsv at lines
+518, 523, 526, 533 and 665, 668, 670, 674.
+
+Glade revision 2ba13eb6b0c79d56bd40d079086938d8aa074793 emitted an empty
+slot for each of the eight null ordinals in the original G4TAIL assertions.
+The archived comparison table records all eight Glade slots as null.
+A fresh replay of those original expressions on 2026-12-02 returned eight
+empty slots on Salesforce as well. The rows in ../g2p_schema_ordinals/org.tsv
+preserve the original string transport and the typed conversion controls.
+The same saved-test matrix with Quotes enabled is in ../g2p_schema_quotes/org.tsv.
+
+Raw native JSON at APIs 50.0, 52.0, 53.0 and 56.0 contains a JSON null for
+each field's relationshipOrder. The line numbers follow that API order.
+
+UserAppMenuCustomization.ApplicationId
+ea672133b9e83c7ff08af582d1b806ba1c3bec69
+ledger/native-s12-13-14-15of20.jsonl lines 2731, 2922, 3057, 3617
+
+FinanceTransaction.LegalEntityId
+9e342924ca830087ae21eda4a150f084fa8c90d1
+ledger/native-s16-17-18-19of20.part-000001.jsonl lines 6278, 6504, 6574, 6812
+
+Rows 2135 through 2147 are a Salesforce Developer scratch-org capture of
+saved @IsTest methods at APIs 50.0 through 62.0. Each class runs the dynamic
+mixed-case FROM query in operations.tsv and transports the exception type
+and full message through a test assertion. The native diagnostic names
+OutboundEngmtContentRsrc in canonical case at every captured API.

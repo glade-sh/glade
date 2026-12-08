@@ -5,12 +5,14 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"hash/crc32"
 	"html"
 	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -18,6 +20,7 @@ import (
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil/testshard"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -41,8 +44,52 @@ type int6ProbeOutcome struct {
 	Kind, Text string
 }
 
-func TestInt6ProbeNativeConformance(t *testing.T) {
+const int6ConformanceShardCount = 4
+
+func TestInt6ProbeShardDiscovery(t *testing.T) {
+	names, err := testshard.DiscoverTestNames(shardSelectorEnv)
+	if err != nil {
+		t.Fatal(err)
+	}
+	const prefix = "TestInt6ProbeNativeConformance"
+	for n := range int6ConformanceShardCount {
+		name := fmt.Sprintf("%sShard%d", prefix, n)
+		if !slices.Contains(names, name) {
+			t.Errorf("scheduler did not discover %s", name)
+		}
+	}
+	if slices.Contains(names, prefix) {
+		t.Errorf("scheduler also discovered the unsharded %s", prefix)
+	}
+}
+
+func TestInt6ProbeNativeConformanceShard0(t *testing.T) {
+	runInt6ProbeNativeConformance(t, 0)
+}
+
+func TestInt6ProbeNativeConformanceShard1(t *testing.T) {
+	runInt6ProbeNativeConformance(t, 1)
+}
+
+func TestInt6ProbeNativeConformanceShard2(t *testing.T) {
+	runInt6ProbeNativeConformance(t, 2)
+}
+
+func TestInt6ProbeNativeConformanceShard3(t *testing.T) {
+	runInt6ProbeNativeConformance(t, 3)
+}
+
+func runInt6ProbeNativeConformance(t *testing.T, shard uint32) {
+	t.Helper()
 	rows := loadInt6ProbeRows(t, "testdata/conformance/int6-probes")
+	// The effective API version is part of the named-test project key. Keeping
+	// each version together preserves the shared replay of its named methods.
+	rows = slices.DeleteFunc(rows, func(row int6ProbeRow) bool {
+		return crc32.ChecksumIEEE([]byte(row.APIVersion))%int6ConformanceShardCount != shard
+	})
+	if len(rows) == 0 {
+		t.Fatalf("no native observations in shard %d", shard)
+	}
 	namedGroups := groupInt6NamedTests(t, rows)
 	// Each replay owns a project directory and runner. Bound simultaneous
 	// orgs on hosts where the default test parallelism is much higher.
@@ -320,7 +367,7 @@ func loadInt6ProbeRows(t *testing.T, root string) []int6ProbeRow {
 			}
 			delete(fixtures, key)
 			major, _, _ := strings.Cut(api, ".")
-			render := strings.NewReplacer("{apiVersion}", api, "{apiMajor}", major)
+			render := strings.NewReplacer("{apiVersion}", api, "{apiMajor}", major, "{residue}", fields[8])
 			row := int6ProbeRow{
 				Section: batch, ID: id, APIVersion: api, Mode: fixture.Mode, Edition: fixture.Edition,
 				Method: render.Replace(fixture.Method), NativeLine: fixture.NativeLine, NativeColumn: fixture.NativeColumn,

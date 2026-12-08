@@ -1,0 +1,106 @@
+{
+  "scopes": {
+    "static": "public class PROBE_CLASS {\npublic static void probe() {\nPROBE_BODY\n}\n}\n",
+    "instance": "public class PROBE_CLASS {\npublic void probe() {\nPROBE_BODY\n}\n}\n",
+    "helper": "@IsTest private class PROBE_CLASS {\nstatic void probe() {\nPROBE_BODY\n}\n@IsTest static void control() { System.assert(true); }\n}\n",
+    "setup": "@IsTest private class PROBE_CLASS {\n@TestSetup static void probe() {\nPROBE_BODY\n}\n@IsTest static void control() { System.assert(true); }\n}\n",
+    "test": "@IsTest private class PROBE_CLASS {\n@IsTest static void probe() {\nPROBE_BODY\n}\n}\n",
+    "nested": "public class PROBE_CLASS {\npublic class PageReader {\npublic void probe() {\nPROBE_BODY\n}\n}\n}\n",
+    "getter": "public class PROBE_CLASS {\npublic Object sample { get {\nPROBE_BODY\nreturn observed;\n} }\n}\n",
+    "setter": "public class PROBE_CLASS {\npublic Object sample { get; set {\nPROBE_BODY\n} }\n}\n",
+    "nestedget": "public class PROBE_CLASS {\npublic class PageReader {\npublic Object sample { get {\nPROBE_BODY\nreturn observed;\n} }\n}\n}\n",
+    "nestedset": "public class PROBE_CLASS {\npublic class PageReader {\npublic Object sample { get; set {\nPROBE_BODY\n} }\n}\n}\n"
+  },
+  "bodies": {
+    "bound": "Object observed = Database.getPaginationCursorWithBinds('SELECT Id FROM Account WHERE Name = :n', new Map<String,Object>{'n' => 'Pager'}, AccessLevel.USER_MODE);",
+    "accept": "Object observed = 'ok';",
+    "reject": "Object observed = Database.getPaginationCursor('SELECT Id FROM Account LIMIT 1', AccessLevel.USER_MODE, false);",
+    "access": "Object observed = Database.getPaginationCursor('SELECT Id FROM Account LIMIT 1', AccessLevel.USER_MODE);",
+    "sysaccess": "Object observed = System.Database.getPaginationCursor('SELECT Id FROM Account LIMIT 1', AccessLevel.USER_MODE);",
+    "one": "Object observed = Database.getPaginationCursor('SELECT Id FROM Account LIMIT 1');",
+    "chain": "Object observed = Database.getPaginationCursor('SELECT Id FROM Account LIMIT 1').getNumRecords();",
+    "typed": "Database.PaginationCursor cursor = null; Object observed = cursor.getNumRecords();",
+    "bareaccess": "Object observed = getPaginationCursor('SELECT Id FROM Account LIMIT 1', AccessLevel.USER_MODE);",
+    "bareone": "Object observed = getPaginationCursor('SELECT Id FROM Account LIMIT 1');",
+    "barebound": "Object observed = getPaginationCursorWithBinds('SELECT Id FROM Account WHERE Name = :n', new Map<String,Object>{'n' => 'Pager'}, AccessLevel.USER_MODE);",
+    "barechain": "Object observed = getPaginationCursor('SELECT Id FROM Account LIMIT 1').getNumRecords();"
+  },
+  "probes": {
+    "1919": [
+      "static-bound",
+      "static-accept",
+      "static-reject"
+    ],
+    "1920": [
+      "instance-bound",
+      "instance-accept",
+      "instance-reject"
+    ],
+    "1921": [
+      "helper-access",
+      "helper-accept",
+      "helper-reject",
+      "setup-access",
+      "setup-accept",
+      "setup-reject",
+      "helper-bareaccess",
+      "setup-bareaccess"
+    ],
+    "1922": [
+      "test-sysaccess",
+      "test-accept",
+      "test-reject"
+    ],
+    "1923": [
+      "nested-sysaccess",
+      "nested-accept",
+      "nested-reject"
+    ],
+    "1924": [
+      "nested-one",
+      "nested-access",
+      "nested-accept",
+      "nested-reject",
+      "nested-bareone",
+      "nested-bareaccess"
+    ],
+    "1925": [
+      "nested-chain",
+      "nested-typed",
+      "nested-accept",
+      "nested-reject"
+    ],
+    "1926": [
+      "getter-bound",
+      "getter-accept",
+      "getter-reject",
+      "setter-bound",
+      "setter-accept",
+      "setter-reject",
+      "nestedget-bound",
+      "nestedget-one",
+      "nestedget-access",
+      "nestedget-chain",
+      "nestedget-typed",
+      "nestedget-accept",
+      "nestedget-reject",
+      "nestedset-bound",
+      "nestedset-one",
+      "nestedset-access",
+      "nestedset-chain",
+      "nestedset-typed",
+      "nestedset-accept",
+      "nestedset-reject",
+      "getter-barebound",
+      "setter-barebound",
+      "nestedget-barebound",
+      "nestedget-bareone",
+      "nestedget-bareaccess",
+      "nestedget-barechain",
+      "nestedset-barebound",
+      "nestedset-bareone",
+      "nestedset-bareaccess",
+      "nestedset-barechain"
+    ]
+  }
+}

@@ -7,17 +7,14 @@ import (
 )
 
 func TestExternalKeyLengthHTTPNativeConformance(t *testing.T) {
-	rows := neighborHTTPNativeRows(t, "external_key_length_http")
+	byVersion := neighborHTTPVersionRows(t, "external_key_length_http", 5)
 	const code = "FIELD_INTEGRITY_EXCEPTION"
-	for _, api := range []string{"62.0", "67.0"} {
+	for api, rows := range byVersion {
 		t.Run(api, func(t *testing.T) {
 			handler := neighborDMLServer()
 			base := "/services/data/v" + api
 			path := base + "/sobjects/" + neighborDMLObject + "/Key__c/"
 			for _, row := range rows {
-				if row.api != api {
-					continue
-				}
 				t.Run(row.route, func(t *testing.T) {
 					if row.route == "REST query" {
 						neighborAssertNoRows(t, handler, base, "SELECT Name FROM "+neighborDMLObject)

@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -151,6 +152,70 @@ func TestApplyDevVFProjectDataFixturesSeedsStorageFixtures(t *testing.T) {
 	record := account.Records["001000000000001AAA"]
 	if record.Fields["Name"].String != "Acme" {
 		t.Fatalf("seeded Account = %#v", account.Records)
+	}
+}
+
+func TestDevProjectDataFixtureUpdatesLaterGeneratedAccount(t *testing.T) {
+	for _, loader := range []struct {
+		name string
+		load func(string, *storage.OrgState) error
+	}{
+		{"VF", applyDevVFProjectDataFixtures},
+		{"LWC", applyDevLWCProjectDataFixtures},
+	} {
+		for _, layout := range []string{"combined", "split", "retry-only"} {
+			t.Run(loader.name+"/"+layout, func(t *testing.T) {
+				root := t.TempDir()
+				write := func(name, objects string) {
+					writeTestFile(t, filepath.Join(root, "data", name+".json"), `{"version":"glade.storage.v1","objects":[`+objects+`]}`)
+				}
+				write("01-seed", `{"name":"Account","records":[{"id":"001000000000001","fields":{"Name":{"kind":"string","string":"Seed"}}}]}`)
+				extra := `{"fields":{"Name":{"kind":"string","string":"Other"}}}`
+				target := `{"alias":"target","fields":{"Name":{"kind":"string","string":"Before rename"},"BillingKey__c":{"kind":"string","string":"B-42"}}}`
+				switch layout {
+				case "split":
+					write("02-extra", `{"name":"Account","records":[`+extra+`]}`)
+				case "combined":
+					target = extra + "," + target
+				}
+				write("03-generate", `{"name":"Account","records":[`+target+`]},
+					{"name":"Contact","records":[{"fieldRefs":{"AccountId":"target"}}]}`)
+				write("04-rename", `{"name":"Account","records":[{"id":"001000000000002","fields":{
+					"Name":{"kind":"string","string":"After rename"},"BillingKey__c":{"kind":"string","string":"B-42"}
+				}}]}`)
+
+				org := storage.NewOrgState()
+				org.APIVersion = "67.0"
+				storage.EnsureStandardObject(&org, "Account")
+				org.Objects["Account"].Definition.Fields["BillingKey__c"] = storage.Field{
+					APIName: "BillingKey__c", Type: storage.FieldString, Unique: true,
+				}
+				if err := loader.load(root, &org); err != nil {
+					t.Fatal(err)
+				}
+				matches := 0
+				for _, account := range org.Objects["Account"].Records {
+					if account.Fields["BillingKey__c"].String == "B-42" {
+						matches++
+					}
+				}
+				query, err := soql.Parse("SELECT AccountId, Account.Name FROM Contact")
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := soql.Execute(org, query)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if len(result.Records) != 1 {
+					t.Fatalf("got %d Contacts, want 1", len(result.Records))
+				}
+				fields := result.Records[0].Fields
+				if id, name := fields["AccountId"].ID, fields["Account.Name"].String; matches != 1 || id != "001000000000002" || name != "After rename" {
+					t.Fatalf("got %d Accounts with B-42, Contact.AccountId %q, Contact.Account.Name %q", matches, id, name)
+				}
+			})
+		}
 	}
 }
 

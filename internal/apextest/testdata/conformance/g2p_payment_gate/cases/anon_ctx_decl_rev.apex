@@ -1,0 +1,3 @@
+Double amount = 7.25; String ref = 'ref';
+commercepayments.AuthorizationReversalRequest req = new commercepayments.AuthorizationReversalRequest(amount, ref);
+commercepayments.PaymentGatewayContext ctx = new commercepayments.PaymentGatewayContext(req, commercepayments.RequestType.AuthorizationReversal);

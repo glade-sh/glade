@@ -6,10 +6,16 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 const platformEventFlowJobKind = "PlatformEventFlow"
+
+// Salesforce Platform Events Developer Guide, "Subscribe to Platform Event
+// Notifications with Apex Triggers".
+// https://developer.salesforce.com/docs/platform/platform-events/guide/platform-events-subscribe-apex.html
+const maxPlatformEventApexBatch = 2000
 
 type platformEventSubscriberRoute uint8
 
@@ -21,10 +27,25 @@ const (
 	stopTimeCustomEventSubscriber
 )
 
+func (vm *VM) platformEventPublisherID() uint64 {
+	if vm.testContext != nil {
+		return 0
+	}
+	if vm.platformEventPublisher == 0 {
+		vm.flowAsyncSeq++
+		vm.platformEventPublisher = vm.flowAsyncSeq
+	}
+	return vm.platformEventPublisher
+}
+
 // After-commit publications become eligible for every subscriber only when
 // the publisher commits. In particular, an Apex trigger cannot publish a
 // surviving immediate child from a parent event that rolled back.
-func (vm *VM) deliverPublishedPlatformEventSubscribers(records []storage.Record, result *Result) error {
+func (vm *VM) deliverPublishedPlatformEventSubscribers(records []storage.Record, result *Result, ownTransactions bool) error {
+	return vm.deliverPublisherEventBatches(records, result, vm.platformEventPublisherID(), ownTransactions)
+}
+
+func (vm *VM) deliverPublisherEventBatches(records []storage.Record, result *Result, publisher uint64, ownTransactions bool) error {
 	if vm.testContext != nil {
 		return vm.deliverPlatformEventSubscribers(records, result, false)
 	}
@@ -32,21 +53,21 @@ func (vm *VM) deliverPublishedPlatformEventSubscribers(records []storage.Record,
 		return nil
 	}
 	if recordsShareSingleObject(records) {
-		return vm.deliverPublishedEventGroup(records, result)
+		return vm.deliverPublishedEventGroup(records, result, publisher, ownTransactions)
 	}
 	for _, indices := range groupedRecordIndicesByObject(records, 0) {
 		group := make([]storage.Record, 0, len(indices))
 		for _, index := range indices {
 			group = append(group, records[index])
 		}
-		if err := vm.deliverPublishedEventGroup(group, result); err != nil {
+		if err := vm.deliverPublishedEventGroup(group, result, publisher, ownTransactions); err != nil {
 			return err
 		}
 	}
 	return nil
 }
 
-func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Result) error {
+func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Result, publisher uint64, ownTransactions bool) error {
 	object := records[0].Object
 	var definition storage.ObjectDefinition
 	if vm.Org != nil {
@@ -55,46 +76,107 @@ func (vm *VM) deliverPublishedEventGroup(records []storage.Record, result *Resul
 		}
 	}
 	afterCommit := strings.EqualFold(definition.Metadata["publishBehavior"], "PublishAfterCommit")
-	hasApex := len(vm.triggersForOperation(object, triggerTimingAfter, "insert")) != 0
-	if !afterCommit && hasApex {
+	triggers := vm.triggersForOperation(object, triggerTimingAfter, "insert")
+	if !afterCommit && len(triggers) != 0 {
 		// An immediate subscriber owns its writes even if its publisher
 		// rolls back. Track its sharing inputs in a separate journal.
-		if strings.EqualFold(definition.Metadata["publishBehavior"], "PublishImmediately") && vm.isolationJournal != nil {
+		immediate := strings.EqualFold(definition.Metadata["publishBehavior"], "PublishImmediately")
+		if immediate && vm.isolationJournal != nil {
 			publisher := vm.isolationJournal
 			subscriber, finish := publisher.BeginIndependent()
+			callbacks := vm.asyncMark()
 			vm.isolationJournal = subscriber
 			defer func() {
+				vm.commitAsyncSince(callbacks, asyncSubscriberCommit)
 				finish()
 				vm.isolationJournal = publisher
 			}()
 		}
-		if err := vm.runPlatformEventTriggers(records, result, false); err != nil {
+		if err := vm.runPlatformEventTriggers(records, result, false, immediate && ownTransactions); err != nil {
 			return err
 		}
 	}
 	hasFlow := slices.ContainsFunc(definition.FlowRules, func(rule storage.FlowRule) bool {
 		return rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent")
 	})
-	if !hasFlow && (!afterCommit || !hasApex) {
+	if !hasFlow && (!afterCommit || len(triggers) == 0) {
 		return nil
 	}
 	payloads := make([]storage.Record, len(records))
 	for i, record := range records {
 		payloads[i] = record.Clone()
 	}
+	var batch uint64
+	if afterCommit && !hasFlow && len(triggers) == 1 {
+		batch = publisher
+	}
 	vm.flowAsyncSeq++
+	mark := vm.asyncMark()
 	vm.enqueueAsyncJob(AsyncJob{
-		Kind: platformEventFlowJobKind, eventRecords: payloads,
+		Kind: platformEventFlowJobKind, eventRecords: payloads, eventApexBatch: batch,
 		EventSeq: vm.flowAsyncSeq, EventPublishImmediately: !afterCommit,
 	})
+	if !afterCommit {
+		vm.commitAsyncSince(mark, asyncDurableCommit)
+	}
 	return nil
+}
+
+// Post-commit publications of one event type can reach an Apex subscriber in
+// one batch. In event_trigger_exceptions_c4/anonymous.tsv:2–3 the first
+// exception ends the batch across two publish calls from the same transaction.
+func (vm *VM) takePlatformEventBatch(job AsyncJob, jobs *[]AsyncJob, next int) AsyncJob {
+	if job.eventApexBatch == 0 || len(job.eventRecords) == 0 {
+		return job
+	}
+	for next < len(*jobs) {
+		other := (*jobs)[next]
+		if other.eventApexBatch != job.eventApexBatch || len(other.eventRecords) == 0 ||
+			!strings.EqualFold(other.eventRecords[0].Object, job.eventRecords[0].Object) ||
+			len(job.eventRecords)+len(other.eventRecords) > maxPlatformEventApexBatch {
+			break
+		}
+		vm.takeAsyncJob(jobs, next)
+		job.eventRecords = append(job.eventRecords, other.eventRecords...)
+	}
+	return job
 }
 
 func (vm *VM) runPlatformEventFlowJob(job AsyncJob, result *Result) error {
 	defer vm.withInterviewJournal()()
-	_, err := vm.withAsyncLimitWindow(func() (Value, error) {
+	window := vm.withAsyncLimitWindow
+	if job.eventApexBatch != 0 {
+		// The captured four-publication read retains the first trigger's
+		// writes and its future (g2p_event_publisher_replay/org.tsv:2).
+		// The saved subscriber's 150-query control also reaches the
+		// synchronous query cap (event_trigger_exceptions_c4/org.tsv:12).
+		window = vm.withSynchronousLimitWindow
+	}
+	_, err := window(func() (Value, error) {
 		if !job.EventPublishImmediately {
-			if err := vm.runPlatformEventTriggers(job.eventRecords, result, false); err != nil {
+			// The HTTP org exposes its Automated Process user through a projection.
+			// Use that identity only while running the Apex subscriber.
+			previousUser := vm.executionUser
+			if user := job.toolingEventSubscriber; user != nil && user.ID != "" {
+				vm.executionUser = vmValueFromRecord(*user)
+			}
+			err := vm.runPlatformEventTriggers(job.eventRecords, result, false, false)
+			vm.executionUser = previousUser
+			if err != nil {
+				// Tooling event_trigger_exceptions_c4: the NPE ends delivery,
+				// and writes made before it remain visible to the next request.
+				var subscriber *eventBusTriggerRetryError
+				var thrown *apexThrowError
+				if errors.As(err, &subscriber) && !subscriber.handled {
+					if job.eventApexBatch != 0 && consumedSubscriberException(subscriber.cause) {
+						// Earlier subscriber DML remains visible to the next transaction.
+						return Null, nil
+					}
+					if job.toolingEventSubscriber != nil && errors.As(subscriber.cause, &thrown) &&
+						exceptionQualifiedTypeName(thrown.value.Type) == "System.NullPointerException" {
+						return Null, nil
+					}
+				}
 				return Null, err
 			}
 		}
@@ -120,7 +202,7 @@ func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *
 		(test.StopTimeEventDelivery || explicitTestDelivery && !test.Started && !test.Stopped) &&
 		platformEventTestFlowFirstVersion(vm.currentMethod.APIVersion)
 	if !testFlowFirst {
-		if err := vm.runPlatformEventTriggers(records, result, explicitTestDelivery); err != nil {
+		if err := vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false); err != nil {
 			return err
 		}
 	}
@@ -128,7 +210,7 @@ func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *
 		return err
 	}
 	if testFlowFirst {
-		return vm.runPlatformEventTriggers(records, result, explicitTestDelivery)
+		return vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false)
 	}
 	return nil
 }
@@ -160,7 +242,7 @@ func (vm *VM) markTestEventCompanionJobs(first, end int) {
 	for index := max(0, first); index < min(end, len(vm.testContext.AsyncJobs)); index++ {
 		job := &vm.testContext.AsyncJobs[index]
 		if (job.Kind == "Future" || job.Kind == "Queueable") && job.platformEventSubscriberRoute == noPlatformEventSubscriber && job.RunAsUser.Kind == "" {
-			job.platformEventSubscriberRoute = testPlatformEventCompanion
+			vm.updateQueuedAsyncJob(job, func(job *AsyncJob) { job.platformEventSubscriberRoute = testPlatformEventCompanion })
 		}
 	}
 }
@@ -184,12 +266,13 @@ func (vm *VM) beginPlatformEventInterview() func() error {
 	if !ok {
 		return nil
 	}
+	// The side-effect snapshot also covers a callback the interview submitted.
 	effects := vm.snapshotSideEffects()
 	return func() error {
 		if err := vm.rollbackBatchChunkTransaction(mark); err != nil {
 			return err
 		}
-		vm.restoreSideEffects(effects)
+		vm.restoreSideEffects(effects, true)
 		return nil
 	}
 }
@@ -210,7 +293,7 @@ func (vm *VM) publishFlowEvents(records []storage.Record, result *Result) error 
 		vm.testContext.FlowPublishedEvents = append(vm.testContext.FlowPublishedEvents, records...)
 		return nil
 	}
-	return vm.deliverPublishedPlatformEventSubscribers(records, result)
+	return vm.deliverPublishedPlatformEventSubscribers(records, result, false)
 }
 
 // publishFlowCreatedEvents publishes the events that a record-triggered or
@@ -221,10 +304,38 @@ func (vm *VM) publishFlowCreatedEvents(records []storage.Record, result *Result)
 		vm.testContext.PlatformEvents = append(vm.testContext.PlatformEvents, records...)
 		return nil
 	}
-	return vm.deliverPublishedPlatformEventSubscribers(records, result)
+	return vm.deliverPublishedPlatformEventSubscribers(records, result, false)
 }
 
-func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result, explicitTestDelivery bool) error {
+// runSubscriberTransaction runs one trigger of an immediately published event
+// in its own transaction. Its writes, callbacks and email commit when it
+// completes and roll back when it fails, whatever the publisher and the
+// event's other triggers do.
+func (vm *VM) runSubscriberTransaction(trigger Trigger, records []storage.Record, result *Result) ([]dml.Result, error) {
+	async := vm.asyncMark()
+	firstEmail := len(vm.capturedEmails)
+	point := vm.beginDMLRollbackPoint(true, false)
+	failures, err := vm.runTrigger(trigger, records, nil, result)
+	if err != nil {
+		if rollbackErr := vm.restoreDMLRollbackPoint(point); rollbackErr != nil {
+			return nil, rollbackErr
+		}
+		return nil, err
+	}
+	vm.finishDMLRollbackPoint(point)
+	vm.commitAsyncSince(async, asyncSubscriberCommit)
+	if len(vm.capturedEmails) > firstEmail {
+		vm.flowAsyncSeq++
+		for i := firstEmail; i < len(vm.capturedEmails); i++ {
+			if vm.capturedEmails[i].immediateEventSeq == 0 {
+				vm.capturedEmails[i].immediateEventSeq = vm.flowAsyncSeq
+			}
+		}
+	}
+	return failures, nil
+}
+
+func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result, explicitTestDelivery, ownTransactions bool) error {
 	// Event subscribers run in their own transaction. Setup DML earlier in the
 	// publisher's test must not trip mixed-DML checks on subscriber DML (native
 	// event_created_by rows, EvtRunAs.deliverOutsideRunAs, APIs 62.0 and 67.0).
@@ -256,6 +367,8 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 			vm.platformEventSubscriberRoute = explicitTestPlatformEventSubscriber
 		}
 	}
+	// Both immediate and after-commit events use the stop-time subscriber's
+	// USER_MODE field permissions (event_subscriber_object_access/org.tsv).
 	if test != nil && test.StopTimeEventDelivery && (customPlatformEvent || customChangeEvent) {
 		vm.platformEventSubscriberRoute = stopTimeCustomEventSubscriber
 	}
@@ -294,7 +407,12 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 		vm.heapFrameTotal = parentFrames
 	}()
 	vm.eventSubscriberTriggerDepth++
-	_, err := vm.runTriggers(triggerTimingAfter, "insert", records, nil, result)
+	_, err := vm.runEachTrigger(triggerTimingAfter, "insert", records, func(trigger Trigger) ([]dml.Result, error) {
+		if ownTransactions {
+			return vm.runSubscriberTransaction(trigger, records, result)
+		}
+		return vm.runTrigger(trigger, records, nil, result)
+	})
 	vm.eventSubscriberTriggerDepth--
 	if err == nil && vm.testContext != nil {
 		storage.AdvanceProjectEventSubscriberTestPositions(vm.Org, records)
@@ -338,6 +456,13 @@ func (vm *VM) inEventSubscriberTrigger() bool {
 // Jobs enqueued from event subscribers normally retain the trigger principal.
 func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
 	if vm.eventSubscriberTriggerDepth == 0 {
+		// The captured live child inherits its Automated Process submitter.
+		if vm.testContext == nil && vm.currentAsyncKind == "Queueable" && job.Kind == "Queueable" &&
+			vm.platformEventSubscriberRoute == platformEventSubscriber &&
+			strings.EqualFold(stringField(vm.executionUser, "UserType"), "AutomatedProcess") {
+			job.RunAsUser = vm.executionUser
+			job.platformEventSubscriberRoute = vm.platformEventSubscriberRoute
+		}
 		return
 	}
 	futureOrQueueable := job.Kind == "Future" || job.Kind == "Queueable"
@@ -358,6 +483,8 @@ func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
 		}
 		return
 	}
+	job.postStopSubscriberJob = futureOrQueueable && test.Stopped && !test.StopDraining &&
+		job.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber
 	job.RunAsUser = vm.testContext.CurrentUser
 	// Explicit platform event delivery retains the test principal for future
 	// and queueable jobs through API 58, then uses Automated Process at 59.

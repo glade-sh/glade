@@ -1,0 +1,13 @@
+Captured 2026-12-02 in the disposable Developer scratch org shared by gate 2 batch 013.
+A synthetic object and 19 before-insert triggers were deployed. Each trigger used
+the retained template with __MAJOR__ replaced by its source API integer.
+Tooling API verified every ApexTrigger name and ApiVersion. The row API is the
+version of the trigger that executed getGlobalDescribe, fields.getMap and
+Schema.describeSObjects directly. The Account.Name check is the positive control.
+G2p013DescribeCollector.collect (saved API 62.0) inserted a 19-record list and
+queried the answers. Execute Anonymous at API 68.0 emitted one observation per
+trigger through glade-tools familyprobe's Tooling exception transport.
+The transport exception rolled the transaction back. A subsequent native query
+verified zero records remained in the probe object. The gate coordinator owns
+the shared scratch lifecycle.
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

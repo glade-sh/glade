@@ -1,0 +1,9 @@
+Captured 2026-12-02 on a fresh disposable scratch org. One Metadata API 68.0 deployment installed 19 Apex controllers and 19 Visualforce pages at source APIs 50.0 through 68.0. The Aura and LWC bundles used API 67.0. The capture user received a permission set granting access to the deployed classes and pages.
+
+The host application initialized 19 Aura components and 19 LWC components. Each Aura component enqueued its Apex action and observed the successful callback return value. Each LWC component imported its Apex method and observed the resolved imperative call. For each Visualforce page, loading the page executed its controller action, which checked for an active ApexPages.currentPage() before collecting the observation. Headless Chromium read the JSON rendered by each component or page.
+
+All 57 observations recorded the three accessors in this order: getMessage(), toString(), String.valueOf(). Before throwing and after catching the exception locally, getMessage() returned "Script-thrown exception". The two string conversions returned "System.AuraHandledException: Script-thrown exception". After setMessage('G2 replacement'), the accessors returned the replacement text with the same respective formatting. Each route converted '42' to integer 42 and caught System.TypeException for 'invalid'.
+
+Run make_project.py with a new output directory to generate the synthetic deployment sources. The Lightning page is /c/G2MessageHost.app and the Visualforce pages are /apex/G2PageV50 through /apex/G2PageV68.
+
+Scratch deletion was verified on 2026-12-02 by querying ActiveScratchOrg in the creating Dev Hub. No matching active record remained.

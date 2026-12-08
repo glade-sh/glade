@@ -1,6 +1,8 @@
 package sema
 
 import (
+	"strings"
+
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sobject"
 	"github.com/glade-sh/glade/internal/storage"
@@ -31,4 +33,22 @@ func (a *Analyzer) standardConstructorDefinition(name string, features []string,
 	storage.EnsureStandardObjectFieldsForFeatures(&definition, features)
 	actual, _ := base.constructorDefinitions.LoadOrStore(key, definition)
 	return actual.(storage.ObjectDefinition)
+}
+
+// A controlled Contact inherits the Account access level. Salesforce rejects
+// assigning its child access field on AccountShare in this sharing model.
+func (a *Analyzer) inheritedContactShareField(receiver, field string, model *semaTypeMemberView) bool {
+	if !strings.EqualFold(field, "ContactAccessLevel") || strings.TrimPrefix(normalizeName(receiver), "schema.") != "accountshare" {
+		return false
+	}
+	members, _, ok := semaLookupTypeMembers(model, receiver)
+	if !ok || !members.sobject {
+		return false
+	}
+	contact := a.standardConstructorDefinition("Contact", model.state.base.orgShapeFeatures, model)
+	if contact.SharingModel == "" {
+		account := a.standardConstructorDefinition("Account", model.state.base.orgShapeFeatures, model)
+		return strings.EqualFold(account.SharingModel, "Private")
+	}
+	return strings.EqualFold(contact.SharingModel, "ControlledByParent")
 }

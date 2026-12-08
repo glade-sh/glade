@@ -1,3 +1,12 @@
 Captured on a Developer scratch org on 2026-11-26.
 Anonymous uses the listed Tooling API version. Saved tests use the listed class version.
 Columns per row: scalar success, scalar ID null, scalar status, failed list-row success, failed list-row ID null, failed list-row status, successful list-row success, successful list-row ID matches input.
+
+Live recapture 2026-12-02
+started=2026-12-02T00:20:14.725304+00:00
+finished=2026-12-02T00:21:33.509094+00:00
+source_apis=54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,67.0,68.0
+new_rows=28
+org=One fresh Developer scratch org with Knowledge enabled, shared by the eight fixture families.
+probe=probe.apex executed anonymously; saved DMLObservation.probe uses the same operation and returns the JSON payload through an assertion
+cleanup=Scratch org deleted and the matching ScratchOrgInfo record verified Deleted on the Dev Hub.

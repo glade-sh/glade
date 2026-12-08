@@ -1,0 +1,7 @@
+public class AnyTokenJobVERSION implements Queueable {
+    public void execute(QueueableContext context) {
+        System.assertEquals(null,Type.forName('NoSuchProbeType'));
+        System.assertEquals(String.class,Type.forName('String'));
+        insert new Account(Name='token observation',Description=String.valueOf(Type.forName('ANY')));
+    }
+}

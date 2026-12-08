@@ -17,14 +17,15 @@ try {
   // cookies/storage/service workers are unused by these routes and components.
   // Metadata reads are server-locked; the five projected CRM definitions are
   // prepared up front, so lazy hydration adds no observed history prerequisites.
-  const groups = Array.from({ length: pageCount(3, 8, config.specs.length) }, () => []);
-  config.specs.forEach((spec, index) => groups[index % groups.length].push(spec));
+  const pages = pageCount(3, 18, config.specs.length);
   const context = await browser.newContext();
-  await Promise.all(groups.map(async specs => {
+  let next = 0;
+  async function worker() {
     const page = await context.newPage();
     let pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.name + ": " + error.message));
-    for (const spec of specs) {
+    while (next < config.specs.length) {
+      const spec = config.specs[next++];
       pageErrors = [];
       try {
         const url = new URL(config.url);
@@ -73,7 +74,8 @@ try {
       }
     }
     await page.close();
-  }));
+  }
+  await Promise.all(Array.from({ length: pages }, worker));
   process.stdout.write(JSON.stringify({ values, errors }));
 } finally {
   await browser.close();

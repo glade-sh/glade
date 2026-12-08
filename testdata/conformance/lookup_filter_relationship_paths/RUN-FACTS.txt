@@ -1,0 +1,27 @@
+Capture UTC 2026-12-02T08:38:26+00:00 through 2026-12-02T08:45:12+00:00.
+Developer Edition scratch org with PersonAccounts enabled.
+Each added API deployed the retained object and permission metadata and its own versioned probe class.
+The synchronous named test kept the original sorted result assertion and ran first without and then with LookupFilterPathsAccess assigned.
+org.tsv retains the ROW debug markers from anonymous.apex with that set assigned. A savepoint and rollback isolate each execution.
+The table preserves the historical 62.0 and 67.0 rows.
+API 50.0: unassigned Pass; assigned Pass
+API 51.0: unassigned Pass; assigned Pass
+API 52.0: unassigned Pass; assigned Pass
+API 53.0: unassigned Pass; assigned Pass
+API 54.0: unassigned Pass; assigned Pass
+API 55.0: unassigned Pass; assigned Pass
+API 56.0: unassigned Pass; assigned Pass
+API 57.0: unassigned Pass; assigned Pass
+API 58.0: unassigned Pass; assigned Pass
+API 59.0: unassigned Pass; assigned Pass
+API 60.0: unassigned Pass; assigned Pass
+API 61.0: unassigned Pass; assigned Pass
+API 63.0: unassigned Pass; assigned Pass
+API 64.0: unassigned Pass; assigned Pass
+API 65.0: unassigned Pass; assigned Pass
+API 66.0: unassigned Pass; assigned Pass
+API 68.0: unassigned Fail: System.DmlException: Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: <id>: [RecordTypeId]; assigned Pass
+The API 68.0 unassigned ApexTestResult stack points to the first Provider insert. A separate 68.0 anonymous Database.insert(account, false) with the unassigned Provider type returned INVALID_CROSS_REFERENCE_KEY.
+
+Salesforce CLI 2.159.7. All four recaptures used the same Developer scratch org with PersonAccounts and a one-day duration.
+Deleted the scratch org after capture and verified its absence from ActiveScratchOrg in the creating Dev Hub.

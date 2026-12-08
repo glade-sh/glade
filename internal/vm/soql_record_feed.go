@@ -14,48 +14,64 @@ func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharin
 	if !strings.HasSuffix(objectName, "Feed") {
 		return org
 	}
-	posts := org.Objects["FeedItem"].Records
-	if len(posts) == 0 {
-		return org
-	}
 	view := org.Objects[objectName]
 	parentName, ok := storage.StandardRecordFeedParent(objectName, view.Definition.Fields["ParentId"])
 	if !ok {
 		return org
 	}
+	posts := org.Objects["FeedItem"].Records
 	parents := org.Objects[parentName]
-	if len(parents.Records) == 0 {
+	hideInternal := vm.currentUserIsExternalFeedReader()
+	if (len(posts) == 0 || len(parents.Records) == 0) && (!hideInternal || len(view.Records) == 0) {
 		return org
 	}
+
 	var userID string
 	if sharingQuery != nil {
 		parentQuery := *sharingQuery
 		parentQuery.Object = parentName
 		userID = vm.soqlSharingUserID(parentQuery)
 	}
-	importedIDs := make(map[storage.ID]struct{}, len(view.Records))
-	for id := range view.Records {
-		if id != "" {
-			importedIDs[storage.IDIdentityKey(id)] = struct{}{}
-		}
+	var importedIDs map[storage.ID]storage.ID
+	if len(posts) != 0 {
+		importedIDs = make(map[storage.ID]storage.ID, len(view.Records))
 	}
 	var records map[storage.ID]storage.Record
+	writableRecords := func() map[storage.ID]storage.Record {
+		if records == nil {
+			records = make(map[storage.ID]storage.Record, len(view.Records)+1)
+			for id, record := range view.Records {
+				records[id] = record
+			}
+		}
+		return records
+	}
+	for id, row := range view.Records {
+		if importedIDs != nil && id != "" {
+			importedIDs[storage.IDIdentityKey(id)] = id
+		}
+		if hideInternal && recordFeedIsInternal(row) {
+			delete(writableRecords(), id)
+		}
+	}
 	project := func(id storage.ID, post, parent storage.Record) {
 		if parent.System.IsDeleted || userID != "" && !vm.userModeRecordVisible(parentName, parent, userID) {
 			return
 		}
-		if records == nil {
-			records = make(map[storage.ID]storage.Record, len(view.Records)+1)
-			for existingID, existing := range view.Records {
-				records[existingID] = existing
-			}
-		}
 		post.Object = objectName
-		records[id] = post
+		writableRecords()[id] = post
 	}
 	var unresolved map[storage.ID][]storage.ID
 	for id, post := range posts {
-		if _, imported := importedIDs[storage.IDIdentityKey(id)]; imported {
+		importedID, imported := importedIDs[storage.IDIdentityKey(id)]
+		if hideInternal && recordFeedIsInternal(post) {
+			// The imported row can omit the backing post's visibility.
+			if imported {
+				delete(writableRecords(), importedID)
+			}
+			continue
+		}
+		if imported || len(parents.Records) == 0 {
 			continue
 		}
 		parentID := storageIDFromValueOrString(post, "ParentId")
@@ -104,6 +120,33 @@ func (vm *VM) orgWithRecordFeed(org *storage.OrgState, objectName string, sharin
 	view.Indexes = nil
 	projected.Objects[objectName] = view
 	return &projected
+}
+
+// orgWithChildRecordFeeds supplies the same query source for Feeds subqueries,
+// so post visibility is resolved before a child filter or LIMIT runs.
+func (vm *VM) orgWithChildRecordFeeds(org *storage.OrgState, objectName string, children []soql.ChildQuery) *storage.OrgState {
+	for _, child := range children {
+		childObject, ok := vm.soqlChildRelationshipObject(objectName, child.Relationship)
+		if !ok {
+			continue
+		}
+		org = vm.orgWithRecordFeed(org, childObject, nil)
+		org = vm.orgWithChildRecordFeeds(org, childObject, child.Query.ChildQueries)
+	}
+	return org
+}
+
+func recordFeedIsInternal(record storage.Record) bool {
+	visibility, _ := record.GetField("Visibility")
+	return strings.EqualFold(visibility.String, "InternalUsers")
+}
+
+func (vm *VM) currentUserIsExternalFeedReader() bool {
+	switch strings.ToLower(vm.currentUserInfoField("UserType", "")) {
+	case "cspliteportal", "powercustomersuccess", "customersuccess", "powerpartner", "guest":
+		return true
+	}
+	return vm.profileHasExternalCollaborationLicense(vm.currentUserInfoField("ProfileId", ""))
 }
 
 // projectedFeedParent resolves the backing post even when the query omitted

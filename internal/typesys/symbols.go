@@ -55,6 +55,8 @@ type ProjectInfo struct {
 	Root             string `json:"root"`
 	Namespace        string `json:"namespace,omitempty"`
 	SourceAPIVersion string `json:"sourceApiVersion,omitempty"`
+	// Test inventory comes from the project that supplied this index generation.
+	ProfilePermissionSetLabelsByName bool `json:"-"`
 	// PackageFieldsNarrow and SourcelessPackageNamespaces carry the declared
 	// package dependency binding (project.PackageNamespaceBinding).
 	PackageFieldsNarrow         bool   `json:"packageFieldsNarrow,omitempty"`
@@ -190,7 +192,7 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 	artifacts.Sources = sources
 	features := capturedOrgShapeFeatures(p)
 	labelNames, labelsKnown := projectCustomLabels(p)
-	flowShapes := project.FlowRunModeShapes(p, nil)
+	flowShapes := project.FlowVersionShapes(p, nil)
 	parser := apexast.NewParser()
 	defer parser.Close()
 	projectBinding := p.PackageNamespaceBinding()
@@ -199,6 +201,8 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 			Root:             p.Root,
 			Namespace:        p.Namespace,
 			SourceAPIVersion: p.SourceAPIVersion,
+
+			ProfilePermissionSetLabelsByName: p.ProfilePermissionSetLabelsByName,
 
 			PackageFieldsNarrow:         projectBinding.Narrow,
 			SourcelessPackageNamespaces: strings.Join(projectBinding.Sourceless, ","),
@@ -308,10 +312,10 @@ func buildWithWorkspaceSources(p project.Project, s schema.Schema, sources *Work
 			NativeMessage: rejection.Message,
 		})
 	}
-	for _, rejection := range project.FlowRunModeRejectionsFromShapes(p, flowShapes) {
+	for _, rejection := range project.FlowVersionRejectionsFromShapes(p, flowShapes) {
 		idx.Diagnostics = append(idx.Diagnostics, diagnostic.Diagnostic{
 			Severity:      diagnostic.Error,
-			Code:          flowRunModeDiagnosticCode,
+			Code:          rejection.Code,
 			File:          rejection.File,
 			Message:       rejection.Message,
 			NativeMessage: rejection.Message,
@@ -1277,9 +1281,8 @@ type incrementalProjectIdentityLedger struct {
 	// PermissionMutingDigests binds the muting deploy rejections to the
 	// muting permission set and group file contents.
 	PermissionMutingDigests map[string]string `json:",omitempty"`
-	// FlowRunModeShapes binds the Flow run-mode deploy rejections to the
-	// declared version and run mode of each Flow that sets runInMode.
-	FlowRunModeShapes map[string]string `json:",omitempty"`
+	// FlowVersionShapes binds the cached index to version-dependent Flow properties.
+	FlowVersionShapes map[string]project.FlowVersionShape `json:",omitempty"`
 	// AccountSharingReasonShapes binds the Account sharing reason deploy
 	// rejections to the declared reason names.
 	AccountSharingReasonShapes map[string]string `json:",omitempty"`
@@ -1288,10 +1291,6 @@ type incrementalProjectIdentityLedger struct {
 // standardSharingReasonDiagnosticCode marks an Account sharing reason that
 // native deployment rejects (project.StandardSharingReasonRejections).
 const standardSharingReasonDiagnosticCode = "GLADESHAREREASON001"
-
-// flowRunModeDiagnosticCode marks a Flow whose run mode needs a later Flow
-// API version (project.FlowRunModeRejections).
-const flowRunModeDiagnosticCode = "GLADEFLOWMODE001"
 
 // permissionMutingDiagnosticCode marks a muting permission set or group that
 // native deployment rejects.
@@ -1371,10 +1370,10 @@ func capturedOrgShapeFeatures(p project.Project) []string {
 
 func incrementalProjectIdentity(p project.Project) string {
 	labelNames, labelsKnown := projectCustomLabels(p)
-	return incrementalProjectIdentityWithFeatures(p, capturedOrgShapeFeatures(p), labelNames, labelsKnown, project.FlowRunModeShapes(p, nil))
+	return incrementalProjectIdentityWithFeatures(p, capturedOrgShapeFeatures(p), labelNames, labelsKnown, project.FlowVersionShapes(p, nil))
 }
 
-func incrementalProjectIdentityWithFeatures(p project.Project, features, labelNames []string, labelsKnown bool, flowShapes map[string]string) string {
+func incrementalProjectIdentityWithFeatures(p project.Project, features, labelNames []string, labelsKnown bool, flowShapes map[string]project.FlowVersionShape) string {
 	ledger := incrementalProjectIdentityLedger{
 		OrgShapeFeatures:           features,
 		VisualforcePageNames:       projectVisualforcePageNames(p),
@@ -1385,7 +1384,7 @@ func incrementalProjectIdentityWithFeatures(p project.Project, features, labelNa
 		DependencyDiagnostics:      p.DependencyDiagnostics,
 		EmailServiceDigests:        emailServiceDigests(p),
 		PermissionMutingDigests:    permissionMutingDigests(p),
-		FlowRunModeShapes:          flowShapes,
+		FlowVersionShapes:          flowShapes,
 		AccountSharingReasonShapes: project.AccountSharingReasonShapes(p, nil),
 	}
 	for _, dep := range p.ManagedPackageDependencies {
@@ -1650,6 +1649,7 @@ func updateApexFilesIncrementalWithLoadedProject(previous Index, changedPaths, d
 		sourceDigests:         previous.sourceDigests,
 		apexMetadataInputs:    cloneApexMetadataInputs(previous.apexMetadataInputs),
 	}
+	idx.Project.ProfilePermissionSetLabelsByName = p.ProfilePermissionSetLabelsByName
 	for path := range deleted {
 		idx.sourceDigests = idx.sourceDigests.withoutSource(path)
 		idx.apexMetadataInputs = cloneApexMetadataInputsWithoutSource(idx.apexMetadataInputs, path)

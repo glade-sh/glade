@@ -1,0 +1,131 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+Each named PermMuteOther test ran against the repository's permset_muting project
+with the two-field MuteGrant, Other__c and the both_read muting metadata. The
+source API of the Apex class varied from 50.0 through 68.0. Three additional
+API 55.0 observations came from a separate scratch org with the same metadata.
+The Dev Hub confirmed deletion of both Developer scratch orgs.
+
+The exported messages retain JSON field and array order. The capture replaces
+record identifiers with references numbered by their position in recordIds.
+Each repeated reference has the same spelling throughout that observation.
+The capture driver scrubs the running user's identifier.
+
+All 120 returned rows have Id equal to RecordId. The URL in attributes also
+ends in RecordId. For the same M01_FieldEdit_recordAccess test at API 55.0,
+one run returned the inaccessible record first and the other returned the
+owned record first. Both captures reported the same access for each record.
+The underlying SOQL query has no ORDER BY clause.
+
+The first deployment with mixed.xml failed on M01_FieldEditMute with the
+component message “A field has to be readable to be editable”. The capture
+then used the checked-in both_read.xml variant. The first org yielded the three
+API 55.0 observations labeled repeat. Subsequent deployments from different
+private project directories encountered Salesforce CLI source-tracking
+conflicts. The full grid used a second dedicated org and redeployed the same
+fixture with source tracking conflicts ignored.
+
+In the first API 64.0 run M01_FieldEdit_recordAccess stopped at permission-set
+group assignment with System.DmlException, INVALID_CROSS_REFERENCE_KEY,
+“You can only assign users to permission set groups that have the "Updated"
+status.” After both fixture groups reported Updated, all three API 64.0
+methods emitted the expected OBS assertion and supplied the recorded rows.
+
+This recapture covers all three methods at all 19 source APIs. The original
+list assigning the 26 historical pairs to specific methods and API versions
+was unavailable. The observed array order varies between repeated native
+executions, so the historical per-method version subsets cannot be inferred
+from the new observations.
+
+Glade replayed all three methods at every source API from 50.0 through 68.0.
+Before the fix, each returned UserRecordAccess had a synthetic Id distinct from
+RecordId. After the fix, all 114 rows have the native Id and URL relationship,
+and all permission flags agree for each record. The exact comparator still
+reports different outcomes for all 57 observations. In 36, only the allocated
+identifiers differ. In 21, the records array also has the opposite order.
+replay.tsv records the remaining differences without changing the comparator
+or any expected output. The same-method API 55 repeat explains why ordering
+cannot be inferred from the source API. U0134 remains open.
+
+The assigned historical cluster covers 26 pairs at 12 versions in the 51.0–67.0 window. In a third scratch org, the mixed.xml variant completed deployment. Its independent 57 observations and 12 same-org repeats are in mixed-org.tsv. Eight repeats reversed row order. This confirms that the residual array-order difference also occurs without changing org or API.
+
+On 2026-12-03 a fresh Developer scratch org ran the exact repaired fixture from
+b9bc58c9a8fe64b55e8b213f217db9d3085aba15. The three entries are lines 12,
+52 and 56 of recapture-repairs.jsonl (Git blob eac910588a926882d884e23b3a44cc887a9d934e). Each
+uses the same PermMuteOther class and nine metadata dependencies. The class
+calls Test.calculatePermissionSetGroup before assigning the group. The runner
+deployed the original metadata and saved the original class at each API from
+50.0 through 68.0. The Dev Hub confirmed deletion of the scratch org.
+
+repaired-org.tsv retains the 57 named test outcomes and 12 same-org repeats at
+51.0, 58.0, 66.0 and 67.0. Each row preserves the full assertion, including
+JSON member and array order. The export substitutes {actor} for the running
+user and {input-1} and {input-2} for the IDs in recordIds, including repeated
+references in the returned rows and their URLs. raw_sha256 identifies the
+original Salesforce message. grid_sha256 identifies the original outcome
+after the historical oracle's standard normalization.
+
+Glade replayed the same three methods at the same 19 source versions. All 57
+first observations differed under the historical comparator. After substituting
+the three generated IDs consistently, nine first observations matched in full.
+The other 48 differed only in the order of their two records. All projected
+identities, access flags and URL references agreed for each record.
+
+Six of twelve repeated native queries reversed the two records. In particular,
+the original API 51.0 representative reversed between repaired-org.tsv lines
+5 and 8. The method and inputs were unchanged, and the query had no ORDER BY.
+ID_NORMALIZATION alone cannot account for that observation. The historical
+assignment covered 26 pairs at 12 versions between 51.0 and 67.0. The exact
+per-method subset was unavailable. U0134 remains open under NOT-REPRODUCED.
+
+A second Glade replay of the repaired fixture confirmed all 57 comparisons.
+repaired-replay.tsv records the SHA-256 of each complete native and Glade
+outcome using the grid's canonical JSON encoding. Every pair differs under
+exact comparison. The remaining_difference column describes what differed in
+the assertion message after checking the generated IDs against their references.
+It preserves each original comparison result.
+
+The archived native ledger contains three earlier probes with the same ID
+suffixes. At ea672133b9e83c7ff08af582d1b806ba1c3bec69, the API 50.0 rows are
+in ledger/native-s12-13-14-15of20.jsonl at lines 17067 (M01_FieldEdit),
+17073 (F01_GroupOnly) and 17079 (F01_WithDirect). All 57 earlier probe/version
+rows reported “Invalid type: SynthMute__c” during deployment. The repaired
+manifest supplies SynthMute__c and its dependencies. Its native outcomes in
+repaired-org.tsv reached the recordAccess assertion at each of the 19 APIs.
+The earlier deployment errors therefore provide no HARNESS evidence for U0134.
+
+All three repaired manifest entries map to native shard 19 of 20. The 60
+ledger/native* files at 9e342924ca830087ae21eda4a150f084fa8c90d1
+contain none of their three recapture-loose probe IDs. Searching all 110
+ledger/native* files in the earlier archive above, including its imported
+rows, also found no repaired probe IDs. The same search of the 12
+grid-retriage-int6/chunks/chunk-*.jsonl files at
+5c5dde830e4d1d12ff5f9bb42af1484f826b1e01 also returned no rows.
+The advisor's assignment list is still needed to identify the 26 pairs.
+
+The trial_outcome_sha256 column in repaired-replay.tsv records a replay of
+the repaired manifest on int6-fold27-trial at
+52f94eacf4a1f11157ae78ca13367deae4ae75e3. All 57 assertions returned two
+UserRecordAccess rows. Each of the 114 rows had an Id distinct from RecordId,
+and its URL ended in that distinct Id. On g3fix-089 at
+88b84c9096fa976fd92f818b59d723a26bc88309, every row had Id equal to RecordId
+and the URL ended in RecordId. All 57 release-branch hashes reproduced the
+glade_outcome_sha256 column. Line 5 retains the exact mismatch for the
+assigned API 51.0 representative whose native row order changed on repeat.
+
+Fresh builds replayed the three repaired methods at all 19 APIs after the
+query-handle identity change (2a95b52bdfea4e9b6f139de0f045664b512cdf7f),
+the RowCause picklist change (0436273bd1589893203f4e9dc5fc13a1c1288bfc),
+the direct query filter change (1636141e8077d0981a42410f42455fdb333dcba3),
+and the transient backing-key change (1d746db1c44045ec4b144fc9581221adff697e22).
+Each build reproduced all 57 Glade hashes in repaired-replay.tsv. Nine
+comparisons differed from native only in generated IDs. The other 48 also
+differed in records array order. Each build reproduced all 247 native hashes
+for the other nine clusters in g3fix_ledger/g3fix-089-replay.tsv.
+The last replay also compared the 247 complete outcomes directly with their
+cited native rows. All matched. For U0134, it checked the Id, RecordId and URL
+of each returned row before comparing the full messages in repaired-org.tsv.

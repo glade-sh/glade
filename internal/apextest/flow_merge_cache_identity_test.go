@@ -42,4 +42,23 @@ func TestFlowMergeRejectsPreLocaleRuntimeCache(t *testing.T) {
 	if !startupcache.FreshRuntime(&entry, root, startupcache.Version, testRuntimeCacheABI) {
 		t.Fatal("current runtime cache rejected")
 	}
+	// Earlier loaders wrote incompatible org definitions under both versions.
+	t.Cleanup(EnableDiskCacheForTesting())
+	input, err := validatedDiskRuntimeInput(idx, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	entry.RuntimeKey = diskRuntimeCacheKey(idx, runtimeKey(idx), input)
+	for _, tc := range []struct {
+		version int
+		wantHit bool
+	}{{17, false}, {18, false}, {startupcache.Version, true}} {
+		entry.Version = tc.version
+		if err := startupcache.Write(&entry, startupcache.SubdirTest); err != nil {
+			t.Fatal(err)
+		}
+		if _, hit := tryLoadDiskRuntime(idx); hit != tc.wantHit {
+			t.Fatalf("startup cache version %d hit = %t, want %t", tc.version, hit, tc.wantHit)
+		}
+	}
 }

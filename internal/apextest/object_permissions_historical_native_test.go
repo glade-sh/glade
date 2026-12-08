@@ -35,6 +35,7 @@ func TestObjectPermissionsHistoricalFieldNativeConformance(t *testing.T) {
 						t.Fatal(err)
 					}
 					root := t.TempDir()
+					writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
 					writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 					cls := filepath.Join(root, "force-app/main/default/classes/ObjectPermissionFieldProbe.cls")
 					writeFile(t, cls, string(source))

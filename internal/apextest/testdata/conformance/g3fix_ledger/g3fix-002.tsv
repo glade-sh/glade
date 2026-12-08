@@ -1,0 +1,10 @@
+cluster	status	api_versions	evidence	entry_scope
+U0001	HARNESS	50.0-68.0	docs/native-captures/fixture_companion_deployments/native-run.md:9	all
+U0005	HARNESS	50.0-68.0	docs/native-captures/fixture_companion_deployments/native-run.md:10	all
+U0013	HARNESS	50.0-68.0	internal/apextest/testdata/conformance/g3fix_ledger/fixture_companion_deployments/coverage.tsv:5	all except VersionProbe942208ac7340.probe
+U0013	MISMATCH	50.0-68.0	internal/apextest/testdata/conformance/g3fix_ledger/fixture_companion_deployments/coverage.tsv:6	VersionProbe942208ac7340.probe
+U0051	HARNESS	50.0-68.0	docs/native-captures/fixture_companion_deployments/native-run.md:12	all
+U0106	HARNESS	50.0-68.0	docs/native-captures/fixture_companion_deployments/native-run.md:13	all
+U0107	HARNESS	50.0-68.0	docs/native-captures/fixture_companion_deployments/native-run.md:14	all
+U0108	HARNESS	50.0-68.0	docs/native-captures/fixture_companion_deployments/native-run.md:15	all
+U0315	HARNESS	68.0	docs/native-captures/fixture_companion_deployments/native-run.md:16	all

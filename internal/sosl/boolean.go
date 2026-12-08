@@ -311,7 +311,7 @@ func (p *searchExpressionParser) primary(depth int) (*SearchExpression, error) {
 	}
 	if strings.HasPrefix(item, "\"") && strings.HasSuffix(item, "\"") {
 		phrase := item[1 : len(item)-1]
-		term = SearchTerm{Text: decodeSearchWildcardMarkers(phrase), NeedsMatcher: searchNeedsMatcher(phrase)}
+		term = SearchTerm{Text: decodeSearchWildcardMarkers(phrase), Quoted: true, NeedsMatcher: searchNeedsMatcher(phrase)}
 	}
 	// Salesforce accepts a bare leading wildcard (`*`) as a search operand.
 	// Keep the empty text with Prefix=true so runtime matching treats it as

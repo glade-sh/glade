@@ -1,0 +1,79 @@
+api	route	field	case	recipient	outcome	count
+67.0	anonymous	To	short	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS|One or more email addresses failed validation|0	0
+67.0	anonymous	To	oversized	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" <long@example.invalid>	System.EmailException|SendEmail failed. First exception on row 1; first error: INVALID_EMAIL_ADDRESS, One or more email addresses failed validation: []	0
+67.0	anonymous	To	plain-oversized	recipient@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	System.EmailException|SendEmail failed. First exception on row 1; first error: STRING_TOO_LONG, Relation Address: data value too large: recipient@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (max length=255): [RelationAddress]	0
+67.0	istest	To	short	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS|One or more email addresses failed validation|0	0
+67.0	istest	To	oversized	"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa,bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb" <long@example.invalid>	System.EmailException|SendEmail failed. First exception on row 1; first error: INVALID_EMAIL_ADDRESS, One or more email addresses failed validation: []	0
+67.0	istest	To	plain-oversized	recipient@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa	System.EmailException|SendEmail failed. First exception on row 1; first error: STRING_TOO_LONG, Relation Address: data value too large: recipient@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa (max length=255): [RelationAddress]	0
+66.0	anonymous	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	anonymous	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	anonymous	To	comment	name@example.invalid (Last, First)	success	2
+66.0	anonymous	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	anonymous	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	anonymous	Cc	comment	name@example.invalid (Last, First)	success	2
+66.0	anonymous	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	anonymous	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	anonymous	Bcc	comment	name@example.invalid (Last, First)	success	2
+66.0	istest	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	istest	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	istest	To	comment	name@example.invalid (Last, First)	success	2
+66.0	istest	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	istest	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	istest	Cc	comment	name@example.invalid (Last, First)	success	2
+66.0	istest	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	istest	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+66.0	istest	Bcc	comment	name@example.invalid (Last, First)	success	2
+67.0	anonymous	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	anonymous	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	anonymous	To	comment	name@example.invalid (Last, First)	success	2
+67.0	anonymous	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	anonymous	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	anonymous	Cc	comment	name@example.invalid (Last, First)	success	2
+67.0	anonymous	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	anonymous	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	anonymous	Bcc	comment	name@example.invalid (Last, First)	success	2
+67.0	istest	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	istest	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	istest	To	comment	name@example.invalid (Last, First)	success	2
+67.0	istest	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	istest	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	istest	Cc	comment	name@example.invalid (Last, First)	success	2
+67.0	istest	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	istest	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+67.0	istest	Bcc	comment	name@example.invalid (Last, First)	success	2
+68.0	anonymous	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	anonymous	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	anonymous	To	comment	name@example.invalid (Last, First)	success	2
+68.0	anonymous	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	anonymous	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	anonymous	Cc	comment	name@example.invalid (Last, First)	success	2
+68.0	anonymous	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	anonymous	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	anonymous	Bcc	comment	name@example.invalid (Last, First)	success	2
+68.0	istest	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	istest	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	istest	To	comment	name@example.invalid (Last, First)	success	2
+68.0	istest	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	istest	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	istest	Cc	comment	name@example.invalid (Last, First)	success	2
+68.0	istest	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	istest	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+68.0	istest	Bcc	comment	name@example.invalid (Last, First)	success	2
+62.0	anonymous	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	anonymous	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	anonymous	To	comment	name@example.invalid (Last, First)	success	2
+62.0	anonymous	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	anonymous	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	anonymous	Cc	comment	name@example.invalid (Last, First)	success	2
+62.0	anonymous	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	anonymous	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	anonymous	Bcc	comment	name@example.invalid (Last, First)	success	2
+62.0	istest	To	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	istest	To	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	istest	To	comment	name@example.invalid (Last, First)	success	2
+62.0	istest	Cc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	istest	Cc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	istest	Cc	comment	name@example.invalid (Last, First)	success	2
+62.0	istest	Bcc	comma	"Last, First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	istest	Bcc	semicolon	"Last; First" <name@example.invalid>	INVALID_EMAIL_ADDRESS	0
+62.0	istest	Bcc	comment	name@example.invalid (Last, First)	success	2

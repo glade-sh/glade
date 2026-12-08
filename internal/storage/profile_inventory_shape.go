@@ -16,7 +16,7 @@ func capturedProfileInventoryShape(features []string) bool {
 		switch canonicalFeatureName(feature) {
 		case project.StandardFieldEditionDeveloper:
 			developer = true
-		case project.PlainDeveloperObjectShape:
+		case project.PlainDeveloperObjectShape, project.DeveloperOrdersShape:
 		case "Communities":
 			communities = true
 		case "NetworksEnabled":

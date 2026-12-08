@@ -1,0 +1,11 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    }
+  ],
+  "name": "filtered-visibility",
+  "namespace": "",
+  "sourceApiVersion": "62.0"
+}

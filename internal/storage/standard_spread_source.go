@@ -50,7 +50,7 @@ func (o *OrgState) EnableStandardSpreadSource() {
 	}
 	// Hand-written code reads these objects by literal name, so they are
 	// present from the start, as the eager spread has them.
-	for _, name := range standardSpreadCoreObjects {
+	for _, name := range standardSpreadPreloadObjects {
 		if !standardSpreadIncludes(name) {
 			continue
 		}
@@ -638,7 +638,7 @@ func materializeSpreadSource(org *OrgState) bool {
 // whole name set. A lazy org computes that assignment over the names it holds
 // plus the names it owes, using each owed object's catalog prefix, and applies
 // it to what it installs. The result is memoized by what can change it: the
-// feature shape and the objects outside the catalog.
+// feature shape, namespace presence, and objects outside the default inventory.
 var spreadPrefixPlans struct {
 	mu    sync.Mutex
 	plans map[string]spreadPrefixPlanEntry
@@ -672,10 +672,13 @@ func spreadKeyPrefixPlan(org *OrgState) map[string]string {
 	key.WriteByte(0)
 	key.WriteString(canonicalFeatureSignature(org.Features))
 	key.WriteByte(0)
+	key.WriteString(strconv.FormatBool(org.Namespace != ""))
+	key.WriteByte(0)
 	key.WriteString(strconv.FormatUint(uint64(reflect.ValueOf(org.spreadPrefixSeed).Pointer()), 16))
 	others := make([]string, 0, 16)
 	for name, state := range org.Objects {
-		if spreadCatalogName(name) {
+		installedPackage := hasNamespaceToken(name) && org.StandardSpread == standardSpreadShaped && !org.allowsSpreadInventory(name)
+		if spreadCatalogName(name) && !installedPackage {
 			continue
 		}
 		others = append(others, name+"\x00"+state.Definition.KeyPrefix+"\x00"+strconv.FormatBool(IsCustomSettingDefinition(state.Definition)))

@@ -1,0 +1,602 @@
+package vm
+
+import (
+	"strings"
+	"unsafe"
+)
+
+// A frame's retained allocations across observed writes. Reads reconcile the
+// live bindings, including block cleanup. Only newly reachable or departing
+// allocations need their contents charged. The two totals share a graph:
+// samples deduplicate short strings, statement checks charge them per slot.
+type heapAccount struct {
+	scope            map[string]Value
+	nodes            map[heapPart]*heapAllocation
+	storage          map[unsafe.Pointer]*heapAllocation
+	locals           map[string]heapRootPart
+	statics          map[heapStaticBinding]heapRootPart
+	epoch, search    uint64
+	staticsDirty     bool
+	checked, sampled int
+}
+
+type heapStaticBinding struct {
+	fields uintptr
+	name   string
+}
+
+type heapRootPart struct {
+	part heapPart
+	seen uint64
+}
+
+// A pointer keeps a string span alive until its last edge is removed. Equal
+// text produced by different allocations has distinct backing.
+type heapPart struct {
+	kind ValueKind
+	ref  uint64
+	data *byte
+	size int
+}
+
+type heapAllocation struct {
+	objectType             string
+	classInstance          bool
+	backing                unsafe.Pointer
+	items                  []Value
+	part                   heapPart
+	bytes                  int // header, slots, field names and scalars
+	slots, roots, incoming int
+	parents, children      map[*heapAllocation]int
+	mark                   uint64
+}
+
+func heapPartOf(v Value) heapPart {
+	if heapContainerKind(v.Kind) {
+		return heapPart{kind: v.Kind, ref: v.Ref}
+	}
+	if v.Kind == ValueString && v.Text != "" {
+		return heapPart{data: unsafe.StringData(v.Text), size: len(v.Text)}
+	}
+	if v.Kind == "" {
+		return heapPart{}
+	}
+	return heapPart{size: approxValueSizeSeen(v, nil)}
+}
+
+func (a *heapAccount) tracks(owner Value) bool {
+	return owner.Ref != 0 && a.nodes[heapPart{kind: owner.Kind, ref: owner.Ref}] != nil
+}
+
+// Different Apex identities can expose the same mutable backing, and a
+// preserved identity can have split views. Only use deltas when one write
+// has a single owner. Slice elements are registered by address so overlapping
+// subslices are detected too.
+func heapStorage(v Value) (unsafe.Pointer, []Value) {
+	switch v.Kind {
+	case ValueObject:
+		return *(*unsafe.Pointer)(unsafe.Pointer(&v.Fields)), nil
+	case ValueMap:
+		return *(*unsafe.Pointer)(unsafe.Pointer(&v.Map)), nil
+	case ValueList:
+		return nil, v.List
+	case ValueSet:
+		return nil, v.Set
+	}
+	return nil, nil
+}
+
+func (a *heapAccount) bindStorage(n *heapAllocation, ptr unsafe.Pointer, items []Value) bool {
+	if n.backing != ptr {
+		delete(a.storage, n.backing)
+		if ptr != nil {
+			if other := a.storage[ptr]; other != nil && other != n {
+				return false
+			}
+			a.storage[ptr] = n
+		}
+		n.backing = ptr
+	}
+	common := 0
+	if unsafe.SliceData(n.items) == unsafe.SliceData(items) {
+		common = min(len(n.items), len(items))
+	}
+	for i := common; i < len(n.items); i++ {
+		delete(a.storage, unsafe.Pointer(&n.items[i]))
+	}
+	for i := common; i < len(items); i++ {
+		cell := unsafe.Pointer(&items[i])
+		if other := a.storage[cell]; other != nil && other != n {
+			return false
+		}
+		a.storage[cell] = n
+	}
+	n.items = items
+	return true
+}
+
+func (n *heapAllocation) sameStorage(v Value) bool {
+	ptr, items := heapStorage(v)
+	if v.Kind == ValueObject && (v.Type != n.objectType || v.classInstance != n.classInstance) {
+		return false
+	}
+	return n.backing == ptr && len(items) == len(n.items) && (len(items) == 0 || &items[0] == &n.items[0])
+}
+
+func (vm *VM) observeHeapSliceWrite(owner Value) func([]Value) {
+	a := vm.heapAccount
+	n := a.nodes[heapPartOf(owner)]
+	// An untracked receiver may overlap a live slice. Resume from the roots
+	// at the next check so appending to a new collection stays linear.
+	if n == nil || !n.sameStorage(owner) {
+		vm.heapUntrack()
+		return func([]Value) {}
+	}
+	return func(updated []Value) {
+		if vm.heapAccount == a && (len(updated) != n.slots || !a.bindStorage(n, nil, updated)) {
+			vm.heapUntrack()
+		}
+	}
+}
+
+func (a *heapAccount) charge(owner *heapAllocation, n int) {
+	if owner != nil {
+		owner.bytes += n
+	}
+	a.checked += n
+	a.sampled += n
+}
+
+func (a *heapAccount) attach(owner *heapAllocation, v Value, p heapPart) bool {
+	if p.data == nil && p.kind == "" {
+		a.charge(owner, p.size)
+		return true
+	}
+	if p.kind != "" && (p.ref == 0 || v.fieldsShared || v.mapEntriesShared || v.mapBackingShared || v.mapKeySetSource != nil ||
+		v.Type == "JSONParser" && v.Fields["tokens"].Type == jsonParserPackedType) {
+		return false
+	}
+	n := a.nodes[p]
+	fresh := n == nil
+	if fresh {
+		n = &heapAllocation{part: p, objectType: v.Type, classInstance: v.classInstance}
+		a.nodes[p] = n
+		ptr, items := heapStorage(v)
+		if !a.bindStorage(n, ptr, items) {
+			return false
+		}
+	} else if !n.sameStorage(v) || p.kind != "" && n.slots != heapSlots(v) {
+		return false
+	}
+	if owner == nil {
+		n.roots++
+	} else {
+		if owner.children == nil {
+			owner.children = make(map[*heapAllocation]int)
+		}
+		owner.children[n]++
+		if p.kind != "" {
+			if n.parents == nil {
+				n.parents = make(map[*heapAllocation]int)
+			}
+			n.parents[owner]++
+		}
+	}
+	n.incoming++
+	if p.data != nil {
+		if p.size < heapSharedStringMin || fresh {
+			a.checked += p.size
+		}
+		if fresh {
+			a.sampled += p.size
+		}
+		return true
+	}
+	if !fresh {
+		return true
+	}
+	a.charge(n, heapHandleSize)
+	switch v.Kind {
+	case ValueList, ValueSet:
+		items := collectionMembers(v)
+		n.slots = len(items)
+		a.charge(n, heapSlotSize*n.slots)
+		for i := range items {
+			if !a.attach(n, items[i], heapPartOf(items[i])) {
+				return false
+			}
+		}
+	case ValueMap:
+		n.slots = len(v.Map)
+		for key, item := range v.Map {
+			a.charge(n, heapMapEntrySize+heapMapKeySize(key))
+			if !a.attach(n, item, heapPartOf(item)) {
+				return false
+			}
+		}
+	case ValueObject:
+		if !v.classInstance && strings.EqualFold(v.Type, "Blob") {
+			return true
+		}
+		n.slots = len(v.Fields)
+		a.charge(n, heapSlotSize*n.slots)
+		for key, item := range v.Fields {
+			if !v.classInstance {
+				a.charge(n, len(key))
+			}
+			if !a.attach(n, item, heapFieldPart(v, item)) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+func heapFieldPart(owner, v Value) heapPart {
+	if !owner.classInstance && v.Kind == ValueString && len(v.Text) < heapSharedStringMin &&
+		(strings.HasPrefix(owner.Type, "Schema.") || platformScalarObject(owner.Type)) {
+		return heapPart{size: len(v.Text)}
+	}
+	return heapPartOf(v)
+}
+
+func heapSlots(v Value) int {
+	switch v.Kind {
+	case ValueList:
+		return len(v.List)
+	case ValueSet:
+		return len(v.Set)
+	case ValueMap:
+		return len(v.Map)
+	case ValueObject:
+		if v.classInstance || !strings.EqualFold(v.Type, "Blob") {
+			return len(v.Fields)
+		}
+	}
+	return 0
+}
+
+func dropHeapEdge(edges map[*heapAllocation]int, n *heapAllocation, count int) {
+	if edges[n] == count {
+		delete(edges, n)
+	} else {
+		edges[n] -= count
+	}
+}
+
+// Another incoming edge can be part of a detached cycle. Follow parents
+// only until reaching a live root.
+func (n *heapAllocation) rooted(mark uint64) bool {
+	if n.roots != 0 {
+		return true
+	}
+	if n.mark == mark || n.incoming < 0 {
+		return false
+	}
+	n.mark = mark
+	for p := range n.parents {
+		if p.rooted(mark) {
+			return true
+		}
+	}
+	return false
+}
+
+func (a *heapAccount) detach(owner *heapAllocation, part heapPart) bool {
+	if part.data == nil && part.kind == "" {
+		a.charge(owner, -part.size)
+		return true
+	}
+	n := a.nodes[part]
+	if n == nil || owner != nil && owner.children[n] == 0 {
+		return false
+	}
+	if owner == nil {
+		n.roots--
+	} else {
+		dropHeapEdge(owner.children, n, 1)
+	}
+	a.release(owner, n, 1)
+	return true
+}
+
+func (a *heapAccount) release(owner, n *heapAllocation, count int) {
+	if n.incoming < 0 { // back edge to an allocation being released
+		return
+	}
+	n.incoming -= count
+	p := n.part
+	if p.data != nil {
+		if p.size < heapSharedStringMin {
+			a.checked -= count * p.size
+		} else if n.incoming == 0 {
+			a.checked -= p.size
+		}
+		if n.incoming == 0 {
+			a.sampled -= p.size
+			delete(a.nodes, p)
+		}
+		return
+	}
+	if owner != nil {
+		dropHeapEdge(n.parents, owner, count)
+	}
+	if n.incoming != 0 {
+		a.search++
+		if n.rooted(a.search) {
+			return
+		}
+	}
+	n.incoming = -1
+	a.bindStorage(n, nil, nil)
+	delete(a.nodes, p)
+	a.charge(nil, -n.bytes)
+	for child, edges := range n.children {
+		a.release(n, child, edges)
+	}
+}
+
+// Building the graph costs several walks of the same heap. An opaque call or
+// the end of a frame can discard it before it has priced that many reads.
+// After consecutive discards, the next rebuilds use the visitor instead; the
+// number skipped doubles until a graph pays for itself.
+const (
+	heapAccountBreakEven = 16
+	heapAccountIdleLimit = 2
+	heapAccountHoldMin   = 8
+	heapAccountHoldMax   = 512
+)
+
+func (vm *VM) heapAccountDiscarded() {
+	if vm.heapAccountReads >= heapAccountBreakEven {
+		vm.heapAccountIdle = 0
+		return
+	}
+	vm.heapAccountIdle++
+	if over := vm.heapAccountIdle - heapAccountIdleLimit; over >= 0 {
+		vm.heapAccountHold = min(heapAccountHoldMin<<min(over, 6), heapAccountHoldMax)
+	}
+}
+
+func (vm *VM) heapUntrack() {
+	if vm.heapAccount != nil {
+		vm.heapAccountDiscarded()
+	}
+	vm.heapAccount = nil
+	vm.heapChanged = false
+}
+
+func (vm *VM) heapClear(owner Value) {
+	vm.heapChanged = vm.heapWindow
+	if a := vm.heapAccount; a != nil {
+		n := a.nodes[heapPartOf(owner)]
+		ptr, _ := heapStorage(owner)
+		if ptr != nil && a.storage[ptr] != n || n != nil && !n.sameStorage(owner) {
+			vm.heapUntrack()
+			return
+		}
+		if n != nil {
+			for child, edges := range n.children {
+				delete(n.children, child)
+				a.release(n, child, edges)
+			}
+			a.charge(n, heapHandleSize-n.bytes)
+			n.slots = 0
+		}
+	}
+}
+
+func (vm *VM) heapFieldChange(owner Value, key string, added Value) {
+	if vm.heapAccount == nil {
+		vm.heapChanged = vm.heapWindow
+		return
+	}
+	old := owner.Fields[key]
+	if old.Kind == "" && added.Kind == "" {
+		return
+	}
+	structure := 0
+	if old.Kind == "" || added.Kind == "" {
+		structure = heapSlotSize
+		if !owner.classInstance {
+			structure += len(key)
+		}
+		if added.Kind == "" {
+			structure = -structure
+		}
+	}
+	vm.heapChange(owner, structure, old, added)
+}
+
+// Value{} denotes absence and is distinct from an Apex null in a slot.
+func (vm *VM) heapChange(owner Value, structure int, old, added Value) {
+	vm.heapChanged = vm.heapWindow
+	a := vm.heapAccount
+	if a == nil {
+		return
+	}
+	n := a.nodes[heapPartOf(owner)]
+	if owner.Kind == ValueMap || owner.Kind == ValueObject {
+		ptr, _ := heapStorage(owner)
+		if a.storage[ptr] != n || n != nil && !n.sameStorage(owner) {
+			vm.heapUntrack()
+			return
+		}
+	}
+	if n == nil || owner.Kind == ValueObject && !owner.classInstance && strings.EqualFold(owner.Type, "Blob") {
+		return
+	}
+	before, after := heapPartOf(old), heapPartOf(added)
+	if owner.Kind == ValueObject {
+		before, after = heapFieldPart(owner, old), heapFieldPart(owner, added)
+	}
+	if old.Kind == "" && added.Kind != "" {
+		n.slots++
+	} else if old.Kind != "" && added.Kind == "" {
+		n.slots--
+	}
+	a.charge(n, structure)
+	if before == after {
+		if after.ref != 0 {
+			child := a.nodes[after]
+			if child == nil || !child.sameStorage(added) || child.slots != heapSlots(added) {
+				vm.heapUntrack()
+			}
+		}
+		return
+	}
+	// The replacement can itself be a descendant of the old edge.
+	if !a.attach(n, added, after) || !a.detach(n, before) {
+		vm.heapUntrack()
+	}
+}
+
+func bindHeapRoot[K comparable](a *heapAccount, roots map[K]heapRootPart, key K, v Value) bool {
+	p := heapPartOf(v)
+	old, exists := roots[key]
+	if !exists || p != old.part {
+		if !a.attach(nil, v, p) || exists && !a.detach(nil, old.part) {
+			return false
+		}
+	}
+	roots[key] = heapRootPart{part: p, seen: a.epoch}
+	if p.ref != 0 {
+		n := a.nodes[p]
+		return n.sameStorage(v) && n.slots == heapSlots(v)
+	}
+	return true
+}
+
+func dropDepartedHeapRoots[K comparable](a *heapAccount, roots map[K]heapRootPart) {
+	for key, b := range roots {
+		if b.seen != a.epoch {
+			a.detach(nil, b.part)
+			delete(roots, key)
+		}
+	}
+}
+
+func (vm *VM) accountedHeap() (*heapAccount, bool) {
+	if !vm.heapWindow || heapStatementPlansOff {
+		return nil, false
+	}
+	a := vm.heapAccount
+	fresh := a == nil || !sameScope(a.scope, vm.Globals)
+	if fresh {
+		if a != nil {
+			vm.heapAccountDiscarded()
+		}
+		if vm.heapAccountHold > 0 {
+			vm.heapAccountHold--
+			vm.heapAccount = nil
+			return nil, false
+		}
+		vm.heapAccountReads = 0
+		a = &heapAccount{
+			scope:        vm.Globals,
+			nodes:        make(map[heapPart]*heapAllocation),
+			storage:      make(map[unsafe.Pointer]*heapAllocation),
+			locals:       make(map[string]heapRootPart),
+			statics:      make(map[heapStaticBinding]heapRootPart),
+			staticsDirty: true,
+		}
+		vm.heapAccount = a
+	} else {
+		vm.heapAccountReads++
+	}
+	if !vm.heapStaticFlatOK || !vm.heapStaticRootsOK || vm.heapStaticRootsLen != len(vm.Classes) {
+		vm.buildStaticHeapFlat()
+	}
+	a.epoch++
+	for name, v := range vm.Globals {
+		if !bindHeapRoot(a, a.locals, name, v) {
+			vm.heapUntrack()
+			return nil, false
+		}
+	}
+	if a.staticsDirty {
+		for _, fields := range vm.heapStaticRoots {
+			table := mapIdentityPointer(fields)
+			for name, f := range fields {
+				if f.Static && !bindHeapRoot(a, a.statics, heapStaticBinding{table, name}, f.Value) {
+					vm.heapUntrack()
+					return nil, false
+				}
+			}
+		}
+		dropDepartedHeapRoots(a, a.statics)
+		a.staticsDirty = false
+	}
+	dropDepartedHeapRoots(a, a.locals)
+	if fresh {
+		// Subsequent checks can use these edges directly.
+		vm.invalidateHeapCheckCache()
+	}
+	return a, fresh
+}
+
+// Platform code can change Go backings outside the Apex mutation sites.
+// A call with such effects uses the ordinary heap path for its duration.
+func (vm *VM) heapObservedCall(callee string, receiver Value, args []Value) bool {
+	if strings.HasPrefix(callee, "new:") || strings.HasPrefix(callee, "newlit:") {
+		_, name, _ := strings.Cut(callee, ":")
+		base := collectionBase(name)
+		return base == "List" || base == "Set" || isMapType(name) || vm.isSObjectLikeType(name)
+	}
+	method := callee
+	if receiver.Kind == "" {
+		dot := strings.LastIndexByte(callee, '.')
+		if dot < 0 {
+			return false
+		}
+		root := callee[:dot]
+		method = callee[dot+1:]
+		receiver = vm.Globals[root]
+		if receiver.Kind == "" {
+			if strings.EqualFold(root, "Limits") || strings.EqualFold(root, "System.Limits") || heapPureStaticCalls[strings.ToLower(callee)] {
+				return true
+			}
+			if strings.EqualFold(root, "System") {
+				switch strings.ToLower(method) {
+				case "debug", "assert", "assertequals", "assertnotequals":
+					// Formatting and comparing scalar results cannot mutate a
+					// retained value. Object arguments can invoke Apex.
+					for i := range args {
+						if !heapScalarKind(args[i].Kind) {
+							return false
+						}
+					}
+					return true
+				}
+			}
+			return len(args) == 1 && heapScalarKind(args[0].Kind) && strings.EqualFold(method, "valueOf") &&
+				(strings.EqualFold(root, "String") || strings.EqualFold(root, "Blob"))
+		}
+	}
+	switch receiver.Kind {
+	case ValueList, ValueMap, ValueSet:
+		switch strings.ToLower(method) {
+		case "add", "addall", "put", "putall", "get", "set", "remove", "removeall", "retainall", "clear", "size", "isempty":
+			return receiver.mapKeySetSource == nil
+		}
+	case ValueString:
+		return true
+	case ValueObject:
+		if receiver.Type == "JSONGenerator" || receiver.Type == "XmlStreamWriter" {
+			return true
+		}
+		return !receiver.classInstance && vm.isSObjectLikeType(receiver.Type) &&
+			(strings.EqualFold(method, "get") || strings.EqualFold(method, "put") || strings.EqualFold(method, "putSObject") || strings.EqualFold(method, "clear"))
+	}
+	return false
+}
+
+func (vm *VM) suspendHeapAccount() func() {
+	previous := vm.heapWindow
+	vm.heapUntrack()
+	vm.heapWindow = false
+	return func() {
+		vm.heapWindow = previous
+		vm.heapUntrack()
+	}
+}

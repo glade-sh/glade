@@ -10,11 +10,11 @@ import (
 )
 
 func TestMissingLookupHTTPNativeConformance(t *testing.T) {
-	rows := neighborHTTPNativeRows(t, "missing_lookup_http")
+	byVersion := neighborHTTPVersionRows(t, "missing_lookup_http", 9)
 	const absent15 = "a0100000000fErN"
 	const placeholder = "a01999999999999"
 	absent := storage.ID18(absent15)
-	for _, api := range []string{"62.0", "67.0"} {
+	for api, rows := range byVersion {
 		t.Run(api, func(t *testing.T) {
 			handler := neighborDMLServer()
 			base := "/services/data/v" + api
@@ -23,9 +23,6 @@ func TestMissingLookupHTTPNativeConformance(t *testing.T) {
 				neighborAssertNoRows(t, handler, base, "SELECT Id FROM JuniperParent__c WHERE Id = '"+absent+"'")
 			})
 			for _, row := range rows {
-				if row.api != api {
-					continue
-				}
 				t.Run(row.id+"/"+row.route, func(t *testing.T) {
 					target, diagnostic, field := absent, "insufficient access rights on cross-reference id: "+absent15, ""
 					code := "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY"

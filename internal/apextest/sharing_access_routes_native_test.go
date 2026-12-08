@@ -47,7 +47,11 @@ func TestSharingAccessRoutesNativeConformance(t *testing.T) {
 				t.Fatalf("got %d cases, want %d", len(methods), family.methods)
 			}
 			got := map[string]map[string]string{}
-			for _, api := range []string{"62.0", "67.0"} {
+			apis := []string{"62.0", "67.0"}
+			if family.name == "runas_private_query_routes" {
+				apis = nativeAPIs50Through68()
+			}
+			for _, api := range apis {
 				project := loadShareMdtProject(t, dir, api)
 				got[api] = project.runTestClass(t, class)
 				if len(got[api]) != len(methods) {
@@ -73,8 +77,8 @@ func TestSharingAccessRoutesNativeConformance(t *testing.T) {
 					}
 				})
 			}
-			if len(seen) != 4*len(methods) {
-				t.Fatalf("got %d observations, want %d", len(seen), 4*len(methods))
+			if len(seen) != 2*len(apis)*len(methods) {
+				t.Fatalf("got %d observations, want %d", len(seen), 2*len(apis)*len(methods))
 			}
 		})
 	}

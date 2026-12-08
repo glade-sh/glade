@@ -22,7 +22,7 @@ func TestPaymentFlowScopedMixedVersionsAndRoutes(t *testing.T) {
 		testClass, wantErrors bool
 	}{
 		{"Captured62", "62.0", true, false}, {"Captured67", "67.0", true, false},
-		{"Other63", "63.0", true, true}, {"Named62", "62.0", false, true},
+		{"Captured63", "63.0", true, false}, {"Named62", "62.0", false, true},
 	}
 	paths := make([]string, 0, len(cases))
 	for _, tc := range cases {

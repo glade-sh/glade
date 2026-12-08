@@ -14,3 +14,11 @@ func SetHeapStatementPlansOffForTest(off bool) (restore func()) {
 	heapStatementPlansOff = off
 	return func() { heapStatementPlansOff = previous }
 }
+
+// SampleHeapVerificationForTest retains full walks through the initial
+// verification budget and periodically checks the rest of a long scaling run.
+func SampleHeapVerificationForTest() (restore func()) {
+	previous := heapVerifySampled
+	heapVerifySampled = true
+	return func() { heapVerifySampled = previous }
+}

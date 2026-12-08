@@ -84,11 +84,20 @@ func (vm *VM) recordTypeDMLMode(mode string) string {
 	return mode
 }
 
+// checksPersonRecordTypeGrant: a USER_MODE insert naming a person record type
+// the running user is not granted fails at 68.0 on the anonymous and @IsTest
+// routes (lookup_filter_relationship_paths). The same unassigned insert passes
+// at 50.0-67.0, and person_record_type_identity accepts explicit person types
+// at 62.0 and 67.0.
+func (vm *VM) checksPersonRecordTypeGrant() bool {
+	return (apexversion.Range{Since: 68}).Allows(vm.currentSourceExecutionPolicy().APIVersion)
+}
+
 // Explicit access arguments have an anonymous-only boundary. Source defaults
 // and a WITH SYSTEM_MODE suffix in a dynamic query are separate contracts.
 func (vm *VM) validateExplicitAccessLevel(accessLevel Value) error {
 	if databaseAccessLevelSecurityMode(accessLevel) == "SYSTEM_MODE" && vm.inTopLevelAnonymousSource() {
-		return newExceptionError("SecurityException", "Cannot use SYSTEM_MODE access level in anonymous execution of Apex.")
+		return newExceptionError("System.SecurityException", "Cannot use SYSTEM_MODE access level in anonymous execution of Apex.")
 	}
 	return nil
 }

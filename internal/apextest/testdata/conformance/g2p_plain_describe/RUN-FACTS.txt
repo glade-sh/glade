@@ -1,0 +1,7 @@
+2026-12-03 UTC. A freshly created, disposable Developer scratch org with no requested features or settings overrides.
+Saved source API is encoded in the class name. The Tooling REST runTestsSynchronous endpoint was API 68.0. Each row retains the complete named Apex method failure message, including the deliberate G2D assertion and terminal G2END marker. No authentication, org or user identifiers are retained.
+The baseline uses no custom fields on Lead or Order. Standard test classes use independently compiled helpers at API 68.0 for callers 50.0–56.0, and the helper observes after the caller in the same transaction. TestSetup observations are written to a synthetic Account and read from its description. The grant method creates and assigns explicit object and field read permissions before entering System.runAs.
+This supplemental run completed seven standard test classes (saved APIs 50–56) and eighteen setup classes (saved APIs 51–68), giving 204 method results. The g2p_describe capture records the complete 50–68 release-gate matrix in the Orders-enabled configuration.
+After deletion, the Dev Hub returned zero ActiveScratchOrg records for the scratch org created for this run.
+
+Glade replayed all 204 saved method observations in TestG2PPlainDescribeNative and matched each complete native failure message.

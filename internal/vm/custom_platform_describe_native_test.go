@@ -153,3 +153,57 @@ func TestCustomPlatformDescribeVersionedNativeGrid(t *testing.T) {
 		})
 	}
 }
+
+func TestCustomPlatformChildRelationshipSourceVersions(t *testing.T) {
+	const fixture = "../apextest/testdata/conformance/custom_platform_describe/"
+	org := storage.NewOrgState()
+	org.Objects["LinkProbe__c"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{APIName: "LinkProbe__c", KeyPrefix: "a01", Fields: map[string]storage.Field{
+			"Id":   {APIName: "Id", Type: storage.FieldID},
+			"Name": {APIName: "Name", Type: storage.FieldString},
+		}},
+	}
+	for _, row := range customPlatformDescribeNativeRows(t) {
+		if row[0] == "62.0" && row[1] == "istest" && row[2] == "describe" {
+			storage.EnsureStandardObject(&org, row[4])
+		}
+	}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	setup, err := CompileAnonymous(readFixture(t, fixture+"setup.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := machine.Execute(setup); err != nil {
+		t.Fatal(err)
+	}
+	capture := strings.Split(strings.TrimSpace(readFixture(t, fixture+"source_versions/org.tsv")), "\n")
+	if len(capture) != 1+19*3 {
+		t.Fatal("incomplete source version matrix")
+	}
+	for i, line := range capture[1:] {
+		api := fmt.Sprintf("%d.0", 50+i/3)
+		method := []string{"describeRows", "queryRows", "directRows"}[i%3]
+		row := strings.SplitN(line, "\t", 3)
+		if len(row) != 3 || row[0] != api || row[1] != method {
+			t.Fatalf("unexpected capture row %d", i+2)
+		}
+		t.Run(api+"/"+method, func(t *testing.T) {
+			file := method + ".apex"
+			if method == "directRows" {
+				file = "source_versions/" + file
+			}
+			program, err := CompileAnonymousWithOptions(readFixture(t, fixture+file), CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !reflect.DeepEqual(result.Debug, []string{row[2]}) {
+				t.Errorf("%ssource_versions/org.tsv:%d wants %s, got %v", fixture, i+2, row[2], result.Debug)
+			}
+		})
+	}
+}

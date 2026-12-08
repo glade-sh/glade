@@ -19,7 +19,7 @@ const currencyMissingRateDir = "../apextest/testdata/conformance/soql_currency_m
 
 var fo2ProbePattern = regexp.MustCompile(`FO2_OBS\|probe=([A-Za-z]+)\|([^;]+);?`)
 
-func fo2OrgState(t *testing.T) storage.OrgState {
+func fo2OrgState(t testing.TB) storage.OrgState {
 	t.Helper()
 	org := storage.NewOrgState()
 	org.Features = append(org.Features, "MultiCurrency")

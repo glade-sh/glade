@@ -294,16 +294,33 @@ func (a *Analyzer) checkIRExpressionContract(typ typesys.TypeSymbol, member type
 			case "<", "<=", ">", ">=":
 				if left != "" && right != "" && !semaOrderablePrimitivePair(left, right) && (!ir.IsNumericType(left) || !ir.IsNumericType(right)) {
 					appendDiagnostic("ordering operator requires numeric operands")
+					// NATIVE g2p_address/org.tsv:648 cmp_toStringCall_anon 50.0 (all APIs 50-68):
+					// a String ordered against a numeric operand.
+					if strings.EqualFold(left, "String") && ir.IsNumericType(right) || strings.EqualFold(right, "String") && ir.IsNumericType(left) {
+						diagnostics[len(diagnostics)-1].NativeMessage = "Comparison arguments must be compatible types: " + left + ", " + right
+					}
 				}
 			case "instanceof":
 				target := strings.TrimSpace(current.Right.Name)
 				if nested := semaLexicalShadowingInner(model, typ.Name, target); nested != "" {
 					target = nested
 				}
-				if strings.EqualFold(left, "null") {
+				if strings.EqualFold(target, "Iterable") && strings.EqualFold(left, "Object") &&
+					!scope.anonymous && typ.Kind == apexast.DeclarationClass &&
+					(apexversion.Range{Since: 50, Until: 69}).Allows(typ.EffectiveAPIVersion) &&
+					semaInstanceofPlatformIterable(target, typ.Name, model) {
+					appendDiagnostic("instanceof target requires a type argument")
+					diagnostics[len(diagnostics)-1].NativeMessage = "No type arguments provided for a parameterized type: System.Iterable"
+				} else if strings.EqualFold(left, "null") {
 					// C006: a null literal is rejected at compile time; typed null
 					// variables remain valid runtime tests.
 					appendDiagnostic("instanceof comparison is always true for null literal")
+				} else if (scope.anonymous || member.IsTest) && semaPaymentFlowResponseAssignment(typ, model, target, left) {
+					// A concrete gateway response already implements the interface.
+					// Widening it to Object still leaves a runtime type test.
+					value, _ := model.lookup(normalizeName(left))
+					message := fmt.Sprintf("Operation instanceof is always true since an instance of commercepayments.%s is always an instance of %s", value.name, typesys.PaymentAdapterInterface(left))
+					diagnostics = append(diagnostics, typeContractNativeDiagnostic(typ, message, bodyOffset+pos, bodyOffset+pos+1, source))
 				} else if left != "" && target != "" && !runtimeCompatible(left, target) && !semaPaymentAdapterInterface(left, target, model) {
 					appendDiagnostic("instanceof comparison is impossible")
 				} else if (scope.anonymous || member.IsTest) && typeUsesAPIVersionAtLeast(typ, 50) && !typeUsesAPIVersionAtLeast(typ, 69) {

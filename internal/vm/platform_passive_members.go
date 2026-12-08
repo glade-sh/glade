@@ -328,6 +328,7 @@ func flowInterviewName(receiver Value) string {
 
 func (vm *VM) flowInterviewInput(receiver Value) (dml.FlowInterviewInput, map[string]Value, error) {
 	input := dml.FlowInterviewInput{
+		WithSharing: strings.EqualFold(vm.currentSharingMode(), "with sharing"),
 		Scalars:     make(map[string]storage.Value),
 		Records:     make(map[string]storage.Record),
 		Collections: make(map[string][]storage.Record),
@@ -1143,7 +1144,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 	if value, updated, mutated, handled, err := callXmlStreamReaderMember(receiver, method, args); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
-	if value, updated, mutated, handled, err := callXmlStreamWriterMember(receiver, method, args); handled || err != nil {
+	if value, updated, mutated, handled, err := vm.callXmlStreamWriterMember(receiver, method, args); handled || err != nil {
 		return value, updated, mutated, true, err
 	}
 	if value, handled, err := callDatabaseResultObjectMember(receiver, method, args); handled || err != nil {
@@ -1687,7 +1688,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				}
 			}
 			record := Object(objectName)
-			record.schemaBlankConstructor = len(args) == 0 && strings.EqualFold(objectName, "Product2")
+			record.schemaBlankConstructor = len(args) == 0
 			// A fresh record has no aliases yet; register it local-only exactly as
 			// `new` does so field writes skip the scope-wide alias scan until it
 			// escapes into a collection, field or static.
@@ -1751,12 +1752,25 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 							record.Fields["RecordTypeId"] = platformScalar("Id", string(recordTypeID))
 						}
 					}
+					captured := vm.capturedApexSchemaFields(objectName)
 					for name, field := range definition.Fields {
+						if inp := captured[strings.ToLower(name)].Input; inp != nil && inp.CheckboxDefault != nil &&
+							!field.DefaultValueFromMetadata && !storage.StandardFieldPolicyPreservesConfiguredField(definition, name) {
+							putVMFieldPath(record, name, Bool(*inp.CheckboxDefault))
+							markLoadedSObjectDefault(&record, name)
+							continue
+						}
 						if _, _, exists := objectFieldValue(record, name); exists {
 							continue
 						}
 						if vm.standardFieldAbsentFromDeclaredBaseline(objectName, field) {
 							continue
+						}
+						// The saved lookup probes load the Technician default before inserting a crew.
+						if objectName == "ServiceResource" && name == "ResourceType" && field.DefaultValue == "" && args[0].Kind == ValueNull &&
+							vm.testContext != nil && vm.currentMethod.ClassName != "" && !vm.currentTrigger && vm.Org.MessagingLookupShape() &&
+							(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+							field.DefaultValue = "T"
 						}
 						if defaultValue, ok := vm.defaultValueForNewSObjectField(definition, record, field, true); ok {
 							putVMFieldPath(record, name, vmValueFromStorage(defaultValue))
@@ -1816,6 +1830,14 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 								}
 							}
 						}
+					}
+					defaults, api := vm.loadedInsertDefaults(objectName)
+					for _, field := range defaults {
+						if _, _, exists := objectFieldValue(record, field.name); exists || field.since > api {
+							continue
+						}
+						putVMFieldPath(record, field.name, field.value)
+						markLoadedSObjectDefault(&record, field.name)
 					}
 					// Evaluate calculated defaults after their input defaults are loaded.
 					// Keep this snapshot on the caller without changing ordinary construction.
@@ -3888,7 +3910,7 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 			if !hasMock && vm.testContext != nil {
 				return Null, receiver, false, true, newExceptionError("TypeException", "Methods defined as TestMethod do not support Web service callouts")
 			}
-			if err := vm.checkCalloutAllowed(); err != nil {
+			if err := vm.checkCalloutAllowedForRoute(hasMock); err != nil {
 				return Null, receiver, false, true, err
 			}
 			if err := vm.incrementLimit("callouts", 1); err != nil {
@@ -4144,9 +4166,6 @@ func (vm *VM) callPlatformObjectMember(receiver Value, method string, args []Val
 				return Null, receiver, false, true, inputErr
 			}
 			engine := vm.newDMLEngine(result)
-			engine.UserModeRecordVisible = func(objectName string, record storage.Record) bool {
-				return vm.currentUserObjectPermission(objectName, "isAccessible") && vm.userModeRecordVisible(objectName, record, vm.currentUserInfoField("Id", "005-local-user"))
-			}
 			output, err := engine.RunAutolaunchedFlowWithOutput(rule, input)
 			if err != nil {
 				if detail, ok := dml.FlowUnhandledDetail(err); ok {

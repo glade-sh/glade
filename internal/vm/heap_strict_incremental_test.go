@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -73,4 +74,21 @@ func TestStrictHeapLocalCapStillStopsOnStaticGrowth(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "Too many heapSize") {
 		t.Fatalf("err = %v, want heap LimitException", err)
 	}
+}
+
+// An incorrect price can be transient. Even a single bad statement count
+// after a long prefix of correct counts must be detected by the verifier.
+func TestHeapVerifierDetectsTransientMismatchAfter512Checks(t *testing.T) {
+	machine := New(nil)
+	total := machine.currentHeapSizeFullWalk()
+	for range 512 {
+		machine.verifyHeapSize(total)
+	}
+	defer func() {
+		if got := recover(); got != fmt.Sprintf("incremental heap size %d != full walk %d", total+1, total) {
+			t.Fatalf("mismatch on check 513: %v", got)
+		}
+	}()
+	machine.verifyHeapSize(total + 1)
+	machine.verifyHeapSize(total)
 }

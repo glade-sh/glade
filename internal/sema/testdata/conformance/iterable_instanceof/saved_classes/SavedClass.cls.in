@@ -1,0 +1,8 @@
+public class PROBE {
+    MEMBERS
+    public static Boolean evaluate() {
+        SETUP
+        Boolean result = EXPRESSION;
+        return result;
+    }
+}

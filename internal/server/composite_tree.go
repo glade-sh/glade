@@ -250,6 +250,7 @@ func (s *Server) handleCompositeGraph(w http.ResponseWriter, r *http.Request, ve
 	if !ok {
 		return
 	}
+	_, versionErr := resolveRequestAPIVersion(r.Method, version, splitPath(r.URL.EscapedPath()))
 	responses := make([]map[string]any, 0, len(body.Graphs))
 	for _, graph := range body.Graphs {
 		next := s.Org.Clone()
@@ -259,6 +260,12 @@ func (s *Server) handleCompositeGraph(w http.ResponseWriter, r *http.Request, ve
 		hasFailure := false
 		hasMutation := false
 		for _, subrequest := range graph.CompositeRequest {
+			// Outside the regular Graph window, only the limits read is covered.
+			if versionErr != nil && (!strings.EqualFold(subrequest.Method, http.MethodGet) ||
+				strings.TrimSuffix(subrequest.URL, "/") != "/services/data/"+version+"/limits") {
+				writeSalesforceError(w, errUnknownEndpoint, "unsupported API version "+version)
+				return
+			}
 			resolved, err := resolveCompositeSubrequest(subrequest, references)
 			if err != nil {
 				hasFailure = true

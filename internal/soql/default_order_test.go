@@ -1,6 +1,7 @@
 package soql
 
 import (
+	"slices"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -76,5 +77,47 @@ func BenchmarkDefaultParentOrderBase(b *testing.B) {
 	b.ReportAllocs()
 	for i := 0; i < b.N; i++ {
 		_ = defaultParentOrder(query, "Account")
+	}
+}
+
+func TestDefaultPackageLicenseLookupOrder(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.EnsureStandardObject(&org, "PermissionSetLicense")
+	const standard = "SalesforceCPQ_CPQStandardPerm"
+	const aa = "SalesforceCPQ_CPQAAPerm"
+	const other = "AnotherLicense"
+	licenses := org.Objects["PermissionSetLicense"]
+	for id, name := range map[storage.ID]string{
+		"0PL000000000001": standard,
+		"0PL000000000002": aa,
+		"0PL000000000003": other,
+	} {
+		licenses.PutRecord(id, storage.Record{ID: id, Object: "PermissionSetLicense", Fields: map[string]storage.Value{"DeveloperName": storage.StringValue(name)}})
+	}
+	org.Objects["PermissionSetLicense"] = licenses
+
+	const pair = " WHERE DeveloperName IN ('" + standard + "','" + aa + "')"
+	for _, tc := range []struct {
+		clause string
+		want   []string
+	}{
+		{pair, []string{aa, standard}},
+		{pair + " LIMIT 1", []string{aa}},
+		{pair + " ORDER BY Id", []string{standard, aa}},
+		{pair + " OR DeveloperName = '" + other + "'", []string{standard, aa, other}},
+		{" WHERE PermissionSetLicense.DeveloperName IN ('" + aa + "','" + standard + "')", []string{aa, standard}},
+		{" WHERE DeveloperName IN ('" + standard + "','" + aa + "','" + other + "')", []string{standard, aa, other}},
+	} {
+		got, err := ParseAndExecute(org, "SELECT Id,DeveloperName FROM PermissionSetLicense"+tc.clause)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var names []string
+		for _, row := range got.Records {
+			names = append(names, row.Fields["DeveloperName"].String)
+		}
+		if !slices.Equal(names, tc.want) {
+			t.Errorf("%s: got %v, want %v", tc.clause, names, tc.want)
+		}
 	}
 }

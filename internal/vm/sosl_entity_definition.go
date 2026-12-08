@@ -65,8 +65,7 @@ func usesCapturedSOSLEntityInventory(org *storage.OrgState, patterns []sosl.Sear
 	default:
 		return false
 	}
-	features := org.ResolvedFeaturesReadOnly()
-	return len(features) == 2 && org.HasFeatureReadOnly(project.StandardFieldEditionDeveloper) && org.HasFeatureReadOnly("Quotes")
+	return isQuotesOnlyDeveloperOrg(org)
 }
 
 func inCapturedSOSLEntityInventory(name string) bool {

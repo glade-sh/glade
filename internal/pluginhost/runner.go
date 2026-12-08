@@ -64,6 +64,8 @@ func pluginSubprocessEnv(environ []string) []string {
 		"GLADE_SALESFORCE_DOCS_SOURCE":    true,
 		"GLADE_LWC_DOCS_SOURCE":           true,
 		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR": true,
+		"GLADE_SIBLING_DEPENDENCIES":      true,
+		"GLADE_STANDARD_DUPLICATE_RULES":  true,
 	}
 	out := make([]string, 0, len(environ))
 	for _, entry := range environ {

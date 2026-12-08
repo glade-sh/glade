@@ -1,0 +1,45 @@
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Deployed the R6_Bypass permission set and custom permission before running the saved anonymous body and R6ActiveTest at each API. Compile and deploy failures apply to all three cases in the affected compilation unit. The JSON strings below preserve the full diagnostic text, including caret spacing, line breaks and duplicate component failures.
+New observations: 102
+Merged org.tsv SHA-256: fd79a311fee28be46dfcbfb7892a0a2ce7233af662011fa3e1cbd64de94563ba
+
+API	route	case	status	diagnostic
+50.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: ExpirationDate"
+50.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: ExpirationDate"
+50.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: ExpirationDate"
+50.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+50.0	isTest	*	DEPLOY_ERROR	"DML operation Update not allowed on PermissionSetAssignment"
+50.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n       ^\nERROR at Row:1:Column:8\nNo such column 'IsActive' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+50.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsActive"
+50.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+51.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: ExpirationDate"
+51.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: ExpirationDate"
+51.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: ExpirationDate"
+51.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+51.0	isTest	*	DEPLOY_ERROR	"DML operation Update not allowed on PermissionSetAssignment"
+51.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n       ^\nERROR at Row:1:Column:8\nNo such column 'IsActive' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+51.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsActive"
+51.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+52.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: IsRevoked"
+52.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+52.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n                 ^\nERROR at Row:1:Column:18\nNo such column 'IsRevoked' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+52.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+53.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: IsRevoked"
+53.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+53.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n                 ^\nERROR at Row:1:Column:18\nNo such column 'IsRevoked' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+53.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+54.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: IsRevoked"
+54.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+54.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n                 ^\nERROR at Row:1:Column:18\nNo such column 'IsRevoked' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+54.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+55.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: IsRevoked"
+55.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+55.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n                 ^\nERROR at Row:1:Column:18\nNo such column 'IsRevoked' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+55.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+56.0	anonymous	*	COMPILE_ERROR	"Variable does not exist: IsRevoked"
+56.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+56.0	isTest	*	DEPLOY_ERROR	"SELECT IsActive,IsRevoked FROM PermissionSetAssignment\n                 ^\nERROR at Row:1:Column:18\nNo such column 'IsRevoked' on entity 'PermissionSetAssignment'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
+56.0	isTest	*	DEPLOY_ERROR	"Variable does not exist: IsRevoked"
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.

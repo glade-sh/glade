@@ -1,13 +1,10 @@
 package server
 
 import (
-	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"slices"
-	"strings"
 	"testing"
 )
 
@@ -15,28 +12,8 @@ import (
 // within that observed range, without treating omitted hosted services as local
 // capabilities or inventing values for native limits.
 func TestRESTResourceLimitsNativeShapes(t *testing.T) {
-	file, err := os.Open("testdata/rest_resource_limits_shapes/org.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	reader := csv.NewReader(file)
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if len(rows) != 9 || strings.Join(rows[0], ",") != "api,resource,observation" {
-		t.Fatal("incomplete native resource/limits matrix")
-	}
-	seen := map[string]bool{}
-	for _, row := range rows[1:] {
+	for _, row := range readRESTShapeRows(t, "rest_resource_limits_shapes", "resources", "limits") {
 		name := row[0] + "/" + row[1]
-		if seen[name] || !slices.Contains([]string{"60.0", "65.0", "67.0", "68.0"}, row[0]) ||
-			!slices.Contains([]string{"resources", "limits"}, row[1]) {
-			t.Fatalf("invalid or duplicate native row %s", name)
-		}
-		seen[name] = true
 		t.Run(name, func(t *testing.T) {
 			var native restRouteAnswer
 			if err := json.Unmarshal([]byte(row[2]), &native); err != nil {
@@ -52,12 +29,26 @@ func TestRESTResourceLimitsNativeShapes(t *testing.T) {
 			org := testOrg()
 			handler := New(&org)
 			// Repeat through the same handler, with and without a trailing slash.
-			for range 2 {
+			for pass := range 2 {
 				for _, suffix := range []string{"", "/"} {
 					rec := httptest.NewRecorder()
-					handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path+suffix, nil))
+					req := httptest.NewRequest(http.MethodGet, path+suffix, nil)
+					// The native 64.0 limits response was also captured with
+					// the JSON content type from the older endpoint-window test.
+					if pass == 1 && name == "64.0/limits" {
+						req.Header.Set("Content-Type", "application/json")
+					}
+					handler.ServeHTTP(rec, req)
 					if rec.Code != native.Status {
 						t.Fatalf("%s: status=%d native=%d body=%s", path+suffix, rec.Code, native.Status, rec.Body.String())
+					}
+					if row[1] == "resources" {
+						var links map[string]string
+						if err := json.Unmarshal(rec.Body.Bytes(), &links); err != nil {
+							t.Fatal(err)
+						}
+						var recent []map[string]any
+						getDiscoveryLink(t, handler, links["recent"], "", &recent)
 					}
 					keys := restRouteKeys(rec.Body.Bytes())
 					if len(keys) == 0 {

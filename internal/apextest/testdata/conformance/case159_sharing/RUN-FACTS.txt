@@ -1,0 +1,9 @@
+Native capture on one fresh Salesforce Developer scratch org, 2026-12-02 UTC.
+Source API versions recaptured: 50.0 through 61.0 and 63.0 through 66.0.
+The retained project supplied Case159SharingTest. Each deployed copy had a unique
+class name and its ApexClass metadata pinned to the corresponding source API.
+User and Case internal and external sharing matched config.tsv.
+Both test methods ran at each of the 16 source APIs. org.tsv records the JSON
+after OBSERVED|method| in the intentional assertion failure from ApexTestResult.
+The 62.0, 67.0 and 68.0 rows come from the original capture.
+Deleted the Developer scratch org after capture. The Dev Hub reported its signup as Deleted and no matching ActiveScratchOrg record.

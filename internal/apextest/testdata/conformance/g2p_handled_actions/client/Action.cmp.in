@@ -1,0 +1,1 @@
+<aura:component controller="G2ActionV@VERSION@" access="GLOBAL"><aura:attribute name="result" type="String"/><aura:handler name="init" value="{!this}" action="{!c.load}"/><pre class="g2-aura-@VERSION@">{!v.result}</pre></aura:component>

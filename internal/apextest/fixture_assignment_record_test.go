@@ -140,10 +140,14 @@ func TestFixtureAssignmentRecords(t *testing.T) {
 	for _, fixture := range fixtureAssignmentRecords {
 		t.Run(filepath.Base(fixture), func(t *testing.T) {
 			record := readFixtureAssignmentRecord(t, fixture)
-			if record.entries["source_apis"] != "62.0,67.0" {
+			apis := []string{"62.0", "67.0"}
+			if filepath.Base(fixture) == "lookup_filter_relationship_paths" {
+				apis = lookupFilterPathAPIs()
+			}
+			if record.entries["source_apis"] != strings.Join(apis, ",") {
 				t.Fatalf("captured APIs = %q", record.entries["source_apis"])
 			}
-			for _, api := range []string{"62.0", "67.0"} {
+			for _, api := range apis {
 				if record.entries["deployment_success:"+api] != "true" || record.entries["unassigned_result:"+api] == "" {
 					t.Fatalf("missing native unassigned observation at %s", api)
 				}

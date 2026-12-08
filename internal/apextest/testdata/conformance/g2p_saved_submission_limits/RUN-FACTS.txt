@@ -1,0 +1,15 @@
+Salesforce Developer scratch org with Field Service and Messaging enabled.
+Synthetic saved classes at source APIs 50.0 through 68.0. Each class name
+substitutes its numeric version for the final V in the checked-in template.
+Metadata deployment succeeded at every version. sf apex run test selected the
+saved classes asynchronously. org.tsv records the method outcome and full
+Salesforce result message. OBS assertions transport the observed values.
+Initial result collection (UTC): 2026-12-03T13:37:44+00:00
+Targeted rerun of callback and explicit system-mode waiting cases (UTC): 2026-12-03T13:38:44+00:00
+Independent dual-limit control outside Test.startTest collected at 2026-12-03T13:40:25+00:00.
+Scratch deletion verified by querying the Dev Hub for its active scratch record.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 228 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

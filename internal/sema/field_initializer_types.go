@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -31,6 +32,7 @@ func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTy
 				if semaSourceUnitHasDuplicate(model, typ) {
 					fieldModel = semaModelWithCurrentType(model, typ)
 				}
+				fieldModel = paginationDeclarationView(fieldModel, &index, typ)
 			}
 			declaration, offset, ok := memberSource(source, member.Range)
 			if !ok {
@@ -41,19 +43,54 @@ func (a *Analyzer) checkFieldInitializerTypes(index typesys.Index, model *semaTy
 			if equals < 0 {
 				continue
 			}
-			initializer := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(declaration[equals+1:]), ";"))
+			afterEquals := declaration[equals+1:]
+			initializer := strings.TrimSpace(strings.TrimSuffix(strings.TrimSpace(afterEquals), ";"))
 			if d, rejected := semaStaticFieldSelfReference(typ, member, initializer); rejected {
 				diagnostics = append(diagnostics, d)
 				continue
 			}
-			program, err := vm.CompileAnonymous("return " + initializer + ";")
+			const returnPrefix = "return "
+			program, err := vm.CompileAnonymous(returnPrefix + initializer + ";")
 			if err != nil || len(program.Instructions) != 1 || program.Instructions[0].Op != ir.OpReturn {
 				continue
 			}
 			scope := newIRSemaScope(semaBodyBaseScope(typ, member, fieldModel))
+			expr := program.Instructions[0].Expr
+			if apexversion.Before(typ.EffectiveAPIVersion, StringJoinSetMinAPI) {
+				initializerStart := offset + equals + 1 + strings.Index(afterEquals, initializer)
+				// Map the synthetic return's expression positions back to the declaration.
+				diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, expr, scope, initializerStart-len(returnPrefix), source, fieldModel)
+			}
+			if expr.Kind == ir.ExprVariable && hasModifier(member.Modifiers, "static") {
+				if item, rejected := savedSObjectTokenDiagnostic(typ, member, expr.Name, scope, fieldModel, offset+equals+1, source, false); rejected {
+					diagnostics = append(diagnostics, item)
+					continue
+				}
+			}
 			diagnostics = append(diagnostics, a.checkIRAssignmentType(typ, member, member.Type, member.Name,
-				program.Instructions[0].Expr, &scope, offset, 0, source, fieldModel, "initializes")...)
+				expr, &scope, offset, 0, source, fieldModel, "initializes")...)
 		}
+	}
+	return diagnostics
+}
+
+// Field initializers use a synthetic return for type inference. Check the
+// String.join version rule on its calls without rerunning declaration checks.
+func (a *Analyzer) checkIRFieldInitializerStringJoins(diagnostics []diagnostic.Diagnostic, typ typesys.TypeSymbol, member typesys.MemberSymbol, expr ir.Expr, scope irSemaScope, bodyOffset int, source string, model *semaTypeMemberView) []diagnostic.Diagnostic {
+	if d, rejected := a.checkIRStringJoinSetStaticCall(typ, member, expr, scope, bodyOffset, source, model); rejected {
+		diagnostics = append(diagnostics, d)
+	}
+	if expr.Left != nil {
+		diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, *expr.Left, scope, bodyOffset, source, model)
+	}
+	if expr.Right != nil {
+		diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, *expr.Right, scope, bodyOffset, source, model)
+	}
+	for _, arg := range expr.Args {
+		diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, arg, scope, bodyOffset, source, model)
+	}
+	for _, arg := range expr.NamedArgs {
+		diagnostics = a.checkIRFieldInitializerStringJoins(diagnostics, typ, member, arg.Expr, scope, bodyOffset, source, model)
 	}
 	return diagnostics
 }

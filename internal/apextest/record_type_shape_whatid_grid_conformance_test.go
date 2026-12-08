@@ -30,6 +30,7 @@ func TestWhatIDTargetsRound3NativeConformance(t *testing.T) {
 	if len(rows) != 5 || rows[0] != "source_api\tobservation" {
 		t.Fatal("incomplete native WhatId grid")
 	}
+	prior := make(map[string]activityWhatIDObservation)
 	for i, row := range rows[1:] {
 		api, text, ok := strings.Cut(row, "\t")
 		if !ok || api != strconv.Itoa(65+i)+".0" {
@@ -38,6 +39,21 @@ func TestWhatIDTargetsRound3NativeConformance(t *testing.T) {
 		var want activityWhatIDObservation
 		if err := json.Unmarshal([]byte(text), &want); err != nil || want.WhatRefCount == 0 || len(strings.Split(want.WhatRefs, ",")) != want.WhatRefCount {
 			t.Fatalf("invalid native WhatId observation for %s: %v", api, err)
+		}
+		prior[api] = want
+	}
+	// The full native capture uses the same fixture. Each class API returned
+	// JSON.serialize(LgShapeProbe.observe()) in 450-character substrings to
+	// retain the entire assertion payload across the Metadata API transport.
+	full := readTestFile(t, filepath.Join(fixture, "g3-full-shape-org.tsv"))
+	fullRows := strings.Split(strings.TrimSuffix(full, "\n"), "\n")
+	if len(fullRows) != 20 || fullRows[0] != "source_api\tobservation" {
+		t.Fatal("incomplete native shape grid")
+	}
+	for i, row := range fullRows[1:] {
+		api, whole, ok := strings.Cut(row, "\t")
+		if !ok || api != strconv.Itoa(50+i)+".0" || !json.Valid([]byte(whole)) {
+			t.Fatalf("invalid native shape row for API %d", 50+i)
 		}
 		t.Run(api+"/isTest", func(t *testing.T) {
 			root := t.TempDir()
@@ -79,7 +95,14 @@ func TestWhatIDTargetsRound3NativeConformance(t *testing.T) {
 			if err := json.Unmarshal([]byte(observed), &got); !ok || err != nil {
 				t.Fatalf("invalid Glade WhatId observation: %v", err)
 			}
-			if got != want {
+			// Only the API names of the two custom-object controls differed at
+			// deployment. Their field and record-type observations stay intact.
+			nativeNames := strings.NewReplacer(`"V35Rt__c":`, `"G3ShapeRt__c":`,
+				`"V35NoRt__c":`, `"G3ShapeNoRt__c":`)
+			if actual := nativeNames.Replace(observed); actual != whole {
+				t.Errorf("full shape mismatch: native %s; Glade %s", whole, actual)
+			}
+			if want, saved := prior[api]; saved && got != want {
 				t.Fatalf("native %+v; Glade %+v", want, got)
 			}
 		})

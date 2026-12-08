@@ -207,7 +207,7 @@
       "SHA256": "e96f1e27e17b0eb140c0c33117664d5b6a995597092244964b0f65f0290a54ab"
     },
     {
-      "Path": "fixture/provider/force-app/main/default/customMetadata/OwnerFlag.ProviderSeed.md",
+      "Path": "fixture/provider/force-app/main/default/customMetadata/OwnerFlag.ProviderSeed.md-meta.xml",
       "SHA256": "fea9cf0e9b2f2fa85184125f409fd4f5e00e088f5c532aafb9dacc948c4b1bb5"
     },
     {
@@ -219,7 +219,7 @@
       "SHA256": "d2c2f992737c77ac7ad0f9b02eb7370e5005e2b3ef5d8b97a20a6a10d055ca68"
     },
     {
-      "Path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__OwnerFlag.OchreKestrelC419D7f3b9a2.md",
+      "Path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__OwnerFlag.OchreKestrelC419D7f3b9a2.md-meta.xml",
       "SHA256": "58aa5c63254b228da4503ed05aaecb0a83367ec8a3a3fc3dba49d175924522f7"
     }
   ]

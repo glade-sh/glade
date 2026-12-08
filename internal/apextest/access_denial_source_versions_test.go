@@ -62,8 +62,12 @@ func TestAccessDenialSourceVersions(t *testing.T) {
 			api := fmt.Sprintf("%d.0", major)
 			t.Run(fixture.family+"/"+api, func(t *testing.T) {
 				want := expected[group{fixture.family, api}]
-				if len(want) != fixture.methods {
-					t.Fatalf("got %d native methods, want %d", len(want), fixture.methods)
+				methodCount := fixture.methods
+				if fixture.family == "sharing_access_gate" && major <= 54 {
+					methodCount++ // Mixed-row partial insert captured at APIs 50–54.
+				}
+				if len(want) != methodCount {
+					t.Fatalf("got %d native methods, want %d", len(want), methodCount)
 				}
 				project := t.TempDir()
 				if err := os.CopyFS(project, os.DirFS(filepath.Join(root, fixture.family, "project"))); err != nil {

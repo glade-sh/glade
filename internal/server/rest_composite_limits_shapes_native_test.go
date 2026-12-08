@@ -2,38 +2,21 @@ package server
 
 import (
 	"bytes"
-	"encoding/csv"
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
-	"os"
 	"slices"
+	"strings"
 	"testing"
 )
 
 // These are local composition twins of the captured direct limits response,
 // not a claim that native Composite Graph accepts the same subrequests.
 func TestRESTCompositeLimitsNativeShapes(t *testing.T) {
-	file, err := os.Open("testdata/rest_resource_limits_shapes/org.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	reader := csv.NewReader(file)
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
-	seen := map[string]bool{}
-	for _, row := range rows[1:] {
+	for _, row := range readRESTShapeRows(t, "rest_resource_limits_shapes", "resources", "limits") {
 		if row[1] != "limits" {
 			continue
 		}
-		if seen[row[0]] {
-			t.Fatalf("duplicate native limits row for %s", row[0])
-		}
-		seen[row[0]] = true
 		var native restRouteAnswer
 		if err := json.Unmarshal([]byte(row[2]), &native); err != nil {
 			t.Fatal(err)
@@ -46,6 +29,16 @@ func TestRESTCompositeLimitsNativeShapes(t *testing.T) {
 				org := testOrg()
 				handler := New(&org)
 				base := "/services/data/v" + row[0]
+				target := base + "/composite"
+				if child, ok := strings.CutPrefix(route, "composite/"); ok {
+					rec := httptest.NewRecorder()
+					handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, target, nil))
+					var links map[string]string
+					if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &links) != nil || links[child] == "" {
+						t.Fatalf("missing %s link in %s", child, rec.Body)
+					}
+					target = links[child]
+				}
 				// Repeat on the same handler, including both path spellings.
 				for range 2 {
 					for _, suffix := range []string{"", "/"} {
@@ -62,7 +55,7 @@ func TestRESTCompositeLimitsNativeShapes(t *testing.T) {
 							t.Fatal(err)
 						}
 						rec := httptest.NewRecorder()
-						handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, base+"/"+route+suffix, bytes.NewReader(payload)))
+						handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, target+suffix, bytes.NewReader(payload)))
 						if rec.Code != http.StatusOK {
 							t.Fatalf("outer status=%d body=%s", rec.Code, rec.Body.String())
 						}
@@ -114,7 +107,12 @@ func TestRESTCompositeLimitsNativeShapes(t *testing.T) {
 			})
 		}
 	}
-	if len(seen) != 4 || !seen["60.0"] || !seen["65.0"] || !seen["67.0"] || !seen["68.0"] {
-		t.Fatalf("incomplete native limits version matrix: %v", seen)
-	}
+}
+
+func TestHistoricalGraphQueryAdmission(t *testing.T) {
+	h := restQueryFixture(t, 2)
+	const graph = `{"graphs":[{"graphId":"read","compositeRequest":[{"method":"GET","referenceId":"q","url":"/services/data/v63.0/query?q=SELECT+Id,Name+FROM+Account+ORDER+BY+Name&batchSize=1"}]}]}`
+	rec := httptest.NewRecorder()
+	h.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/data/v63.0/composite/graph", strings.NewReader(graph)))
+	assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "unsupported API version v63.0")
 }

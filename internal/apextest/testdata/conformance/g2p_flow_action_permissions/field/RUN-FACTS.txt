@@ -1,0 +1,1 @@
+2026-12-03 UTC. The scratch user had Run Flows and Account read access. A DefaultMode lookup assigned the unreadable PrivateNote__c field to its output. The action returned an INVALID_FIELD fault.

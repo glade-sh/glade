@@ -1,0 +1,1 @@
+2026-12-03 UTC. An API-enabled Salesforce user owned the Account and had no Account read permission. The signed-in user posted the same input to three active API 62 lookup Flows at REST API 67, with and without the Run Flows permission set.

@@ -1,0 +1,3 @@
+Captured 2026-12-02 UTC on the shared disposable Enterprise scratch org with ApexIntegrationTests, B2BCommerce and Communities.
+Nineteen synthetic saved classes used source APIs 50.0 through 68.0. Salesforce CLI deployed the metadata and ran the classes with sf logic run test at Tooling API 68.0.
+Each @BeforeClass inserted an account and a child contact and verified both the parent query and its child selection. Each integration method read its SOQL queries, aggregate queries, query rows, DML statements and DML rows before counting its setup marker.

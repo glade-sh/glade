@@ -1,7 +1,7 @@
 {
   "version": 1,
   "package": "github.com/glade-sh/glade/internal/apextest",
-  "source": "e712d4c63; darwin/arm64 Go 1.26.10 GOMAXPROCS=2; complete registry in 85 bounded selections; process wall and CPU measured separately; merged maximum spans from separate selections; scheduling hints, not a matched full-package measurement; 2026-11-02 (34b21e602): 364 tests added from one laptop -test.v run of exactly those tests (darwin/arm64 Go 1.26.10 GOMAXPROCS=2 GOMEMLIMIT=3GiB; parallel parents weigh max(parent, sum of children)); stale entries pruned against -test.list; 2026-11-12: two tests added from one CI shard-11 run, where both had taken the median duration (the lazy-spread parity test alone ran 675 s; it is now ten tests of about 80 s; 2026-11-16: TestDescribeMapWriteIsolationProjectRoutes split into four API and namespace route tests, each a quarter of its weight; 2026-11-16: TestAssignmentSaveNativeConformanceAPIRoutes split into a 62.0 and a 67.0 test, each half of its weight)",
+  "source": "e712d4c63; darwin/arm64 Go 1.26.10 GOMAXPROCS=2; complete registry in 85 bounded selections; process wall and CPU measured separately; merged maximum spans from separate selections; scheduling hints, not a matched full-package measurement; 2026-11-02 (34b21e602): 364 tests added from one laptop -test.v run of exactly those tests (darwin/arm64 Go 1.26.10 GOMAXPROCS=2 GOMEMLIMIT=3GiB; parallel parents weigh max(parent, sum of children)); stale entries pruned against -test.list; 2026-11-12: two tests added from one CI shard-11 run, where both had taken the median duration (the lazy-spread parity test alone ran 675 s; it is now ten tests of about 80 s; 2026-11-16: TestDescribeMapWriteIsolationProjectRoutes split into four API and namespace route tests, each a quarter of its weight; 2026-11-16: TestAssignmentSaveNativeConformanceAPIRoutes split into a 62.0 and a 67.0 test, each half of its weight); 2026-12-02: updated 18 native replay families and their shard groups using measured JSON run-to-pass spans on linux/amd64, Go 1.27.4, GOMAXPROCS=1 Four permission residual group weights use paired Go 1.27.4 runs with two processors after rebalancing the flow and access probes. The two ChangeEventGrid weights are medians of three profiled JSON run-to-pass spans per group on linux/amd64, Go 1.27.4, GOMAXPROCS=1.",
   "tests": [
     {
       "name": "TestAPIVersionDiagnosticNativeConformance",
@@ -158,6 +158,10 @@
     {
       "name": "TestAssertionMapOrderNativeConformance",
       "durationMillis": 1340
+    },
+    {
+      "name": "TestAssetAttributeSetupNativeRoutes",
+      "durationMillis": 12658
     },
     {
       "name": "TestAssetOwnerNativeConformance",
@@ -322,6 +326,26 @@
     {
       "name": "TestB44XAsyncSharingOrgConformance",
       "durationMillis": 17858
+    },
+    {
+      "name": "TestB5B9FeatureAccessMatrixStaticDocumentGenerationNativeRoutes",
+      "durationMillis": 15721
+    },
+    {
+      "name": "TestB5B9FeatureAccessMatrixStaticDocumentGenerationNativeRoutes65Plus",
+      "durationMillis": 15972
+    },
+    {
+      "name": "TestB5B9FeatureAccessMatrixStaticNativeRoutes",
+      "durationMillis": 19320
+    },
+    {
+      "name": "TestB5B9FeatureTokenDocumentGenerationNativeRoutes",
+      "durationMillis": 26263
+    },
+    {
+      "name": "TestB5B9FeatureTokenNativeRoutes",
+      "durationMillis": 21463
     },
     {
       "name": "TestBarePermissionFixtureNativeConformance",
@@ -621,7 +645,19 @@
     },
     {
       "name": "TestChangeDataCaptureCoalescingNativeProjectAndVMAPIRoutes",
-      "durationMillis": 38524
+      "durationMillis": 14611
+    },
+    {
+      "name": "TestChangeDataCaptureCoalescingNativeProjectAndVMAPIRoutes67",
+      "durationMillis": 10281
+    },
+    {
+      "name": "TestChangeDataCaptureCoalescingNativeProjectAndVMAPIRoutes67FromCDC10",
+      "durationMillis": 8453
+    },
+    {
+      "name": "TestChangeDataCaptureCoalescingNativeProjectAndVMAPIRoutesFromCDC10",
+      "durationMillis": 14784
     },
     {
       "name": "TestChangeDataCaptureJournalNativeConformanceAPIRoutes",
@@ -648,6 +684,14 @@
       "durationMillis": 9652
     },
     {
+      "name": "TestChangeEventGridNativeConformance",
+      "durationMillis": 20608
+    },
+    {
+      "name": "TestChangeEventGridNativeConformanceFromAPI60",
+      "durationMillis": 12520
+    },
+    {
       "name": "TestChangeEventObjectNativeRows",
       "durationMillis": 6
     },
@@ -666,6 +710,14 @@
     {
       "name": "TestCheckboxUpdateLifecycleNativeConformance",
       "durationMillis": 4384
+    },
+    {
+      "name": "TestChildSemiJoinMatrixNativeConformance",
+      "durationMillis": 12904
+    },
+    {
+      "name": "TestChildSemiJoinMatrixNativeConformance67",
+      "durationMillis": 12788
     },
     {
       "name": "TestClassDispatcherConcurrentDrain",
@@ -1433,19 +1485,19 @@
     },
     {
       "name": "TestDescribeMapWriteIsolationProjectRoutes",
-      "durationMillis": 101785
+      "durationMillis": 7144
     },
     {
       "name": "TestDescribeMapWriteIsolationProjectRoutes67",
-      "durationMillis": 101785
+      "durationMillis": 8424
     },
     {
       "name": "TestDescribeMapWriteIsolationProjectRoutesNamespaced62",
-      "durationMillis": 101785
+      "durationMillis": 8118
     },
     {
       "name": "TestDescribeMapWriteIsolationProjectRoutesNamespaced67",
-      "durationMillis": 101785
+      "durationMillis": 6171
     },
     {
       "name": "TestDescribeReadWorkloadProjectRoutes",
@@ -1564,6 +1616,14 @@
       "durationMillis": 7
     },
     {
+      "name": "TestDuplicateFuzzyPanelsNativeRoutes",
+      "durationMillis": 29167
+    },
+    {
+      "name": "TestDuplicateFuzzyPanelsUnpinnedNativeRoutes",
+      "durationMillis": 23033
+    },
+    {
       "name": "TestDuplicateHeaderNativeRejectionAPIRoutes",
       "durationMillis": 52
     },
@@ -1582,6 +1642,14 @@
     {
       "name": "TestDuplicateRuleMetadataSnapshotSourceAPIRoutes",
       "durationMillis": 40
+    },
+    {
+      "name": "TestDuplicateSaveBehaviorNativeRoutes",
+      "durationMillis": 33258
+    },
+    {
+      "name": "TestDuplicateSaveBehaviorNativeRoutes67",
+      "durationMillis": 21907
     },
     {
       "name": "TestDuplicateStandardRuleMetadataNativeConformance",
@@ -2620,6 +2688,14 @@
       "durationMillis": 2779
     },
     {
+      "name": "TestGridH3SavedPermissionInventoryNativeConformance",
+      "durationMillis": 20119
+    },
+    {
+      "name": "TestGridH3SavedPermissionInventoryNativeConformanceFromAPI60",
+      "durationMillis": 19557
+    },
+    {
       "name": "TestGroupMemberDeleteOrgConformance",
       "durationMillis": 577
     },
@@ -2877,7 +2953,11 @@
     },
     {
       "name": "TestInnerTypeReceiverNativeConformance",
-      "durationMillis": 61440
+      "durationMillis": 29379
+    },
+    {
+      "name": "TestInnerTypeReceiverNativeConformance67",
+      "durationMillis": 24270
     },
     {
       "name": "TestInnerTypeScopeRestoredNativeConformance",
@@ -4292,6 +4372,22 @@
       "durationMillis": 18
     },
     {
+      "name": "TestPermissionSetResidualsAsyncAndFinishNativeConformance",
+      "durationMillis": 17299
+    },
+    {
+      "name": "TestPermissionSetResidualsAsyncAndFinishNativeConformance67",
+      "durationMillis": 19623
+    },
+    {
+      "name": "TestPermissionSetResidualsNativeConformance",
+      "durationMillis": 15929
+    },
+    {
+      "name": "TestPermissionSetResidualsNativeConformance67",
+      "durationMillis": 20506
+    },
+    {
       "name": "TestPersonAccountBoundaryReviewNativeConformance",
       "durationMillis": 10140
     },
@@ -5122,6 +5218,10 @@
     {
       "name": "TestRecordTypeScopeNativeConformance",
       "durationMillis": 2980
+    },
+    {
+      "name": "TestRecordTypeVisibilityNativeConformance",
+      "durationMillis": 28751
     },
     {
       "name": "TestRedirectTargetNativeConformance",
@@ -9001,7 +9101,7 @@
     },
     {
       "name": "TestEntityDefinitionSoslNativeConformance",
-      "durationMillis": 71730
+      "durationMillis": 27136
     },
     {
       "name": "TestLazyStandardSpreadParityNoInputsDescribe0",
@@ -9033,7 +9133,7 @@
     },
     {
       "name": "TestLazyStandardSpreadParityFeaturesDescribe2",
-      "durationMillis": 80000
+      "durationMillis": 44463
     },
     {
       "name": "TestLazyStandardSpreadParityFeaturesDescribe3",

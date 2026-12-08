@@ -35,7 +35,13 @@ func TestSchemaTypeFactoryNativeConformance(t *testing.T) {
 	runSettingsJSONBoundaryNativeConformance(t, "schema_type_factory_boundaries", "RuntimeSchemaFactoryCases", "RuntimeSchemaFactoryProbe")
 }
 
-func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, probe string, additionalNamedAPIs ...string) {
+func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, probe string) {
+	t.Helper()
+	apis := []string{"62.0", "67.0"}
+	runSettingsJSONBoundaryRoutes(t, family, observer, probe, apis, apis)
+}
+
+func runSettingsJSONBoundaryRoutes(t *testing.T, family, observer, probe string, namedAPIs, anonymousAPIs []string) {
 	t.Helper()
 	fixture := filepath.Join("testdata", "conformance", family)
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -49,13 +55,13 @@ func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, pr
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5+len(additionalNamedAPIs) {
+	if len(rows) != 1+len(namedAPIs)+len(anonymousAPIs) {
 		t.Fatal("incomplete native observations")
 	}
 	header := strings.Join(rows[0], ",")
 	mixedSource := header == "source_api,caller_api,route,observation"
 	if !mixedSource && header != "source_api,route,observation" {
-		t.Fatal("expected API 62/67 anonymous and named observations")
+		t.Fatal("expected anonymous and named observations")
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
@@ -70,9 +76,9 @@ func runSettingsJSONBoundaryNativeConformance(t *testing.T, family, observer, pr
 			callerAPI = row[1]
 			row = []string{row[0], row[2], row[3]}
 		}
-		recordedAPI := row[0] == "62.0" || row[0] == "67.0" ||
-			(!mixedSource && row[1] == "isTest" && slices.Contains(additionalNamedAPIs, row[0]))
-		if len(row) != 3 || !recordedAPI || (row[1] != "anonymous" && row[1] != "isTest") || seen[row[0]+"/"+row[1]] {
+		recordedAPI := (row[1] == "isTest" && slices.Contains(namedAPIs, row[0])) ||
+			(row[1] == "anonymous" && slices.Contains(anonymousAPIs, row[0]))
+		if len(row) != 3 || !recordedAPI || seen[row[0]+"/"+row[1]] {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[row[0]+"/"+row[1]] = true

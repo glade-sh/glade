@@ -1,0 +1,20 @@
+api	route	dnc_accessible	dnc_createable	last_name_accessible	last_name_createable	created_date_accessible	created_date_createable	insert
+50.0	isTest	false	false	true	true	true	false	inserted
+51.0	isTest	false	false	true	true	true	false	inserted
+52.0	isTest	false	false	true	true	true	false	inserted
+53.0	isTest	false	false	true	true	true	false	inserted
+54.0	isTest	false	false	true	true	true	false	inserted
+55.0	isTest	false	false	true	true	true	false	inserted
+56.0	isTest	false	false	true	true	true	false	inserted
+57.0	isTest	false	false	true	true	true	false	inserted
+58.0	isTest	false	false	true	true	true	false	inserted
+59.0	isTest	false	false	true	true	true	false	inserted
+60.0	isTest	false	false	true	true	true	false	inserted
+61.0	isTest	false	false	true	true	true	false	inserted
+62.0	isTest	false	false	true	true	true	false	inserted
+63.0	isTest	false	false	true	true	true	false	inserted
+64.0	isTest	false	false	true	true	true	false	inserted
+65.0	isTest	false	false	true	true	true	false	inserted
+66.0	isTest	false	false	true	true	true	false	inserted
+67.0	isTest	false	false	true	true	true	false	System.DmlException: Operation failed due to fields being inaccessible on Sobject Contact, check errors on Exception or Result!
+68.0	isTest	false	false	true	true	true	false	System.DmlException: Operation failed due to fields being inaccessible on Sobject Contact, check errors on Exception or Result!

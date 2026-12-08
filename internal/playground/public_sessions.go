@@ -16,13 +16,20 @@ const publicSessionLimit = 64
 const publicSessionsPerClient = 8
 const publicSessionIdle = 30 * time.Minute
 
+// publicQueuedPerClient bounds the shared wait slots one client IP can hold
+// while its operations wait for their session turns. It matches the session
+// cap, so one client holds at most half of the 16 shared slots.
+const publicQueuedPerClient = publicSessionsPerClient
+
 type publicSession struct {
-	server     *Server
-	root       string
-	lastUsed   time.Time
-	active     int
-	clientIP   string
-	runnerBusy bool
+	server    *Server
+	root      string
+	lastUsed  time.Time
+	active    int
+	clientIP  string
+	actions   int
+	refreshes int
+	turn      chan struct{}
 }
 
 type publicSessions struct {
@@ -30,10 +37,12 @@ type publicSessions struct {
 	opts            ServerOptions
 	items           map[string]*publicSession
 	closed          bool
+	pending         chan struct{}
+	queued          map[string]int
 	creationLimiter *fixedWindowRateLimiter
 }
 
-func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *fixedWindowRateLimiter, requests chan struct{}) {
+func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, parent *Server, releasePending func()) {
 	p.mu.Lock()
 	if p.closed {
 		p.mu.Unlock()
@@ -52,23 +61,17 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 		id = cookie.Value
 	}
 	session := p.items[id]
-	usesRunner := usesSessionRunner(r)
-	if usesRunner {
-		// Check the session before taking a shared slot. Neither check waits
-		// for capacity while the request body has an active read deadline.
-		if session != nil && session.runnerBusy {
-			p.mu.Unlock()
-			writeError(w, http.StatusServiceUnavailable, "public playground session already has an operation in progress")
-			return
-		}
-		if !tryPublicRequestSlot(requests) {
+	requests := parent.requests
+	if session == nil {
+		// Creating the workspace is execution work too.
+		if !tryPublicSlot(requests) {
 			p.mu.Unlock()
 			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
 			return
 		}
-		defer func() { <-requests }()
-	}
-	if session == nil {
+		defer func() { <-parent.requests }()
+		requests = nil
+
 		client := publicIngressClientIP(r, p.opts.TrustedProxy, p.opts.DigitalOceanIngress)
 		if !p.creationLimiter.allow(client, now) {
 			p.mu.Unlock()
@@ -119,9 +122,9 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 		opts := p.opts
 		opts.DBPath = ""
 		child := newServer(ws, opts)
-		child.rateLimiter = limiter
+		child.rateLimiter = parent.rateLimiter
 		id = hex.EncodeToString(token[:])
-		session = &publicSession{server: child, root: root, clientIP: client}
+		session = &publicSession{server: child, root: root, clientIP: client, turn: make(chan struct{}, 1)}
 		p.items[id] = session
 		cookie := &http.Cookie{Name: publicSessionCookie, Value: id, Path: "/", HttpOnly: true, Secure: true, SameSite: http.SameSiteLaxMode}
 		if p.opts.InsecureLocalCookie && p.opts.TrustedProxy == "" && !p.opts.DigitalOceanIngress && r.TLS == nil && isLocalCookieHost(r.Host) {
@@ -129,41 +132,72 @@ func (p *publicSessions) serve(w http.ResponseWriter, r *http.Request, limiter *
 		}
 		http.SetCookie(w, cookie)
 	}
+	exclusive := usesSessionLocks(r)
+	// Two automatic database refreshes can overlap a run, an editor action,
+	// Restore and Reset. Bound each group independently of arrival order.
+	counter, limit := &session.actions, 4
+	if r.Method == http.MethodGet {
+		counter, limit = &session.refreshes, 2
+	}
+	// An exclusive request holds a shared wait slot until its turn is granted.
+	queuedClient := publicIngressClientIP(r, p.opts.TrustedProxy, p.opts.DigitalOceanIngress)
+	if exclusive {
+		if *counter >= limit {
+			p.mu.Unlock()
+			writeError(w, http.StatusServiceUnavailable, "public playground session already has an operation in progress")
+			return
+		}
+		if p.queued[queuedClient] >= publicQueuedPerClient {
+			p.mu.Unlock()
+			writeError(w, http.StatusTooManyRequests, "public playground client has too many queued operations")
+			return
+		}
+		*counter++
+		if p.queued == nil {
+			p.queued = make(map[string]int)
+		}
+		p.queued[queuedClient]++
+	}
+	queued := exclusive
+	dequeue := func() {
+		if !queued {
+			return
+		}
+		queued = false
+		if p.queued[queuedClient]--; p.queued[queuedClient] == 0 {
+			delete(p.queued, queuedClient)
+		}
+	}
 	session.active++
 	session.lastUsed = now
-	if usesRunner {
-		session.runnerBusy = true
-	}
 	p.mu.Unlock()
 	defer func() {
 		p.mu.Lock()
+		dequeue()
 		session.active--
-		session.lastUsed = time.Now()
-		if usesRunner {
-			session.runnerBusy = false
+		if exclusive {
+			*counter--
 		}
+		session.lastUsed = time.Now()
 		if p.closed && session.active == 0 {
 			delete(p.items, id)
 			_ = os.RemoveAll(session.root)
 		}
 		p.mu.Unlock()
 	}()
-	session.server.serveHTTP(w, r)
-}
-
-// These routes take the runner or workspace mutation lock. Admit them one at
-// a time per public session so requests never wait for those locks in a shared slot.
-func usesSessionRunner(r *http.Request) bool {
-	switch r.URL.Path {
-	case "/playground/api/run", "/playground/api/reset", "/playground/api/examples/load":
-		return r.Method == http.MethodPost
-	case "/playground/api/database":
-		return r.Method == http.MethodGet
-	case "/playground/api/files":
-		return r.Method == http.MethodPut || r.Method == http.MethodDelete
-	default:
-		return false
+	if exclusive {
+		select {
+		case session.turn <- struct{}{}:
+			defer func() { <-session.turn }()
+		case <-r.Context().Done():
+			return
+		}
+		p.mu.Lock()
+		dequeue()
+		p.mu.Unlock()
 	}
+	releasePending()
+	session.server.serveHTTP(w, r, requests)
 }
 
 // Close prevents new sessions and removes idle session data. Active sessions

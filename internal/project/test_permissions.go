@@ -25,7 +25,7 @@ func validateTestPermissions(p Project) error {
 		if err != nil {
 			return err
 		}
-		members, err := PermissionSetGroupMembers(data)
+		members, err := PermissionSetGroupGrantingMembers(data)
 		if err != nil {
 			return fmt.Errorf("glade.yml: test.permissionSetGroups: %q: %w", name, err)
 		}
@@ -79,39 +79,20 @@ func permissionMetadataPaths(paths []string, suffixes ...string) map[string]stri
 	return out
 }
 
-// PermissionSetGroupMembers reads the ordinary, unmuted group shape supported
-// by the runtime. Reject muting rather than silently granting muted permissions.
-func PermissionSetGroupMembers(data []byte) ([]string, error) {
-	members, muting, err := permissionSetGroupParts(data)
-	if err != nil {
-		return nil, err
-	}
-	if len(muting) > 0 {
-		return nil, fmt.Errorf("muting permission sets are not supported for configured test assignments")
-	}
-	return members, nil
-}
-
 // PermissionSetGroupGrantingMembers lists the granting sets of a group,
 // muted or not.
 func PermissionSetGroupGrantingMembers(data []byte) ([]string, error) {
-	members, _, err := permissionSetGroupParts(data)
-	return members, err
-}
-
-func permissionSetGroupParts(data []byte) ([]string, []string, error) {
 	var group struct {
 		XMLName xml.Name `xml:"PermissionSetGroup"`
 		Members []string `xml:"permissionSets"`
-		Muting  []string `xml:"mutingPermissionSets"`
 	}
 	if err := xml.Unmarshal(data, &group); err != nil {
-		return nil, nil, err
+		return nil, err
 	}
 	for i := range group.Members {
 		group.Members[i] = strings.TrimSpace(group.Members[i])
 	}
-	return group.Members, group.Muting, nil
+	return group.Members, nil
 }
 
 // PermissionSetGroupMutes lists the muting permission sets of a group.

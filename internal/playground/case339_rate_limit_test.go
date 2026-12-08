@@ -1,11 +1,77 @@
 package playground
 
 import (
+	"encoding/json"
 	"fmt"
+	"net/http"
 	"net/http/httptest"
 	"reflect"
+	"strings"
 	"testing"
 )
+
+func TestPublicFileEditsAfterRunAndRefreshes(t *testing.T) {
+	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	s := NewServer(ws, ServerOptions{Public: true, RatePerMinute: 5})
+	t.Cleanup(s.Close)
+	var cookie *http.Cookie
+	request := func(method, path, body string) *httptest.ResponseRecorder {
+		t.Helper()
+		req := httptest.NewRequest(method, path, strings.NewReader(body))
+		if cookie != nil {
+			req.AddCookie(cookie)
+		}
+		rec := httptest.NewRecorder()
+		s.ServeHTTP(case339ResponseWriter{rec}, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s %s: status %d, want 200: %s", method, path, rec.Code, rec.Body)
+		}
+		return rec
+	}
+	page := request(http.MethodGet, "/playground/", "")
+	if cookies := page.Result().Cookies(); len(cookies) == 1 {
+		cookie = cookies[0]
+	} else {
+		t.Fatal("initial page did not establish a public session")
+	}
+	workspace := request(http.MethodGet, "/playground/api/workspace", "")
+	var meta WorkspaceMetadata
+	if err := json.Unmarshal(workspace.Body.Bytes(), &meta); err != nil {
+		t.Fatal(err)
+	}
+	request(http.MethodGet, "/playground/api/database", "")
+	run := request(http.MethodPost, "/playground/api/run", `{"anonymousBody":"Integer value = 1;"}`)
+	var result RunResult
+	if err := json.Unmarshal(run.Body.Bytes(), &result); err != nil || result.Status != RunStatusPass {
+		t.Fatalf("run did not pass: %s (%v)", run.Body, err)
+	}
+	request(http.MethodGet, "/playground/api/database", "")
+	for i := 0; i < 2; i++ {
+		request(http.MethodGet, "/playground/", "")
+		request(http.MethodGet, "/playground/api/workspace", "")
+		request(http.MethodGet, "/playground/api/database", "")
+	}
+
+	session := s.sessions.items[cookie.Value]
+	if session.active != 0 || session.actions != 0 || session.refreshes != 0 || len(session.turn) != 0 ||
+		len(s.sessions.pending) != 0 || len(s.sessions.queued) != 0 || len(s.requests) != 0 {
+		t.Fatal("completed run and refreshes still occupy a public playground slot")
+	}
+
+	version := 0
+	for _, file := range meta.Files {
+		if file.Path == "anonymous.apex" {
+			version = file.Version
+			break
+		}
+	}
+	request(http.MethodPut, "/playground/api/files", fmt.Sprintf(`{"path":"anonymous.apex","version":%d,"content":"Integer value = 2;"}`, version))
+	request(http.MethodPut, "/playground/api/files", `{"path":"force-app/main/default/classes/Scratch.cls","content":"public class Scratch {}"}`)
+	request(http.MethodDelete, "/playground/api/files?path=force-app/main/default/classes/Scratch.cls", "")
+}
 
 // A direct peer controls forwarding headers; they must not select its quota.
 func TestCase339ClientIPIgnoresUntrustedForwarding(t *testing.T) {

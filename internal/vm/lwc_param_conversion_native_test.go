@@ -5,31 +5,21 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"testing"
 )
 
-// Native observations of how Lightning converts the JSON arguments of an
-// @AuraEnabled call into Apex parameters:
-// lwc_param_conversion/org.tsv. Two fresh scratch orgs called single-parameter
-// static methods (one per parameter type) with 35 argument shapes from
-// Lightning web components at API 59.0, 62.0 and 67.0 against Apex classes at API
-// 54.0, 62.0 and 67.0, and from Aura components at 59.0 and 67.0. The imperative,
-// cacheable imperative and Aura routes agreed in every cell, and no cell varied
-// with the Apex or component API. Cells where the two orgs differ (Aura batches
-// that failed with a transport error, string arguments for SObject parameters)
-// assert only what every observation shares.
+// The two original scratch orgs and the API 50–68 recapture exercised 35
+// argument shapes per parameter type. LWC imperative, cacheable imperative
+// and Aura callers saved their outcomes in lwc_param_conversion/org.tsv.
+// API 50 rows 12838, 12995 and 14064 cover the boxed Date clock, an omitted
+// Aura argument and the empty-string SObject input respectively.
 
 const lwcParamConversionFixture = "lwc_param_conversion"
 
-type lwcParamCell struct {
-	typeName string
-	argName  string
-	outcomes map[string]bool
-}
+type lwcParamCell struct{ typeName, argName string }
 
-func lwcParamConversionCells(t *testing.T) []*lwcParamCell {
+func lwcParamConversionCells(t *testing.T) map[string]map[lwcParamCell]string {
 	t.Helper()
 	file, err := os.Open(filepath.Join("..", "apextest", "testdata", "conformance", lwcParamConversionFixture, "org.tsv"))
 	if err != nil {
@@ -38,7 +28,7 @@ func lwcParamConversionCells(t *testing.T) []*lwcParamCell {
 	defer file.Close()
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 1<<20), 1<<20)
-	byKey := map[string]*lwcParamCell{}
+	byAPI := map[string]map[lwcParamCell]string{}
 	var header []string
 	for scanner.Scan() {
 		fields := strings.Split(scanner.Text(), "\t")
@@ -57,35 +47,34 @@ func lwcParamConversionCells(t *testing.T) []*lwcParamCell {
 		if strings.Contains(row["outcome"], "aura:systemError") {
 			continue
 		}
-		key := row["type"] + "\x00" + row["case"]
-		cell := byKey[key]
-		if cell == nil {
-			cell = &lwcParamCell{typeName: row["type"], argName: row["case"], outcomes: map[string]bool{}}
-			byKey[key] = cell
+		api := row["apex_api"]
+		// These seven c2 SObject calls disagreed with c1. Another component
+		// version on the same action agreed across both arms in every case.
+		if row["type"] == "SObject" && row["arm"] == "c2" {
+			switch api + "/" + row["component_api"] + "/" + row["route"] + "/" + row["case"] {
+			case "54.0/67.0/imperative/str_empty", "67.0/59.0/imperative-cacheable/str_empty",
+				"54.0/67.0/imperative/str_x", "62.0/67.0/imperative/str_x",
+				"54.0/67.0/imperative/str_TRUE", "67.0/59.0/imperative-cacheable/str_TRUE",
+				"67.0/62.0/imperative/str_datetime_offset":
+				if row["outcome"] != "error:Value provided is invalid for action parameter 'value' of type 'SObject'" {
+					t.Fatalf("unexpected disputed arm: %v", row)
+				}
+				continue
+			}
 		}
-		cell.outcomes[row["outcome"]] = true
+		key := lwcParamCell{row["type"], row["case"]}
+		if byAPI[api] == nil {
+			byAPI[api] = map[lwcParamCell]string{}
+		}
+		if prev, ok := byAPI[api][key]; ok && prev != row["outcome"] {
+			t.Fatalf("conflicting outcomes for %v at %s: %s and %s", key, api, prev, row["outcome"])
+		}
+		byAPI[api][key] = row["outcome"]
 	}
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
 	}
-	cells := make([]*lwcParamCell, 0, len(byKey))
-	for _, cell := range byKey {
-		cells = append(cells, cell)
-	}
-	sort.Slice(cells, func(i, j int) bool {
-		if cells[i].typeName != cells[j].typeName {
-			return cells[i].typeName < cells[j].typeName
-		}
-		return cells[i].argName < cells[j].argName
-	})
-	return cells
-}
-
-// Native answers that Glade does not reproduce yet. A Date parameter that
-// receives a UTC Datetime string keeps its time of day, which the Date value
-// model cannot represent.
-var lwcParamConversionParked = map[string]bool{
-	"Date/str_datetime_z": true,
+	return byAPI
 }
 
 func lwcParamConversionArgs(t *testing.T, name string) (map[string]any, bool) {
@@ -140,83 +129,67 @@ return 'Object:' + (value == null ? 'NULL' : String.valueOf(value)) + '#' + kind
 return '` + typeName + `:' + (boxed == null ? 'NULL' : String.valueOf(boxed));`
 }
 
-func lwcParamConversionMachine(t *testing.T, typeName, apiVersion string) *VM {
+func invokeConversion(t *testing.T, route, typeName, apiVersion string, args map[string]any) UIInvocationResult {
 	t.Helper()
 	program, err := CompileAnonymousWithOptions(lwcParamConversionBody(typeName), CompileOptions{APIVersion: apiVersion})
 	if err != nil {
 		t.Fatalf("%s: %v", typeName, err)
 	}
 	machine := New(nil)
-	if err := machine.RegisterMethod(Method{Name: "Convert.run", ClassName: "Convert", ReturnType: "String", IsStatic: true, APIVersion: apiVersion, Modifiers: []string{"AuraEnabled"}, Params: []Param{{Name: "value", Type: typeName}}, Program: program}); err != nil {
+	modifier := "AuraEnabled"
+	if route == "imperative-cacheable" {
+		modifier = "AuraEnabled(cacheable=true)"
+	}
+	if err := machine.RegisterMethod(Method{Name: "Convert.run", ClassName: "Convert", ReturnType: "String", IsStatic: true, APIVersion: apiVersion, Modifiers: []string{modifier}, Params: []Param{{Name: "value", Type: typeName}}, Program: program}); err != nil {
 		t.Fatal(err)
 	}
-	return machine
-}
-
-// Every cell where the observations agree is asserted exactly. Where they
-// differ, only the shared kind (all errors) is asserted.
-func lwcParamConversionExpectation(cell *lwcParamCell) (want string, exact bool, mustFail bool, skip bool) {
-	if len(cell.outcomes) == 1 {
-		for outcome := range cell.outcomes {
-			return outcome, true, strings.HasPrefix(outcome, "error:"), false
-		}
+	invoke := machine.InvokeLWCMethod
+	if route == "aura" {
+		invoke = machine.InvokeAuraAction
 	}
-	for outcome := range cell.outcomes {
-		if !strings.HasPrefix(outcome, "error:") {
-			return "", false, false, true
-		}
+	got, err := invoke("Convert", "run", args)
+	if err != nil {
+		t.Fatal(err)
 	}
-	return "", false, true, false
+	return got
 }
 
 func TestLWCParameterConversionNative(t *testing.T) {
 	testParameterConversionNative(t, "lwc")
 }
 
-// Native Aura components answered every captured cell like the LWC route.
-// A missing parameter is an arity rule, not a conversion answer, so the
-// missing case is not asserted on Aura.
+// Native Aura components exercised the same parameter cases as LWC.
 func TestAuraParameterConversionNative(t *testing.T) {
 	testParameterConversionNative(t, "aura")
 }
 
 func testParameterConversionNative(t *testing.T, route string) {
-	cells := lwcParamConversionCells(t)
-	if len(cells) < 450 {
-		t.Fatalf("expected at least 450 native cells, got %d", len(cells))
-	}
-	for _, apiVersion := range []string{"54.0", "62.0", "67.0"} {
-		for _, cell := range cells {
-			cell := cell
+	byAPI := lwcParamConversionCells(t)
+	for version := 50; version <= 68; version++ {
+		apiVersion := fmt.Sprintf("%d.0", version)
+		cells := byAPI[apiVersion]
+		if len(cells) != 13*35 {
+			t.Fatalf("API %s: expected 455 native cells, got %d", apiVersion, len(cells))
+		}
+		for cell, want := range cells {
 			args, ok := lwcParamConversionArgs(t, cell.argName)
 			if !ok {
 				t.Fatalf("no argument for case %q", cell.argName)
 			}
-			want, exact, mustFail, skip := lwcParamConversionExpectation(cell)
-			if skip || lwcParamConversionParked[cell.typeName+"/"+cell.argName] || (route == "aura" && cell.argName == "missing") {
-				continue
+			// Only non-cacheable LWC actions were captured at 54 and 62.
+			// Uncaptured Aura record strings retain the generic binding error.
+			if route == "aura" && (version == 54 || version == 62) &&
+				(strings.HasPrefix(want, "error:Invalid literal") || strings.HasPrefix(want, "error:Could not parse") || cell == (lwcParamCell{"SObject", "str_empty"})) {
+				want = fmt.Sprintf("error:Value provided is invalid for action parameter 'value' of type '%s'", cell.typeName)
 			}
 			t.Run(fmt.Sprintf("%s/%s/%s", apiVersion, cell.typeName, cell.argName), func(t *testing.T) {
-				machine := lwcParamConversionMachine(t, cell.typeName, apiVersion)
-				var got UIInvocationResult
-				var err error
-				if route == "aura" {
-					got, err = machine.InvokeAuraAction("Convert", "run", args)
-				} else {
-					got, err = machine.InvokeLWCMethod("Convert", "run", args)
-				}
-				if err != nil {
-					t.Fatal(err)
-				}
-				if mustFail {
+				got := invokeConversion(t, route, cell.typeName, apiVersion, args)
+				if message, rejected := strings.CutPrefix(want, "error:"); rejected {
 					if got.Success || got.Error == nil {
 						t.Fatalf("native rejected %v; got %#v", args["value"], got.ReturnValue)
 					}
-					message := strings.TrimPrefix(want, "error:")
-					// Parser positions and hosted entity identifiers (U#...) in the
-					// other native messages belong to the hosted platform; only
-					// the action parameter and SObject read errors are asserted.
-					if exact && (strings.HasPrefix(message, "Value provided is invalid for action parameter") || message == "Unable to read SObject") {
+					// The entity-mismatch diagnostic contains a hosted identifier.
+					if !strings.HasPrefix(message, "Mismatched entity type.") {
 						if got.Error.Type != "InvalidActionParameter" || got.Error.Message != message {
 							t.Fatalf("error = %s: %s, want InvalidActionParameter: %s", got.Error.Type, got.Error.Message, message)
 						}
@@ -234,6 +207,57 @@ func testParameterConversionNative(t *testing.T, route string) {
 	}
 }
 
+// Compare identical calls across capture arms. Two original LWC calls
+// returned null in one org and an invalid-parameter error in the other.
+func TestLightningEmptySObjectNativeRows(t *testing.T) {
+	type call struct{ route, apexAPI, componentAPI string }
+	byCall := map[call]map[string]string{}
+	for _, row := range determinismRows(t, lwcParamConversionFixture) {
+		if row["type"] != "SObject" || row["case"] != "str_empty" {
+			continue
+		}
+		key := call{row["route"], row["apex_api"], row["component_api"]}
+		if byCall[key] == nil {
+			byCall[key] = map[string]string{}
+		}
+		if byCall[key][row["arm"]] != "" {
+			t.Fatalf("duplicate arm %s for %v", row["arm"], key)
+		}
+		byCall[key][row["arm"]] = row["outcome"]
+	}
+	if len(byCall) != 142 {
+		t.Fatalf("got %d SObject/str_empty calls, want 142", len(byCall))
+	}
+	for key, arms := range byCall {
+		t.Run(key.route+"/"+key.apexAPI+"/"+key.componentAPI, func(t *testing.T) {
+			const accept = "ok:SObject:NULL"
+			wantC2 := accept
+			if key == (call{"imperative", "54.0", "67.0"}) || key == (call{"imperative-cacheable", "67.0", "59.0"}) {
+				wantC2 = "error:Value provided is invalid for action parameter 'value' of type 'SObject'"
+			}
+			if len(arms) != 2 || arms["c1"] != accept || arms["c2"] != wantC2 {
+				t.Fatalf("unexpected native arms %v", arms)
+			}
+			got := invokeConversion(t, key.route, "SObject", key.apexAPI, map[string]any{"value": ""})
+			if !got.Success || got.Error != nil || got.ReturnValue != "SObject:NULL" {
+				t.Fatalf("got success=%t value=%#v error=%#v, native arms %v", got.Success, got.ReturnValue, got.Error, arms)
+			}
+		})
+	}
+}
+
+// lwc_param_conversion/org.tsv row 12776 uses the Account record parser.
+func TestLightningMalformedAccountDiagnostic(t *testing.T) {
+	for _, route := range []string{"aura", "lwc"} {
+		for _, typ := range []string{"Account", "Schema.Account"} {
+			got := invokeConversion(t, route, typ, "50.0", map[string]any{"value": "x"})
+			if got.Success || got.Error == nil || got.Error.Type != "InvalidActionParameter" || got.Error.Message != "Invalid literal value [1, 1]: 'x'" {
+				t.Errorf("%s %s: got success=%t error=%#v", route, typ, got.Success, got.Error)
+			}
+		}
+	}
+}
+
 // Accepted own-type controls convert the same on both routes.
 func TestAuraActionOwnTypeControlsMatchNativeRows(t *testing.T) {
 	controls := []struct{ typeName, argName string }{
@@ -241,32 +265,18 @@ func TestAuraActionOwnTypeControlsMatchNativeRows(t *testing.T) {
 		{"Boolean", "bool_true"}, {"Date", "str_date"}, {"Datetime", "str_datetime_z"}, {"Id", "str_id18"},
 		{"List<String>", "arr_str"}, {"Object", "str_x"}, {"Account", "obj_name"},
 	}
-	cells := map[string]*lwcParamCell{}
-	for _, cell := range lwcParamConversionCells(t) {
-		cells[cell.typeName+"/"+cell.argName] = cell
-	}
+	cells := lwcParamConversionCells(t)["67.0"]
 	for _, control := range controls {
-		cell := cells[control.typeName+"/"+control.argName]
-		if cell == nil {
-			t.Fatalf("no native cell %s/%s", control.typeName, control.argName)
-		}
-		want, exact, mustFail, skip := lwcParamConversionExpectation(cell)
-		if skip || !exact || mustFail {
-			t.Fatalf("%s/%s is not an accepted control: %v", control.typeName, control.argName, cell.outcomes)
+		want := cells[lwcParamCell{control.typeName, control.argName}]
+		if !strings.HasPrefix(want, "ok:") {
+			t.Fatalf("%s/%s is not an accepted native control: %q", control.typeName, control.argName, want)
 		}
 		args, _ := lwcParamConversionArgs(t, control.argName)
 		for _, route := range []string{"aura", "lwc"} {
 			t.Run(route+"/"+control.typeName, func(t *testing.T) {
-				machine := lwcParamConversionMachine(t, control.typeName, "67.0")
-				var got UIInvocationResult
-				var err error
-				if route == "aura" {
-					got, err = machine.InvokeAuraAction("Convert", "run", args)
-				} else {
-					got, err = machine.InvokeLWCMethod("Convert", "run", args)
-				}
-				if err != nil || !got.Success || got.ReturnValue != strings.TrimPrefix(want, "ok:") {
-					t.Fatalf("result = %#v error = %v, want %s", got.ReturnValue, err, strings.TrimPrefix(want, "ok:"))
+				got := invokeConversion(t, route, control.typeName, "67.0", args)
+				if !got.Success || got.ReturnValue != strings.TrimPrefix(want, "ok:") {
+					t.Fatalf("result = %#v error = %v, want %s", got.ReturnValue, got.Error, strings.TrimPrefix(want, "ok:"))
 				}
 			})
 		}
@@ -277,9 +287,8 @@ func TestAuraActionOwnTypeControlsMatchNativeRows(t *testing.T) {
 // sobjectType. A record that names it through attributes keeps converting as
 // it did before.
 func TestLWCSObjectParameterWithAttributesKeepsJSONMapping(t *testing.T) {
-	machine := lwcParamConversionMachine(t, "SObject", "67.0")
-	got, err := machine.InvokeLWCMethod("Convert", "run", map[string]any{"value": map[string]any{"attributes": map[string]any{"type": "Account"}, "Name": "n"}})
-	if err != nil || !got.Success || got.ReturnValue != "SObject:Account:{Name=n}" {
-		t.Fatalf("result = %#v error = %v %#v", got.ReturnValue, err, got.Error)
+	got := invokeConversion(t, "lwc", "SObject", "67.0", map[string]any{"value": map[string]any{"attributes": map[string]any{"type": "Account"}, "Name": "n"}})
+	if !got.Success || got.ReturnValue != "SObject:Account:{Name=n}" {
+		t.Fatalf("result = %#v, error = %#v", got.ReturnValue, got.Error)
 	}
 }

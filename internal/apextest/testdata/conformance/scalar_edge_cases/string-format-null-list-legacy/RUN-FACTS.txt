@@ -1,0 +1,7 @@
+Native capture on 2026-12-02 UTC.
+Source APIs: 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0.
+Added 16 native rows.
+One fresh Developer scratch org with Communities, Networks enabled and EventLogFile.
+Deployed the two-method ScalarEdgesTest snapshot from string_format_null_list/project. Both method bodies match scalar_edge_cases/project. Ran null_format and format_controls synchronously at each missing API and retained their assertion payloads.
+First result recorded 14:06:06 UTC. Last result recorded 14:07:46 UTC.
+Scratch deletion verified by the Dev Hub and the local scratch-org list.

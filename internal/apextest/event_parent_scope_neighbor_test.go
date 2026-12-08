@@ -67,6 +67,7 @@ func TestEventParentPublicationAndVersionNeighbors(t *testing.T) {
 					}
 				}
 				if strings.HasSuffix(name, "ShareEventProbeTest.cls") {
+					text = eventParentRuntimeClass(text)
 					switch tc.route {
 					case "extraParents":
 						text = strings.Replace(text, "Test.startTest();", "insert new List<Doc__c>{new Doc__c(Name = 'extra1'), new Doc__c(Name = 'extra2')};\nTest.startTest();", 1)

@@ -53,15 +53,17 @@ type testCachePayload struct {
 	ZeroFieldFlags []zeroFieldFlags `json:"zeroFieldFlags,omitempty"`
 	// EmptyLabelSources restores empty label translation sources; see zero_flags.go.
 	EmptyLabelSources []int `json:"emptyLabelSources,omitempty"`
+	// ZeroSingleEmailRemaining records an observed zero, which gob omits.
+	ZeroSingleEmailRemaining bool `json:"zeroSingleEmailRemaining,omitempty"`
 }
 
 // encodeTestCachePayload keeps the original wire schema for entries with no
-// conditional Visualforce registrations. Gob includes all exported fields in
+// conditional Visualforce registrations or a sampled zero balance. Gob includes all exported fields in
 // the type descriptor, even when their values are empty. Its decoder matches
 // fields by name, so both schemas restore directly into testCachePayload.
 func encodeTestCachePayload(w io.Writer, payload testCachePayload) error {
 	encoder := gob.NewEncoder(w)
-	if len(payload.Runtime.PageRegistryCandidates) != 0 {
+	if len(payload.Runtime.PageRegistryCandidates) != 0 || payload.ZeroSingleEmailRemaining {
 		return encoder.Encode(payload)
 	}
 
@@ -431,9 +433,13 @@ func readTestCachePayload(cacheRoot *os.Root, name, wantHash string, wantSize in
 	}
 	restoreZeroFieldFlags(&payload.Org, payload.ZeroFieldFlags)
 	restoreEmptyLabelSources(&payload.Org, payload.EmptyLabelSources)
+	if payload.ZeroSingleEmailRemaining {
+		payload.Org.SingleEmailRemaining = new(0)
+	}
 	payload.Org.RebaseDecodedSpreadSuppression()
 	payload.ZeroFieldFlags = nil
 	payload.EmptyLabelSources = nil
+	payload.ZeroSingleEmailRemaining = false
 	return payload, nil
 }
 
@@ -469,6 +475,9 @@ func writeSplitTestCacheWithStatsAfterRootOpened(entry *Entry, subdir string, af
 		}
 	}
 	payload := testCachePayload{Org: entry.Org, Runtime: entry.Runtime, ZeroFieldFlags: captureZeroFieldFlags(entry.Org), EmptyLabelSources: captureEmptyLabelSources(entry.Org)}
+	if remaining := entry.Org.SingleEmailRemaining; remaining != nil && *remaining == 0 {
+		payload.ZeroSingleEmailRemaining = true
+	}
 	payload.Org.StandardSpreadSuppressed = entry.Org.SpreadSuppressionForGob()
 	tmp, tmpName, err := createTestCacheTemp(cacheRoot, "startup-payload-", ".gob")
 	if err != nil {

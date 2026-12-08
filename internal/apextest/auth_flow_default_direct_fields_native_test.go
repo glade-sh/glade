@@ -2,10 +2,13 @@ package apextest
 
 import (
 	"encoding/csv"
+	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 )
 
@@ -21,8 +24,8 @@ func TestAuthFlowDefaultDirectFieldNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("native observations=%d, want 24", len(rows)-1)
+	if len(rows) != 77 {
+		t.Fatalf("native observations=%d, want 76", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row
@@ -44,9 +47,37 @@ func TestAuthFlowDefaultDirectFieldNativeRoutes(t *testing.T) {
 			if index.HasErrors() || analysis.HasErrors() {
 				got = "rejected"
 			}
+			checkAuthFlowCompilerDiagnostic(t, row[1], row[4], analysis)
 			if got != row[3] {
 				t.Errorf("got %s, native %s; index=%v diagnostics=%v", got, row[3], index.Diagnostics, analysis.Diagnostics)
 			}
 		})
+	}
+}
+
+func checkAuthFlowCompilerDiagnostic(t *testing.T, route, observation string, analysis sema.Result) {
+	t.Helper()
+	var expected []string
+	if route == "anonymous" {
+		var problem string
+		if err := json.Unmarshal([]byte(observation), &problem); err != nil {
+			t.Fatal(err)
+		}
+		// Early anonymous captures recorded only acceptance or rejection.
+		if problem == "" {
+			return
+		}
+		expected = []string{problem}
+	} else if err := json.Unmarshal([]byte(observation), &expected); err != nil {
+		t.Fatal(err)
+	}
+	var actual []string
+	for _, item := range analysis.Diagnostics {
+		if item.Severity == diagnostic.Error {
+			actual = append(actual, nativeDiagnosticText(item))
+		}
+	}
+	if !slices.Equal(actual, expected) {
+		t.Errorf("compiler diagnostics %q, native %q", actual, expected)
 	}
 }

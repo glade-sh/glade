@@ -1,0 +1,24 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02T15:11:46Z, 2026-12-02T15:12:14Z, 2026-12-02T15:12:39Z, 2026-12-02T15:13:18Z, 2026-12-02T15:13:28Z, 2026-12-02T15:13:46Z, 2026-12-02T15:13:59Z, 2026-12-02T15:14:09Z, 2026-12-02T15:14:18Z, 2026-12-02T15:14:26Z, 2026-12-02T15:14:34Z, 2026-12-02T15:14:42Z, 2026-12-02T15:14:50Z, 2026-12-02T15:15:03Z, 2026-12-02T15:15:13Z, 2026-12-02T15:15:21Z, 2026-12-02T15:15:31Z, 2026-12-02T15:15:41Z, 2026-12-02T15:15:49Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org with the PaymentPlatform and OrderManagement features.
+The Dev Hub confirmed deletion after capture.
+
+Each API has 43 one-argument setter probes and one zero-argument control.
+The receiver and argument columns specify the exact Apex types. An empty argument
+denotes the zero-argument call. The probes measure source availability.
+
+class-deploy: Metadata API check-only deployment, with both the endpoint and each
+ApexClass metadata version set to the row API. One public class per signature
+declared a public static void probe(Receiver receiver, Argument value) containing
+receiver.setter(value); the control omitted the second parameter and the argument.
+The outcome records the component result, including every compiler error in order
+when the same component produced multiple errors (separated by ' | ').
+
+anonymous: Tooling REST executeAnonymous at the row API. Each block declared the
+typed receiver and typed value as null and compiled the call inside
+if (receiver != null). Blocks that failed to compile were submitted individually.
+The outcome records compilation and successful execution or the native compileProblem.

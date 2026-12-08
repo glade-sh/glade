@@ -10,6 +10,7 @@ type metadataLocalJob struct {
 	ID         string
 	Kind       string
 	CheckOnly  bool
+	Multipart  bool
 	Components []metadataComponent
 }
 
@@ -73,11 +74,24 @@ func (s *Server) handleMetadataDeployJob(w http.ResponseWriter, r *http.Request,
 			writeMethodNotAllowed(w, http.MethodPost)
 			return
 		}
+		if deployMediaType(r) == "multipart/form-data" {
+			s.deployMultipart(w, r)
+			return
+		}
 		body, ok := decodeOptionalJSONObject(w, r)
 		if !ok {
 			return
 		}
-		job := s.createMetadataJob("deploy", metadataDeployCheckOnly(body))
+		if _, hasOptions := body["deployOptions"]; hasOptions && deployMediaType(r) == "application/json" {
+			writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "ARGUMENT_OBJECT_PARSE_ERROR", Message: "Deploy options should not be specified for the deploy recent validation request."}})
+			return
+		}
+		checkOnly, err := metadataDeployCheckOnly(body)
+		if err != nil {
+			writeSalesforceError(w, errInvalidArgumentType, err.Error())
+			return
+		}
+		job := s.createMetadataJob("deploy", checkOnly)
 		writeJSON(w, http.StatusOK, metadataJobPayload(job))
 	case len(parts) == 1:
 		if r.Method != http.MethodGet {
@@ -87,6 +101,10 @@ func (s *Server) handleMetadataDeployJob(w http.ResponseWriter, r *http.Request,
 		job, ok := s.lookupMetadataJob(parts[0], "deploy")
 		if !ok {
 			writeSalesforceError(w, errUnknownEndpoint, "metadata job not found")
+			return
+		}
+		if job.Multipart {
+			writeJSON(w, http.StatusOK, map[string]any{"id": job.ID, "deployResult": metadataJobPayload(job)})
 			return
 		}
 		writeJSON(w, http.StatusOK, metadataJobPayload(job))
@@ -207,16 +225,23 @@ func metadataDeployComponentRows(job metadataLocalJob) []map[string]any {
 	return rows
 }
 
-func metadataDeployCheckOnly(body map[string]json.RawMessage) bool {
+func metadataDeployCheckOnly(body map[string]json.RawMessage) (bool, error) {
 	raw, ok := body["deployOptions"]
 	if !ok {
-		return false
+		return false, nil
 	}
-	var options struct {
-		CheckOnly bool `json:"checkOnly"`
+	var options *struct {
+		CheckOnly json.RawMessage `json:"checkOnly"`
 	}
-	if err := json.Unmarshal(raw, &options); err != nil {
-		return false
+	if err := json.Unmarshal(raw, &options); err != nil || options == nil {
+		return false, fmt.Errorf("deployOptions must be an object")
 	}
-	return options.CheckOnly
+	switch string(options.CheckOnly) {
+	case "", "false":
+		return false, nil
+	case "true":
+		return true, nil
+	default:
+		return false, fmt.Errorf("deployOptions.checkOnly must be a boolean")
+	}
 }

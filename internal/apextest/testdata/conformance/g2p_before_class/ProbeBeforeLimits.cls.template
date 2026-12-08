@@ -1,0 +1,13 @@
+@IntegrationTest private class ProbeBeforeLimitsVERSION {
+    @BeforeClass static void seed() {
+        Account a = new Account(Name='BeforeLimitsVERSION'); insert a;
+        insert new Contact(LastName='BeforeLimitsVERSION', AccountId=a.Id);
+        List<Account> rows = [SELECT Id,(SELECT Id FROM Contacts),(SELECT Id FROM Opportunities) FROM Account WHERE Id=:a.Id];
+        System.assertEquals(1,rows[0].Contacts.size());
+    }
+    @IntegrationTest static void verify() {
+        String counts = Limits.getQueries()+','+Limits.getAggregateQueries()+','+Limits.getQueryRows()+','+Limits.getDmlStatements()+','+Limits.getDmlRows();
+        Integer markers = [SELECT COUNT() FROM Account WHERE Name='BeforeLimitsVERSION'];
+        System.assert(false, 'counts='+counts+'; markers='+markers);
+    }
+}

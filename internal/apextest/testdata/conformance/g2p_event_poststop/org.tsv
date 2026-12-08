@@ -1,0 +1,115 @@
+api	route	case	outcome
+50.0	istest	afterFuture	Pass
+50.0	istest	afterQueue	Pass
+50.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+50.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+50.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+50.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+51.0	istest	afterFuture	Pass
+51.0	istest	afterQueue	Pass
+51.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+51.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+51.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+51.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+52.0	istest	afterFuture	Pass
+52.0	istest	afterQueue	Pass
+52.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+52.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+52.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+52.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+53.0	istest	afterFuture	Pass
+53.0	istest	afterQueue	Pass
+53.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+53.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+53.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+53.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+54.0	istest	afterFuture	Pass
+54.0	istest	afterQueue	Pass
+54.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+54.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+54.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+54.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+55.0	istest	afterFuture	Pass
+55.0	istest	afterQueue	Pass
+55.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+55.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+55.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+55.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+56.0	istest	afterFuture	Pass
+56.0	istest	afterQueue	Pass
+56.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+56.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+56.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+56.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+57.0	istest	afterFuture	Pass
+57.0	istest	afterQueue	Pass
+57.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+57.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+57.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+57.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+58.0	istest	afterFuture	Pass
+58.0	istest	afterQueue	Pass
+58.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+58.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+58.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=Standard
+58.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=Standard
+59.0	istest	afterFuture	Pass
+59.0	istest	afterQueue	Pass
+59.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+59.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+59.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+59.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+60.0	istest	afterFuture	Pass
+60.0	istest	afterQueue	Pass
+60.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+60.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+60.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+60.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+61.0	istest	afterFuture	Pass
+61.0	istest	afterQueue	Pass
+61.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+61.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+61.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+61.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+62.0	istest	afterFuture	Pass
+62.0	istest	afterQueue	Pass
+62.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+62.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+62.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+62.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+63.0	istest	afterFuture	Pass
+63.0	istest	afterQueue	Pass
+63.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+63.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+63.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+63.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+64.0	istest	afterFuture	Pass
+64.0	istest	afterQueue	Pass
+64.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+64.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+64.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+64.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+65.0	istest	afterFuture	Pass
+65.0	istest	afterQueue	Pass
+65.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+65.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+65.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+65.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+66.0	istest	afterFuture	Pass
+66.0	istest	afterQueue	Pass
+66.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+66.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+66.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+66.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+67.0	istest	afterFuture	Pass
+67.0	istest	afterQueue	Pass
+67.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+67.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+67.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+67.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+68.0	istest	afterFuture	Pass
+68.0	istest	afterQueue	Pass
+68.0	istest	afterDeliverFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+68.0	istest	afterDeliverQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess
+68.0	istest	explicitFuture	System.AssertException: Assertion Failed: OBS|future=AutomatedProcess
+68.0	istest	explicitQueue	System.AssertException: Assertion Failed: OBS|queue=AutomatedProcess

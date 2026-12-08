@@ -18,6 +18,14 @@ import (
 // WHERE, mixed IN and NOT IN pairs, three-term conjunctions, LIMIT 3 and 50, scalar
 // operands (dotted field, text !=, boolean, bind) and a parent scalar WHERE. Rejected cells: a semi-join with OR, and inside a nested group.
 func TestChildSemiJoinMatrixNativeConformance(t *testing.T) {
+	testChildSemiJoinMatrixAtAPI(t, "62.0")
+}
+
+func TestChildSemiJoinMatrixNativeConformance67(t *testing.T) {
+	testChildSemiJoinMatrixAtAPI(t, "67.0")
+}
+
+func testChildSemiJoinMatrixAtAPI(t *testing.T, sourceAPI string) {
 	const base = "testdata/conformance/child_semijoin_matrix"
 	classes := map[string]string{}
 	cases, err := readTSV(filepath.Join(base, "cases.tsv"))
@@ -28,6 +36,14 @@ func TestChildSemiJoinMatrixNativeConformance(t *testing.T) {
 		classes[c[0]] = c[2]
 	}
 	seen := map[string]bool{}
+	// Each anonymous project consists solely of this config. Keep its
+	// frozen runner for the API. Each row still gets a private machine.
+	owner := t
+	var anonymousRunner *conformanceRunner
+	writeProject := func(t *testing.T, root, api string) {
+		t.Helper()
+		writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+	}
 	for _, part := range []string{"a", "b", "c"} {
 		rows, err := readTSV(filepath.Join(base, part, "org.tsv"))
 		if err != nil {
@@ -43,6 +59,12 @@ func TestChildSemiJoinMatrixNativeConformance(t *testing.T) {
 				t.Fatalf("duplicate clean native row %s", key)
 			}
 			seen[key] = true
+			if api != "62.0" && api != "67.0" {
+				t.Fatalf("unregistered native API %q", api)
+			}
+			if api != sourceAPI {
+				continue
+			}
 			accepted := row[3] == "True" || row[3] == "true"
 			name := fmt.Sprintf("%s/%s:%d NATIVE %s %s %s", part, id, i+2, route, api, map[bool]string{true: "accepted", false: "rejected"}[accepted])
 			t.Run(name, func(t *testing.T) {
@@ -51,27 +73,17 @@ func TestChildSemiJoinMatrixNativeConformance(t *testing.T) {
 						t.Fatalf("unexpected native row: %q", row)
 					}
 				}
-				root := t.TempDir()
-				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-				var source string
-				class := ""
 				if route == "istest" {
-					class = classes[id]
+					root := t.TempDir()
+					writeProject(t, root, api)
+					class := classes[id]
 					b, err := os.ReadFile(filepath.Join(base, "force-app/main/default/classes", class+".cls"))
 					if err != nil {
 						t.Fatal(err)
 					}
 					writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls"), string(b))
 					writeFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls-meta.xml"), fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api))
-				} else {
-					b, err := os.ReadFile(filepath.Join(base, classes[id]))
-					if err != nil {
-						t.Fatal(err)
-					}
-					source = string(b)
-				}
-				index := loadTestIndex(t, root)
-				if route == "istest" {
+					index := loadTestIndex(t, root)
 					run := Run(index, Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1})
 					s := run.Summary()
 					if accepted && (s.Total != 1 || s.Passed != 1) {
@@ -82,12 +94,21 @@ func TestChildSemiJoinMatrixNativeConformance(t *testing.T) {
 					}
 					return
 				}
-				program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
-				if err == nil {
+				body, err := os.ReadFile(filepath.Join(base, classes[id]))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if anonymousRunner == nil {
+					root := owner.TempDir()
+					writeProject(t, root, api)
+					index := loadTestIndex(t, root)
 					org := orgFromIndex(index)
 					org.APIVersion = api
-					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-					_, err = runner.newMachine().Execute(program)
+					anonymousRunner = newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+				}
+				program, err := vm.CompileAnonymousWithOptions(string(body), vm.CompileOptions{APIVersion: api})
+				if err == nil {
+					_, err = anonymousRunner.newMachine().Execute(program)
 				}
 				if accepted && err != nil {
 					t.Fatal(err)

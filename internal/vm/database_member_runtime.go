@@ -23,6 +23,11 @@ func callDatabaseResultObjectMember(receiver Value, method string, args []Value)
 			return Null, true, fmt.Errorf("%s.getId expects 0 arguments", receiver.Type)
 		}
 		id := databaseResultObjectField(receiver, "id", Null)
+		// Opaque result IDs from JSON keep their original display when returned as Id.
+		if id.Kind == ValueString && id.Type == "" && len(id.Text) == 15 && validateApexIDShape(id.Text) == nil {
+			id.Type = "Id"
+			id.idOriginalDisplay = true
+		}
 		if id.Kind == ValueObject && strings.EqualFold(id.Type, "Id") {
 			if text, err := platformScalarText(id, "Id"); err == nil {
 				if validationErr := validateApexID(text); validationErr != nil {

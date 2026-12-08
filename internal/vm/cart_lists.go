@@ -233,8 +233,8 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 				// getId returns an Apex Id, including when compared directly
 				// with the String from ItemArrange.getCartItemId().
 				element.Fields["id"] = databaseResultIDValue(record.ID)
-				groupID := record.Fields["CartDeliveryGroupId"].ID
-				if group, ok := groupsByID[storage.IDIdentityKey(groupID)]; ok {
+				groupID, _ := record.GetField("CartDeliveryGroupId")
+				if group, ok := groupsByID[storage.IDIdentityKey(groupID.ID)]; ok {
 					element.Fields["cartDeliveryGroup"] = group
 				}
 				if quantity, ok := element.Fields["quantity"]; ok && quantity.Kind == ValueDecimal {
@@ -243,7 +243,7 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 					element.Fields["quantity"] = stripCartQuantityScale(quantity)
 				}
 				kind := "PRODUCT"
-				if record.Fields["Type"].String == "Charge" {
+				if itemType, _ := record.GetField("Type"); strings.EqualFold(itemType.String, "Charge") {
 					kind = "CHARGE"
 				}
 				if enum, ok := vm.generatedPlatformStaticFieldValue("CartExtension.SalesItemTypeEnum", kind); ok {
@@ -263,7 +263,7 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 func cartChildRecords(records map[storage.ID]storage.Record, parentField string, cartID storage.ID) []storage.Record {
 	var rows []storage.Record
 	for _, record := range records {
-		if value, ok := record.Fields[parentField]; ok && value.Kind == storage.ValueID && value.ID == cartID {
+		if value, ok := record.GetField(parentField); ok && value.Kind == storage.ValueID && storage.IDsEqual(value.ID, cartID) {
 			rows = append(rows, record)
 		}
 	}
@@ -294,6 +294,21 @@ func resetCartExecutorBuyerActions(method string, args []Value) bool {
 		}
 	}
 	return true
+}
+
+func validateCartConstructor(typeName string, args []Value) error {
+	switch strings.ToLower(typeName) {
+	case "cartextension.buyeractionsmock":
+		if len(args) == 1 && args[0].Kind == ValueNull {
+			return newExceptionError("System.NullPointerException", "Attempt to de-reference a null object")
+		}
+	case "cartextension.cartdeliverygroupmethod":
+		// commerce_cart_loaded_shapes/org.tsv, groupAddress.
+		if len(args) == 3 && args[2].Kind == ValueNull {
+			return newExceptionError("System.IllegalArgumentException", "ProductId must not be null.")
+		}
+	}
+	return nil
 }
 
 func stripCartQuantityScale(value Value) Value {
@@ -391,6 +406,14 @@ func (vm *VM) callCartLoadedDefaults(receiver Value, method string, args []Value
 			}
 			return typedList("List<CartExtension.CartDeliveryGroupChange>"), true, nil
 		}
+	case strings.EqualFold(receiver.Type, "CartExtension.CouponChange") && strings.EqualFold(method, "isRemoved"):
+		if value, ok := field("removed", "isRemoved"); ok {
+			return value, true, nil
+		}
+	case strings.EqualFold(receiver.Type, "CartExtension.CartDeliveryGroupChange") && strings.EqualFold(method, "getChangedDeliveryGroup"):
+		if value, ok := field("changedDeliveryGroup", "optionalCartDeliveryGroup"); ok {
+			return value, true, nil
+		}
 	case strings.EqualFold(receiver.Type, "CartExtension.CartItemChange"):
 		// The builder stores its parameters under their own names. A change
 		// built without an item holds an empty optional; flags read false
@@ -476,12 +499,13 @@ func bindCommerceConstructorAliases(object *Value) {
 }
 
 var cartCustomFieldObjects = map[string]string{
+	"cartextension.cart":              "WebCart",
 	"cartextension.cartdeliverygroup": "CartDeliveryGroup",
 	"cartextension.cartitem":          "CartItem",
 }
 
-// callCartCustomField serves getCustomField and setCustomField of a cart item
-// or delivery group (commerce_cart_custom_fields/org.tsv, API 62.0 and 67.0):
+// Cart custom fields use the schema of the backing WebCart, CartItem or
+// CartDeliveryGroup (commerce_cart_custom_fields and g2p_cart_neighbors):
 // the name must end in __c or __s and name a field of the backing object, the
 // value is the stored field value, and a set value reads back.
 func (vm *VM) callCartCustomField(receiver Value, method string, args []Value) (Value, bool, error) {

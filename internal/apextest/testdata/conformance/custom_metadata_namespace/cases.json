@@ -913,7 +913,7 @@
       "sha256": "f903da54b8f29bc715729dea8d7a93801bf9df3b129b72d5ff394edbee77cc4f"
     },
     {
-      "path": "fixture/provider/force-app/main/default/customMetadata/Ns113bFlag.ProviderSeed.md",
+      "path": "fixture/provider/force-app/main/default/customMetadata/Ns113bFlag.ProviderSeed.md-meta.xml",
       "sha256": "9fb8d6f9e9f40cd5df8e606977b61e9a7b9fd53908743111fce0bfea68f1c536"
     },
     {
@@ -925,19 +925,19 @@
       "sha256": "08553b620b32227fb421a59fe9e870685f31a049bb8fa2136bcca712d0e6e824"
     },
     {
-      "path": "fixture/subscriber/force-app/main/default/customMetadata/Ns113bLocal.LocalSeed.md",
+      "path": "fixture/subscriber/force-app/main/default/customMetadata/Ns113bLocal.LocalSeed.md-meta.xml",
       "sha256": "c225d931dee8c142abdf55d99972897899c8da1136b250496994c021db095cc0"
     },
     {
-      "path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__Ns113bFlag.LocalDefault.md",
+      "path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__Ns113bFlag.LocalDefault.md-meta.xml",
       "sha256": "f34406869568dffaca3804a9ebdfedbe653669f7a237ce7a60acf11ddc5431eb"
     },
     {
-      "path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__Ns113bFlag.LocalOff.md",
+      "path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__Ns113bFlag.LocalOff.md-meta.xml",
       "sha256": "26592be82db49c90cf860337207c3a00f6f30b33d9de36097aedb48c418c2e1e"
     },
     {
-      "path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__Ns113bFlag.LocalSeed.md",
+      "path": "fixture/subscriber/force-app/main/default/customMetadata/gladens001__Ns113bFlag.LocalSeed.md-meta.xml",
       "sha256": "ae30052e93ea14d69817f5e78a1db6705a26fbf6070def31782a2ca7b94b24ca"
     },
     {

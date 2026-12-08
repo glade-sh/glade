@@ -1,0 +1,4 @@
+apex_api	flow_api	deployed_status	has_active_version	observation
+56.0	62.0	Draft	false	{"explicitAfterStop":0,"afterScalar":0,"afterStop":0,"beforeStop":0,"afterExplicit":0,"beforeExplicit":0}
+56.0	62.0	Active	true	{"explicitAfterStop":1,"afterScalar":1,"afterStop":1,"beforeStop":0,"afterExplicit":1,"beforeExplicit":0}
+65.0	62.0	Active	true	{"explicitAfterStop":1,"afterScalar":1,"afterStop":1,"beforeStop":0,"afterExplicit":1,"beforeExplicit":0}

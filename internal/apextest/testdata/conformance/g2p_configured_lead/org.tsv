@@ -1,0 +1,9 @@
+api	route	native
+67.0	metadata-deploy	ok
+67.0	istest-inline-Id	ok
+67.0	istest-inline-LastTransferDate	System.QueryException: No such column 'LastTransferDate' on entity 'Lead'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	metadata-deploy	ok
+68.0	istest-inline-Id	ok
+68.0	istest-inline-LastTransferDate	System.QueryException: No such column 'LastTransferDate' on entity 'Lead'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+67.0	metadata-deploy-control	ok
+68.0	metadata-deploy-control	ok

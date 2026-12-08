@@ -159,7 +159,7 @@ func standardFeaturePicklistValuesApply(signature string) bool {
 			feature = "Knowledge"
 		}
 		switch feature {
-		case project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape:
+		case project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape, project.DeveloperOrdersShape:
 		case "KnowledgeEnabled":
 			knowledge = true
 		case "Knowledge":

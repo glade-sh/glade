@@ -101,11 +101,20 @@ func TestToolingSymbolsNativeConformance(t *testing.T) {
 func TestToolingSymbolsUncapturedDifferential(t *testing.T) {
 	handler := newEmptyCompileResultsServer(t)
 	cases := []struct{ method, path, message string }{
-		{"GET", "/services/data/v67.0/tooling/symbols?category=builtin&namespace=System&name=Other", "unknown tooling endpoint"},
 		{"GET", "/services/data/v67.0/tooling/symbols/?category=builtin&namespace=System&name=ApexPages", "unknown tooling endpoint"},
 		{"POST", "/services/data/v67.0/tooling/symbols?category=builtin&namespace=System&name=ApexPages", "unknown tooling endpoint"},
 		{"GET", "/services/data/v69.0/tooling/symbols?category=builtin&namespace=System&name=ApexPages", "The requested resource does not exist"},
 	}
+	t.Run("unrecognized built-in", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodGet, "/services/data/v67.0/tooling/symbols?category=builtin&namespace=System&name=Other", nil)
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		var got any
+		if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &got) != nil || !reflect.DeepEqual(got, map[string]any{"typeStubs": []any{}}) {
+			t.Fatalf("unknown builtin: HTTP %d, %s", rec.Code, rec.Body)
+		}
+	})
 	rec := httptest.NewRecorder()
 	req := httptest.NewRequest(http.MethodGet, "/services/data/v67.0/tooling/symbols?category=builtin&namespace=System&name=ApexPages", strings.NewReader("{}"))
 	req.Header.Set("Content-Type", "application/json")

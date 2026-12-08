@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/project"
 )
 
 // Approval validates its overloads before entering the shared DML path. These
@@ -61,7 +62,18 @@ func (vm *VM) approvalLockPreferenceDisabled(op string, args []Value) bool {
 			return false
 		}
 	} else {
-		if vm.currentMethod.ClassName == "" || !vm.defaultDeveloperFieldTest() || vm.testContext.Draining {
+		// A plain Developer org has the disabled default. A declared Developer
+		// edition keeps it when unrelated features change the describe projection.
+		if vm.currentMethod.ClassName == "" || vm.testContext == nil || vm.testContext.Draining || vm.currentTrigger {
+			return false
+		}
+		// The saved result-ID capture passes a scalar Id to the partial
+		// lock/unlock overload and observes the disabled preference.
+		partialID := len(args) == 2 && args[1].Kind == ValueBool && !args[1].Bool && isApexIDLikeValue(args[0])
+		standaloneAdmin := partialID && vm.Org.TestProjectHasNoPackages && vm.Org.HasFeature(project.UnspecifiedStandardFieldShape) &&
+			!vm.platformCacheSetupPhase && !vm.testContext.SetupDML &&
+			vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator"
+		if !standaloneAdmin && !vm.defaultDeveloperFieldOrg() && !vm.Org.HasFeature(project.StandardFieldEditionDeveloper) {
 			return false
 		}
 		switch version {

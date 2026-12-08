@@ -1,0 +1,37 @@
+Salesforce native run
+
+Source API versions: 63.0, 64.0, 65.0
+Captured at: 2026-12-02, 2026-12-03
+Observed outcomes: org.tsv
+
+Each row gives the complete System.AssertException message from the named
+f_undelete_obj_partial_user test. Each fixture inserts and deletes its own
+Sam_Obj__c record in system mode, then attempts Database.undelete with
+allOrNone=false in user mode under System.runAs.
+
+For APIs 50.0–61.0, the capture column identifies the archived native result
+by revision, file and line. The corresponding manifest-chunk files in
+grid-retriage-int6/oracle-root identify the four numbered SamFollow classes.
+For APIs 62.0, 66.0, 67.0 and 68.0, sharing_access_follow/org.tsv supplies
+the observation for the original class at its recorded source API. The four
+classes have identical bodies after replacing the class declaration name.
+The replay compares each class with the observation at its executing source API.
+
+For APIs 63.0, 64.0 and 65.0, a fresh Developer scratch org used the objects
+and permission sets from sharing_access_follow and the ApexUserModeWithPermset
+feature. Metadata API 68.0 deployed twelve classes containing the setup,
+formatter call and selected method from their respective fixture classes.
+The shared SamFmt formatter retained source API 67.0. Tooling API confirmed
+all twelve deployed source API versions. Salesforce CLI ran each saved method
+synchronously at its corresponding API version. The Dev Hub reported the
+scratch org as Deleted and returned zero matching ActiveScratchOrg records.
+
+On December 3, 2026 between 05:02 and 05:04 UTC, an independent scratch
+org repeated all twelve named test cases at source APIs 63.0–65.0. Each
+versioned class used its fixture's original setup, assertion helper and
+partial undelete method. The deployment used Metadata API 68.0, the
+sharing_access_follow project metadata and the API 67.0 formatter.
+repeat.tsv records the status, exception type, full message and UTC time
+of each observation. The Dev Hub confirmed deletion of the created org
+and returned zero matching active scratch orgs. A quota-limited request
+on another hub produced no provisioning record.

@@ -40,7 +40,7 @@ func TestEventShareVisibilityRunAsNeighbor(t *testing.T) {
 	}
 }
 
-// Versions without a captured row keep the prior sharing path.
+// NATIVE event_trigger_parent_visibility/org.tsv: t_parent istest ownerShare at APIs 50.0 through 68.0.
 func TestEventParentVisibilityVersionScope(t *testing.T) {
 	machine := recordSharingControlMachine(t, "Private")
 	machine.currentTrigger = true
@@ -80,8 +80,8 @@ func TestEventParentVisibilityVersionScope(t *testing.T) {
 	for version := 50; version <= 68; version++ {
 		machine.currentMethod.APIVersion = fmt.Sprintf("%d.0", version)
 		qualifyEventParentUnit(machine, event, machine.currentMethod.APIVersion)
-		if got, want := machine.capturedEventSubscriberCount(query), version == 62 || version == 67; got != want {
-			t.Errorf("API %d: captured parent shape=%t, want %t", version, got, want)
+		if !machine.capturedEventSubscriberCount(query) {
+			t.Errorf("API %d: captured parent must be visible to its subscriber", version)
 		}
 		// Share visibility follows the released path, not the parent-count rule.
 		if got := machine.capturedEventSubscriberCount(shareQuery); got {

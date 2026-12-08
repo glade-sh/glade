@@ -1,0 +1,13 @@
+Fresh native capture on one 30-day Developer scratch org shared by the four lookup fixtures.
+Deployment started 2026-12-02T00:00:33.000Z. Capture completed 2026-12-02T00:14:59+00:00.
+Scratch definition matched nulls_order_timesheet_retry_lookup/scratch-def.json.
+The capture used this fixture's NullCore67 and NullProbe67_00 Apex classes.
+The class names, references to those classes and ApexClass metadata API versions varied by suite.
+Both classes used the source version recorded in each row. The original test methods,
+field groups, setup, and five ORDER BY expressions were retained.
+The recapture covered APIs 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+The existing 62.0 and 67.0 evidence is preserved.
+Running 16 object/field cases per source version yielded 272 new observations.
+Runtime observations came from the probe assertions. Setup failures are recorded in skip.
+Record IDs, email addresses and URLs in diagnostics were scrubbed.
+Dev Hub ScratchOrgInfo confirmed deletion of the owned scratch org.

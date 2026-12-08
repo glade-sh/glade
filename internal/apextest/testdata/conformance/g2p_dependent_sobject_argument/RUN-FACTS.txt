@@ -1,0 +1,14 @@
+One fresh Developer edition scratch org was shared with the Chatter probe family on 2026-12-02.
+Fixture setup completed at 2026-12-02 12:42:02 UTC. The final API 68.0 observations were written at 2026-12-02 12:47:38 UTC.
+The synthetic classes, triggers and anonymous bodies are in cases.tsv. Each API from 50.0 through 68.0 used the exact source in its row.
+The three custom schema fixtures under objects were deployed before the sweep. No record data was required.
+The initial sweep covered the custom object, hierarchy setting and platform event for ledger 2134.
+Each API used one check-only Metadata API deployment of the independent synthetic classes and triggers, including helper classes. Project source API, class and trigger companion API versions and the deployment API all matched the row.
+Named command: sf project deploy start --dry-run --source-dir force-app --test-level NoTestRun --api-version <api> --target-org <scratch> --wait 6 --json
+Every named case received a terminal component success or failure. The diagnostics array preserves Salesforce's component failure order, source coordinates and wording. Successful case rows had a successful component result; all helpers compiled.
+CLI anonymous command: sf apex run --file <source> --api-version <api> --target-org <scratch> --json
+Tooling anonymous request: GET /services/data/v<api>/tooling/executeAnonymous/?anonymousBody=<encoded source>
+Successful anonymous controls required compiled and success to be true. Each rejection records its compileProblem and integer line and column. This converts CLI JSON coordinate strings to numbers.
+The initial capture contains 836 native rows, 44 per API. Each API contributed 38 named classes, two triggers, two CLI anonymous executions and two Tooling anonymous executions.
+The scratch org was deleted after both families finished. A query against the creating Dev Hub verified that its active scratch record was gone.
+The six managed-object follow-up rows were captured at APIs 62.0, 67.0 and 68.0 on 2026-12-04 between 01:43:10 and 01:43:19 UTC. The follow-up ran ManagedBare and ManagedToken in a fresh Developer edition scratch org with Contacts & Organizations 3.23 installed. EntityDefinition confirmed that OppPayment is a custom object in the installed namespace and is not a custom setting. Each check-only deployment used the same command and API settings as the initial named-class sweep. The fixture substitutes g2pkg for the five-character package namespace in both source and diagnostics. Scratch deletion succeeded and the creating Dev Hub returned zero matching ActiveScratchOrg rows.

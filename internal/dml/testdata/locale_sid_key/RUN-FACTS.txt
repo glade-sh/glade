@@ -1,0 +1,5 @@
+2026-12-02. Salesforce CLI 2.159.7. One fresh Developer scratch org was shared across the capture. Dev Hub deletion was verified.
+
+Added 16 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
+
+The versioned anonymous Apex describes User.LocaleSidKey and runs describe-and-edge.apex plus the generated bulk update controls. Each source version includes the restricted flag, ordered entries with all four describe attributes, seven detailed update outcomes, and 381 bulk DML outcomes. The last three controls are the additional values from the API 68 capture. Bulk inputs were split into transactions and the updates were rolled back.

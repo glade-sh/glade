@@ -51,6 +51,9 @@ type Limits struct {
 	heapPlatformBytes        int
 	heapPlatformObjects      *heapPlatformAllocation
 	heapClassBytes           int
+	heapTestClassBytes       int
+	heapAsyncEntryDepth      int
+	heapSuspendedQueueBytes  int
 	heapAppAnalyticsLoaded   bool
 	heapEnums                *heapEnumAllocation
 	heapPageReferenceUsed    bool
@@ -152,10 +155,9 @@ func LimitCapsForProfile(name string) (LimitCaps, bool) {
 	}
 }
 
-// withScheduledLimitWindow runs Scheduled Apex execute as its own async
-// transaction, but with the caller's heap and CPU caps: natively a
-// Schedulable reports the synchronous heap, CPU and query limits.
-func (vm *VM) withScheduledLimitWindow(run func() (Value, error)) (Value, error) {
+// withSynchronousLimitWindow starts a fresh callback transaction while
+// preserving the synchronous governor caps of a Schedulable or event trigger.
+func (vm *VM) withSynchronousLimitWindow(run func() (Value, error)) (Value, error) {
 	heapSize, cpuTimeMS, queries := vm.limitCaps.HeapSize, vm.limitCaps.CPUTimeMS, vm.limitCaps.Queries
 	return vm.withAsyncLimitWindow(func() (Value, error) {
 		// async_caps_c14 Y7 and scheduled_limit_c09 (API 62/67): a Schedulable
@@ -221,6 +223,7 @@ func (vm *VM) SetLimitCaps(caps LimitCaps) {
 }
 
 func (vm *VM) ResetLimits() {
+	vm.heapUntrack()
 	vm.limits = Limits{}
 	vm.limitViolations = nil
 	vm.cpuBudgetUsed = 0
@@ -263,6 +266,21 @@ func (vm *VM) incrementLimit(name string, delta int) error {
 		return vm.checkLimit(name, vm.limits.Callouts, cap)
 	case "asyncJobs":
 		vm.limits.AsyncJobs += delta
+		if vm.limitCaps.nativeDefaults && vm.testExecutionEntry != nil && vm.currentAsyncKind == "" &&
+			(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+			// Saved Apex test transactions enforce the per-type allowances.
+			// They can consume both allowances in full (g2p_saved_submission_limits).
+			if vm.testContext != nil {
+				return nil
+			}
+			// Preserve standalone VM accounting for a test entry without a
+			// test transaction (g2p_test_limits mixedSubmissions).
+			if vm.limits.AsyncJobs == vm.limitCaps.AsyncJobs+1 &&
+				vm.limits.QueueableJobs > 0 && vm.limits.FutureCalls > 0 &&
+				vm.limits.AsyncJobs == vm.limits.QueueableJobs+vm.limits.FutureCalls {
+				return nil
+			}
+		}
 		return vm.checkLimit(name, vm.limits.AsyncJobs, vm.limitCaps.AsyncJobs)
 	case "futureCalls":
 		vm.limits.FutureCalls += delta

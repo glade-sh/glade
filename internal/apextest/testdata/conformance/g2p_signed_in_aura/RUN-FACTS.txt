@@ -1,0 +1,4 @@
+2026-12-02 UTC. Fresh Developer scratch org. Signed-in owner and separate Minimum Access reader with VisibilityReader.
+A standalone Aura application initialized one child component per source version. GateView62 is the template for all 19 deployed versions. Each component called the corresponding VisibilityEntry controller in g2p_signed_in_visibility. A new browser context read the rendered Apex result for each stage.
+The owner created two Accounts and two Contacts. Account OWD was Private, Contact ControlledByParent. Only the first Account had a manual Read share, then Edit, then deletion. Values are counts for the selected parent, its Contact, the control parent and its Contact.
+The scratch org created for this capture was deleted. Its Dev Hub reported no matching active scratch org after deletion.

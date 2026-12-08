@@ -1,0 +1,161 @@
+api	permission_assignment	method	observation
+67.0	unassigned	id_eq_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	id_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	id_eq_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	id_eq_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	id_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	id_in_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	id_null_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	id_null_sosl	0
+67.0	unassigned	name_decimal_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_decimal_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	name_eq_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_eq_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_eq_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	name_in_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_in_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_in_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	name_null_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_null_sosl	0
+67.0	unassigned	name_quoted_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_quoted_eq_sosl	0
+67.0	unassigned	name_quoted_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	name_quoted_in_sosl	0
+67.0	unassigned	picklist_eq_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	picklist_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	picklist_eq_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	picklist_eq_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	picklist_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	picklist_in_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	picklist_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	picklist_quoted_sosl	0
+67.0	unassigned	short_textarea_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	short_textarea_eq_sosl	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	unassigned	short_textarea_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	short_textarea_quoted_sosl	{"message":"No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+67.0	unassigned	textarea_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	textarea_eq_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	unassigned	textarea_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+67.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	assigned	id_eq_locator	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	id_eq_query	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	id_eq_queryWithBinds	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	id_eq_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	id_in_query	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	id_in_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	id_null_query	false
+67.0	assigned	id_null_sosl	0
+67.0	assigned	name_decimal_query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_decimal_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_eq_locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_eq_query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_eq_queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_eq_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_in_locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_in_query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_in_queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_in_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	name_null_query	false
+67.0	assigned	name_null_sosl	0
+67.0	assigned	name_quoted_eq_query	true
+67.0	assigned	name_quoted_eq_sosl	0
+67.0	assigned	name_quoted_in_query	true
+67.0	assigned	name_quoted_in_sosl	0
+67.0	assigned	picklist_eq_locator	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	picklist_eq_query	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	picklist_eq_queryWithBinds	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	picklist_eq_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	picklist_in_query	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	picklist_in_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	picklist_quoted_query	true
+67.0	assigned	picklist_quoted_sosl	0
+67.0	assigned	short_textarea_eq_query	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	short_textarea_eq_sosl	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+67.0	assigned	short_textarea_quoted_query	true
+67.0	assigned	short_textarea_quoted_sosl	0
+67.0	assigned	textarea_eq_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	assigned	textarea_eq_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+67.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	unassigned	id_eq_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	id_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	id_eq_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	id_eq_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	id_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	id_in_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	id_null_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	id_null_sosl	0
+68.0	unassigned	name_decimal_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_decimal_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	name_eq_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_eq_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_eq_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	name_in_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_in_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_in_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	name_null_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_null_sosl	0
+68.0	unassigned	name_quoted_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_quoted_eq_sosl	0
+68.0	unassigned	name_quoted_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	name_quoted_in_sosl	0
+68.0	unassigned	picklist_eq_locator	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	picklist_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	picklist_eq_queryWithBinds	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	picklist_eq_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	picklist_in_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	picklist_in_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	picklist_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	picklist_quoted_sosl	0
+68.0	unassigned	short_textarea_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	short_textarea_eq_sosl	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	unassigned	short_textarea_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	short_textarea_quoted_sosl	{"message":"No such column 'Note__c' on entity 'Account'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.","type":"System.QueryException"}
+68.0	unassigned	textarea_eq_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	textarea_eq_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	unassigned	textarea_quoted_query	{"message":"Operation failed due to fields being inaccessible on Sobject Account, check errors on Exception or Result! ","type":"System.DmlException"}
+68.0	unassigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	assigned	id_eq_locator	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	id_eq_query	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	id_eq_queryWithBinds	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	id_eq_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	id_in_query	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	id_in_sosl	{"message":"value of filter criterion for field 'Id' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	id_null_query	false
+68.0	assigned	id_null_sosl	0
+68.0	assigned	name_decimal_query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_decimal_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_eq_locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_eq_query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_eq_queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_eq_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_in_locator	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_in_query	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_in_queryWithBinds	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_in_sosl	{"message":"value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	name_null_query	false
+68.0	assigned	name_null_sosl	0
+68.0	assigned	name_quoted_eq_query	true
+68.0	assigned	name_quoted_eq_sosl	0
+68.0	assigned	name_quoted_in_query	true
+68.0	assigned	name_quoted_in_sosl	0
+68.0	assigned	picklist_eq_locator	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	picklist_eq_query	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	picklist_eq_queryWithBinds	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	picklist_eq_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	picklist_in_query	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	picklist_in_sosl	{"message":"value of filter criterion for field 'Industry' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	picklist_quoted_query	true
+68.0	assigned	picklist_quoted_sosl	0
+68.0	assigned	short_textarea_eq_query	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	short_textarea_eq_sosl	{"message":"value of filter criterion for field 'Note__c' must be of type string and should be enclosed in quotes","type":"System.QueryException"}
+68.0	assigned	short_textarea_quoted_query	true
+68.0	assigned	short_textarea_quoted_sosl	0
+68.0	assigned	textarea_eq_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	assigned	textarea_eq_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	assigned	textarea_quoted_query	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}
+68.0	assigned	textarea_quoted_sosl	{"message":"field 'Description' can not be filtered in a query call","type":"System.QueryException"}

@@ -2,6 +2,7 @@ package vm
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"reflect"
 	"runtime"
@@ -26,10 +27,11 @@ func TestDescribeShareNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 || strings.Join(rows[0], ",") != "source_api,row,observation" {
+	if len(rows) != 1+19*3 || strings.Join(rows[0], ",") != "source_api,row,observation" {
 		t.Fatal("incomplete native matrix")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			var want []string
 			for _, row := range rows[1:] {
@@ -40,12 +42,16 @@ func TestDescribeShareNativeConformance(t *testing.T) {
 			if len(want) != 3 {
 				t.Fatal("missing native observations")
 			}
+			program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
 			base, template := describeSharePrimedBase(t)
 			for range 2 {
 				clone := describeShareClone(base, template)
-				got, errText := describeShareRun(t, clone, describeShareRow{name: api, source: string(source)})
-				if errText != "" || got != strings.Join(want, " | ") {
-					t.Fatalf("native=%q; Glade=%q; error=%s", want, got, errText)
+				result, err := clone.Execute(program)
+				if err != nil || !reflect.DeepEqual(result.Debug, want) {
+					t.Fatalf("native=%q; Glade=%q; error=%v", want, result.Debug, err)
 				}
 			}
 		})

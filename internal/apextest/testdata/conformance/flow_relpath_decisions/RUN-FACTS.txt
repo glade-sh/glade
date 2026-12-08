@@ -1,0 +1,281 @@
+Partial native recapture on 2026-12-02 UTC
+Scratch org ready at 07:32 UTC. One 30-day Developer Edition scratch org.
+The Dev Hub reported this org Deleted before its 2027-01-01 expiry.
+The resumed workspace could not restore the scratch login and initiated cleanup while the original capture was still running.
+At 08:08:10 UTC the Dev Hub reported Deleted and zero matching ActiveScratchOrg records.
+
+Retargeted the original project Flow and Apex component versions and sourceApiVersion together.
+Anonymous ran the per-key Customer/Other transaction from flow_relpath_native_conformance_test.go.
+The named route used the original RelProbeTest methods. Both routes returned their rows via assertion.
+Normalization retains the original record ID, error ID and SOAP link substitutions.
+Embedded line breaks within one observation are escaped as literal backslash-n.
+
+New rows by source API and route
+50.0	anonymous	6
+50.0	istest	6
+51.0	anonymous	46
+51.0	istest	46
+52.0	anonymous	46
+52.0	istest	46
+53.0	anonymous	46
+53.0	istest	46
+54.0	anonymous	46
+54.0	istest	46
+55.0	anonymous	46
+55.0	istest	46
+56.0	anonymous	46
+56.0	istest	46
+57.0	anonymous	34
+
+API 50.0 returned three component errors for Rel_EM1, Rel_EM2 and Rel_EM3.
+The metadata deployment rolled back. Other API 50.0 cases have no independent result.
+Both routes completed at APIs 51.0–56.0. At 57.0 only the anonymous rows present in org.tsv completed.
+APIs 58.0–61.0, 63.0–66.0 and 68.0 are outstanding. Original 62.0/67.0 rows are preserved.
+
+EM1–EM3 succeeded on both routes at 51.0 and 52.0. They succeeded anonymously at 53.0.
+Their late 53.0 named tests and all 54.0–56.0 routes returned EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR.
+Salesforce reported "Probably Limit Exceeded or 0 recipients". SingleEmail maximum was 15.
+Observed remaining SingleEmail and DailyWorkflowEmails (maximum 525) during the capture:
+2026-12-02T08:03:55.114244+00:00	flow_relpath_decisions-55.0	-25	504
+2026-12-02T08:04:58.578549+00:00	flow_relpath_decisions-56.0	-25	504
+2026-12-02T08:06:41.298402+00:00	flow_relpath_decisions-57.0	-39	504
+
+A repeat at an earlier successful API was requested to separate email capacity from source-version behavior.
+The org became unavailable before that control deployed. Its transport error is not a case outcome.
+The quota-affected observations remain in org.tsv. Their version dependence is unresolved.
+
+At 57.0 the final completed RO3 anonymous transaction returned INVALID_CROSS_REFERENCE_KEY on Other.
+The next transport request and the control deployment failed with the same code, and the hub confirmed deletion.
+RO3 remains recorded as observed. The interrupted run could not distinguish a source-version change from deprovisioning.
+
+Glade replay on 2026-12-02 matched the API 50.0 deployment diagnostics.
+Twenty-one email case comparisons differed from the quota-affected observations at APIs 53.0 through 56.0.
+One other case differed, the API 57.0 anonymous RO3 result captured during deprovisioning.
+All other captured relationship-path case comparisons passed.
+
+Completed native recapture, 2026-12-02 UTC
+One replacement Developer Edition scratch org ran the outstanding relationship-path cases after the decision Flows were deactivated. The source, transaction boundaries, assertion transport and scrubbing follow the original fixture. Metadata and ApexClass.ApiVersion were checked at the requested version.
+The full API 50.0 deployment again reported the three archived email Flow errors. Redeploying without just those rejected components allowed the other 20 cases to run on both routes at 50.0. At 57.0 only missing route/case pairs ran, plus the interruption control below. All remaining source versions deployed successfully.
+All 966 outstanding observations were made. Of those, 906 have the original normalization and are appended to org.tsv. The 782 preceding rows are retained verbatim. Sixty anonymous email observations lost whitespace immediately before the per-request error ID in the continuation. Their unaltered continuation output is retained below for investigation. They are excluded from the TSV because the original capture preserves that whitespace. The primary table has 1,688 of the 1,748 required observations.
+A healthy repeat of the anonymous API 57.0 RO3 transaction returned done for both records. The earlier Other insertion returned INVALID_CROSS_REFERENCE_KEY during scratch deprovisioning. Both observations are retained. The earlier transient failure has no reproducible healthy-org input.
+The API 51.0 email controls previously succeeded. They failed on both routes with the same source while the replacement org had negative SingleEmail remaining. An independent replay of all 21 email comparisons that differed in the interrupted capture (named tests at 53.0, both routes at 54.0 through 56.0) returned the archived status and message with negative SingleEmail remaining. Twelve named comparisons reproduced the complete archived text. Nine anonymous comparisons differed at the newline removed with the dynamic error ID. The original anonymous expectations are preserved.
+The capacity lines below are measured inputs to replay. For the new rows these balances were sampled before deployment at that version. For the 21 preceding comparisons the values are the matched controls sampled before the route ran in the replacement org. Daily SingleEmail maximum was 15 and DailyWorkflowEmails maximum was 525.
+capacity	53.0	istest/EM1	-187	457
+capacity	53.0	istest/EM2	-187	457
+capacity	53.0	istest/EM3	-187	457
+capacity	54.0	anonymous/EM1	-193	457
+capacity	54.0	anonymous/EM2	-193	457
+capacity	54.0	anonymous/EM3	-193	457
+capacity	54.0	istest/EM1	-195	457
+capacity	54.0	istest/EM2	-195	457
+capacity	54.0	istest/EM3	-195	457
+capacity	55.0	anonymous/EM1	-193	457
+capacity	55.0	anonymous/EM2	-193	457
+capacity	55.0	anonymous/EM3	-193	457
+capacity	55.0	istest/EM1	-197	457
+capacity	55.0	istest/EM2	-197	457
+capacity	55.0	istest/EM3	-197	457
+capacity	56.0	anonymous/EM1	-213	457
+capacity	56.0	anonymous/EM2	-213	457
+capacity	56.0	anonymous/EM3	-213	457
+capacity	56.0	istest/EM1	-205	457
+capacity	56.0	istest/EM2	-205	457
+capacity	56.0	istest/EM3	-205	457
+capacity	57.0	istest/EM1	-55	457
+capacity	57.0	istest/EM2	-55	457
+capacity	57.0	istest/EM3	-55	457
+capacity	58.0	istest/EM1	-73	457
+capacity	58.0	istest/EM2	-73	457
+capacity	58.0	istest/EM3	-73	457
+capacity	59.0	istest/EM1	-71	457
+capacity	59.0	istest/EM2	-71	457
+capacity	59.0	istest/EM3	-71	457
+capacity	60.0	istest/EM1	-93	457
+capacity	60.0	istest/EM2	-93	457
+capacity	60.0	istest/EM3	-93	457
+capacity	61.0	istest/EM1	-105	457
+capacity	61.0	istest/EM2	-105	457
+capacity	61.0	istest/EM3	-105	457
+capacity	63.0	istest/EM1	-113	457
+capacity	63.0	istest/EM2	-113	457
+capacity	63.0	istest/EM3	-113	457
+capacity	64.0	istest/EM1	-125	457
+capacity	64.0	istest/EM2	-125	457
+capacity	64.0	istest/EM3	-125	457
+capacity	65.0	istest/EM1	-139	457
+capacity	65.0	istest/EM2	-139	457
+capacity	65.0	istest/EM3	-139	457
+capacity	66.0	istest/EM1	-155	457
+capacity	66.0	istest/EM2	-155	457
+capacity	66.0	istest/EM3	-155	457
+capacity	68.0	istest/EM1	-165	457
+capacity	68.0	istest/EM2	-165	457
+capacity	68.0	istest/EM3	-165	457
+
+Matched controls (source API, route, case, observation)
+control	51.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+control	51.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+control	51.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+control	51.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+control	51.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+control	51.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+control	51.0	istest	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients\n: []
+control	51.0	istest	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients\n: []
+control	51.0	istest	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients\n: []
+control	51.0	istest	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients\n: []
+control	51.0	istest	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients\n: []
+control	51.0	istest	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients\n: []
+control	57.0	anonymous	RO3	Customer|RO3|done|tasks=
+control	57.0	anonymous	RO3	Other|RO3|done|tasks=
+
+Control API 51.0 SingleEmail remaining -55, DailyWorkflowEmails remaining 457.
+
+Provisional anonymous observations (source API, route, case, observed normalized text)
+provisional	57.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	57.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	57.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	57.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	57.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	57.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	58.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	58.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	58.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	58.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	58.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	58.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	59.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	59.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	59.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	59.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	59.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	59.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	60.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	60.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	60.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	60.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	60.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	60.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	61.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	61.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	61.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	61.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	61.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	61.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	63.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	63.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	63.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	63.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	63.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	63.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	64.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	64.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	64.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	64.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	64.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	64.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	65.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	65.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	65.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	65.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	65.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	65.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	66.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	66.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	66.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	66.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	66.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	66.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	68.0	anonymous	EM1	Customer|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	68.0	anonymous	EM1	Other|EM1|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM1” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	68.0	anonymous	EM2	Customer|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	68.0	anonymous	EM2	Other|EM2|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM2” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	68.0	anonymous	EM3	Customer|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+provisional	68.0	anonymous	EM3	Other|EM3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: EMAIL_NOT_PROCESSED_DUE_TO_PRIOR_ERROR, We can't save this record because the “Rel_EM3” process failed. Give your Salesforce admin these details. CANNOT_EXECUTE_FLOW_TRIGGER: Probably Limit Exceeded or 0 recipients: []
+
+Replacement scratch cleanup verified at 2026-12-02 10:27 UTC. The Dev Hub reported Deleted and zero matching active scratch org records.
+
+Local replay on c93de3e070d658f28f4a7e8803799084e1412543
+The eight Flow fixtures had 3,248 canonical rows. The focused Go tests ran all 1,378 comparisons against those rows. There were 1,377 matches and one mismatch, with no skipped comparisons. The relationship-path tests matched 843 of 844 comparisons. The only mismatch was API 57.0, anonymous RO3, for the Other insert during deletion of the first scratch org. The isolated Go test and the separate healthy-org control both completed that insert. The archived expectation remains in org.tsv.
+
+Whitespace-preserving anonymous recapture, 2026-12-02 UTC
+One fresh Developer Edition scratch org ran the original two-insert transaction for RO3 at 57.0 and EM1, EM2 and EM3 at 57.0–61.0, 63.0–66.0 and 68.0. The capture deployed all 23 original Flows and both original classes at each source API. Salesforce reported both Apex class versions at each phase. Each transaction returned both observations in its rollback assertion. The Account, Contact and Task residue checks were clean.
+
+The initial 57.0 email transactions ran with positive SingleEmail remaining. All six inserts succeeded. The table uses repeats at depleted capacity to match the conditions of the provisional observations. Setup used the same rolled-back EM1 transaction and sampled the limits endpoint outside Apex. For the depleted 57.0 repeats, the three active email Flows and both classes also reported 57.0 after redeployment.
+
+Positive-capacity controls at 57.0 (API, route/case, SingleEmail remaining, DailyWorkflowEmails remaining)
+control-capacity	57.0	anonymous/EM1	13	523
+control-capacity	57.0	anonymous/EM2	9	519
+control-capacity	57.0	anonymous/EM3	9	519
+control	57.0	anonymous	EM1	Customer|EM1|sent|tasks=
+control	57.0	anonymous	EM1	Other|EM1|sent|tasks=
+control	57.0	anonymous	EM2	Customer|EM2|sent|tasks=
+control	57.0	anonymous	EM2	Other|EM2|sent|tasks=
+control	57.0	anonymous	EM3	Customer|EM3|sent|tasks=
+control	57.0	anonymous	EM3	Other|EM3|sent|tasks=
+
+Depleted-capacity samples immediately before each canonical email transaction
+capacity	57.0	anonymous/EM1	-91	495
+capacity	57.0	anonymous/EM2	-91	495
+capacity	57.0	anonymous/EM3	-91	495
+capacity	58.0	anonymous/EM1	-17	495
+capacity	58.0	anonymous/EM2	-19	495
+capacity	58.0	anonymous/EM3	-19	495
+capacity	59.0	anonymous/EM1	-43	495
+capacity	59.0	anonymous/EM2	-43	495
+capacity	59.0	anonymous/EM3	-43	495
+capacity	60.0	anonymous/EM1	-47	495
+capacity	60.0	anonymous/EM2	-51	495
+capacity	60.0	anonymous/EM3	-51	495
+capacity	61.0	anonymous/EM1	-55	495
+capacity	61.0	anonymous/EM2	-55	495
+capacity	61.0	anonymous/EM3	-57	495
+capacity	63.0	anonymous/EM1	-57	495
+capacity	63.0	anonymous/EM2	-59	495
+capacity	63.0	anonymous/EM3	-61	495
+capacity	64.0	anonymous/EM1	-67	495
+capacity	64.0	anonymous/EM2	-69	495
+capacity	64.0	anonymous/EM3	-69	495
+capacity	65.0	anonymous/EM1	-69	495
+capacity	65.0	anonymous/EM2	-71	495
+capacity	65.0	anonymous/EM3	-73	495
+capacity	66.0	anonymous/EM1	-79	495
+capacity	66.0	anonymous/EM2	-77	495
+capacity	66.0	anonymous/EM3	-77	495
+capacity	68.0	anonymous/EM1	-85	495
+capacity	68.0	anonymous/EM2	-87	495
+capacity	68.0	anonymous/EM3	-85	495
+
+capture_rows.py reads the capture harness org.tsv. It removes the error ID and its single leading space. All 60 new email observations retain the preceding newline as a literal backslash-n in org.tsv. They match the provisional messages everywhere else.
+
+Both healthy 57.0 anonymous RO3 captures returned done for Customer and Other. The fresh pair supersedes the interrupted transaction in org.tsv. Its original observations are retained here verbatim.
+interrupted	57.0	anonymous	RO3	Customer|RO3|done|tasks=
+interrupted	57.0	anonymous	RO3	Other|RO3|ERR|System.DmlException:Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, invalid cross reference id: []
+
+The canonical relationship-path table now contains all 1,748 observations (19 APIs, 23 cases, two routes, two inserts).
+The Dev Hub verified Deleted and zero matching ActiveScratchOrg records at 2026-12-02 12:39:22 UTC.
+
+Glade replay matched all 60 recaptured email observations and both inserts in the healthy API 57.0 RO3 transaction. Each email transaction used its independently sampled SingleEmail balance.
+
+Single-org recapture on 2026-12-02 UTC
+One fresh Developer Edition scratch org ran all eight Flow fixtures. Ready at 2026-12-02T19:31:16+00:00.
+Source APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Observed 1564 rows at 17 source API versions. Final version completed by 2026-12-02T20:24:10+00:00.
+Flow and Apex metadata and both routes used each source API. At 50.0 three Flow components failed deployment. After removing those components the remaining cases ran. Each successful transaction observed the Customer and Other inputs together. Account, Contact and Task counts matched before and after each phase.
+A named control at each recaptured source API serialized a queried User. Its REST reference reported v68.0 at every matching synchronous Tooling endpoint. Generated record IDs were excluded.
+The table retains its archived rows and appends 30 observations from 15 repeated transactions with distinct outcomes. The sampled SingleEmail and DailyWorkflowEmails balances below belong to these appended observations.
+repeat-capacity	51.0	anonymous/EM1	-37	493
+repeat-capacity	51.0	anonymous/EM2	-37	493
+repeat-capacity	51.0	anonymous/EM3	-37	493
+repeat-capacity	51.0	istest/EM1	-37	493
+repeat-capacity	51.0	istest/EM2	-37	493
+repeat-capacity	51.0	istest/EM3	-37	493
+repeat-capacity	52.0	anonymous/EM1	-41	493
+repeat-capacity	52.0	anonymous/EM2	-41	493
+repeat-capacity	52.0	anonymous/EM3	-41	493
+repeat-capacity	52.0	istest/EM1	-41	493
+repeat-capacity	52.0	istest/EM2	-49	493
+repeat-capacity	52.0	istest/EM3	-49	493
+repeat-capacity	53.0	anonymous/EM1	-57	493
+repeat-capacity	53.0	anonymous/EM2	-57	493
+repeat-capacity	53.0	anonymous/EM3	-59	493
+The Dev Hub verified Deleted and zero matching active scratch org records at 2026-12-02T20:42:49+00:00.

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -30,9 +31,9 @@ type edgeFamily struct {
 	checkGap func(*testing.T, edgeKey, string, map[edgeKey]edgeRow)
 	// normalize masks a part of a row that the family does not claim.
 	normalize func(id, observation string) string
-	// committedPosts enables local async draining and a second transaction
-	// for cases that observe the persisted result of an anonymous submission.
-	committedPosts map[string]bool
+	// CPU exhaustion jobs are submitted here and drained at the native budget
+	// boundary in TestCommittedAsyncCPUExhaustionNativeConformance.
+	cpuExhaustion map[string]bool
 }
 
 type edgeCase struct {
@@ -296,13 +297,7 @@ func (f edgeFamily) replay(t *testing.T, apis ...string) {
 						continue
 					}
 					t.Run(c.id, func(t *testing.T) {
-						replayPost := f.committedPosts[c.id]
-						if c.post != "-" && c.post != "" && !replayPost {
-							// The default anonymous replay does not drain the job queue; the @IsTest row
-							// covers the same governor (TestCPUFollowupMessageAcrossLocalCaps
-							// for a_cpu_*). Apex shards reject skips, so the row returns.
-							return
-						}
+						replayPost := c.post != "-" && c.post != ""
 						source := "String obs='';\ntry {\n" + strings.ReplaceAll(f.source(t, c.id, "anonymous"), "__A__", maj) +
 							"\n} catch (Exception e) { obs = e.getTypeName() + '|' + e.getMessage(); }\nSystem.debug('OBS|' + obs + '|END');\n"
 						machine := runner.newMachine()
@@ -314,13 +309,19 @@ func (f edgeFamily) replay(t *testing.T, apis ...string) {
 							if err != nil {
 								t.Fatalf("async submission: %v", err)
 							}
+							if f.cpuExhaustion[c.id] {
+								if !machine.HasPendingAsyncWork() || !slices.Contains(result.Debug, "OBS|enqueued|END") {
+									t.Fatalf("CPU probe did not submit its job: %v", result.Debug)
+								}
+								return
+							}
 							if machine.HasPendingCommittedAsyncWork() {
 								var callbackErr *vm.RuntimeError
 								if err := machine.DrainCommittedAsync(&result, func() error { return nil }); err != nil && !errors.As(err, &callbackErr) {
 									t.Fatalf("committed drain: %v", err)
 								}
 							}
-							if _, err := machine.DrainDeferredFutures(); err != nil {
+							if _, err := machine.DrainDeferredFutures(&result); err != nil {
 								t.Fatalf("deferred future drain: %v", err)
 							}
 							post := strings.ReplaceAll(f.read(t, "sources/"+c.post), "__A__", maj)

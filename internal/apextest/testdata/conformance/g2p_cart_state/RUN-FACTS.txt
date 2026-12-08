@@ -1,0 +1,6 @@
+Live Salesforce scratch-org capture.
+Enterprise edition, B2BCommerce and Communities; commerce and networks enabled.
+First class sources prepared 2026-12-02T10:12:07+00:00.
+Final native result written 2026-12-02T10:21:31+00:00.
+Per API from 50.0 through 68.0, metadata deployment submitted all sixteen independent classes with the same metadata and transport API. Each Apex source came from sources.json by replacing NAME with GateCart, the case name, and the integer API version joined together.
+sf project deploy start --ignore-errors returned the individual component successes and failures. The scratch deployment retained accepted classes despite failed reject controls. sf apex run test ran verify on every accepted saved test class. Captured diagnostics preserve each Salesforce line, column and problem. The test runner used Tooling API 68.0 for result retrieval; the initial CLI result lookup at 50.0 failed with INVALID_FIELD.

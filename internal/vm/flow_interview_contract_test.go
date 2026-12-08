@@ -111,7 +111,7 @@ func TestFlowInterviewNumberOutputPreservesLargeInteger(t *testing.T) {
 				t.Errorf("JSON.serialize(output) = %q; want %q", got.Text, text)
 			}
 			output := machine.Globals["output"]
-			got, _, _, handled, err := callStdlibMember(output, "longValue", nil, false)
+			got, _, _, handled, err := machine.callStdlibMember(output, "longValue", nil, false)
 			if err != nil || !handled || got.Kind != ValueInt || got.Int != want {
 				t.Fatalf("output.longValue() = %v, handled = %v, error = %v; want %d", got, handled, err, want)
 			}

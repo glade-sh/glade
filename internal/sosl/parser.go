@@ -28,6 +28,8 @@ const (
 )
 
 type SearchTerm struct {
+	// Quoted distinguishes a double-quoted FIND operand from a bare word.
+	Quoted       bool
 	Text         string
 	Prefix       bool
 	NeedsMatcher bool
@@ -224,10 +226,13 @@ func ParseExpandedBinds(input string) (Query, error) {
 	return p.parse()
 }
 
+const maxWhereConditionDepth = 128
+
 type parser struct {
-	expanded bool
-	tokens   []token
-	pos      int
+	expanded       bool
+	tokens         []token
+	pos            int
+	conditionDepth int
 }
 
 func (p *parser) parse() (Query, error) {
@@ -598,6 +603,12 @@ func (p *parser) parseConditionAnd() (Condition, error) {
 }
 
 func (p *parser) parseConditionPrimary() (Condition, error) {
+	if p.conditionDepth > maxWhereConditionDepth {
+		return Condition{}, contract("QueryException", "SOSL WHERE condition is too deeply nested")
+	}
+	p.conditionDepth++
+	defer func() { p.conditionDepth-- }()
+
 	if p.acceptKeyword("NOT") {
 		condition, err := p.parseConditionPrimary()
 		condition.Not = !condition.Not

@@ -55,9 +55,11 @@ func TestDuplicateIndexedHostBulk(t *testing.T) {
 				if !strings.Contains(output, "DUPLICATES_DETECTED") || !strings.Contains(output, `"matchConfidence":100.0`) {
 					t.Fatalf("missing expected matches or errors: %s", output)
 				}
-				// Digest of the entire serialized result on origin/main, including
-				// duplicate reports and every save error.
-				if got := fmt.Sprintf("%x", sha256.Sum256([]byte(output))); got != "47bb68c84b80daa10800434974038b5b1e711166c148bbcdae32aa87a079b899" {
+				// The full result includes every duplicate report and save error.
+				// g2p_neighbor_probes/org.tsv:147,152 captures 18-character JSON
+				// IDs for nested SaveResults and a successful insert. The inserted
+				// ID gaining its checksum is the only change from the prior digest.
+				if got := fmt.Sprintf("%x", sha256.Sum256([]byte(output))); got != "471ad27f8a141ba42fb0aeab9a5d5b42bf03f5b8d13558962f8fd9dfcc75c394" {
 					t.Fatalf("parent outcome differs (%s): %s", got, output)
 				}
 			})

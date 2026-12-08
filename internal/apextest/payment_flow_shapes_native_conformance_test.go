@@ -284,7 +284,7 @@ commercepayments.PaymentGatewayContext ctx = new commercepayments.PaymentGateway
 	}
 }
 
-func TestPaymentFlowAnonymousContextRequiresRejectedRequestDeclaration(t *testing.T) {
+func TestPaymentFlowAnonymousContextConstructorPrecedence(t *testing.T) {
 	for _, api := range []string{"62.0", "67.0"} {
 		for _, flow := range []struct {
 			request, args, kind string
@@ -303,20 +303,20 @@ func TestPaymentFlowAnonymousContextRequiresRejectedRequestDeclaration(t *testin
 				if result.HasErrors() {
 					t.Fatalf("captured request declaration rejected: %v", result.Diagnostics)
 				}
-				for name, body := range map[string]string{
-					"assignment":   prefix + request + " req; req = " + constructor + context,
-					"local-method": "void probe() { " + declared + context + " } probe();",
-					"null":         request + " req = null; " + context,
+				org := orgFromIndex(index)
+				org.APIVersion = api
+				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+				for _, tc := range []struct{ name, source, failedType string }{
+					{"assignment", prefix + request + " req; req = " + constructor + context, request},
+					{"local-method", "void probe() { " + declared + context + " } probe();", request},
+					{"null", request + " req = null; " + context, "commercepayments.PaymentGatewayContext"},
 				} {
-					t.Run(name, func(t *testing.T) {
-						result := sema.AnalyzeAnonymous(index, body, api)
-						want := "Constructor not defined: [commercepayments.PaymentGatewayContext].<Constructor>(" + request + ", commercepayments.RequestType)"
-						for _, d := range result.Diagnostics {
-							if d.Severity == diagnostic.Error && d.Code == "GLADESEMA028" && d.Message == want {
-								return
-							}
+					t.Run(tc.name, func(t *testing.T) {
+						outcome, detail := paymentGateAnonymous(t, api, index, runner, tc.source)
+						want := "System.UnsupportedOperationException: " + tc.failedType + " cannot be constructed directly outside of a test"
+						if outcome != "Exception" || detail != want {
+							t.Fatalf("Glade %s %q, native exception %q", outcome, detail, want)
 						}
-						t.Fatalf("expected context constructor rejection %q, got %v", want, result.Diagnostics)
 					})
 				}
 			})

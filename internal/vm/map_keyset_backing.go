@@ -157,7 +157,7 @@ func (vm *VM) writeMapKeySetRemovals(keys Value) error {
 				listRemovals = append(listRemovals, raw)
 				continue
 			}
-			delete(source.Map, raw)
+			vm.deleteHeapMapEntry(source, raw)
 			delete(source.MapKeys, raw)
 			changed = true
 		}
@@ -167,10 +167,10 @@ func (vm *VM) writeMapKeySetRemovals(keys Value) error {
 			orderedKeys = orderedValueMapKeys(source)
 		}
 		for _, raw := range listRemovals {
-			delete(source.Map, raw)
+			vm.deleteHeapMapEntry(source, raw)
 			delete(source.MapKeys, raw)
 		}
-		compactCustomListMapBuckets(&source, orderedKeys, listBuckets)
+		vm.compactCustomListMapBuckets(&source, orderedKeys, listBuckets)
 		changed = true
 	}
 	if removalErr != nil {

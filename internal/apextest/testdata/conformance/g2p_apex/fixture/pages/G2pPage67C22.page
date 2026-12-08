@@ -1,0 +1,1 @@
+<apex:page controller="G2pControl22" showHeader="false" sidebar="false">G2PVF_{!reading}_END</apex:page>

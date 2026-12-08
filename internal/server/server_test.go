@@ -3116,6 +3116,10 @@ func TestToolingQueryReadsLocalSourceMetadata(t *testing.T) {
 		path := tc.base + "/tooling/" + tc.route + "?q=SELECT%20Id,%20Name,%20Body%20FROM%20ApexClass%20WHERE%20Name%20=%20'LocalOne'"
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+		if strings.Contains(path, "/tooling/queryAll?") {
+			assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
+			continue
+		}
 		if rec.Code != http.StatusOK {
 			t.Fatalf("%s status = %d body=%s", path, rec.Code, rec.Body.String())
 		}
@@ -3272,13 +3276,19 @@ func TestToolingSObjectDiscoveryDescribeAndRecordRead(t *testing.T) {
 }
 
 func TestToolingQueryUnsupportedWithoutLocalModel(t *testing.T) {
-	for _, endpoint := range []string{serverTestDataPath + "/tooling/query", "/services/data/v68.0/tooling/queryAll"} {
+	for _, endpoint := range []string{serverTestDataPath + "/tooling/query", "/services/data/v68.0/tooling/query", "/services/data/v65.0/tooling/queryAll", "/services/data/v68.0/tooling/queryAll"} {
 		t.Run(endpoint, func(t *testing.T) {
 			org := testOrg()
 			handler := New(&org)
 
 			rec := httptest.NewRecorder()
 			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, endpoint+"?q=SELECT%20Id%20FROM%20ApexLog&batchSize=1", nil))
+			if strings.HasSuffix(endpoint, "/queryAll") {
+				// NATIVE route absent internal/apextest/testdata/conformance/g2p_tooling/org.tsv:153 tooling/queryAll 65.0
+				assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
+				assertRESTRejectionMessage(t, rec, strings.TrimPrefix(strings.Split(endpoint, "/")[3], "v"), "The requested resource does not exist")
+				return
+			}
 			assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Tooling query for ApexLog")
 		})
 	}
@@ -3331,6 +3341,10 @@ func TestToolingCommonRoutesMethodHandling(t *testing.T) {
 	} {
 		rec := httptest.NewRecorder()
 		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, tc.path, nil))
+		if tc.name == "tooling queryAll" {
+			assertSalesforceError(t, rec, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
+			continue
+		}
 		if rec.Code != http.StatusMethodNotAllowed {
 			t.Fatalf("%s method status = %d body=%s", tc.name, rec.Code, rec.Body.String())
 		}
@@ -4618,6 +4632,9 @@ func TestGLADEResetScopesPreserveAndClearExpectedState(t *testing.T) {
 					for _, tt := range tests {
 						t.Run(tt.name, func(t *testing.T) {
 							org := resetScopeTestOrg()
+							account := org.Objects["Account"]
+							account.SetPurgedID("001000000000099", true)
+							org.Objects["Account"] = account
 							org.APIVersion = api
 							store := &memoryStore{}
 							handler := NewWithStore(&org, store)
@@ -4640,6 +4657,10 @@ func TestGLADEResetScopesPreserveAndClearExpectedState(t *testing.T) {
 								t.Fatalf("reset saves=%d, want 1", store.saves)
 							}
 							for name, state := range map[string]storage.OrgState{"memory": org, "persisted": store.last} {
+								wantPurged := tt.scope != "all" && tt.scope != "data"
+								if got := state.Objects["Account"].PurgedIDs[storage.IDIdentityKey("001000000000099")]; got != wantPurged {
+									t.Errorf("%s purged Account after %s reset = %t, want %t", name, tt.scope, got, wantPurged)
+								}
 								summary := storage.InspectOrg("", state)
 								if summary.ByObject["Account"] != tt.wantAccounts || summary.Users != tt.wantUsers || summary.Profiles != tt.wantProfiles {
 									t.Fatalf("%s summary: accounts=%d users=%d profiles=%d; want %d/%d/%d", name, summary.ByObject["Account"], summary.Users, summary.Profiles, tt.wantAccounts, tt.wantUsers, tt.wantProfiles)
@@ -6639,6 +6660,29 @@ type failingStore struct{}
 
 func (s *failingStore) Save(storage.OrgState) error {
 	return errors.New("store failed")
+}
+
+func TestServerConstructorsAcceptNilOrg(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		new  func() *Server
+	}{
+		{"New", func() *Server { return New(nil) }},
+		{"NewWithStore", func() *Server { return NewWithStore(nil, &memoryStore{}) }},
+		{"NewWithSource", func() *Server { return NewWithSource(nil, SourceMetadata{}) }},
+		{"NewWithStoreAndSource", func() *Server {
+			return NewWithStoreAndSource(nil, &memoryStore{}, SourceMetadata{})
+		}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			handler := tc.new()
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/data", nil))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("API discovery status = %d, want %d", rec.Code, http.StatusOK)
+			}
+		})
+	}
 }
 
 func testOrg() storage.OrgState {

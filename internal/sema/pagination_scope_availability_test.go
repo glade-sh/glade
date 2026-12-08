@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"os"
 	"path/filepath"
 	"strconv"
 	"testing"
@@ -227,7 +228,7 @@ func TestPaginationAvailabilityKeepsTransientDeclarationGates(t *testing.T) {
 }
 
 func TestSavedPaginationCursorFactoryCallsBeforeAPI61(t *testing.T) {
-	for _, api := range []string{"50.0", "60.0"} {
+	for _, api := range []string{"48.0", "50.0", "60.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			files := map[string]string{
@@ -261,6 +262,126 @@ func TestSavedPaginationCursorFactoryCallsBeforeAPI61(t *testing.T) {
 			index := typesys.Build(project.Project{Root: root, ApexFiles: paths, SourceAPIVersion: api}, schema.Schema{})
 			if result := Analyze(index); result.HasErrors() {
 				t.Fatalf("saved cursor calls at API %s: %v", api, result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestProjectPaginationCursorCountOverload(t *testing.T) {
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{
+		"Database.cls": `public class Database {
+			public class PaginationCursor { public Integer getNumRecords(Integer n) { return n; } }
+		}`,
+		"Reader.cls": `public class Reader {
+			public static Integer read(Database.PaginationCursor cursor) { return cursor.getNumRecords(1); }
+		}`,
+	}, "67.0")
+	if result.HasErrors() {
+		t.Fatal(result.Diagnostics)
+	}
+}
+
+// The floor fallback preserves earlier saved-method behavior, while the native
+// G3-39 extension starts at the measured requested API 49.
+func TestSavedPaginationCursorFloorBoundary(t *testing.T) {
+	const query = "'SELECT Id FROM Account'"
+	const factory = "public static Object probe() { return Database.getPaginationCursor(" + query + "); }"
+	for _, tc := range []struct{ name, api, members, wantDiagnostic string }{
+		{"factory", "48.0", factory, ""},
+		{"system-mode factory", "48.0", "public static Object probe() { return Database.getPaginationCursor(" + query + ", AccessLevel.SYSTEM_MODE); }", ""},
+		{"cursor counter", "48.0", "public static Integer probe() { return Limits.getApexPaginationCursors(); }", ""},
+		{"row counter", "48.0", "public static Integer probe() { return Limits.getApexPaginationCursorRows(); }", ""},
+		{"fetch page", "48.0", "public static Object probe() { return System.Database.getPaginationCursor(" + query + ").fetchPage(0, 1); }", ""},
+		{"user-mode factory", "48.0", "public static Object probe() { return Database.getPaginationCursor(" + query + ", AccessLevel.USER_MODE); }", "GLADESEMA028"},
+		{"type reference below boundary", "48.0", "public static Database.CursorFetchResult value;", "GLADESEMA002"},
+		{"factory", "49.0", factory, ""},
+		{"type reference at boundary", "49.0", "public static Database.CursorFetchResult value;", ""},
+	} {
+		t.Run(tc.api+"/"+tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "SavedCursor.cls")
+			writeSemaFile(t, path, "public class SavedCursor { "+tc.members+" }")
+			writeSemaFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+tc.api+"</apiVersion></ApexClass>")
+			index := typesys.Build(project.Project{Root: root, ApexFiles: []string{path}, SourceAPIVersion: "68.0"}, schema.Schema{})
+			result := Analyze(index)
+			if tc.wantDiagnostic == "" {
+				if result.HasErrors() {
+					t.Fatalf("saved method or declaration rejected: %v", result.Diagnostics)
+				}
+			} else if !hasDiagnosticCode(result.Diagnostics, tc.wantDiagnostic) {
+				t.Fatalf("missing %s: %v", tc.wantDiagnostic, result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestSavedPaginationFieldInitializers(t *testing.T) {
+	files := map[string]string{"CursorTest": `@IsTest private class CursorTest {
+		static Database.PaginationCursor cursor;
+		static Object cursorAlias = cursor;
+		static Database.CursorFetchResult result;
+		static Object resultAlias = result;
+	}`}
+	for _, api := range []string{"48.0", "49.0", "50.0", "61.0", "62.0", "65.0", "66.0"} {
+		t.Run(api, func(t *testing.T) {
+			if result := analyzeClassAPIVersions(t, api, files, nil); result.HasErrors() {
+				t.Fatal(result.Diagnostics)
+			}
+		})
+	}
+}
+
+func TestSavedPaginationTypeReferencesUseSourceOccurrence(t *testing.T) {
+	for _, order := range []string{"saved-first", "saved-second"} {
+		t.Run(order, func(t *testing.T) {
+			root := t.TempDir()
+			saved := filepath.Join(root, "saved", "CursorOwner.cls")
+			loose := filepath.Join(root, "loose", "CursorOwner.cls")
+			trigger := filepath.Join(root, "CursorOwner.trigger")
+			for _, dir := range []string{filepath.Dir(saved), filepath.Dir(loose)} {
+				if err := os.Mkdir(dir, 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			const class = `public class CursorOwner {
+				Database.CursorFetchResult field;
+				Database.PaginationCursor read(Database.CursorFetchResult arg) { return null; }
+			}`
+			writeSemaFile(t, saved, class)
+			writeSemaFile(t, loose, class)
+			writeSemaFile(t, saved+"-meta.xml", "<ApexClass><apiVersion>60.0</apiVersion></ApexClass>")
+			writeSemaFile(t, trigger, `trigger CursorOwner on Account (before insert) {
+				Database.CursorFetchResult page;
+			}`)
+			writeSemaFile(t, trigger+"-meta.xml", "<ApexTrigger><apiVersion>60.0</apiVersion></ApexTrigger>")
+
+			paths := []string{saved, loose, trigger}
+			if order == "saved-second" {
+				paths[0], paths[1] = paths[1], paths[0]
+			}
+			index := typesys.Build(project.Project{Root: root, ApexFiles: paths, SourceAPIVersion: "60.0"}, schema.Schema{})
+			result := Analyze(index)
+			want := map[string]map[string]int{
+				saved:   {},
+				loose:   {"GLADESEMA002": 2, "GLADESEMA004": 1},
+				trigger: {"GLADESEMA006": 1},
+			}
+			for _, d := range result.Diagnostics {
+				switch d.Code {
+				case "GLADESEMA002", "GLADESEMA004", "GLADESEMA006":
+					if want[d.File][d.Code] == 0 {
+						t.Errorf("unexpected cursor type diagnostic: %+v", d)
+					} else {
+						want[d.File][d.Code]--
+					}
+				}
+			}
+			for file, codes := range want {
+				for code, count := range codes {
+					if count != 0 {
+						t.Errorf("%s lacks %d %s cursor type diagnostics: %v", file, count, code, result.Diagnostics)
+					}
+				}
 			}
 		})
 	}

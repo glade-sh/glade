@@ -24,7 +24,7 @@ func TestEventPublishUncapturedRoutesPreserved(t *testing.T) {
 			case "access_level":
 				result, err = machine.eventBusPublishWithAccessLevel([]Value{Object("ProbeSignal__e"), Object("AccessLevel")}, &Result{})
 			case "replay":
-				result, err = machine.eventBusPublishWithNamedSource([]Value{Object("ProbeSignal__e")}, &Result{}, true, false)
+				result, err = machine.eventBusPublishRoute([]Value{Object("ProbeSignal__e")}, &Result{}, true, databaseInsertEvent)
 			case "outside_runas":
 				machine.testContext.RunAsDepth = 0
 				result, err = machine.eventBusPublish([]Value{Object("ProbeSignal__e")}, &Result{})

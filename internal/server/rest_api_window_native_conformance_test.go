@@ -210,7 +210,7 @@ func TestRESTAPIWindowUncapturedDifferential(t *testing.T) {
 		{"/services/data/v61.0/query?q=SELECT+Id+FROM+Account", "unsupported API version v61.0"},
 		{"/services/data/v64.0/sobjects/Account/describe", "unsupported API version v64.0"},
 		{"/services/data/v69.0/query?q=SELECT+Id+FROM+Account", "The requested resource does not exist"},
-		{"/services/data/v64.0/limits", "unsupported API version v64.0"},
+		{"/services/data/v64.0/limits/recordCount", "unsupported API version v64.0"},
 	} {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
@@ -709,6 +709,54 @@ func TestRESTAPIWindowRejectedQueryDoesNotMutateSpread(t *testing.T) {
 	if !reflect.DeepEqual(before.Objects, org.Objects) {
 		t.Fatal("rejected query mutated the org object inventory")
 	}
+}
+
+func TestRESTAPIWindowRejectedQueryPreservesLegacyFeatures(t *testing.T) {
+	for _, query := range []string{
+		"SELECT Id FROM Account",
+		"SELECT NextReviewDate FROM Knowledge__kav LIMIT 1",
+	} {
+		t.Run(query, func(t *testing.T) {
+			org := storage.NewOrgState()
+			handler := New(&org)
+			defer handler.Close()
+			org.Features = nil
+
+			req := httptest.NewRequest(http.MethodGet, "/services/data/v50.0/query?q="+url.QueryEscape(query), nil)
+			req.Header.Set("Content-Type", "application/json")
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			if rec.Code != http.StatusNotFound {
+				t.Fatalf("status %d, want 404", rec.Code)
+			}
+			if org.Features != nil {
+				t.Fatal("rejected query initialized the legacy feature profile")
+			}
+		})
+	}
+}
+
+func TestRESTAPIWindowKnowledgeQueryPreservesLegacyOrganization(t *testing.T) {
+	handler := newRESTWindowProject(t, true)
+	org := handler.Org
+	org.EnableStandardSpreadSource()
+	delete(org.Objects, "Knowledge__kav")
+	storage.EnsureStandardObject(org, "Organization")
+	id := storage.ID(org.OrgID)
+	object := org.Objects["Organization"]
+	const flag = "IsMultiCurrencyEnabled"
+	object.PutRecord(id, storage.Record{ID: id, Object: "Organization", Fields: map[string]storage.Value{flag: storage.BooleanValue(true)}})
+	org.Objects["Organization"] = object
+	org.Features = nil
+
+	const query = "SELECT NextReviewDate FROM Knowledge__kav LIMIT 1"
+	req := httptest.NewRequest(http.MethodGet, "/services/data/v50.0/query?q="+url.QueryEscape(query), nil)
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if value, ok := org.Objects["Organization"].Records[id].GetField(flag); !ok || !value.Boolean {
+		t.Errorf("query removed Organization.%s", flag)
+	}
+	assertSalesforceError(t, rec, http.StatusBadRequest, "INVALID_FIELD", "NextReviewDate")
 }
 
 func TestRESTAPIWindowInvalidFromRelationshipDoesNotInstallLookupTarget(t *testing.T) {
