@@ -2082,8 +2082,8 @@ try:
         if (not isinstance(deferred, list) or any(not isinstance(name, str) for name in deferred)
                 or deferred != sorted(set(deferred))):
             reject(f"shard {index} has an invalid deferred test list")
-        if deferred and PACKAGE not in ("github.com/glade-sh/glade/internal/apextest", "github.com/glade-sh/glade/internal/vm"):
-            reject(f"shard {index} has deferred tests outside the Apex/VM policy")
+        if deferred and PACKAGE not in ("github.com/glade-sh/glade/internal/apextest", "github.com/glade-sh/glade/internal/vm", "github.com/glade-sh/glade/internal/gladecli"):
+            reject(f"shard {index} has deferred tests outside the Apex/VM/gladecli policy")
         if PACKAGE in ("github.com/glade-sh/glade/internal/sema", "github.com/glade-sh/glade/internal/lwc/compile", "github.com/glade-sh/glade/internal/visualforce", "github.com/glade-sh/glade/internal/vm", "github.com/glade-sh/glade/internal/gladecli"):
             # Recheck package terminals and nested skips/failures from raw
             # events before accepting the package coverage/history union.
@@ -2106,7 +2106,7 @@ try:
                 checked = os.path.join(directory, "package-summary.json")
                 with open(metadata, "w", encoding="utf-8") as target:
                     target.write(PACKAGE + "\thas-tests\n")
-                lane = "apextest" if PACKAGE == "github.com/glade-sh/glade/internal/apextest" else "remaining-go"
+                lane = {"github.com/glade-sh/glade/internal/apextest": "apextest", "github.com/glade-sh/glade/internal/gladecli": "gladecli-ci"}.get(PACKAGE, "remaining-go")
                 result = subprocess.run(["bash", "-c",
                     'source "$1"; validate_local_release_package_summary "$2" history "$3" "$4" "$5" "$6"',
                     "history", SCRIPT, lane, os.path.join(shard_dir, "events.json"), checked, metadata, PACKAGE],
