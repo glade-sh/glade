@@ -48,9 +48,10 @@ seeded data and capabilities. To verify an existing store, run `glade db inspect
 and repeat a familiar `glade db query`. Pass the same `--env` or `--db` you used
 before.
 
-After upgrading to v0.4.1, saving local Tooling API metadata or permanently
-purging a record requires the v0.4.1 reader. Keep a fresh SQLite backup
-before that upgrade if you need to return to v0.4.0.
+After upgrading to v0.4.1, the first save of a project-bound store, and any
+save of local Tooling API metadata or a permanently purged record, marks the
+database as requiring the v0.4.1 reader, and v0.4.0 refuses to open it. Keep
+a fresh SQLite backup before that upgrade if you need to return to v0.4.0.
 
 If you use `AddCustomApps`, run `glade db inspect` on the writable database
 with the original project configuration before increasing the count. Older

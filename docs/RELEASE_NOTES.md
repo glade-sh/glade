@@ -15,8 +15,10 @@
   slower. The [v0.4.1 known issues](KNOWN-ISSUES.md) cover the heap limit,
   DataWeave and Slack, and Windows.
 - Stop local servers and test daemons and back up writable SQLite stores
-  before upgrading. After upgrading to v0.4.1, saving local Tooling API
-  metadata or permanently purging a record requires the v0.4.1 reader. The
+  before upgrading. After upgrading to v0.4.1, the first save of a
+  project-bound SQLite store, and any save of local Tooling API metadata or
+  a permanently purged record, makes the file unreadable by v0.4.0. To roll
+  back, restore the backup you made before upgrading. The
   first run rebuilds the derived caches: the release uses `sema-v107`,
   `salesforce-platform-v84` and `apextest-runtime-v66`, up from `sema-v106`,
   `salesforce-platform-v83` and `apextest-runtime-v65` in v0.4.0.
@@ -91,11 +93,11 @@
   test from 124.81 seconds to 13.74 seconds with the same 19 passing subtests.
   [Fresh-process measurements](performance/lwc-compile-conformance.md#fresh-process-profiles)
 
-<a name="v040"></a>
-
 ### Release validation
 
 - The release candidate passed the real-project corpus gate with no new outcomes, and the full host run of the candidate passed with zero failures.
+
+<a name="v040"></a>
 
 ## v0.4.0 - 2026-12-08
 

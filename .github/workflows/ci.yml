@@ -549,6 +549,8 @@ jobs:
           name: gladecli-history-input
           path: /tmp/glade-gladecli-duration-history
       - run: scripts/ci-resource-run.sh "$CI_GLADECLI_ARTIFACT_DIR/resource-usage.json" "gladecli-${{ matrix.shard }}" -- scripts/ci-go-test.sh gladecli-shard "${{ matrix.shard }}"
+        env:
+          GLADE_SOAK: "1"
       - name: Save Go module cache
         if: success() && matrix.shard == 0 && github.event_name != 'pull_request'
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0

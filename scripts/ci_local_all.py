@@ -338,7 +338,7 @@ class Runner:
                 self.results[name] = (status, log)
                 return
             env = {variable:str(self.root/name), 'GLADE_HOME':str(self.root/name/'glade-home'), 'CI_APEXTEST_SHARDS':str(SHARDS['apextest'])}
-            if group == 'gladecli': env['CI_GLADECLI_SHARDS'] = str(SHARDS['gladecli'])
+            if group == 'gladecli': env['CI_GLADECLI_SHARDS'] = str(SHARDS['gladecli']); env['GLADE_SOAK'] = '1'
             if group == 'vm': env['CI_VM_SHARDS'] = str(SHARDS['vm'])
             if shared_binary:
                 env['CI_TEST_BIN_DIR'] = str(self.root/'binaries'/group)
