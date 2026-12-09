@@ -3,9 +3,10 @@ package apextest
 import (
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
-	"sort"
+	"slices"
 	"strings"
 	"testing"
 
@@ -19,7 +20,8 @@ import (
 //   - row: the reported outcome matches the native one exactly;
 //   - assert: the call fails the test with the native uncatchable
 //     System.AssertException message (setTest result not registered);
-//   - compile: the org rejected the class at that API version;
+//   - compile: the org rejected the class at that API version. Constructor
+//     availability rows retain one message from the native error list;
 //   - gap: a recorded native difference, listed and not replayed.
 func TestConnectApiNativeConformance(t *testing.T) {
 	var data struct {
@@ -34,27 +36,35 @@ func TestConnectApiNativeConformance(t *testing.T) {
 	if err := json.Unmarshal(raw, &data); err != nil {
 		t.Fatal(err)
 	}
-	byAPI := map[string][]int{}
+	byCapture := map[string][]int{}
 	gaps := 0
 	for i, row := range data.Rows {
 		if row.Kind == "gap" {
 			gaps++
 			continue
 		}
-		byAPI[row.API] = append(byAPI[row.API], i)
+		shape := "Developer"
+		if row.Origin == "einstein-org" {
+			shape = "Einstein1AIPlatform"
+		}
+		group := row.API + "/" + shape
+		byCapture[group] = append(byCapture[group], i)
 	}
-	if len(byAPI["62.0"]) == 0 || len(byAPI["67.0"]) == 0 {
-		t.Fatalf("connectapi rows must cover APIs 62.0 and 67.0: %v", byAPI)
+	for _, api := range []string{"62.0", "67.0"} {
+		if len(byCapture[api+"/Developer"]) == 0 || len(byCapture[api+"/Einstein1AIPlatform"]) == 0 {
+			t.Fatalf("missing Developer or Einstein capture for API %s", api)
+		}
 	}
-	apis := make([]string, 0, len(byAPI))
-	for api := range byAPI {
-		apis = append(apis, api)
-	}
-	sort.Strings(apis)
-	for _, api := range apis {
-		indexes := byAPI[api]
-		t.Run(api, func(t *testing.T) {
+	for _, group := range slices.Sorted(maps.Keys(byCapture)) {
+		indexes := byCapture[group]
+		api, shape, _ := strings.Cut(group, "/")
+		t.Run(group, func(t *testing.T) {
 			root := t.TempDir()
+			scratchDef := `{"edition":"Developer"}`
+			if shape == "Einstein1AIPlatform" {
+				scratchDef = `{"edition":"Developer","features":["Einstein1AIPlatform"]}`
+			}
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), scratchDef)
 			project, _ := json.Marshal(map[string]any{"sourceApiVersion": api, "packageDirectories": []map[string]any{{"path": "force-app", "default": true}}})
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), string(project))
 			classRow := map[string]int{}
@@ -69,6 +79,10 @@ func TestConnectApiNativeConformance(t *testing.T) {
 				writeFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 			}
 			run := Run(loadTestIndex(t, root), Options{Parallelism: 1, NoDiskCache: true})
+			exclusions := make(map[string]testreport.CompileExclusion, len(run.ExcludedClasses))
+			for _, exclusion := range run.ExcludedClasses {
+				exclusions[exclusion.ClassName] = exclusion
+			}
 			got := map[string]testreport.Case{}
 			for _, suite := range run.Suites {
 				for _, c := range suite.Cases {
@@ -99,6 +113,13 @@ func TestConnectApiNativeConformance(t *testing.T) {
 				case "compile":
 					if c.Status != testreport.StatusCompileError {
 						t.Errorf("%s %s (%s)\n native: compile error %s\n  glade: %s %s", api, row.ID, row.Origin, row.Native, c.Status, message)
+					} else if strings.HasPrefix(row.Native, "Method not added until version ") && strings.HasSuffix(row.Native, ".<init>()") {
+						exclusion := exclusions[class]
+						if exclusion.Message != row.Native && !slices.ContainsFunc(exclusion.Problems, func(problem testreport.CompileProblem) bool {
+							return problem.Message == row.Native
+						}) {
+							t.Errorf("%s %s (%s): compile exclusion %+v is missing %q", api, row.ID, row.Origin, exclusion, row.Native)
+						}
 					}
 				default:
 					t.Errorf("%s %s: unknown kind %q", api, row.ID, row.Kind)

@@ -72,6 +72,8 @@ The 67/68 Tooling compile results boundary has native status and body on both si
 `ApiVersion` serialization has its own [fixture][tooling-source] at the
 68 endpoint and is checked by `TestToolingSourceAPIVersionNativeConformance`.
 
+**Tooling GET `executeAnonymous` (open, APIs 50–68).** Both compile and fail with no jobs. Native completes both Futures. When the finalizer throws, the body Account survives and the Queueable completes. When it holds the body's savepoint, the body rolls back and the Queueable fails with zero errors and `Not Serializable: System.Savepoint`. [Throw](../../internal/gladecli/testdata/deferred_finalizer_failure/org.tsv) · [Savepoint](../../internal/gladecli/testdata/deferred_finalizer_savepoint/org.tsv)
+
 ## Apex source and saved deployment boundaries
 
 Historical source loading preserves 50–68. The checked source window in

@@ -1,0 +1,3 @@
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SampleOpen</fullName><active>true</active><label>SampleOpen</label>
+</RecordType>

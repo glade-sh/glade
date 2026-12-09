@@ -1,0 +1,1 @@
+@IsTest static void singleVERSION() { System.assert(false, 'OBS|' + new FinalScopeVERSION().observe()); }

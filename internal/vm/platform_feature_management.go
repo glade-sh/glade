@@ -38,9 +38,12 @@ func (vm *VM) setManagedFeatureValue(kind string, args []Value) (Value, error) {
 	}
 	if args[0].Kind == ValueNull {
 		message := "Unable to set a null feature parameter name"
-		if kind == "Integer" {
-			// Generate the incident reference locally. The repeated fault code is stable.
+		// Generate the incident reference locally. The fault code is repeated.
+		switch kind {
+		case "Integer":
 			message = fmt.Sprintf("Salesforce System Error: %d-%d (1388168446) (1388168446)", rand.Int32(), 1+rand.Int32N(999_999))
+		case "Boolean":
+			message = fmt.Sprintf("Salesforce System Error: %d-%d (1712325367) (1712325367)", rand.Int32(), 1+rand.Int32N(999_999))
 		}
 		return Null, &RuntimeError{Type: "System.UnexpectedException", Message: message}
 	}

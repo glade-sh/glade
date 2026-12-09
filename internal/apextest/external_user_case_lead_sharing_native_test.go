@@ -39,11 +39,13 @@ func TestExternalUserCaseLeadSharingNativeConformance(t *testing.T) {
 	const transfer = "public_read_write_transfer"
 	for _, variant := range []string{"default", "public_read_write", "public_read", transfer} {
 		scratchDefinition := variant
+		apis := []string{"62.0", "67.0"}
 		if variant == transfer {
 			scratchDefinition = "default"
+			apis = conformanceAPIs50Through68()
 		}
 		rows := readNativeTSV(t, filepath.Join(base, variant, "org.tsv"))
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range apis {
 			variant, api := variant, api
 			runConformanceAPIVersion(t, variant+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
@@ -59,13 +61,16 @@ func TestExternalUserCaseLeadSharingNativeConformance(t *testing.T) {
 				}
 				copyTree(t, filepath.Join(base, scratchDefinition, "project-scratch-def.json"), filepath.Join(root, "config/project-scratch-def.json"), api)
 				index := loadTestIndex(t, root)
-				checked := 0
+				checked := make(map[string]bool)
 				for _, row := range rows {
 					class := row["id"]
 					if row["api"] != api {
 						continue
 					}
-					checked++
+					if checked[class] {
+						t.Fatalf("%s/%s: duplicate native row for %s", variant, api, class)
+					}
+					checked[class] = true
 					_, want, _ := strings.Cut(row["outcome"], "Assertion Failed: ")
 					if want == "" {
 						t.Fatalf("missing native observation for %s %s", class, api)
@@ -90,8 +95,8 @@ func TestExternalUserCaseLeadSharingNativeConformance(t *testing.T) {
 				if variant == transfer {
 					wantRows = 4
 				}
-				if checked != wantRows {
-					t.Fatalf("checked %d native rows, want %d", checked, wantRows)
+				if len(checked) != wantRows {
+					t.Fatalf("checked %d native rows, want %d", len(checked), wantRows)
 				}
 			})
 		}

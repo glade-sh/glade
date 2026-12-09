@@ -279,7 +279,7 @@ func TestAnonymousNamedUserProjectionBoundaries(t *testing.T) {
 			machine.SetCurrentUser(users.Records[actor])
 			access := storage.ObjectState{Records: map[storage.ID]storage.Record{}}
 			sequence := 1
-			machine.appendOtherUserRecordAccess(&access, []string{tc.object}, false, string(named), nil, &sequence)
+			machine.appendOtherUserRecordAccess(&access, []string{tc.object}, nil, false, string(named), nil, &sequence)
 			if got := len(access.Records); got != tc.want {
 				t.Fatalf("projected rows = %d, want %d", got, tc.want)
 			}

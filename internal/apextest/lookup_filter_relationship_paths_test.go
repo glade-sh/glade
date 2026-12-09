@@ -4,9 +4,19 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
+	"sort"
 	"strings"
 	"testing"
 )
+
+func lookupFilterPathAPIs() []string {
+	var apis []string
+	for major := 50; major <= 68; major++ {
+		apis = append(apis, fmt.Sprintf("%d.0", major))
+	}
+	return apis
+}
 
 // The fixture holds native Salesforce outcomes for lookup filters whose
 // criteria traverse relationships (record type names, person-account flags and
@@ -14,27 +24,31 @@ import (
 func TestLookupFilterRelationshipPathsMatchNativeRows(t *testing.T) {
 	const fixture = "../../testdata/conformance/lookup_filter_relationship_paths"
 	rows, err := readTypeNamePinRowsForApextest(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != 75 {
+	apis := lookupFilterPathAPIs()
+	if err != nil || len(rows) != 1+37*len(apis) {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	class, err := os.ReadFile(filepath.Join(fixture, "LookupFilterPathsProbeTest.cls"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		var expected []string
 		for _, row := range rows[1:] {
 			if row[0] == api {
-				expected = append(expected, strings.Join(row[1:4], "|"))
+				value := strings.Join(row[1:4], "|")
+				if row[4] != "" {
+					value += "|" + row[4]
+				}
+				expected = append(expected, value)
 			}
 		}
 		if len(expected) != 37 {
 			t.Fatalf("native %s rows = %d", api, len(expected))
 		}
-		for _, row := range expected {
-			if !strings.Contains(string(class), row) {
-				t.Fatalf("test class does not pin native row %q", row)
-			}
+		sort.Strings(expected)
+		if !strings.Contains(string(class), "EXPECTED = '"+strings.Join(expected, ";")+"'") {
+			t.Fatalf("test class does not pin the complete native result at API %s", api)
 		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
@@ -57,9 +71,26 @@ func TestLookupFilterRelationshipPathsMatchNativeRows(t *testing.T) {
 			for _, name := range []string{"LookupFilterPathsProbeTest.cls", "LookupFilterPathsProbeTest.cls-meta.xml"} {
 				writeFile(t, filepath.Join(root, "force-app/main/default/classes", name), strings.ReplaceAll(readFixtureFile(t, filepath.Join(fixture, name)), "<apiVersion>67.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
 			}
-			// ASSIGNMENT-RUN.txt: at 67.0 the named class fails natively
-			// unassigned and passes with LookupFilterPathsAccess assigned; at
-			// 62.0 it passes unassigned.
+			// Replay the recorded failure before granting record type visibility.
+			record := readFixtureAssignmentRecord(t, fixture)
+			permissionFile := record.entries["permission_file"]
+			writeFile(t, filepath.Join(root, "force-app/main/default/permissionsets", filepath.Base(permissionFile)), readFixtureFile(t, filepath.Join(fixture, permissionFile)))
+			if want, failed := strings.CutPrefix(record.entries["unassigned_result:"+api], "Fail: "); failed {
+				unassigned := Run(loadTestIndex(t, root), Options{NoDiskCache: true, Parallelism: 1})
+				if len(unassigned.Suites) != 1 || len(unassigned.Suites[0].Cases) != 1 {
+					t.Fatalf("unassigned test selection: %+v", unassigned.Summary())
+				}
+				c := unassigned.Suites[0].Cases[0]
+				if c.Status != "fail" || c.Problem == nil {
+					t.Fatalf("unassigned probe status = %s, want failure %q", c.Status, want)
+				}
+				got := c.Problem.Type + ": " + c.Problem.Message
+				got = regexp.MustCompile(`\b012[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?\b`).ReplaceAllString(got, "<id>")
+				if got != want {
+					t.Fatalf("unassigned probe = %q, native = %q", got, want)
+				}
+			}
+			// Replay the assignment that reproduced the native rows at this API.
 			writeRecordedFixtureAssignment(t, fixture, api, root, "force-app/main/default/permissionsets")
 			run := Run(loadTestIndex(t, root), Options{NoDiskCache: true, Parallelism: 1})
 			if got := run.Summary(); got.Total != 1 || got.Passed != 1 || len(run.ExcludedClasses) != 0 {

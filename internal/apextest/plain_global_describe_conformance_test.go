@@ -20,7 +20,6 @@ const plainGlobalDescribeFixture = "testdata/conformance/plain_global_describe"
 // generated standard catalog has no describe for. They must stay missing, or
 // the list is stale.
 var plainGlobalDescribeCatalogOmissions = map[string][]string{
-	"62": {"aggregateresult", "analyticstaskstatusevent", "approvalworkitemshare", "asyncoperationevent", "asyncoperationstatus", "curatedexpjobevent", "curatedexpplanevent", "customreporttype", "emailbounceevent", "mlengagementevent", "mobilepushservicedevice", "msgsessstatuschangedevent", "orglifecyclenotification", "packageconversion", "productconsumptionschedule", "quotetemplaterichtextdata", "sourcechangenotification", "workforcecapacityshare", "workloadshare"},
 	"67": {"actorreactiveaskrespevent", "aggregateresult", "analyticstaskstatusevent", "approvalworkitemshare", "asyncoperationevent", "asyncoperationstatus", "curatedexpjobevent", "curatedexpplanevent", "customreporttype", "devopsrequestinfoevent", "emailbounceevent", "featureusageevent", "fieldmappingconfig", "fieldmappingconfigitem", "gisprvdcnctrjobobjrun", "mlengagementevent", "mobilepushservicedevice", "msgsessstatuschangedevent", "orglifecyclenotification", "outboundengagementtmplview", "outboundengmtcontentrsrcfeed", "outboundengmtcontentrsrcshare", "packageconversion", "productconsumptionschedule", "quotetemplaterichtextdata", "reporthierarchyobjectfield", "sfdcpartnersbscrofferitemhistory", "sourcechangenotification", "universalanomalyevent", "workforcecapacityshare", "workitemevent", "workloadshare"},
 }
 
@@ -174,7 +173,11 @@ func TestPlainGlobalDescribeNativeConformance(t *testing.T) {
 		for _, shape := range []string{"plain", "settings"} {
 			t.Run(api+"/"+shape, func(t *testing.T) {
 				index := plainGlobalDescribeProject(t, api, shapes[shape])
-				plainGlobalDescribeCompare(t, major, false, anonymous, plainGlobalDescribeAnonymous(t, index, api), map[string]bool{plainGlobalDescribeConflictingKey: true})
+				var allowExtra map[string]bool
+				if major == "67" {
+					allowExtra = map[string]bool{plainGlobalDescribeConflictingKey: true}
+				}
+				plainGlobalDescribeCompare(t, major, false, anonymous, plainGlobalDescribeAnonymous(t, index, api), allowExtra)
 				plainGlobalDescribeCompare(t, major, true, isTest, plainGlobalDescribeIsTest(t, index), nil)
 			})
 		}

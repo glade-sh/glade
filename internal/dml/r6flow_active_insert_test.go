@@ -1,12 +1,14 @@
 package dml
 
 import (
-	"github.com/glade-sh/glade/internal/storage"
 	"testing"
 	"time"
+
+	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Native direct assignment state: testdata/r6flow_assignment_active/org.tsv:2-13.
+// Native direct assignment state: testdata/r6flow_assignment_active/org.tsv,
+// API 57.0–68.0, anonymous future and past.
 func TestR6FlowAssignmentInsertActiveDefault(t *testing.T) {
 	now := time.Date(2030, 1, 2, 12, 0, 0, 0, time.UTC)
 	for _, tc := range []struct {

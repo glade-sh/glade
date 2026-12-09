@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -30,16 +31,22 @@ func TestFlowRelatedFieldsNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(rows) != 3 || rows[0] != "source_api\troute\tobservation" {
-		t.Fatal("expected native observations for both API versions")
+	const minAPI, maxAPI = 50, 68
+	if len(rows)-1 != maxAPI-minAPI+1 || rows[0] != "source_api\troute\tobservation" {
+		t.Fatal("expected one native observation for every API from 50.0 through 68.0")
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		columns := strings.SplitN(row, "\t", 3)
-		if len(columns) != 3 || (columns[0] != "62.0" && columns[0] != "67.0") || columns[1] != "istest" || seen[columns[0]] {
+		if len(columns) != 3 || columns[1] != "istest" || seen[columns[0]] {
 			t.Fatalf("invalid or duplicate native observation: %q", row)
 		}
 		api := columns[0]
+		major := strings.TrimSuffix(api, ".0")
+		version, err := strconv.Atoi(major)
+		if err != nil || version < minAPI || version > maxAPI || api != fmt.Sprintf("%d.0", version) {
+			t.Fatalf("invalid native API %q", api)
+		}
 		seen[api] = true
 		t.Run(api+"/istest", func(t *testing.T) {
 			var want map[string]any
@@ -50,7 +57,11 @@ func TestFlowRelatedFieldsNativeConformance(t *testing.T) {
 				t.Fatalf("native observation is missing a relationship behavior: %s", columns[2])
 			}
 
-			projectDirectory := filepath.Join(directory, "native", "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := "62"
+			if api == "67.0" {
+				sourceAPI = "67"
+			}
+			projectDirectory := filepath.Join(directory, "native", "api"+sourceAPI)
 			root := t.TempDir()
 			err := filepath.WalkDir(projectDirectory, func(path string, entry fs.DirEntry, err error) error {
 				if err == nil && entry.IsDir() && strings.HasPrefix(entry.Name(), ".") {
@@ -67,6 +78,16 @@ func TestFlowRelatedFieldsNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
+				if sourceAPI != major {
+					name = strings.ReplaceAll(name, "OwnedRelationshipProbe62", "OwnedRelationshipProbe"+major)
+					switch {
+					case strings.HasSuffix(name, ".cls"):
+						text := strings.ReplaceAll(string(body), "Probe62", "Probe"+major)
+						body = []byte(strings.ReplaceAll(text, "API 62", "API "+major))
+					case strings.HasSuffix(name, ".cls-meta.xml"), strings.HasSuffix(name, ".flow-meta.xml"), name == "sfdx-project.json":
+						body = []byte(strings.ReplaceAll(string(body), "62.0", api))
+					}
+				}
 				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(name), sha256.Sum256(body))) {
 					t.Fatalf("native source mismatch: %s", name)
 				}
@@ -77,10 +98,8 @@ func TestFlowRelatedFieldsNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 
-			if api == "67.0" {
-				// ASSIGNMENT-RUN.txt: the API 67.0 row reproduces only with
-				// Owned_Relationship_Probe_Access assigned; unassigned, the
-				// probe's insert fails with inaccessible fields.
+			if api != "62.0" {
+				// The API 67 capture and the recapture used this permission set.
 				writeFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [Owned_Relationship_Probe_Access]\n")
 			}
 			index := loadTestIndex(t, root)

@@ -16,11 +16,62 @@ import (
 
 // A Standard User running under System.runAs writes a custom field of a
 // standard object (Account) that no permission grants. Native rows: explicit
-// USER_MODE denies at API 62.0 and 67.0; the default mode denies only from
+// USER_MODE denies throughout APIs 50.0–68.0; the default mode denies only from
 // source API 67.0; SYSTEM_MODE and a granted field always save. Denials are a
 // statement DmlException or a failed SaveResult, never a SecurityException.
 func TestStandardCustomFieldPolicyNativeConformance(t *testing.T) {
-	runStandardCustomFieldPolicy(t, "standard_custom_field_policy", "PolicyProbe", 72)
+	const family = "testdata/conformance/standard_custom_field_policy"
+	rows := readScopeRunnerTSV(t, filepath.Join(family, "org.tsv"), []string{"api", "method", "observation"})
+	const casesPerVersion = 36
+	if len(rows) != 19*casesPerVersion {
+		t.Fatalf("got %d native rows, want 36 methods at each API from 50 through 68", len(rows))
+	}
+	projectDir := filepath.Join(family, "project")
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			copyTree(t, projectDir, root, "67.0")
+			class := fmt.Sprintf("PolicyProbe%d", major)
+			if major != 62 && major != 67 {
+				classes := filepath.Join(root, "force-app/main/default/classes")
+				body, err := os.ReadFile(filepath.Join(classes, "PolicyProbe62.cls"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeFile(t, filepath.Join(classes, class+".cls"), strings.ReplaceAll(string(body), "PolicyProbe62", class))
+				writeFile(t, filepath.Join(classes, class+".cls-meta.xml"), "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
+			}
+			index := loadTestIndex(t, root)
+			run := Run(index, Options{SelectedClasses: []string{class}, NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != casesPerVersion {
+				t.Fatalf("native %s has %d test methods; Glade %+v", class, casesPerVersion, run.Summary())
+			}
+			got := map[string]string{}
+			for _, tc := range run.Suites[0].Cases {
+				if tc.Problem == nil || !strings.HasSuffix(tc.Problem.Type, "AssertException") {
+					t.Fatalf("%s.%s missing probe assertion: %+v", class, tc.MethodName, tc.Problem)
+				}
+				_, observation, ok := strings.Cut(tc.Problem.Message, " => ")
+				if !ok {
+					t.Fatalf("%s.%s missing probe observation: %s", class, tc.MethodName, tc.Problem.Message)
+				}
+				got[tc.MethodName] = strings.TrimSpace(observation)
+			}
+			for i, row := range rows {
+				if row[0] == api {
+					observation, present := got[row[1]]
+					if !present || observation != row[2] {
+						t.Errorf("org.tsv:%d %s.%s native=%q Glade=%q", i+2, class, row[1], row[2], observation)
+					}
+					delete(got, row[1])
+				}
+			}
+			if len(got) != 0 {
+				t.Fatalf("missing native rows for %s: %v", class, got)
+			}
+		})
+	}
 }
 
 func TestStandardCustomFieldFollowupNativeConformance(t *testing.T) {
@@ -117,7 +168,7 @@ func TestStandardCustomFieldPolicyAPI68NativeConformance(t *testing.T) {
 		"Anops_dbi_f_def": true, "Anops_dbi_f_list2": true,
 		"B_dbi_f_def": true, "B_dbi_f_list2": true,
 	}
-	runStandardCustomFieldPolicyRows(t, "standard_custom_field_policy", "PolicyProbe", 72, "68.0", func(api, method string) bool {
+	runStandardCustomFieldPolicyRows(t, "standard_custom_field_policy", "PolicyProbe", 19*36, "68.0", func(api, method string) bool {
 		return api == "67.0" && methods[method]
 	})
 }

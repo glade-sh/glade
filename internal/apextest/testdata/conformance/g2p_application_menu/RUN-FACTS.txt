@@ -1,0 +1,10 @@
+Native route: saved Apex test, one fresh Enterprise scratch org, 2026-12-02 UTC.
+The Metadata API deployed two synthetic Lightning apps, one app-grant permission set, its permission-set group, the Standard profile visibility settings and a custom Salesforce profile. Its G2MenuSupport helper was saved at API 62.0. Each case was saved at the API named in org.tsv; ApexClass.ApiVersion was read back before the Tooling API ran the named observe test. Compile errors are the Metadata API component messages.
+
+Cases with two results run first as a Standard User without the app grant, then as another Standard User with G2MenuBeta granted. A dash represents no synthetic app in the projection. The unfiltered count case reports COUNT(), list size and synthetic names in that order. The two_apps case also runs as a custom profile with just G2MenuAlpha and then with both apps. The profiles case names each profile. The Enterprise scratch profile inventory did not contain a profile licensed for Salesforce Platform. The alternate licensed profile observed was Chatter Free User.
+
+The group case compares unassigned and group-assigned users. The expired and inactive cases capture the initial visibility, the assignment or field-write outcome, visibility after the attempted grant, and an active grant as a positive control. The inside_runas case observes visibility before and after assigning the grant in the active block, then in a new block. All case data and metadata are synthetic.
+
+The admin_permissions case holds the Standard User profile fixed and compares no grant, ViewAllData, ModifyAllData with its required ViewAllData permission, and an app-only grant. The two administrative permission sets include the prerequisites reported by Metadata API. Each result records the view/modify flags read from the assigned set and the matching app names.
+
+The Dev Hub confirmed deletion of the disposable scratch org after the capture.

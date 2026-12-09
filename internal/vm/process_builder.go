@@ -52,13 +52,11 @@ func (vm *VM) applyProcessObjectAutomation(engine *dml.Engine, records, oldRecor
 	if !found {
 		return false, nil
 	}
-	sideEffects := vm.snapshotSideEffects()
 	fail := func(err error) error {
 		if allOrNone {
 			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 				return rollbackErr
 			}
-			vm.restoreSideEffects(sideEffects)
 		}
 		return err
 	}
@@ -90,19 +88,19 @@ func (vm *VM) applyProcessObjectAutomation(engine *dml.Engine, records, oldRecor
 			}
 		}
 		if !engine.HasActiveProcess(objectName) {
-			if err := vm.applyDeferredAutomation(engine, cohort, old, allOrNone, rollback, result); err != nil {
+			if err := vm.applyDeferredAutomation(0, engine, cohort, old, allOrNone, rollback, result); err != nil {
 				return true, err
 			}
 			continue
 		}
-		if err := vm.runProcessCohort(engine, objectName, cohort, old, allOrNone, rollback, result); err != nil {
+		if err := vm.runProcessCohort(engine, objectName, cohort, old, result); err != nil {
 			return true, fail(err)
 		}
 	}
 	return true, nil
 }
 
-func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, old []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, old []storage.Record, result *Result) error {
 	if vm.runningProcessRecords == nil {
 		vm.runningProcessRecords = make(map[storage.ID]int)
 	}
@@ -171,7 +169,7 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 			updatedOld = append(updatedOld, found)
 		}
 	}
-	if err := vm.refireAutomationUpdateTriggersFor(objectName, updatedIDs, updatedOld, allOrNone, rollback, result); err != nil {
+	if err := vm.refireAutomationUpdateTriggersFor(objectName, updatedIDs, updatedOld, result); err != nil {
 		return err
 	}
 	// Descendant automation writes do not inherit the caller's DML header.
@@ -216,7 +214,7 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	}); err != nil {
 		return err
 	}
-	if err := vm.refireAutomationUpdateTriggersFor(objectName, refireIDs, refireOld, allOrNone, rollback, result); err != nil {
+	if err := vm.refireAutomationUpdateTriggersFor(objectName, refireIDs, refireOld, result); err != nil {
 		return err
 	}
 	return processErr

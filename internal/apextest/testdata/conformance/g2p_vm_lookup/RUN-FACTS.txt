@@ -1,0 +1,18 @@
+Captured 2026-12-02 in the disposable Developer scratch org for gate 2 batch 013.
+The object, custom metadata record and Apex sources are synthetic.
+Mixed callers: lookup.cls.in deployed as 19 saved classes. __MAJOR__ is the integer
+part of the source API. A Tooling API query verified all 19 saved ApexClass.ApiVersion
+values and their names before execution.
+cmdtDirect: direct.apex ran through Tooling executeAnonymous at the row API.
+cmdtMixed: mixed.apex.in invoked the corresponding saved caller at that API.
+Each lookup made separate ID, QualifiedApiName and missing-name calls against
+one unnamespaced metadata record. Each mixed caller invoked its own lookup,
+then the API 50 and API 51 lookups within the same transaction.
+Transport: the glade-tools familyprobe exception transport read each payload.
+It wraps the debug expression in its capture frame. No record IDs are exported.
+setA and setI: sf apex run without an API-version option executed the indicated
+anonymous scripts with both equals control classes deployed at API 68.0.
+The log or compileProblem is the observation from this versionless invocation.
+No probe inserts, updates or deletes data. Scratch lifecycle is shared with
+the other captures for this batch.
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

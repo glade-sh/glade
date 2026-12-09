@@ -1,0 +1,7 @@
+2026-12-02. Salesforce CLI 2.159.7. One fresh Developer scratch org was shared across the capture. Dev Hub deletion was verified.
+
+Added 75 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 66.0, 67.0, 68.0.
+
+The plain Developer shape supplied the full Task and Lead GETs. The stored-field cases require writable Task.Type and Lead.DoNotCall. A temporary permission set granted field access for those POST, PATCH and GET cases. A separate plain-shape setup check returned HTTP 400 INVALID_FIELD for those writes. Each stored-field row records the value read back with access. Record IDs and dates use the existing placeholders.
+
+2026-12-04. On a fresh plain Developer scratch org with no field grant, repeated the stored-field POST Task, POST Lead and by-ID PATCH Lead requests at APIs 50.0 through 68.0. All 57 responses were HTTP 400 INVALID_FIELD. Neither POST inserted a row. The seeded Lead retained its original SystemModstamp. All three scratch orgs created during setup and capture were deleted and their deletion verified in the Dev Hub.

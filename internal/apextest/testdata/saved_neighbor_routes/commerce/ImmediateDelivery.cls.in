@@ -1,0 +1,11 @@
+@IsTest private class ImmediateDeliveryVERSION {
+    @IsTest static void immediate() {
+        String result;
+        try {
+            result = new CartExtension.CartDeliveryGroup().getDeliverToAddress().getState();
+        } catch (Exception e) {
+            result = e.getTypeName();
+        }
+        System.assert(false, 'OBS|' + result);
+    }
+}

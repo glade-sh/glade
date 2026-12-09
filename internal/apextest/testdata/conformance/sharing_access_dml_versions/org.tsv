@@ -406,3 +406,22 @@ api	method	observation
 68.0	d2_upd_Wo_usr	EX System.DmlException: Update failed. First exception on row 0 with id [ID]; first error: INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY, insufficient access rights on cross-reference id: [ID]: [] | n=1 st=INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY f=() name=adm
 68.0	d2_upd_own_W_usr	ok
 68.0	f_undelete_obj_stmt_user	EX System.DmlException: Undelete failed. First exception on row 0 with id [ID]; first error: CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, Entity type is not undeletable: [] | n=1 st=CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY f=()
+50.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+51.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+52.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+53.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+54.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+55.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+56.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+57.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+58.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+59.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+60.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+61.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+62.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+63.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+64.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+65.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+66.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+67.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable
+68.0	f_undelete_obj_partial_user	ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable

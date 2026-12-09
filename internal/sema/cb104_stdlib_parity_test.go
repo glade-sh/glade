@@ -107,3 +107,81 @@ String setJoined = String.join(new Set<Object>{'a'}, ',');
 		t.Fatalf("exact String.join collection overloads rejected: %#v", result.Diagnostics)
 	}
 }
+
+func TestStringJoinSetSourceVersion(t *testing.T) {
+	const source = `public class Probe {
+    public static String format(Set<String> names) {
+        String prefix = String.join(new List<String>{'name'}, ',');
+        return prefix + String.join(names, ',');
+    }
+}`
+	const want = "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String"
+	for _, api := range []string{"50.0", "57.0", "58.0", "68.0"} {
+		result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, api)
+		if api == "50.0" || api == "57.0" {
+			ds := result.Diagnostics
+			if len(ds) != 1 || ds[0].NativeMessage != want || ds[0].Range == nil ||
+				ds[0].Range.Start.Line != 4 || ds[0].Range.Start.Column != 32 {
+				t.Errorf("API %s diagnostics = %+v, want the Set overload rejected at 4:32", api, ds)
+			}
+		} else if result.HasErrors() {
+			t.Errorf("API %s rejected supported join calls: %+v", api, result.Diagnostics)
+		}
+	}
+}
+
+func TestStringJoinSetKeepsSeparateOverloadError(t *testing.T) {
+	const source = `public class Probe {
+    public static void probe() {
+String.join(new Set<String>{'a'}, ','); String.join((Object)null, ',');
+    }
+}`
+	result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "57.0")
+	want := map[int]string{
+		8:  "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String",
+		41: "Method does not exist or incorrect signature: void join(Object, String) from the type String",
+	}
+	for _, d := range result.Diagnostics {
+		if d.Code != "GLADESEMA023" || d.Range == nil || d.Range.Start.Line != 3 ||
+			want[d.Range.Start.Column] != d.NativeMessage || d.NativeMessage == "" {
+			t.Errorf("unexpected diagnostic: %+v", d)
+			continue
+		}
+		delete(want, d.Range.Start.Column)
+	}
+	if len(want) != 0 {
+		t.Errorf("missing diagnostics: %v", want)
+	}
+}
+
+func TestStringJoinSetKeepsNestedOverloadErrors(t *testing.T) {
+	const prefix = "Method does not exist or incorrect signature: void "
+	for _, tc := range []struct {
+		arg  string
+		want string
+	}{
+		{"values.containsKey('x')", prefix + "containsKey(String) from the type Map<Integer,Integer>"},
+		{"1", prefix + "containsAny(Integer) from the type String"},
+	} {
+		t.Run(tc.arg, func(t *testing.T) {
+			source := "public class Probe {\n" +
+				"    public static void probe(Map<Integer,Integer> values) {\n" +
+				"        String.join(new Set<String>{'b', 'a'}, '-').containsAny(" + tc.arg + ");\n" +
+				"    }\n}\n"
+			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, "57.0")
+			want := map[string]bool{
+				prefix + "join(Set<String>, String) from the type String": true,
+				tc.want: true,
+			}
+			for _, d := range result.Diagnostics {
+				if d.Code != "GLADESEMA023" || !want[d.NativeMessage] {
+					t.Errorf("unexpected diagnostic: %+v", d)
+				}
+				delete(want, d.NativeMessage)
+			}
+			if len(want) != 0 {
+				t.Errorf("missing diagnostics: %v", want)
+			}
+		})
+	}
+}

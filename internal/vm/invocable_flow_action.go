@@ -229,6 +229,11 @@ func (vm *VM) invokeInvocableFlowAction(action, invocation Value, executionResul
 	if !found {
 		return Null, false, &invocableMissingActionError{name: name}
 	}
+	return vm.runInvocableFlowAction(rule, invocation, executionResult, "")
+}
+
+func (vm *VM) runInvocableFlowAction(rule storage.FlowRule, invocation Value, executionResult *Result, interviewGUID string) (Value, bool, error) {
+	name := rule.Name
 	if !vm.invocableFlowActionTreeSupported(rule) {
 		return Null, false, unsupportedCallError("Invocable.Action.invoke hosted Flow action " + name)
 	}
@@ -299,8 +304,12 @@ func (vm *VM) invokeInvocableFlowAction(action, invocation Value, executionResul
 		outputs.MapKeys[encoded] = key
 		outputs.MapOrder = append(outputs.MapOrder, encoded)
 	}
-	// GUID is an opaque local interview identity; fixtures scrub its value.
-	set("Flow__InterviewGuid", String(vm.nextDeterministicUUID()))
+	// Apex uses the deterministic VM stream. The HTTP route supplies a
+	// random ID because separate requests start with separate VMs.
+	if interviewGUID == "" {
+		interviewGUID = vm.nextDeterministicUUID()
+	}
+	set("Flow__InterviewGuid", String(interviewGUID))
 	if err != nil {
 		set("Flow__InterviewStatus", String("Error"))
 		if fault, ok := engine.InvocableFlowActionError(err); ok {

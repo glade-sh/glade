@@ -19,7 +19,7 @@ func TestStandardCustomFieldExplicitUserModeAPIGrid(t *testing.T) {
 	// insert observations at the two original fixture versions.
 	original := make(map[string]string)
 	for _, row := range readNativeTSV(t, filepath.Join(fixture, "org.tsv")) {
-		if strings.HasSuffix(row["method"], "_user") {
+		if (row["api"] == "62.0" || row["api"] == "67.0") && strings.HasSuffix(row["method"], "_user") {
 			class := "PolicyProbe" + strings.TrimSuffix(row["api"], ".0")
 			original[class+"."+row["method"]] = row["observation"]
 		}

@@ -26,10 +26,11 @@ func TestDescribeReadWorkloadNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 19 || !reflect.DeepEqual(rows[0], []string{"source_api", "row", "observation"}) {
+	if len(rows) != 1+19*9 || !reflect.DeepEqual(rows[0], []string{"source_api", "row", "observation"}) {
 		t.Fatal("incomplete native read matrix")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			var want []string
 			for _, row := range rows[1:] {
@@ -61,7 +62,9 @@ func TestDescribeReadWorkloadNativeConformance(t *testing.T) {
 					t.Fatalf("native=%v; local=%v; error=%v", want, result.Debug, err)
 				}
 			}
-			t.Run("allocation", testTypedGlobalDescribeAllocation)
+			if major == 62 || major == 67 {
+				t.Run("allocation", testTypedGlobalDescribeAllocation)
+			}
 		})
 	}
 }

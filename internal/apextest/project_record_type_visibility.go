@@ -10,8 +10,8 @@ import (
 )
 
 // ApplyScratchRecordTypeVisibility sets the initial availability of record
-// types declared on custom objects and business Accounts in a Developer scratch
-// project. Profile and assigned permission-set grants apply during setup.
+// types deployed to a Developer scratch project. Profile and assigned
+// permission-set grants apply during setup.
 func ApplyScratchRecordTypeVisibility(p *project.Project, features []string, definition *storage.ObjectDefinition) {
 	if p == nil || p.SchemaSnapshot != "" || !slices.Contains(features, project.StandardFieldEditionDeveloper) {
 		return
@@ -21,11 +21,15 @@ func ApplyScratchRecordTypeVisibility(p *project.Project, features []string, def
 		if slices.ContainsFunc(features, func(feature string) bool { return strings.EqualFold(feature, "PersonAccounts") }) {
 			return
 		}
-	} else if !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") {
+	} else if !strings.EqualFold(definition.APIName, "PersonAccount") && !strings.HasSuffix(strings.ToLower(definition.APIName), "__c") {
 		return
 	}
 	for i := range definition.RecordTypes {
 		recordType := &definition.RecordTypes[i]
+		// PersonAccounts supplies the built-in PersonAccount mapping.
+		if strings.EqualFold(definition.APIName, "PersonAccount") && strings.EqualFold(recordType.DeveloperName, "PersonAccount") {
+			continue
+		}
 		if !recordType.Default && !strings.EqualFold(recordType.DeveloperName, "Master") {
 			recordType.Unavailable = true
 		}

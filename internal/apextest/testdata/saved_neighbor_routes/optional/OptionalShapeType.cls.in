@@ -1,0 +1,8 @@
+@IsTest private class OptionalShapeTypeVERSION {
+
+    @IsTest static void influence() {
+System.assertNotEquals(null,Type.forName('Schema.Account'));
+        System.assertEquals(null,Type.forName('Schema','AbsentProbeObject__c'));
+        System.assert(false, 'OBS|' + String.valueOf(Type.forName('Schema','CampaignInfluence')));
+    }
+}

@@ -3,9 +3,11 @@ package compile
 import (
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -141,24 +143,14 @@ func TestLWCGateWindowSweepCompile(t *testing.T) {
 				}
 				probes[row.snippet] = append(probes[row.snippet], row)
 			}
-			results := map[string]BundleResult{}
-			for snippet, probeRows := range probes {
-				name, p := stageLWCSweepBundle(t, snippet, version)
-				bundles, batchErr := CompileBatch(p, Options{OutDir: filepath.Join(p.Root, "dist"), Namespace: "c", RepoRoot: repo})
-				key := "force-app/main/default/lwc/" + name
-				if batchErr != nil {
-					results[key] = BundleResult{Err: batchErr, Diagnostics: []Diagnostic{}}
-					continue
-				}
-				result, ok := bundles[key]
-				if !ok {
-					t.Fatalf("bundle %s produced no batch result (probes %v)", key, probeRows)
-				}
-				results[key] = result
-			}
-			for snippet, probeRows := range probes {
+			snippets := slices.Sorted(maps.Keys(probes))
+			results := compileConformanceBatch(t, "68.0", len(snippets), func(root string, index int) {
+				writeLWCSweepBundle(t, root, snippets[index], version)
+			})
+			for index, snippet := range snippets {
+				probeRows := probes[snippet]
 				name := lwcSweepBundleName(snippet)
-				result := results["force-app/main/default/lwc/"+name]
+				result := results[index]
 				text := errText(result.Err, result.Diagnostics) + "\n" + strings.Join(result.ReportedDiagnostics, "\n")
 				for _, row := range probeRows {
 					assertLWCSweepExpectation(t, row, version, result.Err == nil, result.Err == nil && len(result.Diagnostics) == 0, text)
@@ -189,10 +181,20 @@ func lwcSweepBundleName(snippet string) string {
 // and loads the project the way real callers do.
 func stageLWCSweepBundle(t *testing.T, snippet string, version int) (string, project.Project) {
 	t.Helper()
-	name := lwcSweepBundleName(snippet)
-	source := filepath.Join("testdata", snippet)
 	root := t.TempDir()
 	writeCompileFixtureFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	writeLWCSweepBundle(t, root, snippet, version)
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return lwcSweepBundleName(snippet), p
+}
+
+func writeLWCSweepBundle(t *testing.T, root, snippet string, version int) {
+	t.Helper()
+	name := lwcSweepBundleName(snippet)
+	source := filepath.Join("testdata", snippet)
 	target := filepath.Join(root, "force-app", "main", "default", "lwc", name)
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatal(err)
@@ -219,11 +221,6 @@ func stageLWCSweepBundle(t *testing.T, snippet string, version int) (string, pro
 	if err != nil {
 		t.Fatal(err)
 	}
-	p, err := project.Load(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return name, p
 }
 
 func assertLWCSweepExpectation(t *testing.T, row lwcSweepRow, version int, admitted bool, clean bool, text string) {

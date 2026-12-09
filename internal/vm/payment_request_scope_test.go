@@ -1,10 +1,12 @@
 package vm
 
 import (
+	"errors"
 	"strings"
 	"testing"
 )
 
+// NATIVE anonymous request construction raises UnsupportedOperationException internal/apextest/testdata/conformance/g2p_payment_gate/org.tsv:13 anonymous 61.0
 func TestPaymentRequestConstructorCapturedScope(t *testing.T) {
 	requests := []string{
 		"commercepayments.AuthorizationRequest(amount)",
@@ -35,13 +37,10 @@ func TestPaymentRequestConstructorCapturedScope(t *testing.T) {
 					} else {
 						_, err = machine.Execute(body)
 					}
-					wantException := route == "anonymous" && (api == "62.0" || api == "67.0")
-					if wantException {
-						if err == nil || !strings.Contains(err.Error(), "System.UnsupportedOperationException") {
-							t.Fatalf("expected captured exception; got %v", err)
-						}
+					if route == "anonymous" {
+						requirePaymentOutsideTestError(t, err, requestType)
 					} else if err != nil {
-						t.Fatalf("uncaptured route or version changed: %v", err)
+						t.Fatalf("unexpected constructor error on %s route: %v", route, err)
 					}
 				})
 			}
@@ -49,21 +48,37 @@ func TestPaymentRequestConstructorCapturedScope(t *testing.T) {
 	}
 }
 
-// These uncaptured declarations retain the base behavior.
-func TestPaymentRequestUncapturedDeclarationRemainsUnchanged(t *testing.T) {
-	shapes := []string{
-		"Object request = new commercepayments.SaleRequest(3.5);",
-		"Double amount=3.5; Object request = new commercepayments.SaleRequest(amount);",
-		"commercepayments.SaleRequest request = new commercepayments.SaleRequest(3.5);",
+func requirePaymentOutsideTestError(t *testing.T, err error, request string) {
+	t.Helper()
+	var runtimeErr *RuntimeError
+	if !errors.As(err, &runtimeErr) || runtimeErr.TestExceptionType() != "System.UnsupportedOperationException" ||
+		runtimeErr.ExceptionMessage() != request+" cannot be constructed directly outside of a test" {
+		t.Fatalf("unexpected constructor error for %s: %v", request, err)
+	}
+}
+
+// NATIVE a Double-argument constructor raises UnsupportedOperationException in an Object declaration internal/apextest/testdata/conformance/g2p_payment_gate/org.tsv:579 anonymous 62.0
+// NATIVE a Double-argument constructor raises UnsupportedOperationException in an Object declaration internal/apextest/testdata/conformance/g2p_payment_gate/org.tsv:580 anonymous 67.0
+func TestPaymentRequestRuntimeGuardByArgumentType(t *testing.T) {
+	shapes := []struct {
+		source        string
+		wantException bool
+	}{
+		{"Object request = new commercepayments.SaleRequest(3.5);", false},
+		{"Double amount=3.5; Object request = new commercepayments.SaleRequest(amount);", true},
+		{"commercepayments.SaleRequest request = new commercepayments.SaleRequest(3.5);", false},
 	}
 	for _, api := range []string{"62.0", "67.0"} {
-		for _, source := range shapes {
-			t.Run(api+"/"+source, func(t *testing.T) {
-				body, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+		for _, tc := range shapes {
+			t.Run(api+"/"+tc.source, func(t *testing.T) {
+				body, err := CompileAnonymousWithOptions(tc.source, CompileOptions{APIVersion: api})
 				if err != nil {
 					t.Fatal(err)
 				}
-				if _, err := New(nil).Execute(body); err != nil {
+				_, err = New(nil).Execute(body)
+				if tc.wantException {
+					requirePaymentOutsideTestError(t, err, "commercepayments.SaleRequest")
+				} else if err != nil {
 					t.Fatal(err)
 				}
 			})

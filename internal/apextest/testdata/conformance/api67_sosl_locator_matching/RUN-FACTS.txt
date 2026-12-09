@@ -1,0 +1,6 @@
+Supplemental native capture, 2026-12-01 UTC
+One fresh Enterprise scratch org shared across the eight probe families. Its definition enabled EinsteinVisits and Retail Execution. Salesforce CLI 2.159.7.
+Source APIs captured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0
+New observations: 704 (44 per source API).
+Deployed the fixture object, profile, permission sets and GlFmt at its original source API. Each GlSl66 copy used the target class API. All six synchronous test methods returned their RESULT assertions. Record IDs were normalized using the fixture convention.
+Scratch deletion verified on the Dev Hub.

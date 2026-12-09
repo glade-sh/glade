@@ -1,0 +1,11 @@
+Source commit 2e2f0839a8fc92f8da73783c0944d4b69c0bdd2b on advisor/neighbor-probes-r2-g3.
+Source directory advisor/oracle/neighbor-probes-r2/G3.
+org.tsv contains the original header and the original rows for groups 22, 24, 27, 29 through 34, 36, 38 and 39 in their original order.
+Source templates, run.apex drivers and spec.json files are unchanged from that capture. VERSION expands to the source API major.
+The original native-run.md records a fresh 30-day Developer scratch org on 2026-11-25 UTC.
+Metadata API 68.0 deployed saved Apex source. Tooling API 68.0 verified the versions of accepted components.
+Each variant's spec.json supplies the primary API, helper class overrides, test class and anonymous execution API.
+The helper version is 67.0 for G3-24, G3-27, G3-29 and G3-30 through G3-33. The G3-36 clone trigger uses a state class at API 66.0.
+G3-31 and G3-32 create the scoped cursors in tests at the listed API and read the offsets in the API 67.0 helper.
+Named tests report observations through assertion messages. Drivers report observations through debug events.
+The original capture verified zero remaining synthetic Accounts and Contacts after rollback, scratch deletion, Deleted status in the Dev Hub, and absence from the CLI inventory.

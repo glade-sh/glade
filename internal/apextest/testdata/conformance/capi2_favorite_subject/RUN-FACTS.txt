@@ -1,0 +1,13 @@
+Native capture on 2026-12-02 UTC
+Fresh Developer scratch org, before enabling Knowledge and Experience Cloud.
+Source API versions 50.0 through 61.0 and 63.0 through 66.0.
+12 cases per version, 192 new rows. Existing 62.0, 67.0 and 68.0 rows retained.
+
+Used the matching format and prefix bodies from cases.json. The retained bodies
+are identical across the original versions. Deployed each synthetic @IsTest
+class with the requested ApexClass apiVersion. Ran all deployed probes as Apex
+tests and extracted the ROW| payload from each intentional assertion failure.
+Prefix probes used the 785 ordered inputs from the adjacent
+capi2_argument_prefixes/prefixes.json. Each invocation tested at most 100
+prefixes. Nonempty results were joined in candidate order.
+Deleted the Developer scratch org after capture. The Dev Hub reported its signup as Deleted and no matching ActiveScratchOrg record.

@@ -119,8 +119,15 @@ func TestSourceSpreadInventoryOmitsComparisonOnlyObjects(t *testing.T) {
 		features  []string
 		absent    []string
 	}{
-		{"P0", "62.0", []string{project.StandardFieldEditionDeveloper}, []string{"OutboundEngmtContentRsrc"}},
-		{"P11", "67.0", []string{project.StandardFieldEditionEnterprise}, []string{"AssignedResource", "PrivacyRTBFRequest", "WorkType"}},
+		// Native GET /sobjects inventories in standard_describe_profiles/{P0,P11}/api{62,67}/default/global.json.
+		{"P0", "62.0", []string{project.StandardFieldEditionDeveloper}, []string{
+			"OutboundEngmtContentRsrc", "AssessmentTask", "AssessmentTaskDefinition", "OrderDeliveryMethod", "SignatureTask",
+		}},
+		{"P11", "67.0", []string{project.StandardFieldEditionEnterprise}, []string{
+			"AssignedResource", "PrivacyRTBFRequest", "WorkType", "AssessmentTask", "AssessmentTaskDefinition",
+			"AssetAttribute", "AttributePicklistValue", "OrderDeliveryMethod", "ProductServiceCampaignItemStatus",
+			"ProductServiceCampaignStatus", "SignatureTask", "WorkAccess",
+		}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			org := storage.NewOrgState()
@@ -145,6 +152,9 @@ func TestSourceSpreadInventoryOmitsComparisonOnlyObjects(t *testing.T) {
 			listed := map[string]bool{}
 			for _, object := range body.Objects {
 				listed[object.Name] = true
+			}
+			if !listed["Account"] {
+				t.Error("inventory omits Account, present in both native captures")
 			}
 			for _, name := range tc.absent {
 				if listed[name] {

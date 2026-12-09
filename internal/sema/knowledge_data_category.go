@@ -55,12 +55,13 @@ func CheckProjectKnowledgeDataCategories(index typesys.Index, p project.Project,
 			message := fmt.Sprintf("Invalid data category group name provided: %s. There is no category group matching the provided data category group developer name.", group)
 			rng := locator.rangeFor(literal.openingBracket, literal.openingBracket+1)
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{
-				Severity:      diagnostic.Error,
-				Code:          "GLADESEMA_QUERY_DATA_CATEGORY",
-				Message:       message,
-				NativeMessage: message,
-				File:          file,
-				Range:         &rng,
+				Severity:            diagnostic.Error,
+				Code:                "GLADESEMA_QUERY_DATA_CATEGORY",
+				Message:             message,
+				NativeMessage:       message,
+				File:                file,
+				Range:               &rng,
+				HasNativeTokenRange: true,
 			})
 		}
 	}
@@ -75,4 +76,26 @@ func CheckProjectKnowledgeDataCategories(index typesys.Index, p project.Project,
 		}
 	}
 	return diagnostics
+}
+
+// MergeKnowledgeDataCategoryDiagnostics puts a query error before a later
+// unresolved variable read (CategoryFirst). Stop at any other diagnostic
+// in that file to preserve declaration priority.
+func MergeKnowledgeDataCategoryDiagnostics(base, categories []diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	result := slices.Clone(base)
+	for _, query := range categories {
+		at := len(result)
+		for i, item := range slices.Backward(result) {
+			if item.File != query.File {
+				continue
+			}
+			if item.Code != "GLADESEMA013" || !strings.Contains(item.Message, " reads unknown variable ") ||
+				item.Range == nil || query.Range == nil || item.Range.Start.Offset <= query.Range.Start.Offset {
+				break
+			}
+			at = i
+		}
+		result = slices.Insert(result, at, query)
+	}
+	return result
 }

@@ -846,8 +846,8 @@ func pluralRun(n int) string {
 	return "runs"
 }
 
-func changedSinceSelection(root string, index typesys.Index, ref string) (watch.TestSelection, error) {
-	changes, err := watch.GitChangesSince(root, ref)
+func changedSinceSelection(root string, p project.Project, index typesys.Index, ref string) (watch.TestSelection, error) {
+	changes, err := watch.GitChangesSinceInProject(root, ref, p)
 	if err != nil {
 		return watch.TestSelection{}, err
 	}

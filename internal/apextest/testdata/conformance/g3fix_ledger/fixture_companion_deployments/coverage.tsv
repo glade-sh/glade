@@ -1,0 +1,6 @@
+cluster	api_versions	archive_probes	archive_pairs	native_errors	native_entry_errors	glade_deployment_errors	matched_deployment_errors	glade_test	single_entry
+U0001	50.0-68.0	404	7676	2	0	2	1	fail	-
+U0001	50.0-68.0	2	38	2	0	2	1	pass	-
+U0005	50.0-68.0	70	1330	2	0	2	0	pass	-
+U0013	50.0-68.0	20	380	22	0	16	12	pass	-
+U0013	50.0-68.0	1	19	23	1	16	12	pass	VersionProbe942208ac7340.probe

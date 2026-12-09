@@ -1,0 +1,9 @@
+@IsTest private class DeliveryConstructVERSION {
+
+    @IsTest static void observe() {
+CartExtension.CartDeliveryGroup fresh=new CartExtension.CartDeliveryGroup();
+        Boolean absent=fresh.getDeliverToAddress()==null; fresh.setDeliverToCountry('US'); fresh.setDeliverToState('WA');
+        String v=fresh.getDeliverToAddress().getState();
+        System.assert(false, 'OBS|' + absent+'|'+v);
+    }
+}

@@ -94,14 +94,17 @@ func TestB3AutoResponseHostRoutes(t *testing.T) {
 			})
 			t.Run("soap", func(t *testing.T) {
 				srv := newHost()
-				body := soapEnvelope(`<apex:executeAnonymous><apex:String>Database.DMLOptions o=new Database.DMLOptions();o.EmailHeader.triggerAutoResponseEmail=true;Lead l=new Lead(LastName='Synthetic',Company='Synthetic',Email='synthetic@example.invalid');Database.SaveResult r=Database.insert(l,o);System.assertEquals(true,r.isSuccess());Id recordId=r.Id;System.assertEquals(1,[SELECT COUNT() FROM Task WHERE WhoId=:recordId]);</apex:String></apex:executeAnonymous>`)
+				const operation = `<apex:executeAnonymous><apex:String>Database.DMLOptions o=new Database.DMLOptions();o.EmailHeader.triggerAutoResponseEmail=true;Lead l=new Lead(LastName='Synthetic',Company='Synthetic',Email='synthetic@example.invalid');Database.SaveResult r=Database.insert(l,o);System.assertEquals(true,r.isSuccess());Id recordId=r.Id;System.assertEquals(1,[SELECT COUNT() FROM Task WHERE WhoId=:recordId]);</apex:String></apex:executeAnonymous>`
+				path := strings.Replace(soapApexTestPath, "65.0", api, 1)
 				rec := httptest.NewRecorder()
-				srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, strings.Replace(soapApexTestPath, "65.0", api, 1), strings.NewReader(body)))
+				srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, strings.NewReader(soapEnvelope(operation))))
 				if api == "62.0" {
 					if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "unsupported API version 62.0") {
 						t.Fatalf("SOAP API 62 boundary: %d %s", rec.Code, rec.Body.String())
 					}
-					return
+					// The active/api62/anonymous capture admits the Apex WSDL request.
+					rec = httptest.NewRecorder()
+					srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, strings.NewReader(nativeApexSOAPEnvelope(operation))))
 				}
 				if rec.Code != http.StatusOK {
 					t.Fatalf("HTTP %d: %s", rec.Code, rec.Body.String())

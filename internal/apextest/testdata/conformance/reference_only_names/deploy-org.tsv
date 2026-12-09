@@ -1,0 +1,134 @@
+source_api	deployment	component	outcome	line	column	problem
+50.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+50.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+50.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+50.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+50.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+50.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+50.0	filename-control	ActivationTarget	Succeeded	-	-	-
+51.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+51.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+51.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+51.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+51.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+51.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+51.0	filename-control	ActivationTarget	Succeeded	-	-	-
+52.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+52.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+52.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+52.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+52.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+52.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+52.0	filename-control	ActivationTarget	Succeeded	-	-	-
+53.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+53.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+53.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+53.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+53.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+53.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+53.0	filename-control	ActivationTarget	Succeeded	-	-	-
+54.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+54.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+54.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+54.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+54.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+54.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+54.0	filename-control	ActivationTarget	Succeeded	-	-	-
+55.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+55.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+55.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+55.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+55.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+55.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+55.0	filename-control	ActivationTarget	Succeeded	-	-	-
+56.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+56.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+56.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+56.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+56.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+56.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+56.0	filename-control	ActivationTarget	Succeeded	-	-	-
+57.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+57.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+57.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+57.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+57.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+57.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+57.0	filename-control	ActivationTarget	Succeeded	-	-	-
+58.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+58.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+58.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+58.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+58.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+58.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+58.0	filename-control	ActivationTarget	Succeeded	-	-	-
+59.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+59.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+59.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+59.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+59.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+59.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+59.0	filename-control	ActivationTarget	Succeeded	-	-	-
+60.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+60.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+60.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+60.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+60.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+60.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+60.0	filename-control	ActivationTarget	Succeeded	-	-	-
+61.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+61.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+61.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+61.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+61.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+61.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+61.0	filename-control	ActivationTarget	Succeeded	-	-	-
+62.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+62.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+62.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+62.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+62.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+62.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+62.0	filename-control	ActivationTarget	Succeeded	-	-	-
+63.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+63.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+63.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+63.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+63.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+63.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+63.0	filename-control	ActivationTarget	Succeeded	-	-	-
+64.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+64.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+64.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+64.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+64.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+64.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+64.0	filename-control	ActivationTarget	Succeeded	-	-	-
+65.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+65.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+65.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+65.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+65.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+65.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+65.0	filename-control	ActivationTarget	Succeeded	-	-	-
+66.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+66.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+66.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+66.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+66.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+66.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+66.0	filename-control	ActivationTarget	Succeeded	-	-	-
+67.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+67.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+67.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+67.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+67.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+67.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+67.0	filename-control	ActivationTarget	Succeeded	-	-	-
+68.0	companions	RefOnlyAvailabilityWarm62	Failed	1	75	Invalid type: FieldServiceMobileExtension
+68.0	companions	RefOnlyAvailabilityWarm62	Failed	1	160	Variable does not exist: value
+68.0	companions	RefOnlyAvailabilityWarm67	Failed	1	75	Invalid type: FieldServiceMobileExtension
+68.0	companions	RefOnlyAvailabilityWarm67	Failed	1	160	Variable does not exist: value
+68.0	companions	shadow	Failed	-	-	File name mismatch with class name: ActivationTarget
+68.0	companions	VersionProbe3a76cb10c7b2	Succeeded	-	-	-
+68.0	filename-control	ActivationTarget	Succeeded	-	-	-

@@ -1,0 +1,6 @@
+public class G2DescFrameVERSION {
+    public static String sequence(String target) {
+        Map<String,Schema.SObjectField> fieldMap = Schema.getGlobalDescribe().get(target).getDescribe().fields.getMap();
+        return String.join(new List<String>(fieldMap.keySet()), ',');
+    }
+}

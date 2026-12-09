@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -10,6 +11,48 @@ func init() {
 	// Every strict heap check in this package's tests must equal the full walk.
 	// GLADE_VM_HEAP_NO_VERIFY=1 times the tests without that comparison.
 	heapVerifyAgainstFullWalk = os.Getenv("GLADE_VM_HEAP_NO_VERIFY") == ""
+}
+
+func TestStrictHeapSetRemoveWithLiveIterator(t *testing.T) {
+	defer SetHeapFullWalkVerification(true, false)()
+	var machine *VM
+	out := runStrictHeapCase(t, `
+Set<String> pair = new Set<String>{'alpha', 'beta'};
+Iterator<String> it = pair.iterator();
+String selected = it.next();
+pair.remove(selected);
+System.assertEquals(1, pair.size());
+`, 0, func(_ *testing.T, m *VM) { machine = m }, false)
+	if out.err != "" {
+		t.Fatal(out.err)
+	}
+	if out.heap != out.fullWalk {
+		t.Fatalf("incremental heap size %d != full walk %d", out.heap, out.fullWalk)
+	}
+	// Both paths to the source Set must see the removal, whichever root the walk visits first.
+	if held := machine.Globals["it"].Fields["__collection"]; len(held.Set) != 1 {
+		t.Fatalf("iterator retains %d source Set elements after removal, want 1", len(held.Set))
+	}
+}
+
+func TestStrictHeapMapPutWithLiveKeySet(t *testing.T) {
+	defer SetHeapFullWalkVerification(true, false)()
+	const seed = `Map<String,Integer> records = new Map<String,Integer>{'first' => 1};`
+	const view = `Map<String,Object> envelope = new Map<String,Object>{'keys' => records.keySet()};`
+	const put = `records.put('second', 2);`
+
+	// Both programs finish with the same two keys in the map and its live view.
+	want := runStrictHeapCase(t, seed+put+view, 0, nil, true)
+	if want.err != "" {
+		t.Fatal(want.err)
+	}
+	got := runStrictHeapCase(t, seed+view+put, 0, nil, false)
+	if got.err != "" {
+		t.Fatal(got.err)
+	}
+	if got.heap != want.fullWalk {
+		t.Fatalf("heap with retained key set = %d, full walk with fresh view = %d", got.heap, want.fullWalk)
+	}
 }
 
 // Static scalars are summed once and only rewritten fields change that sum:
@@ -73,4 +116,21 @@ func TestStrictHeapLocalCapStillStopsOnStaticGrowth(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "Too many heapSize") {
 		t.Fatalf("err = %v, want heap LimitException", err)
 	}
+}
+
+// An incorrect price can be transient. Even a single bad statement count
+// after a long prefix of correct counts must be detected by the verifier.
+func TestHeapVerifierDetectsTransientMismatchAfter512Checks(t *testing.T) {
+	machine := New(nil)
+	total := machine.currentHeapSizeFullWalk()
+	for range 512 {
+		machine.verifyHeapSize(total)
+	}
+	defer func() {
+		if got := recover(); got != fmt.Sprintf("incremental heap size %d != full walk %d", total+1, total) {
+			t.Fatalf("mismatch on check 513: %v", got)
+		}
+	}()
+	machine.verifyHeapSize(total + 1)
+	machine.verifyHeapSize(total)
 }

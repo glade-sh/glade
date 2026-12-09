@@ -104,8 +104,16 @@ func applyProjectSecurityEntityGrants(org *storage.OrgState, p project.Project, 
 		}
 		key := storage.IDIdentityKey(id)
 		grants, tracked := org.Metadata.ApplicationMenuGrants[key]
+		if !tracked {
+			// Lightning apps already have an empty entry from provisioning.
+			// Recording a Classic app's tab grant must preserve its menu visibility.
+			grants = []storage.ID{storage.UnrestrictedApplicationMenuGrant}
+		}
 		parentKey := storage.IDIdentityKey(parent)
-		if tracked && !slices.Contains(grants, parentKey) {
+		if !slices.Contains(grants, parentKey) {
+			if org.Metadata.ApplicationMenuGrants == nil {
+				org.Metadata.ApplicationMenuGrants = make(map[storage.ID][]storage.ID)
+			}
 			org.Metadata.ApplicationMenuGrants[key] = append(grants, parentKey)
 		}
 	}

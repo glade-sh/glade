@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -31,8 +32,9 @@ func TestPaymentFlowNeighborsNativeConformance(t *testing.T) {
 		if err != nil || len(rows) < 2 {
 			t.Fatalf("%s: missing observations: %v", dir, err)
 		}
-		for _, row := range rows[1:] {
+		for i, row := range rows[1:] {
 			t.Run(row[0], func(t *testing.T) {
+				t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", row[5], filepath.ToSlash(dir), i+2, row[2], row[1])
 				id := strings.Split(row[0], "/")
 				api, compiled, want := row[1], row[3] == "true", row[5]
 				switch row[2] {
@@ -53,7 +55,8 @@ func TestPaymentFlowNeighborsNativeConformance(t *testing.T) {
 					org.APIVersion = api
 					runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 					_, err = runner.execute(program)
-					if err == nil || !strings.Contains(err.Error(), strings.TrimPrefix(want, "runtime: ")) {
+					var runtimeErr *vm.RuntimeError
+					if !errors.As(err, &runtimeErr) || "runtime: "+runtimeErr.TestExceptionType()+": "+runtimeErr.ExceptionMessage() != want {
 						t.Errorf("Glade %v, native %s", err, want)
 					}
 				case "istest":

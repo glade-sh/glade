@@ -146,7 +146,13 @@ if [[ "$1" == "test" && "$2" == "-json" ]]; then printf '%s\n' "$*" >>"$FIXTURE_
 echo "unexpected go invocation: $*" >&2
 exit 97
 `
-	plannerScript := "#!/usr/bin/env bash\ncat <<'EOF'\n" + plan + "\nEOF\n"
+	plannerScript := "#!/usr/bin/env bash\n"
+	if tc.name == "gladecli" {
+		plannerScript += `while [[ $# -gt 0 && $1 != --duration-table ]]; do shift; done
+[[ -f ${2:-} && $2 == */internal/gladecli/testdata/shard_durations.json ]] || exit 98
+`
+	}
+	plannerScript += "cat <<'EOF'\n" + plan + "\nEOF\n"
 	rendererScript := "#!/usr/bin/env bash\ncat >/dev/null\n"
 	for name, body := range map[string]string{"go": goScript, "planner": plannerScript, "renderer": rendererScript} {
 		if err := os.WriteFile(filepath.Join(binDir, name), []byte(body), 0o700); err != nil {

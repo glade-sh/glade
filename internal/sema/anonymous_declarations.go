@@ -146,7 +146,7 @@ func AnalyzeAnonymousDeclarationsInContext(index, transient typesys.Index, local
 			})
 		}
 	}
-	result := analyzer.Analyze(context)
+	result := analyzer.analyzeInContext(context, AnalyzeOptions{Diagnostics: true, ExportTypes: true}, nil, nil)
 	diagnostics = nil
 	for _, item := range result.Diagnostics {
 		if item.File == "" || transientFiles[item.File] {

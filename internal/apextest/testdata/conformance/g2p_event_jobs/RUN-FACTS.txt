@@ -1,0 +1,7 @@
+Source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0. Salesforce CLI, disposable Developer scratch org.
+The trigger, recorder, test and default job used the row API. G2JobOld and G2JobNew used 50.0 and 59.0 respectively.
+The six saved methods ran together using sf apex run test --class-names G2Routes --synchronous --result-format json.
+For each live capture, Tooling executeAnonymous at the row API called G2Recorder.publish('same', tag).
+A fresh tag isolated that publication. Polling queried only its Account records in Name order until trigger, future, queue, child and finalizer had completed.
+Each stage recorded the user and the success or exception type of two USER_MODE inserts, first with Name only and then with Val__c.
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

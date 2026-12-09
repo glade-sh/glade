@@ -2,6 +2,7 @@ package server
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
@@ -119,6 +120,34 @@ func TestToolingAnonymousErrorRows(t *testing.T) {
 			}
 			if count != matrix.count {
 				t.Fatalf("loaded %d native errors, want %d", count, matrix.count)
+			}
+		})
+	}
+}
+
+func TestToolingAnonymousSetCreatedDateDenial(t *testing.T) {
+	source, err := os.ReadFile("../apextest/testdata/conformance/re_timestamps/eligibility/existing_user.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := newEmptyCompileResultsServer(t)
+	query := url.Values{"anonymousBody": {string(source)}}
+	const want = "System.NoAccessException: Use Test.setCreatedDate() within tests."
+	for major := 60; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			req := httptest.NewRequest(http.MethodGet, "/services/data/v"+api+"/tooling/executeAnonymous?"+query.Encode(), nil)
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, req)
+			if rec.Code != http.StatusOK {
+				t.Fatalf("HTTP status = %d, want %d", rec.Code, http.StatusOK)
+			}
+			var got anonymousErrorAnswer
+			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
+				t.Fatal(err)
+			}
+			if !got.Compiled || got.Success || got.CompileProblem != nil || got.ExceptionMessage == nil || *got.ExceptionMessage != want {
+				t.Fatalf("Glade %s, want a runtime failure with exceptionMessage %q", anonymousErrorJSON(got), want)
 			}
 		})
 	}

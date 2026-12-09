@@ -1,0 +1,4 @@
+Native capture from 2026-11-25 UTC in one Developer scratch org. Metadata API 68.0 compiled the saved Apex classes in check-only batches using their individual component API versions.
+Archival source commit 11fe5b953240cc716cf90aa3e486371c290b4113 under advisor/oracle/neighbor-probes-r2/G2/
+org.tsv rows 2–19 come from the native_observation column of observations.tsv, even lines 278–312. Rows 20–37 come from even lines 314–348. Rows 38–47 come from even lines 354–372. The diagnostic array preserves the captured line, column, message text and order.
+cases.tsv reproduces the saved class names and wrappers in prepare.py from cases.tsv, 34-all.apex, 34-custom.apex and 36-branch.apex.

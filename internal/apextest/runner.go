@@ -24,6 +24,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexcov"
 	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/config"
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -56,6 +57,8 @@ type Options struct {
 	// RuntimeRESTAPIVersion selects the test org REST context, independently of
 	// project and component source API versions. Empty retains the default.
 	RuntimeRESTAPIVersion string
+	// SingleEmailRemaining overrides the org-wide balance when a replay provides a sample.
+	SingleEmailRemaining *int
 	// BackgroundDiskPublication writes a freshly built runtime to the startup
 	// cache after the run returns; WaitForRuntimeCacheWork drains those writes.
 	BackgroundDiskPublication bool
@@ -477,6 +480,11 @@ type semanticGateHooks struct {
 }
 
 func runCasesContextWithSemanticGateHooks(ctx context.Context, index typesys.Index, opts Options, cases []TestCase, hooks semanticGateHooks) (report testreport.Run) {
+	// Use native enforcement for test methods and their setup unless the caller
+	// explicitly selects permissive mode.
+	if opts.LimitMode == "" {
+		opts.LimitMode = vm.LimitModeStrict
+	}
 	runState := runExecution{
 		diskCacheEnabled: useDiskRuntimeCache(opts),
 		counters:         newRunPerfCounters(opts.PerfCounters),
@@ -729,6 +737,9 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	// Request context belongs to this private clone, before static initializers,
 	// @TestSetup, or methods execute. Never mutate the cached org or source key.
 	org.APIVersion = runtimeRESTAPIVersion
+	if opts.SingleEmailRemaining != nil {
+		org.SingleEmailRemaining = new(*opts.SingleEmailRemaining)
+	}
 	initializeTestOrg(&org)
 	var testSettings config.TestConfig
 	if index.Project.Root != "" {
@@ -739,6 +750,9 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		_, hasManifest, _ := p.SFDXManifestDigest()
 		org.TestProjectHasNoPackages = hasManifest && p.Namespace == "" && len(p.SourceNamespaces) == 0 &&
 			len(p.ManagedPackageDependencies) == 0 && len(p.PackageShims) == 0 && len(p.DependencyDiagnostics) == 0
+		if p.ProfilePermissionSetLabelsByName {
+			storage.ApplyProfilePermissionSetNameLabels(&org)
+		}
 		testSettings = p.Test
 		testSettings.User = project.ScratchCountryUserDefaults(index.Project.Root, testSettings.User)
 		applyScratchCountryOrg(&org, index.Project.Root)
@@ -769,12 +783,13 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	}
 	baseMachine.SetPerfRecorder(runState.vmPerf)
 	baseMachine.SetTraceEnabled(false)
-	if testSettings.HasEnvironment() {
+	if testSettings.HasEnvironment() || testSettings.HeapBaselineBytes != 0 {
 		baseMachine.SetOrg(&org)
 		if err := baseMachine.ConfigureTestEnvironment(testSettings); err != nil {
 			return fail(err)
 		}
 	}
+	baseMachine.SetTestExistingRecordIDs(&org)
 	baseMachine.EnableTestContext()
 	// Prime the schema stamp so per-test clones inherit it and reuse the shared
 	// schema-describe caches instead of rebuilding them on every clone.
@@ -1260,7 +1275,7 @@ func semanticGateDiagnostics(ctx context.Context, index typesys.Index, artifacts
 		// org setup. Keep the extra diagnostics outside the Apex cache.
 		if p, err := sources.capturedProjectSnapshot(index.Project.Root); err == nil {
 			if extra := sema.CheckProjectKnowledgeDataCategories(index, p, analyzeOptions); len(extra) != 0 {
-				diagnostics = append(slices.Clone(diagnostics), extra...)
+				diagnostics = sema.MergeKnowledgeDataCategoryDiagnostics(diagnostics, extra)
 			}
 		}
 	}
@@ -3973,7 +3988,8 @@ func prepareTestSetupOrg(ctx context.Context, className string, baseMachine *vm.
 		if err != nil {
 			return setupOrg, machine.DeterministicRandomState(), testContextError(ctx, err), false
 		}
-		if len(limits) > 0 && limits[0] != nil {
+		// Integration methods share @BeforeClass data and start a fresh governor budget.
+		if len(limits) > 0 && limits[0] != nil && !hasModifier(setup.Modifiers, "BeforeClass") {
 			*limits[0] = result.Limits
 		}
 	}
@@ -4541,6 +4557,12 @@ func compiledProjectRuntimeFromEntry(runtime runtimeCacheEntry, indexes ...types
 
 func OrgFromIndex(index typesys.Index) storage.OrgState {
 	return orgFromIndex(index)
+}
+
+// OrgFromIndexForRequests builds the project org with on-demand standard
+// object definitions. Request handlers resolve their objects by name.
+func OrgFromIndexForRequests(index typesys.Index) storage.OrgState {
+	return orgFromIndexLazy(index)
 }
 
 func visualforcePageNames(index typesys.Index) []string {
@@ -5900,6 +5922,7 @@ func compileTestMethodsForIndex(index *typesys.Index, cases []TestCase, caches .
 	methods := make(map[string]vm.Method, len(cases))
 	errs := make(map[string]error)
 	sources := sourceCacheFor(caches)
+	lineBytes := make(map[string]int)
 	for _, testCase := range cases {
 		key := testCaseKey(testCase)
 		source, err := sources.read(testCase.File)
@@ -5932,6 +5955,16 @@ func compileTestMethodsForIndex(index *typesys.Index, cases []TestCase, caches .
 			method.APIVersion = testCase.APIVersion
 		}
 		sources.bindMethodSource(&method)
+		size, ok := lineBytes[testCase.File]
+		if !ok {
+			size = apexcov.TestStatementLineBytes(testCase.File, source)
+			lineBytes[testCase.File] = size
+		}
+		// The measured table describes @IsTest and testmethod declarations.
+		// An empty table for either is still valid startup metadata.
+		if size > 0 || !hasModifier(modifiers, "IntegrationTest") {
+			method.SetTestStatementLineBytes(size)
+		}
 		method.SourceContextBound = testCase.SourceContextBound
 		method.Namespace = testCase.Namespace
 		method.SharingMode = testCase.SharingMode

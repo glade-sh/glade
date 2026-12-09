@@ -124,6 +124,20 @@ func TestCPURiskArtifactCollisionThroughSymlinkParent(t *testing.T) {
 	}
 }
 
+func TestCPURiskReadOnlyRejectsProjectCaseAlias(t *testing.T) {
+	parent := t.TempDir()
+	root := filepath.Join(parent, "Project")
+	source := writeReadOnlyProbeProject(t, root)
+	alias := filepath.Join(parent, "project")
+	if _, err := os.Stat(alias); os.IsNotExist(err) {
+		t.Skip("fixture filesystem is case-sensitive")
+	} else if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(alias, "force-app/main/default/classes/ReadOnlyProbeTest.cls")
+	assertCPURiskReadOnlyRejectsAlias(t, root, source, path)
+}
+
 func TestCPURiskReadOnlyRejectsExternalHardLink(t *testing.T) {
 	parent := t.TempDir()
 	root := filepath.Join(parent, "project")

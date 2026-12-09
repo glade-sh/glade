@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -14,7 +15,8 @@ func TestAssessmentTaskDefinitionTypeNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := copyNativeBehaviorProject(t, filepath.Join(fixture, "project"), api)
 			index := loadTestIndex(t, root)

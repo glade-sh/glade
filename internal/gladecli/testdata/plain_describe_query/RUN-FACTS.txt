@@ -1,1 +1,14 @@
 Developer edition scratch org, no features, settings, or namespace. API 62.0 and 67.0; anonymous and @IsTest routes. One run per route and API. Anonymous logs had complete delimiters and no truncation marker; test assertion messages contained all results. Scratch org creation and deletion succeeded and deletion was verified. Package inventory was not independently queried.
+
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+The unmodified anonymous body ran at each requested API before deploying custom objects. The test class used the same body and its matching class API. Both routes returned all 17 ordered results between the probe delimiters. Separately enumerated sorted global describe keys to resolve observed size differences.
+New observations: 578
+Merged org.tsv SHA-256: aa64d244bd9ffa18567fc91a708fcd5bd40b3249642c08e16ecbdcd58a405074
+Global map inventory: sorted unique keys on each new API and route matched its size observation. Token names were read from the native map. internal/vm/plain_developer_global_keys.tsv records membership intervals, with the existing plain_global_describe key captures providing APIs 62.0 and 67.0.
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+
+The global describe replay checks the full membership inventories and org.tsv size rows on both routes. At API 62.0 AnalyticsTaskStatusEvent resolves by key, value and name, with prefix 1JX, EventUuid, queryable=false and updateable=false. catalog-omissions.txt records the 88 native names absent from the base catalog across APIs 50–68.
+Strict replay in normal test selection: go test -count=1 -run TestGlobalInventory ./internal/gladecli
+Run from the repository root. Keys and size are checked independently against native on both routes; the API 62.0 event has its own unconditional check. The package lookup and query replay covers the other 16 rows per route and API.

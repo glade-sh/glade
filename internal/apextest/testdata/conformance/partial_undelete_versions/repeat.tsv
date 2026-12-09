@@ -1,0 +1,13 @@
+api	class	method	status	exception_type	message	utc
+63.0	SamFollow62	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:25.907247+00:00
+63.0	SamFollow66	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:25.907241+00:00
+63.0	SamFollow67	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:25.907214+00:00
+63.0	SamFollow68	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:25.907252+00:00
+64.0	SamFollow62	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:52.791578+00:00
+64.0	SamFollow66	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:52.791632+00:00
+64.0	SamFollow67	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:52.791608+00:00
+64.0	SamFollow68	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:02:52.791614+00:00
+65.0	SamFollow62	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:03:17.060269+00:00
+65.0	SamFollow66	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:03:17.060238+00:00
+65.0	SamFollow67	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:03:17.060273+00:00
+65.0	SamFollow68	f_undelete_obj_partial_user	fail	System.AssertException	Assertion Failed: RESULT => ok=false CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:Entity type is not undeletable	2026-12-03T05:03:17.060264+00:00

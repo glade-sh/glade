@@ -1,0 +1,6 @@
+Developer scratch org with Communities and EnableSetPasswordInApi.
+The dependency supplied Communities.settings-meta.xml and its deployment succeeded. The scratch definition also enabled networks and external profile operations when provisioning the org. Case and Lead had no deployed sharing metadata.
+Tooling executeAnonymous used each endpoint from 50.0 through 68.0 inclusive. The intentional assertion transported the sorted model pairs and missing-object control count.
+Capture started 2026-12-03T13:34:01+00:00.
+Capture finished 2026-12-03T13:34:45+00:00.
+The owning Dev Hub reported Deleted and zero matching ActiveScratchOrg records after cleanup.

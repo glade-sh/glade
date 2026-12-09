@@ -1,4 +1,880 @@
 api	route	case	input	outcome
+50.0	anonymous	comma.ListLabel__c	Birch_East	OK
+50.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+50.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.ListLabel__c	null	OK
+50.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.Name__c	null	OK
+50.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+50.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.OtherLabel__c	null	OK
+50.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+50.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.QuotedLabel__c	null	OK
+50.0	anonymous	comma.QuotedName__c	Birch_East	OK
+50.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	comma.QuotedName__c	null	OK
+50.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	date.DateLocale__c	26	OK
+50.0	anonymous	date.DateLocale__c	27	OK
+50.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	date.DateOne__c	26	OK
+50.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	explicit	Care	true|true
+50.0	anonymous	explicit	Named_Individual	true|true
+50.0	anonymous	explicit	Named_Person	true|true
+50.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+50.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+50.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+50.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberPair__c	12.5	OK
+50.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberPair__c	67.25	OK
+50.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberQuoted__c	1234	OK
+50.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.Number__c	1	OK
+50.0	anonymous	number.Number__c	234	OK
+50.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+50.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+50.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+50.0	metadata	CommaProbe__c.Name__c	deploy	OK
+50.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+50.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+50.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+50.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+50.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+50.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+50.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+50.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+50.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+50.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+50.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+50.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+50.0	profile	personVisibilities	all	OK
+50.0	anonymous-after-profile	allRows	all	55 matched
+50.0	@IsTest	allRows	all	55 matched
+51.0	anonymous	comma.ListLabel__c	Birch_East	OK
+51.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+51.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.ListLabel__c	null	OK
+51.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.Name__c	null	OK
+51.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+51.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.OtherLabel__c	null	OK
+51.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+51.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.QuotedLabel__c	null	OK
+51.0	anonymous	comma.QuotedName__c	Birch_East	OK
+51.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	comma.QuotedName__c	null	OK
+51.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	date.DateLocale__c	26	OK
+51.0	anonymous	date.DateLocale__c	27	OK
+51.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	date.DateOne__c	26	OK
+51.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	explicit	Care	true|true
+51.0	anonymous	explicit	Named_Individual	true|true
+51.0	anonymous	explicit	Named_Person	true|true
+51.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+51.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+51.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+51.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberPair__c	12.5	OK
+51.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberPair__c	67.25	OK
+51.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberQuoted__c	1234	OK
+51.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.Number__c	1	OK
+51.0	anonymous	number.Number__c	234	OK
+51.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+51.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+51.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+51.0	metadata	CommaProbe__c.Name__c	deploy	OK
+51.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+51.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+51.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+51.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+51.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+51.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+51.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+51.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+51.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+51.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+51.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+51.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+51.0	profile	personVisibilities	all	OK
+51.0	anonymous-after-profile	allRows	all	55 matched
+51.0	@IsTest	allRows	all	55 matched
+52.0	anonymous	comma.ListLabel__c	Birch_East	OK
+52.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+52.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.ListLabel__c	null	OK
+52.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.Name__c	null	OK
+52.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+52.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.OtherLabel__c	null	OK
+52.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+52.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.QuotedLabel__c	null	OK
+52.0	anonymous	comma.QuotedName__c	Birch_East	OK
+52.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	comma.QuotedName__c	null	OK
+52.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	date.DateLocale__c	26	OK
+52.0	anonymous	date.DateLocale__c	27	OK
+52.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	date.DateOne__c	26	OK
+52.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	explicit	Care	true|true
+52.0	anonymous	explicit	Named_Individual	true|true
+52.0	anonymous	explicit	Named_Person	true|true
+52.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+52.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+52.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+52.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberPair__c	12.5	OK
+52.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberPair__c	67.25	OK
+52.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberQuoted__c	1234	OK
+52.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.Number__c	1	OK
+52.0	anonymous	number.Number__c	234	OK
+52.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+52.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+52.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+52.0	metadata	CommaProbe__c.Name__c	deploy	OK
+52.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+52.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+52.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+52.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+52.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+52.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+52.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+52.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+52.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+52.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+52.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+52.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+52.0	profile	personVisibilities	all	OK
+52.0	anonymous-after-profile	allRows	all	55 matched
+52.0	@IsTest	allRows	all	55 matched
+53.0	anonymous	comma.ListLabel__c	Birch_East	OK
+53.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+53.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.ListLabel__c	null	OK
+53.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.Name__c	null	OK
+53.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+53.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.OtherLabel__c	null	OK
+53.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+53.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.QuotedLabel__c	null	OK
+53.0	anonymous	comma.QuotedName__c	Birch_East	OK
+53.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	comma.QuotedName__c	null	OK
+53.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	date.DateLocale__c	26	OK
+53.0	anonymous	date.DateLocale__c	27	OK
+53.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	date.DateOne__c	26	OK
+53.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	explicit	Care	true|true
+53.0	anonymous	explicit	Named_Individual	true|true
+53.0	anonymous	explicit	Named_Person	true|true
+53.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+53.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+53.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+53.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberPair__c	12.5	OK
+53.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberPair__c	67.25	OK
+53.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberQuoted__c	1234	OK
+53.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.Number__c	1	OK
+53.0	anonymous	number.Number__c	234	OK
+53.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+53.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+53.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+53.0	metadata	CommaProbe__c.Name__c	deploy	OK
+53.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+53.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+53.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+53.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+53.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+53.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+53.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+53.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+53.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+53.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+53.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+53.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+53.0	profile	personVisibilities	all	OK
+53.0	anonymous-after-profile	allRows	all	55 matched
+53.0	@IsTest	allRows	all	55 matched
+54.0	anonymous	comma.ListLabel__c	Birch_East	OK
+54.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+54.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.ListLabel__c	null	OK
+54.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.Name__c	null	OK
+54.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+54.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.OtherLabel__c	null	OK
+54.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+54.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.QuotedLabel__c	null	OK
+54.0	anonymous	comma.QuotedName__c	Birch_East	OK
+54.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	comma.QuotedName__c	null	OK
+54.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	date.DateLocale__c	26	OK
+54.0	anonymous	date.DateLocale__c	27	OK
+54.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	date.DateOne__c	26	OK
+54.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	explicit	Care	true|true
+54.0	anonymous	explicit	Named_Individual	true|true
+54.0	anonymous	explicit	Named_Person	true|true
+54.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+54.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+54.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+54.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberPair__c	12.5	OK
+54.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberPair__c	67.25	OK
+54.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberQuoted__c	1234	OK
+54.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.Number__c	1	OK
+54.0	anonymous	number.Number__c	234	OK
+54.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+54.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+54.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+54.0	metadata	CommaProbe__c.Name__c	deploy	OK
+54.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+54.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+54.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+54.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+54.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+54.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+54.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+54.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+54.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+54.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+54.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+54.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+54.0	profile	personVisibilities	all	OK
+54.0	anonymous-after-profile	allRows	all	55 matched
+54.0	@IsTest	allRows	all	55 matched
+55.0	anonymous	comma.ListLabel__c	Birch_East	OK
+55.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+55.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.ListLabel__c	null	OK
+55.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.Name__c	null	OK
+55.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+55.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.OtherLabel__c	null	OK
+55.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+55.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.QuotedLabel__c	null	OK
+55.0	anonymous	comma.QuotedName__c	Birch_East	OK
+55.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	comma.QuotedName__c	null	OK
+55.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	date.DateLocale__c	26	OK
+55.0	anonymous	date.DateLocale__c	27	OK
+55.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	date.DateOne__c	26	OK
+55.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	explicit	Care	true|true
+55.0	anonymous	explicit	Named_Individual	true|true
+55.0	anonymous	explicit	Named_Person	true|true
+55.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+55.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+55.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+55.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberPair__c	12.5	OK
+55.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberPair__c	67.25	OK
+55.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberQuoted__c	1234	OK
+55.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.Number__c	1	OK
+55.0	anonymous	number.Number__c	234	OK
+55.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+55.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+55.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+55.0	metadata	CommaProbe__c.Name__c	deploy	OK
+55.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+55.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+55.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+55.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+55.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+55.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+55.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+55.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+55.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+55.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+55.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+55.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+55.0	profile	personVisibilities	all	OK
+55.0	anonymous-after-profile	allRows	all	55 matched
+55.0	@IsTest	allRows	all	55 matched
+56.0	anonymous	comma.ListLabel__c	Birch_East	OK
+56.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+56.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.ListLabel__c	null	OK
+56.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.Name__c	null	OK
+56.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+56.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.OtherLabel__c	null	OK
+56.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+56.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.QuotedLabel__c	null	OK
+56.0	anonymous	comma.QuotedName__c	Birch_East	OK
+56.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	comma.QuotedName__c	null	OK
+56.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	date.DateLocale__c	26	OK
+56.0	anonymous	date.DateLocale__c	27	OK
+56.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	date.DateOne__c	26	OK
+56.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	explicit	Care	true|true
+56.0	anonymous	explicit	Named_Individual	true|true
+56.0	anonymous	explicit	Named_Person	true|true
+56.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+56.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+56.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+56.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberPair__c	12.5	OK
+56.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberPair__c	67.25	OK
+56.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberQuoted__c	1234	OK
+56.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.Number__c	1	OK
+56.0	anonymous	number.Number__c	234	OK
+56.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+56.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+56.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+56.0	metadata	CommaProbe__c.Name__c	deploy	OK
+56.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+56.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+56.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+56.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+56.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+56.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+56.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+56.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+56.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+56.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+56.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+56.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+56.0	profile	personVisibilities	all	OK
+56.0	anonymous-after-profile	allRows	all	55 matched
+56.0	@IsTest	allRows	all	55 matched
+57.0	anonymous	comma.ListLabel__c	Birch_East	OK
+57.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+57.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.ListLabel__c	null	OK
+57.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.Name__c	null	OK
+57.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+57.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.OtherLabel__c	null	OK
+57.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+57.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.QuotedLabel__c	null	OK
+57.0	anonymous	comma.QuotedName__c	Birch_East	OK
+57.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	comma.QuotedName__c	null	OK
+57.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	date.DateLocale__c	26	OK
+57.0	anonymous	date.DateLocale__c	27	OK
+57.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	date.DateOne__c	26	OK
+57.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	explicit	Care	true|true
+57.0	anonymous	explicit	Named_Individual	true|true
+57.0	anonymous	explicit	Named_Person	true|true
+57.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+57.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+57.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+57.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberPair__c	12.5	OK
+57.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberPair__c	67.25	OK
+57.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberQuoted__c	1234	OK
+57.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.Number__c	1	OK
+57.0	anonymous	number.Number__c	234	OK
+57.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+57.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+57.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+57.0	metadata	CommaProbe__c.Name__c	deploy	OK
+57.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+57.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+57.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+57.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+57.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+57.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+57.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+57.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+57.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+57.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+57.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+57.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+57.0	profile	personVisibilities	all	OK
+57.0	anonymous-after-profile	allRows	all	55 matched
+57.0	@IsTest	allRows	all	55 matched
+58.0	anonymous	comma.ListLabel__c	Birch_East	OK
+58.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+58.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.ListLabel__c	null	OK
+58.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.Name__c	null	OK
+58.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+58.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.OtherLabel__c	null	OK
+58.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+58.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.QuotedLabel__c	null	OK
+58.0	anonymous	comma.QuotedName__c	Birch_East	OK
+58.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	comma.QuotedName__c	null	OK
+58.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	date.DateLocale__c	26	OK
+58.0	anonymous	date.DateLocale__c	27	OK
+58.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	date.DateOne__c	26	OK
+58.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	explicit	Care	true|true
+58.0	anonymous	explicit	Named_Individual	true|true
+58.0	anonymous	explicit	Named_Person	true|true
+58.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+58.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+58.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+58.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberPair__c	12.5	OK
+58.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberPair__c	67.25	OK
+58.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberQuoted__c	1234	OK
+58.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.Number__c	1	OK
+58.0	anonymous	number.Number__c	234	OK
+58.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+58.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+58.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+58.0	metadata	CommaProbe__c.Name__c	deploy	OK
+58.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+58.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+58.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+58.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+58.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+58.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+58.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+58.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+58.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+58.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+58.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+58.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+58.0	profile	personVisibilities	all	OK
+58.0	anonymous-after-profile	allRows	all	55 matched
+58.0	@IsTest	allRows	all	55 matched
+59.0	anonymous	comma.ListLabel__c	Birch_East	OK
+59.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+59.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.ListLabel__c	null	OK
+59.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.Name__c	null	OK
+59.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+59.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.OtherLabel__c	null	OK
+59.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+59.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.QuotedLabel__c	null	OK
+59.0	anonymous	comma.QuotedName__c	Birch_East	OK
+59.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	comma.QuotedName__c	null	OK
+59.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	date.DateLocale__c	26	OK
+59.0	anonymous	date.DateLocale__c	27	OK
+59.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	date.DateOne__c	26	OK
+59.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	explicit	Care	true|true
+59.0	anonymous	explicit	Named_Individual	true|true
+59.0	anonymous	explicit	Named_Person	true|true
+59.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+59.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+59.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+59.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberPair__c	12.5	OK
+59.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberPair__c	67.25	OK
+59.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberQuoted__c	1234	OK
+59.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.Number__c	1	OK
+59.0	anonymous	number.Number__c	234	OK
+59.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+59.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+59.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+59.0	metadata	CommaProbe__c.Name__c	deploy	OK
+59.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+59.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+59.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+59.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+59.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+59.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+59.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+59.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+59.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+59.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+59.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+59.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+59.0	profile	personVisibilities	all	OK
+59.0	anonymous-after-profile	allRows	all	55 matched
+59.0	@IsTest	allRows	all	55 matched
+60.0	anonymous	comma.ListLabel__c	Birch_East	OK
+60.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+60.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.ListLabel__c	null	OK
+60.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.Name__c	null	OK
+60.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+60.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.OtherLabel__c	null	OK
+60.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+60.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.QuotedLabel__c	null	OK
+60.0	anonymous	comma.QuotedName__c	Birch_East	OK
+60.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	comma.QuotedName__c	null	OK
+60.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	date.DateLocale__c	26	OK
+60.0	anonymous	date.DateLocale__c	27	OK
+60.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	date.DateOne__c	26	OK
+60.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	explicit	Care	true|true
+60.0	anonymous	explicit	Named_Individual	true|true
+60.0	anonymous	explicit	Named_Person	true|true
+60.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+60.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+60.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+60.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberPair__c	12.5	OK
+60.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberPair__c	67.25	OK
+60.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberQuoted__c	1234	OK
+60.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.Number__c	1	OK
+60.0	anonymous	number.Number__c	234	OK
+60.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+60.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+60.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+60.0	metadata	CommaProbe__c.Name__c	deploy	OK
+60.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+60.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+60.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+60.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+60.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+60.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+60.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+60.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+60.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+60.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+60.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+60.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+60.0	profile	personVisibilities	all	OK
+60.0	anonymous-after-profile	allRows	all	55 matched
+60.0	@IsTest	allRows	all	55 matched
+61.0	anonymous	comma.ListLabel__c	Birch_East	OK
+61.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+61.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.ListLabel__c	null	OK
+61.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.Name__c	null	OK
+61.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+61.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.OtherLabel__c	null	OK
+61.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+61.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.QuotedLabel__c	null	OK
+61.0	anonymous	comma.QuotedName__c	Birch_East	OK
+61.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	comma.QuotedName__c	null	OK
+61.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	date.DateLocale__c	26	OK
+61.0	anonymous	date.DateLocale__c	27	OK
+61.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	date.DateOne__c	26	OK
+61.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	explicit	Care	true|true
+61.0	anonymous	explicit	Named_Individual	true|true
+61.0	anonymous	explicit	Named_Person	true|true
+61.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+61.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+61.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+61.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberPair__c	12.5	OK
+61.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberPair__c	67.25	OK
+61.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberQuoted__c	1234	OK
+61.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.Number__c	1	OK
+61.0	anonymous	number.Number__c	234	OK
+61.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+61.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+61.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+61.0	metadata	CommaProbe__c.Name__c	deploy	OK
+61.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+61.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+61.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+61.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+61.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+61.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+61.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+61.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+61.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+61.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+61.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+61.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+61.0	profile	personVisibilities	all	OK
+61.0	anonymous-after-profile	allRows	all	55 matched
+61.0	@IsTest	allRows	all	55 matched
 62.0	anonymous	comma.ListLabel__c	Birch_East	OK
 62.0	anonymous	comma.ListLabel__c	Cedar_West	OK
 62.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
@@ -54,6 +930,316 @@ api	route	case	input	outcome
 62.0	anonymous	number.Number__c	234	OK
 62.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
 62.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+62.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+62.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+62.0	metadata	CommaProbe__c.Name__c	deploy	OK
+62.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+62.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+62.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 10/26/2026)
+62.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 10/26/2026)
+62.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+62.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+62.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+62.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+62.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+62.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+62.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+62.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+62.0	profile	personVisibilities	all	OK
+62.0	anonymous-after-profile	allRows	all	55 matched
+62.0	@IsTest	allRows	all	55 matched
+63.0	anonymous	comma.ListLabel__c	Birch_East	OK
+63.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+63.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.ListLabel__c	null	OK
+63.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.Name__c	null	OK
+63.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+63.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.OtherLabel__c	null	OK
+63.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+63.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.QuotedLabel__c	null	OK
+63.0	anonymous	comma.QuotedName__c	Birch_East	OK
+63.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	comma.QuotedName__c	null	OK
+63.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	date.DateLocale__c	26	OK
+63.0	anonymous	date.DateLocale__c	27	OK
+63.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	date.DateOne__c	26	OK
+63.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	explicit	Care	true|true
+63.0	anonymous	explicit	Named_Individual	true|true
+63.0	anonymous	explicit	Named_Person	true|true
+63.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+63.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+63.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+63.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberPair__c	12.5	OK
+63.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberPair__c	67.25	OK
+63.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberQuoted__c	1234	OK
+63.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.Number__c	1	OK
+63.0	anonymous	number.Number__c	234	OK
+63.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+63.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+63.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+63.0	metadata	CommaProbe__c.Name__c	deploy	OK
+63.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+63.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+63.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+63.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+63.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+63.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+63.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+63.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+63.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+63.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+63.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+63.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+63.0	profile	personVisibilities	all	OK
+63.0	anonymous-after-profile	allRows	all	55 matched
+63.0	@IsTest	allRows	all	55 matched
+64.0	anonymous	comma.ListLabel__c	Birch_East	OK
+64.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+64.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.ListLabel__c	null	OK
+64.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.Name__c	null	OK
+64.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+64.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.OtherLabel__c	null	OK
+64.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+64.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.QuotedLabel__c	null	OK
+64.0	anonymous	comma.QuotedName__c	Birch_East	OK
+64.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	comma.QuotedName__c	null	OK
+64.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	date.DateLocale__c	26	OK
+64.0	anonymous	date.DateLocale__c	27	OK
+64.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	date.DateOne__c	26	OK
+64.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	explicit	Care	true|true
+64.0	anonymous	explicit	Named_Individual	true|true
+64.0	anonymous	explicit	Named_Person	true|true
+64.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+64.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+64.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+64.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberPair__c	12.5	OK
+64.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberPair__c	67.25	OK
+64.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberQuoted__c	1234	OK
+64.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.Number__c	1	OK
+64.0	anonymous	number.Number__c	234	OK
+64.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+64.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+64.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+64.0	metadata	CommaProbe__c.Name__c	deploy	OK
+64.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+64.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+64.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+64.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+64.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+64.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+64.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+64.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+64.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+64.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+64.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+64.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+64.0	profile	personVisibilities	all	OK
+64.0	anonymous-after-profile	allRows	all	55 matched
+64.0	@IsTest	allRows	all	55 matched
+65.0	anonymous	comma.ListLabel__c	Birch_East	OK
+65.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+65.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.ListLabel__c	null	OK
+65.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.Name__c	null	OK
+65.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+65.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.OtherLabel__c	null	OK
+65.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+65.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.QuotedLabel__c	null	OK
+65.0	anonymous	comma.QuotedName__c	Birch_East	OK
+65.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	comma.QuotedName__c	null	OK
+65.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	date.DateLocale__c	26	OK
+65.0	anonymous	date.DateLocale__c	27	OK
+65.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	date.DateOne__c	26	OK
+65.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	explicit	Care	true|true
+65.0	anonymous	explicit	Named_Individual	true|true
+65.0	anonymous	explicit	Named_Person	true|true
+65.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+65.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+65.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+65.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberPair__c	12.5	OK
+65.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberPair__c	67.25	OK
+65.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberQuoted__c	1234	OK
+65.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.Number__c	1	OK
+65.0	anonymous	number.Number__c	234	OK
+65.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+65.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+65.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+65.0	metadata	CommaProbe__c.Name__c	deploy	OK
+65.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+65.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+65.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+65.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+65.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+65.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+65.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+65.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+65.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+65.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+65.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+65.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+65.0	profile	personVisibilities	all	OK
+65.0	anonymous-after-profile	allRows	all	55 matched
+65.0	@IsTest	allRows	all	55 matched
+66.0	anonymous	comma.ListLabel__c	Birch_East	OK
+66.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+66.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.ListLabel__c	null	OK
+66.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.Name__c	null	OK
+66.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+66.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.OtherLabel__c	null	OK
+66.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+66.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.QuotedLabel__c	null	OK
+66.0	anonymous	comma.QuotedName__c	Birch_East	OK
+66.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	comma.QuotedName__c	null	OK
+66.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	date.DateLocale__c	26	OK
+66.0	anonymous	date.DateLocale__c	27	OK
+66.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	date.DateOne__c	26	OK
+66.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	explicit	Care	true|true
+66.0	anonymous	explicit	Named_Individual	true|true
+66.0	anonymous	explicit	Named_Person	true|true
+66.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+66.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+66.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+66.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberPair__c	12.5	OK
+66.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberPair__c	67.25	OK
+66.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberQuoted__c	1234	OK
+66.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.Number__c	1	OK
+66.0	anonymous	number.Number__c	234	OK
+66.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+66.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+66.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+66.0	metadata	CommaProbe__c.Name__c	deploy	OK
+66.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+66.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+66.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+66.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+66.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+66.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+66.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+66.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+66.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+66.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+66.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+66.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+66.0	profile	personVisibilities	all	OK
+66.0	anonymous-after-profile	allRows	all	55 matched
+66.0	@IsTest	allRows	all	55 matched
 67.0	anonymous	comma.ListLabel__c	Birch_East	OK
 67.0	anonymous	comma.ListLabel__c	Cedar_West	OK
 67.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
@@ -109,15 +1295,6 @@ api	route	case	input	outcome
 67.0	anonymous	number.Number__c	234	OK
 67.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
 67.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
-62.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
-62.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
-62.0	metadata	CommaProbe__c.Name__c	deploy	OK
-62.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
-62.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
-62.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 10/26/2026)
-62.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 10/26/2026)
-62.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
-62.0	metadata	LiteralProbe__c.Number__c	deploy	OK
 67.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
 67.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
 67.0	metadata	CommaProbe__c.Name__c	deploy	OK
@@ -127,21 +1304,85 @@ api	route	case	input	outcome
 67.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 10/26/2026)
 67.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
 67.0	metadata	LiteralProbe__c.Number__c	deploy	OK
-62.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
-62.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
 67.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
 67.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
-62.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
-62.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
-62.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
 67.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
 67.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
 67.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
-62.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
 67.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
-62.0	profile	personVisibilities	all	OK
-62.0	anonymous-after-profile	allRows	all	55 matched
-62.0	@IsTest	allRows	all	55 matched
 67.0	profile	personVisibilities	all	OK
 67.0	anonymous-after-profile	allRows	all	55 matched
 67.0	@IsTest	allRows	all	55 matched
+68.0	anonymous	comma.ListLabel__c	Birch_East	OK
+68.0	anonymous	comma.ListLabel__c	Cedar_West	OK
+68.0	anonymous	comma.ListLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.ListLabel__c	null	OK
+68.0	anonymous	comma.Name__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.Name__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.Name__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.Name__c	null	OK
+68.0	anonymous	comma.OtherLabel__c	Birch_East	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.OtherLabel__c	Cedar_West	OK
+68.0	anonymous	comma.OtherLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.OtherLabel__c	null	OK
+68.0	anonymous	comma.QuotedLabel__c	Birch_East	OK
+68.0	anonymous	comma.QuotedLabel__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.QuotedLabel__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.QuotedLabel__c	null	OK
+68.0	anonymous	comma.QuotedName__c	Birch_East	OK
+68.0	anonymous	comma.QuotedName__c	Cedar_West	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.QuotedName__c	Plain	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	comma.QuotedName__c	null	OK
+68.0	anonymous	date.DateLocale__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	date.DateLocale__c	26	OK
+68.0	anonymous	date.DateLocale__c	27	OK
+68.0	anonymous	date.DateLocale__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	date.DateOne__c	25	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	date.DateOne__c	26	OK
+68.0	anonymous	date.DateOne__c	27	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	date.DateOne__c	28	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	explicit	Care	true|true
+68.0	anonymous	explicit	Named_Individual	true|true
+68.0	anonymous	explicit	Named_Person	true|true
+68.0	anonymous	missingLastName	Care	REQUIRED_FIELD_MISSING
+68.0	anonymous	missingLastName	Named_Individual	REQUIRED_FIELD_MISSING
+68.0	anonymous	missingLastName	Named_Person	REQUIRED_FIELD_MISSING
+68.0	anonymous	number.NumberPair__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberPair__c	12.5	OK
+68.0	anonymous	number.NumberPair__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberPair__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberPair__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberPair__c	67.25	OK
+68.0	anonymous	number.NumberPair__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberQuoted__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberQuoted__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberQuoted__c	1234	OK
+68.0	anonymous	number.NumberQuoted__c	1	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberQuoted__c	234	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberQuoted__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.NumberQuoted__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.Number__c	12.56725	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.Number__c	12.5	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.Number__c	1234	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.Number__c	1	OK
+68.0	anonymous	number.Number__c	234	OK
+68.0	anonymous	number.Number__c	67.25	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	anonymous	number.Number__c	999	FIELD_FILTER_VALIDATION_EXCEPTION
+68.0	metadata	CommaProbe__c.Developer__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+68.0	metadata	CommaProbe__c.Label__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+68.0	metadata	CommaProbe__c.Name__c	deploy	OK
+68.0	metadata	CommaProbe__c.QuotedLabel__c	deploy	OK
+68.0	metadata	CommaProbe__c.QuotedName__c	deploy	OK
+68.0	metadata	LiteralProbe__c.DateText__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+68.0	metadata	LiteralProbe__c.Date__c	deploy	Invalid filter: Invalid date (Valid date format 12/2/2026)
+68.0	metadata	LiteralProbe__c.NumberPair__c	deploy	OK
+68.0	metadata	LiteralProbe__c.Number__c	deploy	OK
+68.0	metadata	CommaProbe__c.OtherLabel__c	deploy	OK
+68.0	metadata	CommaProbe__c.QuotedDeveloper__c	deploy	Invalid lookup filter: Syntax error.  Found 'end of formula'
+68.0	metadata	LiteralProbe__c.DateLocale__c	deploy	OK
+68.0	metadata	LiteralProbe__c.DateOne__c	deploy	OK
+68.0	metadata	LiteralProbe__c.NumberQuoted__c	deploy	OK
+68.0	metadata	CommaProbe__c.ListLabel__c	deploy	OK
+68.0	profile	personVisibilities	all	OK
+68.0	anonymous-after-profile	allRows	all	55 matched
+68.0	@IsTest	allRows	all	55 matched

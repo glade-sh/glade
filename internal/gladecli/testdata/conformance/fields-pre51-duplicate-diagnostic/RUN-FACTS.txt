@@ -5,3 +5,11 @@ Inputs: cases.tsv and the unchanged Apex sources. Each saved source uses the API
 Observation: org.tsv preserves the original route, normalized result, and all captured diagnostic fields.
 Boundary: API 50.0 rejects FIELDS itself; at 51.0 the unbounded FIELDS contract supplies the rejection.
 Replay: metadata-deploy uses glade check --json; test-deploy uses the selected-class glade test --json compile failure.
+
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Submitted each saved class or class pair with versioned metadata. Collected component failures from each terminal deployment, retaining the diagnostic fields used by its original route.
+New observations: 51
+Merged org.tsv SHA-256: 97a9f377c6aae1b7cfa8a2cabb732bfb04e78205d928ac70dddc40daa1068f75
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.

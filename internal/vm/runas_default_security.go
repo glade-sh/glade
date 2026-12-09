@@ -198,7 +198,7 @@ func undeleteGrantFailure(record Value) dml.Result {
 // the required grant raise SecurityException through API 57 and TypeException
 // from 58. Upsert reports the inaccessible fields in a DmlException. See the
 // sharing_access_modes d1 rows and C137_353-359/374-380 for read-only grants.
-func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, allowLegacyUndelete bool) error {
+func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndeleteInput bool) error {
 	switch op {
 	case "insert", "update", "delete", "upsert", "undelete":
 	default:
@@ -206,14 +206,14 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, allowLegacyUn
 	}
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	minVersion := apexversion.MinSourceMajor
-	if op == "undelete" && !allowLegacyUndelete {
+	if op == "undelete" && !legacyUndeleteInput {
 		minVersion = 62
 	}
 	if !vm.explicitRunAsDMLContext() || !apexversion.AtLeast(version, minVersion) {
 		return nil
 	}
-	// The pre-62 captures cover a scalar statement or one ID in an explicit
-	// all-or-none Database.undelete call on an ordinary custom object.
+	// Legacy captures cover a scalar statement and a singleton ID list
+	// passed to Database.undelete with an explicit allOrNone argument on an ordinary custom object.
 	legacyUndelete := op == "undelete" && apexversion.Before(version, 62)
 	records := dmlAccessRecords(value)
 	if len(records) == 0 || legacyUndelete && len(records) != 1 {
@@ -265,11 +265,16 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, allowLegacyUn
 // text (an upsert of a new record names INSERT); delete rows carry
 // DELETE_FAILED. An unreadable object fails insert rows with the denied-entity
 // text (C137_198/240, d1_10). Mixed lists keep the old path.
-func (vm *VM) explicitRunAsPartialFailures(op string, value Value) ([]dml.Result, bool) {
+func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOrNoneIDList bool) ([]dml.Result, bool) {
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	if !vm.explicitRunAsDMLContext() {
 		return nil, false
 	}
+	// API 50–58 explicit delivery can drain a subscriber job as the runAs
+	// user. The denied entity CRUD is reported per row (g2p_events/org.tsv:59).
+	legacySubscriber := vm.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber &&
+		(vm.currentAsyncKind == "Future" || vm.currentAsyncKind == "Queueable") &&
+		(op == "insert" || op == "update") && (apexversion.Range{Since: 50, Until: 59}).Allows(version)
 	records := dmlAccessRecords(value)
 	if len(records) == 0 {
 		return nil, false
@@ -292,13 +297,13 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value) ([]dml.Result
 			return nil, false
 		}
 		if !vm.currentUserObjectPermission(canonical, "isAccessible") {
-			if op != "insert" {
+			if op != "insert" && !legacySubscriber {
 				return nil, false
 			}
 			results[i] = dml.Result{Error: fmt.Sprintf("Access to entity '%s' denied", canonical), StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
 			continue
 		}
-		if _, denied := vm.explicitRunAsMissingGrant(op, record); !denied {
+		if _, denied := vm.explicitRunAsMissingGrant(op, record); legacySubscriber || !denied {
 			return nil, false
 		}
 		switch op {
@@ -310,7 +315,9 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value) ([]dml.Result
 			text, _ := idValueText(id)
 			results[i] = dml.Result{ID: storage.ID(text), Error: fmt.Sprintf("DML operation DELETE not allowed on %s", canonical), StatusCode: "DELETE_FAILED"}
 		case "undelete":
-			if !apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 62) {
+			// Before API 62 the saved partial undelete probe supplies a single
+			// custom-object ID and an explicit allOrNone argument.
+			if apexversion.Before(version, 62) && !(explicitAllOrNoneIDList && len(records) == 1 && vm.ordinaryCustomPermissionObject(canonical)) {
 				return nil, false
 			}
 			results[i] = undeleteGrantFailure(record)

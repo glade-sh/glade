@@ -63,15 +63,7 @@ func TestFlowActionCollectionOpsSOAPRoute(t *testing.T) {
 				t.Fatal(err)
 			}
 			rec := httptest.NewRecorder()
-			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/00DLOCAL000000001", strings.NewReader(soapEnvelope("<apex:executeAnonymous><apex:String>"+escaped.String()+"</apex:String></apex:executeAnonymous>"))))
-			// SOAP uses the REST endpoint version inventory; 62.0 is not a
-			// supported endpoint even though 62.0 Apex is supported elsewhere.
-			if api == "62.0" {
-				if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "sf:INVALID_VERSION") || !strings.Contains(rec.Body.String(), "unsupported API version 62.0") {
-					t.Fatalf("API 62 SOAP boundary: %d %s", rec.Code, rec.Body.String())
-				}
-				return
-			}
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/00DLOCAL000000001", strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+escaped.String()+"</apex:String></apex:executeAnonymous>"))))
 			if rec.Code != http.StatusOK {
 				t.Fatalf("status %d: %s", rec.Code, rec.Body.String())
 			}

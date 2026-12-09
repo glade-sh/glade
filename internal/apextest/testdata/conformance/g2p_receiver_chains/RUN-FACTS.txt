@@ -1,0 +1,8 @@
+Native Salesforce capture on 2026-12-02 UTC using a fresh disposable scratch org.
+API versions 50.0 through 68.0 inclusive. Sources are synthetic.
+Anonymous sources ran using versioned Tooling REST executeAnonymous.
+Named and @IsTest sources compiled in check-only Metadata ApexClass deployments.
+Transport, package, and class metadata versions were pinned to each row API.
+Datetime and Object receiver variants use the same chain in both expression positions.
+Rows retain compiler success, failure message, line, and column.
+The scratch org used for these observations was deleted. Deletion was verified against its owning Dev Hub.

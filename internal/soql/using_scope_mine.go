@@ -17,6 +17,8 @@ type ExecutionContext struct {
 	RESTProjection bool
 	// SeparateRelationshipIDs keeps parent identity out of projected fields.
 	SeparateRelationshipIDs bool
+	// SourceRecordIDs restricts a query handle refresh to its captured storage keys.
+	SourceRecordIDs []storage.ID
 	// Locale is the user's LocaleSidKey for collation and field case rules.
 	Locale         string
 	textComparator *textComparator

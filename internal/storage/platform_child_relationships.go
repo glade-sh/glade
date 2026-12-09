@@ -291,6 +291,22 @@ func IsVersionedPlatformChildRelationship(parent, child, field string) bool {
 	return false
 }
 
+// CustomPlatformChildFieldVisible applies the Apex source floor to the resolved
+// platform field. An authored relationship can use the same relationship name.
+func CustomPlatformChildFieldVisible(parent, child, field, api string) bool {
+	if strings.HasSuffix(strings.ToLower(parent), "__c") {
+		switch child {
+		case "ApprovalSubmission", "ApprovalWorkItem":
+			return field != "RelatedRecordId" || !apexversion.Before(api, 62)
+		case "FlowOrchestrationWorkItem":
+			return field != "RelatedRecordId" || !apexversion.Before(api, 54)
+		case "UserDefinedLabelAssignment":
+			return field != "ItemId" || !apexversion.Before(api, 54)
+		}
+	}
+	return true
+}
+
 // PlatformChildRelationshipAvailableAtVersion applies the same source boundary
 // when an edge is already present in a loaded or persisted schema. It
 // compares the edge name without installing either object.

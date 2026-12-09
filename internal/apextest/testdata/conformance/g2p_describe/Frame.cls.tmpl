@@ -1,0 +1,9 @@
+public class G2DFrame{{.Object}}{{.Version}} {
+    public static String read() {
+        Map<String, Schema.SObjectField> fields =
+            Schema.getGlobalDescribe().get('{{.Object}}').getDescribe().fields.getMap();
+        List<String> names = new List<String>();
+        for (String field : fields.keySet()) names.add(field);
+        return String.join(names, ',');
+    }
+}

@@ -1,0 +1,4 @@
+Native Salesforce REST capture on one disposable scratch org.
+Started (UTC) 2026-12-02T13:31:20+00:00
+2979, 2980, 2981, 2982; GET tooling discovery and queryAll before/after deployment of 2003 owned StaticResources and 403 ApexPages, non-GET queryAll methods and headers, URL/header/continuation batch controls
+Synthetic resource names and IDs normalized. Authentication and instance-specific addresses omitted.

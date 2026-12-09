@@ -1,0 +1,3 @@
+Live Salesforce capture completed 2026-12-02T10:21:44+00:00.
+Same disposable Enterprise scratch org used for g2p_cart_state, with B2BCommerce and Communities enabled.
+Captured the unchanged synthetic class bodies under commerce_tax_price_controls and commerce_tax_calculator_missing_inputs. Metadata deployment, saved class API, and named test request all used 66.0. Deploy results and all named test method outcomes came from the Salesforce CLI JSON responses.

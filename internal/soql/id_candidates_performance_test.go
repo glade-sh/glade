@@ -94,7 +94,7 @@ func TestIDPointQueryResults(t *testing.T) {
 		{And: []Condition{{Field: "Name", Op: "=", Value: storage.StringValue("A")}, {Field: "Id", Op: "=", Value: storage.IDValue(id)}}},
 	}
 	for _, w := range ordinary {
-		got := candidateRecordIDs(obj, w, false)
+		got := candidateRecordIDs(org, obj, w, false, nil)
 		if len(got) != len(obj.Records) {
 			t.Fatalf("fallback altered candidate set: %+v => %v", w, got)
 		}

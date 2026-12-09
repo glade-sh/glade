@@ -23,3 +23,207 @@ api	case	route	outcome
 67.0	sameHelper	IsTest-assert	Pass
 67.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
 67.0	sameSafeObserve	IsTest-assert	Pass
+50.0	directBacking	IsTest-observe	Pass
+50.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+50.0	otherGetter	IsTest-observe	Pass
+50.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+50.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+50.0	directBacking	IsTest-assert	Pass
+50.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+50.0	otherGetter	IsTest-assert	Pass
+50.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+50.0	sameHelper	IsTest-assert	Pass
+50.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+50.0	sameSafeObserve	IsTest-assert	Pass
+51.0	directBacking	IsTest-observe	Pass
+51.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+51.0	otherGetter	IsTest-observe	Pass
+51.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+51.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+51.0	directBacking	IsTest-assert	Pass
+51.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+51.0	otherGetter	IsTest-assert	Pass
+51.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+51.0	sameHelper	IsTest-assert	Pass
+51.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+51.0	sameSafeObserve	IsTest-assert	Pass
+52.0	directBacking	IsTest-observe	Pass
+52.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+52.0	otherGetter	IsTest-observe	Pass
+52.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+52.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+52.0	directBacking	IsTest-assert	Pass
+52.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+52.0	otherGetter	IsTest-assert	Pass
+52.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+52.0	sameHelper	IsTest-assert	Pass
+52.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+52.0	sameSafeObserve	IsTest-assert	Pass
+53.0	directBacking	IsTest-observe	Pass
+53.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+53.0	otherGetter	IsTest-observe	Pass
+53.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+53.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+53.0	directBacking	IsTest-assert	Pass
+53.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+53.0	otherGetter	IsTest-assert	Pass
+53.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+53.0	sameHelper	IsTest-assert	Pass
+53.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+53.0	sameSafeObserve	IsTest-assert	Pass
+54.0	directBacking	IsTest-observe	Pass
+54.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+54.0	otherGetter	IsTest-observe	Pass
+54.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+54.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+54.0	directBacking	IsTest-assert	Pass
+54.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+54.0	otherGetter	IsTest-assert	Pass
+54.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+54.0	sameHelper	IsTest-assert	Pass
+54.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+54.0	sameSafeObserve	IsTest-assert	Pass
+55.0	directBacking	IsTest-observe	Pass
+55.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+55.0	otherGetter	IsTest-observe	Pass
+55.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+55.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+55.0	directBacking	IsTest-assert	Pass
+55.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+55.0	otherGetter	IsTest-assert	Pass
+55.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+55.0	sameHelper	IsTest-assert	Pass
+55.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+55.0	sameSafeObserve	IsTest-assert	Pass
+56.0	directBacking	IsTest-observe	Pass
+56.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+56.0	otherGetter	IsTest-observe	Pass
+56.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+56.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+56.0	directBacking	IsTest-assert	Pass
+56.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+56.0	otherGetter	IsTest-assert	Pass
+56.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+56.0	sameHelper	IsTest-assert	Pass
+56.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+56.0	sameSafeObserve	IsTest-assert	Pass
+57.0	directBacking	IsTest-observe	Pass
+57.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+57.0	otherGetter	IsTest-observe	Pass
+57.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+57.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+57.0	directBacking	IsTest-assert	Pass
+57.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+57.0	otherGetter	IsTest-assert	Pass
+57.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+57.0	sameHelper	IsTest-assert	Pass
+57.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+57.0	sameSafeObserve	IsTest-assert	Pass
+58.0	directBacking	IsTest-observe	Pass
+58.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+58.0	otherGetter	IsTest-observe	Pass
+58.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+58.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+58.0	directBacking	IsTest-assert	Pass
+58.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+58.0	otherGetter	IsTest-assert	Pass
+58.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+58.0	sameHelper	IsTest-assert	Pass
+58.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+58.0	sameSafeObserve	IsTest-assert	Pass
+59.0	directBacking	IsTest-observe	Pass
+59.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+59.0	otherGetter	IsTest-observe	Pass
+59.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+59.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+59.0	directBacking	IsTest-assert	Pass
+59.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+59.0	otherGetter	IsTest-assert	Pass
+59.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+59.0	sameHelper	IsTest-assert	Pass
+59.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+59.0	sameSafeObserve	IsTest-assert	Pass
+60.0	directBacking	IsTest-observe	Pass
+60.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+60.0	otherGetter	IsTest-observe	Pass
+60.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+60.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+60.0	directBacking	IsTest-assert	Pass
+60.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+60.0	otherGetter	IsTest-assert	Pass
+60.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+60.0	sameHelper	IsTest-assert	Pass
+60.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+60.0	sameSafeObserve	IsTest-assert	Pass
+61.0	directBacking	IsTest-observe	Pass
+61.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+61.0	otherGetter	IsTest-observe	Pass
+61.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+61.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+61.0	directBacking	IsTest-assert	Pass
+61.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+61.0	otherGetter	IsTest-assert	Pass
+61.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+61.0	sameHelper	IsTest-assert	Pass
+61.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+61.0	sameSafeObserve	IsTest-assert	Pass
+63.0	directBacking	IsTest-observe	Pass
+63.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+63.0	otherGetter	IsTest-observe	Pass
+63.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+63.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+63.0	directBacking	IsTest-assert	Pass
+63.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+63.0	otherGetter	IsTest-assert	Pass
+63.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+63.0	sameHelper	IsTest-assert	Pass
+63.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+63.0	sameSafeObserve	IsTest-assert	Pass
+64.0	directBacking	IsTest-observe	Pass
+64.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+64.0	otherGetter	IsTest-observe	Pass
+64.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+64.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+64.0	directBacking	IsTest-assert	Pass
+64.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+64.0	otherGetter	IsTest-assert	Pass
+64.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+64.0	sameHelper	IsTest-assert	Pass
+64.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+64.0	sameSafeObserve	IsTest-assert	Pass
+65.0	directBacking	IsTest-observe	Pass
+65.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+65.0	otherGetter	IsTest-observe	Pass
+65.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+65.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+65.0	directBacking	IsTest-assert	Pass
+65.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+65.0	otherGetter	IsTest-assert	Pass
+65.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+65.0	sameHelper	IsTest-assert	Pass
+65.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+65.0	sameSafeObserve	IsTest-assert	Pass
+66.0	directBacking	IsTest-observe	Pass
+66.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+66.0	otherGetter	IsTest-observe	Pass
+66.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+66.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+66.0	directBacking	IsTest-assert	Pass
+66.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+66.0	otherGetter	IsTest-assert	Pass
+66.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+66.0	sameHelper	IsTest-assert	Pass
+66.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+66.0	sameSafeObserve	IsTest-assert	Pass
+68.0	directBacking	IsTest-observe	Pass
+68.0	nullReject	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+68.0	otherGetter	IsTest-observe	Pass
+68.0	sameMember	IsTest-observe	Fail; System.NullPointerException: Attempt to de-reference a null object
+68.0	sameSafeObserve	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: NULL|getters=0
+68.0	directBacking	IsTest-assert	Pass
+68.0	nullReject	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+68.0	otherGetter	IsTest-assert	Pass
+68.0	qualifiedSame	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+68.0	sameHelper	IsTest-assert	Pass
+68.0	sameMember	IsTest-assert	Fail; System.NullPointerException: Attempt to de-reference a null object
+68.0	sameSafeObserve	IsTest-assert	Pass

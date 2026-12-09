@@ -1,0 +1,12 @@
+{
+  "orgName": "Synthetic compatibility capture",
+  "edition": "Developer",
+  "features": [
+    "Knowledge"
+  ],
+  "settings": {
+    "knowledgeSettings": {
+      "enableKnowledge": true
+    }
+  }
+}

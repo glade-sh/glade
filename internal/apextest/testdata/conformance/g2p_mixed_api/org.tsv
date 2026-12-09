@@ -1,0 +1,199 @@
+case	run_api	source_api	helper_api	route	status	message
+savedClass	50.0	50.0	56.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	50.0	62.0	56.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	50.0	65.0	56.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	50.0	65.0	56.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	50.0	50.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	50.0	50.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	51.0	51.0	57.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	51.0	63.0	57.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	51.0	66.0	57.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	51.0	66.0	57.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	51.0	51.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	51.0	51.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	52.0	52.0	58.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	52.0	64.0	58.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	52.0	67.0	58.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	52.0	67.0	58.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	52.0	52.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	52.0	52.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	53.0	53.0	59.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	53.0	65.0	59.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	53.0	68.0	59.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	53.0	68.0	59.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	53.0	53.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	53.0	53.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	54.0	54.0	60.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	54.0	66.0	60.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	54.0	50.0	60.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	54.0	50.0	60.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	54.0	54.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	54.0	54.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	55.0	55.0	61.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	55.0	67.0	61.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	55.0	51.0	61.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	55.0	51.0	61.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	55.0	55.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	55.0	55.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	56.0	56.0	62.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	56.0	68.0	62.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	56.0	52.0	62.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	56.0	52.0	62.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	56.0	56.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	56.0	56.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	57.0	57.0	63.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	57.0	50.0	63.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	57.0	53.0	63.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	57.0	53.0	63.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	57.0	57.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	57.0	57.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	58.0	58.0	64.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	58.0	51.0	64.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	58.0	54.0	64.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	58.0	54.0	64.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	58.0	58.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	58.0	58.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	59.0	59.0	65.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	59.0	52.0	65.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	59.0	55.0	65.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	59.0	55.0	65.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	59.0	59.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	59.0	59.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	60.0	60.0	66.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	60.0	53.0	66.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	60.0	56.0	66.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	60.0	56.0	66.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	60.0	60.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	60.0	60.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	61.0	61.0	67.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	61.0	54.0	67.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	61.0	57.0	67.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	61.0	57.0	67.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	61.0	61.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	61.0	61.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+savedClass	62.0	62.0	68.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	62.0	55.0	68.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	62.0	58.0	68.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	62.0	58.0	68.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	62.0	62.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	62.0	62.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	62.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	62.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	62.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	62.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	62.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	62.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	62.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	62.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	62.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	62.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	62.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	62.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+savedClass	63.0	63.0	50.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	63.0	56.0	50.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	63.0	59.0	50.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	63.0	59.0	50.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	63.0	63.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	63.0	63.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	63.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	63.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	63.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	63.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	63.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	63.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	63.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	63.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	63.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	63.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	63.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	63.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+savedClass	64.0	64.0	51.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	64.0	57.0	51.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	64.0	60.0	51.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	64.0	60.0	51.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	64.0	64.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	64.0	64.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	64.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	64.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	64.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	64.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	64.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	64.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	64.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	64.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	64.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	64.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	64.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	64.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+savedClass	65.0	65.0	52.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	65.0	58.0	52.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	65.0	61.0	52.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	65.0	61.0	52.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	65.0	65.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	65.0	65.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	65.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	65.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	65.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	65.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	65.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	65.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	65.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	65.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	65.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	65.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	65.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	65.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+savedClass	66.0	66.0	53.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	66.0	59.0	53.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	66.0	62.0	53.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	66.0	62.0	53.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	66.0	66.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	66.0	66.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	66.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	66.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	66.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	66.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	66.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	66.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	66.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	66.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	66.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	66.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	66.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	66.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+savedClass	67.0	67.0	54.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	67.0	60.0	54.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	67.0	63.0	54.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	67.0	63.0	54.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	67.0	67.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	67.0	67.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	67.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	67.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	67.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	67.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	67.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	67.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	67.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	67.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	67.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	67.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	67.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	67.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+savedClass	68.0	68.0	55.0	class	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedTrigger	68.0	61.0	55.0	trigger	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedFuture	68.0	64.0	55.0	future	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+savedQueueable	68.0	64.0	55.0	queueable	Fail	System.AssertException: Assertion Failed: OBS|Fri|Fri|Fri|Friday|Friday|5/Fri|Fri|Fri|Friday|Friday|5
+dateNull	68.0	68.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+dateNullStrict	68.0	68.0		namespaced-istest	NOT-CAPTURABLE	No linked namespace in any configured Dev Hub
+single50	68.0	50.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single51	68.0	51.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single52	68.0	52.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single53	68.0	53.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single54	68.0	54.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single55	68.0	55.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single56	68.0	56.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single57	68.0	57.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single58	68.0	58.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single59	68.0	59.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single60	68.0	60.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7
+single61	68.0	61.0		istest	Fail	System.AssertException: Assertion Failed: OBS|7

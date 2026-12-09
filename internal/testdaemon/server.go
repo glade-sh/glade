@@ -349,7 +349,7 @@ func (s *Server) serveConn(ctx context.Context, conn net.Conn) error {
 	}
 	reader := bufio.NewReader(conn)
 	var request RequestV1
-	if err := decodeProtocolV1Frame(reader, &request); err != nil {
+	if err := readRequestV1(reader, &request); err != nil {
 		if clearErr := conn.SetReadDeadline(time.Time{}); clearErr != nil {
 			return fmt.Errorf("clear test daemon request read deadline: %w", clearErr)
 		}
@@ -363,15 +363,6 @@ func (s *Server) serveConn(ctx context.Context, conn net.Conn) error {
 	}
 	if err := conn.SetReadDeadline(time.Time{}); err != nil {
 		return fmt.Errorf("clear test daemon request read deadline: %w", err)
-	}
-	if err := validateProtocolVersionV1(request.Version); err != nil {
-		return writeServerResponseV1(conn, ResponseV1{
-			Version: ProtocolVersionV1,
-			Op:      OpError,
-			ID:      request.ID,
-			OK:      false,
-			Error:   err.Error(),
-		})
 	}
 	if request.Op != OpRun {
 		return writeServerResponseV1(conn, s.handleV1(ctx, request))

@@ -55,7 +55,7 @@ func TestQuotedSearchTermsRetainPhraseAndOperatorText(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if q.Expression == nil || q.Expression.Operator != "OR" || !reflect.DeepEqual(q.Terms, []sosl.SearchTerm{{Text: "Alpha Beta"}, {Text: "AND"}}) {
+	if q.Expression == nil || q.Expression.Operator != "OR" || !reflect.DeepEqual(q.Terms, []sosl.SearchTerm{{Text: "Alpha Beta", Quoted: true}, {Text: "AND", Quoted: true}}) {
 		t.Fatalf("query=%#v", q)
 	}
 }

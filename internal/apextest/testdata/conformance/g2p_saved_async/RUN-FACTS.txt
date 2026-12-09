@@ -1,0 +1,13 @@
+Source commit e791c9f5c224b65eee5ca5ce921a6c76b1497cea
+Source table advisor/oracle/neighbor-probes-r3/G6/observations.tsv
+Selected native column for R3G6-19, R3G6-21 and R3G6-22.
+Captured on 2026-11-26 in an Enterprise scratch org using versioned saved Apex tests.
+The capture receipt records scratch deletion and zero active records after deletion.
+The governor test reports observed values through a terminal G6| assertion.
+The setup class selects both methods. Its native column records each unhandled exception.
+LarchQueue.cls is shared with g10/committed_anonymous/r3g6.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 76 method/version pairs in this table.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

@@ -191,6 +191,10 @@ func (s *userModeAccessScan) selectField(objectName, expression string, aggregat
 		return
 	}
 	switch strings.ToUpper(name) {
+	case "TOLABEL":
+		if aggregate {
+			s.path(objectName, argument, userModeInvalidField, true)
+		}
 	case "FORMAT":
 		s.path(objectName, argument, userModeInvalidField, false)
 	case "COUNT", "SUM", "MIN", "MAX", "AVG", "COUNT_DISTINCT",
@@ -290,7 +294,7 @@ func (s *userModeAccessScan) filters(query soql.Query, objectName string, root b
 		}
 		// The secure-default Contact sort check applies to source columns.
 		if !function && root && !s.rootDenied && !soql.IsAggregateOrderAlias(query, order.Field) {
-			if denied := s.vm.ungrantedDefaultContactTextOrder(objectName, name); denied != "" {
+			if denied := s.vm.ungrantedDefaultContactOrderField(objectName, name); denied != "" {
 				s.add(userModeAccessRef{message: soql.MissingColumnMessage(name, objectName), object: objectName, field: denied})
 				continue
 			}
@@ -303,11 +307,10 @@ func (s *userModeAccessScan) filters(query soql.Query, objectName string, root b
 	}
 }
 
-// ungrantedDefaultContactTextOrder returns the canonical sort field if
-// secure defaults hide it from an ungranted administrator. Saved Apex
-// LaneHProbe nullOrder1 captures distinguish 66 from 67/68 and confirm that
-// assigning the field permission restores the query.
-func (vm *VM) ungrantedDefaultContactTextOrder(objectName, fieldName string) string {
+// ungrantedDefaultContactOrderField returns the canonical sort field if
+// secure defaults hide it from the administrator. Native Contact sort rows
+// deny ungranted text, external ID and lookup fields at APIs 67 and 68.
+func (vm *VM) ungrantedDefaultContactOrderField(objectName, fieldName string) string {
 	if !vm.adminStandardFLSRoute || vm.dynamicSOQLBindRoute != "Database.query" ||
 		vm.testContext == nil || vm.testContext.RunAsDepth != 0 ||
 		!(apexversion.Range{Since: 67, Until: 69}).Allows(vm.currentMethod.APIVersion) ||
@@ -315,8 +318,11 @@ func (vm *VM) ungrantedDefaultContactTextOrder(objectName, fieldName string) str
 		return ""
 	}
 	_, field, ok := vm.sObjectFieldDefinition(objectName, fieldName)
-	if !ok || field.Type != storage.FieldString || !strings.EqualFold(field.DisplayType, "STRING") ||
-		field.ExternalID || field.Formula != "" || vm.customFieldHasIntrinsicAccess(objectName, field.APIName) {
+	if !ok || field.Formula != "" || vm.customFieldHasIntrinsicAccess(objectName, field.APIName) {
+		return ""
+	}
+	text := field.Type == storage.FieldString && strings.EqualFold(field.DisplayType, "STRING")
+	if !text && field.Type != storage.FieldReference {
 		return ""
 	}
 	user := vm.fieldPermissionPrincipal()

@@ -6,9 +6,11 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"time"
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // capturedScorecardChildOmitted reports the catalog Scorecard children absent
@@ -49,14 +51,17 @@ func (s *Server) handleSObjects(w http.ResponseWriter, r *http.Request, version 
 	sort.Strings(names)
 	for _, name := range names {
 		object := org.Objects[name]
-		objects = append(objects, map[string]string{
-			"name":        name,
-			"label":       object.Definition.Label,
-			"keyPrefix":   object.Definition.KeyPrefix,
-			"url":         base + name,
-			"describe":    base + name + "/describe",
-			"recentItems": base + name + "/recent",
-		})
+		summary := map[string]string{
+			"name":      name,
+			"label":     object.Definition.Label,
+			"keyPrefix": object.Definition.KeyPrefix,
+			"url":       base + name,
+			"describe":  base + name + "/describe",
+		}
+		if name != "User" {
+			summary["recentItems"] = base + name + "/recent"
+		}
+		objects = append(objects, summary)
 	}
 	writeJSON(w, http.StatusOK, map[string]any{"encoding": "UTF-8", "maxBatchSize": 200, "sobjects": objects})
 }
@@ -78,10 +83,6 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 	objectName := parts[0]
 	switch {
 	case len(parts) == 2 && parts[1] == "describe" && r.Method == http.MethodGet:
-		if s.capturedKnowledgeArticleVersionAbsent(r, version, parts) {
-			writeSalesforceError(w, errUnknownObject)
-			return
-		}
 		capturedInventory := s.hasFinanceInventory(version)
 		object, ok := s.Org.Objects[objectName]
 		if !ok && capturedInventory && objectName == "FinanceTransaction" {
@@ -108,7 +109,13 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 				object.Definition.Fields["Status"] = status
 			}
 		}
+		if objectName == "User" && s.plainDeveloperRESTUsers() {
+			object.Definition = restUserDefinition(object.Definition, version)
+		}
 		payload := describePayload(object.Definition, s.Org)
+		if objectName == "User" || (objectName == "Account" && capturedRESTMajor(version) != 0 && s.Org.CapturedDeveloperShapeWithoutKnowledge()) {
+			payload["retrieveable"] = true
+		}
 		applyKnowledgeRESTPicklists(payload, object.Definition, version)
 		// REST membership uses its own captures, with shared Apex captures as fallback.
 		{
@@ -120,10 +127,24 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 				major, _ := apexversion.Major(api)
 				omittedPermissionField = storage.StandardPermissionDescribeOmission(profile, objectName, major)
 			}
+			// The plain Developer Account describes at APIs 50 through 68
+			// share the complete standard inventory and order captured at 62.
+			orderAPI := api
+			var accountFields map[string]bool
+			if objectName == "Account" && capturedRESTMajor(version) != 0 {
+				if profile, _ := storage.StandardDescribeCaptureProfile(s.Org.ResolvedFeaturesReadOnly()); profile == "P0" {
+					orderAPI = "62.0"
+					accountFields = make(map[string]bool)
+					storage.VisitStandardRESTDescribeFields(objectName, orderAPI, features, func(name string) { accountFields[name] = true })
+				}
+			}
 			fields := payload["fields"].([]map[string]any)
 			filtered := make([]map[string]any, 0, len(fields))
 			for _, field := range fields {
 				name := fmt.Sprint(field["name"])
+				if len(accountFields) > 0 && !accountFields[name] && !strings.Contains(name, "__") && !storage.StandardFieldPolicyPreservesConfiguredField(object.Definition, name) {
+					continue
+				}
 				if strings.EqualFold(name, omittedPermissionField) &&
 					!storage.StandardFieldPolicyPreservesConfiguredField(object.Definition, name) {
 					continue
@@ -131,11 +152,11 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 				if !storage.StandardRESTDescribeFieldVisible(objectName, name, api) {
 					continue
 				}
-				if capturedInventory {
-					source := object.Definition.Fields[name]
-					if financeInventoryField(object.Definition, source) {
-						field["type"] = strings.ToLower(source.DisplayType)
-					}
+				source := object.Definition.Fields[name]
+				if source.Type == storage.FieldBoolean || strings.EqualFold(source.DisplayType, "boolean") {
+					field["type"] = "boolean"
+				} else if capturedInventory && financeInventoryField(object.Definition, source) {
+					field["type"] = strings.ToLower(source.DisplayType)
 				}
 				filtered = append(filtered, field)
 			}
@@ -147,7 +168,12 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 					order[name] = len(order)
 				}
 			}
-			storage.VisitStandardRESTDescribeFields(objectName, api, features, addRank)
+			if objectName == "User" && s.plainDeveloperRESTUsers() {
+				for _, name := range standardUserRESTFieldNames(version) {
+					addRank(name)
+				}
+			}
+			storage.VisitStandardRESTDescribeFields(objectName, orderAPI, features, addRank)
 			storage.VisitStandardFields(objectName, addRank)
 			if len(order) != 0 {
 				sort.SliceStable(filtered, func(i, j int) bool {
@@ -225,7 +251,7 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			})
 		}
 		payload["childRelationships"] = capturedScorecardRESTChildRelationships(s.Org, objectName, version, relationships)
-		writeJSON(w, http.StatusOK, payload)
+		writeJSONContentType(w, http.StatusOK, "application/json;charset=UTF-8", payload)
 	case isObjectMetadataRoute(parts):
 		object, ok := s.Org.Objects[objectName]
 		if !ok {
@@ -276,6 +302,8 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			return
 		}
 		s.handleListViewMetadata(w, object, version, parts)
+	case len(parts) == 2 && objectName == "User" && parts[1] == "recent" && r.Method == http.MethodGet:
+		writeSalesforceError(w, errUnknownRecord, "Provided external ID field does not exist or is not accessible: "+parts[1])
 	case len(parts) == 2 && parts[1] == "recent" && r.Method == http.MethodGet:
 		object, ok := s.Org.Objects[objectName]
 		if !ok {
@@ -319,11 +347,14 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 			writeSalesforceError(w, errUnknownObject)
 			return
 		}
-		writeJSON(w, http.StatusOK, objectResourcePayload(object, version))
+		payload := objectResourcePayload(object, version)
+		if objectName == "User" {
+			payload["recentItems"] = s.recentUsers(s.currentUser(r, "").ID, version)
+		}
+		writeJSON(w, http.StatusOK, payload)
 	case len(parts) == 1 && r.Method == http.MethodPost:
-		record, err := decodeRecord(r, objectName, "")
-		if err != nil {
-			writeSalesforceError(w, errMalformedJSON, err.Error())
+		record, ok := s.decodeRecordWrite(w, r, version, objectName, "")
+		if !ok {
 			return
 		}
 		next := s.Org.CloneCopyOnWrite()
@@ -359,6 +390,33 @@ func (s *Server) handleObject(w http.ResponseWriter, r *http.Request, version st
 	default:
 		writeSalesforceError(w, errUnknownSObject)
 	}
+}
+
+func (s *Server) decodeRecordWrite(w http.ResponseWriter, r *http.Request, version, object string, id storage.ID) (storage.Record, bool) {
+	record, err := decodeRecord(r, object, id)
+	if err != nil {
+		writeSalesforceError(w, errMalformedJSON, err.Error())
+		return record, false
+	}
+	if !s.Org.StandardSpreadCapturedPlain || capturedRESTMajor(version) == 0 || r.Context().Value(compositeSubrequestKey{}) != nil {
+		return record, true
+	}
+	var field string
+	switch {
+	case object == "Lead":
+		field = "DoNotCall"
+	case object == "Task" && r.Method == http.MethodPost:
+		field = "Type"
+	default:
+		return record, true
+	}
+	if _, supplied := record.GetField(field); supplied || record.HasExplicitNull(field) {
+		if !vm.HasExplicitFieldEditGrant(s.Org, s.currentUser(r, ""), object, field) {
+			writeSalesforceError(w, errInvalidField, fmt.Sprintf("No such column '%s' on sobject of type %s", field, object))
+			return record, false
+		}
+	}
+	return record, true
 }
 
 func (s *Server) handleExternalIDRecord(w http.ResponseWriter, r *http.Request, version string, objectName, externalIDField, externalIDValue string) {
@@ -462,24 +520,24 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 	}
 	switch r.Method {
 	case http.MethodGet:
+		if objectName == "User" && capturedRESTMajor(version) != 0 {
+			s.serveRESTUserRecord(w, r, version, id)
+			return
+		}
 		projection, projected, ok := recordFieldProjectionFromRequest(w, r, object.Definition, s.Org.Namespace)
 		if !ok {
 			return
 		}
 		record, ok := object.Records[id]
-		if !ok && objectName == "User" && capturedRESTMajor(version) >= 62 {
-			forPlatformUser(object, func(platform storage.Record) {
-				if storage.IDsEqual(platform.ID, id) {
-					record, ok = platform, true
-				}
-			})
+		if !ok && objectName == "Profile" && capturedRESTMajor(version) != 0 && s.plainDeveloperRESTUsers() {
+			view := s.restUserOrg(true)
+			_, record, ok = storage.LookupRecordByID(view.Objects["Profile"].Records, id)
 		}
 		if !ok || record.System.IsDeleted {
 			writeSalesforceError(w, errUnknownRecord)
 			return
 		}
-		major := capturedRESTMajor(version)
-		if major >= 62 && major <= 65 && (objectName == "Lead" || objectName == "Task") {
+		if capturedRESTMajor(version) != 0 && (objectName == "Lead" || objectName == "Task") {
 			writeJSON(w, http.StatusOK, standardRESTRecordPayload(s.Org, object.Definition, record, version, id, projection, projected))
 			return
 		}
@@ -490,10 +548,24 @@ func (s *Server) handleRecord(w http.ResponseWriter, r *http.Request, version st
 			writeSalesforceError(w, errUnknownRecord)
 			return
 		}
-		record, err := decodeRecord(r, objectName, id)
-		if err != nil {
-			writeSalesforceError(w, errMalformedJSON, err.Error())
+		record, ok := s.decodeRecordWrite(w, r, version, objectName, id)
+		if !ok {
 			return
+		}
+		if value := r.Header.Get("If-Unmodified-Since"); value != "" {
+			since, err := http.ParseTime(value)
+			if err != nil || since.After(time.Now()) {
+				writeJSON(w, http.StatusBadRequest, []salesforceError{{ErrorCode: "BAD_HEADER", Message: "[If-Unmodified-Since]"}})
+				return
+			}
+			lastModified, _ := standardRESTRecordField(stored, objectName, id, "LastModifiedDate").(string)
+			if modified, err := parseRESTTimestamp(lastModified); err == nil && modified.After(since) {
+				writeJSON(w, http.StatusPreconditionFailed, []salesforceError{{
+					ErrorCode: "ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE",
+					Message:   "entity failed If-Unmodified-Since test on update",
+				}})
+				return
+			}
 		}
 		next := s.Org.CloneCopyOnWrite()
 		engine := s.newDMLEngine(r, &next)

@@ -1,0 +1,13 @@
+Initial native capture on a fresh Developer scratch org.
+First successful component deployment verified at 2026-12-02T01:04:30+00:00.
+Final native result recorded at 2026-12-02T01:08:10+00:00.
+Metadata API 68.0 deployed the synthetic Apex and Aura bundles. Tooling API 68.0 verified ApexClass.ApiVersion and AuraDefinitionBundle.ApiVersion for accepted components.
+The 39 saved tests ran the specified method synchronously through the Tooling API. Each saved class executed its own cursor factory, count and offset reads at its component API. The assertion marker transports the observed JSON. Both owners and the restored owner are included. The explicit access-level conflict is the rejection control.
+The 22 Aura observations are actual authenticated browser callbacks. Each bundle called the Apex action at the same component API. The scalar action is the successful transport control. The other 11 Aura rows retain the ordered Metadata API diagnostics from the incompatible Account return control.
+Templates in source/ use G2PCase for the class in cases.tsv. Callback.app-meta.xml uses VERSION for the component API. Instance-specific cursor handles were distinct across all 11 callbacks. Each was 15 ASCII alphanumeric characters with the same three-character type prefix. Only the 12-character suffix was redacted.
+Scratch org deleted. The Dev Hub confirmed Deleted status and no matching ActiveScratchOrg.
+Name each generated Aura bundle App followed by the class column in cases.tsv. Use that name for the Callback source files when deploying the bundle.
+
+Rows 74–100 were captured on 2026-12-03 from a replacement Developer scratch org. The Dev Hub confirmed that the original one-day org reached its scheduled expiration date on 2026-12-03. Metadata API 68.0 deployed the same source templates, and Tooling API 68.0 verified the saved class and bundle API versions for all accepted components at 05:05:35 UTC.
+Eight factory cursor actions and eight scalar controls at component APIs 61.0 through 68.0 ran in authenticated Aura browser callbacks. All eight factory handles were distinct. Only their 12-character alphanumeric suffixes were redacted. A separate check-only deployment recorded each incompatible return diagnostic. The three API 66.0 scope methods ran as synchronous saved Apex tests and carried their observations in the assertion marker.
+The final callback was recorded by 05:06:14 UTC. After deletion the Dev Hub reported Deleted status for the replacement and no matching ActiveScratchOrg.

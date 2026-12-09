@@ -3,6 +3,8 @@ package apextest
 import (
 	"encoding/json"
 	"errors"
+	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -25,8 +27,8 @@ import (
 // and assert every native failure message and pass, including statics read
 // after Test.stopTest. Rows run in permissive and strict limit mode unless
 // they name their modes: a native heap LimitException is asserted in strict
-// mode only, since permissive mode never throws one. Heap byte counts are the
-// platform's own accounting and are never compared.
+// mode only, since permissive mode never throws one. Rows with exactHeap
+// also compare the captured heap exception byte count.
 func TestHeapLimitsOrgConformance(t *testing.T) {
 	type nativeFailure struct{ Class, Method, Message string }
 	type nativeObservation struct {
@@ -37,14 +39,17 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 	}
 	type carry struct{ Owner, Reason string }
 	type familyCase struct {
-		ID          string
-		Anonymous   string
-		Classes     map[string]string
-		Tests       []string
-		MatchFields []string
-		Modes       []vm.LimitMode
-		Carried     *carry
-		Native      map[string]nativeObservation
+		ID                string
+		Anonymous         string
+		Classes           map[string]string
+		HelperClasses     []string
+		Tests             []string
+		MatchFields       []string
+		HeapBaselineBytes int
+		ExactHeap         bool
+		Modes             []vm.LimitMode
+		Carried           *carry
+		Native            map[string]nativeObservation
 	}
 	var data struct {
 		APIVersions        []string `json:"apiVersions"`
@@ -69,9 +74,11 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 	}
 	heapBytes := regexp.MustCompile(`(Apex heap size too large: )[0-9]+`)
 	// normalize keeps the text before the first observation field plus the
-	// listed key=value fields, in order, and drops a heap byte count.
-	normalize := func(text string, fields []string) (string, bool) {
-		text = heapBytes.ReplaceAllString(text, "${1}<bytes>")
+	// listed key=value fields, in order.
+	normalize := func(text string, fields []string, exactHeap bool) (string, bool) {
+		if !exactHeap {
+			text = heapBytes.ReplaceAllString(text, "${1}<bytes>")
+		}
 		if len(fields) == 0 {
 			return text, true
 		}
@@ -101,12 +108,12 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 			if native.Success {
 				return "SUCCESS"
 			}
-			text, _ := normalize(native.Exception, tc.MatchFields)
+			text, _ := normalize(native.Exception, tc.MatchFields, tc.ExactHeap)
 			return "UNCAUGHT|" + text
 		}
 		var lines []string
 		for _, failure := range native.Failures {
-			text, _ := normalize(failure.Message, tc.MatchFields)
+			text, _ := normalize(failure.Message, tc.MatchFields, tc.ExactHeap)
 			lines = append(lines, strings.ToLower(failure.Class+"."+failure.Method)+"|FAIL|"+text)
 		}
 		for _, pass := range native.Passes {
@@ -160,7 +167,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 				texts = append(texts, failure.Message)
 			}
 			for _, text := range texts {
-				if _, complete := normalize(text, tc.MatchFields); text != "" && !complete && !strings.Contains(text, "Apex heap size too large:") {
+				if _, complete := normalize(text, tc.MatchFields, tc.ExactHeap); text != "" && !complete && !strings.Contains(text, "Apex heap size too large:") {
 					t.Fatalf("native observation %s@%s lacks fields %v: %s", tc.ID, api, tc.MatchFields, text)
 				}
 			}
@@ -236,7 +243,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 			}
 			org.APIVersion = api
 			anonymousRunner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			observe := func(tc familyCase, mode vm.LimitMode, program ir.Program) string {
+			observe := func(index typesys.Index, tc familyCase, mode vm.LimitMode, program ir.Program) string {
 				if tc.Anonymous != "" {
 					_, err := anonymousRunner.execute(program, func(machine *vm.VM) { machine.SetLimitMode(mode) })
 					if err == nil {
@@ -246,7 +253,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 					if !errors.As(err, &runtimeErr) {
 						return "ERROR|" + err.Error()
 					}
-					text, _ := normalize(problemText(&testreport.Problem{Type: runtimeErr.Type, Message: runtimeErr.ExceptionMessage()}), tc.MatchFields)
+					text, _ := normalize(problemText(&testreport.Problem{Type: runtimeErr.Type, Message: runtimeErr.ExceptionMessage()}), tc.MatchFields, tc.ExactHeap)
 					return "UNCAUGHT|" + text
 				}
 				run := Run(index, Options{SelectedClasses: tc.Tests, LimitMode: mode, NoDiskCache: true, Parallelism: 1})
@@ -258,7 +265,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 						case testreport.StatusPass:
 							lines = append(lines, key+"|PASS")
 						case testreport.StatusFail:
-							text, _ := normalize(problemText(result.Problem), tc.MatchFields)
+							text, _ := normalize(problemText(result.Problem), tc.MatchFields, tc.ExactHeap)
 							lines = append(lines, key+"|FAIL|"+text)
 						default:
 							lines = append(lines, key+"|"+string(result.Status)+"|"+problemText(result.Problem))
@@ -278,6 +285,21 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 					route = "anonymous"
 				}
 				t.Run(tc.ID, func(t *testing.T) {
+					caseIndex := index
+					if tc.HeapBaselineBytes != 0 {
+						// Exact native captures used isolated deployments. Unrelated
+						// classes in the shared index can contribute static roots.
+						classes := maps.Clone(tc.Classes)
+						for _, name := range tc.HelperClasses {
+							source, ok := sources[name]
+							if !ok {
+								t.Fatalf("missing helper class %s", name)
+							}
+							classes[name] = source
+						}
+						caseIndex = nativeBoundaryIndex(t, api, classes, nil)
+						writeFile(t, filepath.Join(caseIndex.Project.Root, "glade.yml"), fmt.Sprintf("test:\n  heapBaselineBytes: %d\n", tc.HeapBaselineBytes))
+					}
 					var program ir.Program
 					if tc.Anonymous != "" {
 						// Parsing and semantics depend on the API and source, not the
@@ -294,7 +316,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 					expected := expectedText(tc, native)
 					if tc.Carried != nil {
 						// Carried differences are logged, never asserted to persist (doc-1).
-						if actual := observe(tc, vm.LimitModePermissive, program); actual == expected {
+						if actual := observe(caseIndex, tc, vm.LimitModePermissive, program); actual == expected {
 							t.Logf("carry now matches: %s@%s (%s)", tc.ID, api, tc.Carried.Owner)
 						}
 						t.Logf("carried %s@%s owner=%s: %s", tc.ID, api, tc.Carried.Owner, tc.Carried.Reason)
@@ -306,7 +328,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 					}
 					for _, mode := range modes {
 						counts.Run(t, route, tc.ID, route+"-"+string(mode), func(t *testing.T) {
-							if actual := observe(tc, mode, program); actual != expected {
+							if actual := observe(caseIndex, tc, mode, program); actual != expected {
 								t.Fatalf("native <%s>\nactual <%s>", expected, actual)
 							}
 						})

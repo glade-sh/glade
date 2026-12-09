@@ -27,3 +27,19 @@ The extraOwner and extraOther rows publish the same event with Extra__c = 'x';
 both return the same subscriber counts as the single-field event.
 
 Review follow-up capture (2026-11-24): fresh 30-day scratch org, deleted after use. Class and trigger API 62.0 and 67.0; test route only. USER_MODE, multiple text fields, a checkbox field, and two-parent cases with extra payload or SYSTEM_MODE returned parent1. The three-argument null callback cases returned the hosted UnexpectedException before delivery.
+
+Recapture of previously missing APIs
+Observed 2026-12-02 UTC in one fresh Developer scratch org with Communities enabled.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+The saved classes and trigger used the selected API. Synchronous Apex tests returned the per-method parent visibility observations.
+The checked-in consolidated class failed to deploy at all 17 new APIs. The Boolean
+parameter named accessLevel shadows the AccessLevel enum. Salesforce reported
+Variable does not exist: SYSTEM_MODE at line 27, column 119 in each deployment.
+For the runtime capture, renaming four references to that parameter to useAccessLevel
+preserved the source operations and the 13 test methods from the earlier captures.
+The compiled column distinguishes the rejected original from the executable probe.
+Original class SHA-256: 765d233854511da935be909fda9cc369d038039885e6a8cb0083a81e40acec9b
+Executable class SHA-256: f8ebaa7c520e0100301b252e01e1a7ea9a999d5e2a2f5c1ba7c8a2fd3b259881
+New native rows: 68 method-group observations and 17 deployment rejections.
+Native result files recorded from 2026-12-02T14:16:44Z through 2026-12-02T14:47:37Z.
+The Dev Hub confirmed deletion of the scratch org used for this recapture.

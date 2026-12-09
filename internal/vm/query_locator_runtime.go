@@ -96,8 +96,10 @@ func (vm *VM) databaseCursorFromJSON(raw any, strict bool) (Value, error) {
 	return cursor, nil
 }
 
+const cursorQueryIDPrefix = "0r8"
+
 func cursorJSONShellToken(token string) bool {
-	if len(token) != 15 || !strings.HasPrefix(token, "0r8") {
+	if len(token) != 15 || !strings.HasPrefix(token, cursorQueryIDPrefix) {
 		return false
 	}
 	for i := 3; i < len(token); i++ {
@@ -596,22 +598,40 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 	if err != nil {
 		return Null, err
 	}
-	ids := make([]storage.Value, 0, len(snapshots))
+	useSourceIDs := snapshots[0].Fields[sobjectQuerySourceIDField].Kind == ValueString
+	ids := make([]storage.ID, 0, len(snapshots))
 	for _, row := range snapshots {
+		if useSourceIDs {
+			id := row.Fields[sobjectQuerySourceIDField]
+			if id.Kind == ValueString {
+				ids = append(ids, storage.ID(id.Text))
+			}
+			continue
+		}
 		_, id, ok := objectFieldValue(row, "Id")
 		if internal, present := row.Fields[sobjectEventSubscriberStorageIDField]; present && strings.EqualFold(row.Type, "EventBusSubscriber") {
 			id, ok = internal, true
 		}
 		if ok && id.Kind != ValueNull {
 			if recordID, ok := sObjectIDFromValue(id); ok {
-				ids = append(ids, storage.IDValue(recordID))
+				ids = append(ids, recordID)
 			}
 		}
 	}
 	if len(ids) != len(snapshots) {
 		return page, nil
 	}
-	query.Where = &soql.Condition{Field: "Id", Op: "IN", Values: ids}
+	var context soql.ExecutionContext
+	if useSourceIDs {
+		query.Where = nil
+		context.SourceRecordIDs = ids
+	} else {
+		values := make([]storage.Value, len(ids))
+		for i, id := range ids {
+			values[i] = storage.IDValue(id)
+		}
+		query.Where = &soql.Condition{Field: "Id", Op: "IN", Values: values}
+	}
 	query.Limit, query.Offset = 0, 0
 	query.HasLimit, query.HasOffset = false, false
 	query.LimitBind, query.OffsetBind = "", ""
@@ -624,22 +644,27 @@ func (vm *VM) databaseQueryHandlePage(handle Value, snapshots []Value) (Value, e
 	}
 	// Rebuild the feed using current rows, then execute in the captured namespace.
 	querySource = vm.orgWithRecordFeed(querySource, query.Object, nil)
+	querySource = vm.orgWithChildRecordFeeds(querySource, query.Object, query.ChildQueries)
 	executionOrg := *querySource
 	if namespace := handle.Fields["__queryNamespace"]; namespace.Kind == ValueString {
 		executionOrg.Namespace = namespace.Text
 	}
-	fetched, err := soql.ExecuteWithCache(executionOrg, query, vm.soqlExecutionCacheForOrg(querySource))
+	fetched, err := soql.ExecuteWithCacheAndContext(executionOrg, query, vm.soqlExecutionCacheForOrg(querySource), context)
 	if err != nil {
 		return Null, err
 	}
 	byID := make(map[storage.ID]storage.Record, len(fetched.Records))
 	for _, record := range fetched.Records {
-		byID[record.ID] = record
+		id := record.ID
+		if sourceID := record.QuerySourceID(); sourceID != "" {
+			id = sourceID
+		}
+		byID[id] = record
 	}
 	page.List = nil
 	convertRecord := vm.recordConverterForOrg(querySource)
 	for _, id := range ids {
-		_, record, ok := storage.LookupRecordByID(byID, id.ID)
+		_, record, ok := storage.LookupRecordByID(byID, id)
 		if !ok {
 			continue
 		}

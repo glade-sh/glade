@@ -116,3 +116,21 @@ func TestCustomLabelValueSemanticsRejectsLegacyProjectCache(t *testing.T) {
 		t.Fatal("legacy custom label manifest must be stale")
 	}
 }
+
+func TestProjectDigestIncludesEffectiveDuplicateRules(t *testing.T) {
+	root := t.TempDir()
+	p := project.Project{Root: root}
+	legacy, err := semanticProjectDigest(root, p, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	// The files can be identical across an upgrade while the scratch defaults change.
+	p.StandardDuplicateRules = true
+	current, err := semanticProjectDigest(root, p, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if current == legacy {
+		t.Fatal("enabling the standard rules must invalidate the cached org")
+	}
+}

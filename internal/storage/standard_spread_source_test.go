@@ -170,6 +170,79 @@ func TestPlainDeveloperSpreadShapeTransition(t *testing.T) {
 	}
 }
 
+func TestReapplyingDefaultDeveloperShapeKeepsUninstalledCatalogObjectAbsent(t *testing.T) {
+	const uninstalled = "FSL__Time_Dependency__c"
+	const custom = "LocalObject__c"
+	features := []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape}
+	org := NewOrgState()
+	org.APIVersion = "50.0"
+	EnsureStandardObjectSpread(&org)
+	ApplyProjectOrgShape(&org, features)
+	if _, installed := org.Objects[uninstalled]; installed {
+		t.Fatal("default Developer shape retained an uninstalled package object")
+	}
+	catalog := NewOrgState()
+	EnsureStandardObject(&catalog, uninstalled)
+	keyPrefix := catalog.Objects[uninstalled].Definition.KeyPrefix
+	org.Objects[custom] = ObjectState{Definition: ObjectDefinition{APIName: custom, KeyPrefix: keyPrefix}}
+	ApplyProjectOrgShape(&org, features)
+	if restored, installed := org.Objects[uninstalled]; installed {
+		t.Fatalf("reapplying the Developer shape restored %s with prefix %q; %s holds %q", uninstalled, restored.Definition.KeyPrefix, custom, keyPrefix)
+	}
+	if got := org.Objects[custom].Definition.KeyPrefix; got != keyPrefix {
+		t.Fatalf("%s prefix = %q, want %q", custom, got, keyPrefix)
+	}
+}
+
+func TestStandardSpreadSourcePrefixPlanAcrossNamespaces(t *testing.T) {
+	const managed = "FSL__Time_Dependency__c"
+	const local = "LocalObject__c"
+	const importedPrefix = "zZ8"
+	features := []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape}
+	seed := NewOrgState()
+	seed.APIVersion = "62.0"
+	seed.EnableStandardSpreadSource()
+	seed.Objects[local] = ObjectState{Definition: ObjectDefinition{APIName: local, KeyPrefix: importedPrefix}}
+
+	for _, tc := range []struct {
+		name, namespace string
+		features        []string
+	}{
+		{"namespace=FSL", "FSL", features},
+		{"namespace=", "", features},
+		{"default-subscriber", "", features[:2]},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			unmanaged := seed.CloneRuntime()
+			ApplyProjectOrgShape(&unmanaged, tc.features)
+			EnsureUniqueKeyPrefixes(&unmanaged)
+			MaterializeStandardObjectSpread(&unmanaged)
+
+			org := seed.CloneRuntime()
+			org.Namespace = tc.namespace
+			if tc.namespace == "" {
+				EnsureStandardObject(&org, managed)
+				object := org.Objects[managed]
+				object.Definition.KeyPrefix = importedPrefix
+				org.Objects[managed] = object
+				org.MarkExplicitSpreadObject(managed)
+			}
+			ApplyProjectOrgShape(&org, tc.features)
+			EnsureUniqueKeyPrefixes(&org)
+			MaterializeStandardObjectSpread(&org)
+			prefix := org.Objects[managed].Definition.KeyPrefix
+			if len(prefix) != 3 {
+				t.Fatalf("%s has an invalid record ID prefix %q", managed, prefix)
+			}
+			for name, object := range org.Objects {
+				if name != managed && object.Definition.KeyPrefix == prefix {
+					t.Fatalf("%s and %s would generate the same record ID with prefix %q", managed, name, prefix)
+				}
+			}
+		})
+	}
+}
+
 func sourceSpreadEagerOrg(features []string) OrgState {
 	org := NewOrgState()
 	org.OrgID = DefaultOrgID

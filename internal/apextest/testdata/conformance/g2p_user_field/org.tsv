@@ -1,0 +1,20 @@
+ledger_row	api	profile	route	class	method	stage	outcome
+1097	50.0	plain	istest	NeighborBehavior50	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	51.0	plain	istest	NeighborBehavior51	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	52.0	plain	istest	NeighborBehavior52	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	53.0	plain	istest	NeighborBehavior53	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	54.0	plain	istest	NeighborBehavior54	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	55.0	plain	istest	NeighborBehavior55	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	56.0	plain	istest	NeighborBehavior56	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	57.0	plain	istest	NeighborBehavior57	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	58.0	plain	istest	NeighborBehavior58	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	59.0	plain	istest	NeighborBehavior59	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	60.0	plain	istest	NeighborBehavior60	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	61.0	plain	istest	NeighborBehavior61	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	62.0	plain	istest	NeighborBehavior62	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	63.0	plain	istest	NeighborBehavior63	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	64.0	plain	istest	NeighborBehavior64	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	65.0	plain	istest	NeighborBehavior65	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	66.0	plain	istest	NeighborBehavior66	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	67.0	plain	istest	NeighborBehavior67	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User
+1097	68.0	plain	istest	NeighborBehavior68	userField	test	System.AssertException: Assertion Failed: OBS|System.SObjectException|Invalid field iSpOrTaLeNaBlEd for User

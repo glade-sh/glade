@@ -41,3 +41,360 @@ source_api	case_id	route	outcome	diagnostic
 67.0	system_debug	anonymous	accepted	""
 67.0	system_debug	named	accepted	""
 67.0	system_debug	isTest	accepted	""
+50.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+50.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+50.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+50.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+50.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+50.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+50.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+50.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+50.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+50.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+50.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+50.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+50.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+50.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+50.0	q_logger	named	rejected	Variable does not exist: q.logger
+50.0	system_debug	anonymous	accepted	""
+50.0	system_debug	isTest	accepted	""
+50.0	system_debug	named	accepted	""
+50.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+50.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+50.0	system_foo	named	rejected	Variable does not exist: System.Foo
+51.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+51.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+51.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+51.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+51.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+51.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+51.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+51.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+51.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+51.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+51.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+51.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+51.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+51.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+51.0	q_logger	named	rejected	Variable does not exist: q.logger
+51.0	system_debug	anonymous	accepted	""
+51.0	system_debug	isTest	accepted	""
+51.0	system_debug	named	accepted	""
+51.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+51.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+51.0	system_foo	named	rejected	Variable does not exist: System.Foo
+52.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+52.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+52.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+52.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+52.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+52.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+52.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+52.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+52.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+52.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+52.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+52.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+52.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+52.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+52.0	q_logger	named	rejected	Variable does not exist: q.logger
+52.0	system_debug	anonymous	accepted	""
+52.0	system_debug	isTest	accepted	""
+52.0	system_debug	named	accepted	""
+52.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+52.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+52.0	system_foo	named	rejected	Variable does not exist: System.Foo
+53.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+53.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+53.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+53.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+53.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+53.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+53.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+53.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+53.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+53.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+53.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+53.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+53.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+53.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+53.0	q_logger	named	rejected	Variable does not exist: q.logger
+53.0	system_debug	anonymous	accepted	""
+53.0	system_debug	isTest	accepted	""
+53.0	system_debug	named	accepted	""
+53.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+53.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+53.0	system_foo	named	rejected	Variable does not exist: System.Foo
+54.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+54.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+54.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+54.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+54.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+54.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+54.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+54.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+54.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+54.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+54.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+54.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+54.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+54.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+54.0	q_logger	named	rejected	Variable does not exist: q.logger
+54.0	system_debug	anonymous	accepted	""
+54.0	system_debug	isTest	accepted	""
+54.0	system_debug	named	accepted	""
+54.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+54.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+54.0	system_foo	named	rejected	Variable does not exist: System.Foo
+55.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+55.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+55.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+55.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+55.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+55.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+55.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+55.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+55.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+55.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+55.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+55.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+55.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+55.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+55.0	q_logger	named	rejected	Variable does not exist: q.logger
+55.0	system_debug	anonymous	accepted	""
+55.0	system_debug	isTest	accepted	""
+55.0	system_debug	named	accepted	""
+55.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+55.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+55.0	system_foo	named	rejected	Variable does not exist: System.Foo
+56.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+56.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+56.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+56.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+56.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+56.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+56.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+56.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+56.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+56.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+56.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+56.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+56.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+56.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+56.0	q_logger	named	rejected	Variable does not exist: q.logger
+56.0	system_debug	anonymous	accepted	""
+56.0	system_debug	isTest	accepted	""
+56.0	system_debug	named	accepted	""
+56.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+56.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+56.0	system_foo	named	rejected	Variable does not exist: System.Foo
+57.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+57.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+57.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+57.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+57.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+57.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+57.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+57.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+57.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+57.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+57.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+57.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+57.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+57.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+57.0	q_logger	named	rejected	Variable does not exist: q.logger
+57.0	system_debug	anonymous	accepted	""
+57.0	system_debug	isTest	accepted	""
+57.0	system_debug	named	accepted	""
+57.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+57.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+57.0	system_foo	named	rejected	Variable does not exist: System.Foo
+58.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+58.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+58.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+58.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+58.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+58.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+58.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+58.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+58.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+58.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+58.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+58.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+58.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+58.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+58.0	q_logger	named	rejected	Variable does not exist: q.logger
+58.0	system_debug	anonymous	accepted	""
+58.0	system_debug	isTest	accepted	""
+58.0	system_debug	named	accepted	""
+58.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+58.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+58.0	system_foo	named	rejected	Variable does not exist: System.Foo
+59.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+59.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+59.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+59.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+59.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+59.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+59.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+59.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+59.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+59.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+59.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+59.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+59.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+59.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+59.0	q_logger	named	rejected	Variable does not exist: q.logger
+59.0	system_debug	anonymous	accepted	""
+59.0	system_debug	isTest	accepted	""
+59.0	system_debug	named	accepted	""
+59.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+59.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+59.0	system_foo	named	rejected	Variable does not exist: System.Foo
+60.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+60.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+60.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+60.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+60.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+60.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+60.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+60.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+60.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+60.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+60.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+60.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+60.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+60.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+60.0	q_logger	named	rejected	Variable does not exist: q.logger
+60.0	system_debug	anonymous	accepted	""
+60.0	system_debug	isTest	accepted	""
+60.0	system_debug	named	accepted	""
+60.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+60.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+60.0	system_foo	named	rejected	Variable does not exist: System.Foo
+61.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+61.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+61.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+61.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+61.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+61.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+61.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+61.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+61.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+61.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+61.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+61.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+61.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+61.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+61.0	q_logger	named	rejected	Variable does not exist: q.logger
+61.0	system_debug	anonymous	accepted	""
+61.0	system_debug	isTest	accepted	""
+61.0	system_debug	named	accepted	""
+61.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+61.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+61.0	system_foo	named	rejected	Variable does not exist: System.Foo
+63.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+63.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+63.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+63.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+63.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+63.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+63.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+63.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+63.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+63.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+63.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+63.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+63.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+63.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+63.0	q_logger	named	rejected	Variable does not exist: q.logger
+63.0	system_debug	anonymous	accepted	""
+63.0	system_debug	isTest	accepted	""
+63.0	system_debug	named	accepted	""
+63.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+63.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+63.0	system_foo	named	rejected	Variable does not exist: System.Foo
+64.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+64.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+64.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+64.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+64.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+64.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+64.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+64.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+64.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+64.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+64.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+64.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+64.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+64.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+64.0	q_logger	named	rejected	Variable does not exist: q.logger
+64.0	system_debug	anonymous	accepted	""
+64.0	system_debug	isTest	accepted	""
+64.0	system_debug	named	accepted	""
+64.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+64.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+64.0	system_foo	named	rejected	Variable does not exist: System.Foo
+65.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+65.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+65.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+65.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+65.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+65.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+65.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+65.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+65.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+65.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+65.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+65.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+65.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+65.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+65.0	q_logger	named	rejected	Variable does not exist: q.logger
+65.0	system_debug	anonymous	accepted	""
+65.0	system_debug	isTest	accepted	""
+65.0	system_debug	named	accepted	""
+65.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+65.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+65.0	system_foo	named	rejected	Variable does not exist: System.Foo
+66.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+66.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+66.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+66.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+66.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+66.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+66.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+66.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+66.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+66.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+66.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+66.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+66.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+66.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+66.0	q_logger	named	rejected	Variable does not exist: q.logger
+66.0	system_debug	anonymous	accepted	""
+66.0	system_debug	isTest	accepted	""
+66.0	system_debug	named	accepted	""
+66.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+66.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+66.0	system_foo	named	rejected	Variable does not exist: System.Foo
+68.0	bar_logger	anonymous	rejected	Variable does not exist: bar.Logger
+68.0	bar_logger	isTest	rejected	Variable does not exist: bar.Logger
+68.0	bar_logger	named	rejected	Variable does not exist: bar.Logger
+68.0	baz_logger	anonymous	rejected	Variable does not exist: baz.Logger
+68.0	baz_logger	isTest	rejected	Variable does not exist: baz.Logger
+68.0	baz_logger	named	rejected	Variable does not exist: baz.Logger
+68.0	dep_uncatalogued	anonymous	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+68.0	dep_uncatalogued	isTest	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+68.0	dep_uncatalogued	named	rejected	Variable does not exist: dep.KnownType.Uncatalogued
+68.0	foons_unknown	anonymous	rejected	Variable does not exist: fooNs.Unknown
+68.0	foons_unknown	isTest	rejected	Variable does not exist: fooNs.Unknown
+68.0	foons_unknown	named	rejected	Variable does not exist: fooNs.Unknown
+68.0	q_logger	anonymous	rejected	Variable does not exist: q.logger
+68.0	q_logger	isTest	rejected	Variable does not exist: q.logger
+68.0	q_logger	named	rejected	Variable does not exist: q.logger
+68.0	system_debug	anonymous	accepted	""
+68.0	system_debug	isTest	accepted	""
+68.0	system_debug	named	accepted	""
+68.0	system_foo	anonymous	rejected	Variable does not exist: System.Foo
+68.0	system_foo	isTest	rejected	Variable does not exist: System.Foo
+68.0	system_foo	named	rejected	Variable does not exist: System.Foo

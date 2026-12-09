@@ -57,6 +57,7 @@ type l18BrowserResults struct {
 // org.tsv observations; CI has no Salesforce dependency.
 // Capture mode reports the entire before denominator without failing differences.
 func TestL18SalesforceConformance(t *testing.T) {
+	selectBrowserConformanceToolchain(t)
 	t.Run("BrowserRuntime", testL18SalesforceConformance)
 }
 

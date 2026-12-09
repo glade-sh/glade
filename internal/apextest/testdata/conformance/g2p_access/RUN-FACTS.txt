@@ -1,0 +1,9 @@
+Native Salesforce Apex test capture, completed 2026-12-02T00:25:57.608257+00:00.
+Using a disposable Developer scratch org with Communities and an additional feature.
+Each Apex test class was deployed with metadata apiVersion matching the api column and invoked synchronously.
+The model phase was applied with Metadata API 62 and verified with EntityDefinition before tests.
+All phases declare Lead ReadWriteTransfer and omit both external models. The transfer phase declares Case ReadWriteTransfer and the case-read-write phase declares Case ReadWrite. Native readback returned Private for both external models.
+G2AccessGrant supplies read and edit object permissions for Case and Lead. The assigned and unassigned actors are roleless Standard Users.
+Community, Community Login and Standard User execute the same countQuery on two existing independently owned Lead IDs and one absent Lead ID. Assertion messages carry observations. Counts and exceptions use their native values.
+The Case ReadWrite phase began after EntityDefinition returned the intended internal models for both objects.
+The scratch org used for these observations was deleted. Deletion was verified against its owning Dev Hub.

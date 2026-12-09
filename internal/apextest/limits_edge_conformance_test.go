@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"slices"
 	"strings"
 	"testing"
@@ -29,7 +30,7 @@ func TestLimitsRowEdgesNativeConformance(t *testing.T) {
 }
 
 func TestSOSLIsTestEdgesNativeConformance(t *testing.T) {
-	edgeFamily{dir: "testdata/conformance/sosl_istest_edges"}.replay(t)
+	edgeFamily{dir: "testdata/conformance/sosl_istest_edges"}.replay(t, nativeAPIs50Through68()...)
 }
 
 func TestTestBoundaryEdgesNativeConformance(t *testing.T) {
@@ -70,8 +71,12 @@ func TestSOSLCandidateCapsNativeConformance(t *testing.T) {
 // transactions. The anonymous rows record the job status the org reported;
 // the @IsTest rows run the same job at stopTest.
 func TestAsyncLimitMessagesNativeConformance(t *testing.T) {
+	var apis []string
+	for major := 50; major <= 68; major++ {
+		apis = append(apis, fmt.Sprintf("%d.0", major))
+	}
 	edgeFamily{
-		dir:            "testdata/conformance/async_limit_messages",
-		committedPosts: map[string]bool{"a_enq2_q": true, "a_enq1_f": true, "a_enq2_f": true},
-	}.replay(t)
+		dir:           "testdata/conformance/async_limit_messages",
+		cpuExhaustion: map[string]bool{"a_cpu_q": true, "a_cpu_f": true},
+	}.replay(t, apis...)
 }

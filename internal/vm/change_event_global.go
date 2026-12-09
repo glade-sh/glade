@@ -250,10 +250,13 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 				}
 				continue
 			}
-			// The rows come from a plain Developer org: every entry is listed
-			// there whether or not Glade models the standard object or its
-			// feature (global_describe_changeevent_full).
-			add(entry.name + "ChangeEvent")
+			event := entry.name + "ChangeEvent"
+			// The declared API 62 shape has its own complete native inventory.
+			// Other shapes use the global_describe_changeevent_full capture.
+			if vm.usesPlainDeveloper62Inventory() && !storage.PlainDeveloperObjectPresent(event, vm.plainDeveloperObjectMask()) {
+				continue
+			}
+			add(event)
 		}
 		if vm.Org.Namespace == "" {
 			for name, object := range vm.Org.Objects {

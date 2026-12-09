@@ -755,6 +755,50 @@ func TestProtocolWiringV1ServerLifecycleAndMismatch(t *testing.T) {
 	}
 }
 
+func TestProtocolWiringV1RejectsIncompatibleRunABI(t *testing.T) {
+	request := RequestV1{Version: ProtocolVersionV1, Op: OpRun, ID: "upgrade", Run: &RunRequestV1{Parallelism: 1}}
+	server := protocolWiringReadyServer(t)
+	for name, abi := range map[string]string{"older client": "", "different release": "older-execution-abi"} {
+		t.Run(name, func(t *testing.T) {
+			client, peer := net.Pipe()
+			defer client.Close()
+			go server.serveConn(t.Context(), peer)
+			if err := encodeProtocolV1Frame(client, requestV1Wire{RequestV1: request, ExecutionABI: abi}); err != nil {
+				t.Fatal(err)
+			}
+			resp, err := DecodeResponseV1(bufio.NewReader(client))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if resp.Op != OpError || resp.OK || resp.ID != request.ID || resp.Run != nil ||
+				!strings.Contains(resp.Error, "execution ABI") || !strings.Contains(resp.Error, "restart") {
+				t.Fatalf("incompatible run response = %#v", resp)
+			}
+		})
+	}
+	t.Run("older server", func(t *testing.T) {
+		client, peer := net.Pipe()
+		defer client.Close()
+		go func() {
+			defer peer.Close()
+			// The v4 reader on the original fold has no execution ABI field.
+			var oldRequest RequestV1
+			err := decodeProtocolV1Frame(bufio.NewReader(peer), &oldRequest)
+			if err == nil {
+				t.Error("older strict reader accepted the run")
+				return
+			}
+			if err := EncodeResponseV1(peer, ResponseV1{Version: ProtocolVersionV1, Op: OpError, Error: err.Error()}); err != nil {
+				t.Error(err)
+			}
+		}()
+		resp, err := callV1OnConn(t.Context(), client, request)
+		if err == nil || !strings.Contains(err.Error(), "restart") || resp.Op != OpError || resp.Run != nil {
+			t.Fatalf("run to older server = %#v, %v", resp, err)
+		}
+	})
+}
+
 func TestProtocolWiringV1ExactSelectorsReturnStructuredFailures(t *testing.T) {
 	root := t.TempDir()
 	writeTestProject(t, root)

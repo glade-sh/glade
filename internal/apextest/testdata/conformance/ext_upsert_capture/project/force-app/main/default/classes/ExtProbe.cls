@@ -14,6 +14,15 @@ public class ExtProbe {
         if (kind == 'ctl') { return new Ext_Item__c(Name = 'changed', Ext__c = ext); }
         return new Ext_Item__c(Id = baseId, Name = 'changed', Ext__c = ext, Text__c = 'y');
     }
+    public static String invalidSelector() {
+        Schema.SObjectField selector = Ext_Item__c.SObjectType.getDescribe().fields.getMap().get('Text__c');
+        try {
+            Database.upsert(new List<Ext_Item__c>{new Ext_Item__c(Name = 'invalid selector')}, selector, true, AccessLevel.USER_MODE);
+            return 'no exception';
+        } catch (Exception e) {
+            return ex(e);
+        }
+    }
     public static List<String> run() {
         List<String> out = new List<String>();
         for (String kind : new List<String>{'upd', 'ins', 'ctl', 'updId'}) {

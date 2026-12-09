@@ -139,7 +139,9 @@ func GuardHTTPAuthorityWithOptions(next http.Handler, addr string, options Autho
 				// Salesforce CLI requires "<org id>!<token>" and sends it as is.
 				if org, rest, found := strings.Cut(fields[1], "!"); found && strings.HasPrefix(rest, localIssuedTokenPrefix) && (len(org) == 15 || len(org) == 18) {
 					fields[1] = rest
-					r = r.Clone(r.Context())
+					// Preserve the Salesforce CLI session transport after normalizing
+					// the credential for the ordinary token and user checks below.
+					r = r.Clone(context.WithValue(r.Context(), sfClientSessionKey{}, true))
 					r.Header.Set("Authorization", "Bearer "+rest)
 				}
 				userID, ok := issuedTokenUser(fields[1])
@@ -239,6 +241,7 @@ var issuedTokens = struct {
 const maxIssuedTokens = 4096
 const localIssuedTokenPrefix = "glade_"
 
+type sfClientSessionKey struct{}
 type issuedUserContextKey struct{}
 type issuedTokenContextKey struct{}
 

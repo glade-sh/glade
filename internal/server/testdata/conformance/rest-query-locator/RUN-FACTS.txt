@@ -1,0 +1,24 @@
+2026-12-02 recapture at APIs 50.0 through 61.0
+Developer scratch org with Sites and Communities enabled, Networks disabled,
+and hasSampleData false. The six-family recapture shared this org. Rebuilt the
+probes from the native rows and internal/server/rest_query_locator_paging_test.go.
+Deployed classes GladeLoc0001 through GladeLoc0420. The authenticated Tooling
+query selected Id, Name from ApexClass, filtered Name LIKE 'GladeLoc%' to
+isolate these 420 classes, and ordered by Name. Requested batchSize=200
+at the opener and the middle and terminal GETs.
+
+For each of the 12 missing API versions, recorded the Tooling opener and two
+same-version Tooling continuation controls. Used issuers 50.0 through 61.0
+and the original issuers 65.0 through 68.0 for the cross-surface cases.
+At each missing request version the first continuation sent the issued cursor
+to the data query route. The terminal GET used the returned URL. Each Tooling
+query and both types of continuation returned pages of 200, 200 and 20 from
+the 420 matching rows. The other two cases queried Id and Name from Account,
+ordered by Name, on query and queryAll with URL batchSize=260 and the request
+header Sforce-Query-Options: batchSize=2200. Both returned INVALID_BATCH_SIZE.
+The Salesforce CLI SDK connection sent authenticated GETs at the indicated
+versions with Content-Type application/json. Stored the HTTP status, page
+envelope or native errors. Scrubbed issued locators to <locator> in URLs.
+37 new rows per request version, 444 total. Last slice recorded 2026-12-02 08:10:50 UTC.
+
+Deleted the shared scratch org after capture. The Dev Hub reported Deleted and zero matching ActiveScratchOrg records.

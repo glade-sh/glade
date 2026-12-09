@@ -9,13 +9,21 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/gladehome"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 // MinimumMemory is the physical host budget for two browser API passes.
 // Smaller hosts and hosts whose memory cannot be determined stay sequential.
 const MinimumMemory uint64 = 16 << 30
+
+// HasMemoryForTwoBrowsers reports whether two independent browser projects
+// can run on this host under the same memory budget as parallel API passes.
+func HasMemoryForTwoBrowsers() bool {
+	return physicalMemory() >= MinimumMemory
+}
 
 // Parallelism defaults to one. An explicit positive API-pass count opts in,
 // subject to the physical host budget and a hard ceiling of two browsers.
@@ -65,6 +73,20 @@ func physicalMemory() uint64 {
 		}
 	}
 	return 0
+}
+
+// NavigationBudgets leaves the original ten minutes for fixture work and adds
+// time for each navigation on a serial replay. GLADE_TEST_TIME_SCALE extends
+// the navigation allowance on slower hosts.
+func NavigationBudgets(serialNavigations int, testDeadline time.Time) (navigation, watchdog time.Duration) {
+	const coldStart = 2 * time.Minute
+	navigation = max(coldStart, testutil.Deadline(coldStart))
+	watchdog = 10*time.Minute + time.Duration(serialNavigations)*navigation
+	if !testDeadline.IsZero() {
+		// Leave time for CommandContext to reap Node before the Go test alarm.
+		watchdog = min(watchdog, time.Until(testDeadline)-5*time.Second)
+	}
+	return navigation, watchdog
 }
 
 // Run waits for every API subtest and returns results in the input order.

@@ -9,6 +9,10 @@ import (
 )
 
 func (s *Server) handleObjectBreadth(w http.ResponseWriter, r *http.Request, version string, parts []string) {
+	if s.capturedKnowledgeArticleVersionAbsent(r, version, parts) {
+		writeUnavailableDescribe(w, r)
+		return
+	}
 	if s.Org.SuppressesSpreadObject(parts[0]) && !s.capturedKnowledgeDescribe(r, version, parts) && !s.capturedKnowledgePicklistDescribe(r, version, parts) {
 		writeSalesforceError(w, errUnknownObject)
 		return

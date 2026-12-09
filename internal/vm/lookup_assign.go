@@ -848,6 +848,7 @@ func (vm *VM) setObjectFieldValueAfterInsertion(object *Value, name string, valu
 			if vm.distinctExactReceiverFields(object.Type, name, candidate) {
 				continue
 			}
+			vm.heapFieldChange(*object, candidate, value)
 			object.Fields[candidate] = value
 		}
 	}
@@ -863,6 +864,7 @@ func (vm *VM) setGraphFieldValue(object *Value, name string, value Value) {
 		object.Fields = make(map[string]Value)
 	}
 	object.detachSharedFields()
+	vm.heapFieldChange(*object, name, value)
 	object.Fields[name] = value
 	vm.registerSObjectAliasField(*object, name, value)
 }
@@ -975,9 +977,16 @@ func (vm *VM) sObjectNamespaceTwinPredicate(object *Value, name string) func(str
 	if len(definition.Fields) == 0 {
 		return nil
 	}
+	// A custom relationship key is a twin when its lookup fields are twins.
+	lookupField := func(key string) string {
+		if hasSuffixFold(key, "__r") {
+			return key[:len(key)-len("__r")] + "__c"
+		}
+		return key
+	}
 	return func(candidate string) bool {
-		left, leftOK := vm.resolveFieldName(definition, name)
-		right, rightOK := vm.resolveFieldName(definition, candidate)
+		left, leftOK := vm.resolveFieldName(definition, lookupField(name))
+		right, rightOK := vm.resolveFieldName(definition, lookupField(candidate))
 		if !leftOK || !rightOK || strings.EqualFold(left, right) {
 			return false
 		}
@@ -1548,8 +1557,12 @@ func sObjectTypedIDAssignmentError(value Value, field storage.Field) error {
 	if value.Kind != ValueString || (field.Type != storage.FieldID && field.Type != storage.FieldReference) || fieldReferencesNamedMetadata(field) {
 		return nil
 	}
-	if err := validateApexIDShape(value.Text); err != nil {
-		return newExceptionError("System.StringException", "Invalid id: "+value.Text)
+	// The cast to Id has already applied the source API's conversion rules.
+	// Older APIs can produce an Id that a new String conversion would reject.
+	if !strings.EqualFold(value.Type, "Id") {
+		if err := validateApexIDShape(value.Text); err != nil {
+			return newExceptionError("System.StringException", "Invalid id: "+value.Text)
+		}
 	}
 	return nil
 }
@@ -1724,6 +1737,9 @@ func (vm *VM) sObjectTypeTokenForName(objectName string) (Value, bool) {
 	}
 	if canonical, ok := vm.namedApexReferenceObjectName(objectName); ok {
 		return sObjectTypeToken(canonical), true
+	}
+	if vm.hasCapturedAnalyticsTaskStatusEvent(objectName) {
+		return sObjectTypeToken(analyticsTaskStatusEvent), true
 	}
 	if isCustomObjectLikeName(objectName) {
 		return sObjectTypeToken(objectName), true
@@ -2734,6 +2750,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				if current.Fields == nil {
 					current.Fields = make(map[string]Value)
 				}
+				vm.heapFieldChange(current, part, value)
 				current.Fields[part] = value
 				current = value
 				continue
@@ -2858,6 +2875,7 @@ func (vm *VM) addQueriedRelationshipFieldToPopulatedMap(out *Value, receiver Val
 		}
 		if i == len(parts)-1 {
 			if _, _, ok := objectFieldValue(current, segment); !ok {
+				vm.heapFieldChange(current, segment, Null)
 				current.Fields[segment] = Null
 			}
 			break
@@ -2865,6 +2883,7 @@ func (vm *VM) addQueriedRelationshipFieldToPopulatedMap(out *Value, receiver Val
 		_, child, ok := objectFieldValue(current, segment)
 		if !ok || child.Kind != ValueObject {
 			child = Object(segment)
+			vm.heapFieldChange(current, segment, child)
 			current.Fields[segment] = child
 		}
 		current = child
@@ -3504,9 +3523,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 	if isSObject && vm.sObjectParentRelationshipField(current.Type, fieldName) {
 		vm.markCollectionRefsEscaped(value)
 		vm.setExplicitSObjectFieldValue(&current, fieldName, value)
-		markSetSObjectField(&current, fieldName)
-		markUserSetSObjectField(&current, fieldName)
-		markQueriedSObjectField(&current, fieldName)
+		vm.markAssignedSObjectField(&current, fieldName)
 		propagate(current)
 		return nil
 	}
@@ -3521,9 +3538,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 			if relationshipName != "" {
 				vm.markCollectionRefsEscaped(value)
 				vm.setExplicitSObjectFieldValue(&current, relationshipName, value)
-				markSetSObjectField(&current, relationshipName)
-				markUserSetSObjectField(&current, relationshipName)
-				markQueriedSObjectField(&current, relationshipName)
+				vm.markAssignedSObjectField(&current, relationshipName)
 				propagate(current)
 				return nil
 			}
@@ -3577,9 +3592,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 				if vm.isSObjectLikeType(current.Type) {
 					vm.markCollectionRefsEscaped(value)
 					vm.setExplicitSObjectFieldValue(&current, actualName, value)
-					markSetSObjectField(&current, actualName)
-					markUserSetSObjectField(&current, actualName)
-					markQueriedSObjectField(&current, actualName)
+					vm.markAssignedSObjectField(&current, actualName)
 				} else {
 					vm.setObjectFieldValue(&current, actualName, value)
 				}
@@ -3607,9 +3620,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 		if vm.isSObjectLikeType(current.Type) {
 			vm.markCollectionRefsEscaped(value)
 			vm.setExplicitSObjectFieldValue(&current, actualName, value)
-			markSetSObjectField(&current, actualName)
-			markUserSetSObjectField(&current, actualName)
-			markQueriedSObjectField(&current, actualName)
+			vm.markAssignedSObjectField(&current, actualName)
 		} else {
 			if !plainInstanceField(def) {
 				insertion = nil
@@ -3632,7 +3643,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 			vm.markCollectionRefsEscaped(coerced)
 			vm.setGraphFieldValue(&current, actualName, coerced)
 		}
-		syncDatabaseOptionAliasField(&current, actualName, coerced)
+		vm.syncDatabaseOptionAliasField(&current, actualName, coerced)
 		propagate(current)
 		return nil
 	}
@@ -3651,9 +3662,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 	}
 	vm.markCollectionRefsEscaped(value)
 	vm.setExplicitSObjectFieldValue(&current, resolvedField, value)
-	markSetSObjectField(&current, resolvedField)
-	markUserSetSObjectField(&current, resolvedField)
-	markQueriedSObjectField(&current, resolvedField)
+	vm.markAssignedSObjectField(&current, resolvedField)
 	propagate(current)
 	return nil
 }

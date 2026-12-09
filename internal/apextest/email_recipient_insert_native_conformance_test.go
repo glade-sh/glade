@@ -11,7 +11,9 @@ import (
 )
 
 func TestEmailRecipientInsertNativeConformance(t *testing.T) {
-	runSettingsJSONBoundaryNativeConformance(t, "email_recipient_insert_boundaries", "RuntimeMessageCases", "RuntimeMessageBoundaryProbe", "68.0")
+	apis := conformanceAPIs50Through68()
+	// The API 68 capture retains only the named route.
+	runSettingsJSONBoundaryRoutes(t, "email_recipient_insert_boundaries", "RuntimeMessageCases", "RuntimeMessageBoundaryProbe", apis, apis[:len(apis)-1])
 }
 
 func TestEmailRecipientMixedSourceNativeConformance(t *testing.T) {

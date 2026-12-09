@@ -1,0 +1,6 @@
+2026-12-02 UTC. Fresh Developer scratch org. Private Account, Case and Opportunity. Contact ControlledByParent.
+A separately authenticated internal reader with the Minimum Access profile received VisibilityReader. The scratch administrator owned both Accounts and their Contacts.
+For each source API a version-specific Apex class and two active autolaunched Flows were deployed. The Apex REST GET counts the two Account and two Contact controls.
+The Flow action REST call passed the visible target ID and the independent hidden target ID. A separate Apex REST POST invoked the same Flow interview for each target.
+The administrator ran the owner control. The reader ran before grant, after Read, after update to Edit, and after deletion of the manual AccountShare. Names and IDs in the live data were represented by fixture roles.
+The scratch org created for this capture was deleted. Its Dev Hub reported no matching active scratch org after deletion.

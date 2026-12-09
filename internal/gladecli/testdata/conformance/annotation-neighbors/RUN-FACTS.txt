@@ -1,0 +1,17 @@
+Annotation neighbor captures
+
+Captured 2026-11-24 in a fresh Salesforce scratch org, using synthetic Apex
+classes and an Account trigger. Each class was deployed separately with the
+API version shown in org.tsv. The ordinary and @IsTest class routes are
+both captured where applicable. testFor is itself a test-class annotation;
+its referenced trigger was deployed before the probes. These are saved-class
+compiler diagnostics; anonymous Apex cannot declare these top-level classes.
+The scratch org was deleted after capture.
+
+2026-12-02 UTC recapture
+Shape: Fresh Developer Edition scratch org, default settings, no namespace or optional features.
+APIs: 50.0, 51.0, 52.0, 53.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0
+Deployed the Example Account trigger once and submitted each saved Probe source separately. Recorded the deployment status and every diagnostic message, line and column for the submitted component.
+New observations: 60
+Merged org.tsv SHA-256: 620b564a3c85438308a46c8ce7688f16a9ab03731d9677fced4819d02a787e55
+Teardown: Dev Hub verified deletion of the scratch org created for this recapture.

@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -11,6 +12,14 @@ import (
 )
 
 func TestGridH3SavedPermissionInventoryNativeConformance(t *testing.T) {
+	testGridH3SavedPermissionInventory(t, false)
+}
+
+func TestGridH3SavedPermissionInventoryNativeConformanceFromAPI60(t *testing.T) {
+	testGridH3SavedPermissionInventory(t, true)
+}
+
+func testGridH3SavedPermissionInventory(t *testing.T, fromAPI60 bool) {
 	const dir = "testdata/conformance"
 	classes := tier2ProbeClasses(t, filepath.Join(dir, "profile_permissions_system_administrator", "grid_api67"))
 	rows := tier2NativeRows(t, filepath.Join(dir, "grid_h3_open", "permission-r5.tsv"))
@@ -18,7 +27,14 @@ func TestGridH3SavedPermissionInventoryNativeConformance(t *testing.T) {
 		t.Fatalf("expected 14 original saved-test captures, got %d", len(rows))
 	}
 	for _, row := range rows {
-		t.Run(row[0], func(t *testing.T) {
+		api, err := strconv.ParseFloat(row[0], 64)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if (api >= 60) != fromAPI60 {
+			continue
+		}
+		runConformanceSubtestParallel(t, row[0], func(t *testing.T) {
 			got, problem := runTier2SavedProbe(t, row[0], classes, "VersionProbe4f6d57e5c44d", "probe")
 			if problem != nil {
 				t.Fatalf("native probe passed, Glade returned %s", problem.Type)

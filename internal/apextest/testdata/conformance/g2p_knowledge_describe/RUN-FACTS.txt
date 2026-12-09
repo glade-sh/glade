@@ -1,0 +1,3 @@
+Fresh Developer scratch org without Knowledge. Started 2026-12-02T13:23:57+00:00.
+GET /services/data/v{api}/sobjects/{object}/describe{suffix}. Empty header columns denote omitted headers.
+Account describes project name, queryable and retrieveable. Failed describes retain the complete error body. JSON values are compacted.

@@ -147,7 +147,11 @@ func parseBulkQueryMaxRecords(w http.ResponseWriter, raw string, remaining int) 
 		return remaining, true
 	}
 	value, err := strconv.Atoi(raw)
-	if err != nil || value <= 0 {
+	if err != nil {
+		writeSalesforceError(w, errInvalidQueryValue, "maxRecords value needs to be a valid long. Was <"+raw+">")
+		return 0, false
+	}
+	if value <= 0 {
 		writeSalesforceError(w, errMalformedQuery, "maxRecords must be a positive integer")
 		return 0, false
 	}

@@ -54,6 +54,7 @@ var childRelFilterFeatureNames = []string{
 // shape. The plain developer marker removes objects and is never covered.
 var childRelFilterShapeTokens = []string{
 	project.UnspecifiedStandardFieldShape,
+	project.DeveloperOrdersShape,
 	project.StandardFieldEditionDeveloper,
 	project.StandardFieldEditionEnterprise,
 	project.StandardFieldEditionOther,

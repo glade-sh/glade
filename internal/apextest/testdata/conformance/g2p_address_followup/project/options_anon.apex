@@ -1,0 +1,13 @@
+Schema.Address a = new Schema.Address(City='G2P options');
+List<String> out = new List<String>();
+out.add('errors-before=' + a.hasErrors() + ',' + a.getErrors().size());
+a.addError('bad value');
+out.add('errors-after=' + a.hasErrors() + ',' + a.getErrors().size() + ',' + a.getErrors()[0].getMessage());
+Schema.Address optionsRecord = new Schema.Address(City='G2P options');
+Database.DMLOptions d = new Database.DMLOptions();
+d.allowFieldTruncation = true;
+optionsRecord.setOptions(d);
+out.add('options=' + optionsRecord.getOptions().allowFieldTruncation);
+optionsRecord.clear();
+out.add('cleared=' + optionsRecord.get('City') + ',' + optionsRecord.isSet('City'));
+System.debug('OBS|' + String.join(out, ';'));

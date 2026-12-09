@@ -1,0 +1,26 @@
+2026-12-02 UTC. Fresh Developer scratch org. Synthetic Apex only.
+Source APIs 50.0 through 68.0 inclusive. One Metadata API package contained
+the static named class, static test and mixed static/instance test for each
+version. Every class meta.xml pinned its own API. Each component had a terminal
+compiler result. Tooling query read back the saved source version before
+execution. Failed components supplied their ApexClass compiler diagnostics.
+
+static.apex is the identical transaction body for plain, empty, multipage and
+null-control-static. mixed.apex is the body for mixed, with the second render
+invoked through a Blob value. Its compiler error prevented execution.
+The anonymous route submitted the entire body to executeAnonymous at the row
+API. The named route used executeAnonymous to invoke a saved static method.
+The named-test route used runTestsSynchronous for a saved @IsTest method.
+An intentional assertion carried observations out. Test.isRunningTest()
+verified the test context on each executing route.
+
+Comparison columns in each comma-separated observation, in order:
+  first.size() == second.size()
+  first == second
+  hex(first) == hex(second)
+  hex(first) == hex(a second reference to first)
+Null control records the exception type and message. The mixed rows preserve
+the compiler message from executeAnonymous or named class deployment.
+
+266 rows: 171 pairs, 57 null controls and 38 rejected mixed calls.
+Cleanup: the shared Developer scratch org was deleted. A Dev Hub query verified the absence of each task-owned active scratch org.

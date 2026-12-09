@@ -33,7 +33,7 @@ func TestConnectAPIShapeArchiveDecodes(t *testing.T) {
 		"enums":         {enums, 895},
 		"typed props":   {typed, 21404},
 		"superclasses":  {len(shape.superClasses), 746},
-		"member ranges": {len(shape.memberAvailability), 10783},
+		"member ranges": {len(shape.memberAvailability), 10784},
 		"exact ranges":  {len(shape.exactAvailability), 388},
 		"output types":  {len(shape.outputTypes), 3794},
 		"json profiles": {len(shape.jsonProfiles), 2476},

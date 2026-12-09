@@ -42,6 +42,38 @@ func TestRunnerExecutesAnonymousAgainstWorkspaceClass(t *testing.T) {
 	}
 }
 
+func TestRunnerStringJoinSetAPIVersion(t *testing.T) {
+	body, err := os.ReadFile("../apextest/testdata/conformance/surf_collections_strings/cs07.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, api := range []string{"57.0", "58.0"} {
+		t.Run(api, func(t *testing.T) {
+			ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir()})
+			if err != nil {
+				t.Fatal(err)
+			}
+			project := `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"` + api + `"}`
+			if err := os.WriteFile(filepath.Join(ws.ProjectRoot, "sfdx-project.json"), []byte(project), 0o600); err != nil {
+				t.Fatal(err)
+			}
+			runner := NewRunner(ws, RunnerOptions{})
+			result, err := runner.Run(t.Context(), RunRequest{AnonymousBody: string(body), UseCache: true})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if api == "57.0" {
+				const want = "Method does not exist or incorrect signature: void join(Set<String>, String) from the type String"
+				if result.Status != RunStatusCompileError || len(result.Logs) != 0 || len(result.Diagnostics) != 1 || result.Diagnostics[0].Message != want {
+					t.Fatalf("status = %q, logs = %q, diagnostics = %+v", result.Status, result.Logs, result.Diagnostics)
+				}
+			} else if result.Status != RunStatusPass || len(result.Logs) != 1 || !strings.Contains(result.Logs[0], ";set=b-a;") {
+				t.Fatalf("status = %q, logs = %q, diagnostics = %+v", result.Status, result.Logs, result.Diagnostics)
+			}
+		})
+	}
+}
+
 func TestRunnerReturnsDBBootstrapError(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir(), ID: "default"})

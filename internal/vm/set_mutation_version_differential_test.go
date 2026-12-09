@@ -37,3 +37,30 @@ func TestSetMutationVersionDifferential(t *testing.T) {
 		})
 	}
 }
+
+func TestSavedSetRemovalIgnoresLoopBookkeeping(t *testing.T) {
+	const api = "61.0"
+	for _, tc := range []struct{ statement, total string }{{"visits++", "2"}, {"visits += 2", "4"}} {
+		t.Run(tc.statement, func(t *testing.T) {
+			source := `Set<String> values = new Set<String>{'a','b'}; Integer visits = 0;
+				for (String value : values) { ` + tc.statement + `; values.remove(value); }
+				System.assertEquals(0, values.size()); System.assertEquals(` + tc.total + `, visits);`
+			body, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			machine.EnableTestContext()
+			if err := machine.RegisterMethod(Method{Name: "TraversalProbe.probe", ClassName: "TraversalProbe", Modifiers: []string{"IsTest"}, APIVersion: api, IsStatic: true, Access: "public", Program: body}); err != nil {
+				t.Fatal(err)
+			}
+			invoke, err := CompileAnonymousWithOptions("TraversalProbe.probe();", CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if _, err := machine.ExecuteTestInClass(invoke, "TraversalProbe"); err != nil {
+				t.Fatal(err)
+			}
+		})
+	}
+}

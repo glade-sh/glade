@@ -37,6 +37,9 @@ func TestSameNamespaceDependencyInheritedNestedType(t *testing.T) {
 			writeSemaFile(t, filepath.Join(dep, "sfdx-project.json"), `{"namespace":"v036ns","sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true,"package":"synthetic-provider"}]}`)
 			writeSemaFile(t, filepath.Join(dep, "force-app", "NsOuter.cls"), string(provider))
 			writeSemaFile(t, filepath.Join(consumerDir, "force-app", "I10.cls"), string(consumer))
+			// A dependency can supply its own non-generic Iterable.
+			writeNamespaceInterfaceFile(t, filepath.Join(dep, "force-app/main/default/classes", "IterableOwner.cls"), "global virtual class IterableOwner { global class Iterable {} }")
+			writeNamespaceInterfaceFile(t, filepath.Join(consumerDir, "force-app/main/default/classes", "IterableChild.cls"), "public class IterableChild extends v036ns.IterableOwner { public static Boolean check(Object obj) { return obj instanceof Iterable; } }")
 			p, err := project.Load(consumerDir)
 			if err != nil {
 				t.Fatal(err)
@@ -50,8 +53,9 @@ func TestSameNamespaceDependencyInheritedNestedType(t *testing.T) {
 				t.Fatal("provider dependency not loaded")
 			}
 			for _, d := range Analyze(index).Diagnostics {
-				if d.Severity == diagnostic.Error || strings.Contains(d.Message, "Pb") || strings.Contains(d.NativeMessage, "Pb") {
-					t.Errorf("native I10 compiles, offline diagnostic: %+v", d)
+				if d.Severity == diagnostic.Error || filepath.Base(d.File) == "IterableChild.cls" ||
+					strings.Contains(d.Message, "Pb") || strings.Contains(d.NativeMessage, "Pb") {
+					t.Errorf("unexpected inherited type diagnostic: %+v", d)
 				}
 			}
 		})

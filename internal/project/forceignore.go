@@ -127,7 +127,10 @@ func (s *forceIgnoreSet) Ignored(path string) bool {
 	if s == nil {
 		return false
 	}
-	fi := s.governing(filepath.Dir(path))
+	return s.governing(filepath.Dir(path)).ignored(path)
+}
+
+func (fi *forceIgnoreFile) ignored(path string) bool {
 	if fi == nil || len(fi.rules) == 0 {
 		return false
 	}
@@ -168,7 +171,9 @@ func (fi *forceIgnoreFile) dirIgnored(dir string) bool {
 	} else {
 		ignored = fi.match(dir, strings.ToLower(dir), true)
 	}
-	fi.dirs[dir] = ignored
+	if fi.dirs != nil {
+		fi.dirs[dir] = ignored
+	}
 	return ignored
 }
 

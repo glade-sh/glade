@@ -16,7 +16,16 @@ import (
 // Captured member exceptions are listed below; other members retain their
 // generated availability ranges.
 var observedPlatformSourceTypeAvailability = map[string]apexversion.Range{
-	"database.paginationcursor": {Since: 62},
+	// The typed parameter and receiver declarations in g2p_payment_setter_availability
+	// compile throughout the checked window on both native routes.
+	"commercepayments.accountholdertype":         {Since: 50},
+	"commercepayments.accounttype":               {Since: 50},
+	"commercepayments.bankpaymentmethodresponse": {Since: 50},
+	"commercepayments.banktype":                  {Since: 50},
+	"commercepayments.retrycategory":             {Since: 50},
+	"commercepayments.retrydecision":             {Since: 50},
+	"commercepayments.standardentryclasscode":    {Since: 50},
+	"database.paginationcursor":                  {Since: 62},
 	// Messaging C019/R261/R262, bisected at API 64/65/66.
 	"richmessaging.processformhandler": {Since: 65},
 	"richmessaging.catalogsection":     {Since: 66},
@@ -61,10 +70,11 @@ var observedPlatformSourceMemberAvailability = map[string]apexversion.Range{
 	"connectapi.namedcredentials.deletenamedcredential":    {Since: 62},
 	"connectapi.namedcredentials.updateexternalcredential": {Since: 62},
 	"connectapi.namedcredentials.deleteexternalcredential": {Since: 62},
-	// apex_release_gates/org.tsv compiles these at source APIs 62 through 67,
-	// although the release notes date them to 66 and 67.
-	"system.eventbus.publishwithaccesslevel": {Since: 62},
-	"invocable.action.getversion":            {Since: 62},
+	// NATIVE event_trigger_parent_visibility/org.tsv: the saved test class
+	// calls both scalar publishWithAccessLevel overloads at APIs 50 through 68.
+	"system.eventbus.publishwithaccesslevel": {Since: 50},
+	// apex_release_gates/org.tsv compiles getVersion at APIs 62 through 67.
+	"invocable.action.getversion": {Since: 62},
 	// NATIVE apex_version_boundary_capture/org.tsv:12 and
 	// scheduled_job_pause_resume/org.tsv:2-3: the four scheduled-job
 	// pause and resume methods compile and run in saved Apex at 50.0.
@@ -97,7 +107,7 @@ var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
 	"apex:connectapi.namedcredentials.updateexternalcredential(string,connectapi.externalcredentialinput)": {Since: 62},
 	"apex:connectapi.namedcredentials.deleteexternalcredential(string)":                                    {Since: 62},
 	"apex:system.eventbus.publishwithaccesslevel(list<sobject>,accesslevel)":                               {Since: 62},
-	"apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)":                                     {Since: 62},
+	"apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)":                                     {Since: 50},
 	"apex:system.system.purgeoldasyncjobs(date,integer)":                                                   {Since: 62},
 	"apex:invocable.action.createcustomaction(string,string,string,string)":                                {Since: 62},
 	"apex:invocable.action.getversion()":                                                                   {Since: 62},
@@ -107,6 +117,58 @@ var observedPlatformSourceExactAvailability = map[string]apexversion.Range{
 	"apex:system.system.resumejobbyid(string)":   {Since: 50},
 	"apex:system.system.resumejobbyname(string)": {Since: 50},
 	"apex:invocable.action.getdescribe()":        {Since: 62},
+}
+
+// Each captured setter has a single overload. Install its measured range for
+// both member lookup and overload resolution, which have separate release tables.
+func init() {
+	for signature, since := range map[string]int{
+		"commercepayments.abstractresponse.setretrycategory(commercepayments.retrycategory)":                            50,
+		"commercepayments.abstractresponse.setretrydecision(commercepayments.retrydecision)":                            50,
+		"commercepayments.bankpaymentmethodresponse.setaccountholdertype(commercepayments.accountholdertype)":           50,
+		"commercepayments.bankpaymentmethodresponse.setaccountid(string)":                                               50,
+		"commercepayments.bankpaymentmethodresponse.setaccounttype(commercepayments.accounttype)":                       50,
+		"commercepayments.bankpaymentmethodresponse.setbankcode(string)":                                                50,
+		"commercepayments.bankpaymentmethodresponse.setbankname(string)":                                                50,
+		"commercepayments.bankpaymentmethodresponse.setbanktype(commercepayments.banktype)":                             50,
+		"commercepayments.bankpaymentmethodresponse.setcomments(string)":                                                50,
+		"commercepayments.bankpaymentmethodresponse.setemail(string)":                                                   50,
+		"commercepayments.bankpaymentmethodresponse.setgatewaytoken(string)":                                            50,
+		"commercepayments.bankpaymentmethodresponse.setgatewaytokendetails(string)":                                     50,
+		"commercepayments.bankpaymentmethodresponse.setlast4(string)":                                                   50,
+		"commercepayments.bankpaymentmethodresponse.setname(string)":                                                    50,
+		"commercepayments.bankpaymentmethodresponse.setsavedpaymentmethodid(string)":                                    50,
+		"commercepayments.bankpaymentmethodresponse.setstandardentryclasscode(commercepayments.standardentryclasscode)": 50,
+		"commercepayments.paymentmethodtokenizationresponse.setbankname(string)":                                        50,
+		"commercepayments.salenotification.setretrycategory(commercepayments.retrycategory)":                            65,
+		"commercepayments.salenotification.setretrydecision(commercepayments.retrydecision)":                            65,
+		"commercepayments.saleresponse.setretrycategory(commercepayments.retrycategory)":                                50,
+		"commercepayments.saleresponse.setretrydecision(commercepayments.retrydecision)":                                50,
+	} {
+		member, _, _ := strings.Cut(signature, "(")
+		rng := apexversion.Range{Since: since}
+		observedPlatformSourceMemberAvailability[member] = rng
+		observedPlatformSourceExactAvailability["apex:"+signature] = rng
+	}
+}
+
+// The native compiler reports the receiver type on both its declaration and
+// its use when a payment notification is unavailable at the source version.
+func paymentNotificationVisibilityMessage(version, reference string) string {
+	namespace, rest, ok := strings.Cut(reference, ".")
+	if !ok || !strings.EqualFold(namespace, "commercepayments") {
+		return ""
+	}
+	name, _, _ := strings.Cut(rest, ".")
+	for _, notification := range []string{"SaleNotification", "TokenizeNotification"} {
+		if strings.EqualFold(name, notification) {
+			owner := "commercepayments." + notification
+			if semaPlatformTypeUnavailable(version, owner) {
+				return "Type is not visible: " + owner
+			}
+		}
+	}
+	return ""
 }
 
 const salesforceBaseURLLastAPIVersion = 58
@@ -349,6 +411,15 @@ func withSourceDiagnosticAPIVersions(index typesys.Index) typesys.Index {
 	return index
 }
 
+// Apex class and trigger metadata can be saved starting at API 9.0.
+func validateSavedDeclarationVersion(version string, metadata typesys.ApexMetadataInput) error {
+	if apexversion.Before(metadata.SavedAPIVersion, 9) {
+		return fmt.Errorf("Apex declarations require API version 9.0 or later")
+	}
+	_, err := apexversion.PreserveSource(version)
+	return err
+}
+
 func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	for _, typ := range index.Types {
@@ -359,8 +430,8 @@ func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
 		if version == "" {
 			version = typ.EffectiveAPIVersion
 		}
-		_, err := apexversion.PreserveSource(version)
-		if err != nil {
+		metadata, _ := index.ApexMetadataForType(typ)
+		if err := validateSavedDeclarationVersion(version, metadata); err != nil {
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + version, Message: fmt.Sprintf("%s %q: %v", typ.Kind, typ.Name, err), File: typ.File, Range: &typ.Range})
 		} else if capturedRetiringClass19(typ) {
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Warning, Code: "GLADESEMA_VERSION_RETIRING", NativeMessage: retiringClassAPIVersionMessage, Message: retiringClassAPIVersionMessage, File: typ.File, Range: &typ.Range})
@@ -374,7 +445,8 @@ func sourceAPIVersionDiagnostics(index typesys.Index) []diagnostic.Diagnostic {
 		if version == "" {
 			version = trigger.EffectiveAPIVersion
 		}
-		if _, err := apexversion.PreserveSource(version); err != nil {
+		metadata, _ := index.ApexMetadataForTrigger(trigger)
+		if err := validateSavedDeclarationVersion(version, metadata); err != nil {
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA_VERSION", NativeMessage: "Invalid api version:" + version, Message: fmt.Sprintf("trigger %q: %v", trigger.Name, err), File: trigger.File, Range: &trigger.Range})
 		}
 	}

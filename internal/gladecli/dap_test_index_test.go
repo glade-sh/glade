@@ -122,7 +122,7 @@ func TestDAPNamedLaunchRebuildsWhenWarmIndexSeesNewSidecar(t *testing.T) {
 			return previous(root, view)
 		}
 		rebuilt := false
-		_, runtime, _, index, err := loadDAPStartup(context.Background(), root, true, dapLoadSeams{
+		_, runtime, _, index, err := loadDAPStartup(context.Background(), root, func(string) bool { return true }, dapLoadSeams{
 			beforeLoad: func(int) { rebuilt = true },
 		})
 		if err != nil || index == nil || rebuilt != changed {

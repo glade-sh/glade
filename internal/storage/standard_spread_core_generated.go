@@ -2,7 +2,7 @@
 
 package storage
 
-// standardSpreadCoreObjects are the catalog objects a source-backed lazy org installs up front.
+// standardSpreadCoreObjects are the catalog objects referenced by hand-written code.
 var standardSpreadCoreObjects = []string{
 	"AIMetric",
 	"Account",
@@ -18,6 +18,7 @@ var standardSpreadCoreObjects = []string{
 	"AdditionalNumber",
 	"Address",
 	"AlternativePaymentMethod",
+	"Announcement",
 	"ApexClass",
 	"ApexComponent",
 	"ApexEmailNotification",
@@ -93,6 +94,7 @@ var standardSpreadCoreObjects = []string{
 	"ConnectedApplication",
 	"ConsumptionRate",
 	"ConsumptionSchedule",
+	"ConsumptionScheduleShare",
 	"Contact",
 	"ContactCleanInfo",
 	"ContactPointAddress",
@@ -410,7 +412,31 @@ var standardSpreadCoreObjects = []string{
 	"WorkPlan",
 	"WorkThanks",
 	"feedSignal",
+
+	// Catalog and feature references that stay lazy.
+	"AccountContactRole",
+	"AssessmentTask",
+	"AssessmentTaskDefinition",
+	"AssetAttribute",
+	"AttributePicklistValue",
+	"ContactFeed",
+	"ContactHistory",
+	"ContentVersionHistory",
+	"ContractContactRole",
+	"ContractFeed",
+	"ContractHistory",
+	"OrderDeliveryMethod",
+	"Product2Feed",
+	"Product2History",
+	"ProductEntitlementTemplate",
+	"ProductServiceCampaignItemStatus",
+	"ProductServiceCampaignStatus",
+	"SignatureTask",
+	"TabDefinition",
+	"WorkAccess",
 }
+
+var standardSpreadPreloadObjects = standardSpreadCoreObjects[:408:408]
 
 // standardSpreadFeatureCoreObjects provide schema to DML without installing inventory rows.
 var standardSpreadFeatureCoreObjects = map[string]string{

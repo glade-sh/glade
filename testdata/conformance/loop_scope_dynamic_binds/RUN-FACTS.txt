@@ -4,4 +4,60 @@ sf: @salesforce/cli/2.156.8
 org: Developer Edition scratch org, 1 day, created on a campaign Dev Hub and deleted after the run
 apis: 62.0 67.0
 routes: anonymous named_class
-cases: 76 anonymous, 51 named_class (254 org.tsv rows)
+cases: 58 anonymous, 69 named_class (254 org.tsv rows)
+
+API 50.0–68.0 recapture, 2026-12-02 UTC
+New APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Executed each anonymous source verbatim. Through 66.0 the versioned Apex SOAP executeAnonymous response supplied the log and diagnostics. At 68.0 the daily SOAP debug-header quota was exhausted. Tooling GET executeAnonymous supplied the diagnostics, and a trace flag captured successful executions in ApexLog.
+Deployed all 69 fixture classes with
+class metadata pinned to the row API and partial success enabled. Ran the
+successfully deployed @IsTest classes at the same API and read the ApexTestResult rows for the batch job. Each version has
+58 anonymous rows and 69 named_class rows (2,413 rows across 19 versions).
+
+Original 62.0 and 67.0 capture notes
+Routes:
+
+- anonymous: sf apex run --api-version <api>; anon/<id>.apex.
+- named_class: one @IsTest class per case (classes/<Class>.cls, class
+  metadata at the row's API version) deployed with --ignore-errors, then run
+  with sf apex run test. A class the org rejects at deploy is a
+  compiled=false row with the deploy problem text. A class that compiles ends
+  its test with System.assert(false, outBuf) so the buffer shows in the
+  failure message; an uncaught exception shows its own message instead.
+
+org.tsv columns: id, api, route, compiled, observation.
+observation is the OUT: debug lines joined by | (anonymous), the
+outBuf text with ;OUT: written as |OUT: (named_class), the compile
+problem text, or EXC:<type>: <message> for an uncaught exception.
+
+Cases:
+
+- l*, f*: locals declared in while, do, for and if bodies, read or
+  redeclared after the body, with and without a class field of the same name.
+- d*, n*, p*: Database.query with a dynamic string whose :n binds a
+  String local that is declared before the query, declared later in the same
+  block, declared in a block that has ended, declared in an enclosing block,
+  shadowed, re-entered by a loop, or hidden by a class field or parameter.
+
+Every 62.0 row equals its 67.0 row. The Account rows bound, fld and loc
+are inserted by each script (the case source) before the query.
+
+Observed rules this fixture pins:
+
+- A local declared in a while or do body ends with the body, as in for
+  and if bodies. Reading it afterwards is Variable does not exist; a field
+  or an outer local of the same name is visible again.
+- Named classes reject a nested-block redeclaration of an enclosing local
+  (Duplicate variable). Anonymous Apex accepts it, and the outer local keeps
+  its value.
+- A dynamic bind still sees the last value of a String local whose block has
+  ended (normal end, break, continue or a thrown exception). Entering the
+  block again hides it until the declaration runs. A same-named local of an
+  enclosing method level does not outrank the ended block's local. A foreach
+  variable is visible afterwards as null.
+- Anonymous Apex only: a String declared later at the top level binds as null
+  before its declaration runs. Named classes throw
+  Variable does not exist.
+
+Salesforce CLI 2.159.7. All four recaptures used the same Developer scratch org with PersonAccounts and a one-day duration.
+Deleted the scratch org after capture and verified its absence from ActiveScratchOrg in the creating Dev Hub.

@@ -6,6 +6,14 @@ import (
 	"strings"
 )
 
+func conformanceAPIs50Through68() []string {
+	apis := make([]string, 0, 19)
+	for api := 50; api <= 68; api++ {
+		apis = append(apis, fmt.Sprintf("%d.0", api))
+	}
+	return apis
+}
+
 // expandFamilyVersionCoverage replays the observed rule between sampled APIs.
 // The appended cases are extrapolations for Glade coverage, not native rows.
 func expandFamilyVersionCoverage(rows [][]string) [][]string {

@@ -9,9 +9,8 @@ described under "Standard rules" below) covers the standard Account, Contact
 and Lead rules, the cross-object rules, custom rules with OR groups and three
 items, a custom Person Account rule and the Syllable Alignment pairs; its test
 is `TestStandardRulesNativeRows` (`internal/dml/standard_rules_conformance_test.go`).
-`duplicate_fuzzy_panels/` (described under "Custom rule panels" below) replays
-custom-rule value panels through both Apex routes; its test is
-`TestDuplicateFuzzyPanelsNativeRoutes` (`internal/apextest`).
+`duplicate_fuzzy_panels/` replays custom-rule value panels through both Apex routes. Run all panels with
+`go test ./internal/apextest -run '^TestDuplicateFuzzyPanels(Unpinned)?NativeRoutes$'`.
 
 Fixture: `internal/apextest/testdata/conformance/duplicate_fuzzy_matching/`
 holds `org.tsv` (native verdicts with match confidences), `cases.json` (the
@@ -793,7 +792,7 @@ not fresh measurements of the current tree. The fixture's row numbers below
 refer to `internal/apextest/testdata/conformance/duplicate_save_behavior/org.tsv`;
 each group of four covers anonymous and `@IsTest` at 62.0 and 67.0. The
 current limitations and disposition are listed above. The fixture is replayed
-by `TestDuplicateSaveBehaviorNativeRoutes`; grade residuals and subsequent
+by `TestDuplicateSaveBehaviorNativeRoutes` and `TestDuplicateSaveBehaviorNativeRoutes67`. Grade residuals and subsequent
 fits must be assessed from the current tests and captures.
 
 | Case | Salesforce | Glade before fix or stated comparison | Glade at historical delivery | Native rows | Test-visible |
@@ -866,9 +865,10 @@ fits must be assessed from the current tests and captures.
 
 ## Standard rules
 
-The standard rules are off by default. `duplicateRules.standard: on` in
-`glade.yml` (or `GLADE_STANDARD_DUPLICATE_RULES=on`) turns on the standard
-Account, Contact and Lead rules that no project metadata defines. A project's
+A plain Developer scratch definition enables the seeded Account, Contact and
+Lead duplicate rules by default. Other projects default to off. Set
+`duplicateRules.standard` in `glade.yml` to `on` or `off` to choose explicitly.
+`GLADE_STANDARD_DUPLICATE_RULES=on` enables the rules for one run. A project's
 `duplicateRules` metadata for a standard rule (for example
 `Standard_Account_Duplicate_Rule`, active or inactive) is honored exactly, and
 custom duplicate rules from project metadata are always enforced, fuzzy
@@ -1240,12 +1240,11 @@ on both sides), so no row covers blank Account names or Contact last names.
 
 Fixture: `internal/apextest/testdata/conformance/duplicate_fuzzy_panels/`
 (`FuzzyPanel.cls`, the matching and duplicate rule metadata, `cases.json`,
-`org.tsv`, `RUN-FACTS.txt` and `residuals.tsv`); test
-`TestDuplicateFuzzyPanelsNativeRoutes`. Each case inserts one record per value
+`org.tsv`, `RUN-FACTS.txt` and `residuals.tsv`). Each case inserts one record per value
 and runs `Datacloud.FindDuplicates` on an unsaved copy of every value, so a
 panel of n values holds n x n ordered pairs. Two fresh 30-day scratch orgs, API
 62.0 and 67.0, anonymous Apex and `@IsTest`, two repeats: all 160
-observations agree across API, route and repeat. The test replays the same
+observations agree across API, route and repeat. The fixture replays the same
 Apex on both Glade routes and compares every pair and confidence exactly;
 `residuals.tsv` pins each pair where Glade differs, with both the native and
 the Glade value. These panels informed the model and are not an independent

@@ -28,10 +28,11 @@ func TestDescribeReadWorkloadProjectRoutes(t *testing.T) {
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
 	file.Close()
-	if err != nil || len(rows) != 19 || !reflect.DeepEqual(rows[0], []string{"source_api", "row", "observation"}) {
+	if err != nil || len(rows) != 1+19*9 || !reflect.DeepEqual(rows[0], []string{"source_api", "row", "observation"}) {
 		t.Fatalf("incomplete native read matrix: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
@@ -99,7 +100,11 @@ func TestDescribeReadWorkloadProjectRoutes(t *testing.T) {
 					if len(want) != 9 {
 						t.Fatal("missing native API observations")
 					}
-					for _, method := range []string{"observe", "bindGlobals"} {
+					methods := []string{"observe"}
+					if major == 62 || major == 67 {
+						methods = append(methods, "bindGlobals")
+					}
+					for _, method := range methods {
 						t.Run(method, func(t *testing.T) {
 							program, err := vm.CompileAnonymousWithOptions(class+"."+method+"();", vm.CompileOptions{APIVersion: api})
 							if err != nil {

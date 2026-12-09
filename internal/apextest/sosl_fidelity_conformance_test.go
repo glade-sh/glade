@@ -63,7 +63,8 @@ func (row soslFidelityRow) check(t *testing.T, got string) {
 }
 
 func TestSOSLFidelityConformance(t *testing.T) {
-	soslFidelityFixture{dir: "testdata/conformance/sosl_fidelity"}.replay(t, []string{"62.0", "67.0"})
+	t.Setenv("GLADE_SOSL_DISCOVERY", "1")
+	soslFidelityFixture{dir: "testdata/conformance/sosl_fidelity"}.replay(t, nativeAPIs50Through68())
 }
 
 func (f soslFidelityFixture) replay(t *testing.T, apis []string) {

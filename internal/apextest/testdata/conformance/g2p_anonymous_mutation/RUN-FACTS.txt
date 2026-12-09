@@ -1,0 +1,12 @@
+Native capture 2026-12-02 UTC
+Environment glade-sf, single gate-owned disposable Developer scratch org
+Route HTTP GET /services/data/v{api}/tooling/executeAnonymous
+Transport authenticated Salesforce CLI SDK connection, one anonymousBody query parameter per request
+Matrix 31 cases at every integer API 50.0 through 68.0, 589 successful HTTP responses
+source_json contains the exact anonymousBody, including line breaks and final LF
+answer_json contains all seven Tooling response fields
+enum-split, enum-original-control and final-original-control replay the prior anonymous_failure_locations fixtures verbatim
+
+The shared scratch org was deleted after capture. The Dev Hub returned one
+matching ActiveScratchOrg before deletion and zero afterward. The local
+scratch alias also stopped resolving.

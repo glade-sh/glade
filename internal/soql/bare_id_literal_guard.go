@@ -92,28 +92,44 @@ func (condition *Condition) resolveBareIDList(tokens []string) {
 	condition.bareIDSourceLen = len(condition.Values)
 }
 
-// withBareIDLiteral returns the condition with its ambiguous literals read as
-// IDs when the guard applies. The receiver is never modified.
-func (condition *Condition) withBareIDLiteral(org storage.OrgState, definition storage.ObjectDefinition) (*Condition, bool) {
-	if condition.Range || condition.Formula != nil || condition.Subquery != nil {
-		return nil, false
+// bindLiteral shares the field classification across validation, index
+// selection and row scans. Only an Id or reference field uses the ID
+// interpretation of an ambiguous equality or membership operand.
+func (s *predicateScratch) bindLiteral(org storage.OrgState, definition storage.ObjectDefinition, condition *Condition) (*Condition, *literalFieldBinding) {
+	field := s.conditionLiteralField(org, definition, condition)
+	if field == nil {
+		return condition, nil
+	}
+	return field.uniformClass.bindCondition(condition), field
+}
+
+func (s *predicateScratch) conditionLiteralField(org storage.OrgState, definition storage.ObjectDefinition, condition *Condition) *literalFieldBinding {
+	if (condition.CurrencyISO == "" && condition.bareIDSpellings == nil) || definition.APIName == "" || condition.Formula != nil || strings.Contains(condition.Field, "(") {
+		return nil
+	}
+	return s.literalField(org, definition, condition.Field)
+}
+
+func (class literalClass) bindCondition(condition *Condition) *Condition {
+	if class != idLiteral || condition.Range || condition.Subquery != nil {
+		return condition
 	}
 	switch condition.Op {
 	case "=", "!=":
-		if condition.CurrencyISO == "" || condition.Value.Kind != storage.ValueDecimal {
-			return nil, false
+		if condition.Value.Kind != storage.ValueDecimal {
+			break
 		}
 		id, ok := bareIDLiteral(condition.CurrencyISO, condition.Value.Decimal)
-		if !ok || !idOrReferenceComparisonField(org, definition, condition.Field) {
-			return nil, false
+		if !ok {
+			break
 		}
 		guarded := *condition
 		guarded.Value = id
 		guarded.CurrencyISO = ""
-		return &guarded, true
+		return &guarded
 	case "IN", "NOT IN":
-		if condition.bareIDSpellings == nil || !idOrReferenceComparisonField(org, definition, condition.Field) {
-			return nil, false
+		if condition.bareIDSpellings == nil {
+			break
 		}
 		guarded := *condition
 		if condition.bareIDValues != nil && condition.bareIDSourceLen == len(condition.Values) {
@@ -122,30 +138,7 @@ func (condition *Condition) withBareIDLiteral(org storage.OrgState, definition s
 		} else {
 			guarded.Values = bareIDListValues(condition.Values, condition.bareIDSpellings)
 		}
-		return &guarded, true
+		return &guarded
 	}
-	return nil, false
-}
-
-// idOrReferenceComparisonField reports whether a condition's field resolves
-// to an Id or reference field through a direct name, a name qualified by the
-// queried object, or a parent relationship path. Functions, aggregates, and
-// HAVING (matched without a definition) do not resolve.
-func idOrReferenceComparisonField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
-	if definition.APIName == "" || strings.Contains(field, "(") {
-		return false
-	}
-	if local, ok := stripQualifiedCurrentObjectField(org, definition, field); ok {
-		field = local
-	}
-	fields, ok := fieldDefinitionsForReference(org, definition, field)
-	if !ok || len(fields) == 0 {
-		return false
-	}
-	for _, resolved := range fields {
-		if resolved.Type != storage.FieldID && resolved.Type != storage.FieldReference {
-			return false
-		}
-	}
-	return true
+	return condition
 }

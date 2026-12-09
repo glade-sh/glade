@@ -1,0 +1,1 @@
+API 67.0 Developer scratch org. MetadataContainer Tooling describe projects the key prefix and createable field names. POST controls send an empty object, an empty Name, an unknown field, and two requests with the same synthetic Name. The duplicate diagnostic substitutes <id> for the record returned by the successful create.

@@ -4,9 +4,11 @@ import "github.com/glade-sh/glade/internal/storage"
 
 // The snapshot is private typed state, outside Apex/JSON-addressable Fields.
 // It is immutable after SOQL publishes it, so ordinary Value copies may share it.
-type sobjectLoadedReferenceSnapshot struct {
+type soqlProjectionMetadata struct {
 	recordID   storage.ID
 	references map[string]storage.ID
+	// getPopulatedFieldsAsMap omits null toLabel aliases on an AggregateResult.
+	nullLabelAliases map[string]struct{}
 }
 
 // Only an unchanged SOQL view of a live, SetNull lookup contributes this input
@@ -20,7 +22,7 @@ func (vm *VM) markSOQLLoadedReferences(value *Value, record storage.Record) {
 		return
 	}
 	definition := vm.Org.Objects[objectName].Definition
-	snapshot := &sobjectLoadedReferenceSnapshot{recordID: record.ID, references: make(map[string]storage.ID)}
+	snapshot := &soqlProjectionMetadata{recordID: record.ID, references: make(map[string]storage.ID)}
 	for _, relation := range definition.Relations {
 		if !relation.SetNullOnDelete || !vm.queriedSObjectFieldsIncludes(*value, relation.Field) {
 			continue
@@ -50,7 +52,7 @@ func (vm *VM) markSOQLLoadedReferences(value *Value, record storage.Record) {
 		}
 	}
 	if len(snapshot.references) > 0 {
-		value.loadedReferenceSnapshot = snapshot
+		value.soqlProjection = snapshot
 	}
 }
 
@@ -63,7 +65,7 @@ func (vm *VM) captureLoadedReferenceInput(value Value, record *storage.Record) {
 			return
 		}
 	}
-	snapshot := value.loadedReferenceSnapshot
+	snapshot := value.soqlProjection
 	if snapshot == nil {
 		return
 	}

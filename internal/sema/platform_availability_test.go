@@ -13,6 +13,9 @@ import (
 )
 
 func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
+	if semaPlatformExactUnavailable("50.0", "apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)") {
+		t.Error("scalar EventBus.publishWithAccessLevel is unavailable at API 50.0")
+	}
 	symbols := make(map[string]typesys.TypeSymbol)
 	for _, symbol := range typesys.StandardPlatformSymbolView() {
 		name := normalizeName(symbol.Name)
@@ -23,6 +26,30 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 		if symbol.Namespace == "" {
 			symbols["system."+name] = symbol
 		}
+	}
+
+	// A typed call that compiles establishes the visibility of its receiver,
+	// argument and exact signature. The per-row test also checks the full
+	// rejection messages on either side of each observed source boundary.
+	paymentRanges := map[string]map[string]bool{}
+	for api, rows := range readPaymentSetterObservations(t) {
+		available := map[string]bool{}
+		for _, row := range rows {
+			if row.route != "class-deploy" || row.argument == "" {
+				continue
+			}
+			owner := "apex:" + strings.ToLower(row.receiver)
+			compiled := row.outcome == "compiled"
+			signature := strings.ToLower(row.setter + "(" + row.argument + ")")
+			available[owner+"."+signature] = compiled
+			if compiled {
+				available[owner] = true
+				available["apex:"+strings.ToLower(row.argument)] = true
+			} else if strings.HasPrefix(row.outcome, "Type is not visible: "+row.receiver) {
+				available[owner] = false
+			}
+		}
+		paymentRanges[api] = available
 	}
 
 	seen := map[string]bool{}
@@ -44,6 +71,9 @@ func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
 			}
 			for _, version := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 				want := generatedPlatformSurfaceUnavailable(id, owner, member, version)
+				if available, captured := paymentRanges[version][id]; captured {
+					want = !available
+				}
 				// Captured native rejections (for example symbol_reference_65_66)
 				// override the generated range at their observed versions.
 				if observedPlatformSourceTypeRejections[strings.TrimPrefix(id, "apex:")][version] {
@@ -175,8 +205,10 @@ func generatedPlatformSurfaceUnavailable(id, owner, member, version string) bool
 	// apex_release_gates/compile.tsv and org.tsv compile and run these calls at
 	// source APIs 62 through 67, ahead of the release-note introduction dates.
 	switch id {
+	case "apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)":
+		// event_trigger_parent_visibility executes the scalar overload at API 50.
+		return !semaVersionAllows(version, apexversion.Range{Since: 50})
 	case "apex:system.eventbus.publishwithaccesslevel(list<sobject>,accesslevel)",
-		"apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)",
 		"apex:system.system.purgeoldasyncjobs(date,integer)",
 		"apex:invocable.action.createcustomaction(string,string,string,string)",
 		"apex:invocable.action.getversion()",

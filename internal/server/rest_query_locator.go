@@ -14,12 +14,14 @@ func supportsRESTQueryAllLocator(version, method string) bool {
 	if major >= 65 {
 		return true
 	}
-	if major < 62 {
+	if major < 50 {
 		return false
 	}
 	switch method {
-	case http.MethodHead, http.MethodOptions, http.MethodPut, http.MethodDelete, http.MethodPatch, http.MethodPost:
+	case http.MethodDelete, http.MethodPatch, http.MethodPost:
 		return true
+	case http.MethodHead, http.MethodOptions, http.MethodPut:
+		return major >= 62
 	default:
 		return false
 	}
@@ -61,10 +63,15 @@ func validRESTQueryLocatorID(id string) bool {
 	return storage.ValidateID(storage.ID(id)) == nil
 }
 
-func writeRESTQueryLocatorError(w http.ResponseWriter, token, locator string, present, expiredLocal bool) {
+func writeRESTQueryLocatorError(w http.ResponseWriter, token, locator string, present, expiredLocal, withDetails bool) {
 	id, suffix, hasOffset := strings.Cut(token, "-")
 	if hasOffset && id != "" && !validRESTQueryLocatorID(id) {
 		writeSalesforceError(w, errInvalidQueryLocator, "bad id "+id)
+		return
+	}
+	// API 56 introduced the extended locator details.
+	if !withDetails {
+		writeSalesforceError(w, errInvalidQueryLocator, "invalid query locator")
 		return
 	}
 	detail := queryLocatorErrorDetail{

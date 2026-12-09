@@ -8,10 +8,43 @@ import (
 	"net"
 	"net/http"
 	"net/http/httptest"
+	"strings"
 	"sync"
 	"testing"
 	"time"
 )
+
+func TestPublicRouteErrorWithUnreadUpload(t *testing.T) {
+	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir()})
+	if err != nil {
+		t.Fatal(err)
+	}
+	handler := NewServer(ws, ServerOptions{Public: true})
+	t.Cleanup(handler.Close)
+	server := httptest.NewServer(handler)
+	defer server.Close()
+	conn, err := net.Dial("tcp", server.Listener.Addr().String())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer conn.Close()
+	if err := conn.SetDeadline(time.Now().Add(3 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	// The public seed route rejects the request without consuming this body.
+	if _, err := fmt.Fprint(conn, "POST /playground/api/seed HTTP/1.1\r\nHost: localhost\r\nContent-Length: 100\r\n\r\n{"); err != nil {
+		t.Fatal(err)
+	}
+	response, err := http.ReadResponse(bufio.NewReader(conn), &http.Request{Method: http.MethodPost})
+	if err != nil {
+		t.Fatalf("could not read route error with an unfinished upload: %v", err)
+	}
+	defer response.Body.Close()
+	body, err := io.ReadAll(response.Body)
+	if err != nil || response.StatusCode != http.StatusForbidden || strings.TrimSpace(string(body)) != `{"error":"seed is disabled in public playground mode"}` {
+		t.Fatalf("response = %d %q (%v), want the public seed error", response.StatusCode, body, err)
+	}
+}
 
 func TestCase339PublicSlowBodyDeadline(t *testing.T) {
 	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir()})

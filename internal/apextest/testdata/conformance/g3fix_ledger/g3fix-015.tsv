@@ -1,0 +1,11 @@
+cluster	status	api_versions	evidence
+U0025	FIXED	50.0-68.0	internal/apextest/testdata/conformance/flow_api_formula/default-domain-native.tsv:2
+U0048	FIXED	50.0-68.0	internal/apextest/testdata/conformance/plain_global_describe/picklists/assertions.tsv:2
+U0084	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:2 internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:82
+U0100	FIXED	50.0-68.0	internal/apextest/testdata/conformance/record_type_shape/g3-full-shape-org.tsv:2
+U0227	FIXED	50.0-58.0	internal/apextest/testdata/conformance/batch_event_async/cdc-batch-delivery/org.tsv:3
+U0241	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:22 internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:102
+U0243	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:6 internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:86
+U0252	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:8 internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:88
+U0277	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:38 internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:118
+U0278	FIXED	67.0,68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:32 internal/apextest/testdata/conformance/soql_quoted_numeric/assignment.tsv:112

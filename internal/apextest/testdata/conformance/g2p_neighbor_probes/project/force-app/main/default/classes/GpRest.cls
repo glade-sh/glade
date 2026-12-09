@@ -1,0 +1,2 @@
+@RestResource(urlMapping='/gpchars/*')
+global class GpRest { @HttpGet global static String doGet() { return GpSave.chars(RestContext.request.params.get('m') == 'bad' ? new List<Integer>{92,117,48,48,90,90} : new List<Integer>{92,117,117,48,48,52,49,92}); } }

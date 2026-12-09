@@ -1,0 +1,90 @@
+package vm
+
+import (
+	"maps"
+	"strings"
+	"testing"
+)
+
+// Compare both the byte count and the visitor state. A token reachable from
+// a second root must be charged exactly once in either traversal order.
+func TestSharedDescribeHeapMatchesFullWalk(t *testing.T) {
+	token := sObjectTypeToken("Account")
+	describe := Map()
+	for i := range 64 {
+		name := strings.Repeat("a", i+1)
+		describe.Map["string:"+name] = sObjectTypeToken(name)
+	}
+	describe.Map["string:account"] = token
+	describe.Map["string:Account"] = token
+	share := &describeShareCache{}
+	share.registerSharedMap(describe.Map)
+	compare := func(t *testing.T, share *describeShareCache, roots ...Value) {
+		t.Helper()
+		for _, sample := range []bool{false, true} {
+			plain, shared := newHeapVisitSet(), newHeapVisitSet()
+			plain.sampleStrings, shared.sampleStrings = sample, sample
+			shared.describeShares = []*describeShareCache{share}
+			for _, root := range roots {
+				got, want := approxValueSizeSeen(root, shared), approxValueSizeSeen(root, plain)
+				if got != want || !maps.Equal(plain.refs, shared.refs) || !maps.Equal(plain.pointers, shared.pointers) || !maps.Equal(plain.strings, shared.strings) || plain.long != shared.long {
+					t.Fatalf("sample=%t: shared walk %d, full walk %d; visited identities or costs differ", sample, got, want)
+				}
+			}
+		}
+	}
+	compare(t, share, token, describe, describe)
+	compare(t, share, describe, token)
+	if price := share.sharedMaps[heapMapAddr(describe.Map)]; price == nil || len(price.tokens) != 65 {
+		t.Fatal("expected frozen token map to be indexed")
+	}
+	for _, tc := range []struct {
+		name          string
+		static, local Value
+	}{
+		{"static map and local token", describe, token},
+		{"static token and local map", token, describe},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			machine := New(nil)
+			machine.SetLimitMode(LimitModeStrict)
+			machine.noteDescribeTokenShare(share)
+			machine.Classes["Registry"] = Class{Name: "Registry", StaticFields: map[string]Field{
+				"held": {Name: "held", Static: true, Value: tc.static},
+			}}
+			machine.heapCheck.staticActive = true
+			machine.heapSizeAndArm()
+			machine.Globals["local"] = tc.local
+			if got, want := machine.heapSizeAndArm(), machine.currentHeapSizeFullWalk(); got != want {
+				t.Fatalf("heap with a shared describe token = %d, want full walk %d", got, want)
+			}
+		})
+	}
+	detached := describe
+	detached.Map = maps.Clone(describe.Map)
+	detached.Map["string:account"] = String("updated")
+	compare(t, share, detached, token)
+	for _, update := range []func(*Value){
+		func(v *Value) {
+			v.Fields = map[string]Value{"object": String(strings.Repeat("x", heapSharedStringMin))}
+		},
+		func(v *Value) { v.Fields = map[string]Value{"object": String("Account"), "extra": token} },
+		func(v *Value) { v.Ref = 0 },
+		func(v *Value) { v.Fields = map[string]Value{"object": String("different charge")} },
+	} {
+		mixed := describe
+		mixed.Map = maps.Clone(describe.Map)
+		other := token
+		update(&other)
+		// Give each entry its own key for the ambiguous-identity case.
+		mixed.Map["string:extra"] = other
+		otherShare := &describeShareCache{}
+		otherShare.registerSharedMap(mixed.Map)
+		// Previsit the token so even deliberately conflicting aliases have
+		// the same charge regardless of Go map iteration order.
+		compare(t, otherShare, token, mixed)
+		if price := otherShare.sharedMaps[heapMapAddr(mixed.Map)]; price == nil || price.tokens != nil {
+			t.Fatal("unsupported backing did not use the full walk")
+		}
+	}
+}

@@ -1,6 +1,9 @@
 const assert = require("assert");
 const fs = require("fs");
 const path = require("path");
+const { test } = require("node:test");
+const { runInNewContext } = require("node:vm");
+const ts = require("typescript");
 
 const source = fs.readFileSync(path.resolve(__dirname, "../src/extension.ts"), "utf8");
 
@@ -14,10 +17,79 @@ function commandBlock(command, nextCommand) {
   return source.slice(start, end);
 }
 
-const runProof = commandBlock("glade.runLocalProof", "glade.debugTestItem");
+const runProof = commandBlock("glade.runLocalProof", "glade.createProjectOrg");
 const runProofCatch = runProof.slice(runProof.indexOf("catch (error)"));
 assert(runProofCatch.includes("startHereState.setLastRun"), "failed local proof must update Home run state");
 assert(runProofCatch.includes("updateHome();"), "failed local proof must refresh Home");
+
+const proofRegistration = ts.transpileModule(runProof.trim().replace(/,$/, ";"), {
+  compilerOptions: { target: ts.ScriptTarget.ES2022 },
+}).outputText;
+
+for (const step of ["database inspection", "test discovery"]) {
+  test("local proof retains its finished summary after " + step + " fails", async () => {
+    const summary = { label: "Changed tests", passed: 3, failed: 2, durationMs: 45 };
+    const error = new Error(step + " failed");
+    const noop = () => {};
+    let lastRun;
+    let homeRun;
+    let runsViewRun;
+    let statusRun;
+    const notices = [];
+    const testOutput = [];
+    const command = runInNewContext(proofRegistration, {
+      Error,
+      vscode: {
+        commands: { registerCommand: (_id, callback) => callback },
+        workspace: { getConfiguration: () => ({ get: () => undefined }) },
+        window: { showErrorMessage: async (message) => { notices.push(message); } },
+      },
+      projectOrWarn: async () => ({}),
+      configuredActiveEnvironment: () => ({ name: "test", dbPath: "local.sqlite" }),
+      changedTestArgs: () => ["test", "--changed"],
+      runChangedTests: async () => summary,
+      startHereSummary: (label, run) => ({ ...run, label }),
+      startHereState: {
+        setLastRun: (run) => { lastRun = run; },
+        snapshot: () => ({ watchRunning: false }),
+        setLocalOrgSummary: noop,
+        setMissingDb: noop,
+      },
+      runsView: { setState: (state) => { runsViewRun = state.lastRun; } },
+      status: {
+        setBusy: noop,
+        setLastRun: (run) => { statusRun = { ...run }; },
+        setMissingDb: noop,
+        setChangedRecords: noop,
+      },
+      output: {
+        tests: { show: noop, appendLine: (line) => { testOutput.push(line); } },
+        logs: { appendLine: noop },
+      },
+      syncPluginViews: () => { homeRun = lastRun; },
+      inspectLocalOrg: async () => {
+        if (step === "database inspection") {
+          throw error;
+        }
+        return {};
+      },
+      summaryFromInspect: () => ({}),
+      tests: { discover: async () => { throw error; } },
+      startHereView: { refresh: noop },
+      localOrgView: { setInspect: noop, refresh: noop },
+      debugView: { refresh: noop },
+      updateHome: () => { homeRun = lastRun; },
+    });
+
+    await command();
+
+    assert.deepStrictEqual(homeRun, summary);
+    assert.deepStrictEqual(runsViewRun, summary);
+    assert.deepStrictEqual(statusRun, summary);
+    assert(testOutput.some((line) => line.includes(error.message)));
+    assert.deepStrictEqual(notices, ["Glade post-test refresh failed: " + error.message]);
+  });
+}
 
 const seed = commandBlock("glade.seedLocalOrg", "glade.resetLocalOrg");
 assert(seed.includes("startHereState.setLocalOrgSummary(undefined);"), "seed must clear stale local DB summary");
@@ -29,8 +101,6 @@ assert(reset.includes("startHereState.setLocalOrgSummary(undefined);"), "reset m
 assert(reset.includes("updateHome();"), "reset must refresh Home");
 assert(reset.includes('launchWithOutput("Glade Local Data", "Glade data reset", dbResetArgs('), "reset must run Glade with a list of arguments and show output");
 
-const exportLocalOrg = commandBlock("glade.exportLocalOrg", "glade.schemaImportDescribe");
-assert(exportLocalOrg.includes("exportLocalOrgToFile(project, environment, target.fsPath)"), "export must stream Glade output directly to the selected file");
 const launcher = source.slice(source.indexOf("function launchWithOutput"), source.indexOf("async function runGladeWithOutput"));
 assert(launcher.includes("await runGladeWithOutput(label, args, cwd);"),
   "Windows data commands must forward the argument list and project cwd to the output runner");

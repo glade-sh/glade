@@ -1,0 +1,6 @@
+@IsTest private class CALLER {
+    @IsTest static void observe() {
+        Boolean result = PROBE.evaluate();
+        OBSERVE
+    }
+}

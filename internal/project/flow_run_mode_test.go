@@ -26,7 +26,7 @@ func TestFlowRunModeRejections(t *testing.T) {
 		}
 		p.FlowFiles = append(p.FlowFiles, path)
 	}
-	rejections := FlowRunModeRejections(p, nil)
+	rejections := FlowVersionRejectionsFromShapes(p, FlowVersionShapes(p, nil))
 	if len(rejections) != 1 || filepath.Base(rejections[0].File) != "User67.flow-meta.xml" {
 		t.Fatalf("rejections = %+v", rejections)
 	}
@@ -34,7 +34,41 @@ func TestFlowRunModeRejections(t *testing.T) {
 	if rejections[0].Message != want {
 		t.Fatalf("message = %q", rejections[0].Message)
 	}
-	if shapes := FlowRunModeShapes(p, nil); len(shapes) != 4 {
+	if shapes := FlowVersionShapes(p, nil); len(shapes) != 4 {
 		t.Fatalf("shapes = %v", shapes)
+	}
+}
+
+// flow_relpath_decisions/org.tsv records the manifest 50.0 deploy error for
+// Rel_EM1–EM3. Older manifests still receive the normal source-floor advisory.
+func TestFlowTransactionModelManifestVersion(t *testing.T) {
+	const file = "Rel_EM1.flow-meta.xml"
+	for _, tc := range []struct {
+		requested string
+		runtime   string
+		reject    bool
+	}{
+		{"49.0", "50.0", false},
+		{"50.0", "50.0", true},
+		{"v50.0", "50.0", true},
+		{"51.0", "51.0", false},
+	} {
+		t.Run(tc.requested, func(t *testing.T) {
+			p := Project{RequestedSourceAPIVersion: tc.requested, SourceAPIVersion: tc.runtime, FlowFiles: []string{file}}
+			shapes := FlowVersionShapes(p, func(string) ([]byte, error) {
+				return []byte(`<Flow><apiVersion>50.0</apiVersion><actionCalls><flowTransactionModel>CurrentTransaction</flowTransactionModel></actionCalls></Flow>`), nil
+			})
+			got := FlowVersionRejectionsFromShapes(p, shapes)
+			if !tc.reject {
+				if len(got) != 0 {
+					t.Fatalf("unexpected rejections: %+v", got)
+				}
+				return
+			}
+			want := FlowVersionRejection{Code: "GLADEFLOWPROPERTY001", File: file, Message: "Property 'flowTransactionModel' not valid in version 50.0"}
+			if len(got) != 1 || got[0] != want {
+				t.Fatalf("rejections = %+v, want %+v", got, want)
+			}
+		})
 	}
 }

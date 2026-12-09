@@ -199,6 +199,35 @@ func TestFreshDefaultedCheckboxGetScopeControls(t *testing.T) {
 	}
 }
 
+// Loading a field default explicitly is distinct from an unset constructor
+// checkbox, even when both store false on the VM record.
+func TestHistoricalCheckboxGetPreservesLoadedDefault(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		loaded bool
+		want   Value
+	}{
+		{"unmarked", false, Null},
+		{"loaded", true, Bool(false)},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			machine, row := freshDefaultedCheckboxGuardMachine("61.0")
+			machine.EnableTestContext()
+			machine.currentMethod.ClassName = "CheckboxTest"
+			if tc.loaded {
+				markLoadedSObjectDefault(&row, "DoNotCall")
+			}
+			got, handled, err := machine.callSObjectMember(row, "get", []Value{String("DoNotCall")})
+			if err != nil || !handled {
+				t.Fatalf("get(DoNotCall): handled=%v, err=%v", handled, err)
+			}
+			if !got.Equal(tc.want) {
+				t.Errorf("get(DoNotCall) = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
 func freshDefaultedCheckboxGuardMachine(api string) (*VM, Value) {
 	machine := New(nil)
 	machine.currentMethod.APIVersion = api
@@ -214,4 +243,28 @@ func freshDefaultedCheckboxGuardMachine(api string) (*VM, Value) {
 	row.Fields["DoNotCall"] = Bool(false)
 	markDefaultedSObjectField(&row, "DoNotCall")
 	return machine, row
+}
+
+func TestHistoricalSchemaBlankCheckboxGet(t *testing.T) {
+	org := testDataOrg()
+	org.Objects["Campaign"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Campaign", Fields: map[string]storage.Field{
+		"IsActive": {APIName: "IsActive", Type: storage.FieldBoolean, DisplayType: "BOOLEAN"},
+	}}}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.testContext = &TestContext{}
+	source := `Campaign row = (Campaign)Campaign.SObjectType.newSObject();
+System.assertEquals(null, row.get('IsActive'));
+System.assertEquals(null, row.get(Campaign.IsActive));
+row.IsActive = false;
+System.assertEquals(false, row.get('IsActive'));
+row.IsActive = true;
+System.assertEquals(true, row.get(Campaign.IsActive));`
+	program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: "50.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := machine.Execute(program); err != nil {
+		t.Fatal(err)
+	}
 }

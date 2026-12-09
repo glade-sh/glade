@@ -96,6 +96,13 @@ func orgShapeEvidenceScan(v *inputview.View, root string) (settings, personAccou
 		case "settings":
 			if settingsSubtree == "" {
 				settings = append(settings, sourceSettingsFilesIn(v, path)...)
+				// A checkout named settings may contain both loose metadata
+				// and package directories with settings of their own.
+				if path == root {
+					if manifest, err := v.Stat(filepath.Join(root, "sfdx-project.json")); err == nil && manifest.Mode().IsRegular() {
+						return nil
+					}
+				}
 				settingsSubtree = path
 			}
 		}

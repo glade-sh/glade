@@ -159,6 +159,8 @@ func indexValuesKey(values []Value) string {
 	for i := range values {
 		if values[i].Kind == ValueString {
 			values[i].String = strings.ToLower(values[i].String)
+		} else if values[i].Kind == ValueDate {
+			values[i].Integer = 0 // SOQL compares Dates by calendar day.
 		}
 	}
 	raw, err := json.Marshal(values)

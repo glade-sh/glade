@@ -47,3 +47,107 @@ api	route	field	observation
 67.0	anonymous	FlowDefaultAccountId/put	ok
 67.0	anonymous	FlowDefaultProfileId/get	ok
 67.0	anonymous	FlowDefaultProfileId/put	ok
+50.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+50.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+50.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+50.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+50.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+50.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+50.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+50.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+51.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+51.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+51.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+51.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+51.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+51.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+51.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+51.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+52.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+52.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+52.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+52.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+52.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+52.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+52.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+52.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+53.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+53.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+53.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+53.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+53.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+53.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+53.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+53.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+54.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+54.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+54.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+54.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+54.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+54.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+54.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+54.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+55.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+55.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+55.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+55.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+55.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+55.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+55.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+55.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+56.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+56.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+56.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+56.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+56.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+56.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+56.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+56.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+57.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+57.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+57.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+57.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+57.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+57.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+57.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+57.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+58.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+58.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+58.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+58.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+58.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+58.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+58.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+58.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+59.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+59.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+59.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+59.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+59.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+59.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+59.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+59.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+60.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+60.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+60.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+60.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+60.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+60.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+60.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+60.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+61.0	istest	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+61.0	istest	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+61.0	istest	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+61.0	istest	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+61.0	anonymous	FlowDefaultAccountId/get	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+61.0	anonymous	FlowDefaultAccountId/put	System.SObjectException: Invalid field FlowDefaultAccountId for AuthProvider
+61.0	anonymous	FlowDefaultProfileId/get	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+61.0	anonymous	FlowDefaultProfileId/put	System.SObjectException: Invalid field FlowDefaultProfileId for AuthProvider
+68.0	istest	FlowDefaultAccountId/get	ok
+68.0	istest	FlowDefaultAccountId/put	ok
+68.0	istest	FlowDefaultProfileId/get	ok
+68.0	istest	FlowDefaultProfileId/put	ok
+68.0	anonymous	FlowDefaultAccountId/get	ok
+68.0	anonymous	FlowDefaultAccountId/put	ok
+68.0	anonymous	FlowDefaultProfileId/get	ok
+68.0	anonymous	FlowDefaultProfileId/put	ok

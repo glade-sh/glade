@@ -118,17 +118,17 @@ func (vm *VM) setupObjectDMLRefusal(op string, records Value, allOrNone, idListI
 		if message == "" {
 			continue
 		}
-		partialScalar := legacySetupRule || op == "insert" && strings.EqualFold(objectName, "AuthProvider")
+		privacyInsert := op == "insert" && strings.EqualFold(objectName, "PrivacyPolicyDefinition")
+		if privacyInsert {
+			if err := vm.chargeDMLStatement(len(input)); err != nil {
+				return nil, err
+			}
+		}
+		partialScalar := legacySetupRule || op == "insert" && strings.EqualFold(objectName, "AuthProvider") ||
+			privacyInsert && vm.currentMethod.ClassName != "" && vm.testContext != nil
 		partialLegacyRow := partialScalar && !strings.EqualFold(objectName, "BusinessHours") &&
 			apexversion.AtLeast(vm.currentMethod.APIVersion, 67)
 		if allOrNone || !(listRows || partialLegacyRow) {
-			// Privacy policy insert refusals charge the entire submitted input
-			// before throwing, including ordinary records in a mixed list.
-			if op == "insert" && strings.EqualFold(objectName, "PrivacyPolicyDefinition") {
-				if err := vm.chargeDMLStatement(len(input)); err != nil {
-					return nil, err
-				}
-			}
 			return nil, newExceptionError("System.TypeException", message)
 		}
 		if failures == nil {
@@ -161,6 +161,14 @@ func (vm *VM) setupObjectInsertDMLMessage(objectName string) (string, bool) {
 	return "", false
 }
 
+// PIUserW-istest names the operation in user-mode Profile insert errors at APIs 50–52.
+func (vm *VM) setupInsertRowDMLMessage(objectName, mode string) (string, bool) {
+	if mode == "USER_MODE" && strings.EqualFold(objectName, "Profile") && (apexversion.Range{Since: 50, Until: 53}).Allows(vm.currentMethod.APIVersion) {
+		return "DML operation INSERT not allowed on Profile", true
+	}
+	return vm.setupObjectInsertDMLMessage(objectName)
+}
+
 // setupInsertRowRefusals returns the failed rows of a partial list insert, in
 // input positions, and the number of rows left to save. It returns nil when
 // the call is not a partial list insert or refuses no row.
@@ -170,13 +178,13 @@ func (vm *VM) setupObjectInsertDMLMessage(objectName string) (string, bool) {
 // the call charges one DML statement and every submitted row, also when every
 // row is refused. Update, delete and upsert lists have no such rows and keep
 // the setupObjectDMLRefusal list result.
-func (vm *VM) setupInsertRowRefusals(op string, records Value, allOrNone, idListInput bool) (refusals []dml.Result, remaining int) {
+func (vm *VM) setupInsertRowRefusals(op string, records Value, allOrNone, idListInput bool, mode string) (refusals []dml.Result, remaining int) {
 	if vm == nil || op != "insert" || allOrNone || idListInput || records.Kind != ValueList {
 		return nil, 0
 	}
 	for i, record := range records.List {
 		if record.Kind == ValueObject {
-			if message, ok := vm.setupObjectInsertDMLMessage(vm.canonicalSObjectValueType(record)); ok {
+			if message, ok := vm.setupInsertRowDMLMessage(vm.canonicalSObjectValueType(record), mode); ok {
 				if refusals == nil {
 					refusals = make([]dml.Result, len(records.List))
 				}
@@ -210,10 +218,10 @@ func setupInsertRowsRemaining(records Value, refusals []dml.Result) Value {
 }
 
 // setupInsertRecordFailures is the row-pipeline form of setupInsertRowRefusals.
-func (vm *VM) setupInsertRecordFailures(records []storage.Record) []dml.Result {
+func (vm *VM) setupInsertRecordFailures(records []storage.Record, mode string) []dml.Result {
 	var failures []dml.Result
 	for i, record := range records {
-		message, ok := vm.setupObjectInsertDMLMessage(record.Object)
+		message, ok := vm.setupInsertRowDMLMessage(record.Object, mode)
 		if !ok {
 			continue
 		}

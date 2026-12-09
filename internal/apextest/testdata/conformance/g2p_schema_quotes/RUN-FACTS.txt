@@ -1,0 +1,9 @@
+On 2026-12-02 a fresh Developer scratch org deployed the archived saved test classes from
+advisor/oracle/neighbor-probes-r3/G4/013 at c77222ea66b4b90826ec4b09bd19190e1f95c145.
+The capture enabled Quote.settings-meta.xml with enableQuote=true, ran
+all 28 captured classes at their recorded source APIs, and extracted each
+materialized G4TAIL payload from sf apex run test --json. Each UTF-8 TSV
+value is the corresponding pipe-delimited payload slot. Empty slots are
+retained. The runAs actor uses French language and fr_FR locale.
+The sf org delete scratch result and the absence of an ActiveScratchOrg
+row on the allocating Dev Hub verified deletion.

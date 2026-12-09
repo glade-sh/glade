@@ -1,0 +1,32 @@
+2026-12-02. One disposable Enterprise scratch org with EinsteinVisits and DebugApex.
+The three synthetic List custom settings are defined in project/. The anonymous
+body in probe.apex seeds zero, one and two rows in independent settings, then
+looks up a null String, an existing name and an absent name. A savepoint
+restores the data after each execution. Only the literal strings null, West
+and East are accepted for export. West is the first inserted name.
+
+The Tooling GET capture used /services/data/v<api>/tooling/executeAnonymous/
+and returned the five values in the capture flow's exception envelope.
+The apex-debug-log capture used sf apex run at each specified API and decoded
+the five USER_DEBUG outputs from the Apex SOAP debug log. Both transports ran
+each API from 38.0 through 68.0.
+
+Interactive debugger session creation through the Tooling API failed with
+"entity type cannot be inserted: Apex Debugger Session". Deployment of a
+dedicated DebugApex permission set failed because Salesforce also required
+additional permissions including AuthorApex, AssignTopics and ConvertLeads.
+The interactive session did not start. The debug-log observations came from
+the separate SOAP route.
+
+On resume, SELECT OrganizationType FROM Organization returned Developer Edition
+on all eight configured Dev Hubs. Salesforce requires an available Apex Debugger
+session in the associated Dev Hub and excludes Developer Edition from those
+sessions. The scratch org's DebugApex feature therefore cannot supply the
+interactive session for ledger row 2945. The captured Tooling GET and Apex
+SOAP values remain available in org.tsv for every requested version.
+https://developer.salesforce.com/docs/platform/sfdx-dev/guide/sfdx-dev-develop-apex-debugger.html
+
+2945. Tooling GET returned the first seeded row for a null name at v38.0
+through v41.0 and returned null at v42.0 through v61.0. The two-row case
+at the endpoints and boundary is in org.tsv:9, :39, :49 and :239.
+The interactive debugger portion requires the Dev Hub entitlement described above.

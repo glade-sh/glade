@@ -1,4 +1,100 @@
 api	route	case	result
+50.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+50.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+50.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+50.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+50.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+50.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+50.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+50.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+51.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+51.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+51.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+51.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+51.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+51.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+51.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+51.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+52.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+52.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+52.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+52.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+52.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+52.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+52.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+52.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+53.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+53.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+53.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+53.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+53.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+53.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+53.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+53.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+54.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+54.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+54.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+54.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+54.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+54.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+54.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+54.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+55.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+55.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+55.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+55.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+55.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+55.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+55.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+55.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+56.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+56.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+56.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM | 3:Method not added until version 57.0: void ConnectApi.EinsteinLlmEmbeddingsInput.<init>()
+56.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+56.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+56.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+56.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+56.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+57.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+57.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+57.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+57.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+57.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+57.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+57.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+57.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+58.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+58.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+58.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+58.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+58.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+58.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+58.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+58.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+59.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+59.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+59.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+59.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+59.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+59.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+59.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+59.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+60.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+60.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+60.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+60.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+60.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+60.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+60.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+60.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+61.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+61.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+61.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+61.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+61.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+61.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+61.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+61.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
 62.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
 62.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
 62.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
@@ -7,6 +103,38 @@ api	route	case	result
 62.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
 62.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
 62.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+63.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+63.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+63.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+63.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+63.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+63.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect | 3:Method not added until version 64.0: void ConnectApi.DatamapperCacheInputParamRepresentation.<init>()
+63.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+63.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+64.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+64.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+64.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+64.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+64.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+64.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect
+64.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+64.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+65.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+65.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+65.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+65.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+65.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+65.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect
+65.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+65.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
+66.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
+66.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
+66.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM
+66.0	project-compile	all.Knowledge.getTopViewedArticlesForTopic(String,String,Integer)	3:Type is not visible: ConnectApi.Knowledge
+66.0	project-compile	all.NavigationMenu.getCommunityNavigationMenu(String,String,String,ConnectApi.PublishStatus,Boolean,Boolean,List<ConnectApi.NavigationMenuItemType>)	3:Type is not visible: ConnectApi.NavigationMenu
+66.0	project-compile	all.OmniDesignerConnect.clearDatamapperCache(ConnectApi.DatamapperCacheInputParamRepresentation)	3:Type is not visible: ConnectApi.OmniDesignerConnect
+66.0	project-compile	all.Personalization.createAudience(String,ConnectApi.AudienceInput)	3:Type is not visible: ConnectApi.Personalization
+66.0	project-compile	all.Wave.executeQuery(String)	3:Type is not visible: ConnectApi.Wave
 67.0	project-compile	all.CdpQuery.cancelQuerySql(String)	3:Type is not visible: ConnectApi.CdpQuery
 67.0	project-compile	all.CommerceCart.abortCartOperation(String,String,String)	3:Type is not visible: ConnectApi.CommerceCart
 67.0	project-compile	all.EinsteinLlm.createEmbeddings(ConnectApi.EinsteinLlmEmbeddingsInput)	3:Type is not visible: ConnectApi.EinsteinLLM

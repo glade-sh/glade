@@ -79,10 +79,13 @@ type Project struct {
 	// part of this project, so a qualifier naming one names project source.
 	SourceNamespaces []string `json:"sourceNamespaces,omitempty"`
 	// SourceNamespaceRoots maps nested project directories to their declared namespaces.
-	SourceNamespaceRoots        map[string]string          `json:"sourceNamespaceRoots,omitempty"`
-	SourceAPIVersion            string                     `json:"sourceApiVersion,omitempty"`
-	RequestedSourceAPIVersion   string                     `json:"requestedSourceApiVersion,omitempty"`
-	OrgDomainURL                string                     `json:"orgDomainUrl,omitempty"`
+	SourceNamespaceRoots      map[string]string `json:"sourceNamespaceRoots,omitempty"`
+	SourceAPIVersion          string            `json:"sourceApiVersion,omitempty"`
+	RequestedSourceAPIVersion string            `json:"requestedSourceApiVersion,omitempty"`
+	OrgDomainURL              string            `json:"orgDomainUrl,omitempty"`
+
+	ProfilePermissionSetLabelsByName bool `json:"profilePermissionSetLabelsByName,omitempty"`
+
 	StandardDuplicateRules      bool                       `json:"standardDuplicateRules,omitempty"`
 	HierarchyAccessObjects      []string                   `json:"hierarchyAccessObjects,omitempty"`
 	SchemaSnapshot              string                     `json:"schemaSnapshot,omitempty"`
@@ -165,6 +168,9 @@ type Project struct {
 	// .forceignore matches them; ForceIgnoreConfigs lists the governing files.
 	ForceIgnored       []string `json:"-"`
 	ForceIgnoreConfigs []string `json:"-"`
+	// ConfigCandidates records paths consulted by the loader, including missing files.
+	ConfigCandidates   []string `json:"-"`
+	packageIgnoreRules []forceIgnoreFile
 }
 
 type ManagedPackageDependency struct {
@@ -670,9 +676,18 @@ func LoadDescriptor(root string) (Descriptor, error) {
 				return Descriptor{}, err
 			}
 		}
+		descriptor.Config.DuplicateRules.Standard = effectiveStandardDuplicateRules(nil, root, descriptor.Config)
 		return descriptor, nil
 	}
 	return Descriptor{}, fmt.Errorf("project.root redirects exceed %d", maxDescriptorRootRedirects)
+}
+
+func effectiveStandardDuplicateRules(v *inputview.View, root string, cfg config.Config) bool {
+	if cfg.DuplicateRules.StandardSet || len(cfg.Org.Features) != 0 {
+		return cfg.DuplicateRules.Standard
+	}
+	return standardFieldRootEdition(v, root) == StandardFieldEditionDeveloper &&
+		hasDefaultScratchSettings(v, root, false)
 }
 
 type projectDescriptorFiles struct {
@@ -779,7 +794,11 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		}
 		stack[redirectKey] = true
 		defer delete(stack, redirectKey)
-		return load(files.redirectRoot, v, stack, dependency, requestedPackages...)
+		p, err := load(files.redirectRoot, v, stack, dependency, requestedPackages...)
+		if err == nil && p.Root != "" {
+			p.ConfigCandidates = append(p.ConfigCandidates, files.localPath, filepath.Join(absRoot, "sfdx-project.json"))
+		}
+		return p, err
 	}
 	cfg, gladeCfg := files.sfdx, files.local
 	sfdxManifestExists := files.manifestExists
@@ -821,7 +840,7 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		}
 		p.ExtraMetadataDirs = gladeCfg.Project.ExtraMetadataDirs
 		p.OrgDomainURL = gladeCfg.Org.DomainURL
-		p.StandardDuplicateRules = gladeCfg.DuplicateRules.Standard
+		p.ProfilePermissionSetLabelsByName = gladeCfg.Org.ProfilePermissionSetLabelsByName
 		p.HierarchyAccessObjects = append([]string(nil), gladeCfg.Org.HierarchyAccessObjects...)
 		p.SchemaSnapshot = gladeCfg.Project.SchemaSnapshot
 		p.SchemaSnapshotSHA256 = gladeCfg.Project.SchemaSnapshotSHA256
@@ -829,13 +848,19 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		p.ManagedPackageDependencies, p.DependencyDiagnostics = loadManagedPackageDependencies(gladeCfg.Project.ManagedPackageDependencies, gladeCfg.Project.NamespaceRemaps, v, stack)
 		p.PackageShims, p.DependencyDiagnostics = loadPackageShims(gladeCfg.Project.PackageShims, v, stack, p.DependencyDiagnostics)
 	}
+	p.ConfigCandidates = []string{filepath.Join(absRoot, "sfdx-project.json"), filepath.Join(absRoot, "glade.yml")}
 	if !hasLocalConfig {
-		if nearestCfg, _, err := config.LoadNearestWithInputs(absRoot, v); err == nil {
+		nearestCfg, path, err := config.LoadNearestWithInputs(absRoot, v)
+		for dir := absRoot; dir != filepath.Dir(dir) && filepath.Join(dir, "glade.yml") != path; {
+			dir = filepath.Dir(dir)
+			p.ConfigCandidates = append(p.ConfigCandidates, filepath.Join(dir, "glade.yml"))
+		}
+		if err == nil {
 			if !dependency {
 				p.Test = nearestCfg.Test
 			}
 			p.OrgDomainURL = nearestCfg.Org.DomainURL
-			p.StandardDuplicateRules = nearestCfg.DuplicateRules.Standard
+			p.ProfilePermissionSetLabelsByName = nearestCfg.Org.ProfilePermissionSetLabelsByName
 			p.HierarchyAccessObjects = append([]string(nil), nearestCfg.Org.HierarchyAccessObjects...)
 			dependencyCfg = nearestCfg
 			dependencyCfgOK = true
@@ -843,6 +868,10 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		} else if !errors.Is(err, config.ErrNotFound) {
 			return Project{}, err
 		}
+	}
+	// A dependency's development org never selects rules for the consumer.
+	if !dependency || dependencyCfg.DuplicateRules.StandardSet {
+		p.StandardDuplicateRules = effectiveStandardDuplicateRules(v, absRoot, dependencyCfg)
 	}
 	var dependencyPaths []string
 	if hasLocalConfig {
@@ -890,6 +919,13 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 			return Project{}, err
 		}
 	}
+	for dir, file := range ignore.loaded {
+		if file != nil {
+			// Retain the governing rules for paths added after this load.
+			p.packageIgnoreRules = append(p.packageIgnoreRules, forceIgnoreFile{prefix: file.prefix, rules: file.rules})
+		}
+		p.ConfigCandidates = append(p.ConfigCandidates, filepath.Join(dir, ForceIgnoreFileName))
+	}
 	p.ForceIgnoreConfigs = ignore.Files()
 	sort.Strings(p.ForceIgnoreConfigs)
 	if !dependency {
@@ -899,6 +935,8 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 			}
 		}
 	}
+	sort.Strings(p.ConfigCandidates)
+	sort.Slice(p.packageIgnoreRules, func(i, j int) bool { return p.packageIgnoreRules[i].prefix > p.packageIgnoreRules[j].prefix })
 	dedupeProjectFiles(&p)
 	// Configs affect ownership even when no selected source belongs to them.
 	// Only advertise namespaces that actually own selected Apex files.
@@ -2428,19 +2466,13 @@ func collectAncestorSourceNamespaces(root, packageRoot string, p *Project) {
 }
 
 func recordSourceNamespace(dir string, p *Project) {
+	p.ConfigCandidates = append(p.ConfigCandidates, filepath.Join(dir, "sfdx-project.json"))
 	if cfg, err := loadSFDXProject(dir); err == nil && cfg.HasManifest {
 		if p.SourceNamespaceRoots == nil {
 			p.SourceNamespaceRoots = make(map[string]string)
 		}
 		p.SourceNamespaceRoots[dir] = strings.TrimSpace(cfg.Namespace)
 	}
-}
-
-// collectFiles walks one source root. ignore, when set, applies the
-// deploy-time .forceignore rules; package directories pass it, while
-// glade-only extra metadata dirs and setup stages do not.
-func collectFiles(root string, p *Project, ignore *forceIgnoreSet) error {
-	return collectFilesWalk(root, p, ignore, nil)
 }
 
 // hasNonCustomSiteRoot reports whether a .site-meta.xml file has a readable
@@ -2461,6 +2493,13 @@ func (p *Project) hasNonCustomSiteRoot(path string) bool {
 			return root.Name.Local != "CustomSite"
 		}
 	}
+}
+
+// collectFiles walks one source root. ignore, when set, applies the
+// deploy-time .forceignore rules; package directories pass it, while
+// glade-only extra metadata dirs and setup stages do not.
+func collectFiles(root string, p *Project, ignore *forceIgnoreSet) error {
+	return collectFilesWalk(root, p, ignore, nil)
 }
 
 func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit func(string, os.DirEntry) error) error {
@@ -2768,6 +2807,35 @@ func isFeatureParameterMetadataPath(path string) bool {
 	return strings.HasSuffix(name, ".featureparameterboolean-meta.xml") ||
 		strings.HasSuffix(name, ".featureparameterdate-meta.xml") ||
 		strings.HasSuffix(name, ".featureparameterinteger-meta.xml")
+}
+
+// IncludesSourcePath applies the directory exclusions of a source walk. Package
+// roots use their loaded .forceignore rules. Extra metadata and setup roots pass nil.
+func (p *Project) IncludesSourcePath(root, rel string) bool {
+	dir, file := filepath.Split(rel)
+	if strings.HasPrefix(file, ".") && file != ForceIgnoreFileName {
+		return false
+	}
+	for part := range strings.SplitSeq(dir, string(filepath.Separator)) {
+		if shouldSkipDir(part) {
+			return false
+		}
+	}
+	if file == ForceIgnoreFileName {
+		return p != nil
+	}
+	if p == nil {
+		return true
+	}
+	path := filepath.Join(root, rel)
+	// In reverse path order the nearest governing directory matches first.
+	for i := range p.packageIgnoreRules {
+		rule := &p.packageIgnoreRules[i]
+		if strings.HasPrefix(path, rule.prefix) {
+			return !rule.ignored(path)
+		}
+	}
+	return true
 }
 
 func shouldSkipDir(name string) bool {

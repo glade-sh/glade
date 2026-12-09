@@ -3,6 +3,7 @@ package sema
 import (
 	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -85,6 +86,58 @@ func TestQualifiedReceiverNativePathClassification(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestInheritedArtifactSchemaDescribe(t *testing.T) {
+	index := typesys.Index{Types: []typesys.TypeSymbol{
+		{Name: "Base", Namespace: "pkg", Dependency: true, Artifact: true},
+		{Name: "Base.Schema", Namespace: "pkg", Dependency: true, Artifact: true},
+		{Name: "Child", SuperClass: "pkg.Base"},
+		{Name: "Other"},
+	}}
+	model := buildSemaTypeMemberView(index)
+	a := NewAnalyzer()
+	a.declaredDescribeObjects = a.buildDeclaredDescribeObjects
+	for _, owner := range []string{"Child", "Other"} {
+		_, missing := a.missingCustomObjectDescribe("Schema.SObjectType.UnknownGate__c", owner, "", newIRSemaScope(nil), model)
+		if missing != (owner == "Other") {
+			t.Errorf("%s: missing object = %t", owner, missing)
+		}
+	}
+}
+
+// Method-body workers share one Analyzer. The declared-object table behind
+// missing describe reads must be safe to build and read from several workers
+// at once; the race detector covers the build.
+func TestMissingCustomObjectDescribeConcurrentWorkers(t *testing.T) {
+	declared := schema.Object{Name: "Present__c"}
+	index := typesys.Index{Objects: []schema.Object{declared, {Name: "Absent__c", Partial: true}}}
+	state := buildSemaTypeMemberView(index).state
+	a := NewAnalyzer()
+	a.Analyze(typesys.Index{Objects: []schema.Object{declared}})
+	scope := newIRSemaScope(nil)
+	const workers = 8
+	var wg sync.WaitGroup
+	errs := make(chan string, workers*2)
+	for range workers {
+		// Each worker owns its member view, as in the method-body worker pool.
+		model := state.view()
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if _, missing := a.missingCustomObjectDescribe("Schema.SObjectType.Present__c", "Caller", "", scope, model); missing {
+				errs <- "declared object reported missing"
+			}
+			if object, missing := a.missingCustomObjectDescribe("Schema.SObjectType.Absent__c", "Caller", "", scope, model); !missing || object != "Absent__c" {
+				errs <- "undeclared object not reported"
+			}
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	for err := range errs {
+		t.Fatal(err)
 	}
 }
 

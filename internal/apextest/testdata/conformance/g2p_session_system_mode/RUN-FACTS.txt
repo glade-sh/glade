@@ -1,0 +1,22 @@
+2026-12-02 UTC. One fresh Developer scratch org, LiveAgent and LiveMessage
+features and settings enabled. The deployment API was 68.0. All 19 saved
+classes deployed at their individual API versions, 50.0 through 68.0.
+
+Fixture: ../g2p_dml_references/MessagingSessionSystemModeTest.cls.
+Use the class name SessionRequiredProbe followed by the API major.
+APIs 50–56 use the two-argument Database.insert with its native system-mode
+default. APIs 57–68 use the explicit AccessLevel.SYSTEM_MODE overload.
+Each class ran through sf apex run test --synchronous. Each saved method
+reports its SaveResult via a terminal CAPTURE| assertion. org.tsv retains
+the exact observation after the marker and the selected method name.
+
+emptySession omits Status and both references. statusOnly supplies Waiting
+and omits the references. validAccount verifies a successful insert.
+All 57 method results were captured. The Dev Hub confirmed Deleted status
+for this scratch signup and zero matching ActiveScratchOrg records.
+
+2026-12-04 UTC. One fresh Developer scratch org with Field Service and Messaging enabled.
+The saved classes compiled at every source API from 50.0 through 68.0.
+Two independent Apex test runs returned identical outcomes and messages for all 57 method/version pairs in this table.
+Two synchronous runs of each versioned class also matched all 57 results.
+ScratchOrgInfo reported Deleted and the Dev Hub had no matching ActiveScratchOrg.

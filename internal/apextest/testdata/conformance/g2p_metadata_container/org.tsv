@@ -1,0 +1,7 @@
+api	route	case	status	observation
+67.0	GET tooling/sobjects/MetadataContainer/describe	createable fields	200	"{""keyPrefix"": ""1dc"", ""fields"": [""Name""]}"
+67.0	POST tooling/sobjects/MetadataContainer	missing	400	"[{""message"": ""Required fields are missing: [Name]"", ""errorCode"": ""REQUIRED_FIELD_MISSING"", ""fields"": [""Name""]}]"
+67.0	POST tooling/sobjects/MetadataContainer	empty	400	"[{""message"": ""Required fields are missing: [Name]"", ""errorCode"": ""REQUIRED_FIELD_MISSING"", ""fields"": [""Name""]}]"
+67.0	POST tooling/sobjects/MetadataContainer	unknown	400	"[{""message"": ""No such column 'Bogus__c' on sobject of type MetadataContainer"", ""errorCode"": ""INVALID_FIELD""}]"
+67.0	POST tooling/sobjects/MetadataContainer	first	201	"{""errors"": [], ""success"": true}"
+67.0	POST tooling/sobjects/MetadataContainer	again	400	"[{""message"": ""duplicate value found: Name duplicates value on record with id: <id>"", ""errorCode"": ""DUPLICATE_VALUE"", ""fields"": []}]"

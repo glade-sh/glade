@@ -1,0 +1,1 @@
+<Profile xmlns="http://soap.sforce.com/2006/04/metadata"><applicationVisibilities><application>G2MenuAlpha</application><default>false</default><visible>false</visible></applicationVisibilities><applicationVisibilities><application>G2MenuBeta</application><default>false</default><visible>false</visible></applicationVisibilities></Profile>

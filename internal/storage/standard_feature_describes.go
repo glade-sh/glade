@@ -22,21 +22,24 @@ var standardFeatureDescribeData []byte
 type sourceFieldVersions map[string]map[string]map[string]bool
 
 type standardFeatureDescribeBundle struct {
-	MessagingLookupSchema             standardApexSchema                         `json:"messagingLookupSchema"`
-	ApexSchema                        standardApexSchema                         `json:"apexSchema"`
-	ApexSourceFieldVersions           sourceFieldVersions                        `json:"apexSourceFieldVersions"`
-	ApexDescribeFieldMaps             map[string]map[string]ApexDescribeFieldMap `json:"apexDescribeFieldMaps"`
-	ApexDescribeSupplements           map[string]map[string]Field                `json:"apexDescribeSupplements"`
-	ApexSystemModeQueryObjectVersions map[string]map[string]bool                 `json:"apexSystemModeQueryObjectVersions"`
-	ReadOnly                          map[string][]string                        `json:"readOnly"`
-	Objects                           map[string]standardDescribeObject          `json:"objects"`
-	FieldVersions                     map[string]map[string]map[string]bool      `json:"fieldVersions"`
-	RESTFieldVersions                 map[string]map[string]map[string]bool      `json:"restFieldVersions"`
-	NamedOnly                         map[string][]string                        `json:"namedOnly"`
-	NamedQueryVersions                map[string]map[string]map[string]bool      `json:"namedQueryVersions"`
-	QueryVersions                     map[string]map[string]map[string]bool      `json:"queryVersions"`
-	DescribeFacets                    map[string][]standardDescribeField         `json:"describeFacets"`
-	CustomFieldRoutes                 map[string]map[string]map[string]bool      `json:"customFieldRoutes"`
+	FeedParentTargets                 map[string][]string                               `json:"feedParentTargets"`
+	SavedObjectCreateDenied           map[string]map[string]bool                        `json:"savedObjectCreateDenied"`
+	MessagingLookupSchema             standardApexSchema                                `json:"messagingLookupSchema"`
+	ApexSchema                        standardApexSchema                                `json:"apexSchema"`
+	ApexSourceFieldVersions           sourceFieldVersions                               `json:"apexSourceFieldVersions"`
+	ApexDescribeFieldMaps             map[string]map[string]ApexDescribeFieldMap        `json:"apexDescribeFieldMaps"`
+	ApexDescribeSupplements           map[string]map[string]Field                       `json:"apexDescribeSupplements"`
+	ApexSystemModeLookupFilters       map[string]map[string]map[string]ApexLookupFilter `json:"apexSystemModeLookupFilters"`
+	ApexSystemModeQueryObjectVersions map[string]map[string]bool                        `json:"apexSystemModeQueryObjectVersions"`
+	ReadOnly                          map[string][]string                               `json:"readOnly"`
+	Objects                           map[string]standardDescribeObject                 `json:"objects"`
+	FieldVersions                     map[string]map[string]map[string]bool             `json:"fieldVersions"`
+	RESTFieldVersions                 map[string]map[string]map[string]bool             `json:"restFieldVersions"`
+	NamedOnly                         map[string][]string                               `json:"namedOnly"`
+	NamedQueryVersions                map[string]map[string]map[string]bool             `json:"namedQueryVersions"`
+	QueryVersions                     map[string]map[string]map[string]bool             `json:"queryVersions"`
+	DescribeFacets                    map[string][]standardDescribeField                `json:"describeFacets"`
+	CustomFieldRoutes                 map[string]map[string]map[string]bool             `json:"customFieldRoutes"`
 }
 
 // The Salesforce Object Reference gives the introduction versions for these
@@ -44,7 +47,7 @@ type standardFeatureDescribeBundle struct {
 // callers that cannot see them. WorkCapacityLimit and WorkCapacityUsage
 // were introduced with their ServiceTerritoryId field in API 59.0.
 var standardFieldIntroductions = map[string]map[string]int{
-	"PermissionSetAssignment": {"ExpirationDate": 52, "IsRevoked": 57},
+	"PermissionSetAssignment": {"ExpirationDate": 52, "IsActive": 52, "IsRevoked": 57},
 	// Saved Profile and PermissionSet describe controls bracket API 65.
 	"Profile":       {"PermissionsAccessOrchestrationObjects": 65},
 	"PermissionSet": {"PermissionsAccessOrchestrationObjects": 65},
@@ -186,6 +189,14 @@ func standardFeatureVersionedObjectName(object string) (string, bool) {
 	return name, ok
 }
 
+// StandardIdentityFieldUnavailable reports the source API gate for Contact
+// and Lead identity fields captured by the P0 constructor and dynamic probes.
+func StandardIdentityFieldUnavailable(object, field, api string) bool {
+	return (strings.EqualFold(object, "Contact") || strings.EqualFold(object, "Lead")) &&
+		(strings.EqualFold(field, "GenderIdentity") || strings.EqualFold(field, "Pronouns")) &&
+		(apexversion.Range{Since: 50, Until: 57}).Allows(api)
+}
+
 // StandardFeatureFieldVersion reports captured source-version membership for
 // the isolated feature surfaces and documented field introductions. The
 // second value is false when ordinary catalog behavior should apply.
@@ -276,6 +287,19 @@ func StandardFeatureApexSystemModeQueryObjectVersion(object, api string) (bool, 
 	versions := loadStandardFeatureDescribes().ApexSystemModeQueryObjectVersions[strings.ToLower(object)]
 	available, captured := versions[api]
 	return available, captured
+}
+
+// ApexLookupFilter describes how a direct SYSTEM_MODE query resolved a lookup
+// in a null comparison. An external data source can reject the query itself.
+type ApexLookupFilter struct {
+	Available     bool   `json:"available"`
+	ExternalError string `json:"externalError"`
+}
+
+func StandardApexSystemModeLookupFilter(object, field, api string) (ApexLookupFilter, bool) {
+	filters := loadStandardFeatureDescribes().ApexSystemModeLookupFilters[strings.ToLower(object)][api]
+	observation, ok := filters[strings.ToLower(field)]
+	return observation, ok
 }
 
 // StandardFeatureQueryVersion reports captured dynamic-query membership for

@@ -73,10 +73,9 @@ func (vm *VM) standardEventImmediateInsert(args []Value) bool {
 	return vm.replayDescribeStandardEvent(record.Type)
 }
 
-// Blank standard error events have a named-method publication contract that
-// also applies when an anonymous caller invokes that method. Standalone
-// anonymous publication and Database DML keep their separate contracts.
-func (vm *VM) namedStandardEventPublishMode(value Value) int {
+// Blank standard error events use the saved method's publication contract
+// even when its caller is anonymous.
+func (vm *VM) namedStandardEventPublishMode(value Value, route platformEventPublishRoute) int {
 	if vm == nil || vm.Org == nil || vm.currentMethod.ClassName == "" || vm.currentTrigger ||
 		vm.currentMethod.Namespace != "" || vm.Org.Namespace != "" || value.Kind != ValueObject ||
 		value.classInstance || value.projectClass || sObjectIDFromFields(value.Fields) != "" ||
@@ -95,10 +94,15 @@ func (vm *VM) namedStandardEventPublishMode(value Value) int {
 	if !ok {
 		return 0
 	}
+	// API 68 anonymous callers get failed SaveResults from saved helpers
+	// for EventBus.publish and Database.insertImmediate. See the native
+	// event_publish_forwarding and share_mdt_event_runas fixtures.
 	switch {
-	case vm.testContext != nil && major >= 50 && major < platformEventTestSaveResultAPIVersion:
+	case major >= 50 && major < platformEventTestSaveResultAPIVersion && vm.testContext != nil:
 		return 1
-	case major == platformEventTestSaveResultAPIVersion, vm.testContext != nil && major > platformEventTestSaveResultAPIVersion:
+	case major == platformEventTestSaveResultAPIVersion,
+		major > platformEventTestSaveResultAPIVersion && vm.testContext != nil,
+		major == 68 && (route == eventBusPublishDefault || route == databaseInsertImmediateEvent):
 		return -1
 	}
 	return 0
@@ -121,7 +125,7 @@ func (vm *VM) replayDescribeDatabaseDML(op string, args []Value, result *Result)
 		if op != "insert" {
 			return Null, false, nil
 		}
-		if vm.testContext != nil && vm.replayDescribeStandardPublishMode(record) == 0 && vm.namedStandardEventPublishMode(record) == 0 {
+		if vm.testContext != nil && vm.replayDescribeStandardPublishMode(record) == 0 && vm.namedStandardEventPublishMode(record, databaseInsertEvent) == 0 {
 			return Null, false, nil
 		}
 	}
@@ -131,7 +135,7 @@ func (vm *VM) replayDescribeDatabaseDML(op string, args []Value, result *Result)
 		// EventBus.publish does; publishing a private copy shares its result
 		// and delivery machinery without mutating the caller's field map.
 		// Standard events retain the captured named-method source policy.
-		value, err := vm.eventBusPublishWithNamedSource([]Value{cloneValue(record)}, result, standardEvent, false)
+		value, err := vm.eventBusPublishRoute([]Value{cloneValue(record)}, result, standardEvent, databaseInsertEvent)
 		return value, true, err
 	case "update":
 		message := "DML operation UPDATE not allowed on " + record.Type
@@ -179,7 +183,7 @@ func (vm *VM) standardEventStatementInsertBoundary(value Value) error {
 				isEvent = vm.replayDescribeStandardEvent(record.Type)
 				standardEvents[record.Type] = isEvent
 			}
-			if isEvent && vm.namedStandardEventPublishMode(record) != 1 {
+			if isEvent && vm.namedStandardEventPublishMode(record, databaseInsertEvent) != 1 {
 				return newExceptionError("System.TypeException", "DML operation INSERT not allowed on "+record.Type)
 			}
 		}

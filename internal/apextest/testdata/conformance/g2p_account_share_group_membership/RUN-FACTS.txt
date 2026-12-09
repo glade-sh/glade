@@ -1,0 +1,1 @@
+A fresh Developer scratch org ran both saved test methods at each source API from 50 through 68 on 2026-12-03. Account sharing was Private and Contact was ControlledByParent. The direct grant was removed before deleting the public group membership.

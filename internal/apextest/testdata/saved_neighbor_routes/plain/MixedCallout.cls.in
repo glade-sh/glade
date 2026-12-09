@@ -1,0 +1,13 @@
+@IsTest private class MixedCalloutVERSION {
+private class Reply implements HttpCalloutMock {
+        public HttpResponse respond(HttpRequest req){ HttpResponse r=new HttpResponse(); r.setStatusCode(203); return r; }
+    }
+    @IsTest static void mixed() {
+Test.setMock(HttpCalloutMock.class,new Reply());
+        String clean=SendStepVERSION.send();
+        Savepoint p=Database.setSavepoint(); insert new Account(Name='temporary');
+        RollbackStepVERSION.apply(p); String active=SendStepVERSION.send();
+        ReleaseStepVERSION.apply(p);
+        System.assert(false, 'OBS|' + clean+'|'+active+'|'+SendStepVERSION.send());
+    }
+}

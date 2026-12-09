@@ -12,6 +12,7 @@ const setAppendIndexProgram = `
 Set<Integer> a = new Set<Integer>();
 for (Integer i = 0; i < 100; i++) { a.add(Math.mod(i * 37, 61)); }
 System.debug(a.size() + ' ' + a);
+System.debug(new List<Integer>(a));
 System.debug(a.add(5) + ' ' + a.add(1000) + ' ' + a.contains(1000) + ' ' + a.contains(-1));
 a.remove(5);
 System.debug(a.contains(5) + ' ' + a.add(5) + ' ' + a.size());
@@ -49,14 +50,17 @@ System.debug(sum);
 a.retainAll(new Set<Integer>{ 1, 2, 3, 1000, 6000 });
 a.add(7000);
 System.debug(a);
+System.debug(new List<Integer>(a));
 a.clear();
 for (Integer i = 0; i < 40; i++) { a.add(i); }
 System.debug(a.size() + ' ' + a.contains(39));
 `
 
-// The outcome rows were produced by train D2 (013d8af346) before the owned
-// append and tracked index: the Sets must behave identically.
-const setAppendIndexWant = `61 {0, 37, 13, 50, 26, 2, 39, 15, 52, 28, ...}
+// The mutation and iteration controls come from the pre-index scan (013d8af346).
+// Check iteration explicitly alongside native sorted Set text (g2p_email_error_key_order
+// numeric, numeric_text and eleven rows).
+const setAppendIndexWant = `61 {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, ...}
+(0, 37, 13, 50, 26, 2, 39, 15, 52, 28, ...)
 false true true false
 false true 62
 true 63
@@ -69,7 +73,8 @@ true 66
 false true false false
 80 true true false false true
 868837190
-{2, 1, 3, 1000, 6000, 7000}
+{1, 2, 3, 1000, 6000, 7000}
+(2, 1, 3, 1000, 6000, 7000)
 40 true`
 
 func TestSetAppendIndexMatchesScan(t *testing.T) {

@@ -404,9 +404,8 @@ func missingTestForTarget(index typesys.Index, owner typesys.TypeSymbol, value s
 // the saved-class signatures in annotation-neighbors and g2p_annotations.
 func auraScopeCapturedMethod(typ typesys.TypeSymbol, member typesys.MemberSymbol) bool {
 	major, known := apexversion.Major(typ.EffectiveAPIVersion)
-	capturedString := strings.EqualFold(member.Type, "String") && (major == 54 || major == 55 || major == 62 || major == 67 || major == 68)
-	capturedVoid := strings.EqualFold(member.Type, "void") && !typ.IsTest && major >= 50 && major <= 68
-	return known && (capturedString || capturedVoid) &&
+	capturedReturn := strings.EqualFold(member.Type, "String") || (strings.EqualFold(member.Type, "void") && !typ.IsTest)
+	return known && major >= 50 && major <= 68 && capturedReturn &&
 		typ.Kind == apexast.DeclarationClass && typ.NestingDepth == 0 &&
 		member.Kind == apexast.DeclarationMethod && hasModifier(member.Modifiers, "public") &&
 		hasModifier(member.Modifiers, "static") && len(member.Parameters) == 0

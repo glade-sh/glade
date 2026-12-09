@@ -1,0 +1,58 @@
+api	route	method	observation
+50.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+50.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+51.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+51.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+52.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+52.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+53.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+53.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+54.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+54.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+55.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+55.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+56.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+56.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+57.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+57.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+58.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+58.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+59.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+59.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+60.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+60.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+61.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+61.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+63.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+63.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+64.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+64.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+65.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+65.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+66.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+66.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+68.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+68.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+50.0	istest	mixedSubmissions	51
+51.0	istest	mixedSubmissions	51
+52.0	istest	mixedSubmissions	51
+53.0	istest	mixedSubmissions	51
+54.0	istest	mixedSubmissions	51
+55.0	istest	mixedSubmissions	51
+56.0	istest	mixedSubmissions	51
+57.0	istest	mixedSubmissions	51
+58.0	istest	mixedSubmissions	51
+59.0	istest	mixedSubmissions	51
+60.0	istest	mixedSubmissions	51
+61.0	istest	mixedSubmissions	51
+62.0	istest	mixedSubmissions	51
+63.0	istest	mixedSubmissions	51
+64.0	istest	mixedSubmissions	51
+65.0	istest	mixedSubmissions	51
+66.0	istest	mixedSubmissions	51
+67.0	istest	mixedSubmissions	51
+68.0	istest	mixedSubmissions	51
+62.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+62.0	istest	beta	System.LimitException: Too many SOQL queries: 101
+67.0	istest	alpha	System.LimitException: Too many SOQL queries: 101
+67.0	istest	beta	System.LimitException: Too many SOQL queries: 101

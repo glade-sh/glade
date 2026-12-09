@@ -1,0 +1,1 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><label>G4 Cast Record</label><nameField><label>Record Name</label><type>Text</type></nameField><pluralLabel>G4 Cast Records</pluralLabel><sharingModel>ReadWrite</sharingModel></CustomObject>

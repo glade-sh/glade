@@ -297,3 +297,20 @@ func TestCIApexHistoryCacheKeyNamesWallMetric(t *testing.T) {
 		t.Fatalf("Apex history cache keys = %d, want restore and save", keys)
 	}
 }
+
+func TestCIGladecliInt6ShardHistoryIncludesParallelReplay(t *testing.T) {
+	const pkg = "github.com/glade-sh/glade/internal/gladecli"
+	const shard = "TestInt6ProbeNativeConformanceShard0"
+	events := parallelParent(shard, 1.985)
+	events[len(events)-1].elapsed = 0.070
+	output, dirs := wallHistoryFixture(t, pkg, false, [][]wallEvent{
+		events, parallelParent("TestOther", 1.985),
+	})
+	if out, err := runWallHistory(t, pkg, "gladecli", "gladecli", output, dirs); err != nil {
+		t.Fatalf("refresh: %v\n%s", err, out)
+	}
+	got := readWallHistory(t, output)
+	if got[shard] != 1985 || got["TestOther"] != 250 {
+		t.Fatalf("durations = %v, want 1985 ms for Int6 and 250 ms for TestOther", got)
+	}
+}

@@ -19,7 +19,7 @@ import (
 )
 
 func TestFieldsPre51DuplicateDiagnosticNativeConformance(t *testing.T) {
-	checkSemaNativeRows(t, "fields-pre51-duplicate-diagnostic", 6)
+	checkSemaNativeRows(t, "fields-pre51-duplicate-diagnostic", 57)
 }
 
 func TestImplicitOverrideVisibilityNativeConformance(t *testing.T) {

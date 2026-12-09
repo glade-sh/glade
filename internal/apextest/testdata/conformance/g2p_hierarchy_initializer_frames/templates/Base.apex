@@ -1,0 +1,1 @@
+public virtual class SELF { public Boolean basef = FramePrefs__c.getOrgDefaults() == null; public Boolean baseb; { baseb = FramePrefs__c.getOrgDefaults() == null; } public String baseBits() { return (basef ? '1' : '0')+(baseb ? '1' : '0'); } }

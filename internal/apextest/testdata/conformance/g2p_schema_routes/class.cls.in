@@ -1,0 +1,17 @@
+@IsTest private class CLASS_NAME {
+
+    private static String errorKind(Exception caught) {
+        String message = caught.getMessage();
+        if (message == null) return caught.getTypeName();
+        if (message.contains('No such column') || message.contains('Invalid field')) {
+            return caught.getTypeName() + ': ' + message.substringBefore('. If you');
+        }
+        if (message.contains('sObject type') || message.contains('sObject Type')) {
+            return caught.getTypeName() + ': ' + message.substringBefore('. If you');
+        }
+        if (message.length() > 115) message = message.substring(0, 115);
+        return caught.getTypeName() + ': ' + message.replace('|', '/').replace('\n', ' ');
+    }
+
+METHODS
+}

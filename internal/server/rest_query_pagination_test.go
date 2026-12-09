@@ -90,6 +90,12 @@ func checkRESTQueryPage(t *testing.T, page restQueryPage, total, count int, firs
 // R5G3-38 and R5G3-40 exercised direct query admission at APIs 62.0–64.0.
 func TestRESTQueryOlderAdmission(t *testing.T) {
 	h := restQueryFixture(t, 4001)
+	for _, route := range []string{"query", "queryAll"} {
+		path := restQueryPath("50.0", route, "SELECT Name, COUNT(Id) FROM Account GROUP BY Name")
+		for _, params := range []string{"", "&batchSize=1"} {
+			assertSalesforceError(t, restQueryRequest(h, path+params, ""), http.StatusNotFound, "NOT_FOUND", "unsupported API version v50.0")
+		}
+	}
 	for _, api := range []string{"62.0", "63.0", "64.0"} {
 		for _, route := range []string{"query", "queryAll"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
@@ -269,7 +275,7 @@ func checkRESTQueryNativeError(t *testing.T, rec *httptest.ResponseRecorder, sta
 	if fmt.Sprint(rec.Code) != status {
 		t.Fatalf("HTTP %d, want %s: %s", rec.Code, status, rec.Body)
 	}
-	var got, want []salesforceError
+	var got, want []map[string]any
 	if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 		t.Fatal(err)
 	}

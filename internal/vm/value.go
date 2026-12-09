@@ -6,6 +6,7 @@ import (
 	"maps"
 	"math"
 	"math/big"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -29,13 +30,6 @@ const (
 	exceptionOwnTraceCaller
 )
 
-// schemaConstructorOrigin distinguishes Schema.SObjectType.newSObject overloads
-// from ordinary constructors when applying field defaults and Id rules.
-type schemaConstructorOrigin struct {
-	schemaIDConstructor    bool
-	schemaBlankConstructor bool
-}
-
 // Value groups its byte-sized flags around aligned fields. Its exported fields retain their wire order.
 type Value struct {
 	// C10: a recovered Number(18,0) Double token read rejects boxed Long casts.
@@ -56,6 +50,8 @@ type Value struct {
 	// Resolved class-instance provenance includes dependency classes and stays
 	// separate from project-only display ownership. Schema records leave it false.
 	classInstance bool
+	// Only the platform pagination factories confer this provenance.
+	nativePaginationCursor bool
 	// Reads of a computed property run its getter even when JSON populated
 	// the backing value. The getter itself can still read that backing value.
 	jsonDecodedPropertyBacking bool
@@ -68,16 +64,18 @@ type Value struct {
 	jsonCompoundAddressClassLiteral bool
 	// Exception provenance belongs to the VM and is absent from Apex fields.
 	exceptionFlags exceptionValueFlags
-	schemaConstructorOrigin
+	// Records built by Schema.SObjectType.newSObject(Id) retain their Id provenance.
+	schemaIDConstructor    bool
+	schemaBlankConstructor bool
+	// An identified source informs DML even when clone(true) hides clone metadata.
+	sobjectClonedFromIdentifiedRecord bool
 
-	// Loaded SOQL reference authority cannot be authored by Apex JSON fields.
-	loadedReferenceSnapshot *sobjectLoadedReferenceSnapshot
-	jsonGeneratorBuffer     *jsonGeneratorBuffer
+	soqlProjection      *soqlProjectionMetadata
+	jsonGeneratorBuffer *jsonGeneratorBuffer
 	// Projection-only anonymous callers for captured exception text boundaries.
 	exceptionAnonymousCallerLine int
-	// Immutable after query projection. getPopulatedFieldsAsMap omits these
-	// null toLabel aliases, while AggregateResult.get retains the null values.
-	aggregateNullLabelAliases map[string]struct{}
+	// Aliases of a cart Optional share its presence check independently of Fields.
+	optionalChecked *bool
 
 	Kind    ValueKind `json:"kind"`
 	Int     int64     `json:"int,omitempty"`
@@ -337,7 +335,19 @@ func Map() Value {
 }
 
 func Object(typeName string) Value {
-	return Value{Kind: ValueObject, Type: typeName, Fields: make(map[string]Value), Ref: newValueRef()}
+	object := Value{Kind: ValueObject, Type: typeName, Fields: make(map[string]Value), Ref: newValueRef()}
+	switch typeName {
+	case "CartExtension.OptionalBuyerActionDetails", "CartExtension.OptionalCartItem", "CartExtension.OptionalCartDeliveryGroup":
+		object.optionalChecked = new(bool)
+	}
+	return object
+}
+
+func (v *Value) detachOptionalCheck() {
+	if v.optionalChecked != nil {
+		checked := *v.optionalChecked
+		v.optionalChecked = &checked
+	}
 }
 
 func (v Value) writeText(w *textWriter) {
@@ -1358,13 +1368,13 @@ func (v Value) equal(other Value, seen map[[2]uint64]bool) bool {
 				return apexIDTextEqual(value.Text, otherValue.Text)
 			}
 			if strings.EqualFold(v.Type, "Date") && strings.EqualFold(other.Type, "Date") {
-				leftDate, leftErr := parsePlatformDate(v)
-				rightDate, rightErr := parsePlatformDate(other)
+				leftDate, leftErr := platformDateInstant(v)
+				rightDate, rightErr := platformDateInstant(other)
 				if leftErr == nil && rightErr == nil {
-					return leftDate.Year() == rightDate.Year() && leftDate.Month() == rightDate.Month() && leftDate.Day() == rightDate.Day()
+					return leftDate.Equal(rightDate)
 				}
 			}
-			if sameDateAndMidnightDatetime(v, other) || sameDateAndMidnightDatetime(other, v) {
+			if sameDateAndDatetimeInstant(v, other) || sameDateAndDatetimeInstant(other, v) {
 				return true
 			}
 			return strings.EqualFold(v.Type, other.Type) && value.equal(otherValue, seen)
@@ -1444,12 +1454,12 @@ func objectFieldsEqual(left, right map[string]Value, seen map[[2]uint64]bool) bo
 	return true
 }
 
-func sameDateAndMidnightDatetime(dateValue, datetimeValue Value) bool {
+func sameDateAndDatetimeInstant(dateValue, datetimeValue Value) bool {
 	if !strings.EqualFold(dateValue.Type, "Date") ||
 		(!strings.EqualFold(datetimeValue.Type, "Datetime") && !strings.EqualFold(datetimeValue.Type, "DateTime")) {
 		return false
 	}
-	date, err := parsePlatformDate(dateValue)
+	date, err := platformDateInstant(dateValue)
 	if err != nil {
 		return false
 	}
@@ -1457,8 +1467,7 @@ func sameDateAndMidnightDatetime(dateValue, datetimeValue Value) bool {
 	if err != nil {
 		return false
 	}
-	return datetime.Hour() == 0 && datetime.Minute() == 0 && datetime.Second() == 0 && datetime.Nanosecond() == 0 &&
-		date.Year() == datetime.Year() && date.Month() == datetime.Month() && date.Day() == datetime.Day()
+	return date.Equal(datetime)
 }
 
 func sObjectValueType(typeName string) bool {
@@ -1855,6 +1864,9 @@ func mapKey(v Value) string {
 	}
 	if v.Kind == ValueObject && platformScalarObject(v.Type) {
 		if raw, ok := v.Fields["value"]; ok && raw.Kind == ValueString {
+			if seconds := v.Fields[dateSecondOfDayField].Int; seconds != 0 && v.Type == "Date" {
+				return string(v.Kind) + ":" + v.Type + ":" + raw.Text + ":" + strconv.FormatInt(seconds, 10)
+			}
 			if strings.EqualFold(v.Type, "Id") {
 				return string(v.Kind) + ":" + v.Type + ":" + canonicalIDMapKey(raw.Text)
 			}
@@ -2107,7 +2119,7 @@ func apexMapValueCollectionString(value Value) string {
 // apexCollectionStringLimit renders a collection; a positive limit keeps the
 // first limit List or Set elements and appends "...".
 func apexCollectionStringLimit(value Value, limit int) string {
-	var w textWriter
+	w := textWriter{apexCollectionDisplay: true}
 	writeApexCollectionText(&w, value, limit)
 	return w.String()
 }
@@ -2123,7 +2135,15 @@ func writeApexCollectionText(w *textWriter, value Value, limit int) {
 		opening, closing := "(", ")"
 		var idSet bool
 		if value.Kind == ValueSet {
-			items = describeKeySetTextOrder(value)
+			if w.apexCollectionDisplay {
+				var ordered bool
+				items, ordered = setTextOrder(value)
+				if ordered && limit == 0 {
+					limit = collectionDisplayLimit
+				}
+			} else {
+				items = describeKeySetTextOrder(value)
+			}
 			opening, closing = "{", "}"
 			elementType, typed := collectionElementType(value.Type)
 			idSet = typed && strings.EqualFold(canonicalApexScalarType(elementType), "Id")
@@ -2157,7 +2177,27 @@ func writeApexCollectionText(w *textWriter, value Value, limit int) {
 		}
 		w.WriteString(closing)
 	case ValueMap:
-		writeMapText(w, value)
+		if !w.apexCollectionDisplay {
+			writeMapText(w, value)
+			return
+		}
+		keys, truncated := mapTextKeys(value)
+		w.WriteString("{")
+		for i, key := range keys {
+			if w.full {
+				return
+			}
+			if i > 0 {
+				w.WriteString(", ")
+			}
+			mapStoredKey(value, key).writeText(w)
+			w.WriteString("=")
+			writeApexCollectionText(w, value.Map[key], 0)
+		}
+		if truncated {
+			w.WriteString(", ...")
+		}
+		w.WriteString("}")
 	default:
 		value.writeText(w)
 	}
@@ -2278,17 +2318,73 @@ func sObjectProjectedMapKey(v Value, seen map[uint64]bool) string {
 	return b.String()
 }
 
-// describeKeySetTextOrder lists a field map's key set, or a Set built from it,
-// for text. Iteration and List conversion follow the platform field order
-// (default_order_rest d3, review_round8 ks_iter), but the text is alphabetical
-// by the lower-case names: record_type_shape list_forms keySetDebug and
-// keySetConcat, and review_round8 ks_a (a_b__c, ab__c, alpha__c before
-// createdbyid) and ks_b (owner__c before ownerid), both APIs.
+// Scalar collections render in natural order, independently of iteration. Only
+// sort homogeneous scalar keys (plus null). Platform objects and heterogeneous
+// collections retain their existing display rules.
+func scalarTextOrder[T any](items []T, key func(T) Value) ([]T, bool) {
+	kind := ValueNull
+	for _, item := range items {
+		v := key(item)
+		current := v.Kind
+		switch current {
+		case ValueNull:
+			continue
+		case ValueInt, ValueDecimal:
+			current = ValueDecimal
+		case ValueString:
+			if v.Type != "" && !strings.EqualFold(v.Type, "String") {
+				return items, false
+			}
+		case ValueBool:
+		default:
+			return items, false
+		}
+		if kind != ValueNull && current != kind {
+			return items, false
+		}
+		kind = current
+	}
+	less := func(i, j int) bool { return primitiveSortLess(key(items[i]), key(items[j])) }
+	if !sort.SliceIsSorted(items, less) {
+		items = slices.Clone(items)
+		sort.SliceStable(items, less)
+	}
+	return items, true
+}
+
+func setTextOrder(set Value) ([]Value, bool) {
+	items, scalar := scalarTextOrder(set.Set, func(v Value) Value { return v })
+	if !scalar {
+		return describeKeySetTextOrder(set), false
+	}
+	return items, true
+}
+
 func describeKeySetTextOrder(set Value) []Value {
 	if !set.describeKeySetText {
 		return set.Set
 	}
-	items := append([]Value(nil), set.Set...)
+	items := slices.Clone(set.Set)
 	sort.SliceStable(items, func(i, j int) bool { return items[i].Text < items[j].Text })
 	return items
+}
+
+func mapTextKeys(value Value) ([]string, bool) {
+	keys := sortedMapKeys(value.Map)
+	// The map display matrix measures scalar entries. Schema describe maps
+	// expose a separate, full token representation even above ten entries.
+	for _, item := range value.Map {
+		switch item.Kind {
+		case ValueNull, ValueString, ValueInt, ValueDecimal, ValueBool:
+		default:
+			return keys, false
+		}
+	}
+	keys, scalar := scalarTextOrder(keys, func(raw string) Value {
+		return mapStoredKey(value, raw)
+	})
+	if scalar && len(keys) > collectionDisplayLimit {
+		return keys[:collectionDisplayLimit], true
+	}
+	return keys, false
 }

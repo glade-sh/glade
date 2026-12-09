@@ -25,6 +25,14 @@ type changeEventGridObservation struct {
 // The full debug inventory and the compact assertion have matching digests
 // at every captured source API for a plain Developer scratch definition.
 func TestChangeEventGridNativeConformance(t *testing.T) {
+	testChangeEventGridAPIs(t, false)
+}
+
+func TestChangeEventGridNativeConformanceFromAPI60(t *testing.T) {
+	testChangeEventGridAPIs(t, true)
+}
+
+func testChangeEventGridAPIs(t *testing.T, fromAPI60 bool) {
 	const fixture = "testdata/conformance/change_event_grid"
 	const project = "testdata/conformance/global_describe_changeevent_full/project"
 	const debugClass = "VersionProbe0fde8cd887a8"
@@ -45,8 +53,12 @@ func TestChangeEventGridNativeConformance(t *testing.T) {
 	}
 	for i, row := range rows[1:] {
 		api, debugCapture, assertionCapture, observation := row[0], row[1], row[2], row[3]
-		if api != fmt.Sprintf("%d.0", 50+i) {
+		major := 50 + i
+		if api != fmt.Sprintf("%d.0", major) {
 			t.Fatalf("unexpected native source API %q", api)
+		}
+		if (major >= 60) != fromAPI60 {
+			continue
 		}
 		t.Run(api, func(t *testing.T) {
 			var want changeEventGridObservation

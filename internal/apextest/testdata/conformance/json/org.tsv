@@ -2,3 +2,19 @@ api	route	case	observation	context
 62.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1016898172-3658830 (308432432) (308432432)	stored cases.json expectation
 67.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 614048281-4552867 (308432432) (308432432)	stored cases.json expectation
 68.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1275820533-233676 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+50.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 882192157-1495537 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+51.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 46104458-2665369 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+52.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 2092416835-1578252 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+53.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1508717845-720252 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+54.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 46104458-2665370 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+55.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 46104458-2665371 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+56.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 330209498-1549418 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+57.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 330209498-1549419 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+58.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1852458481-1467187 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+59.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 798621732-1526762 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+60.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 2092416835-1578253 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+61.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1508717845-720253 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+63.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 330209498-1549420 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+64.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 591746011-465652 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+65.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1852458481-1467188 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID
+66.0	anonymous	R303	UNCAUGHT|System.UnexpectedException: Salesforce System Error: 1515680297-874015 (308432432) (308432432)	fresh capture; request-specific Salesforce error ID

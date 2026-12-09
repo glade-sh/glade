@@ -1,0 +1,65 @@
+{
+  "schemaVersion": "1.0",
+  "command": "test",
+  "status": "failed",
+  "exitCode": 1,
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 0,
+    "skipped": 0,
+    "compileErrors": 0,
+    "runtimeErrors": 1,
+    "unsupported": 0,
+    "errors": 1,
+    "durationMs": 0
+  },
+  "suggestions": [
+    "glade test --watch",
+    "glade test failed"
+  ],
+  "tests": [
+    {
+      "className": "",
+      "durationMs": 0,
+      "methodName": "",
+      "name": "missing test class",
+      "problem": {
+        "type": "Selector",
+        "message": "no test class matched --class \"NoSuchClassAnywhere\"",
+        "detail": "Glade did not discover an exact test class named \"NoSuchClassAnywhere\"."
+      },
+      "status": "runtime_error"
+    }
+  ],
+  "data": {
+    "name": "glade test",
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 0,
+      "skipped": 0,
+      "compileErrors": 0,
+      "runtimeErrors": 1,
+      "unsupported": 0,
+      "errors": 1,
+      "durationMs": 0
+    },
+    "suites": [
+      {
+        "name": "test selector",
+        "cases": [
+          {
+            "name": "missing test class",
+            "status": "runtime_error",
+            "problem": {
+              "type": "Selector",
+              "message": "no test class matched --class \"NoSuchClassAnywhere\"",
+              "detail": "Glade did not discover an exact test class named \"NoSuchClassAnywhere\"."
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

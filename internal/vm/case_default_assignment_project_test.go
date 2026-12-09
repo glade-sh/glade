@@ -13,7 +13,7 @@ import (
 )
 
 // Replay the four named methods at the fixture's declared Apex version.
-func TestCaseDefaultAssignmentWithoutActiveRuleProjectMethods(t *testing.T) {
+func TestCaseDefaultAssignmentWithoutActiveRuleProjectConformance(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	fixture := filepath.Join("..", "apextest", "testdata", "conformance", "assignment_save_user_routes")
 	root := t.TempDir()

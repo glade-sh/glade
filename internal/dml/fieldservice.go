@@ -4,27 +4,28 @@ import (
 	"strings"
 	"time"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// Work order lines derive their product from a price book entry. A direct
-// Product2Id assignment is rejected on update even when the input sets null; an
-// insert with null is accepted (allowsExplicitNullLineProduct).
-func validateWorkOrderLineProductWrite(input storage.Record, previous *storage.Record) error {
-	if input.Object != "WorkOrderLineItem" {
-		return nil
+// Work order lines derive Product2Id from their price book entry. A direct
+// change rejects every work order line in the same DML batch.
+func validateWorkOrderLineProductWrite(input storage.Record, previous *storage.Record, batchConflict bool) error {
+	if input.Object == "WorkOrderLineItem" && (batchConflict || changesWorkOrderLineProduct(input, previous)) {
+		return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"Product2Id"}, "The product cannot be set or updated.")
 	}
+	return nil
+}
+
+func changesWorkOrderLineProduct(input storage.Record, previous *storage.Record) bool {
 	product, supplied := input.GetField("Product2Id")
+	if previous == nil {
+		return supplied && product.Kind != storage.ValueNull
+	}
 	if !supplied && !input.HasExplicitNull("Product2Id") {
-		return nil
+		return false
 	}
-	if previous != nil {
-		old, _ := previous.GetField("Product2Id")
-		if storage.IDsEqual(idFromStorageValue(old), idFromStorageValue(product)) {
-			return nil
-		}
-	}
-	return dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"Product2Id"}, "The product cannot be set or updated.")
+	return !storage.IDsEqual(fieldServiceReference(*previous, "Product2Id"), idFromStorageValue(product))
 }
 
 type fieldServiceRule struct {
@@ -93,6 +94,9 @@ var contractOutcomeFilterRequired = fieldServiceRule{
 }
 
 var fieldServiceInsertRules = map[materializedDMLObject][]fieldServiceRule{
+	"Shift": {
+		{"FIELD_INTEGRITY_EXCEPTION", "The filter criteria isn't available for Shifts. Enter a different filter criteria, or remove it.", []string{"RecordsetFilterCriteriaId"}, shiftHasUnavailableFilter},
+	},
 	"ServiceAppointment": {
 		{"INVALID_FIELD", serviceAppointmentBundleRequiredMessage, []string{"IsBundle"}, serviceAppointmentHasBundleWithoutMembership},
 	},
@@ -237,6 +241,17 @@ func serviceResourceLocationIsNotMobileInventory(e *Engine, record storage.Recor
 	inventory, _ := location.GetField("IsInventoryLocation")
 	mobile, _ := location.GetField("IsMobile")
 	return found && (!inventory.Boolean || !mobile.Boolean)
+}
+
+func shiftHasUnavailableFilter(e *Engine, record storage.Record) bool {
+	if !e.Options.IsolatedApexTest || !e.Org.MessagingLookupShape() || !(apexversion.Range{Since: 52, Until: 69}).Allows(e.Options.ApexSourceAPIVersion) {
+		return false
+	}
+	field := e.Org.Objects[record.Object].Definition.Fields["RecordsetFilterCriteriaId"]
+	filter, _, found := formulaParentRecord(*e.Org, field, fieldServiceReference(record, "RecordsetFilterCriteriaId"))
+	source, _ := filter.GetField("SourceObject")
+	active, _ := filter.GetField("IsActive")
+	return found && !active.Boolean && !strings.EqualFold(source.String, record.Object)
 }
 
 func shiftEndDoesNotFollowStart(_ *Engine, record storage.Record) bool {
@@ -462,6 +477,19 @@ func contractOutcomeHasNoFilter(e *Engine, record storage.Record) bool {
 // The endpoint captures at 62.0 and 67.0 reported different errors.
 func (e *Engine) validateVersionedFieldServiceInsert(record storage.Record) error {
 	object := materializedDMLObject(record.Object)
+	// The saved crew lookup inserts check the resource before requiring an appointment.
+	if object == assignedResourceObject && record.HasExplicitNull("ServiceCrewId") && insertFieldOmitted(record, "ServiceAppointmentId") &&
+		e.SavedApexTest && e.Options.IsolatedApexTest && !e.Options.ApexUserMode && e.Org.MessagingLookupShape() &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(e.Options.ApexSourceAPIVersion) {
+		id := fieldServiceReference(record, "ServiceResourceId")
+		if _, resource, found := storage.LookupRecordByID(e.Org.Objects[string(serviceResourceObject)].Records, id); found {
+			active, _ := resource.GetField("IsActive")
+			if !active.Boolean {
+				return dmlErrorf("INVALID_FIELD", []string{"ServiceResourceId"}, "This Service Resource is inactive. You can only assign Service Appointment to active Service Resources.")
+			}
+			return nil
+		}
+	}
 	switch object {
 	case assignedResourceObject, serviceResourceObject, productWarrantyTermObject:
 	default:
@@ -634,26 +662,24 @@ func (e *Engine) capturedIntermediateFieldServiceAPI() bool {
 	return false
 }
 
-// Native accepts an explicit null product on a work order line insert at every
-// captured Apex API (62.0, 66.0, 67.0, 68.0, saved test and anonymous); only a
-// non-null Product2Id is rejected. The line still derives its product from the
-// price book entry.
-func (e *Engine) allowsExplicitNullLineProduct(record storage.Record) bool {
-	if record.Object != "WorkOrderLineItem" {
+// Compare updates against the pre-statement records before any line is written.
+func (e *Engine) workOrderLineProductBatchConflict(records []storage.Record, updating bool) bool {
+	if len(records) < 2 {
 		return false
 	}
-	product, supplied := record.GetField("Product2Id")
-	return !supplied || product.Kind == storage.ValueNull
-}
-
-// hasDirectWorkOrderLineProduct reports a work order line with a non-null
-// Product2Id in the batch.
-func hasDirectWorkOrderLineProduct(records []storage.Record) bool {
 	for _, record := range records {
 		if !strings.EqualFold(record.Object, "WorkOrderLineItem") {
 			continue
 		}
-		if product, supplied := record.GetField("Product2Id"); supplied && product.Kind != storage.ValueNull {
+		var previous *storage.Record
+		if updating {
+			_, stored, found := storage.LookupRecordByID(e.Org.Objects["WorkOrderLineItem"].Records, record.ID)
+			if !found || stored.System.IsDeleted {
+				continue
+			}
+			previous = &stored
+		}
+		if changesWorkOrderLineProduct(record, previous) {
 			return true
 		}
 	}

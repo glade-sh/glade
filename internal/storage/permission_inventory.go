@@ -43,6 +43,29 @@ func seededInventoryID(prefix string, n int) ID {
 	return ID(fmt.Sprintf("%s0j0000G%05d", prefix, n))
 }
 
+// ApplyProfilePermissionSetNameLabels selects the later Developer inventory
+// on a private test org. Only the differing stock labels are replaced.
+func ApplyProfilePermissionSetNameLabels(org *OrgState) {
+	sets, _ := EnsureMutableObjectRecords(org, "PermissionSet")
+	if sets == nil {
+		return
+	}
+	for i, seed := range loadStandardPermissionInventory().PermissionSets {
+		label, ok := strings.CutPrefix(seed.Name, "X")
+		if seed.Profile == "" || !ok || label == seed.Label {
+			continue
+		}
+		id := seededInventoryID("0PS", i+1)
+		set := sets.Records[id]
+		if set.Fields["Name"].String == seed.Name && set.Fields["Label"].String == seed.Label && set.Fields["IsOwnedByProfile"].Boolean {
+			set = set.Clone()
+			set.Fields["Label"] = StringValue(label)
+			sets.PutRecord(id, set)
+		}
+	}
+	RebuildObjectIndexes(org, "PermissionSet")
+}
+
 // seedStandardPermissionInventory installs the captured Developer Edition
 // inventory. License and profile relationships are local, not captured IDs.
 func seedStandardPermissionInventory(org *OrgState) map[string]ID {

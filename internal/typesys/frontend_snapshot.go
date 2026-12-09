@@ -507,6 +507,7 @@ func restoreFrontendSnapshot(p project.Project, s schema.Schema, data []byte, fo
 	}
 
 	idx := wire.Index.Index
+	idx.Project.ProfilePermissionSetLabelsByName = p.ProfilePermissionSetLabelsByName
 	idx.CustomMetadataRecords = wire.Index.CustomMetadataRecords
 	if wire.Index.Types != nil {
 		idx.Types = make([]TypeSymbol, len(wire.Index.Types))

@@ -33,13 +33,16 @@ func TestExecuteAnonymousMultiHopCustomLookupNativeResponse(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	replayed := 0
+	replayed := map[string]bool{}
 	for _, row := range rows[1:] {
 		api, entry := row[0], row[1]
 		if entry != "anonymous" {
 			continue
 		}
-		replayed++
+		if replayed[api] {
+			t.Fatalf("duplicate anonymous row for API %s", api)
+		}
+		replayed[api] = true
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
@@ -92,15 +95,10 @@ func TestExecuteAnonymousMultiHopCustomLookupNativeResponse(t *testing.T) {
 					})
 					t.Run("SOAP", func(t *testing.T) {
 						path := strings.Replace(soapApexTestPath, "65.0", api, 1)
-						body := soapEnvelope(`<apex:executeAnonymous><apex:String>` + html.EscapeString(string(source)) + `</apex:String></apex:executeAnonymous>`)
+						body := soapEnvelope(`<executeAnonymous xmlns="http://soap.sforce.com/2006/08/apex"><apexcode>` + html.EscapeString(string(source)) + `</apexcode></executeAnonymous>`)
 						request := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
 						response := httptest.NewRecorder()
-						if api == "62.0" {
-							// The public SOAP route window excludes API 62.0.
-							handler.handleSOAPApex(response, request, api)
-						} else {
-							handler.ServeHTTP(response, request)
-						}
+						handler.ServeHTTP(response, request)
 						got := decodeSOAPResult(t, response.Body.String())
 						if response.Code != http.StatusOK || got["compiled"] != "true" || got["success"] != "false" || got["compileProblem"] != "" || got["exceptionMessage"] != query.want {
 							t.Fatalf("SOAP HTTP %d, result=%v, want exceptionMessage %q", response.Code, got, query.want)
@@ -110,7 +108,9 @@ func TestExecuteAnonymousMultiHopCustomLookupNativeResponse(t *testing.T) {
 			}
 		})
 	}
-	if replayed != 2 {
-		t.Fatalf("replayed %d native anonymous rows, want 2", replayed)
+	for major := 50; major <= 68; major++ {
+		if api := fmt.Sprintf("%d.0", major); !replayed[api] {
+			t.Errorf("missing native anonymous row for API %s", api)
+		}
 	}
 }

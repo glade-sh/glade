@@ -1,10 +1,12 @@
 package playground
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"mime"
 	"net"
 	"net/http"
@@ -61,7 +63,11 @@ func NewServer(workspace *Workspace, opts ServerOptions) *Server {
 	s := newServer(workspace, serverOpts)
 	if opts.Public {
 		s.requests = make(chan struct{}, 16)
-		s.sessions = &publicSessions{opts: opts, items: make(map[string]*publicSession), creationLimiter: newFixedWindowRateLimiter(s.rateLimiter.limit)}
+		s.sessions = &publicSessions{
+			opts: opts, items: make(map[string]*publicSession),
+			creationLimiter: newFixedWindowRateLimiter(s.rateLimiter.limit),
+			pending:         make(chan struct{}, cap(s.requests)),
+		}
 	}
 	return s
 }
@@ -141,33 +147,46 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusRequestEntityTooLarge, "public request body too large")
 		return
 	}
-	if s.requests != nil && !(s.sessions != nil && usesSessionRunner(r)) {
-		if !tryPublicRequestSlot(s.requests) {
-			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
-			return
-		}
-		defer func() { <-s.requests }()
-	}
 	if s.public && r.Body != nil && r.Body != http.NoBody {
 		controller := http.NewResponseController(w)
 		if err := controller.SetReadDeadline(time.Now().Add(defaultPublicBodyTimeout)); err != nil {
 			writeError(w, http.StatusServiceUnavailable, "public request deadlines are unavailable")
 			return
 		}
-		defer func() { _ = controller.SetReadDeadline(time.Time{}) }()
+		// Keep the deadline active while net/http finishes the HTTP/1 request.
+		// net/http resets it before reusing the connection.
+		if r.ProtoMajor > 1 {
+			defer func() { _ = controller.SetReadDeadline(time.Time{}) }()
+		}
+	}
+	var releasePending func()
+	if s.sessions != nil {
+		if !tryPublicSlot(s.sessions.pending) {
+			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
+			return
+		}
+		releasePending = sync.OnceFunc(func() { <-s.sessions.pending })
+		defer releasePending()
 	}
 	if s.public && r.Method != http.MethodGet && r.Method != http.MethodHead && !publicSameOriginAtIngress(r, s.trustedProxy, s.digitalOceanIngress) {
 		writeError(w, http.StatusForbidden, "cross-origin request denied")
 		return
 	}
-	if s.public && isPublicLimitedEndpoint(r) && !s.rateLimiter.allow(publicIngressClientIP(r, s.trustedProxy, s.digitalOceanIngress), time.Now()) {
-		w.Header().Set("Retry-After", "60")
-		writeError(w, http.StatusTooManyRequests, "rate limit exceeded")
-		return
+	if s.public && isPublicLimitedEndpoint(r) {
+		key := publicIngressClientIP(r, s.trustedProxy, s.digitalOceanIngress)
+		if r.Method == http.MethodGet {
+			key = "read:" + key
+		}
+		if !s.rateLimiter.allow(key, time.Now()) {
+			w.Header().Set("Retry-After", "60")
+			writeError(w, http.StatusTooManyRequests, "rate limit exceeded")
+			return
+		}
 	}
 	if s.sessions != nil && r.Method == http.MethodGet {
 		if strings.HasPrefix(r.URL.Path, "/playground/assets/") {
-			s.serveHTTP(w, r)
+			releasePending()
+			s.serveHTTP(w, r, s.requests)
 			return
 		}
 		needsSession := r.URL.Path == "/playground" || r.URL.Path == "/playground/"
@@ -183,13 +202,53 @@ func (s *Server) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	if s.sessions != nil {
-		s.sessions.serve(w, r, s.rateLimiter, s.requests)
+		// Read editor input within the body deadline, before waiting for a session turn.
+		if r.Body != nil && r.Body != http.NoBody && usesJSONBody(r) {
+			var body json.RawMessage
+			decoder := json.NewDecoder(http.MaxBytesReader(nil, r.Body, maxPublicRequestBytes))
+			err := decoder.Decode(&body)
+			controller := http.NewResponseController(w)
+			if r.ProtoMajor == 1 && (r.ContentLength < 0 || decoder.InputOffset() < r.ContentLength) {
+				// A response can be ready before the terminating chunk. Keep
+				// the transport context alive until the session has dispatched.
+				_ = controller.EnableFullDuplex()
+				defer func(body io.ReadCloser) {
+					_ = controller.SetReadDeadline(time.Now())
+					_ = body.Close()
+				}(r.Body)
+			} else {
+				_ = r.Body.Close()
+			}
+			if err != nil {
+				writeError(w, http.StatusBadRequest, err.Error())
+				return
+			}
+			r.Body = io.NopCloser(bytes.NewReader(body))
+			_ = controller.SetReadDeadline(time.Time{})
+		}
+		s.sessions.serve(w, r, s, releasePending)
 		return
 	}
-	s.serveHTTP(w, r)
+	s.serveHTTP(w, r, s.requests)
 }
 
-func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request) {
+func tryPublicSlot(slots chan struct{}) bool {
+	select {
+	case slots <- struct{}{}:
+		return true
+	default:
+		return false
+	}
+}
+
+func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request, requests chan struct{}) {
+	if requests != nil {
+		if !tryPublicSlot(requests) {
+			writeError(w, http.StatusServiceUnavailable, "public playground is busy")
+			return
+		}
+		defer func() { <-requests }()
+	}
 	switch {
 	case r.Method == http.MethodGet && r.URL.Path == "/healthz":
 		w.Header().Set("Cache-Control", "no-store")
@@ -206,7 +265,7 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		s.handleSaveFile(w, r)
 	case r.Method == http.MethodDelete && r.URL.Path == "/playground/api/files":
 		s.handleDeleteFile(w, r)
-	case isRunRequest(r):
+	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/run":
 		s.handleRun(w, r)
 	case r.Method == http.MethodPost && r.URL.Path == "/playground/api/reset":
 		if err := s.runner.Reset(); err != nil {
@@ -234,6 +293,10 @@ func (s *Server) serveHTTP(w http.ResponseWriter, r *http.Request) {
 		}
 		writeJSON(w, http.StatusOK, map[string]any{"found": ok, "result": latest})
 	case r.Method == http.MethodGet && r.URL.Path == "/playground/api/database":
+		if err := s.runner.readinessError(); err != nil {
+			writeError(w, http.StatusInternalServerError, err.Error())
+			return
+		}
 		if s.public {
 			snapshot, ok := s.runner.publicDatabaseSnapshot()
 			if !ok {
@@ -277,6 +340,10 @@ func (s *Server) handleLoadExample(w http.ResponseWriter, r *http.Request) {
 	}
 	if err := decodeJSON(r, &req); err != nil {
 		writeError(w, http.StatusBadRequest, err.Error())
+		return
+	}
+	if err := s.runner.readinessError(); err != nil {
+		writeError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
 	s.workspaceMutation.Lock()
@@ -724,25 +791,36 @@ func defaultPublicLimitCaps() vm.LimitCaps {
 	}
 }
 
+func usesSessionLocks(r *http.Request) bool {
+	switch r.URL.Path {
+	case "/playground/api/database":
+		return r.Method == http.MethodGet
+	case "/playground/api/reset":
+		return r.Method == http.MethodPost
+	case "/playground/api/files":
+		if r.Method == http.MethodDelete {
+			return true
+		}
+	}
+	return usesJSONBody(r)
+}
+
+func usesJSONBody(r *http.Request) bool {
+	switch r.URL.Path {
+	case "/playground/api/files":
+		return r.Method == http.MethodPut
+	case "/playground/api/run", "/playground/api/examples/load":
+		return r.Method == http.MethodPost
+	}
+	return false
+}
+
 func isPublicLimitedEndpoint(r *http.Request) bool {
 	switch r.URL.Path {
 	case "/playground/api/database":
 		return r.Method == http.MethodGet
 	case "/playground/api/run", "/playground/api/examples/load", "/playground/api/files", "/playground/api/reset", "/playground/api/seed":
 		return r.Method == http.MethodPost || r.Method == http.MethodPut || r.Method == http.MethodDelete
-	default:
-		return false
-	}
-}
-
-func isRunRequest(r *http.Request) bool {
-	return r.Method == http.MethodPost && r.URL.Path == "/playground/api/run"
-}
-
-func tryPublicRequestSlot(slots chan struct{}) bool {
-	select {
-	case slots <- struct{}{}:
-		return true
 	default:
 		return false
 	}

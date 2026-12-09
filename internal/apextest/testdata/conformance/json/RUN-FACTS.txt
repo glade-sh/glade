@@ -1,0 +1,8 @@
+Live recapture 2026-12-02
+started=2026-12-02T00:19:43.772251+00:00
+finished=2026-12-02T00:19:50.309164+00:00
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0
+new_rows=16
+org=One fresh Developer scratch org with Knowledge enabled, shared by the eight fixture families.
+probe=R303 individual anonymous probe from the json family capture (json-20261004), using the closed writeNull body in cases.json
+cleanup=Scratch org deleted and the matching ScratchOrgInfo record verified Deleted on the Dev Hub.

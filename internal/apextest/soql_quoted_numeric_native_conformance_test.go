@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -18,7 +19,7 @@ import (
 )
 
 // org.tsv captures the same owned literals through anonymous and named source
-// at both supported API boundaries. Named runtime replay also covers warm caches.
+// at every API from 50.0 through 68.0. Named runtime replay also covers warm caches.
 func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/soql_quoted_numeric"
 	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -29,7 +30,8 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 289 {
+	apis := nativeAPIs50Through68()
+	if err != nil || len(rows) != 1+144*len(apis) {
 		t.Fatalf("native rows=%d err=%v", len(rows), err)
 	}
 	data, err := os.ReadFile(filepath.Join(fixture, "cases.json"))
@@ -40,27 +42,37 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 	if err := json.Unmarshal(data, &cases); err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	// Each API must supply the same distinct route/case/query-route keys.
+	baseline := make(map[[3]string]bool)
+	seen := make(map[[4]string]bool)
+	for _, row := range rows[1:] {
+		if len(row) != 5 || !slices.Contains(apis, row[0]) {
+			t.Fatalf("invalid native row: %v", row)
+		}
+		key := [4]string(row[:4])
+		if seen[key] {
+			t.Fatalf("duplicate native row: %v", key)
+		}
+		seen[key] = true
+		if row[0] == "62.0" {
+			baseline[[3]string(row[1:4])] = true
+		}
+	}
+	if len(baseline) != 144 {
+		t.Fatalf("native case/route combinations: %d", len(baseline))
+	}
+	for _, api := range apis {
+		for k := range baseline {
+			if !seen[[4]string{api, k[0], k[1], k[2]}] {
+				t.Fatalf("missing native row at API %s: %v", api, k)
+			}
+		}
 		t.Run(api, func(t *testing.T) {
 			root := copyQuotedNumericProject(t, api)
 			replayRecordedPermissionSetAssignments(t, fixture, root, "force-app/main/default/permissionsets")
 			index := loadTestIndex(t, root)
 			if a := sema.Analyze(index); index.HasErrors() || a.HasErrors() {
 				t.Fatalf("native project compiled: %v %v", index.Diagnostics, a.Diagnostics)
-			}
-			compare := func(t *testing.T, message, want string) {
-				t.Helper()
-				_, payload, ok := strings.Cut(message, "OBS|")
-				if !ok {
-					t.Fatalf("missing observation: %s", message)
-				}
-				var gotValue, wantValue any
-				if json.Unmarshal([]byte(payload), &gotValue) != nil || json.Unmarshal([]byte(want), &wantValue) != nil {
-					t.Fatalf("invalid JSON: %s / %s", payload, want)
-				}
-				if !reflect.DeepEqual(gotValue, wantValue) {
-					t.Errorf("native=%s; Glade=%s", want, payload)
-				}
 			}
 			for _, row := range rows[1:] {
 				if len(row) != 5 {
@@ -85,7 +97,7 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 					if !errors.As(err, &runtimeErr) || !strings.HasSuffix(runtimeErr.Type, "AssertException") {
 						t.Fatalf("observation: %v", err)
 					}
-					compare(t, runtimeErr.ExceptionMessage(), row[4])
+					compareQuotedNumericObservation(t, runtimeErr.ExceptionMessage(), row[4])
 				})
 			}
 			t.Setenv("GLADE_HOME", t.TempDir())
@@ -107,7 +119,7 @@ func TestSOQLQuotedNumericNativeConformance(t *testing.T) {
 						if row[0] != api || row[1] != "isTest" || strings.HasPrefix(row[3], "static_") {
 							continue
 						}
-						t.Run(row[2]+"/"+row[3], func(t *testing.T) { compare(t, problems[row[2]+"_"+row[3]], row[4]) })
+						t.Run(row[2]+"/"+row[3], func(t *testing.T) { compareQuotedNumericObservation(t, problems[row[2]+"_"+row[3]], row[4]) })
 					}
 				})
 			}
@@ -320,6 +332,69 @@ func TestAccountTextAreaInsertFieldAccessNativeConformance(t *testing.T) {
 					if !ok || c.Problem == nil || c.Problem.Message != expected {
 						t.Errorf("%s: native=%q Glade=%+v", c.MethodName, expected, c.Problem)
 					}
+				}
+			})
+		}
+	}
+}
+
+func compareQuotedNumericObservation(t *testing.T, message, want string) {
+	t.Helper()
+	_, payload, ok := strings.Cut(message, "OBS|")
+	if !ok {
+		t.Fatalf("missing observation: %s", message)
+	}
+	var gotValue, wantValue any
+	if json.Unmarshal([]byte(payload), &gotValue) != nil || json.Unmarshal([]byte(want), &wantValue) != nil {
+		t.Fatalf("invalid JSON: %s / %s", payload, want)
+	}
+	if !reflect.DeepEqual(gotValue, wantValue) {
+		t.Errorf("native=%s; Glade=%s", want, payload)
+	}
+}
+
+func TestSOQLQuotedNumericNativeAssignment(t *testing.T) {
+	const fixture = "testdata/conformance/soql_quoted_numeric"
+	data, err := os.Open(filepath.Join(fixture, "assignment.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer data.Close()
+	reader := csv.NewReader(data)
+	reader.Comma, reader.LazyQuotes = '\t', true
+	rows, err := reader.ReadAll()
+	if err != nil || len(rows) != 161 || strings.Join(rows[0], ",") != "api,permission_assignment,method,observation" {
+		t.Fatalf("native assignment capture rows=%d err=%v", len(rows), err)
+	}
+	for _, api := range []string{"67.0", "68.0"} {
+		for _, assignment := range []string{"unassigned", "assigned"} {
+			t.Run(api+"/"+assignment, func(t *testing.T) {
+				root := copyQuotedNumericProject(t, api)
+				if assignment == "assigned" {
+					writeCapturedAssignments(t, root, "QuotedNumericAccess")
+				}
+				want := map[string]string{}
+				for _, row := range rows[1:] {
+					if row[0] == api && row[1] == assignment {
+						want[row[2]] = row[3]
+					}
+				}
+				if len(want) != 40 {
+					t.Fatalf("captured %d distinct named methods, want 40", len(want))
+				}
+				run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"QuotedNumericProbeTest"}, NoDiskCache: true, Parallelism: 1})
+				for _, suite := range run.Suites {
+					for _, c := range suite.Cases {
+						expected, ok := want[c.MethodName]
+						if !ok || c.Problem == nil {
+							t.Fatalf("unexpected outcome for %s", c.MethodName)
+						}
+						t.Run(c.MethodName, func(t *testing.T) { compareQuotedNumericObservation(t, c.Problem.Message, expected) })
+						delete(want, c.MethodName)
+					}
+				}
+				if len(want) > 0 {
+					t.Fatalf("missing methods: %v", want)
 				}
 			})
 		}

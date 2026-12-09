@@ -2,6 +2,7 @@ package server
 
 import (
 	"fmt"
+	"log"
 	"net/http"
 	"os"
 	"strconv"
@@ -41,6 +42,11 @@ type Server struct {
 	Index                 *typesys.Index
 	runtime               *vm.VM
 	runtimeErr            error
+	toolingSourceDir      string
+	toolingSourceErr      error
+
+	userRecentMu  sync.Mutex
+	recentUserIDs map[storage.ID][]storage.ID
 
 	queryLocators          map[string]queryLocatorState
 	queryOrder             queryLocatorOrder
@@ -176,39 +182,42 @@ type gladeDiscoveryPayload struct {
 }
 
 func New(org *storage.OrgState) *Server {
-	removeAutomatedProcessUsers(org)
-	return &Server{Org: org, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
+	return NewWithStoreAndSource(org, nil, SourceMetadata{})
 }
 
 func NewWithStore(org *storage.OrgState, store interface{ Save(storage.OrgState) error }) *Server {
-	removeAutomatedProcessUsers(org)
-	return &Server{Org: org, Store: store, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
+	return NewWithStoreAndSource(org, store, SourceMetadata{})
 }
 
 func NewWithSource(org *storage.OrgState, source SourceMetadata) *Server {
-	removeAutomatedProcessUsers(org)
-	return &Server{Org: org, Source: source, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
+	return NewWithStoreAndSource(org, nil, source)
 }
 
 func NewWithStoreAndSource(org *storage.OrgState, store interface{ Save(storage.OrgState) error }, source SourceMetadata) *Server {
 	removeAutomatedProcessUsers(org)
-	return &Server{Org: org, Store: store, Source: source, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
+	s := &Server{Org: org, Store: store, Source: source, VisualforceHTMLUserID: configuredVisualforceHTMLUserID()}
+	s.toolingSourceErr = s.restoreToolingRecords()
+	return s
 }
 
 func (s *Server) SetProjectIndex(index typesys.Index) {
-	s.Index = &index
-	machine, err := apextest.NewProjectRuntimeForRequest(index)
-	s.runtimeErr = err
-	if err != nil {
-		s.runtime = nil
+	if s.installSavedToolingRuntime(index) {
 		return
 	}
-	s.runtime = machine
+	machine, err := apextest.NewProjectRuntimeForRequest(index)
+	s.setProjectRuntime(index, machine, err)
 }
 
-// SetProjectRuntime installs a precompiled request runtime template for Apex
-// REST dispatch. The server clones the template for each request.
+// SetProjectRuntime installs a request runtime template for Apex REST dispatch.
+// Rebuild it when the database includes classes absent from the project index.
 func (s *Server) SetProjectRuntime(index typesys.Index, runtime *vm.VM, runtimeErr error) {
+	if s.installSavedToolingRuntime(index) {
+		return
+	}
+	s.setProjectRuntime(index, runtime, runtimeErr)
+}
+
+func (s *Server) setProjectRuntime(index typesys.Index, runtime *vm.VM, runtimeErr error) {
 	s.Index = &index
 	s.runtime = runtime
 	s.runtimeErr = runtimeErr
@@ -221,16 +230,21 @@ func (s *Server) ReloadProjectState(source SourceMetadata, index typesys.Index, 
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	if err := resource.ApplyProjectEventSubscribers(s.Org, index, nil); err != nil {
-		runtimeErr = err
+		log.Printf("project reload failed: %v", err)
+		return
 	}
 	resource.ApplyHierarchyAccessObjects(s.Org, source.Project.HierarchyAccessObjects)
-	if err := resource.RefreshProjectOwnerSharingRules(s.Org, source.Project); err != nil && runtimeErr == nil {
-		runtimeErr = err
+	ownerErr := resource.RefreshProjectOwnerSharingRules(s.Org, source.Project)
+	if s.toolingSourceDir != "" && s.Source.Project.Root != source.Project.Root {
+		os.RemoveAll(s.toolingSourceDir)
+		s.toolingSourceDir = ""
 	}
 	s.Source = source
-	s.Index = &index
-	s.runtime = runtime
-	s.runtimeErr = runtimeErr
+	s.toolingSourceErr = s.restoreToolingRecords()
+	s.SetProjectRuntime(index, runtime, runtimeErr)
+	if s.runtimeErr == nil {
+		s.runtimeErr = ownerErr
+	}
 	s.resetLightningCacheLocked()
 }
 
@@ -410,6 +424,16 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		writeJSON(w, http.StatusOK, s.apiVersionDiscoveryPayload())
 		return
 	}
+	// Salesforce CLI sessions use the native Tooling method contract. Direct
+	// local clients also have a POST extension for submitting anonymous Apex.
+	if r.Method == http.MethodPost && len(parts) == 5 && parts[0] == "services" && parts[1] == "data" &&
+		parts[3] == "tooling" && parts[4] == "executeAnonymous" && strings.HasPrefix(parts[2], "v") &&
+		capturedRESTMajor(parts[2]) != 0 &&
+		r.Context().Value(sfClientSessionKey{}) == true {
+		w.Header().Set("Allow", "HEAD,GET")
+		writeSalesforceError(w, errMethodNotAllowed, "HTTP Method 'POST' not allowed. Allowed are HEAD,GET")
+		return
+	}
 	if s.serveCapturedToolingTests(w, r, parts) {
 		return
 	}
@@ -419,18 +443,32 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 	if s.serveCapturedEmptyCompileResults(w, r, parts) {
 		return
 	}
-	if isSfLoginUserLookup(r.Method, parts) {
-		parts[2] = "v" + storage.DefaultRESTAPIVersion
+	if isRESTUserLookup(r.Method, parts) {
+		version := parts[2]
+		// An Automated Process User's own URL takes precedence over the CLI login fallback.
+		if major := capturedRESTMajor(version); s.Org != nil && major >= 50 && major < 62 && strings.HasPrefix(version, "v") &&
+			r.ContentLength == 0 && r.URL.RawQuery == "" && !r.URL.ForceQuery && r.URL.EscapedPath() == "/"+strings.Join(parts, "/") {
+			if users, ok := s.Org.Objects["User"]; ok {
+				if user, ok := platformUserByID(users, storage.ID(parts[5])); ok && string(user.ID) == parts[5] {
+					s.serveRESTUserRecord(w, r, version, user.ID)
+					return
+				}
+			}
+		}
+		if version == "v51.0" && !s.capturedHistoricalUserRoutes() {
+			parts[2] = "v" + storage.DefaultRESTAPIVersion
+		}
 	}
 	if requested, ok := requestAPIVersion(parts); ok {
 		if len(parts) == 4 && parts[1] == "data" && parts[3] == "query" &&
 			s.serveCapturedInvalidFromRelationship(w, r, requested) {
 			return
 		}
-		version, err := resolveRequestAPIVersion(requested, parts)
+		version, err := resolveRequestAPIVersion(r.Method, requested, parts)
 		if err != nil && parts[1] == "data" {
 			switch {
-			case s.capturedRESTWindowRequest(r, parts, requested),
+			case capturedCompositeLimitsRequest(r, requested), historicalRecordWriteRoute(r, parts, requested),
+				historicalToolingQueryRoute(r, parts, requested), s.capturedRESTWindowRequest(r, parts, requested),
 				s.bulkQueryJobRESTVersion(r, parts, requested):
 				version, err = strings.TrimPrefix(requested, "v"), nil
 			case capturedRESTDateWindowRequest(r, parts, requested):
@@ -445,6 +483,12 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 			if queryVersion, queryErr := apexversion.ResolveSource(requested); queryErr == nil {
 				version, err = queryVersion, nil
 			}
+		}
+		if err != nil && r.Method == http.MethodPost && len(parts) == 5 && parts[1] == "Soap" && parts[2] == "s" && nativeExecuteAnonymousVersion(requested) {
+			// The Apex WSDL has its own version window. Older local SOAP
+			// dialects retain the version policy of their endpoint.
+			s.serveSOAPExecuteAnonymous(w, r, requested, true)
+			return
 		}
 		if err != nil {
 			message := "unsupported API version " + requested
@@ -533,6 +577,8 @@ func (s *Server) serveHTTPLocked(w http.ResponseWriter, r *http.Request, parts [
 		s.handleMetadataRESTWithJobs(w, r, parts[2], rest[1:])
 	case len(rest) >= 1 && rest[0] == "composite":
 		s.handleCompositeBreadth(w, r, parts[2], rest[1:])
+	case len(rest) == 4 && rest[0] == "actions" && rest[1] == "custom" && rest[2] == "flow" && r.Method == http.MethodPost:
+		s.handleFlowLookupAction(w, r, rest[3])
 	case len(rest) >= 3 && rest[0] == "actions" && rest[1] == "custom" && rest[2] == "apex":
 		if r.Method != http.MethodPost {
 			writeMethodNotAllowed(w, http.MethodPost)
@@ -588,6 +634,23 @@ func capturedRESTMissingResource(r *http.Request, parts []string) bool {
 		len(parts) == 6 && parts[2] == "v59.0" && parts[3] == "ui-api" && parts[4] == "list-info"
 }
 
+func historicalRecordWriteRoute(r *http.Request, parts []string, version string) bool {
+	if capturedRESTMajor(version) == 0 || len(parts) < 4 {
+		return false
+	}
+	switch parts[3] {
+	case "sobjects":
+		return len(parts) == 5 && r.Method == http.MethodPost
+	case "composite":
+		return len(parts) == 4 && r.Method == http.MethodPost
+	case "ui-api":
+		return len(parts) == 5 && parts[4] == "records" && r.Method == http.MethodPost
+	case "jobs":
+		return len(parts) >= 5 && parts[4] == "ingest" && ((len(parts) == 5 && r.Method == http.MethodPost) || (len(parts) == 6 && (r.Method == http.MethodGet || r.Method == http.MethodPatch)))
+	}
+	return false
+}
+
 type restVersionNativeState int
 
 const (
@@ -618,6 +681,24 @@ func restVersionUnservedNatively(requested string) restVersionNativeState {
 	return restVersionServed
 }
 
+// The direct limits and Composite captures span API 50–68.
+func capturedCompositeLimitsRequest(r *http.Request, version string) bool {
+	if capturedRESTMajor(version) == 0 || r.URL.RawQuery != "" || r.URL.ForceQuery {
+		return false
+	}
+	base := "/services/data/" + version
+	path := strings.TrimSuffix(r.URL.EscapedPath(), "/")
+	switch path {
+	case base + "/composite":
+		return bodylessGET(r) || r.Method == http.MethodPost
+	case base + "/composite/batch", base + "/composite/graph", base + "/composite/sobjects", base + "/composite/tree/Account":
+		return r.Method == http.MethodPost
+	case base + "/limits":
+		return bodylessGET(r)
+	}
+	return false
+}
+
 func isRESTSourceVersionRoute(r *http.Request, parts []string) bool {
 	if len(parts) < 4 || parts[1] != "data" {
 		return false
@@ -632,9 +713,36 @@ func isRESTSourceVersionRoute(r *http.Request, parts []string) bool {
 	}
 }
 
-// The API 62 captures cover the record routes. The release window still
-// governs the rest of the endpoint surface, including Tooling.
-func resolveRequestAPIVersion(requested string, parts []string) (string, error) {
+// The native record-write captures cover these transports at every API from
+// 50.0 through 68.0. Discovery and other resources have their own windows.
+func capturedRecordWriteRoute(method, requested string, parts []string) bool {
+	if capturedRESTMajor(requested) == 0 {
+		return false
+	}
+	if parts[1] == "Soap" {
+		return len(parts) == 4 && parts[2] == "u" && method == http.MethodPost && !strings.HasPrefix(requested, "v")
+	}
+	if parts[1] != "data" || len(parts) < 4 || !strings.HasPrefix(requested, "v") {
+		return false
+	}
+	switch parts[3] {
+	case "sobjects":
+		if method == http.MethodPost {
+			return len(parts) == 5
+		}
+		return method == http.MethodPatch && (len(parts) == 7 || len(parts) == 6 && storage.ValidateID(storage.ID(parts[5])) == nil)
+	case "ui-api":
+		return method == http.MethodPost && len(parts) == 5 && parts[4] == "records"
+	case "composite":
+		return method == http.MethodPost && len(parts) == 4
+	}
+	return false
+}
+
+func resolveRequestAPIVersion(method, requested string, parts []string) (string, error) {
+	if capturedRecordWriteRoute(method, requested, parts) {
+		return storage.NormalizeRESTAPIVersion(requested), nil
+	}
 	if storage.NormalizeRESTAPIVersion(requested) == "62.0" {
 		switch parts[1] {
 		case "data":
@@ -653,12 +761,9 @@ func resolveRequestAPIVersion(requested string, parts []string) (string, error) 
 	return storage.ResolveRESTAPIVersion(requested)
 }
 
-// isSfLoginUserLookup matches the one request Salesforce CLI pins to v51.0
-// during sf org login access-token: GET sobjects/User/<id>. The local server
-// answers it with its default API version. Other v51.0 routes stay rejected.
-func isSfLoginUserLookup(method string, parts []string) bool {
+func isRESTUserLookup(method string, parts []string) bool {
 	return method == http.MethodGet && len(parts) == 6 && parts[0] == "services" && parts[1] == "data" &&
-		parts[2] == "v51.0" && parts[3] == "sobjects" && parts[4] == "User" &&
+		parts[3] == "sobjects" && parts[4] == "User" &&
 		strings.HasPrefix(parts[5], "005") && storage.ValidateID(storage.ID(parts[5])) == nil
 }
 

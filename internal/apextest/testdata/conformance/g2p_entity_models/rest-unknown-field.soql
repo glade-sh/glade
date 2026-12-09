@@ -1,0 +1,1 @@
+SELECT NoSuchSharingControl__c FROM EntityDefinition LIMIT 1

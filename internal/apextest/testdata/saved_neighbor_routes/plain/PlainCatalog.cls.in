@@ -1,0 +1,8 @@
+@IsTest private class PlainCatalogVERSION {
+
+    @IsTest static void catalog() {
+Test.startTest(); System.enqueueJob(new CatalogJobPVERSION()); Test.stopTest();
+        Account observation=[SELECT Description FROM Account WHERE Name='catalog observation'];
+        System.assert(false, 'OBS|' + observation.Description);
+    }
+}

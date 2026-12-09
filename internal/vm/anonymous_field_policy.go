@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/soql"
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // Anonymous Apex that runs as the default administrator without a field grant
@@ -78,38 +79,111 @@ func (vm *VM) adminFieldNeedsExplicitGrant(objectName, fieldName string) bool {
 	return vm.ordinaryCustomPermissionObject(objectName) && isCustomSchemaName(fieldName) && !vm.customFieldHasIntrinsicAccess(objectName, fieldName)
 }
 
-// defaultCaseInsertFieldError checks the optional Case fields written by a
-// saved Apex test through a secure-default insert statement. Chunk 04 observes
-// a DmlException at API 67 and 68 when the deployed field grant is unassigned.
-func (vm *VM) defaultCaseInsertFieldError(record Value) error {
-	if record.Kind != ValueObject || vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth != 0 ||
+// Secure-default insert statements check the administrator's effective grants.
+// A deployed but unassigned permission set does not grant an optional field.
+func (vm *VM) defaultInsertFieldError(value Value) error {
+	for index, record := range dmlAccessRecords(value) {
+		if record.Kind != ValueObject {
+			continue
+		}
+		object := vm.canonicalSObjectValueType(record)
+		switch object {
+		case "Case":
+			if value.Kind != ValueObject {
+				continue
+			}
+		case "Task", "Product2", "Contact", "Account":
+		default:
+			continue
+		}
+		denied := vm.defaultInsertDeniedFields(record, object)
+		if len(denied) != 0 {
+			return userModeFieldDMLException("insert", object, record, denied, index)
+		}
+	}
+	return nil
+}
+
+// Partial-result inserts use this check only for a single Case.
+func (vm *VM) defaultCaseInsertDeniedFields(record Value) []string {
+	if record.Kind != ValueObject || !strings.EqualFold(vm.canonicalSObjectValueType(record), "Case") {
+		return nil
+	}
+	return vm.defaultInsertDeniedFields(record, "Case")
+}
+
+func (vm *VM) defaultInsertDeniedFields(record Value, object string) []string {
+	if vm.Org == nil || vm.testContext == nil || vm.testContext.RunAsDepth != 0 ||
 		vm.currentMethod.ClassName == "" || vm.currentTrigger || vm.currentAsyncKind != "" {
 		return nil
 	}
 	api := vm.currentSourceExecutionPolicy().APIVersion
-	if (api != "67.0" && api != "68.0") || !strings.EqualFold(vm.canonicalSObjectValueType(record), "Case") {
+	if api != "67.0" && api != "68.0" {
 		return nil
 	}
 	user := vm.fieldPermissionPrincipal()
 	if vm.currentUserProfileName(user) != "System Administrator" {
 		return nil
 	}
-	profileID := stringField(user, "ProfileId")
 	var denied []string
-	for _, field := range explicitSObjectFieldNamesInInsertionOrder(record) {
-		if !isCustomSchemaName(field) {
+	for _, name := range explicitSObjectFieldNamesInInsertionOrder(record) {
+		if !isCustomSchemaName(name) {
 			continue
 		}
-		fieldName := vm.resolveSObjectFieldName("Case", field)
-		if !vm.customFieldHasIntrinsicAccess("Case", fieldName) && vm.anyFieldPermissionGrant("Case", fieldName) &&
-			!vm.adminExplicitFieldGrant(user, profileID, "Case", fieldName, "isCreateable") {
+		fieldName := vm.resolveSObjectFieldName(object, name)
+		_, field, _ := vm.sObjectFieldDefinition(object, fieldName)
+		if vm.customFieldHasIntrinsicAccess(object, fieldName) {
+			continue
+		}
+		// The Contact list capture writes a DateTime. The Account
+		// captures write a multipicklist or projected Person Account fields.
+		if object == "Contact" && field.Type != storage.FieldDateTime ||
+			object == "Account" && field.Type != storage.FieldMultiPicklist && !hasSuffixFold(fieldName, "__pc") {
+			continue
+		}
+		if !vm.anyFieldPermissionGrant(object, fieldName) && !(object == "Case" && vm.assignedCaseFieldGrants(user)) {
+			continue
+		}
+		if !vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), object, fieldName, "isCreateable") {
 			denied = append(denied, fieldName)
 		}
 	}
-	if len(denied) == 0 {
-		return nil
+	return denied
+}
+
+// assignedCaseFieldGrants reports an assigned permission set, or a member of an
+// assigned group, that lists Case field permissions. Every g2p_case_grants row
+// has one; an org without any keeps its earlier behavior.
+func (vm *VM) assignedCaseFieldGrants(user Value) bool {
+	profileSet := vm.profileOwnedPermissionSetID(stringField(user, "ProfileId"))
+	for _, source := range vm.assignedPermissionSources(stringField(user, "Id"), false) {
+		if !storage.IDsEqual(storage.ID(source.ID), storage.ID(profileSet)) &&
+			vm.parentHasFieldPermissionsForObject(source.ID, "Case") {
+			return true
+		}
 	}
-	return userModeFieldDMLException("insert", "Case", record, denied, 0)
+	return false
+}
+
+// testCaseTextDescribeNeedsGrant applies the g2p_case_grants describe rows
+// (named tests at 50.0, 62.0, 67.0 and 68.0): all three flags of an optional
+// custom Text field follow read access, so a read-only grant is enough.
+func (vm *VM) testCaseTextDescribeNeedsGrant(objectName, fieldName string) bool {
+	if vm.testContext == nil || vm.testContext.RunAsDepth != 0 || vm.Org == nil ||
+		!strings.EqualFold(objectName, "Case") || !isCustomSchemaName(fieldName) {
+		return false
+	}
+	switch vm.currentSourceExecutionPolicy().APIVersion {
+	case "50.0", "62.0", "67.0", "68.0":
+	default:
+		return false
+	}
+	_, field, ok := vm.sObjectFieldDefinition("Case", fieldName)
+	if !ok || field.Type != storage.FieldString || field.Formula != "" || vm.customFieldHasIntrinsicAccess("Case", fieldName) {
+		return false
+	}
+	user := vm.fieldPermissionPrincipal()
+	return vm.currentUserProfileName(user) == "System Administrator" && vm.assignedCaseFieldGrants(user)
 }
 
 // installedManagedPackageObject reports whether objectName's canonical name

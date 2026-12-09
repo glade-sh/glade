@@ -1,6 +1,6 @@
 # Upgrade from Glade v0.3.x to v0.4.0
 
-The release baseline is v0.3.19. The original upgrade check used v0.3.16.
+The release baseline is v0.3.19. The local data upgrade has been checked from v0.3.16 and v0.3.19.
 
 ## Install
 
@@ -39,12 +39,19 @@ See [Install Glade](../INSTALL.md#update) for update and verification options.
 ## Project and local data
 
 Keep your existing `glade.yml`, `sfdx-project.json`, and SQLite files. The
-config format is unchanged. SQLite stays at schema version 1 and builds a
-record lookup index automatically when the database can be written. Glade
-also refreshes the project schema and carries forward locally seeded data and
-capabilities. To verify an existing store, run `glade db inspect --project .`
+config format is unchanged. When v0.4.0 saves a project binding or an
+explicitly seeded capability, it marks the database as requiring a v0.4.0
+reader. The table schema remains at version 1. v0.3.x refuses to open that file. To roll back, open the SQLite
+backup you made before upgrading. A writable database also gets a record
+lookup index. Glade refreshes the project schema and carries forward locally
+seeded data and capabilities. To verify an existing store, run `glade db inspect --project .`
 and repeat a familiar `glade db query`. Pass the same `--env` or `--db` you used
 before.
+
+After upgrading to v0.4.1, the first save of a project-bound store, and any
+save of local Tooling API metadata or a permanently purged record, marks the
+database as requiring the v0.4.1 reader, and v0.4.0 refuses to open it. Keep
+a fresh SQLite backup before that upgrade if you need to return to v0.4.0.
 
 If you use `AddCustomApps`, run `glade db inspect` on the writable database
 with the original project configuration before increasing the count. Older

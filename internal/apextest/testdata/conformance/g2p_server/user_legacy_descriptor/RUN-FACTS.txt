@@ -1,0 +1,1 @@
+Developer scratch org used for the gate 113 server probes. Authenticated GET of the User describe at API 50.0. This supplement projects the descriptor name, label, type, and nillability used by the local User field definition. The core matrix records its membership through API 57.0 and its removal at API 58.0.

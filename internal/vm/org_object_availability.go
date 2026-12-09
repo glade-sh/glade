@@ -71,6 +71,8 @@ func (vm *VM) globalDescribeAvailabilityKey() string {
 			key += "@before57"
 		} else if apexversion.Before(vm.currentMethod.APIVersion, 59) {
 			key += "@before59"
+		} else if vm.usesPlainDeveloper62Inventory() {
+			key += "@62"
 		}
 		if major, ok := apexversion.Major(vm.currentMethod.APIVersion); ok && major > 62 && major < 67 {
 			key += "@" + strconv.Itoa(major)
@@ -120,10 +122,42 @@ func (vm *VM) plainDeveloperObjectMask() uint8 {
 	return anonymous
 }
 
+// These native API 62 global keys are outside the general standard catalog.
+// The plain_global_describe inventory gives membership and the P0 API 62
+// standard_describe_profiles capture gives the object names.
+var plainDeveloper62GlobalCatalogSupplement = [...]string{
+	"AggregateResult",
+	"AnalyticsTaskStatusEvent",
+	"ApprovalWorkItemShare",
+	"AsyncOperationEvent",
+	"AsyncOperationStatus",
+	"CuratedExpJobEvent",
+	"CuratedExpPlanEvent",
+	"CustomReportType",
+	"EmailBounceEvent",
+	"MLEngagementEvent",
+	"MobilePushServiceDevice",
+	"MsgSessStatusChangedEvent",
+	"OrgLifecycleNotification",
+	"PackageConversion",
+	"ProductConsumptionSchedule",
+	"QuoteTemplateRichTextData",
+	"SourceChangeNotification",
+	"WorkforceCapacityShare",
+	"WorkloadShare",
+}
+
+func (vm *VM) usesPlainDeveloper62Inventory() bool {
+	return vm.Org.HasFeature(project.PlainDeveloperObjectShape) &&
+		(apexversion.Range{Since: 62, Until: 63}).Allows(vm.currentMethod.APIVersion)
+}
+
 // First API at which each object appears in plain Developer global describe.
 // Sources include whatid_targets_tiebreak global8, the INT6 privacy rows,
 // and privacy_policy_insert_limits/policy_describe.
 var plainDeveloperObjectMinimumAPI = map[string]int{
+	"workforcecapacity":       51,
+	"workforcecapacityunit":   51,
 	"privacypolicydefinition": 57,
 	"privacyrtbfrequest":      59,
 	"devopsenvironment":       64,

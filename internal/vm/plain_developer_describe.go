@@ -20,6 +20,10 @@ func (vm *VM) plainDeveloperDescribe(object string) bool {
 	if vm == nil || vm.Org == nil || vm.currentTrigger || !slices.Contains(vm.Org.Features, project.PlainDeveloperDescribeShape) {
 		return false
 	}
+	return vm.capturedPlainDescribeContext()
+}
+
+func (vm *VM) capturedPlainDescribeContext() bool {
 	version := vm.currentMethod.APIVersion
 	if version == "" {
 		version = vm.Org.APIVersion
@@ -27,28 +31,44 @@ func (vm *VM) plainDeveloperDescribe(object string) bool {
 	if version != "62.0" && version != "67.0" {
 		return false
 	}
+	return vm.describeAsEnglishUSAdministrator()
+}
+
+func (vm *VM) describeAsEnglishUSAdministrator() bool {
 	return vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" &&
 		strings.EqualFold(vm.currentUserInfoField("LocaleSidKey", "en_US"), "en_US") &&
 		strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US")
 }
 
-func (vm *VM) plainDeveloperNamedDescribe(object string) bool {
-	if vm.currentClass == "" {
-		return false
-	}
-	capturedTier := strings.EqualFold(object, "Account") &&
-		apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.defaultDeveloperFieldTest()
-	if !vm.plainDeveloperDescribe(object) && !capturedTier {
+func (vm *VM) namedAccountTier() bool {
+	if vm.currentClass == "" || vm.Org == nil || vm.currentTrigger {
 		return false
 	}
 	class, ok := vm.lookupClass(vm.currentClass)
-	return ok && !class.PlatformType && !methodHasModifier(class.Modifiers, AnonymousClassModifier)
+	if !ok || class.PlatformType || methodHasModifier(class.Modifiers, AnonymousClassModifier) {
+		return false
+	}
+	if apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.defaultDeveloperFieldTest() {
+		return true
+	}
+	if !slices.Contains(vm.Org.Features, project.PlainDeveloperDescribeShape) {
+		// P11 also exposes Tier in its named administrator field map.
+		profile, _ := vm.standardAPI68Profile()
+		if profile != "P11" || vm.currentAsyncKind != "" || vm.currentClassIsTest() {
+			return false
+		}
+	}
+	return vm.capturedPlainDescribeContext()
 }
 
 func (vm *VM) plainDeveloperFieldOrderTest() bool {
-	return vm.currentMethod.ClassName != "" && vm.currentMethod.Namespace == "" && vm.currentAsyncKind == "" &&
-		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) &&
-		vm.defaultDeveloperFieldTest() && !vm.testContext.Draining && vm.Org.Namespace == ""
+	return vm.savedFieldOrderContext() && vm.defaultDeveloperFieldOrg()
+}
+
+func (vm *VM) savedFieldOrderContext() bool {
+	return vm.testContext != nil && !vm.testContext.Draining && vm.Org != nil && vm.Org.Namespace == "" &&
+		vm.currentMethod.ClassName != "" && vm.currentMethod.Namespace == "" && vm.currentAsyncKind == "" && !vm.currentTrigger &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion)
 }
 
 // The field availability probes ran as the administrator of a default Developer
@@ -58,33 +78,54 @@ func (vm *VM) defaultDeveloperFieldTest() bool {
 }
 
 func (vm *VM) defaultDeveloperFieldOrg() bool {
-	if vm.Org == nil || vm.currentTrigger ||
-		!slices.Contains(vm.Org.Features, project.PlainDeveloperObjectShape) {
+	return vm.defaultDeveloperAdministrator() &&
+		strings.EqualFold(vm.currentUserInfoField("LocaleSidKey", "en_US"), "en_US") &&
+		strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US")
+}
+
+func (vm *VM) defaultDeveloperAdministrator() bool {
+	return vm.Org != nil && !vm.currentTrigger && developerFieldDescribeFeatures(vm.Org.Features) &&
+		vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator"
+}
+
+func developerFieldDescribeFeatures(features []string, optional ...string) bool {
+	if !slices.Contains(features, project.PlainDeveloperObjectShape) {
 		return false
 	}
-	for _, feature := range vm.Org.Features {
+	for _, feature := range features {
 		switch feature {
 		case project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape:
 		default:
-			return false
+			if !slices.Contains(optional, feature) {
+				return false
+			}
 		}
 	}
-	return vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" &&
-		strings.EqualFold(vm.currentUserInfoField("LocaleSidKey", "en_US"), "en_US") &&
-		strings.EqualFold(vm.currentUserInfoField("LanguageLocaleKey", "en_US"), "en_US")
+	return true
 }
 
 func (vm *VM) omitAccountPortalDescribeField(object string) bool {
 	return strings.EqualFold(object, "Account") && (vm.plainDeveloperDescribe(object) || vm.defaultDeveloperFieldTest())
 }
 
-// The saved Developer field-map observations introduce these Contact and
-// Lead identity picklists at API 57.
+// The source doing the describe selects this boundary, including when a
+// differently versioned test invokes a trigger through DML.
 func (vm *VM) omitIdentityPicklistFields(object string) bool {
-	return (strings.EqualFold(object, "Lead") ||
-		strings.EqualFold(object, "Contact") && vm.currentMethod.ClassName != "" &&
-			vm.currentAsyncKind == "" && vm.testContext != nil && !vm.testContext.Draining) &&
-		apexversion.Before(vm.currentMethod.APIVersion, 57) && vm.defaultDeveloperFieldTest()
+	lead := strings.EqualFold(object, "Lead")
+	if (!lead && !strings.EqualFold(object, "Contact")) || !apexversion.Before(vm.currentMethod.APIVersion, 57) {
+		return false
+	}
+	saved := vm.currentMethod.ClassName != "" && vm.currentAsyncKind == "" &&
+		vm.testContext != nil && !vm.testContext.Draining
+	if vm.defaultDeveloperFieldTest() {
+		return lead || saved
+	}
+	if !saved || vm.Org == nil || !apexversion.AtLeast(vm.currentMethod.APIVersion, 50) {
+		return false
+	}
+	features := vm.Org.ResolvedFeaturesReadOnly()
+	bareEnterprise := len(features) == 1 && features[0] == project.StandardFieldEditionEnterprise
+	return (bareEnterprise || developerFieldDescribeFeatures(features, "LightningExperience")) && vm.describeAsEnglishUSAdministrator()
 }
 
 // The grid int6 named default Developer field-map capture lists only Master
@@ -100,6 +141,19 @@ func (vm *VM) omitPrivacyRequestRecordType(object string) bool {
 
 func identityPicklistDescribeField(field string) bool {
 	return strings.EqualFold(field, "GenderIdentity") || strings.EqualFold(field, "Pronouns")
+}
+
+// AnonymousConstructorFieldHidden applies P0's default/granted constructor
+// observations. Named source does not use the executing user's field grants.
+func (vm *VM) AnonymousConstructorFieldHidden(object, field string) bool {
+	needsGrant := (strings.EqualFold(object, "Contact") || strings.EqualFold(object, "Lead")) && identityPicklistDescribeField(field) ||
+		strings.EqualFold(object, "Lead") && strings.EqualFold(field, "HasOptedOutOfEmail") ||
+		strings.EqualFold(object, "OpportunityLineItem") && strings.EqualFold(field, "Discount")
+	if !needsGrant || !vm.defaultDeveloperAdministrator() {
+		return false
+	}
+	user := vm.fieldPermissionPrincipal()
+	return !vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), object, field, "isAccessible")
 }
 
 func (vm *VM) developerLeadDescribeRequiresGrant(object, field string) bool {

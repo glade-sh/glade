@@ -1,0 +1,20 @@
+Captured 2026-12-02 in a fresh Developer Edition scratch org. The default
+administrator ran the probes without permission assignments or runAs.
+The scratch org was deleted and its absence was verified with the CLI.
+
+The source API matrix covers each integer version from 50.0 through 68.0.
+The named test classes used their respective source API versions, Metadata
+API 68.0 for deployment, and REST API 65.0 for the test request. Anonymous
+requests used the corresponding API version directly.
+
+AuthProvider.SObjectType.getDescribe() supplied isAccessible() and
+isCreateable(). Each insert used an AuthProvider constructed with
+ExecutionUserId = UserInfo.getUserId(). Assigning it to an SObject variable
+compiled. A catch block reported the exception type and trimmed message.
+Using an AuthProvider variable instead produced a compile diagnostic on both
+routes. The direct constructor operand was also tested in named classes and
+produced the same diagnostic. A dash indicates an uncaptured operand shape.
+
+The administrator object-permission observation also appears in the
+standard_profile_object_crud/tier2-admin capture. AuthProvider is the only
+non-createable object in that fixture's administrator describe matrix.

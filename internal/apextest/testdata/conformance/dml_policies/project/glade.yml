@@ -1,0 +1,3 @@
+# The native scratch org enforces its standard Contact duplicate rule.
+duplicateRules:
+  standard: on

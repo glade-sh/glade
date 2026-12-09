@@ -1,0 +1,7 @@
+Captured on 2026-12-02 UTC. A fresh Developer scratch org enabled Communities, NetworksEnabled and ContactsToMultipleAccounts. The omitted phase queried the untouched Case and Lead configuration. The transfer phase deployed both internal models as ReadWriteTransfer without externalSharingModel elements.
+
+Each API from 50.0 through 68.0 received the same six synthetic sources. REST rows use the versioned data query endpoint. Static and dynamic Apex use the versioned Tooling executeAnonymous endpoint. Apex assertions transport the observed projections and caught exception types. Static compile failures use JSON strings to preserve line breaks. NoSuchSharingControl__c is an intentionally absent field.
+
+The remaining Developer phases set Case/Lead to ReadWrite/ReadWriteTransfer, ReadWrite/Read and ReadWrite/ReadWrite. The additional setting enableOotbProfExtUserOpsEnable allowed creation of synthetic external users. Initial query results immediately after the first change still reflected the previous sharing configuration. Each final phase confirmed the new pair by readback before collecting its 114 rows. The local replay also loads the Communities settings from a dependency directory and the edition and additional feature from the consuming project.
+
+The Developer scratch org was deleted. Its unique provisioning marker matched one ScratchOrgInfo record with status Deleted in its owning Dev Hub.

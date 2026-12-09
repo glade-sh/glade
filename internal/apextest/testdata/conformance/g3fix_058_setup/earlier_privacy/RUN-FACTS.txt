@@ -1,0 +1,1 @@
+These historical anonymous Apex single_partial and policy_describe rows come from internal/apextest/testdata/conformance/privacy_policy_insert_limits/org.tsv at commit e34bfbbc0c. The rows are retained verbatim. The new named capture in the parent directory covers every API from 50.0 through 68.0.

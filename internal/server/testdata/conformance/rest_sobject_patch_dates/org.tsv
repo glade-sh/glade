@@ -1,0 +1,172 @@
+api	header	date	status	errorCode	changed
+50.0		missing	204		true
+50.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+50.0	If-Unmodified-Since	after	204		true
+50.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+50.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+50.0	If-Modified-Since	before	204		true
+50.0	If-Modified-Since	after	204		true
+50.0	If-Modified-Since	future	204		true
+50.0	If-Modified-Since	invalid	204		true
+51.0		missing	204		true
+51.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+51.0	If-Unmodified-Since	after	204		true
+51.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+51.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+51.0	If-Modified-Since	before	204		true
+51.0	If-Modified-Since	after	204		true
+51.0	If-Modified-Since	future	204		true
+51.0	If-Modified-Since	invalid	204		true
+52.0		missing	204		true
+52.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+52.0	If-Unmodified-Since	after	204		true
+52.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+52.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+52.0	If-Modified-Since	before	204		true
+52.0	If-Modified-Since	after	204		true
+52.0	If-Modified-Since	future	204		true
+52.0	If-Modified-Since	invalid	204		true
+53.0		missing	204		true
+53.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+53.0	If-Unmodified-Since	after	204		true
+53.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+53.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+53.0	If-Modified-Since	before	204		true
+53.0	If-Modified-Since	after	204		true
+53.0	If-Modified-Since	future	204		true
+53.0	If-Modified-Since	invalid	204		true
+54.0		missing	204		true
+54.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+54.0	If-Unmodified-Since	after	204		true
+54.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+54.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+54.0	If-Modified-Since	before	204		true
+54.0	If-Modified-Since	after	204		true
+54.0	If-Modified-Since	future	204		true
+54.0	If-Modified-Since	invalid	204		true
+55.0		missing	204		true
+55.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+55.0	If-Unmodified-Since	after	204		true
+55.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+55.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+55.0	If-Modified-Since	before	204		true
+55.0	If-Modified-Since	after	204		true
+55.0	If-Modified-Since	future	204		true
+55.0	If-Modified-Since	invalid	204		true
+56.0		missing	204		true
+56.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+56.0	If-Unmodified-Since	after	204		true
+56.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+56.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+56.0	If-Modified-Since	before	204		true
+56.0	If-Modified-Since	after	204		true
+56.0	If-Modified-Since	future	204		true
+56.0	If-Modified-Since	invalid	204		true
+57.0		missing	204		true
+57.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+57.0	If-Unmodified-Since	after	204		true
+57.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+57.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+57.0	If-Modified-Since	before	204		true
+57.0	If-Modified-Since	after	204		true
+57.0	If-Modified-Since	future	204		true
+57.0	If-Modified-Since	invalid	204		true
+58.0		missing	204		true
+58.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+58.0	If-Unmodified-Since	after	204		true
+58.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+58.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+58.0	If-Modified-Since	before	204		true
+58.0	If-Modified-Since	after	204		true
+58.0	If-Modified-Since	future	204		true
+58.0	If-Modified-Since	invalid	204		true
+59.0		missing	204		true
+59.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+59.0	If-Unmodified-Since	after	204		true
+59.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+59.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+59.0	If-Modified-Since	before	204		true
+59.0	If-Modified-Since	after	204		true
+59.0	If-Modified-Since	future	204		true
+59.0	If-Modified-Since	invalid	204		true
+60.0		missing	204		true
+60.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+60.0	If-Unmodified-Since	after	204		true
+60.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+60.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+60.0	If-Modified-Since	before	204		true
+60.0	If-Modified-Since	after	204		true
+60.0	If-Modified-Since	future	204		true
+60.0	If-Modified-Since	invalid	204		true
+61.0		missing	204		true
+61.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+61.0	If-Unmodified-Since	after	204		true
+61.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+61.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+61.0	If-Modified-Since	before	204		true
+61.0	If-Modified-Since	after	204		true
+61.0	If-Modified-Since	future	204		true
+61.0	If-Modified-Since	invalid	204		true
+62.0		missing	204		true
+62.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+62.0	If-Unmodified-Since	after	204		true
+62.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+62.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+62.0	If-Modified-Since	before	204		true
+62.0	If-Modified-Since	after	204		true
+62.0	If-Modified-Since	future	204		true
+62.0	If-Modified-Since	invalid	204		true
+63.0		missing	204		true
+63.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+63.0	If-Unmodified-Since	after	204		true
+63.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+63.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+63.0	If-Modified-Since	before	204		true
+63.0	If-Modified-Since	after	204		true
+63.0	If-Modified-Since	future	204		true
+63.0	If-Modified-Since	invalid	204		true
+64.0		missing	204		true
+64.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+64.0	If-Unmodified-Since	after	204		true
+64.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+64.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+64.0	If-Modified-Since	before	204		true
+64.0	If-Modified-Since	after	204		true
+64.0	If-Modified-Since	future	204		true
+64.0	If-Modified-Since	invalid	204		true
+65.0		missing	204		true
+65.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+65.0	If-Unmodified-Since	after	204		true
+65.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+65.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+65.0	If-Modified-Since	before	204		true
+65.0	If-Modified-Since	after	204		true
+65.0	If-Modified-Since	future	204		true
+65.0	If-Modified-Since	invalid	204		true
+66.0		missing	204		true
+66.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+66.0	If-Unmodified-Since	after	204		true
+66.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+66.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+66.0	If-Modified-Since	before	204		true
+66.0	If-Modified-Since	after	204		true
+66.0	If-Modified-Since	future	204		true
+66.0	If-Modified-Since	invalid	204		true
+67.0		missing	204		true
+67.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+67.0	If-Unmodified-Since	after	204		true
+67.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+67.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+67.0	If-Modified-Since	before	204		true
+67.0	If-Modified-Since	after	204		true
+67.0	If-Modified-Since	future	204		true
+67.0	If-Modified-Since	invalid	204		true
+68.0		missing	204		true
+68.0	If-Unmodified-Since	before	412	ENTITY_FAILED_IFLASTMODIFIED_ON_UPDATE	false
+68.0	If-Unmodified-Since	after	204		true
+68.0	If-Unmodified-Since	future	400	BAD_HEADER	false
+68.0	If-Unmodified-Since	invalid	400	BAD_HEADER	false
+68.0	If-Modified-Since	before	204		true
+68.0	If-Modified-Since	after	204		true
+68.0	If-Modified-Since	future	204		true
+68.0	If-Modified-Since	invalid	204		true

@@ -1,0 +1,45 @@
+Salesforce native capture, 2026-12-02 UTC
+
+One fresh, one-day Developer scratch org. Salesforce CLI 2.159.7.
+The capture-conformance skill's capture.sh ran cases.py at every integer API
+from 50.0 through 68.0. Each phase deployed its source-format project, read
+Name, ApiVersion and NamespacePrefix back from ApexClass and ApexTrigger, and
+ran MixedObserver synchronously at the run API. All 19 deployments succeeded.
+The scratch deletion command succeeded. The owning Dev Hub then returned zero
+active scratch records for the capture's unique signup identity.
+
+org.tsv contains 160 saved-test outcomes and 38 namespaced availability rows.
+The saved tests use a deliberate System.assert(false, ...) to return each
+observation. The Fail status and complete exception message come from the
+Salesforce test report. run_api is the saved test class version. source_api
+is the version of the component containing the operation. helper_api is the
+called formatting class version.
+
+All 84 inherited-field combinations returned 7. The outer class at each API
+50.0 through 61.0 declares the nested base and child. The child constructor
+writes the base's private final Integer once. Each saved test at APIs 62.0
+through 68.0 reads the field through the base.
+
+The 76 weekday probes ran or submitted work as a user configured for the
+French locale, French language and GMT. Formatting
+1500-02-28 with E|EE|EEE|EEEE|EEEEE|u emitted Fri|Fri|Fri|Friday|Friday|5.
+Each row records a direct observation followed by the separately versioned
+helper's observation. The before-insert trigger writes Account.Description
+and the saved test queries the inserted record. The queueable and future
+methods persist their observations for the test to read after
+Test.stopTest(). Each component role spans source APIs 50.0 through 68.0.
+Changing source and caller versions produced no observable weekday difference
+for these inputs. Four initial API 50 observations of EEE|EEEE|u agreed with
+the corresponding tokens in the expanded capture.
+
+Both Date-null methods are NOT-CAPTURABLE on the namespaced route. All eight
+configured Dev Hubs returned zero NamespaceRegistry records. The scratch org
+had an empty Organization.NamespacePrefix. At each of the 19 APIs, capture.sh
+confirmed this condition and stopped namespaced_date.py before deployment.
+These 38 rows record the reason without assigning an Apex result.
+
+To replay, pass a private directory, cases.py, a fresh scratch target and the
+API list to capture.sh. Use namespaced_date.py with a namespaced scratch org
+for the two Date methods. The checked-in case modules stage the synthetic
+sources beside this file. The deploy driver defaults missing sidecars to the
+run API and verifies each deployed component before executing the test.

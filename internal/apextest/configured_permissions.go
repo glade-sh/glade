@@ -86,20 +86,16 @@ func applyProjectPermissionSetGroupComponents(org *storage.OrgState, p project.P
 		if err != nil {
 			return err
 		}
-		members, err := project.PermissionSetGroupMembers(data)
-		var mutes []string
+		members, err := project.PermissionSetGroupGrantingMembers(data)
 		if err != nil {
 			if selected[name] {
 				return fmt.Errorf("glade.yml: test.permissionSetGroups: %q: %w", name, err)
 			}
-			// A group with muting sets is seeded for assignments the test
-			// code makes itself; only the configured route rejects it.
-			granting, grantErr := project.PermissionSetGroupGrantingMembers(data)
-			muting, muteErr := project.PermissionSetGroupMutes(data)
-			if grantErr != nil || muteErr != nil || len(muting) == 0 {
-				continue
-			}
-			members, mutes = granting, muting
+			continue
+		}
+		mutes, err := project.PermissionSetGroupMutes(data)
+		if err != nil {
+			return err
 		}
 		groupID, ok := recordFieldID(org.Objects["PermissionSetGroup"], "DeveloperName", name)
 		if !ok {
@@ -131,6 +127,9 @@ func applyProjectPermissionSetGroupComponents(org *storage.OrgState, p project.P
 		for _, mute := range mutes {
 			muteID, ok := seedProjectMutingPermissionSet(org, p, mute)
 			if !ok {
+				if selected[name] {
+					return fmt.Errorf("glade.yml: test.permissionSetGroups: group %q references missing muting permission set %q", name, mute)
+				}
 				continue
 			}
 			exists := false

@@ -1,0 +1,17 @@
+Imported native observations for ledger row 418.
+
+Source commit 86bcc3fef882154c833bd552d1c0a423660b2665
+Source file advisor/oracle/neighbor-probes-r3/G4/004/observations.tsv
+Source lines 2 through 71 correspond one-to-one with org.tsv lines 2 through 71.
+Each row preserves the shape, API, route and native observation. The archive
+reports each missing-column diagnostic through the object name.
+
+The Developer capture used a saved test at APIs 51–57 and 59–61. Its
+anonymous, saved non-test class and runAs saved-test captures span APIs
+50–61. The Enterprise shape enabled Quotes and used anonymous Apex and
+saved non-test classes at APIs 50–61.
+
+For existing positive SELECT, WHERE and ORDER BY controls on both fields,
+see ../auth_flow_default_query_clauses/org.tsv lines 26 through 37, API
+64.0, saved-test and anonymous routes. The same file contains the API 63.0
+rejections at lines 14 through 25.

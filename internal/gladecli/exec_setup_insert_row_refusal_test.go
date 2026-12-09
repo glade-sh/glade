@@ -84,7 +84,8 @@ func TestRunExecSetupInsertRowRefusalNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if ran != 17 {
-		t.Fatalf("ran %d anonymous native rows, want 17", ran)
+	const wantAnonymous = 8*18 + 1
+	if ran != wantAnonymous {
+		t.Fatalf("ran %d anonymous native rows, want %d", ran, wantAnonymous)
 	}
 }

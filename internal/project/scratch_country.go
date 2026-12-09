@@ -10,17 +10,17 @@ import (
 
 // scratchCountryUsers maps a scratch definition country to the locale and time
 // zone native gives the default admin user of a fresh org. The captures
-// scratch_country_locale_no, _de and _gb record these pairs at API 62 and 67
-// with language en_US. A country that is not listed keeps the test defaults.
+// scratch_country_locale_no, _de and _gb record both. The g2p_whatid CA
+// capture records the administrator locale only.
 var scratchCountryUsers = map[string]config.TestUserConfig{
+	"CA": {Locale: "en_CA"},
 	"NO": {Locale: "no_NO", TimeZone: "Europe/Paris"},
 	"DE": {Locale: "de_DE", TimeZone: "Europe/Berlin"},
 	"GB": {Locale: "en_GB", TimeZone: "Europe/London"},
 }
 
-// ScratchCountryDefaults returns the upper-case country of the project's
-// scratch definition and the locale and time zone native assigns it, when the
-// country is one of the captured ones.
+// Return the country and captured locale settings from the scratch definition.
+// A language-only definition leaves the country unspecified.
 func scratchCountryDefaults(v *inputview.View, root string) (string, config.TestUserConfig, bool) {
 	if strings.TrimSpace(root) == "" {
 		return "", config.TestUserConfig{}, false
@@ -34,12 +34,31 @@ func scratchCountryDefaults(v *inputview.View, root string) (string, config.Test
 		return "", config.TestUserConfig{}, false
 	}
 	var def struct {
-		Country string `json:"country"`
+		Country  string
+		Language json.RawMessage
 	}
 	if json.Unmarshal(data, &def) != nil {
 		return "", config.TestUserConfig{}, false
 	}
 	country := strings.ToUpper(strings.TrimSpace(def.Country))
+	if country == "CA" || (country == "" && len(def.Language) != 0) {
+		// Both WhatId captures used Developer without optional signup features or settings.
+		var signup struct {
+			Edition, Language string
+			Features          scratchFeatureNames
+			Settings          map[string]any
+		}
+		if developerDefinitionShape(data) != PlainDeveloperObjectShape || json.Unmarshal(data, &signup) != nil ||
+			!strings.EqualFold(signup.Edition, "Developer") || len(signup.Features) != 0 || len(signup.Settings) != 0 {
+			return country, config.TestUserConfig{}, false
+		}
+		if country == "" && strings.EqualFold(signup.Language, "fr") {
+			return country, config.TestUserConfig{Language: "fr"}, true
+		}
+		if signup.Language != "" && !strings.EqualFold(signup.Language, "en_US") {
+			return country, config.TestUserConfig{}, false
+		}
+	}
 	defaults, ok := scratchCountryUsers[country]
 	return country, defaults, ok
 }

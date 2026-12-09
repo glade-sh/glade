@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"unicode"
@@ -381,6 +382,7 @@ func applyProject(org *storage.OrgState, p project.Project, tolerant bool, metad
 	if err != nil {
 		return nil, err
 	}
+	registry.ToolingRecords = org.Metadata.ToolingRecords
 	org.Metadata = registry
 	ApplyHierarchyAccessObjects(org, p.HierarchyAccessObjects)
 	ensureMetadataObjects(org, p, readMetadata)
@@ -1572,18 +1574,55 @@ func ensureStaticResourceObject(org *storage.OrgState) {
 	}
 	for i, resource := range org.Metadata.StaticResources {
 		id := storage.ID("081" + leftPad(i+1, 12))
-		object.PutRecord(id, storage.Record{ID: id, Object: "StaticResource", Fields: map[string]storage.Value{
-			"Name":            storage.StringValue(resource.Name),
-			"Body":            storage.BlobValue(resource.Content),
-			"BodyLength":      storage.IntegerValue(int64(len(resource.Content))),
-			"ContentType":     storage.StringValue(resource.ContentType),
-			"CacheControl":    storage.StringValue(resource.CacheControl),
-			"NamespacePrefix": staticResourceNamespaceValue(resource.NamespacePrefix),
-			"SystemModStamp":  storage.DateTimeValue("2026-01-01T00:00:00Z"),
-			"URL":             storage.StringValue(resourceURL(resource)),
-		}})
+		object.PutRecord(id, staticResourceRecord(id, resource))
 	}
 	org.Objects["StaticResource"] = object
+}
+
+// ApplySavedStaticResources publishes deployments in the org registry and SOQL records.
+func ApplySavedStaticResources(org *storage.OrgState, saved []storage.SavedToolingRecord) {
+	var object *storage.ObjectState
+	for _, row := range saved {
+		if row.Object != "StaticResource" {
+			continue
+		}
+		if object == nil {
+			*org = org.CloneObjectsShallow(1)
+			org.Metadata.StaticResources = slices.Clone(org.Metadata.StaticResources)
+			if _, exists := org.Objects[row.Object]; !exists {
+				ensureStaticResourceObject(org)
+			}
+			object, _ = storage.EnsureMutableObjectRecords(org, row.Object)
+		}
+		entry := storage.StaticResourceMetadata{Name: row.Name, NamespacePrefix: org.Namespace, Content: string(row.Body), ContentType: row.ContentType, CacheControl: row.CacheControl, URL: StaticResourceURL(row.Name)}
+		idx := slices.IndexFunc(org.Metadata.StaticResources, func(old storage.StaticResourceMetadata) bool {
+			return strings.EqualFold(old.Name, row.Name) && strings.EqualFold(old.NamespacePrefix, org.Namespace)
+		})
+		if idx < 0 {
+			// Unqualified lookups prefer the org resource over installed dependencies.
+			org.Metadata.StaticResources = slices.Insert(org.Metadata.StaticResources, 0, entry)
+		} else {
+			org.Metadata.StaticResources[idx] = entry
+		}
+		id := metadataRecordIDForIdentity(*object, func(record storage.Record) bool {
+			return strings.EqualFold(record.Fields["Name"].String, row.Name) && strings.EqualFold(record.Fields["NamespacePrefix"].String, org.Namespace)
+		})
+		object.PutRecord(id, staticResourceRecord(id, entry))
+		org.Objects[row.Object] = *object
+	}
+}
+
+func staticResourceRecord(id storage.ID, resource storage.StaticResourceMetadata) storage.Record {
+	return storage.Record{ID: id, Object: "StaticResource", Fields: map[string]storage.Value{
+		"Name":            storage.StringValue(resource.Name),
+		"Body":            storage.BlobValue(resource.Content),
+		"BodyLength":      storage.IntegerValue(int64(len(resource.Content))),
+		"ContentType":     storage.StringValue(resource.ContentType),
+		"CacheControl":    storage.StringValue(resource.CacheControl),
+		"NamespacePrefix": staticResourceNamespaceValue(resource.NamespacePrefix),
+		"SystemModStamp":  storage.DateTimeValue("2026-01-01T00:00:00Z"),
+		"URL":             storage.StringValue(resourceURL(resource)),
+	}}
 }
 
 func staticResourceNamespaceValue(namespace string) storage.Value {

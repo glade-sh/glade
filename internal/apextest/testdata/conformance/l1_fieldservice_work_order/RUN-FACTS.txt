@@ -62,3 +62,22 @@ residue rows: cleaned=8
 
 # Batch rule: in a batch holding any non-null Product2Id every line fails (atomic reports row 0; allOrNone=false errors every row); an all-null batch succeeds.
 # Dropped: productDirect 50.0 and 58.0 (loose capture, contradicted by the shape above, not recaptured).
+
+Fresh productDirect observations at 50.0 and 58.0 are recorded in ../g2p_work_order_line_product/org.tsv on both routes.
+
+Salesforce native run
+
+Source API versions: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+Captured at: 2026-12-04
+Observed outcomes: org.tsv
+
+One Developer scratch org with FieldService:1 and Field Service enabled.
+At each source API, ApexClass.ApiVersion confirmed the deployed probe version.
+All seven saved test methods ran. Tooling executeAnonymous ran productRealDirect,
+productNullBatch and productNullBeforeProductInBatch at the same API.
+Four cases ran on both routes and returned matching results. These were productDirect,
+queriedProductAfterEntryUpdate, standaloneNullEntryWithNoOrderPricebookSucceeds and
+compatibleEntrySurvivesPartialInsert. Anonymous probes queried the standard price book
+where the saved tests used Test.getStandardPricebookId(). Terminal assertions rolled
+back anonymous DML. Both rows in each anonymous batch returned the same result.
+The Dev Hub reported one matching active scratch org before deletion and zero afterward.

@@ -197,3 +197,11 @@ source_sha256:67.0:anonymous-F4F6_051.apex=c3c7b1c21a9579c3d1e646987cbfa641f4ce8
 source_sha256:67.0:anonymous-F4F6_052.apex=4b5371e7a2978daf50cde7fa71c1f0067931e3f98cdde2da314e49d6a4e788b0
 source_sha256:67.0:anonymous-F4F6_053.apex=c712656525d9d101f719019ad7f91e4a640fbe0254c7cc14d5bdd85c02c544ac
 source_sha256:67.0:anonymous-F4F6_054.apex=321ef7443a2a62cf96ed8b5ecdd3769ecbfe64a42be3b413d101d846ec10c0ed
+
+Recapture of previously missing APIs
+Observed 2026-12-02 UTC in one fresh Developer scratch org with Communities enabled.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+The api62 project supplied the 21 entry-condition cases. Flow and class metadata were staged at each selected API. The capture used the included custom object and assigned permission set.
+New native rows: 714.
+Native result files recorded from 2026-12-02T14:30:14Z through 2026-12-02T15:04:15Z.
+The Dev Hub confirmed deletion of the scratch org used for this recapture.

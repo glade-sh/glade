@@ -2,6 +2,7 @@ package project
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -32,7 +33,7 @@ func TestSuggestOrgSetupNativeEvidenceRoutes(t *testing.T) {
 		"DYNAMIC_FIELD": "System.SObjectException", "ALIASED_RECORD_TYPE": "0",
 		"DIRECT_WITH_RELATIONSHIP": "0",
 	}
-	if len(cases) != 8 || len(native) != 15 {
+	if len(cases) != 8 || len(native) != 1+19*(len(cases)-1) {
 		t.Fatalf("incomplete matrix: %d cases, %d rows", len(cases)-1, len(native)-1)
 	}
 	observed := map[string]bool{}
@@ -43,7 +44,8 @@ func TestSuggestOrgSetupNativeEvidenceRoutes(t *testing.T) {
 		}
 		observed[key] = true
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, row := range cases[1:] {
 			t.Run("SuggestOrgSetup/"+api+"/"+row[0], func(t *testing.T) {
 				if !observed[row[0]+"/"+api] {

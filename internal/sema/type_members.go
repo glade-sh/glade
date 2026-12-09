@@ -152,6 +152,8 @@ type semaTypeMemberState struct {
 }
 
 type semaTypeMemberView struct {
+	methodErrors map[int]*diagnostic.Range
+
 	state                     *semaTypeMemberState
 	current                   map[string]typeMembers
 	hydrated                  map[string]typeMembers
@@ -159,7 +161,10 @@ type semaTypeMemberView struct {
 	sourceUnit                string
 	anonymous                 bool
 	anonymousLocalMethod      bool
-	savedMethodBeforeAPI62    bool
+	savedNestedCursorLocal    bool
+	cursorCountReceiver       bool
+	savedPaginationBody       paginationScope
+	savedPaginationReferences bool
 	namedApexReferenceObjects bool
 	namedApexReferenceMembers map[string]typeMembers
 	hydrationEpoch            *uint64
@@ -1079,17 +1084,26 @@ func (a *Analyzer) checkTriggerBodiesWithView(index typesys.Index, model *semaTy
 	return diagnostics
 }
 
+// Trigger names and class names occupy separate namespaces. Use a non-Apex
+// key for trigger source-scope lookup, so a same-named class cannot supply
+// lexical members to a trigger body or its local methods.
+func semaTriggerOwner(name string) string { return "#trigger:" + name }
+
 // semaTriggerBodyDeclaration models a trigger body as the static void member it
 // behaves like: no owning class state, no parameters, and no return value.
 func semaTriggerBodyDeclaration(trigger typesys.TriggerSymbol) (typesys.TypeSymbol, typesys.MemberSymbol) {
 	typ := typesys.TypeSymbol{
-		Kind:                apexast.DeclarationClass,
-		Name:                trigger.Name,
-		File:                trigger.File,
-		Namespace:           trigger.Namespace,
-		EffectiveAPIVersion: trigger.EffectiveAPIVersion,
-		RequestedAPIVersion: trigger.RequestedAPIVersion,
-		Range:               trigger.Range,
+		Kind:                  apexast.DeclarationClass,
+		Name:                  semaTriggerOwner(trigger.Name),
+		File:                  trigger.File,
+		SourceRoot:            trigger.SourceRoot,
+		Version:               trigger.Version,
+		SourceNamespaceRemaps: trigger.SourceNamespaceRemaps,
+		Dependency:            trigger.Dependency,
+		Namespace:             trigger.Namespace,
+		EffectiveAPIVersion:   trigger.EffectiveAPIVersion,
+		RequestedAPIVersion:   trigger.RequestedAPIVersion,
+		Range:                 trigger.Range,
 	}
 	member := typesys.MemberSymbol{
 		Kind:      apexast.DeclarationTrigger,
@@ -2009,10 +2023,9 @@ func semaCompleteSourceNestedInventories(index typesys.Index, units map[string]s
 			add(typ.Namespace + "." + name)
 		}
 	}
-	// Class and trigger bodies share caller-name lookups. Count both before
-	// installing scopes, so a trigger cannot borrow a foreign class owner.
+	// Count duplicate triggers across projects within their own namespace.
 	for _, trigger := range index.Triggers {
-		counts[normalizeName(trigger.Name)]++
+		counts[normalizeName(semaTriggerOwner(trigger.Name))]++
 	}
 	complete := make(map[string]bool)
 	completeDeps := make(map[string]bool)
@@ -2058,7 +2071,7 @@ func semaCompleteSourceNestedInventories(index typesys.Index, units map[string]s
 	// Triggers have a calling project even though they are not class symbols.
 	// Record only unique trigger identities; ambiguous owners still defer.
 	for _, trigger := range index.Triggers {
-		key := normalizeName(trigger.Name)
+		key := normalizeName(semaTriggerOwner(trigger.Name))
 		if trigger.Dependency || trigger.File == "" || !trigger.SourceBacked || counts[key] != 1 {
 			continue
 		}

@@ -61,7 +61,7 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 				code := strings.TrimSuffix(api, ".0")
 				class = "DootGT" + code + "C6C09"
 				capture = "C09_" + code + "_6_0"
-				sourceRoot = filepath.Join(filepath.Dir(path), "api"+code)
+				sourceRoot = filepath.Dir(path)
 			case "batch_limit_c09":
 				api, method = row[0], row[2]
 				code := strings.TrimSuffix(api, ".0")
@@ -117,7 +117,9 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 				index, ok := fixtures[key]
 				if !ok {
 					root := newRoot()
-					if name == "scheduled_limit_c09" || name == "batch_limit_c09" {
+					if name == "scheduled_limit_c09" {
+						writeScheduledLimitProject(t, sourceRoot, root, api)
+					} else if name == "batch_limit_c09" {
 						entries, err := os.ReadDir(sourceRoot)
 						if err != nil {
 							t.Fatal(err)

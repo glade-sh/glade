@@ -1,0 +1,6 @@
+Captured 2026-12-02 UTC. Salesforce scratch edition Enterprise. Effective settings and features are in project-scratch-def.json.
+Overlays in run order: transfer. Each explicit overlay deployed through Metadata API 68.0, with only sharingModel declared. The lead-read overlay uses Case ReadWrite and Lead Read, read-write uses ReadWrite for both, and transfer uses ReadWriteTransfer for both.
+Each API 50.0 through 68.0 used its versioned data REST query endpoint and Tooling REST executeAnonymous endpoint. Static and Database.query sources return ordered projection rows through a deliberate assertion. The absent control queries an undeclared entity name. The TSV preserves native responses for each route.
+Captured 2026-12-02 UTC. Two successive API 62.0 REST readbacks confirmed both requested internal models before each explicit overlay sweep. The external model was observed independently on each request.
+Salesforce initially rejected the metadata deployment with “ReadWriteTransfer is not a valid sharing model for Case when Account sharing model is Private”. Account ReadWrite was deployed before the successful Case and Lead transfer overlay.
+The scratch org used for these observations was deleted. Deletion was verified against its owning Dev Hub.

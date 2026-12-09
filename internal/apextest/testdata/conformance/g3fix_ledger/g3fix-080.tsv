@@ -1,0 +1,11 @@
+cluster	status	api_versions	evidence
+U0350	ALREADY-MATCHES	50.0-52.0	internal/apextest/testdata/conformance/share_mdt_profile_grant/native-methods.tsv:3 internal/apextest/testdata/conformance/share_mdt_profile_grant/native-methods.tsv:5 internal/apextest/testdata/conformance/share_mdt_profile_grant/native-methods.tsv:7
+U0351	ALREADY-MATCHES	50.0-52.0	internal/apextest/testdata/conformance/share_mdt_runas_access/org.tsv:4 internal/apextest/testdata/conformance/share_mdt_runas_access/org.tsv:5 internal/apextest/testdata/conformance/share_mdt_runas_access/org.tsv:6
+U0352	ALREADY-MATCHES	50.0-52.0	internal/apextest/testdata/conformance/share_mdt_runas_access/org.tsv:4 internal/apextest/testdata/conformance/share_mdt_runas_access/org.tsv:5 internal/apextest/testdata/conformance/share_mdt_runas_access/org.tsv:6
+U0426	HARNESS	50.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:14 docs/native-evidence/g3fix_ledger/g3fix-080.md:3
+U0427	HARNESS	51.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:18 docs/native-evidence/g3fix_ledger/g3fix-080.md:3
+U0428	HARNESS	52.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:22 docs/native-evidence/g3fix_ledger/g3fix-080.md:3
+U0429	HARNESS	53.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:26 docs/native-evidence/g3fix_ledger/g3fix-080.md:3
+U0430	HARNESS	54.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:30 docs/native-evidence/g3fix_ledger/g3fix-080.md:3
+U0441	HARNESS	65.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:70 docs/native-evidence/g3fix_ledger/g3fix-080.md:3
+U0442	HARNESS	66.0	internal/apextest/testdata/conformance/share_mdt_event_runas/org.tsv:3 docs/native-evidence/g3fix_ledger/g3fix-080.md:3

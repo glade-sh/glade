@@ -1,0 +1,13 @@
+Capture date: 2026-12-02 UTC
+Environment: disposable Developer scratch org in the campaign cloud environment.
+Tooling: Salesforce CLI metadata deployment with each ApexClass ApiVersion verified via Tooling SOQL.
+Anonymous transport: Salesforce Execute Anonymous with a base64 USER_DEBUG envelope around the observed value.
+Saved transport: Execute Anonymous calling a version-specific copy of the saved class.
+Test transport: synchronous sf apex run test; the obs method exposes its observation through an assertion.
+Setup: the probes create synthetic Location and Address records. Database.rollback restores successful anonymous writes. The test transaction rolls back its writes.
+Vectors compare inserted Address Street values, the five null/order variants and a rejected unknown field.
+Method controls check record metadata, populated fields, relationship access, clones, error methods, DML options and required-field rejection. The clone controls compare inserted and queried Account and Address records with preserveId false and true, recording isClone, null source id and source-id equality.
+The default clone control omitted the API-version flag. Matched controls query the Account parent and children before comparing clone flags and source IDs.
+The API 61 compound accessor retry repeats the original source after a CLI fetch failure.
+Full three-route captures for APIs: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

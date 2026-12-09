@@ -343,7 +343,7 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 	}
 	if vm.testContext == nil {
 		vm.setEventSubscriberJobContext(&job)
-		vm.localAsyncJobs = append(vm.localAsyncJobs, job)
+		vm.submitAsyncJob(&vm.localAsyncJobs, job)
 		vm.recordAsyncJob(job, "Queued", "")
 		// UW10: submitting a future blocks callouts in the caller transaction.
 		vm.markCalloutPendingWork()
@@ -353,7 +353,7 @@ func (vm *VM) enqueueFuture(method Method, args []Value, result *Result) (Value,
 		return Null, nil
 	}
 	vm.setEventSubscriberJobContext(&job)
-	vm.testContext.AsyncJobs = append(vm.testContext.AsyncJobs, job)
+	vm.submitAsyncJob(&vm.testContext.AsyncJobs, job)
 	// The saved-test UW10 and UW10Qualified native rows show that submitting
 	// a callout-enabled future leaves pending work through source API 59.
 	if apiVersionAtMost(vm.currentMethod.APIVersion, 59) && futureMethodAllowsCallout(method) {
@@ -1143,6 +1143,15 @@ func defaultURLPort(scheme string) int64 {
 	default:
 		return -1
 	}
+}
+
+const dateSecondOfDayField = "gladeDateSecondOfDay"
+
+// An Apex Date renders a calendar day, but a timestamp supplied by a system
+// field retains the time for equality and conversion to Datetime.
+func platformDateInstant(value Value) (time.Time, error) {
+	date, err := parsePlatformDate(value)
+	return date.Add(time.Duration(value.Fields[dateSecondOfDayField].Int) * time.Second), err
 }
 
 func parsePlatformDate(value Value) (time.Time, error) {
@@ -3693,6 +3702,11 @@ func (vm *VM) buildSchemaGlobalDescribe() Value {
 	}
 	for _, name := range owed {
 		add(name)
+	}
+	if vm.usesPlainDeveloper62Inventory() {
+		for _, name := range plainDeveloper62GlobalCatalogSupplement {
+			add(name)
+		}
 	}
 	sort.Strings(names)
 	for _, name := range names {

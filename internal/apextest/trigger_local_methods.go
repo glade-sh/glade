@@ -106,7 +106,7 @@ func triggerExecutableSource(source string, trigger typesys.TriggerSymbol) (stri
 }
 
 // An empty method reserves a declared name when its signature or body is unsupported.
-// The native invoked case covers a void helper taking one row of the trigger object.
+// Captured helper signatures include a void row mutator and a no-argument Boolean observer.
 func compileTriggerLocalMethods(source string, trigger typesys.TriggerSymbol, declarations []triggerLocalDeclaration) map[string]vm.Method {
 	if len(declarations) == 0 {
 		return nil
@@ -119,28 +119,35 @@ func compileTriggerLocalMethods(source string, trigger typesys.TriggerSymbol, de
 			methods[key] = vm.Method{}
 			continue
 		}
-		methods[key] = compileTriggerRowMethod(source, trigger, decl)
+		methods[key] = compileTriggerLocalMethod(source, trigger, decl)
 	}
 	return methods
 }
 
-func compileTriggerRowMethod(source string, trigger typesys.TriggerSymbol, decl triggerLocalDeclaration) vm.Method {
+func compileTriggerLocalMethod(source string, trigger typesys.TriggerSymbol, decl triggerLocalDeclaration) vm.Method {
 	var body *diagnostic.Range
-	var isVoid bool
+	var returnType string
 	for _, child := range decl.node.Children {
 		switch child.Kind {
 		case "void_type":
-			isVoid = true
+			returnType = "void"
+		case "type_identifier", "boolean_type":
+			returnType = source[child.Range.Start.Offset:child.Range.End.Offset]
 		case "block":
 			body = &diagnostic.Range{Start: diagnostic.Position(child.Range.Start), End: diagnostic.Position(child.Range.End)}
 		}
 	}
-	if !isVoid || body == nil {
+	if body == nil || returnType == "" {
 		return vm.Method{}
 	}
 	r := diagnostic.Range{Start: diagnostic.Position(decl.node.Range.Start), End: diagnostic.Position(decl.node.Range.End)}
-	method, err := compileProjectMethod(trigger.Name, decl.name, "void", nil, trigger.File, r, body, source, trigger.EffectiveAPIVersion, nil)
-	if err != nil || len(method.Params) != 1 || !strings.EqualFold(method.Params[0].Type, trigger.ObjectName) {
+	method, err := compileProjectMethod(trigger.Name, decl.name, returnType, nil, trigger.File, r, body, source, trigger.EffectiveAPIVersion, nil)
+	if err != nil {
+		return vm.Method{}
+	}
+	rowMutator := returnType == "void" && len(method.Params) == 1 && strings.EqualFold(method.Params[0].Type, trigger.ObjectName)
+	booleanObserver := strings.EqualFold(returnType, "Boolean") && len(method.Params) == 0
+	if !rowMutator && !booleanObserver {
 		return vm.Method{}
 	}
 	method.IsStatic = true

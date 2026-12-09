@@ -1084,6 +1084,34 @@ System.assertEquals(false, empty.isPresent());
 	}
 }
 
+func TestExecOptionalPresenceCheckIsPrivate(t *testing.T) {
+	for _, wrapper := range []string{"OptionalCartItem", "OptionalCartDeliveryGroup", "OptionalBuyerActionDetails"} {
+		for _, tc := range []struct{ name, before, after string }{
+			{"serialize", "String before = JSON.serialize(opt);", "System.assertEquals(before, JSON.serialize(opt));"},
+			{"generator", `JSONGenerator before = JSON.createGenerator(false);
+before.writeObject(opt);`, `JSONGenerator after = JSON.createGenerator(false);
+after.writeObject(opt);
+System.assertEquals(before.getAsString(), after.getAsString());`},
+			{"valueOf", "String before = String.valueOf(opt);", "System.assertEquals(before, String.valueOf(opt));"},
+			{"remove", `List<Object> key = new List<Object>{opt};
+Map<List<Object>, String> entries = new Map<List<Object>, String>();
+entries.put(key, 'stored');`, "System.assertEquals('stored', entries.remove(key));"},
+		} {
+			t.Run(wrapper+"/"+tc.name, func(t *testing.T) {
+				typ := "CartExtension." + wrapper
+				program, err := CompileAnonymous(typ + " opt = " + typ + ".empty();\n" +
+					tc.before + "\nSystem.assertEquals(false, opt.isPresent());\n" + tc.after)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if _, err := Execute(program, nil); err != nil {
+					t.Fatal(err)
+				}
+			})
+		}
+	}
+}
+
 func TestExecGeneratedPlatformOptionalWrapperGetEmptyIsExplicitUnsupported(t *testing.T) {
 	program, err := CompileAnonymous(`
 CartExtension.OptionalCartAdjustmentBasis empty = CartExtension.OptionalCartAdjustmentBasis.empty();

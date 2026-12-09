@@ -1,1 +1,8 @@
 Captured 2026-11-09 in a fresh 30-day Developer scratch org on a campaign Dev Hub. Synthetic @IsTest classes directly read and write each AuthProvider flow-default field at API 62.0 through 67.0; both reject at 62/63 and compile at 64–67. No authentication requests were made. The scratch org was deleted and its unique Dev Hub ScratchOrgInfo status verified Deleted. No org IDs, aliases, scratch hosts or credentials are retained.
+
+Supplemental native capture, 2026-12-01 UTC
+One fresh Enterprise scratch org shared across the eight probe families. Its definition enabled EinsteinVisits and Retail Execution. Salesforce CLI 2.159.7.
+Source APIs captured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 68.0
+New observations: 52 (4 per source API).
+Checked deployment of all four versioned @IsTest classes for direct reads and writes of each field. The fixture observes class compiler acceptance and rejection.
+Scratch deletion verified on the Dev Hub.

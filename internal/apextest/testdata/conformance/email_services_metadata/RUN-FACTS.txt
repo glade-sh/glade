@@ -1,2 +1,10 @@
 captured_utc=2026-10-22T01:45:31Z
 complete=true
+
+Recapture of previously missing APIs
+Observed 2026-12-02 UTC in one fresh Developer scratch org with Communities enabled.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+The capture deployed both email service definitions with the scratch administrator as runAsUser. It observed the active, inactive, limited and missing cases through EmailServicesProbe and EmailServicesTest.
+New native rows: 136.
+Native result files recorded from 2026-12-02T14:32:30Z through 2026-12-02T14:33:48Z.
+The Dev Hub confirmed deletion of the scratch org used for this recapture.

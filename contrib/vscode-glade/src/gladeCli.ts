@@ -1,6 +1,5 @@
 import { spawn } from "child_process";
 import { accessSync, constants, realpathSync, statSync } from "fs";
-import { mkdtemp, open, rename, rm } from "fs/promises";
 import * as path from "path";
 
 export interface GladeRunOptions {
@@ -19,10 +18,6 @@ export function buildGladeArgs(command: string, args: string[]): string[] {
 }
 
 export function runCommand(command: string, args: string[], options: GladeRunOptions = {}): Promise<GladeRunResult> {
-  return runProcess(command, args, options);
-}
-
-function runProcess(command: string, args: string[], options: GladeRunOptions, outputFd?: number): Promise<GladeRunResult> {
   return new Promise((resolve, reject) => {
     const shim = process.platform === "win32" && /\.(cmd|bat)$/i.test(command);
     // Node refuses to spawn .cmd shims directly. Run them through the system
@@ -31,14 +26,14 @@ function runProcess(command: string, args: string[], options: GladeRunOptions, o
       ? spawn(path.join(process.env.SystemRoot ?? "C:\\Windows", "System32", "cmd.exe"), ["/d", "/s", "/c", `"${[`"${command}"`, ...args].join(" ")}"`], {
           cwd: options.cwd,
           env: { ...process.env, ...options.env },
-          stdio: ["ignore", outputFd ?? "pipe", "pipe"],
+          stdio: ["ignore", "pipe", "pipe"],
           shell: false,
           windowsVerbatimArguments: true,
         })
       : spawn(command, args, {
           cwd: options.cwd,
           env: { ...process.env, ...options.env },
-          stdio: ["ignore", outputFd ?? "pipe", "pipe"],
+          stdio: ["ignore", "pipe", "pipe"],
           shell: false,
         });
     let stdout = "";
@@ -94,39 +89,6 @@ export async function runGlade(args: string[], options: GladeRunOptions = {}): P
   return runCommand(resolveGladeExecutable(), args, options);
 }
 
-export async function runCommandToFile(
-  command: string,
-  args: string[],
-  outputPath: string,
-  options: GladeRunOptions = {},
-): Promise<GladeRunResult> {
-  const staging = await mkdtemp(path.join(path.dirname(outputPath), ".glade-export-"));
-  const stagedFile = path.join(staging, "data");
-  try {
-    const output = await open(stagedFile, "wx", 0o600);
-    let result: GladeRunResult;
-    try {
-      result = await runProcess(command, args, options, output.fd);
-    } finally {
-      await output.close();
-    }
-    if (result.code === 0) {
-      await rename(stagedFile, outputPath);
-    }
-    return result;
-  } finally {
-    await rm(staging, { recursive: true, force: true });
-  }
-}
-
-export async function runGladeToFile(
-  args: string[],
-  outputPath: string,
-  options: GladeRunOptions = {},
-): Promise<GladeRunResult> {
-  return runCommandToFile(resolveGladeExecutable(), args, outputPath, options);
-}
-
 export function parseJSONOutput<T>(stdout: string, label: string): T {
   if (stdout.trim() === "") {
     throw new Error(`${label} produced no JSON output`);
@@ -150,6 +112,36 @@ export function parseJSONRunResult<T>(result: GladeRunResult, label: string, all
   return parseJSONOutput<T>(result.stdout, label);
 }
 
+// `glade ... --json` wraps most results in {schemaVersion, command, status,
+// exitCode, data}. Return the payload for an enveloped result and the value
+// itself for a flat one.
+interface GladeJSONEnvelope {
+  schemaVersion: string;
+  command: string;
+  exitCode: number;
+  diagnostics?: Array<{ message?: string }>;
+  data?: unknown;
+}
+
+export function isJSONEnvelope(value: unknown): value is GladeJSONEnvelope {
+  if (typeof value !== "object" || value === null) {
+    return false;
+  }
+  const candidate = value as Record<string, unknown>;
+  return typeof candidate.schemaVersion === "string" && typeof candidate.command === "string" && typeof candidate.exitCode === "number";
+}
+
+export function unwrapJSONEnvelope<T>(value: unknown, label: string): T {
+  if (!isJSONEnvelope(value)) {
+    return value as T;
+  }
+  if (value.data === undefined || value.data === null) {
+    const detail = value.diagnostics?.find((entry) => entry.message)?.message;
+    throw new Error(`${label} failed: ${detail || `${value.command} returned no data`}`);
+  }
+  return value.data as T;
+}
+
 export async function runGladeJSON<T>(
   args: string[],
   options: GladeRunOptions = {},
@@ -157,6 +149,14 @@ export async function runGladeJSON<T>(
 ): Promise<T> {
   const result = await runGlade(args, options);
   return parseJSONRunResult<T>(result, label);
+}
+
+export async function runGladeJSONData<T>(
+  args: string[],
+  options: GladeRunOptions = {},
+  label = "glade",
+): Promise<T> {
+  return unwrapJSONEnvelope<T>(await runGladeJSON<unknown>(args, options, label), label);
 }
 
 export async function runGladeJSONWithCodes<T>(

@@ -1,0 +1,17 @@
+    @IsTest static void METHOD_NAME() {
+        List<String> outcomes = new List<String>();
+
+        String addressSuffix = String.fromCharArray(new List<Integer>{64}) + 'example.invalid';
+        User actor = new User(
+            Alias = 'g4tail', Email = 'g4-tail-locale' + addressSuffix, LastName = 'Celandine',
+            Username = 'g4-tail-locale-' + UserInfo.getOrganizationId() + addressSuffix,
+            ProfileId = UserInfo.getProfileId(), TimeZoneSidKey = 'Europe/Paris',
+            LocaleSidKey = 'fr_FR', EmailEncodingKey = 'UTF-8', LanguageLocaleKey = 'fr'
+        );
+        insert actor;
+
+        System.runAs(actor) {
+OPERATIONS
+        }
+        System.assert(false, 'G4TAIL:' + String.join(outcomes, '|') + ':END');
+    }

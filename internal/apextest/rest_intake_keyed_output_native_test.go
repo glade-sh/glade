@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"os"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -12,8 +13,26 @@ import (
 func TestRestIntakeKeyedOutputNative(t *testing.T) {
 	const fixture = "testdata/conformance/rest_intake_keyed_output"
 	cases := readNativeTSV(t, filepath.Join(fixture, "cases.tsv"))
+	facts, err := os.ReadFile(filepath.Join(fixture, "RUN-FACTS.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, outcomes, ok := strings.Cut(string(facts), "\napi\tassignment\tmethod\troute\toutcome\n")
+	if !ok {
+		t.Fatal("missing native method outcomes")
+	}
+	for _, line := range strings.Split(strings.TrimSuffix(outcomes, "\n"), "\n") {
+		cols := strings.Split(line, "\t")
+		if len(cols) != 5 || cols[3] != "named Apex test" || cols[4] == "" {
+			t.Fatalf("invalid native method outcome %q", line)
+		}
+		cases = append(cases, map[string]string{"api": cols[0], "assignment": cols[1], "method": cols[2], "route": cols[3], "outcome": cols[4]})
+	}
+	if len(cases) != 19*2*4 {
+		t.Fatalf("got %d native method outcomes", len(cases))
+	}
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, assignment := range []string{"assigned", "unassigned"} {
 			t.Run(api+"/"+assignment, func(t *testing.T) {
 				root := accountCaptureProject(t, fixture, api)
@@ -38,13 +57,17 @@ func TestRestIntakeKeyedOutputNative(t *testing.T) {
 				}
 				for _, c := range run.Suites[0].Cases {
 					var want []string
-					for _, row := range rows {
+					firstLine := 0
+					for i, row := range rows {
 						if row["api"] == api && row["assignment"] == assignment && row["method"] == c.MethodName {
+							if firstLine == 0 {
+								firstLine = i + 2
+							}
 							want = append(want, row["observation"])
 						}
 					}
 					if len(want) == 0 || !slices.Equal(observed[c.MethodName], want) {
-						t.Errorf("%s\nGlade: %q\nSalesforce: %q", c.MethodName, observed[c.MethodName], want)
+						t.Errorf("%s/org.tsv:%d %s\nGlade: %q\nSalesforce: %q", fixture, firstLine, c.MethodName, observed[c.MethodName], want)
 					}
 					outcome := string(c.Status)
 					if c.Status == testreport.StatusFail && c.Problem != nil {

@@ -51,7 +51,7 @@ try {
         // Each full navigation resets component, event, module and fixture state.
         const url = new URL(config.url);
         url.searchParams.set("c__case", row.id);
-        await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: 15000 });
+        await page.goto(url.href, { waitUntil: "domcontentloaded", timeout: config.navigationTimeoutMs });
         stage = "ready";
         await waitForStage(page, row.id, stage);
         const host = page.locator("[data-l21-host]");

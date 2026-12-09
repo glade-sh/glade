@@ -1,0 +1,6 @@
+Ledger 1649 has no native probe. Review b19389e6ec measures the Go heap retained by a registered Glade VM. The measurement runs in internal/apextest/passive_heap_budget_test.go:23.
+Ledger 1654 has no native probe. Review 4ed7f373d7 contains the same Go heap change as b19389e6ec. The measurement runs in internal/apextest/passive_heap_budget_test.go:23.
+Ledger 1655 has no native probe. Review f3016297cc exercises Windows filesystem path matching in Glade's project loader. The local input is in internal/project/source_namespace_casefold_test.go:8.
+Ledger 1639 requires a namespaced Apex owner saved at API 65.0. On 2026-12-02 each of the eight configured Dev Hubs returned zero NamespaceRegistry records and zero Tooling Package2 records. An unnamespaced owner or a platform enum cannot supply the requested package namespace and saved source version. Provisioning a registered namespace requires a separate namespace-owning org.
+
+One disposable Enterprise scratch org served the captures on 2026-12-02. B2BCommerce, Communities and ApexIntegrationTests were enabled. The owned synthetic unlocked package was uninstalled, and the Dev Hub showed zero active owned versions or packages after cleanup. At 10:27:28 UTC the Dev Hub reported Deleted for the uniquely matched scratch request.

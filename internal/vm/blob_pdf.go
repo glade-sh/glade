@@ -47,15 +47,14 @@ func (vm *VM) RenderTextPDF(input string) []byte {
 }
 
 func (vm *VM) renderStaticBlobPDF(input string) []byte {
-	version := vm.currentMethod.APIVersion
-	savedTest := vm.testContext != nil && !vm.testContext.Draining && vm.currentMethod.ClassName != "" &&
-		(apexversion.Range{Since: 50, Until: 69}).Allows(version)
-	anonymous := vm.testContext == nil && vm.currentClass == "" && vm.currentMethod.ClassName == "" &&
-		(version == "62.0" || version == "67.0")
-	if vm.currentTrigger || vm.currentAsyncKind != "" || (!savedTest && !anonymous) {
+	// Static renders have distinct identities in synchronous anonymous, saved
+	// class and test transactions, across all supported source API versions.
+	if vm.currentTrigger || vm.currentAsyncKind != "" ||
+		vm.testContext != nil && vm.testContext.Draining ||
+		!(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
 		return vm.RenderTextPDF(input)
 	}
-	if savedTest {
+	if vm.testContext != nil && vm.currentMethod.ClassName != "" {
 		// Captured saved renders carry two fresh trailer identifiers.
 		var id [2][16]byte
 		rand.Read(id[0][:])
@@ -66,7 +65,7 @@ func (vm *VM) renderStaticBlobPDF(input string) []byte {
 		return renderTextPDF(input, vm.fakeNow, "iText 2.0.8 (by lowagie.com)", id, true)
 	}
 
-	// Anonymous executions replay their document sequence from the same input.
+	// Synchronous non-test executions replay their document sequence from the same input.
 	id := sha256.Sum256([]byte(input))
 	if vm.blobPDFSequence != 0 {
 		var identity [sha256.Size + 8]byte

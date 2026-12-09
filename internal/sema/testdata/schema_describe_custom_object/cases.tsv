@@ -1,0 +1,7 @@
+component	source
+GateSchemaControl	GateSchemaControl.cls
+RtInst62Test	../../../apextest/testdata/conformance/record_type_installed/project/force-app/main/default/classes/RtInst62Test.cls
+RtInst67Test	../../../apextest/testdata/conformance/record_type_installed/project/force-app/main/default/classes/RtInst67Test.cls
+SchemaLookup	SchemaLookup.cls
+UnavailableLookup	UnavailableLookup.cls
+Gate	Gate.cls

@@ -384,7 +384,7 @@ var commandReferences = []CommandHelp{
 			{Name: "--parallelism", Value: "<n>", Description: "Local worker budget. Defaults to GOMAXPROCS, or 1 with --no-parallel-methods."},
 			{Name: "--test-timeout", Value: "<dur>", Description: "Per-test wall-clock cap; overrides GLADE_TEST_TIMEOUT (10m; 0 disables)."},
 			{Name: "--gc-aggressive", Description: "Follow the soft memory limit; unlimited memory falls back to GOGC=50 (default limit 4 GiB)."},
-			{Name: "--limit-mode", Value: "<mode>", Description: "Use strict or permissive governor limits (default permissive)."},
+			{Name: "--limit-mode", Value: "<mode>", Description: "Use strict or permissive governor limits (default strict)."},
 		}, governorFlagHelp()...),
 		Notes:    governorNotes(),
 		Examples: []string{"glade test serve --project .", "glade test --project . --class RefinementServiceTest", "glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow", "glade test --project . --class-file tests.txt"},
@@ -1265,7 +1265,7 @@ Common flags:
                            Test org REST context (default 68.0), independent of source API versions.
   --gc-aggressive           Follow the soft memory limit instead of heap growth;
                            unlimited memory falls back to GOGC=50 (default limit 4 GiB).
-  --limit-mode <mode>       Use strict or permissive governor limits (default permissive).
+  --limit-mode <mode>       Use strict or permissive governor limits (default strict).
 
 `) + "\n\n" + GovernorHelpText() + "\n\n" + strings.TrimSpace(`
 Serve flags:

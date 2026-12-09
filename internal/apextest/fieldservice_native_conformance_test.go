@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -14,7 +15,27 @@ import (
 )
 
 func TestFieldServiceWorkOrderNativeConformance(t *testing.T) {
-	runFieldServiceNativeConformance(t, "work_order", "FieldServiceWorkOrderProbe")
+	rows := runFieldServiceNativeConformance(t, "work_order", "FieldServiceWorkOrderProbe")
+	cases := make(map[string]map[string]bool)
+	for _, row := range rows {
+		api := row[1]
+		if cases[api] == nil {
+			cases[api] = make(map[string]bool)
+		}
+		cases[api][row[0]] = true
+	}
+	// Four earlier captures cover only a subset of the ten cases.
+	partial := map[string]int{"50.0": 2, "58.0": 1, "67.0": 8, "68.0": 5}
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
+		want, ok := partial[api]
+		if !ok {
+			want = 10
+		}
+		if got := len(cases[api]); got != want {
+			t.Errorf("API %s has %d distinct work order cases, want %d", api, got, want)
+		}
+	}
 }
 
 func TestFieldServiceMaintenanceDateNativeConformance(t *testing.T) {
@@ -44,7 +65,7 @@ func TestFieldServiceMaintenanceInsertWithoutScratchDefinition(t *testing.T) {
 	}
 }
 
-func runFieldServiceNativeConformance(t *testing.T, family, class string, metadata ...nativeBoundaryMetadata) {
+func runFieldServiceNativeConformance(t *testing.T, family, class string, metadata ...nativeBoundaryMetadata) [][]string {
 	t.Helper()
 	root := filepath.Join("testdata", "conformance", "l1_fieldservice_"+family)
 	source, err := os.ReadFile(filepath.Join(root, class+".cls"))
@@ -66,10 +87,11 @@ func runFieldServiceNativeConformance(t *testing.T, family, class string, metada
 	if len(rows) < 2 || strings.Join(rows[0], "\t") != "case\tapi\tstatus\tmessage\tfields\tsource" {
 		t.Fatal("missing Field Service observations")
 	}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		method, api := row[0], row[1]
 		want := []string{row[2], row[3], row[4]}
 		t.Run(method+"/"+api, func(t *testing.T) {
+			t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", method, root, i+2, row[5], api)
 			if strings.HasSuffix(row[5], ", Apex anonymous") {
 				checkFieldServiceAnonymousRows(t, root, method, api, want)
 				return
@@ -96,6 +118,7 @@ func runFieldServiceNativeConformance(t *testing.T, family, class string, metada
 			}
 		})
 	}
+	return rows[1:]
 }
 
 func checkFieldServiceAnonymousRows(t *testing.T, root, method, api string, want []string) {

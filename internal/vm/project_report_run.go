@@ -11,15 +11,15 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// BeginReportTransaction preserves the committed report view across nested
-// Apex and host callbacks in the same request. The returned function ends it.
+// BeginReportTransaction shares the committed report view and PDF sequence
+// across nested Apex and host callbacks. The returned function ends the scope.
 func (vm *VM) BeginReportTransaction() func() {
-	if vm.reportTransactionDepth == 0 && (vm.Org == nil || len(vm.Org.Metadata.ProjectReports) == 0) {
-		return func() {}
+	vm.blobPDFDepth++
+	if vm.blobPDFDepth == 1 {
+		vm.blobPDFSequence = 0
 	}
-	if vm.reportTransactionDepth > 0 {
-		vm.reportTransactionDepth++
-		return func() { vm.reportTransactionDepth-- }
+	if vm.reportTransactionActive || vm.Org == nil || len(vm.Org.Metadata.ProjectReports) == 0 {
+		return func() { vm.blobPDFDepth-- }
 	}
 	previousSource, previousInvalid := vm.reportSource, vm.reportInvalidSavepointOrder
 	if vm.testContext != nil && vm.testReportSource != nil {
@@ -28,9 +28,10 @@ func (vm *VM) BeginReportTransaction() func() {
 		vm.reportSource = reportSnapshot(vm.Org)
 	}
 	vm.reportInvalidSavepointOrder = 0
-	vm.reportTransactionDepth = 1
+	vm.reportTransactionActive = true
 	return func() {
-		vm.reportTransactionDepth = 0
+		vm.blobPDFDepth--
+		vm.reportTransactionActive = false
 		vm.reportSource, vm.reportInvalidSavepointOrder = previousSource, previousInvalid
 	}
 }

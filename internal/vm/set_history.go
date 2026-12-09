@@ -283,9 +283,45 @@ func (vm *VM) constructTrackedSet(typeName string, values []Value, literal bool,
 	return set, nil
 }
 
+// Coerce every member in order, retaining the first matching value and its
+// original insertion hash. Large sets of plain strings use exact text keys.
+// Once a value needs the wider transport equality rules, scan the full prefix
+// for it and every subsequent value.
+func coerceSetEntries(value Value, elementType string, coerce func(string, Value) (Value, error)) (Value, error) {
+	out := make([]Value, 0, len(value.Set))
+	hashes := make([]setInsertionHash, 0, len(value.Set))
+	var texts map[string]struct{}
+	if len(value.Set) >= 32 && strings.EqualFold(elementType, "String") {
+		texts = make(map[string]struct{}, len(value.Set))
+	}
+	for index, item := range value.Set {
+		coerced, err := coerce(elementType, item)
+		if err != nil {
+			return Null, err
+		}
+		hash := value.setInsertionHashAt(index)
+		if texts != nil && coerced.Kind == ValueString && !strings.EqualFold(coerced.Type, "Id") && !hash.tracked {
+			if _, found := texts[coerced.Text]; found {
+				continue
+			}
+			texts[coerced.Text] = struct{}{}
+		} else {
+			texts = nil
+			if setTransportContains(out, hashes, coerced, hash) {
+				continue
+			}
+		}
+		out = append(out, coerced)
+		hashes = append(hashes, hash)
+	}
+	value.Set = out
+	value.setInsertionHashes = hashes
+	return value, nil
+}
+
 // Coercion transports history by surviving index without invoking callbacks or
 // replacing insertion history with the elements' current hashes.
-func setTransportContains(values []Value, hashes []setInsertionHash, needle Value, hash setInsertionHash) bool {
+var setTransportContains = func(values []Value, hashes []setInsertionHash, needle Value, hash setInsertionHash) bool {
 	for i, value := range values {
 		if hashes[i].tracked && hash.tracked && hashes[i].key != hash.key {
 			continue

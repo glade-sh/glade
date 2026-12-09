@@ -1,0 +1,5 @@
+Salesforce native capture on 2026-12-02. One fresh Developer scratch org with default features and settings.
+Ran the eight cases.json bodies at API 50.0 through 61.0 and 63.0 through 66.0. Each body was wrapped in its own @IsTest class and method, with the opening braces on the first line, and saved with ApexClass metadata at the specified API.
+The Metadata API deployment returned 148 component errors for all 128 classes. Each new result cell records every line:message in Salesforce response order, separated by " | ". The service visibility and constructor version checks can both report a diagnostic on line 3.
+The earlier API 62.0, 67.0 and 68.0 rows retain the original single-diagnostic format.
+Deleted the Developer scratch org after capture. The Dev Hub reported its signup as Deleted and no matching ActiveScratchOrg record.

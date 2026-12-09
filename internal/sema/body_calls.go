@@ -1,11 +1,14 @@
 package sema
 
 import (
+	"cmp"
 	"fmt"
+	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/soql"
@@ -14,8 +17,14 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberSymbol, body string, bodyOffset int, source string, scopes semaScopeModel, model *semaTypeMemberView) []diagnostic.Diagnostic {
-	var diagnostics []diagnostic.Diagnostic
+func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberSymbol, body string, bodyOffset int, source string, scopes semaScopeModel, model *semaTypeMemberView, diagnostics ...diagnostic.Diagnostic) []diagnostic.Diagnostic {
+	var nodes []apexast.ASTNode
+	lexicallyBound := func(name string, pos int) bool {
+		if nodes == nil {
+			nodes = apexast.ParseSourceAST(typ.File, source).Nodes
+		}
+		return lexicalArgumentBound(nodes, source, name, bodyOffset+pos)
+	}
 	ignored := newSemaIgnoredText(body)
 	for _, match := range semaCallMatches(body) {
 		if ignored.contains(match[0]) {
@@ -30,7 +39,26 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 				}
 			}
 		}
+		checkArgs := func(args []semaArg, onlySObjects bool) bool {
+			invalid, unbound := checkUnknownCallArgs(typ, member, args, bodyOffset, source, scopes, lexicallyBound, model, onlySObjects)
+			if unbound {
+				// Replace only the failed signature for this method token.
+				methodPos := match[2] + strings.LastIndexByte(callee, '.') + 1
+				if span := model.methodErrors[methodPos]; span != nil {
+					diagnostics = slices.DeleteFunc(diagnostics, func(d diagnostic.Diagnostic) bool { return d.Range == span })
+				}
+			}
+			diagnostics = append(diagnostics, invalid...)
+			return unbound
+		}
 		if skipSemaCall(callee) {
+			// Built-in call signatures still require a value for each argument.
+			if strings.HasPrefix(strings.ToLower(callee), "system.") && !isSemaConstructorCallAt(body, match[0]) {
+				args, _ := callArgumentsAt(body, match[3])
+				if checkArgs(args, true) {
+					continue
+				}
+			}
 			// The text fallback needs the same narrow
 			// comparison gate as IR before skipped assertEquals calls exit.
 			if strings.EqualFold(callee, "System.assertEquals") && !isSemaConstructorCallAt(body, match[0]) {
@@ -74,7 +102,9 @@ func (a *Analyzer) checkBodyCalls(typ typesys.TypeSymbol, member typesys.MemberS
 			diagnostics = append(diagnostics, a.diagnoseConstructorChain(typ, member, callee, args, bodyOffset+match[2], bodyOffset+match[3], source, scope, model)...)
 			continue
 		}
-		diagnostics = append(diagnostics, checkUnknownCallArgs(typ, member, args, match[3], bodyOffset, source, scopes, model)...)
+		if checkArgs(args, false) {
+			continue
+		}
 		if receiverType, method, ok := semaChainedCallReceiver(body, match[0], scope, model, typ.Name); ok && semaChainedMethodMatchesCallee(callee, method) {
 			if enumDiagnostics, handled := checkSemaEnumCall(typ, member, receiverType, method, args, bodyOffset+match[2], bodyOffset+match[3], source, scope, model); handled {
 				diagnostics = append(diagnostics, enumDiagnostics...)
@@ -1402,20 +1432,20 @@ func checkSemaStaticAccessWithModel(from typesys.TypeSymbol, context typesys.Mem
 			if !owner.dependency && !owner.sobject {
 				return diagnostic.Diagnostic{}, false
 			}
-			return checkSemaStaticAccessStrict(from, context, callee, target, receiverMode, start, end, source)
+			return checkSemaStaticAccessStrict(from, context, callee, target, receiverMode, start, end, source, owner.platform)
 		}
 	}
-	return checkSemaStaticAccess(from, context, callee, target, receiverMode, start, end, source)
+	return checkSemaStaticAccess(from, context, callee, target, receiverMode, start, end, source, false)
 }
 
-func checkSemaStaticAccess(from typesys.TypeSymbol, context typesys.MemberSymbol, callee string, target resolvedMember, receiverMode string, start, end int, source string) (diagnostic.Diagnostic, bool) {
+func checkSemaStaticAccess(from typesys.TypeSymbol, context typesys.MemberSymbol, callee string, target resolvedMember, receiverMode string, start, end int, source string, platform bool) (diagnostic.Diagnostic, bool) {
 	if receiverMode == "instance" && hasModifier(target.member.Modifiers, "static") && !semaGeneratedPlatformStaticOwner(target.owner) {
 		return diagnostic.Diagnostic{}, false
 	}
-	return checkSemaStaticAccessStrict(from, context, callee, target, receiverMode, start, end, source)
+	return checkSemaStaticAccessStrict(from, context, callee, target, receiverMode, start, end, source, platform)
 }
 
-func checkSemaStaticAccessStrict(from typesys.TypeSymbol, context typesys.MemberSymbol, callee string, target resolvedMember, receiverMode string, start, end int, source string) (diagnostic.Diagnostic, bool) {
+func checkSemaStaticAccessStrict(from typesys.TypeSymbol, context typesys.MemberSymbol, callee string, target resolvedMember, receiverMode string, start, end int, source string, platform bool) (diagnostic.Diagnostic, bool) {
 	isStatic := hasModifier(target.member.Modifiers, "static")
 	switch receiverMode {
 	case "class":
@@ -1430,7 +1460,13 @@ func checkSemaStaticAccessStrict(from typesys.TypeSymbol, context typesys.Member
 			if semaStaticAccessLooksTypeQualifiedAt(source, start) {
 				return diagnostic.Diagnostic{}, false
 			}
-			return staticAccessDiagnostic(from, context, callee, "static method called through an instance", start, end, source), true
+			d := staticAccessDiagnostic(from, context, callee, "static method called through an instance", start, end, source)
+			if platform && strings.EqualFold(target.member.Name, "toPdf") && strings.EqualFold(semaCanonicalPlatformAlias(target.owner), "Blob") &&
+				(apexversion.Range{Since: 50, Until: 69}).Allows(cmp.Or(from.RequestedAPIVersion, from.EffectiveAPIVersion)) {
+				d.NativeMessage = "Static method cannot be referenced from a non static context: " + nativeLifecycleSignature("Blob", target.member)
+				d.Message = d.NativeMessage
+			}
+			return d, true
 		}
 	case "implicit":
 		if hasModifier(context.Modifiers, "static") && !isStatic {
@@ -1542,11 +1578,12 @@ func unsupportedLocalFeatureDiagnostic(typ typesys.TypeSymbol, member typesys.Me
 		return semaHTTPDiagnostic(typ, "Type is not visible: "+hidden, start, end, source)
 	}
 	return diagnostic.Diagnostic{
-		Severity: diagnostic.Error,
-		Code:     "GLADESEMA028",
-		Message:  fmt.Sprintf("%s %q uses unsupported local feature %q", member.Kind, member.Name, feature),
-		File:     typ.File,
-		Range:    semaRange(source, start, end),
+		Severity:      diagnostic.Error,
+		Code:          "GLADESEMA028",
+		NativeMessage: paymentNotificationVisibilityMessage(typ.EffectiveAPIVersion, feature),
+		Message:       fmt.Sprintf("%s %q uses unsupported local feature %q", member.Kind, member.Name, feature),
+		File:          typ.File,
+		Range:         semaRange(source, start, end),
 	}
 }
 

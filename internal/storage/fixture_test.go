@@ -278,6 +278,85 @@ func TestApplyFixtureKeepsIDsForDuplicateObjectBlocks(t *testing.T) {
 	}
 }
 
+func TestApplyFixtureReservesIDsBeforeGenerating(t *testing.T) {
+	org := fixtureRelationshipOrg()
+	const storedID ID = "001000000000003AAA"
+	account := org.Objects["Account"]
+	account.PutRecord(storedID, Record{
+		ID:     storedID,
+		Object: "Account",
+		Fields: map[string]Value{"Name": StringValue("Stored")},
+	})
+	org.Objects["Account"] = account
+
+	rows := []FixtureRecord{
+		{ID: "001000000000001", Fields: map[string]Value{"Name": StringValue("First")}},
+		{Fields: map[string]Value{"Name": StringValue("Generated")}},
+		{ID: "001000000000002", Fields: map[string]Value{"Name": StringValue("Last")}},
+	}
+	fixture := Fixture{Version: FixtureVersion, Objects: []FixtureObject{{Name: "Account", Records: rows}}}
+	if err := ApplyFixture(&org, fixture); err != nil {
+		t.Fatal(err)
+	}
+
+	if got := org.IDSequences["Account"]; got != 1 {
+		t.Errorf("Account sequence = %d, want 1", got)
+	}
+	records := org.Objects["Account"].Records
+	want := map[ID]string{
+		"001000000000001": "First",
+		"001000000000002": "Last",
+		storedID:          "Stored",
+		"001000000000004": "Generated",
+	}
+	if len(records) != len(want) {
+		t.Errorf("Account record count = %d, want %d", len(records), len(want))
+	}
+	for id, name := range want {
+		if got := records[id].Fields["Name"].String; got != name {
+			t.Errorf("Account %s Name = %q, want %q", id, got, name)
+		}
+	}
+}
+
+func TestApplyFixtureKeepsReseededRecordType(t *testing.T) {
+	recordType := func(id ID, name string) FixtureObject {
+		return FixtureObject{Name: "RecordType", Records: []FixtureRecord{{ID: id, Fields: map[string]Value{"Name": StringValue(name)}}}}
+	}
+	for _, pending := range []bool{false, true} {
+		org := fixtureRelationshipOrg()
+		account := org.Objects["Account"]
+		account.Definition.RecordTypes = []RecordTypeInfo{{DeveloperName: "Retail", Name: "Retail", Active: true}}
+		org.Objects["Account"] = account
+		const explicit ID = "012000000000001"
+		fixture := Fixture{Objects: []FixtureObject{
+			recordType(explicit, "Imported"),
+			{Name: "Account"},
+			recordType("", "Generated"),
+		}}
+		retail := ID("012000000000003")
+		wantRows := map[ID]string{explicit: "Imported", "012000000000002": "Generated"}
+		if pending {
+			fixture.Objects = append(fixture.Objects, recordType(retail, "Unrelated"))
+			wantRows[retail] = "Unrelated"
+			retail = "012000000000004"
+		}
+		wantRows[retail] = "Retail"
+		if err := ApplyFixture(&org, fixture); err != nil {
+			t.Fatal(err)
+		}
+		rows := org.Objects["RecordType"].Records
+		if id := org.Objects["Account"].Definition.RecordTypes[0].ID; id != retail {
+			t.Errorf("Account Retail ID = %s, want %s", id, retail)
+		}
+		for id, want := range wantRows {
+			if got := rows[id].Fields["Name"].String; got != want {
+				t.Errorf("RecordType %s Name = %q, want %q", id, got, want)
+			}
+		}
+	}
+}
+
 func fixtureRelationshipOrg() OrgState {
 	org := NewOrgState()
 	org.Objects["Account"] = ObjectState{
@@ -767,5 +846,28 @@ func TestEnsureDeterministicPlatformDataPreservesAutomatedProcessProfile(t *test
 	profile := org.Objects["Profile"].Records["00e000000000009"]
 	if profile.Fields["Name"].String != "Imported Profile" || profile.Fields["UserLicenseId"].ID != "100000000000999" {
 		t.Fatalf("imported profile fields overwritten: %#v", profile.Fields)
+	}
+}
+
+func TestRuntimeSnapshotsIsolateSingleEmailSample(t *testing.T) {
+	org := NewOrgState()
+	org.SingleEmailRemaining = new(0)
+	template := NewRuntimeTemplate(org)
+	for name, clone := range map[string]func() OrgState{
+		"rollback":         func() OrgState { return SnapshotRuntimeOrg(&org) },
+		"templateRuntime":  template.CloneRuntimeOrg,
+		"templateSnapshot": template.CloneSnapshotOrg,
+	} {
+		t.Run(name, func(t *testing.T) {
+			snapshot := clone()
+			if snapshot.SingleEmailRemaining == nil || *snapshot.SingleEmailRemaining != 0 {
+				t.Fatal("snapshot lost the SingleEmail sample")
+			}
+			*snapshot.SingleEmailRemaining = 5
+			if *org.SingleEmailRemaining != 0 {
+				t.Error("snapshot changed the original SingleEmail sample")
+				*org.SingleEmailRemaining = 0
+			}
+		})
 	}
 }

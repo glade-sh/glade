@@ -1,0 +1,38 @@
+Captured 2026-12-02 00:00–00:01 UTC on one fresh Developer Edition scratch org.
+The default scratch administrator ran the tests with no permission assignments,
+runAs blocks, custom fields, features, or settings added by the probe.
+
+One synthetic @IsTest class per integer source API from 50.0 through 68.0 was
+deployed at Metadata API 68.0. The Apex test request used REST API 65.0.
+All 19 classes compiled. Salesforce returned results for all 38 test methods.
+
+describeAccess called getDescribe() on the static Contact field tokens DoNotCall,
+LastName, and CreatedDate. An intentional assertion reported isAccessible()
+and isCreateable() for each field as six booleans. LastName was the createable
+control and CreatedDate the non-createable control.
+
+insertWithDoNotCall ran the following statements in a separate test method.
+    Contact c = new Contact(LastName = 'Min');
+    c.put(Contact.DoNotCall, false);
+    insert c;
+    System.assertNotEquals(null, c.Id);
+An "inserted" result means the method passed including the Id assertion.
+The two failing methods are recorded with the exception type and message.
+
+Deletion verified on the Dev Hub. The count of ActiveScratchOrg records for
+this scratch org was one after creation and zero after deletion.
+
+ANSWERED-EXISTING rows for default administrator describe in @IsTest
+  ../standard_profile_object_crud/tier2-admin/org.tsv:2  50.0
+  ../standard_profile_object_crud/tier2-admin/org.tsv:3  58.0
+  ../standard_profile_object_crud/tier2-admin/org.tsv:4  62.0
+  ../standard_profile_object_crud/org.tsv:3             62.0
+  ../standard_profile_object_crud/org.tsv:5             67.0
+  ../standard_profile_object_crud/tier2-admin/org.tsv:5  68.0
+These rows record read, create, and update as FFF for Contact.DoNotCall.
+The new capture also measures the direct insert and the intervening versions.
+
+Existing Glade behavior
+The merge base at 481bd9787 includes the administrator opt-out field
+permission fix from 9a9524716. It matches all 19 native rows, including
+the named-test DML exceptions at source API 67.0 and 68.0.

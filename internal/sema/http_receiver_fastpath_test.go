@@ -52,7 +52,7 @@ func TestHTTPReceiverTraversalPreservesDiagnosticsAndTypes(t *testing.T) {
 					var got []diagnostic.Diagnostic
 					gotType := ""
 					if inferType {
-						got, gotType = gotAnalyzer.checkIRHTTPReceiverCallsWithType(typ, member, *tc.expr, gotScope, 3, 7, source, gotModel, nil, true, false)
+						got, gotType = gotAnalyzer.checkIRHTTPReceiverCallsWithType(typ, member, *tc.expr, gotScope, 3, 7, source, gotModel, nil, true)
 					} else {
 						got = gotAnalyzer.checkIRHTTPReceiverCalls(typ, member, *tc.expr, gotScope, 3, 7, source, gotModel, nil)
 					}

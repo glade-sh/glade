@@ -6,12 +6,19 @@ import (
 	"strings"
 	"sync"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 func TestMain(m *testing.M) {
 	// Tests use unique t.TempDir() roots, so disk cache only adds gob I/O with
 	// no hit rate. In-memory runtimeCache still applies.
 	disableDiskCache.Store(true)
+	// Strict heap measurements must equal a full walk. Every one is checked
+	// for the first 512 per VM, then every 64th, so long tests stay linear;
+	// GLADE_VM_HEAP_VERIFY_ALL=1 checks every one.
+	vm.SetHeapFullWalkVerification(os.Getenv("GLADE_VM_HEAP_NO_VERIFY") == "",
+		os.Getenv("GLADE_VM_HEAP_VERIFY_ALL") == "")
 	if err := applyShardSelection(); err != nil {
 		fmt.Fprintf(os.Stderr, "apextest: %v\n", err)
 		os.Exit(2)

@@ -1,0 +1,5 @@
+Native Salesforce REST via the scratch-org Salesforce CLI session.
+Capture started 2026-12-02T13:29:54.991211+00:00 and finished 2026-12-02T13:30:31.502546+00:00.
+Phase other; API 50.0 through 68.0. Rows 190.
+Response status and JSON are from Salesforce. User GET retains returned key names and the selected identity projection. User describe retains field names and object capabilities. FIELDS expansions retain actual returned keys. Identity placeholders preserve equality within this phase. Non-platform human display names are replaced.
+The LWC remained installed. The next deployment added PermissionSet G2PGate113 with label Gate 113 and no permissions. No probe Apex was installed.

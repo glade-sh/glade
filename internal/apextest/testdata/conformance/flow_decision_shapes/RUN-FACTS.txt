@@ -1,0 +1,18 @@
+Pending recapture, 2026-12-02 UTC. The shared scratch org was reported Deleted before this family ran.
+The original project, anonymous1.apex through anonymous3.apex and LindenProbeTest methods are available. All 17 missing source versions are outstanding. The original 62.0 and 67.0 rows are preserved.
+
+Completed recapture on 2026-12-02 UTC on the shared replacement Developer Edition scratch org.
+Started at 09:40:47 UTC and completed at 09:56:17 UTC. All 17 missing versions deployed successfully. The class metadata, Flow metadata, deployment manifest, Apex SOAP requests and synchronous Tooling requests used the indicated version.
+The criteria Flows were deactivated first. The probe user received the original Linden_PS permission set. Each accepted deployment was checked against the two ApexClass.ApiVersion values.
+The three original anonymous sources and three named LindenProbeTest methods returned their LindenROWS assertions. Each route returned 30 distinct observations per version. All 1,020 new rows matched the original observed values. Together with the 120 archived rows this covers both routes at all 19 source versions.
+
+Replacement scratch cleanup verified at 2026-12-02 10:27 UTC. The Dev Hub reported Deleted and zero matching active scratch org records.
+
+Single-org recapture on 2026-12-02 UTC
+One fresh Developer Edition scratch org ran all eight Flow fixtures. Ready at 2026-12-02T19:31:16+00:00.
+Source APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Observed 1020 rows at 17 source API versions. Final version completed by 2026-12-02T19:58:13+00:00.
+The Flow and Apex metadata, deployment, anonymous requests and synchronous tests used each source API. Both ApexClass versions were verified. The original permission set and three bodies on each route yielded 30 observations per route.
+A named control at each recaptured source API serialized a queried User. Its REST reference reported v68.0 at every matching synchronous Tooling endpoint. Generated record IDs were excluded.
+All observations matched the archived evidence.
+The Dev Hub verified Deleted and zero matching active scratch org records at 2026-12-02T20:42:49+00:00.

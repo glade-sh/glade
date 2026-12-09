@@ -1,0 +1,137 @@
+Native capture on 2026-12-02 UTC.
+Source APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
+Added 1120 native rows.
+One fresh Developer scratch org with Communities, Networks enabled and EventLogFile.
+Deployed the fixture project at each source API and ran each of the four named methods with and without the SampleIntakeAccess assignment. org.tsv records SAMPLE debug lines in execution order. The table below records the corresponding test outcomes.
+Capture window 2026-12-02 14:10:55 to 2026-12-02 14:30:21 UTC.
+Scratch deletion verified by the Dev Hub and the local scratch-org list.
+
+api	assignment	method	route	outcome
+50.0	assigned	restPost	named Apex test	pass
+50.0	assigned	directWorker	named Apex test	pass
+50.0	assigned	directOutput	named Apex test	pass
+50.0	assigned	directKeyLookup	named Apex test	pass
+50.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+50.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+50.0	unassigned	directOutput	named Apex test	pass
+50.0	unassigned	directKeyLookup	named Apex test	pass
+51.0	assigned	restPost	named Apex test	pass
+51.0	assigned	directWorker	named Apex test	pass
+51.0	assigned	directOutput	named Apex test	pass
+51.0	assigned	directKeyLookup	named Apex test	pass
+51.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+51.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+51.0	unassigned	directOutput	named Apex test	pass
+51.0	unassigned	directKeyLookup	named Apex test	pass
+52.0	assigned	restPost	named Apex test	pass
+52.0	assigned	directWorker	named Apex test	pass
+52.0	assigned	directOutput	named Apex test	pass
+52.0	assigned	directKeyLookup	named Apex test	pass
+52.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+52.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+52.0	unassigned	directOutput	named Apex test	pass
+52.0	unassigned	directKeyLookup	named Apex test	pass
+53.0	assigned	restPost	named Apex test	pass
+53.0	assigned	directWorker	named Apex test	pass
+53.0	assigned	directOutput	named Apex test	pass
+53.0	assigned	directKeyLookup	named Apex test	pass
+53.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+53.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+53.0	unassigned	directOutput	named Apex test	pass
+53.0	unassigned	directKeyLookup	named Apex test	pass
+54.0	assigned	restPost	named Apex test	pass
+54.0	assigned	directWorker	named Apex test	pass
+54.0	assigned	directOutput	named Apex test	pass
+54.0	assigned	directKeyLookup	named Apex test	pass
+54.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+54.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+54.0	unassigned	directOutput	named Apex test	pass
+54.0	unassigned	directKeyLookup	named Apex test	pass
+55.0	assigned	restPost	named Apex test	pass
+55.0	assigned	directWorker	named Apex test	pass
+55.0	assigned	directOutput	named Apex test	pass
+55.0	assigned	directKeyLookup	named Apex test	pass
+55.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+55.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+55.0	unassigned	directOutput	named Apex test	pass
+55.0	unassigned	directKeyLookup	named Apex test	pass
+56.0	assigned	restPost	named Apex test	pass
+56.0	assigned	directWorker	named Apex test	pass
+56.0	assigned	directOutput	named Apex test	pass
+56.0	assigned	directKeyLookup	named Apex test	pass
+56.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+56.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+56.0	unassigned	directOutput	named Apex test	pass
+56.0	unassigned	directKeyLookup	named Apex test	pass
+57.0	assigned	restPost	named Apex test	pass
+57.0	assigned	directWorker	named Apex test	pass
+57.0	assigned	directOutput	named Apex test	pass
+57.0	assigned	directKeyLookup	named Apex test	pass
+57.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+57.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+57.0	unassigned	directOutput	named Apex test	pass
+57.0	unassigned	directKeyLookup	named Apex test	pass
+58.0	assigned	restPost	named Apex test	pass
+58.0	assigned	directWorker	named Apex test	pass
+58.0	assigned	directOutput	named Apex test	pass
+58.0	assigned	directKeyLookup	named Apex test	pass
+58.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+58.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+58.0	unassigned	directOutput	named Apex test	pass
+58.0	unassigned	directKeyLookup	named Apex test	pass
+59.0	assigned	restPost	named Apex test	pass
+59.0	assigned	directWorker	named Apex test	pass
+59.0	assigned	directOutput	named Apex test	pass
+59.0	assigned	directKeyLookup	named Apex test	pass
+59.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+59.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+59.0	unassigned	directOutput	named Apex test	pass
+59.0	unassigned	directKeyLookup	named Apex test	pass
+60.0	assigned	restPost	named Apex test	pass
+60.0	assigned	directWorker	named Apex test	pass
+60.0	assigned	directOutput	named Apex test	pass
+60.0	assigned	directKeyLookup	named Apex test	pass
+60.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+60.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+60.0	unassigned	directOutput	named Apex test	pass
+60.0	unassigned	directKeyLookup	named Apex test	pass
+61.0	assigned	restPost	named Apex test	pass
+61.0	assigned	directWorker	named Apex test	pass
+61.0	assigned	directOutput	named Apex test	pass
+61.0	assigned	directKeyLookup	named Apex test	pass
+61.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+61.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+61.0	unassigned	directOutput	named Apex test	pass
+61.0	unassigned	directKeyLookup	named Apex test	pass
+63.0	assigned	restPost	named Apex test	pass
+63.0	assigned	directWorker	named Apex test	pass
+63.0	assigned	directOutput	named Apex test	pass
+63.0	assigned	directKeyLookup	named Apex test	pass
+63.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+63.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+63.0	unassigned	directOutput	named Apex test	pass
+63.0	unassigned	directKeyLookup	named Apex test	pass
+64.0	assigned	restPost	named Apex test	pass
+64.0	assigned	directWorker	named Apex test	pass
+64.0	assigned	directOutput	named Apex test	pass
+64.0	assigned	directKeyLookup	named Apex test	pass
+64.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+64.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+64.0	unassigned	directOutput	named Apex test	pass
+64.0	unassigned	directKeyLookup	named Apex test	pass
+65.0	assigned	restPost	named Apex test	pass
+65.0	assigned	directWorker	named Apex test	pass
+65.0	assigned	directOutput	named Apex test	pass
+65.0	assigned	directKeyLookup	named Apex test	pass
+65.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+65.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+65.0	unassigned	directOutput	named Apex test	pass
+65.0	unassigned	directKeyLookup	named Apex test	pass
+66.0	assigned	restPost	named Apex test	pass
+66.0	assigned	directWorker	named Apex test	pass
+66.0	assigned	directOutput	named Apex test	pass
+66.0	assigned	directKeyLookup	named Apex test	pass
+66.0	unassigned	restPost	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+66.0	unassigned	directWorker	named Apex test	System.AssertException: Assertion Failed: Expected: 1, Actual: 0
+66.0	unassigned	directOutput	named Apex test	pass
+66.0	unassigned	directKeyLookup	named Apex test	pass

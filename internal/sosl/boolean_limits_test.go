@@ -127,3 +127,40 @@ func TestSearchExpressionAssociativity(t *testing.T) {
 		}
 	}
 }
+
+func TestWhereConditionNestingLimit(t *testing.T) {
+	const limit = 128
+	const leaf = "Name = 'Example'"
+	parse := func(filter string) (Query, error) {
+		return Parse("FIND {Example} RETURNING Contact(Id WHERE " + filter + ")")
+	}
+
+	for _, group := range []struct {
+		name string
+		open string
+		end  string
+	}{
+		{"parentheses", "(", ")"},
+		{"NOT", "NOT ", ""},
+	} {
+		t.Run(group.name, func(t *testing.T) {
+			atDepth := func(depth int) string {
+				return strings.Repeat(group.open, depth) + leaf + strings.Repeat(group.end, depth)
+			}
+			if _, err := parse(atDepth(limit)); err != nil {
+				t.Fatalf("filter at maximum depth was rejected: %v", err)
+			}
+			_, err := parse(atDepth(limit + 1))
+			var queryErr *ContractError
+			if !errors.As(err, &queryErr) || queryErr.Type != "QueryException" {
+				t.Fatalf("error above maximum depth = %v, want QueryException", err)
+			}
+		})
+	}
+
+	for _, operator := range []string{" AND ", " OR "} {
+		if _, err := parse(strings.Repeat(leaf+operator, limit*2) + leaf); err != nil {
+			t.Errorf("flat %q filter was rejected: %v", operator, err)
+		}
+	}
+}

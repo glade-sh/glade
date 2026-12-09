@@ -7,18 +7,30 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-var paymentProcessingModeObjects = map[materializedDMLObject]struct{}{
-	"AlternativePaymentMethod": {},
-	"CardPaymentMethod":        {},
-	"DigitalWallet":            {},
-	"Payment":                  {},
-	"PaymentAuthorization":     {},
-	"PaymentAuthAdjustment":    {},
-	"Refund":                   {},
+// Saved payment inserts report these required fields together, in object-specific order.
+var paymentRequiredFields = map[materializedDMLObject][]string{
+	"AlternativePaymentMethod": {"Status", "ProcessingMode"},
+	"CardPaymentMethod":        {"Status", "ProcessingMode"},
+	"DigitalWallet":            {"Status", "ProcessingMode"},
+	"Payment":                  {"Amount", "Status", "Type", "ProcessingMode"},
+	"PaymentAuthorization":     {"Amount", "Status", "ProcessingMode"},
+	"PaymentAuthAdjustment":    {"PaymentAuthorizationId", "ProcessingMode", "Amount", "Status", "Type"},
+	"Refund":                   {"Type", "ProcessingMode", "Amount", "Status"},
+}
+
+func (e *Engine) validateRequiredPaymentFields(definition storage.ObjectDefinition, record storage.Record) error {
+	fields := paymentRequiredFields[materializedDMLObject(definition.APIName)]
+	if len(fields) == 0 || e.ApexSourceVersion == "" {
+		return nil
+	}
+	if definition.APIName == "AlternativePaymentMethod" && apexversion.Before(e.ApexSourceVersion, 54) {
+		fields = []string{"Status"}
+	}
+	return missingStandardInsertFields(record, fields...)
 }
 
 func (e *Engine) validatePaymentProcessingMode(definition storage.ObjectDefinition, record storage.Record) error {
-	if _, applies := paymentProcessingModeObjects[materializedDMLObject(definition.APIName)]; !applies {
+	if _, applies := paymentRequiredFields[materializedDMLObject(definition.APIName)]; !applies {
 		return nil
 	}
 	mode, _ := record.GetField("ProcessingMode")

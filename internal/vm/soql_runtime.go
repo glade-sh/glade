@@ -35,31 +35,43 @@ func (vm *VM) parseSOQLAtWithObjectPolicy(queryText string, systemModeDatabaseQu
 		err = soql.ValidateFormulaVersion(query, vm.currentSourceExecutionPolicy().APIVersion)
 	}
 	if err == nil && systemModeDatabaseQuery && query.SecurityMode == "" && !vm.currentTrigger {
-		if available, captured := storage.StandardFeatureApexSystemModeQueryObjectVersion(query.Object, vm.currentMethod.APIVersion); captured && !available {
-			if class, ok := vm.lookupClass(vm.currentClass); ok && !class.PlatformType && !methodHasModifier(class.Modifiers, AnonymousClassModifier) {
-				// An unavailable root object takes precedence over the field map.
-				canonical, _ := storage.ResolveKnownStandardObjectName(query.Object)
-				return query, &soql.QueryError{Message: "sObject type '" + canonical + "' is not supported."}
+		if class, ok := vm.lookupClass(vm.currentClass); ok && !class.PlatformType && !methodHasModifier(class.Modifiers, AnonymousClassModifier) {
+			if err := vm.resolveSystemModeLookup(&query); err != nil {
+				// Let the ordinary query pipeline dispatch a registered provider.
+				if _, _, registered := vm.lookupSoqlStub(query.Object); !registered {
+					return query, err
+				}
 			}
 		}
 	}
 	captured := vm.capturedApexSchemaFields(query.Object)
 	if err == nil && !vm.staticSOQLQuery {
 		if allowed := captured[""].DynamicQuery; allowed != nil && !*allowed {
-			return query, &soql.QueryError{Message: soql.MissingObjectMessage(query.Object)}
+			name := query.Object
+			if canonical, ok := storage.ResolveKnownStandardObjectName(name); ok {
+				name = canonical
+			}
+			return query, &soql.QueryError{Message: "sObject type '" + name + "' is not supported."}
 		}
 	}
 	omitViewAllFields := vm.omitPermissionViewAllFieldsForAccess(query.Object, !vm.staticSOQLQuery)
 	if err == nil && (len(captured) != 0 || omitViewAllFields || storage.StandardFeatureHasVersionedFields(query.Object) || storage.StandardFeatureHasNamedOnlyFields(query.Object)) {
 		fields := append([]string(nil), query.Fields...)
-		fields = append(fields, soqlConditionFields(query.Where)...)
+		if query.Where != nil && !query.Where.ResolvedLookupField {
+			fields = append(fields, soqlConditionFields(query.Where)...)
+		}
 		for _, order := range query.Order {
 			fields = append(fields, order.Field)
 		}
 		for _, field := range fields {
 			observation := captured[strings.ToLower(field)]
-			allowed := observation.DynamicQuery
-			if vm.staticSOQLQuery {
+			var allowed *bool
+			switch {
+			case !vm.staticSOQLQuery:
+				allowed = observation.DynamicQuery
+			case query.SecurityMode != "SYSTEM_MODE":
+				// The inline capture uses default access. An explicit system-mode
+				// query can read a field that the default query rejects.
 				allowed = observation.InlineQuery
 			}
 			if allowed != nil {
@@ -78,6 +90,38 @@ func (vm *VM) parseSOQLAtWithObjectPolicy(queryText string, systemModeDatabaseQu
 		}
 	}
 	return query, err
+}
+
+// A saved SYSTEM_MODE query resolves the root before its filter. Direct null
+// comparisons can use lookup fields absent from the ordinary describe view.
+func (vm *VM) resolveSystemModeLookup(query *soql.Query) error {
+	api := vm.currentMethod.APIVersion
+	if available, captured := storage.StandardFeatureApexSystemModeQueryObjectVersion(query.Object, api); captured && !available {
+		canonical, _ := storage.ResolveKnownStandardObjectName(query.Object)
+		return &soql.QueryError{Message: "sObject type '" + canonical + "' is not supported."}
+	}
+	where := query.Where
+	if where == nil || where.Value.Kind != storage.ValueNull || (where.Op != "=" && where.Op != "!=") || len(where.And) != 0 || len(where.Or) != 0 {
+		return nil
+	}
+	filter, captured := storage.StandardApexSystemModeLookupFilter(query.Object, where.Field, api)
+	if !captured {
+		return nil
+	}
+	if filter.ExternalError != "" {
+		// The first (= null) query failed before the probe issued its != query.
+		if where.Op == "=" {
+			return newExceptionError("ExternalObjectException", filter.ExternalError)
+		}
+		return nil
+	}
+	if !filter.Available {
+		return &soql.QueryError{Message: soql.MissingColumnMessage(where.Field, query.Object)}
+	}
+	resolved := *where
+	resolved.ResolvedLookupField = true
+	query.Where = &resolved
+	return nil
 }
 
 type soqlQueryRoute uint8
@@ -100,6 +144,16 @@ func (vm *VM) parseSOQLForExecution(queryText, accessLevelMode string, options s
 	query, err := vm.parseSOQLAtWithObjectPolicy(queryText, systemModeDatabaseQuery)
 	if err == nil {
 		if field := vm.hiddenLeadTransferDateQueryField(query, options); field != "" {
+			if options.queryRoute == soqlInlineQuery && query.SecurityMode == "" && vm.Org != nil &&
+				vm.testContext != nil && vm.currentClass != "" && !vm.currentTrigger {
+				// NATIVE g2p_lead_grant: the default inline test query honors
+				// the principal's effective grant. The execution path checks
+				// security on the parsed query, including its other fields.
+				user := vm.fieldPermissionPrincipal()
+				if vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), query.Object, field, "isAccessible") {
+					return query, nil
+				}
+			}
 			err = &soql.QueryError{Message: soql.MissingColumnMessage(field, query.Object)}
 		}
 	}
@@ -250,6 +304,10 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 	}
 	query, err := vm.parseSOQLForExecution(queryText, accessLevelMode, options)
 	if err != nil {
+		var thrown *apexThrowError
+		if errors.As(err, &thrown) {
+			return nil, err
+		}
 		var queryErr *soql.QueryError
 		if errors.As(err, &queryErr) {
 			// N014/N017: the captured handle rejection omits generated-query
@@ -311,6 +369,31 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 					return nil, newExceptionError("System.SecurityException", "Access to entity 'CampaignInfluence' denied")
 				}
 				return nil, newExceptionError("QueryException", soql.MissingObjectMessage("CampaignInfluence"))
+			}
+		}
+	}
+	// Saved dynamic-query denials precede query accounting. A rejected
+	// predicate takes precedence over the object-level denial.
+	savedSelect := vm.dynamicSOQLBindRoute == "Database.query"
+	savedCount := vm.dynamicSOQLBindRoute == "Database.countQuery" && query.Count && query.Where == nil && eventSubscriberPlainCount(query)
+	if ordinaryQuery && !options.directAccessLevel && !options.explicitBindAccessLevel &&
+		query.SecurityMode == "" && (savedSelect || savedCount) && vm.testContext != nil {
+		fields := storage.StandardApexSchemaFields(query.Object, vm.currentMethod.APIVersion)
+		_, stubbed := vm.testContext.SoqlStubs[strings.ToLower(query.Object)]
+		if len(fields) > 0 && !stubbed && vm.plainDeveloperFieldOrderTest() {
+			if savedCount {
+				if failure := fields[""].DefaultCountError; failure != nil {
+					return nil, newExceptionError(failure.Type, failure.Message)
+				}
+			} else {
+				for _, field := range soqlConditionFields(query.Where) {
+					if message := fields[strings.ToLower(field)].DefaultQueryError; message != "" {
+						return nil, newExceptionError("QueryException", message)
+					}
+				}
+				if message := fields[""].DefaultQueryError; message != "" {
+					return nil, newExceptionError("QueryException", message)
+				}
 			}
 		}
 	}
@@ -411,15 +494,14 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 		if err := vm.defaultRunAsSOQLDenial(query); err != nil {
 			return nil, err
 		}
-		// A single-column Database.query in a package-free Developer test
-		// rejects an absent namespaced Account field at APIs 50–68.
+		// The captured queries select one field, optionally alongside a child query or TYPEOF.
 		if options.queryRoute == soqlDynamicQuery && strings.EqualFold(query.Object, "Account") &&
 			len(query.Fields) == 1 && storage.IsNamespacedCustomFieldName(query.Fields[0]) &&
-			vm.Org.TestProjectHasNoPackages && vm.defaultDeveloperFieldTest() {
+			vm.Org.TestProjectHasNoPackages && vm.testContext != nil && vm.Org.HasFeature(project.StandardFieldEditionDeveloper) {
 			field := query.Fields[0]
 			object, definition, ok := vm.describeObjectDefinition(query.Object)
 			if ok && !storage.HasExactFieldName(definition, field) {
-				return nil, soqlQueryException(&soql.QueryError{Message: soql.MissingColumnMessage(field, object)}, queryText)
+				return nil, vm.packageFreeMissingColumnError(query, queryText, object, definition)
 			}
 		}
 		if err := vm.defaultStandardSOQLFieldDenial(query); err != nil {
@@ -457,7 +539,11 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 				namespace = vm.soqlExecutionNamespace()
 			}
 			field := vm.resolveSObjectFieldNameInNamespace(query.Object, query.Fields[0], namespace)
-			if vm.capturedAdminAccountTextField(query.Object, field) && vm.adminAccountCustomFieldUngranted(query.Object, field, "isAccessible", "", true) {
+			customText, ok := vm.customTextColumn(query.Object, field)
+			// The shorter Text field was captured on the saved dynamic route
+			// in the package-free, Orders-enabled Developer configuration.
+			ordersProjection := dynamicProjection && vm.Org.TestProjectHasNoPackages && vm.Org.HasDeveloperOrdersShape()
+			if ok && (customText.Length == 255 || ordersProjection) && vm.adminAccountCustomFieldUngranted(query.Object, field, "isAccessible", "", true) {
 				return nil, newExceptionError("QueryException", soql.MissingColumnMessage(field, query.Object))
 			}
 		}
@@ -584,6 +670,7 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 		// Recount against the projected feed that produced the query result.
 		executeOrg, sharingCountOrg = projected, projected
 	}
+	executeOrg = vm.orgWithChildRecordFeeds(executeOrg, executeQuery.Object, executeQuery.ChildQueries)
 	var fileLinks contentDocumentLinkLookup
 	if accounting == soqlOrdinaryAccounting && !ordinaryHierarchyQuery {
 		executeOrg = vm.orgWithVisibleAggregateInputs(executeOrg, query, &fileLinks)
@@ -693,6 +780,12 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 		}
 	}
 	if len(executeQuery.ChildQueries) > 0 {
+		// Resolve child relationships in the Apex frame creating the locator.
+		defaultDynamicQuery := options.queryRoute == soqlDynamicQuery && explicitMode == ""
+		if (defaultDynamicQuery || accounting == soqlLocatorAccounting) &&
+			(apexversion.Range{Since: 50, Until: 62}).Allows(executeContext.APIVersion) {
+			executeQuery.ApexChildRelationshipAPI = executeContext.APIVersion
+		}
 		executeContext.AttachmentViewSourceVisible = func(objectName string, record storage.Record) bool {
 			return vm.attachmentViewSourceVisible(objectName, record, readerID)
 		}
@@ -728,6 +821,11 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 	// Ordinary aggregate inputs already respect sharing. Keep their row
 	// provenance when the later output filter handles other query routes.
 	aggregateInputRows := result.AggregateInputRows
+	if strings.EqualFold(query.Object, "FeedItem") && vm.soqlSharingUserID(query) != "" {
+		// NATIVE g2p_runas_filtered_query_visibility/org.tsv:44 a non-admin
+		// run-as user cannot query FeedItem under enforced sharing.
+		return nil, newExceptionError("QueryException", "Implementation restriction: When querying the FeedItem object, you must filter using the following syntax: Id = [single ID], Id IN [list of ID's] or ParentId = [single ID].")
+	}
 	if !ordinaryHierarchyQuery && !emptyLeadCount {
 		if defaultMode && vm.capturedPartnerLeadAnonymousQuery(query) && vm.capturedPartnerLeadAnonymousResult(result) {
 			result = vm.filterCapturedPartnerLeadAnonymous(result)
@@ -778,7 +876,13 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 		}
 		if value.Kind == ValueObject {
 			vm.applySOQLRecordProjection(&value, record, query, executeOrg, childParents)
+			if options.queryRoute == soqlDynamicQuery && !options.directAccessLevel && explicitUserMode && len(query.Typeofs) == 1 && query.Typeofs[0].After == 1 {
+				vm.orderRunAsTypeofFields(value, query, permissionSetID)
+			}
 			vm.hydrateQueriedRecordTypeRelationships(value)
+			if sourceID := record.QuerySourceID(); captureSource != nil && sourceID != "" {
+				value.Fields[sobjectQuerySourceIDField] = String(string(sourceID))
+			}
 			// Native observations cover explicit system-mode queries in runAs
 			// tests. Other access modes and non-test contexts remain unchanged.
 			if accounting == soqlOrdinaryAccounting && explicitSystemMode && !options.directAccessLevel && vm.testContext != nil && vm.testContext.RunAsDepth > 0 {
@@ -827,11 +931,13 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 // Filter the input catalog so predicates, projection and limits see the same rows.
 func (vm *VM) orgWithRunAsApplicationMenu() *storage.OrgState {
 	grants := vm.Org.Metadata.ApplicationMenuGrants
-	if len(grants) == 0 || vm.testContext == nil || vm.userRunAsDepth() == 0 {
+	if vm.testContext == nil || vm.userRunAsDepth() == 0 {
 		return vm.Org
 	}
 	user := vm.testContext.CurrentUser
-	if vm.currentUserProfileName(user) == "System Administrator" {
+	profile := vm.currentUserProfileName(user)
+	standardMenu := profile == "Standard User" && vm.Org.HasFeature(project.StandardFieldEditionEnterprise)
+	if profile == "System Administrator" || (!standardMenu && len(grants) == 0) {
 		return vm.Org
 	}
 	parentIDs := vm.CurrentUserActivePermissionSetIDs()
@@ -845,11 +951,14 @@ func (vm *VM) orgWithRunAsApplicationMenu() *storage.OrgState {
 	for id, row := range menu.Records {
 		app := storage.IDIdentityKey(storageIDFromValueOrString(row, "ApplicationId"))
 		permitted, tracked := grants[app]
-		if !tracked || row.Fields["Type"].String != "TabSet" || slices.ContainsFunc(permitted, func(grant storage.ID) bool { return parents[grant] }) {
+		if !tracked || row.Fields["Type"].String != "TabSet" || slices.Contains(permitted, storage.UnrestrictedApplicationMenuGrant) ||
+			slices.ContainsFunc(permitted, func(grant storage.ID) bool { return parents[grant] }) {
 			records[id] = row
 		}
 	}
-	if len(records) == len(menu.Records) {
+	if standardMenu {
+		addStandardApplicationMenu(records)
+	} else if len(records) == len(menu.Records) {
 		return vm.Org
 	}
 	org := vm.Org.CloneObjectsShallow(0)
@@ -915,6 +1024,27 @@ func orgWithoutQueryRecords(source *storage.OrgState, objectName string, hiddenI
 	object.RecordsShared, object.IndexesShared = false, false
 	org.Objects[objectName] = object
 	return &org
+}
+
+// The granted Task.What capture visits populated fields in the query's JSON
+// projection order on both the Task and its selected custom parent.
+func (vm *VM) orderRunAsTypeofFields(row Value, query soql.Query, permissionSetID string) {
+	object, field, ok := vm.userModeTypeofField(query, permissionSetID)
+	parent := row.Fields["What"]
+	if !ok || vm.testContext.SeeAllData || !strings.EqualFold(parent.Type, object) || parent.Fields[field].Kind != ValueString ||
+		query.OptionsBind != "" || query.HasFromRelationships() {
+		return
+	}
+	definition := vm.Org.Objects[object].Definition.Fields[field]
+	if definition.Type != storage.FieldString || definition.Required || !strings.HasSuffix(strings.ToLower(field), "__c") ||
+		vm.currentUserProfileName(vm.fieldPermissionPrincipal()) != "System Administrator" || !vm.hasDirectFieldPermissionAssignment(object, field) {
+		return
+	}
+	for _, record := range []Value{row, parent} {
+		projection := record.Fields[jsonSObjectQueryProjectionField]
+		projection.Bool = true // getPopulatedFieldsAsMap follows this projection.
+		record.Fields[jsonSObjectQueryProjectionField] = projection
+	}
 }
 
 // A query view includes only its projection. Record conversion also serves DML
@@ -1203,10 +1333,10 @@ func (vm *VM) aggregateResultFromRecord(record storage.Record, query soql.Query)
 				if value.Kind == ValueNull {
 					_, alias, translated := soql.AggregateToLabelField(selection)
 					if translated && alias != "" {
-						if out.aggregateNullLabelAliases == nil {
-							out.aggregateNullLabelAliases = make(map[string]struct{})
+						if out.soqlProjection == nil {
+							out.soqlProjection = &soqlProjectionMetadata{nullLabelAliases: make(map[string]struct{})}
 						}
-						out.aggregateNullLabelAliases[strings.ToLower(name)] = struct{}{}
+						out.soqlProjection.nullLabelAliases[strings.ToLower(name)] = struct{}{}
 					}
 				}
 				markExplicitSObjectField(&out, name)
@@ -1223,6 +1353,30 @@ func (vm *VM) aggregateResultFromRecord(record storage.Record, query soql.Query)
 		markExplicitSObjectField(&out, name)
 	}
 	return out
+}
+
+func (vm *VM) packageFreeMissingColumnError(query soql.Query, queryText, object string, definition storage.ObjectDefinition) error {
+	// TYPEOF validates in projection order. Preserve an earlier operand
+	// diagnostic even when the following qualified column is absent.
+	for _, spec := range query.Typeofs {
+		if spec.After > 0 {
+			break
+		}
+		prefix := soql.Query{Object: object, Typeofs: []soql.TypeofSpec{spec}}
+		if err := soql.ValidateReferences(*vm.Org, definition, prefix); err != nil {
+			var queryErr *soql.QueryError
+			if errors.As(err, &queryErr) {
+				return soqlQueryException(queryErr, queryText)
+			}
+			return err
+		}
+	}
+	field := query.Fields[0]
+	message := soql.MissingColumnMessage(field, object)
+	if len(query.GroupBy) > 0 {
+		message = "Invalid field: '" + field + "'"
+	}
+	return soqlQueryException(&soql.QueryError{Message: message}, queryText)
 }
 
 // missingSOQLNamespacedColumn lets explicit access overloads check modeled
@@ -1729,6 +1883,9 @@ func (vm *VM) recordRecentlyViewedRows(queryObject string, records []storage.Rec
 	viewedAt := vm.fakeNow.UTC().Format(time.RFC3339)
 	for _, record := range records {
 		id := record.ID
+		if sourceID := record.QuerySourceID(); sourceID != "" {
+			id = sourceID
+		}
 		if id == "" {
 			continue
 		}
@@ -2368,16 +2525,16 @@ func (vm *VM) userRecordAccessForRelationship(objectName string, record storage.
 	if scoped {
 		return access
 	}
+	readOnly := access.Fields["MaxAccessLevel"].String == "Read"
 	// The relationship projection reports Transfer on an inherited Contact Read
 	// before API 67. Direct access and the secure-default projection report Read.
 	if strings.EqualFold(objectName, "Contact") && explicitMode == "" &&
 		(apexversion.Range{Since: 50, Until: 67}).Allows(vm.currentSourceExecutionPolicy().APIVersion) &&
-		access.Fields["MaxAccessLevel"].String == "Read" && vm.currentSharingMode() == "with sharing" &&
+		readOnly && vm.currentSharingMode() == "with sharing" &&
 		strings.EqualFold(vm.objectSharingModel("Account"), "Private") &&
 		vm.controlledParentHasSupportedReadSharing(objectName, record, vm.currentUserID()) {
 		access.Fields["HasTransferAccess"] = storage.BooleanValue(true)
 		access.Fields["MaxAccessLevel"] = storage.StringValue("Transfer")
-		return access
 	}
 	// Permission-set groups have no native projection observations. Keep the
 	// shipping calculation whenever the actor has an active group assignment.
@@ -2392,6 +2549,31 @@ func (vm *VM) userRecordAccessForRelationship(objectName string, record storage.
 		}
 	}
 	name := strings.ToLower(objectName)
+	// In system mode the relationship projection reports transfer on a
+	// readable manually shared private Account and its controlled Contacts.
+	// Object CRUD still limits the direct UserRecordAccess projection.
+	if (name == "account" || name == "contact") && strings.EqualFold(mode, "SYSTEM_MODE") &&
+		readOnly && strings.EqualFold(vm.objectSharingModel("Account"), "Private") {
+		accountID := record.ID
+		if name == "contact" {
+			if !strings.EqualFold(vm.objectSharingModel(objectName), "ControlledByParent") {
+				return access
+			}
+			parent, ok := record.GetField("AccountId")
+			if !ok {
+				if stored, found := vm.findOrgRecord(objectName, record.ID); found {
+					parent, _ = stored.GetField("AccountId")
+				}
+			}
+			accountID = storage.ID(storageValueIDText(parent))
+		}
+		if level := vm.accountShareAccessLevel(accountID, vm.currentUserID(), "AccountAccessLevel", true); level != "" {
+			access.Fields["HasEditAccess"] = storage.BooleanValue(level == "Edit")
+			access.Fields["HasTransferAccess"] = storage.BooleanValue(true)
+			access.Fields["MaxAccessLevel"] = storage.StringValue("Transfer")
+		}
+		return access
+	}
 	if name != "asset" && name != "contract" && name != "order" && name != "pricebook2" {
 		return access
 	}
@@ -2523,19 +2705,20 @@ func (vm *VM) buildSyntheticUserRecordAccess(userMode bool, queryText string, fi
 		objectNames = append(objectNames, objectName)
 	}
 	sort.Strings(objectNames)
-	sequence := vm.appendCurrentUserRecordAccess(&accessObject, objectNames, userMode, parents)
-	vm.appendOtherUserRecordAccess(&accessObject, objectNames, userMode, queryText, fields, &sequence)
+	sequence, callerReadable := vm.appendCurrentUserRecordAccess(&accessObject, objectNames, userMode, parents)
+	vm.appendOtherUserRecordAccess(&accessObject, objectNames, callerReadable, userMode, queryText, fields, &sequence)
 	org.Objects["UserRecordAccess"] = accessObject
 	return org
 }
 
 // Every row in this loop uses the same actor and ObjectPermissions table.
 // Restore the enclosing state before the named-user pass, including on panic.
-func (vm *VM) appendCurrentUserRecordAccess(accessObject *storage.ObjectState, objectNames []string, userMode bool, parents syntheticGrantParents) int {
+func (vm *VM) appendCurrentUserRecordAccess(accessObject *storage.ObjectState, objectNames []string, userMode bool, parents syntheticGrantParents) (int, map[storage.ID]bool) {
 	previous := vm.syntheticGrantParents
 	vm.syntheticGrantParents = parents
 	defer func() { vm.syntheticGrantParents = previous }()
 	sequence := 1
+	callerReadable := make(map[storage.ID]bool)
 	for _, objectName := range objectNames {
 		object := vm.Org.Objects[objectName]
 		recordIDs := make([]string, 0, len(object.Records))
@@ -2558,11 +2741,14 @@ func (vm *VM) appendCurrentUserRecordAccess(accessObject *storage.ObjectState, o
 			accessID := storage.ID(fmt.Sprintf("0UR%012d", sequence))
 			sequence++
 			access := vm.userRecordAccessDirect(objectName, record, userMode)
+			if vm.testContext != nil && namedAccountContactAccess(objectName) && access.Fields["HasReadAccess"].Boolean {
+				callerReadable[recordID] = true
+			}
 			access.ID = accessID
 			accessObject.PutRecord(accessID, access)
 		}
 	}
-	return sequence
+	return sequence, callerReadable
 }
 
 var userRecordAccessQueriedUserID = regexp.MustCompile(`\b005[0-9A-Za-z]{12}(?:[0-9A-Za-z]{3})?\b`)
@@ -2591,7 +2777,7 @@ func namedRecordAccessFullProjection(fields []string) bool {
 // the query qualify (external_user_case_lead_sharing: a named Standard User
 // returns its own rows, APIs 62.0 and 67.0). The anonymous named Case and Lead
 // captures also cover Public Read/Write and Read/Write/Transfer at both APIs.
-func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, objectNames []string, userMode bool, queryText string, fields []string, sequence *int) {
+func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, objectNames []string, callerReadable map[storage.ID]bool, userMode bool, queryText string, fields []string, sequence *int) {
 	if vm.Org == nil {
 		return
 	}
@@ -2632,7 +2818,7 @@ func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, obj
 		standard := vm.namedUserIsCapturedStandard(user)
 		admin := (anonymousCaseLeadShape || anonymousCaseLeadFull) && vm.namedUserIsStandardType(user) && vm.currentProfileName(profileID) == "System Administrator"
 
-		if !portal && !partner && !standard && !admin && !vm.namedUserIsCapturedGuest(user) && !(vm.testContext != nil && vm.hasCustomObject(objectNames) && vm.namedUserIsStandardType(user)) {
+		if !portal && !partner && !standard && !admin && !vm.namedUserIsCapturedGuest(user) && !(vm.testContext != nil && vm.namedUserIsStandardType(user) && (vm.hasCustomObject(objectNames) || vm.hasAssignedManualReadPermission(user, "Contact"))) {
 			continue
 		}
 		role, _ := user.GetField("UserRoleId")
@@ -2657,6 +2843,7 @@ func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, obj
 		}
 		seen[string(user.ID)] = true
 		restore := vm.actAsNamedUser(vm.vmValueFromRecord(user))
+		contactReader := vm.hasAssignedManualReadPermission(user, "Contact")
 		for _, objectName := range objectNames {
 			object := vm.Org.Objects[objectName]
 			model := strings.TrimSpace(object.Definition.SharingModel)
@@ -2674,9 +2861,9 @@ func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, obj
 			// administrator makes the query inside runAs.
 			externalModel := strings.TrimSpace(object.Definition.ExternalSharingModel)
 			testTransferEdit := standard && vm.testContext != nil && !vm.currentTrigger &&
-				(api == "62.0" || api == "67.0") && capturedStandardNamedObject(objectName) &&
-				strings.EqualFold(model, "ReadWriteTransfer") &&
-				(vm.testContext.RunAsDepth == 0 && externalModel == "" || administratorCaller && externalModel != "")
+				capturedStandardNamedObject(objectName) && strings.EqualFold(model, "ReadWriteTransfer") &&
+				(externalModel == "" && (vm.testContext.RunAsDepth == 0 || administratorCaller) && (apexversion.Range{Since: 50, Until: 69}).Allows(api) ||
+					administratorCaller && externalModel != "" && (api == "62.0" || api == "67.0"))
 			if vm.testContext == nil && !partner && !standard && !publicCaseLead && !declaredCaseLead {
 				continue
 			}
@@ -2700,8 +2887,10 @@ func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, obj
 			// Native PsrUraTest (permset_in_test residuals, API 62.0 and 67.0): a
 			// test reads a named limited user's rows on a custom object too, so
 			// a Standard User's rows include the project's custom objects.
+			namedContactRead := vm.testContext != nil && namedAccountContactAccess(objectName) && contactReader
 			if !portal && !manualRead && !partnerLead && !publicCaseLead && !declaredCaseLead && !testTransferEdit &&
-				!(vm.testContext != nil && vm.customObject(objectName)) && (!capturedStandardNamedObject(objectName) || !storage.StandardObjectShapeDeclared(object.Definition)) {
+				!(vm.testContext != nil && vm.customObject(objectName)) && !namedContactRead &&
+				(!capturedStandardNamedObject(objectName) || !storage.StandardObjectShapeDeclared(object.Definition)) {
 				continue
 			}
 			ids := make([]string, 0, len(object.Records))
@@ -2715,6 +2904,10 @@ func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, obj
 			for _, text := range ids {
 				_, record, _ := storage.LookupRecordByID(object.Records, storage.ID(text))
 				record.ID = storage.ID(text)
+				// A named user's flags are queryable only on records the caller can read.
+				if namedContactRead && !callerReadable[record.ID] {
+					continue
+				}
 				if manualRead {
 					idText := string(record.ID)
 					if len(idText) < 15 || !strings.Contains(queryLower, strings.ToLower(idText[:15])) ||
@@ -2758,6 +2951,14 @@ func (vm *VM) appendOtherUserRecordAccess(accessObject *storage.ObjectState, obj
 		}
 		restore()
 	}
+}
+
+// namedAccountContactAccess marks the rows an administrator test reads for a
+// named internal user on Account and Contact
+// (g2p_runas_filtered_query_visibility/org.tsv accessRows: the unshared owner
+// pass returns the viewer's own row per record with read access false).
+func namedAccountContactAccess(objectName string) bool {
+	return strings.EqualFold(objectName, "Account") || strings.EqualFold(objectName, "Contact")
 }
 
 // hasAssignedManualReadPermission requires the separate reader permission set
@@ -2876,17 +3077,21 @@ func (vm *VM) actAsNamedUser(user Value) func() {
 	}
 }
 
-func (vm *VM) executeSoqlStub(query soql.Query, queryText string, binds Value, execResult *Result) ([]Value, bool, error) {
+func (vm *VM) lookupSoqlStub(objectName string) (string, Value, bool) {
 	if vm.testContext == nil || len(vm.testContext.SoqlStubs) == 0 {
-		return nil, false, nil
+		return objectName, Null, false
 	}
-	objectName := query.Object
 	if vm.Org != nil {
-		if resolved, ok := vm.resolveObjectName(query.Object); ok {
+		if resolved, ok := vm.resolveObjectName(objectName); ok {
 			objectName = resolved
 		}
 	}
 	provider, ok := vm.testContext.SoqlStubs[strings.ToLower(objectName)]
+	return objectName, provider, ok
+}
+
+func (vm *VM) executeSoqlStub(query soql.Query, queryText string, binds Value, execResult *Result) ([]Value, bool, error) {
+	objectName, provider, ok := vm.lookupSoqlStub(query.Object)
 	if !ok {
 		return nil, false, nil
 	}
@@ -2921,29 +3126,34 @@ func (vm *VM) executeSoqlStub(query soql.Query, queryText string, binds Value, e
 	return rows, true, nil
 }
 
-// A Community user can receive an empty count by Id even though its license
-// denies Lead reads. The captured orgs distinguish both public-read models
-// from a public-read Lead with Case still at its scratch default.
+// An unfiltered default Database.countQuery by a Customer Community User sees
+// zero Leads before API 67, including when an administrator can see a row.
+// Id-filtered counts also depend on the sharing models for Lead and Case.
 func (vm *VM) capturedCommunityLeadCountReturnsZero(query soql.Query) bool {
 	if vm.currentTrigger || vm.testContext == nil || vm.testContext.RunAsDepth == 0 ||
-		vm.dynamicSOQLBindRoute != "Database.countQuery" ||
-		!strings.EqualFold(query.Object, "Lead") || !runAsCountDenialShape(query) ||
-		query.Where == nil || !strings.EqualFold(query.Where.Field, "Id") {
+		vm.dynamicSOQLBindRoute != "Database.countQuery" || !strings.EqualFold(query.Object, "Lead") || !runAsCountDenialShape(query) {
+		return false
+	}
+	api := vm.currentSourceExecutionPolicy().APIVersion
+	profileID := vm.currentUserInfoField("ProfileId", "")
+	if query.Where == nil {
+		return (apexversion.Range{Since: apexversion.MinSourceMajor, Until: 67}).Allows(api) && vm.currentProfileName(profileID) == "Customer Community User" &&
+			vm.profileHasLicenseKey(profileID, "PID_Customer_Community")
+	}
+	if !strings.EqualFold(query.Where.Field, "Id") {
 		return false
 	}
 	definition := vm.Org.Objects["Lead"].Definition
 	if strings.TrimSpace(definition.ExternalSharingModel) != "" {
 		return false
 	}
-	api := vm.currentSourceExecutionPolicy().APIVersion
-	profileID := vm.currentUserInfoField("ProfileId", "")
 	if strings.EqualFold(strings.TrimSpace(definition.SharingModel), "Read") {
 		caseModel := vm.Org.Objects["Case"].Definition
 		return apexversion.AtLeast(api, 50) && !apexversion.Enabled(api, apexversion.SecureDefaults) &&
 			strings.EqualFold(strings.TrimSpace(caseModel.SharingModel), "Read") && strings.TrimSpace(caseModel.ExternalSharingModel) == "" &&
 			vm.currentProfileName(profileID) == "Customer Community User" && vm.profileHasLicenseKey(profileID, "PID_Customer_Community")
 	}
-	if api != "62.0" || !strings.EqualFold(strings.TrimSpace(definition.SharingModel), "ReadWriteTransfer") {
+	if !(apexversion.Range{Since: 50, Until: 67}).Allows(api) || !strings.EqualFold(strings.TrimSpace(definition.SharingModel), "ReadWriteTransfer") {
 		return false
 	}
 	switch vm.currentProfileName(profileID) {
@@ -3043,7 +3253,7 @@ func (vm *VM) testSetFixedSearchResults(args []Value) (Value, error) {
 
 func (vm *VM) testSetCreatedDate(args []Value) (Value, error) {
 	if err := vm.requireTestContext("Test.setCreatedDate"); err != nil {
-		return Null, newExceptionError("NoAccessException", "Use Test.setCreatedDate() within tests.")
+		return Null, newExceptionError("System.NoAccessException", "Use Test.setCreatedDate() within tests.")
 	}
 	if len(args) != 2 {
 		return Null, fmt.Errorf("Test.setCreatedDate expects record Id and Datetime")
@@ -3079,11 +3289,23 @@ func (vm *VM) testSetCreatedDate(args []Value) (Value, error) {
 		if !ok {
 			continue
 		}
+		if vm.testContext.SeeAllData {
+			return Null, newExceptionError("System.NoAccessException", "Test methods with seeAllData=true don’t support Test.setCreatedDate().")
+		}
+		_, existed := vm.testExistingRecordIDs[storage.IDIdentityKey(storedID)]
+		if record.System.IsDeleted || existed {
+			return Null, newExceptionError("System.NoDataFoundException", "The sObject with the ID "+displayIDText(idText)+" isn’t part of this transaction. Provide the ID of an sObject that this test method created.")
+		}
 		if mutable, _ := storage.EnsureMutableObjectRecords(vm.Org, objectName); mutable != nil {
 			object = *mutable
 		}
 		vm.recordIsolationJournalMutation(objectName, storedID, record, true)
 		record.System.CreatedDate = createdDate
+		// A setup row can be newer than the method's independently initialized clock.
+		now := vm.fakeNow.UTC().Truncate(time.Second)
+		if previous, err := parsePlatformDatetimeText(record.System.SystemModstamp); err != nil || now.After(previous) {
+			record.System.SystemModstamp = now.Format(time.RFC3339)
+		}
 		object.PutRecord(storedID, record)
 		vm.Org.Objects[objectName] = object
 		return Null, nil
@@ -3477,6 +3699,8 @@ func (vm *VM) executeSOSLSource(raw string, execResult *Result, accessLevel Valu
 	return result, nil
 }
 
+const soslIndexedGroupLimit = 250
+
 func (vm *VM) executeSOSLQuery(query sosl.Query, accessLevel Value) ([]soslResultGroup, error) {
 	if !isDatabaseAccessLevelValue(accessLevel) {
 		accessLevel = vm.defaultAccessLevel()
@@ -3510,6 +3734,7 @@ func (vm *VM) executeSOSLQuery(query sosl.Query, accessLevel Value) ([]soslResul
 		rows := List()
 		rows.Type = "List<" + specObjectName + ">"
 		var virtualRecords map[storage.ID]storage.Record
+		capped := !vm.fixedSearchResultsSet && soslIndexedGroupCapped(query, spec, specObjectName)
 		if vm.Org != nil {
 			matcherBoundary := query.MatchUnsupported
 			expression := query.Expression
@@ -3517,7 +3742,7 @@ func (vm *VM) executeSOSLQuery(query sosl.Query, accessLevel Value) ([]soslResul
 				// Alone or beside another object (sosl_search_matrix op_doc, doc_*).
 				expression = sosl.ImplicitOr(expression)
 			}
-			records, err := vm.soslRecordsForSpec(spec, specObjectName, query.Terms, expression, query.Scope, query.PricebookID, accessLevel, matcherBoundary)
+			records, err := vm.soslRecordsForSpec(spec, specObjectName, query.Terms, expression, query.Scope, query.PricebookID, accessLevel, matcherBoundary, capped)
 			if err != nil {
 				return nil, err
 			}
@@ -3563,10 +3788,10 @@ func (vm *VM) executeSOSLQuery(query sosl.Query, accessLevel Value) ([]soslResul
 		sortSOSLRows(rows, spec.OrderBy)
 		applySOSLReturningOffset(&rows, spec)
 		limit := min(len(rows.List), groupLimits[i])
-		if !vm.fixedSearchResultsSet && soslIndexedGroupCapped(query, spec, specObjectName) {
+		if capped {
 			// Fixed results use the full quota. Indexed groups each
 			// returned at most 250 rows.
-			limit = min(limit, 250)
+			limit = min(limit, soslIndexedGroupLimit)
 		}
 		rows.List = rows.List[:limit]
 		// R141/R143/R144/R164 prove empty-result acceptance. Captured rows
@@ -3601,7 +3826,7 @@ func soslFieldSet(spec sosl.ReturningObject) map[string]bool {
 	return fields
 }
 
-func (vm *VM) soslRecordsForSpec(spec sosl.ReturningObject, objectName string, patterns []sosl.SearchTerm, expression *sosl.SearchExpression, scope sosl.SearchScope, pricebookID string, accessLevel Value, matcherBoundary string) ([]storage.Record, error) {
+func (vm *VM) soslRecordsForSpec(spec sosl.ReturningObject, objectName string, patterns []sosl.SearchTerm, expression *sosl.SearchExpression, scope sosl.SearchScope, pricebookID string, accessLevel Value, matcherBoundary string, capped bool) ([]storage.Record, error) {
 	if vm == nil || vm.Org == nil {
 		return nil, nil
 	}
@@ -3720,7 +3945,34 @@ func (vm *VM) soslRecordsForSpec(spec sosl.ReturningObject, objectName string, p
 		}
 		records = append(records, record)
 	}
+	if (!capped || len(records) <= soslIndexedGroupLimit) && len(spec.OrderBy) == 0 && (scope == sosl.SearchScopeAll || scope == sosl.SearchScopeName) &&
+		(databaseAccessLevelSecurityMode(accessLevel) != "USER_MODE" || vm.currentUserFieldPermissionWithScope(objectName, "Name", "isAccessible", accessLevelPermissionSetID(accessLevel))) &&
+		soslTiedNameHits(records, expression) {
+		// Small tied groups rank newest first before LIMIT (sosl_fidelity/org.tsv:154).
+		// Overflowing index groups keep their original survivors (sosl_index_cap/org.tsv:7).
+		slices.Reverse(records)
+	}
 	return records, nil
+}
+
+// The indexed controls have a single occurrence of the search word at the
+// start of each name and the same number of words per name. They establish a
+// tie-break for those hits. Other relevance scores are outside this capture.
+func soslTiedNameHits(records []storage.Record, expression *sosl.SearchExpression) bool {
+	if len(records) < 2 || expression == nil || expression.Operator != "TERM" || expression.Term.Prefix || !soslNameWord.MatchString(expression.Term.Text) {
+		return false
+	}
+	term := strings.ToLower(expression.Term.Text)
+	wordCount := 0
+	for _, record := range records {
+		name, _ := record.GetField("Name")
+		words := strings.Fields(strings.ToLower(name.String))
+		if len(words) == 0 || words[0] != term || slices.Contains(words[1:], term) || (wordCount != 0 && len(words) != wordCount) {
+			return false
+		}
+		wordCount = len(words)
+	}
+	return true
 }
 
 // soslHasCandidates reports whether the search has hits for objectName before
@@ -4003,7 +4255,7 @@ func soslFieldTextMatches(text string, term sosl.SearchTerm, scope sosl.SearchSc
 	case term.NameWordGlob && scope != sosl.SearchScopeName:
 		return soslWordGlobMatches(text, term.Text, false)
 	}
-	if text != "" && scope == sosl.SearchScopeName && (term.NameWordGlob || term.Prefix && soslNameWord.MatchString(term.Text)) {
+	if !term.Quoted && text != "" && scope == sosl.SearchScopeName && (term.NameWordGlob || soslNameWord.MatchString(term.Text)) {
 		if !soslNameWords.MatchString(text) {
 			if term.NameWordGlob {
 				return false, unsupportedCallError("SOSL wildcard index matching")
@@ -4027,7 +4279,9 @@ func soslFieldTextMatches(text string, term sosl.SearchTerm, scope sosl.SearchSc
 				if prefix, _ := path.Match(pattern+"*", word); prefix {
 					return false, unsupportedCallError("SOSL wildcard index matching")
 				}
-			} else if strings.HasPrefix(word, pattern) {
+			} else if strings.HasPrefix(word, pattern) || (!term.Prefix && pattern == word+"s") {
+				// A plain term matches a word prefix or the complete singular
+				// of a regular plural (sosl_name_tokens/org.tsv:122,124,136,142).
 				return true, nil
 			}
 		}
@@ -5088,8 +5342,10 @@ func (vm *VM) parentRelationshipNameForField(definition storage.ObjectDefinition
 	return "", false
 }
 
+// The relationship key follows describe's field name, so a subscriber lookup
+// and its packaged twin keep distinct relationships inside a managed caller.
 func (vm *VM) parentRelationshipNameForReferenceField(definition storage.ObjectDefinition, field storage.Field) string {
-	describeName := vm.describeFieldName(field.APIName)
+	describeName := vm.describeFieldNameOn(definition.APIName, field.APIName)
 	if strings.HasSuffix(describeName, "__c") {
 		return strings.TrimSuffix(describeName, "__c") + "__r"
 	}
@@ -5800,7 +6056,7 @@ func (vm *VM) capturedEventSubscriberCount(query soql.Query) bool {
 		return false
 	}
 	version := vm.currentSourceExecutionPolicy().APIVersion
-	if version != "62.0" && version != "67.0" {
+	if !(apexversion.Range{Since: 50, Until: 69}).Allows(version) {
 		return false
 	}
 	entry := vm.testExecutionEntry
@@ -5831,7 +6087,7 @@ func (vm *VM) capturedEventSubscriberCount(query soql.Query) bool {
 		!strings.EqualFold(vm.currentUserInfoField("UserType", ""), "AutomatedProcess") {
 		return false
 	}
-	return vm.capturedEventSubscriberParentCount(query)
+	return vm.capturedEventSubscriberParentCount(query, version)
 }
 
 // capturedEventParent identifies the single publisher-owned record named by the
@@ -5869,7 +6125,7 @@ func (vm *VM) capturedEventParent(object string) (storage.ID, bool) {
 // by Id in event_trigger_parent_visibility/org.tsv:2-3 and the second record
 // in event_subscriber_unrelated_visibility/org.tsv:2-3. Other shapes retain
 // their existing sharing behavior.
-func (vm *VM) capturedEventSubscriberParentCount(query soql.Query) bool {
+func (vm *VM) capturedEventSubscriberParentCount(query soql.Query, version string) bool {
 	where := query.Where
 	if where == nil || where.Not || len(where.And) != 0 || len(where.Or) != 0 ||
 		!strings.EqualFold(where.Field, "Id") || where.Op != "=" || where.Range ||
@@ -5886,6 +6142,10 @@ func (vm *VM) capturedEventSubscriberParentCount(query soql.Query) bool {
 	}
 	target := storage.ID(storageValueIDText(where.Value))
 	if !storage.IDsEqual(parent, target) {
+		// The independent unrelated-parent fixture covers these two APIs.
+		if version != "62.0" && version != "67.0" {
+			return false
+		}
 		event := vm.triggerGlobals["Trigger.new"].List[0]
 		for _, publication := range vm.testContext.eventParentPublishedIDs {
 			if storage.IDsEqual(publication.ID, storage.ID(stringField(event, "Id"))) && publication.AccessLevelRoute {
@@ -6412,11 +6672,9 @@ func capturedCaseLeadPublicEditModel(model string) bool {
 	return strings.EqualFold(model, "ReadWrite") || strings.EqualFold(model, "ReadWriteTransfer")
 }
 
-// partnerLeadPrivateExternalDefault is the named and with-sharing test shape
-// captured in partner_lead_external_default/org.tsv:2-3 and
-// partner_lead_manual_read/org.tsv:2-3, partner_lead_transfer_default/org.tsv:2-3,
-// and partner_lead_transfer_manual_read/org.tsv:2-3
-// (APIs 62.0 and 67.0).
+// partnerLeadPrivateExternalDefault handles the external Lead default for the
+// partner reader. The manual Read and access-mode fixtures cover this Apex
+// test path at APIs 50.0 through 68.0.
 func (vm *VM) partnerLeadPrivateExternalDefault(objectName string) bool {
 	if !strings.EqualFold(objectName, "Lead") {
 		return false
@@ -6519,7 +6777,8 @@ func (vm *VM) partnerLeadPrivateExternalDefaultForNamedAccess(objectName, actorI
 	if vm.testContext != nil {
 		profile = vm.currentUserProfileName(vm.testContext.CurrentUser)
 	}
-	supportedAPI := api == "62.0" || api == "67.0" || (api == "68.0" && vm.testContext != nil && vm.Org.HasFeature("Communities")) ||
+	supportedAPI := api == "62.0" || api == "67.0" ||
+		(vm.testContext != nil && (apexversion.Range{Since: 50, Until: 69}).Allows(api) && vm.Org.HasFeature("Communities")) ||
 		(actorID != "" && vm.capturedPartnerVisualforce59())
 	if !supportedAPI || profile != "Partner Community User" || !vm.profileHasLicenseKey(profileID, "PID_Partner_Community") || !strings.EqualFold(vm.currentUserInfoField("UserType", ""), "PowerPartner") {
 		return false
@@ -6563,7 +6822,8 @@ func (vm *VM) partnerLeadPrivateExternalDefaultForNamedAccess(objectName, actorI
 			return false
 		}
 	}
-	if api == "59.0" && len(shares) != 1 {
+	// The API 59 Visualforce controller capture requires an existing share.
+	if actorID != "" && api == "59.0" && len(shares) != 1 {
 		return false
 	}
 	return true
@@ -7729,8 +7989,7 @@ func (vm *VM) soslEntityDefinitionRecords(spec sosl.ReturningObject, patterns []
 	// The rows derive from every object the org holds, so a lazy org
 	// completes its spread first.
 	vm.materializeLazyStandardSpread()
-	view := soql.VirtualSchemaView(*vm.Org)
-	state, ok := view.Objects["EntityDefinition"]
+	state, ok := soql.VirtualEntityDefinitionView(*vm.Org)["EntityDefinition"]
 	if !ok {
 		return nil, nil
 	}

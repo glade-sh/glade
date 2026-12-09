@@ -51,8 +51,9 @@ func TestValuePersistedCacheMatchesParent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	// The cache payload includes the gob descriptor for the org metadata registry.
 	valueHash, cacheHash := fmt.Sprintf("%x", sha256.Sum256(buffer.Bytes())), fmt.Sprintf("%x", sha256.Sum256(data))
-	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "43f007053c7cb62b177db3f357c62354a4c73540a8c25e33ab1516e502699ed5" {
+	if valueHash != "44685425f08834dc2b3ef8c9d9d72ba9f4001df0747dd9af05711a0efe0b4f95" || cacheHash != "3856cab92c1d6cc48a05ce29eeda2c965ca46acf751ece1012bd176ed0342430" {
 		t.Fatalf("parent byte digests: gob=%s cache=%s", valueHash, cacheHash)
 	}
 }

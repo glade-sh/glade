@@ -1,0 +1,18 @@
+@IsTest private class DeliveryLocalVERSION {
+private static CartExtension.CartDeliveryGroup loaded(Boolean populated) {
+        Account buyer=new Account(Name='Delivery buyer'); insert buyer;
+        WebStore shop=new WebStore(Name='Delivery shop'); insert shop;
+        WebCart basket=new WebCart(Name='Delivery basket',AccountId=buyer.Id,WebStoreId=shop.Id,Status='Checkout'); insert basket;
+        CartDeliveryGroup data=new CartDeliveryGroup(Name='Delivery group',CartId=basket.Id);
+        if (populated) { data.DeliverToCountry='US'; data.DeliverToState='WA'; } insert data;
+        insert new CartItem(Name='Line',CartId=basket.Id,CartDeliveryGroupId=data.Id,Quantity=1,Type='Product');
+        return CartExtension.CartTestUtil.getCart(basket.Id).getCartDeliveryGroups().get(0);
+    }
+private static CartExtension.CartDeliveryGroup saved; private static String passed(CartExtension.CartDeliveryGroup value) {return value.getDeliverToAddress().getState();}
+    @IsTest static void observe() {
+CartExtension.CartDeliveryGroup local=loaded(true); saved=local; System.Address address=local.getDeliverToAddress();
+        String value=local.getDeliverToAddress().getState()+'|'+saved.getDeliverToAddress().getState()+'|'+passed(local);
+        System.assertEquals(null,loaded(false).getDeliverToAddress());
+        System.assert(false, 'OBS|' + address.getState()+'|'+value);
+    }
+}

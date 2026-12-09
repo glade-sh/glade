@@ -105,7 +105,7 @@ func TestSetupInsertRowRefusalClassification(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			machine.currentMethod.APIVersion = tc.api
-			refusals, remaining := machine.setupInsertRowRefusals(tc.op, tc.records, tc.allOrNone, false)
+			refusals, remaining := machine.setupInsertRowRefusals(tc.op, tc.records, tc.allOrNone, false, "SYSTEM_MODE")
 			if len(refusals) != len(tc.wantRefused) || remaining != tc.wantRemaining {
 				t.Fatalf("row refusals = %+v remaining %d, want %v remaining %d", refusals, remaining, tc.wantRefused, tc.wantRemaining)
 			}
@@ -137,6 +137,38 @@ func TestSetupInsertRowRefusalClassification(t *testing.T) {
 				t.Errorf("list refusal = %q partial %v err %v, want %q raises %v", message, partialRow, err, tc.wantMessage, tc.wantRaises)
 			}
 		})
+	}
+}
+
+// NATIVE setup_insert_row_refusal/org.tsv:99,105,109 and :122,128,132.
+// The saved and anonymous default-mode rows bracket the same API 52/53
+// boundary as the explicit user-mode insert in PIUserW-istest.
+func TestProfilePartialInsertRefusalMessageByAPIModeAndRoute(t *testing.T) {
+	const short = "DML not allowed on Profile"
+	const long = "DML operation INSERT not allowed on Profile"
+	for _, tc := range []struct {
+		api, mode string
+		anonymous bool
+		want      string
+	}{
+		{"52.0", "USER_MODE", false, long},
+		{"52.0", "SYSTEM_MODE", false, short},
+		{"52.0", "SYSTEM_MODE", true, long},
+		{"53.0", "USER_MODE", false, short},
+		{"53.0", "SYSTEM_MODE", false, short},
+		{"53.0", "SYSTEM_MODE", true, short},
+	} {
+		machine := New(nil)
+		machine.currentMethod.APIVersion = tc.api
+		if tc.anonymous {
+			machine.SetToolingExecuteAnonymous(true)
+		} else {
+			machine.EnableTestContext()
+		}
+		msg, refused := machine.setupInsertRowDMLMessage("Profile", tc.mode)
+		if !refused || msg != tc.want {
+			t.Errorf("API %s %s anonymous=%v: refused=%v message=%q, want %q", tc.api, tc.mode, tc.anonymous, refused, msg, tc.want)
+		}
 	}
 }
 

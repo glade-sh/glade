@@ -3,6 +3,7 @@ package vm
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -29,13 +30,19 @@ func TestJSONGeneratorClosedNativeAnonymous(t *testing.T) {
 	for _, row := range read("cases.tsv")[1:] {
 		bodies[row[0]] = row[1]
 	}
-	count := 0
+	seen := map[string]map[string]bool{}
 	for _, row := range read("org.tsv")[1:] {
 		if row[1] != "anonymous" {
 			continue
 		}
-		count++
 		api, id, native := row[0], row[2], row[3]
+		if seen[api] == nil {
+			seen[api] = map[string]bool{}
+		}
+		if seen[api][id] {
+			t.Fatalf("duplicate native anonymous case %s at %s", id, api)
+		}
+		seen[api][id] = true
 		t.Run(api+"/"+id, func(t *testing.T) {
 			body, ok := bodies[id]
 			if !ok {
@@ -65,7 +72,10 @@ func TestJSONGeneratorClosedNativeAnonymous(t *testing.T) {
 			}
 		})
 	}
-	if count != 75 {
-		t.Fatalf("anonymous native rows=%d, want 75", count)
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		if got := len(seen[api]); got != 25 {
+			t.Fatalf("API %s anonymous native rows=%d, want 25", api, got)
+		}
 	}
 }

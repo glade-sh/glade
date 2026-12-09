@@ -5,6 +5,8 @@ import (
 	"strings"
 	"testing"
 	"unicode"
+
+	"github.com/glade-sh/glade/internal/project"
 )
 
 // The inputs are the independently captured 68 object and field observations.
@@ -103,5 +105,47 @@ func TestStandardAPI68DescribeProfileIgnoresPlainObjectMarker(t *testing.T) {
 		if profile, ok := StandardAPI68DescribeProfile(features); !ok || profile != "P0" {
 			t.Fatalf("StandardAPI68DescribeProfile(%v) = %q, %v; want P0", features, profile, ok)
 		}
+	}
+}
+
+func TestDeveloperOrdersPreservesCapturedProfiles(t *testing.T) {
+	features := []string{project.StandardFieldEditionDeveloper, project.DeveloperOrdersShape}
+	for _, get := range []func([]string) (string, bool){StandardAPI68DescribeProfile, StandardDescribeCaptureProfile} {
+		if got, ok := get(features); !ok || got != "P0" {
+			t.Errorf("Orders setting selected %q, want existing Developer profile P0", got)
+		}
+	}
+	if !capturedProfileInventoryShape(features) || !standardFeaturePicklistValuesApply(canonicalFeatureSignature(features)) {
+		t.Fatal("Orders setting changed Developer profile or picklist eligibility")
+	}
+	org := NewOrgState()
+	ApplyProjectOrgShape(&org, features)
+	if !org.HasDeveloperOrdersShape() {
+		t.Fatal("project Orders setting missing from runtime")
+	}
+	ApplyOrgShape(&org, []string{"MultiCurrency"})
+	if org.HasDeveloperOrdersShape() {
+		t.Fatal("an additional org feature retained eligibility for the captured Orders shape")
+	}
+	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper})
+	if org.HasFeature(project.DeveloperOrdersShape) {
+		t.Fatal("replacing the project shape retained the prior Orders setting")
+	}
+}
+
+func TestDeveloperOrdersReplacesPlainDescribeShape(t *testing.T) {
+	plain := []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape}
+	orders := []string{project.StandardFieldEditionDeveloper, project.DeveloperOrdersShape}
+	org := sourceSpreadLazyOrg(plain)
+	if !org.HasFeature(project.PlainDeveloperDescribeShape) || org.HasDeveloperOrdersShape() {
+		t.Fatalf("initial shape = %v, want plain Developer", org.Features)
+	}
+	ApplyProjectOrgShape(&org, orders)
+	if org.HasFeature(project.PlainDeveloperDescribeShape) || !org.HasDeveloperOrdersShape() {
+		t.Fatalf("shape after switching to Orders = %v, want Orders Developer", org.Features)
+	}
+	ApplyProjectOrgShape(&org, plain)
+	if !org.HasFeature(project.PlainDeveloperDescribeShape) || org.HasDeveloperOrdersShape() {
+		t.Fatalf("shape after switching back = %v, want plain Developer", org.Features)
 	}
 }

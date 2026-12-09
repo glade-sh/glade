@@ -1,0 +1,79 @@
+api	route	cleanup	boundary	deleted_ms	attempt_ms	cleanup_finish_ms	update_finish_ms	outcome
+67.0	live-future	retained	retained		8000		8021	success
+67.0	live-future	deleted	overlap	3008	8000	9592	9728	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+67.0	live-future	purge	overlap	3388	8000	9388	9507	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+67.0	live-future	rollback	overlap	2168	8000	8169	8188	success
+68.0	live-future	retained	retained		8000		8031	success
+68.0	live-future	deleted	overlap	2914	8000	8914	9039	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+68.0	live-future	purge	overlap	3200	8000	9200	9311	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+68.0	live-future	rollback	overlap	2858	8000	8859	8876	success
+65.0	live-future	retained	retained		8000		8026	success
+65.0	live-future	deleted	overlap	2707	8000	8707	8842	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+65.0	live-future	purge	overlap	3325	8000	9325	9448	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+65.0	live-future	rollback	overlap	2862	8000	8864	8889	success
+66.0	live-future	retained	retained		8165		8198	success
+66.0	live-future	deleted	overlap	3005	8000	9005	9123	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+66.0	live-future	purge	overlap	3145	8000	9145	9524	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+66.0	live-future	rollback	overlap	2568	8000	8569	8592	success
+50.0	live-future	retained	retained		8000		8023	success
+50.0	live-future	deleted	overlap	3326	8000	9326	9493	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+50.0	live-future	purge	overlap	3979	8000	9979	10104	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+50.0	live-future	rollback	overlap	3265	8000	9266	9290	success
+51.0	live-future	retained	retained		8000		8030	success
+51.0	live-future	deleted	overlap	5014	8000	11014	11118	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+51.0	live-future	purge	overlap	2200	8000	8200	8318	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+51.0	live-future	rollback	overlap	3140	8000	9142	9162	success
+52.0	live-future	retained	retained		8000		8027	success
+52.0	live-future	deleted	overlap	6532	8000	12532	12660	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+52.0	live-future	purge	overlap	6446	8444	12479	12627	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+52.0	live-future	rollback	overlap	5297	8000	11298	11313	success
+53.0	live-future	retained	retained		8000		8027	success
+53.0	live-future	deleted	overlap	3642	8146	9642	9750	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+53.0	live-future	purge	overlap	3159	8000	9159	9303	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+53.0	live-future	rollback	overlap	3156	8000	9157	9172	success
+54.0	live-future	retained	retained		8000		8024	success
+54.0	live-future	deleted	overlap	3434	8000	9434	9556	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+54.0	live-future	purge	overlap	3309	8233	9309	9420	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+54.0	live-future	rollback	overlap	2392	8000	8394	8414	success
+55.0	live-future	retained	retained		8000		8018	success
+55.0	live-future	deleted	overlap	2891	8000	8891	9016	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+55.0	live-future	purge	overlap	4298	8000	10298	10442	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+55.0	live-future	rollback	overlap	6059	8000	12061	12082	success
+56.0	live-future	retained	retained		8000		8018	success
+56.0	live-future	deleted	before-delete	8458	8000	14458	14558	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+56.0	live-future	deleted	before-delete	8023	8000	14023	14153	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+56.0	live-future	deleted	overlap	3597	8000	9597	9718	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+56.0	live-future	purge	overlap	5326	8000	11326	11431	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+56.0	live-future	rollback	overlap	4259	8000	10260	10284	success
+57.0	live-future	retained	retained		8000		8020	success
+57.0	live-future	deleted	overlap	3622	8000	10074	10216	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+57.0	live-future	purge	overlap	3170	8000	9170	9257	System.SecurityException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+57.0	live-future	rollback	overlap	4919	8000	10920	10945	success
+58.0	live-future	retained	retained		8000		8019	success
+58.0	live-future	deleted	overlap	6662	8000	12662	12782	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+58.0	live-future	purge	overlap	5219	8000	11219	11338	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+58.0	live-future	rollback	overlap	4287	8000	10288	10301	success
+59.0	live-future	retained	retained		8000		8031	success
+59.0	live-future	deleted	overlap	7647	8000	13647	13774	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+59.0	live-future	purge	overlap	6286	8000	12286	12400	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+59.0	live-future	rollback	overlap	7127	8000	13128	13143	success
+60.0	live-future	retained	retained		8000		8033	success
+60.0	live-future	deleted	overlap	7850	8000	13850	14132	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+60.0	live-future	purge	overlap	6070	8000	12070	12191	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+60.0	live-future	rollback	overlap	4846	8000	11986	12007	success
+61.0	live-future	retained	retained		8000		8024	success
+61.0	live-future	deleted	overlap	4448	8000	10448	10569	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+61.0	live-future	purge	overlap	3676	8000	9676	9819	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+61.0	live-future	rollback	overlap	3439	8010	9440	9462	success
+62.0	live-future	retained	retained		8000		8021	success
+62.0	live-future	deleted	overlap	3105	8000	9105	9227	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+62.0	live-future	purge	overlap	2754	8000	8754	8901	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+62.0	live-future	rollback	overlap	4446	8000	10447	10471	success
+63.0	live-future	retained	retained		8000		8021	success
+63.0	live-future	deleted	overlap	2855	8000	8855	8967	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+63.0	live-future	purge	overlap	3921	8000	9921	10010	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+63.0	live-future	rollback	overlap	3872	8000	9873	9895	success
+64.0	live-future	retained	retained		8000		8019	success
+64.0	live-future	deleted	overlap	4382	8000	10382	10468	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+64.0	live-future	purge	overlap	3536	8000	9536	9646	System.DmlException|Update failed. First exception on row 0 with id <recordId>; first error: INVALID_ID_FIELD, invalid record id: []
+64.0	live-future	rollback	overlap	2330	8000	8331	8353	success

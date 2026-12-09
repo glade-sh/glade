@@ -84,7 +84,7 @@ type ApexDescribeFieldMap struct {
 }
 
 func (m ApexDescribeFieldMap) HasObservations() bool {
-	return len(m.Order) != 0 || len(m.Presence) != 0
+	return len(m.CatalogOrder) != 0 || len(m.Order) != 0 || len(m.Presence) != 0
 }
 
 // CapturedApexDescribeOrder reads the saved-test field-map observations.

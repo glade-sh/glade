@@ -1,0 +1,8 @@
+2026-12-02 UTC. The original 12 rows at 59.0 and 67.0 are retained.
+One fresh scratch org supplied 102 additional Metadata API deployment results.
+Versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Six separate Standard Profile deployments per version used cases.tsv and project/src.
+Each deploy included R378Cls, R378Page and the profile entries from the citing test.
+Project source API, class and page metadata and deployment API matched each row.
+Salesforce CLI and its source-deploy-retrieve library supplied terminal Metadata API deployment results.
+Verified deletion of the shared scratch org: active Dev Hub record count 1 to 0, local target removed.

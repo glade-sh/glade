@@ -20,9 +20,10 @@ func TestPaginationQualifiedCallsNativeConformance(t *testing.T) {
 	if len(rows) != 46 {
 		t.Fatalf("expected 46 native rows, got %d", len(rows))
 	}
-	for _, row := range rows {
+	for i, row := range rows {
 		id, api, want := row[0], row[1], "G3OUT="+row[5]
 		t.Run(id+"/"+api, func(t *testing.T) {
+			t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", id, dir, i+2, row[2], api)
 			class, ok := classes[id]
 			if !ok {
 				t.Fatalf("unexpected probe %q", id)

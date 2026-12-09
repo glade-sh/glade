@@ -25,7 +25,7 @@ func TestProjectReportRunNative(t *testing.T) {
 		}
 	}
 	for _, api := range []string{"62.0", "67.0"} {
-		for _, route := range []string{"anonymous", "test", "isolated"} {
+		for _, route := range []string{"anonymous", "test", "isolated", "host"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				root := t.TempDir()
 				writeVMTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -68,8 +68,11 @@ func TestProjectReportRunNative(t *testing.T) {
 					t.Fatal("missing report")
 				}
 				machine := New(nil)
+				if route == "host" {
+					defer machine.BeginReportTransaction()()
+				}
 				machine.SetOrg(&org)
-				if route != "anonymous" {
+				if route == "test" || route == "isolated" {
 					machine.EnableTestContext()
 					machine.SetTestSeeAllData(route == "test")
 				}
@@ -86,12 +89,26 @@ for(Integer i=0;i<results.size();i++) {
  System.assertEquals(%d,results[i].getFactMap().get('T!T').getAggregates()[0].getValue());
  System.assertEquals(i==2 || i==5 || i==7,results[i].getHasDetailRows());
 }`, reportID, capturedCount)
-				program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
-				if err != nil {
-					t.Fatal(err)
+				run := func(source string) Result {
+					t.Helper()
+					program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+					if err != nil {
+						t.Fatal(err)
+					}
+					result, err := machine.Execute(program)
+					if err != nil {
+						t.Fatal(err)
+					}
+					return result
 				}
-				if _, err = machine.Execute(program); err != nil {
-					t.Fatal(err)
+				run(source)
+				if route == "host" {
+					const render = "Blob pdf = Blob.toPdf('same');"
+					first := run(render).Vars["pdf"].Fields["value"].Text
+					second := run(render).Vars["pdf"].Fields["value"].Text
+					if first == second || len(first) != len(second) {
+						t.Fatal("renders in one host transaction must produce equal-sized, byte-distinct PDFs")
+					}
 				}
 			})
 		}

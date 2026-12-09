@@ -1,0 +1,2 @@
+Same live Enterprise scratch org as g2p_cart_state, with B2BCommerce and Communities enabled.
+SF CLI metadata deployment submitted the exact CommerceProbe class name, wrapper definition and String-returning state expression from TestNestedCartDeliveryStateInferenceBoundedWork at each recorded depth and API. The metadata and transport used the same API version. Each row preserves the deployment compiler result.

@@ -149,3 +149,803 @@ api	route	case	outcome
 68.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1879930454-209239 (-1200062043) (-1200062043)
 68.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 537041605-181276 (-1562153010) (-1562153010)
 68.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 2130156698-275055 (-1129555526) (-1129555526)
+50.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+50.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578276 (-870568146) (-870568146)
+50.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1467274 (2040422357) (2040422357)
+50.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549456 (1669109261) (1669109261)
+50.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465662 (1201742446) (1201742446)
+50.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2665815 (-2035545945) (-2035545945)
+50.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1467273 (532011906) (532011906)
+50.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465661 (-1479444175) (-1479444175)
+50.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549457 (39064861) (39064861)
+50.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+50.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+50.0	anonymous	closed_read_control	accepted
+50.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578278 (242933162) (242933162)
+50.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-720896 (-66952946) (-66952946)
+50.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1526823 (1371344932) (1371344932)
+50.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2665993 (-1556188861) (-1556188861)
+50.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549458 (-870568146) (-870568146)
+50.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+50.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+50.0	anonymous	open_write_control	accepted
+50.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+50.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8568 (-213573478) (-213573478)
+50.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8569 (-1336648444) (-1336648444)
+50.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8570 (-1744643145) (-1744643145)
+50.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8571 (-557526838) (-557526838)
+50.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8572 (-1154254672) (-1154254672)
+50.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8573 (507501014) (507501014)
+50.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8574 (-803610399) (-803610399)
+50.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8575 (-680834672) (-680834672)
+50.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+50.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+50.0	isTest	closed_read_control	accepted
+50.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8576 (25705248) (25705248)
+50.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8577 (126938116) (126938116)
+50.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8578 (997264673) (997264673)
+50.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8579 (-1386060875) (-1386060875)
+50.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8580 (-213573478) (-213573478)
+50.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+50.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+50.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+50.0	isTest	open_write_control	accepted
+51.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+51.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2667591 (-870568146) (-870568146)
+51.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527198 (2040422357) (2040422357)
+51.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1155480 (1669109261) (1669109261)
+51.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1155482 (1201742446) (1201742446)
+51.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874092 (-2035545945) (-2035545945)
+51.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2667685 (532011906) (532011906)
+51.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2667570 (-1479444175) (-1479444175)
+51.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578523 (39064861) (39064861)
+51.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+51.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+51.0	anonymous	closed_read_control	accepted
+51.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1467824 (242933162) (242933162)
+51.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465705 (-66952946) (-66952946)
+51.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465704 (1371344932) (1371344932)
+51.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1155483 (-1556188861) (-1556188861)
+51.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874090 (-870568146) (-870568146)
+51.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+51.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+51.0	anonymous	open_write_control	accepted
+51.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+51.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549988 (-213573478) (-213573478)
+51.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549989 (-1336648444) (-1336648444)
+51.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549990 (-1744643145) (-1744643145)
+51.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549991 (-557526838) (-557526838)
+51.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549992 (-1154254672) (-1154254672)
+51.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549993 (507501014) (507501014)
+51.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549994 (-803610399) (-803610399)
+51.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549995 (-680834672) (-680834672)
+51.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+51.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+51.0	isTest	closed_read_control	accepted
+51.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549996 (25705248) (25705248)
+51.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549997 (126938116) (126938116)
+51.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549998 (997264673) (997264673)
+51.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1549999 (-1386060875) (-1386060875)
+51.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550000 (-213573478) (-213573478)
+51.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+51.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+51.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+51.0	isTest	open_write_control	accepted
+52.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+52.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2667708 (-870568146) (-870568146)
+52.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874110 (2040422357) (2040422357)
+52.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495732 (1669109261) (1669109261)
+52.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495773 (1201742446) (1201742446)
+52.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1155729 (-2035545945) (-2035545945)
+52.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527203 (532011906) (532011906)
+52.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465715 (-1479444175) (-1479444175)
+52.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874104 (39064861) (39064861)
+52.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+52.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+52.0	anonymous	closed_read_control	accepted
+52.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1155680 (242933162) (242933162)
+52.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1468161 (-66952946) (-66952946)
+52.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2667707 (1371344932) (1371344932)
+52.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-721755 (-1556188861) (-1556188861)
+52.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874105 (-870568146) (-870568146)
+52.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+52.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+52.0	anonymous	open_write_control	accepted
+52.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+52.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550004 (-213573478) (-213573478)
+52.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550005 (-1336648444) (-1336648444)
+52.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550006 (-1744643145) (-1744643145)
+52.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550007 (-557526838) (-557526838)
+52.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550008 (-1154254672) (-1154254672)
+52.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550009 (507501014) (507501014)
+52.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550010 (-803610399) (-803610399)
+52.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550011 (-680834672) (-680834672)
+52.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+52.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+52.0	isTest	closed_read_control	accepted
+52.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550012 (25705248) (25705248)
+52.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550013 (126938116) (126938116)
+52.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550014 (997264673) (997264673)
+52.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550015 (-1386060875) (-1386060875)
+52.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550016 (-213573478) (-213573478)
+52.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+52.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+52.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+52.0	isTest	open_write_control	accepted
+53.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+53.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465724 (-870568146) (-870568146)
+53.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465729 (2040422357) (2040422357)
+53.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-722222 (1669109261) (1669109261)
+53.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578683 (1201742446) (1201742446)
+53.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527393 (-2035545945) (-2035545945)
+53.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550022 (532011906) (532011906)
+53.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527388 (-1479444175) (-1479444175)
+53.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-722372 (39064861) (39064861)
+53.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+53.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+53.0	anonymous	closed_read_control	accepted
+53.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495832 (242933162) (242933162)
+53.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527392 (-66952946) (-66952946)
+53.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550017 (1371344932) (1371344932)
+53.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8613 (-1556188861) (-1556188861)
+53.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874122 (-870568146) (-870568146)
+53.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+53.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+53.0	anonymous	open_write_control	accepted
+53.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+53.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8629 (-213573478) (-213573478)
+53.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8630 (-1336648444) (-1336648444)
+53.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8631 (-1744643145) (-1744643145)
+53.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8632 (-557526838) (-557526838)
+53.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8633 (-1154254672) (-1154254672)
+53.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8634 (507501014) (507501014)
+53.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8635 (-803610399) (-803610399)
+53.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8636 (-680834672) (-680834672)
+53.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+53.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+53.0	isTest	closed_read_control	accepted
+53.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8637 (25705248) (25705248)
+53.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8638 (126938116) (126938116)
+53.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8639 (997264673) (997264673)
+53.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8640 (-1386060875) (-1386060875)
+53.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8641 (-213573478) (-213573478)
+53.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+53.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+53.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+53.0	isTest	open_write_control	accepted
+54.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+54.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465746 (-870568146) (-870568146)
+54.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465748 (2040422357) (2040422357)
+54.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723074 (1669109261) (1669109261)
+54.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723079 (1201742446) (1201742446)
+54.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8645 (-2035545945) (-2035545945)
+54.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578715 (532011906) (532011906)
+54.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2668490 (-1479444175) (-1479444175)
+54.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495908 (39064861) (39064861)
+54.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+54.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+54.0	anonymous	closed_read_control	accepted
+54.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723077 (242933162) (242933162)
+54.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495910 (-66952946) (-66952946)
+54.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465745 (1371344932) (1371344932)
+54.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8646 (-1556188861) (-1556188861)
+54.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1468969 (-870568146) (-870568146)
+54.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+54.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+54.0	anonymous	open_write_control	accepted
+54.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+54.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669255 (-213573478) (-213573478)
+54.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669256 (-1336648444) (-1336648444)
+54.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669257 (-1744643145) (-1744643145)
+54.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669258 (-557526838) (-557526838)
+54.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669259 (-1154254672) (-1154254672)
+54.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669261 (507501014) (507501014)
+54.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669262 (-803610399) (-803610399)
+54.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669263 (-680834672) (-680834672)
+54.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+54.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+54.0	isTest	closed_read_control	accepted
+54.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669264 (25705248) (25705248)
+54.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669265 (126938116) (126938116)
+54.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669267 (997264673) (997264673)
+54.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669268 (-1386060875) (-1386060875)
+54.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669270 (-213573478) (-213573478)
+54.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+54.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+54.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+54.0	isTest	open_write_control	accepted
+55.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+55.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465761 (-870568146) (-870568146)
+55.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669336 (2040422357) (2040422357)
+55.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527593 (1669109261) (1669109261)
+55.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723163 (1201742446) (1201742446)
+55.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8660 (-2035545945) (-2035545945)
+55.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8661 (532011906) (532011906)
+55.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527592 (-1479444175) (-1479444175)
+55.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578789 (39064861) (39064861)
+55.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+55.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+55.0	anonymous	closed_read_control	accepted
+55.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723161 (242933162) (242933162)
+55.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527594 (-66952946) (-66952946)
+55.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495917 (1371344932) (1371344932)
+55.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874156 (-1556188861) (-1556188861)
+55.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1155943 (-870568146) (-870568146)
+55.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+55.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+55.0	anonymous	open_write_control	accepted
+55.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+55.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578797 (-213573478) (-213573478)
+55.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578798 (-1336648444) (-1336648444)
+55.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578799 (-1744643145) (-1744643145)
+55.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578800 (-557526838) (-557526838)
+55.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578801 (-1154254672) (-1154254672)
+55.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578802 (507501014) (507501014)
+55.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578803 (-803610399) (-803610399)
+55.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578804 (-680834672) (-680834672)
+55.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+55.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+55.0	isTest	closed_read_control	accepted
+55.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578805 (25705248) (25705248)
+55.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578806 (126938116) (126938116)
+55.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578807 (997264673) (997264673)
+55.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578808 (-1386060875) (-1386060875)
+55.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578809 (-213573478) (-213573478)
+55.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+55.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+55.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+55.0	isTest	open_write_control	accepted
+56.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+56.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527621 (-870568146) (-870568146)
+56.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550204 (2040422357) (2040422357)
+56.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723763 (1669109261) (1669109261)
+56.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874159 (1201742446) (1201742446)
+56.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550203 (-2035545945) (-2035545945)
+56.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527624 (532011906) (532011906)
+56.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578810 (-1479444175) (-1479444175)
+56.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495920 (39064861) (39064861)
+56.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+56.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+56.0	anonymous	closed_read_control	accepted
+56.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8667 (242933162) (242933162)
+56.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723764 (-66952946) (-66952946)
+56.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669338 (1371344932) (1371344932)
+56.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578812 (-1556188861) (-1556188861)
+56.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465763 (-870568146) (-870568146)
+56.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+56.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+56.0	anonymous	open_write_control	accepted
+56.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+56.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156151 (-213573478) (-213573478)
+56.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156152 (-1336648444) (-1336648444)
+56.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156153 (-1744643145) (-1744643145)
+56.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156154 (-557526838) (-557526838)
+56.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156155 (-1154254672) (-1154254672)
+56.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156156 (507501014) (507501014)
+56.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156157 (-803610399) (-803610399)
+56.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156158 (-680834672) (-680834672)
+56.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+56.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+56.0	isTest	closed_read_control	accepted
+56.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156159 (25705248) (25705248)
+56.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156160 (126938116) (126938116)
+56.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156161 (997264673) (997264673)
+56.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156162 (-1386060875) (-1386060875)
+56.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156163 (-213573478) (-213573478)
+56.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+56.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+56.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+56.0	isTest	open_write_control	accepted
+57.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+57.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1495993 (-870568146) (-870568146)
+57.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550211 (2040422357) (2040422357)
+57.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2669942 (1669109261) (1669109261)
+57.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496036 (1201742446) (1201742446)
+57.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8746 (-2035545945) (-2035545945)
+57.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156166 (532011906) (532011906)
+57.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156164 (-1479444175) (-1479444175)
+57.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-723808 (39064861) (39064861)
+57.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+57.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+57.0	anonymous	closed_read_control	accepted
+57.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578824 (242933162) (242933162)
+57.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465766 (-66952946) (-66952946)
+57.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156165 (1371344932) (1371344932)
+57.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874173 (-1556188861) (-1556188861)
+57.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465765 (-870568146) (-870568146)
+57.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+57.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+57.0	anonymous	open_write_control	accepted
+57.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+57.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550214 (-213573478) (-213573478)
+57.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550215 (-1336648444) (-1336648444)
+57.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550216 (-1744643145) (-1744643145)
+57.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550217 (-557526838) (-557526838)
+57.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550218 (-1154254672) (-1154254672)
+57.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550219 (507501014) (507501014)
+57.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550220 (-803610399) (-803610399)
+57.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550221 (-680834672) (-680834672)
+57.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+57.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+57.0	isTest	closed_read_control	accepted
+57.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550222 (25705248) (25705248)
+57.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550223 (126938116) (126938116)
+57.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550224 (997264673) (997264673)
+57.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550225 (-1386060875) (-1386060875)
+57.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550226 (-213573478) (-213573478)
+57.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+57.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+57.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+57.0	isTest	open_write_control	accepted
+58.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+58.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469480 (-870568146) (-870568146)
+58.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550232 (2040422357) (2040422357)
+58.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578954 (1669109261) (1669109261)
+58.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527779 (1201742446) (1201742446)
+58.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2670051 (-2035545945) (-2035545945)
+58.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8769 (532011906) (532011906)
+58.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874198 (-1479444175) (-1479444175)
+58.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469479 (39064861) (39064861)
+58.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+58.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+58.0	anonymous	closed_read_control	accepted
+58.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527774 (242933162) (242933162)
+58.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8766 (-66952946) (-66952946)
+58.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550227 (1371344932) (1371344932)
+58.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496047 (-1556188861) (-1556188861)
+58.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527772 (-870568146) (-870568146)
+58.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+58.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+58.0	anonymous	open_write_control	accepted
+58.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+58.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527780 (-213573478) (-213573478)
+58.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527781 (-1336648444) (-1336648444)
+58.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527782 (-1744643145) (-1744643145)
+58.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527783 (-557526838) (-557526838)
+58.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527784 (-1154254672) (-1154254672)
+58.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527785 (507501014) (507501014)
+58.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527786 (-803610399) (-803610399)
+58.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527787 (-680834672) (-680834672)
+58.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+58.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+58.0	isTest	closed_read_control	accepted
+58.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527788 (25705248) (25705248)
+58.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527789 (126938116) (126938116)
+58.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527790 (997264673) (997264673)
+58.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527791 (-1386060875) (-1386060875)
+58.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527792 (-213573478) (-213573478)
+58.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+58.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+58.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+58.0	isTest	open_write_control	accepted
+59.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+59.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550233 (-870568146) (-870568146)
+59.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469482 (2040422357) (2040422357)
+59.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-724432 (1669109261) (1669109261)
+59.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550235 (1201742446) (1201742446)
+59.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2670125 (-2035545945) (-2035545945)
+59.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156412 (532011906) (532011906)
+59.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1578964 (-1479444175) (-1479444175)
+59.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496050 (39064861) (39064861)
+59.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+59.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+59.0	anonymous	closed_read_control	accepted
+59.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527838 (242933162) (242933162)
+59.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-724434 (-66952946) (-66952946)
+59.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874202 (1371344932) (1371344932)
+59.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465788 (-1556188861) (-1556188861)
+59.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8773 (-870568146) (-870568146)
+59.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+59.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+59.0	anonymous	open_write_control	accepted
+59.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+59.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550237 (-213573478) (-213573478)
+59.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550238 (-1336648444) (-1336648444)
+59.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550239 (-1744643145) (-1744643145)
+59.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550240 (-557526838) (-557526838)
+59.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550241 (-1154254672) (-1154254672)
+59.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550242 (507501014) (507501014)
+59.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550243 (-803610399) (-803610399)
+59.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550244 (-680834672) (-680834672)
+59.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+59.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+59.0	isTest	closed_read_control	accepted
+59.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550245 (25705248) (25705248)
+59.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550246 (126938116) (126938116)
+59.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550247 (997264673) (997264673)
+59.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550248 (-1386060875) (-1386060875)
+59.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550249 (-213573478) (-213573478)
+59.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+59.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+59.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+59.0	isTest	open_write_control	accepted
+60.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+60.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874215 (-870568146) (-870568146)
+60.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550295 (2040422357) (2040422357)
+60.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469484 (1669109261) (1669109261)
+60.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874218 (1201742446) (1201742446)
+60.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8789 (-2035545945) (-2035545945)
+60.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-725119 (532011906) (532011906)
+60.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527893 (-1479444175) (-1479444175)
+60.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8780 (39064861) (39064861)
+60.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+60.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+60.0	anonymous	closed_read_control	accepted
+60.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550267 (242933162) (242933162)
+60.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8784 (-66952946) (-66952946)
+60.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496136 (1371344932) (1371344932)
+60.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874219 (-1556188861) (-1556188861)
+60.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-725117 (-870568146) (-870568146)
+60.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+60.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+60.0	anonymous	open_write_control	accepted
+60.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+60.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8796 (-213573478) (-213573478)
+60.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8797 (-1336648444) (-1336648444)
+60.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8798 (-1744643145) (-1744643145)
+60.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8799 (-557526838) (-557526838)
+60.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8800 (-1154254672) (-1154254672)
+60.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8801 (507501014) (507501014)
+60.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8802 (-803610399) (-803610399)
+60.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8803 (-680834672) (-680834672)
+60.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+60.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+60.0	isTest	closed_read_control	accepted
+60.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8804 (25705248) (25705248)
+60.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8805 (126938116) (126938116)
+60.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8806 (997264673) (997264673)
+60.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8807 (-1386060875) (-1386060875)
+60.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8808 (-213573478) (-213573478)
+60.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+60.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+60.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+60.0	isTest	open_write_control	accepted
+61.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+61.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527973 (-870568146) (-870568146)
+61.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2670733 (2040422357) (2040422357)
+61.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465797 (1669109261) (1669109261)
+61.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-725139 (1201742446) (1201742446)
+61.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465916 (-2035545945) (-2035545945)
+61.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2670732 (532011906) (532011906)
+61.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550303 (-1479444175) (-1479444175)
+61.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496209 (39064861) (39064861)
+61.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+61.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+61.0	anonymous	closed_read_control	accepted
+61.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527976 (242933162) (242933162)
+61.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527975 (-66952946) (-66952946)
+61.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550304 (1371344932) (1371344932)
+61.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496239 (-1556188861) (-1556188861)
+61.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8809 (-870568146) (-870568146)
+61.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+61.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+61.0	anonymous	open_write_control	accepted
+61.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+61.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579078 (-213573478) (-213573478)
+61.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579079 (-1336648444) (-1336648444)
+61.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579080 (-1744643145) (-1744643145)
+61.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579081 (-557526838) (-557526838)
+61.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579082 (-1154254672) (-1154254672)
+61.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579083 (507501014) (507501014)
+61.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579084 (-803610399) (-803610399)
+61.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579085 (-680834672) (-680834672)
+61.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+61.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+61.0	isTest	closed_read_control	accepted
+61.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579086 (25705248) (25705248)
+61.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579087 (126938116) (126938116)
+61.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579088 (997264673) (997264673)
+61.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579089 (-1386060875) (-1386060875)
+61.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579090 (-213573478) (-213573478)
+61.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+61.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+61.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+61.0	isTest	open_write_control	accepted
+63.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+63.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465931 (-870568146) (-870568146)
+63.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2671421 (2040422357) (2040422357)
+63.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579091 (1669109261) (1669109261)
+63.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527996 (1201742446) (1201742446)
+63.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156463 (-2035545945) (-2035545945)
+63.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2671419 (532011906) (532011906)
+63.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465930 (-1479444175) (-1479444175)
+63.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527990 (39064861) (39064861)
+63.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+63.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+63.0	anonymous	closed_read_control	accepted
+63.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465934 (242933162) (242933162)
+63.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-725154 (-66952946) (-66952946)
+63.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469497 (1371344932) (1371344932)
+63.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579098 (-1556188861) (-1556188861)
+63.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1527992 (-870568146) (-870568146)
+63.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+63.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+63.0	anonymous	open_write_control	accepted
+63.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+63.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874249 (-213573478) (-213573478)
+63.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874250 (-1336648444) (-1336648444)
+63.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874251 (-1744643145) (-1744643145)
+63.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874252 (-557526838) (-557526838)
+63.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874253 (-1154254672) (-1154254672)
+63.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874254 (507501014) (507501014)
+63.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874255 (-803610399) (-803610399)
+63.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874256 (-680834672) (-680834672)
+63.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+63.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+63.0	isTest	closed_read_control	accepted
+63.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874257 (25705248) (25705248)
+63.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874258 (126938116) (126938116)
+63.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874259 (997264673) (997264673)
+63.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874260 (-1386060875) (-1386060875)
+63.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874261 (-213573478) (-213573478)
+63.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+63.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+63.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+63.0	isTest	open_write_control	accepted
+64.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+64.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8829 (-870568146) (-870568146)
+64.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156665 (2040422357) (2040422357)
+64.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469505 (1669109261) (1669109261)
+64.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2671585 (1201742446) (1201742446)
+64.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579106 (-2035545945) (-2035545945)
+64.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8831 (532011906) (532011906)
+64.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465936 (-1479444175) (-1479444175)
+64.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579099 (39064861) (39064861)
+64.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+64.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+64.0	anonymous	closed_read_control	accepted
+64.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156663 (242933162) (242933162)
+64.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579105 (-66952946) (-66952946)
+64.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156662 (1371344932) (1371344932)
+64.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550338 (-1556188861) (-1556188861)
+64.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579104 (-870568146) (-870568146)
+64.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+64.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+64.0	anonymous	open_write_control	accepted
+64.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+64.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465938 (-213573478) (-213573478)
+64.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465939 (-1336648444) (-1336648444)
+64.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465940 (-1744643145) (-1744643145)
+64.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465941 (-557526838) (-557526838)
+64.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465942 (-1154254672) (-1154254672)
+64.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465943 (507501014) (507501014)
+64.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465944 (-803610399) (-803610399)
+64.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465945 (-680834672) (-680834672)
+64.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+64.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+64.0	isTest	closed_read_control	accepted
+64.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465946 (25705248) (25705248)
+64.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465947 (126938116) (126938116)
+64.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465948 (997264673) (997264673)
+64.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465949 (-1386060875) (-1386060875)
+64.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465950 (-213573478) (-213573478)
+64.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+64.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+64.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+64.0	isTest	open_write_control	accepted
+65.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+65.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874269 (-870568146) (-870568146)
+65.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550341 (2040422357) (2040422357)
+65.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465951 (1669109261) (1669109261)
+65.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 591746011-465952 (1201742446) (1201742446)
+65.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2671586 (-2035545945) (-2035545945)
+65.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550340 (532011906) (532011906)
+65.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496267 (-1479444175) (-1479444175)
+65.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1528125 (39064861) (39064861)
+65.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+65.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+65.0	anonymous	closed_read_control	accepted
+65.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1528127 (242933162) (242933162)
+65.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1528126 (-66952946) (-66952946)
+65.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469507 (1371344932) (1371344932)
+65.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550339 (-1556188861) (-1556188861)
+65.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156668 (-870568146) (-870568146)
+65.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+65.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+65.0	anonymous	open_write_control	accepted
+65.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+65.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8836 (-213573478) (-213573478)
+65.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8837 (-1336648444) (-1336648444)
+65.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8838 (-1744643145) (-1744643145)
+65.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8839 (-557526838) (-557526838)
+65.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8840 (-1154254672) (-1154254672)
+65.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8841 (507501014) (507501014)
+65.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8842 (-803610399) (-803610399)
+65.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8843 (-680834672) (-680834672)
+65.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+65.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+65.0	isTest	closed_read_control	accepted
+65.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8844 (25705248) (25705248)
+65.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8845 (126938116) (126938116)
+65.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8846 (997264673) (997264673)
+65.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8847 (-1386060875) (-1386060875)
+65.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8848 (-213573478) (-213573478)
+65.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+65.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+65.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+65.0	isTest	open_write_control	accepted
+66.0	anonymous	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+66.0	anonymous	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496351 (-870568146) (-870568146)
+66.0	anonymous	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 798621732-1528135 (2040422357) (2040422357)
+66.0	anonymous	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1508717845-725661 (1669109261) (1669109261)
+66.0	anonymous	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 46104458-2671590 (1201742446) (1201742446)
+66.0	anonymous	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 882192157-1496352 (-2035545945) (-2035545945)
+66.0	anonymous	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	anonymous	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579310 (532011906) (532011906)
+66.0	anonymous	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 2092416835-1579272 (-1479444175) (-1479444175)
+66.0	anonymous	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	anonymous	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8849 (39064861) (39064861)
+66.0	anonymous	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+66.0	anonymous	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	anonymous	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+66.0	anonymous	closed_read_control	accepted
+66.0	anonymous	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1852458481-1469514 (242933162) (242933162)
+66.0	anonymous	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 452032453-8850 (-66952946) (-66952946)
+66.0	anonymous	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550346 (1371344932) (1371344932)
+66.0	anonymous	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	anonymous	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1515680297-874278 (-1556188861) (-1556188861)
+66.0	anonymous	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 330209498-1550347 (-870568146) (-870568146)
+66.0	anonymous	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+66.0	anonymous	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	anonymous	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+66.0	anonymous	open_write_control	accepted
+66.0	isTest	closed_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+66.0	isTest	closed_array_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156768 (-213573478) (-213573478)
+66.0	isTest	closed_blob	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156769 (-1336648444) (-1336648444)
+66.0	isTest	closed_boolean	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156770 (-1744643145) (-1744643145)
+66.0	isTest	closed_date	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156771 (-557526838) (-557526838)
+66.0	isTest	closed_datetime	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156772 (-1154254672) (-1154254672)
+66.0	isTest	closed_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	isTest	closed_id	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156774 (507501014) (507501014)
+66.0	isTest	closed_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156775 (-803610399) (-803610399)
+66.0	isTest	closed_null_field	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	isTest	closed_number	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156776 (-680834672) (-680834672)
+66.0	isTest	closed_object_end	caught|System.JSONException|Current context not an object but ROOT
+66.0	isTest	closed_object_field	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	isTest	closed_object_value	"caught|System.JSONException|Cannot store to char array because ""this._outputBuffer"" is null"
+66.0	isTest	closed_read_control	accepted
+66.0	isTest	closed_start_array	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156777 (25705248) (25705248)
+66.0	isTest	closed_start_object	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156778 (126938116) (126938116)
+66.0	isTest	closed_string	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156779 (997264673) (997264673)
+66.0	isTest	closed_string_field	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	isTest	closed_time	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156780 (-1386060875) (-1386060875)
+66.0	isTest	getstring_then_null	uncaught|System.UnexpectedException: Salesforce System Error: 1762784228-1156781 (-213573478) (-213573478)
+66.0	isTest	open_root_array_end	caught|System.JSONException|Current context not an ARRAY but ROOT
+66.0	isTest	open_root_field_name	caught|System.JSONException|Can not write a field name, expecting a value
+66.0	isTest	open_root_object_end	caught|System.JSONException|Current context not an object but ROOT
+66.0	isTest	open_write_control	accepted

@@ -49,6 +49,10 @@ func TestOpenDBStoreRefreshesProjectSiteActivity(t *testing.T) {
 		}
 	}
 	for i, active := range []bool{false, true, false} {
+		if i == 2 {
+			// Deactivating an existing Site and adding a new one share this open.
+			writeSecondProjectSite(t, root)
+		}
 		writeSite(active)
 		store, org, err := openDBStore(nil, dbPath, root)
 		if err != nil {
@@ -297,16 +301,12 @@ func TestOpenDBStoreRepairsMissingSiteGuestAssignment(t *testing.T) {
 	}
 	defer store.Close()
 
-	site, err := soql.ParseAndExecute(org, "SELECT GuestUserId FROM Site WHERE Name = 'SyntheticSite'")
-	if err != nil || len(site.Records) != 1 {
-		t.Fatalf("query project Site returned %d rows, want 1, err=%v", len(site.Records), err)
-	}
-	guestID, guest, found := storage.LookupRecordByID(org.Objects["User"].Records, site.Records[0].Fields["GuestUserId"].ID)
-	if !found {
-		t.Fatal("linked Site guest is missing")
-	}
+	org = loadSiteDB(t, store)
+	guestID, guest := checkSiteGuestLink(t, org)
 	profileID := guest.Fields["ProfileId"].ID
 	setID := checkPersistedSiteGuestInventory(t, org, profileID, guestID)
+	setLicenseID := org.Objects["Profile"].Records[profileID].Fields["UserLicenseId"].ID
+	delete(org.Objects["PermissionSet"].Records[setID].Fields, "LicenseId")
 
 	assignments, _ := storage.EnsureMutableObjectRecords(&org, "PermissionSetAssignment")
 	for id, assignment := range assignments.Records {
@@ -322,32 +322,40 @@ func TestOpenDBStoreRepairsMissingSiteGuestAssignment(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	reopened, refreshed, err := openDBStore(nil, dbPath, root)
-	if err != nil {
-		t.Fatal(err)
+	writeSecondProjectSite(t, root)
+	for range 2 {
+		store, refreshed := openSiteDB(t, root)
+		for _, state := range []storage.OrgState{refreshed, loadSiteDB(t, store)} {
+			if got := checkPersistedSiteGuestInventory(t, state, profileID, guestID); got != setID {
+				t.Error("repair changed the existing profile-owned permission set's ID")
+			}
+			first := siteQueryRows(t, state, "SELECT GuestUserId FROM Site WHERE Name = 'SyntheticSite'", 1)[0].Fields["GuestUserId"].ID
+			second := siteQueryRows(t, state, "SELECT GuestUserId FROM Site WHERE Name = 'SecondSite'", 1)[0].Fields["GuestUserId"].ID
+			if !storage.IDsEqual(first, guestID) || second == "" || storage.IDsEqual(second, guestID) {
+				t.Error("each Site must keep its own guest")
+			}
+			if !storage.IDsEqual(state.Objects["PermissionSet"].Records[setID].Fields["LicenseId"].ID, setLicenseID) {
+				t.Error("repair did not retain the original guest license on its profile-owned permission set")
+			}
+		}
+		checkSiteDBError(t, store.Close())
 	}
-	defer reopened.Close()
-	if got := checkPersistedSiteGuestInventory(t, refreshed, profileID, guestID); got != setID {
-		t.Fatal("repair changed the existing profile-owned permission set's ID")
+}
+
+func siteQueryRows(t *testing.T, org storage.OrgState, query string, want int) []storage.Record {
+	t.Helper()
+	result, err := soql.ParseAndExecute(org, query)
+	if err != nil || len(result.Records) != want {
+		t.Fatalf("query %q returned %d rows, want %d, err=%v", query, len(result.Records), want, err)
 	}
-	persisted, err := reopened.Load()
-	if err != nil {
-		t.Fatal(err)
-	}
-	if got := checkPersistedSiteGuestInventory(t, persisted, profileID, guestID); got != setID {
-		t.Fatal("repair did not persist the assignment with the existing profile-owned permission set")
-	}
+	return result.Records
 }
 
 func checkPersistedSiteGuestInventory(t *testing.T, org storage.OrgState, profileID, guestID storage.ID) storage.ID {
 	t.Helper()
 	rows := func(query string, want int) []storage.Record {
 		t.Helper()
-		result, err := soql.ParseAndExecute(org, query)
-		if err != nil || len(result.Records) != want {
-			t.Fatalf("query %q returned %d rows, want %d, err=%v", query, len(result.Records), want, err)
-		}
-		return result.Records
+		return siteQueryRows(t, org, query, want)
 	}
 	sets := rows("SELECT Id FROM PermissionSet WHERE IsOwnedByProfile = true AND ProfileId = '"+string(profileID)+"'", 1)
 	setID := sets[0].ID
@@ -460,19 +468,34 @@ func TestOpenDBStoreLinksFirstSiteToItsOwnGuest(t *testing.T) {
 
 func TestOpenDBStoreRepairsBrokenSiteGuestLink(t *testing.T) {
 	root := t.TempDir()
-	writeSiteActivityProject(t, root, ".site-meta.xml")(true)
+	writeSite := writeSiteActivityProject(t, root, ".site-meta.xml")
+	writeSite(true)
 	dbPath := filepath.Join(root, "saved.sqlite")
 	store, org, err := openDBStore(nil, dbPath, root)
 	if err != nil {
 		t.Fatal(err)
 	}
 	guestID, _ := checkSiteGuestLink(t, org)
-	for _, link := range []storage.ID{storage.ID(storage.DefaultUserID), "005000000000ZZZ"} {
+	writeSecondProjectSite(t, root)
+	initial := org
+	for _, tc := range []struct {
+		link                         storage.ID
+		storedActive, deployedActive bool
+	}{
+		{storage.DefaultUserID, true, true},
+		{"005000000000ZZZ", true, true},
+		{storage.DefaultUserID, true, false}, // deactivation during repair
+		{guestID, false, false},              // link already repaired, guest still active
+	} {
+		org = initial.Clone()
+		link := tc.link
+		writeSite(tc.deployedActive)
 		sites, _ := storage.EnsureMutableObjectRecords(&org, "Site")
 		for id, site := range sites.Records {
 			if site.Fields["Name"].String == "SyntheticSite" {
 				site = site.Clone()
 				site.Fields["GuestUserId"] = storage.IDValue(link)
+				site.Fields["IsActive"] = storage.BooleanValue(tc.storedActive)
 				sites.PutRecord(id, site)
 			}
 		}
@@ -494,8 +517,13 @@ func TestOpenDBStoreRepairsBrokenSiteGuestLink(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		if repaired, _ := checkSiteGuestLink(t, persisted); repaired != guestID {
+		if repaired, guest := checkSiteGuestLink(t, persisted); repaired != guestID || guest.Fields["IsActive"].Boolean != tc.deployedActive {
 			t.Fatalf("link %s persisted as guest %s, want %s", link, repaired, guestID)
+		}
+		checkSiteDBError(t, store.Close())
+		store, _ = openSiteDB(t, root)
+		if repaired, guest := checkSiteGuestLink(t, loadSiteDB(t, store)); repaired != guestID || guest.Fields["IsActive"].Boolean != tc.deployedActive {
+			t.Fatal("second open changed the repaired guest identity or activity")
 		}
 	}
 	if err := store.Close(); err != nil {

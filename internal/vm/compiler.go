@@ -124,7 +124,14 @@ func CompileAnonymousWithOptions(source string, options CompileOptions) (ir.Prog
 	if err != nil {
 		return ir.Program{}, classifyCompileError(source, err)
 	}
-	p := parser{tokens: tokens, apiVersion: options.APIVersion, prefixCandidates: options.PrefixStatementCandidates, approvedPrefix: options.ApprovedPrefixStatements, trigger: options.Trigger || options.NoLocalMethods}
+	p := parser{
+		tokens:                 tokens,
+		apiVersion:             options.APIVersion,
+		prefixCandidates:       options.PrefixStatementCandidates,
+		approvedPrefix:         options.ApprovedPrefixStatements,
+		trigger:                options.Trigger || options.NoLocalMethods,
+		variableTokenPositions: options.NoLocalMethods, // Saved-body analysis reports errors at the identifier.
+	}
 	program, err := p.parseProgram()
 	if err != nil {
 		return ir.Program{}, classifyCompileError(source, err)
@@ -558,12 +565,13 @@ func apexUnicodeEscapeEnd(source string, start int) int {
 }
 
 type parser struct {
-	tokens           []token
-	pos              int
-	apiVersion       string
-	prefixCandidates bool
-	approvedPrefix   map[int]bool
-	trigger          bool
+	tokens                 []token
+	pos                    int
+	apiVersion             string
+	prefixCandidates       bool
+	approvedPrefix         map[int]bool
+	trigger                bool
+	variableTokenPositions bool
 }
 
 func (p *parser) parseProgram() (ir.Program, error) {
@@ -1262,7 +1270,7 @@ func (p *parser) parseComplexAssignmentLike(requireSemicolon bool) (ir.Instructi
 	}
 	receiver := *left.Left
 	field := strings.TrimPrefix(left.Callee, "__field:")
-	return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}}, Pos: start.pos}, true, nil
+	return ir.Instruction{Op: ir.OpExpr, Expr: ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos}, Pos: start.pos}, true, nil
 }
 
 func (p *parser) parsePrefixIncrementLike(requireSemicolon bool) (ir.Instruction, bool, error) {
@@ -1381,7 +1389,7 @@ func (p *parser) parseAssignmentExpression() (ir.Expr, error) {
 	}
 	field := strings.TrimPrefix(left.Callee, "__field:")
 	receiver := *left.Left
-	return ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}}, nil
+	return ir.Expr{Kind: ir.ExprCall, Callee: "__assignField:" + field, Left: &receiver, Args: []ir.Expr{value}, FieldPos: left.FieldPos}, nil
 }
 
 func (p *parser) parseSwitch(pos int) (ir.Instruction, error) {
@@ -1826,7 +1834,7 @@ func (p *parser) parsePostfix(expr ir.Expr) (ir.Expr, error) {
 				if safe {
 					prefix = "__safe_field:"
 				}
-				expr = ir.Expr{Kind: ir.ExprCall, Callee: prefix + member.text, Left: &receiver}
+				expr = ir.Expr{Kind: ir.ExprCall, Callee: prefix + member.text, Left: &receiver, Pos: member.pos, FieldPos: member.pos}
 				continue
 			}
 			args, err := p.parseArguments()
@@ -1906,9 +1914,13 @@ func (p *parser) parsePrimary() (ir.Expr, error) {
 			if err != nil {
 				return ir.Expr{}, err
 			}
-			return ir.Expr{Kind: ir.ExprCall, Callee: name, Args: args, Pos: namePos}, nil
+			return ir.Expr{Kind: ir.ExprCall, Callee: name, Args: args, Pos: namePos, NamePos: int32(tok.pos)}, nil
 		}
-		return ir.Expr{Kind: ir.ExprVariable, Name: name}, nil
+		expr := ir.Expr{Kind: ir.ExprVariable, Name: name, NamePos: int32(tok.pos)}
+		if (p.variableTokenPositions || namePos != tok.pos) && !hasSuffixFold(name, ".class") {
+			expr.Pos = namePos
+		}
+		return expr, nil
 	case tokenSymbol:
 		if tok.text == "(" {
 			if expr, ok, err := p.parseCastExpression(); ok || err != nil {
@@ -2177,9 +2189,13 @@ func (p *parser) parseSOQLLiteral(pos int) (ir.Expr, error) {
 			case "]":
 				depth--
 				if depth == 0 {
-					parts = compactSOQLDateLiteralParts(parts)
-					if len(parts) > 0 && strings.EqualFold(parts[0], "FIND") {
+					isSOSL := len(parts) > 0 && strings.EqualFold(parts[0], "FIND")
+					if isSOSL {
+						// Reconstruct paths while parts still correspond to source tokens.
 						parts = compactInlineReturningPaths(parts, queryTokens, p.apiVersion)
+					}
+					parts = compactSOQLDateLiteralParts(parts)
+					if isSOSL {
 						parts = compactSOSLWindowParts(parts)
 					}
 					text := strings.Join(parts, " ")

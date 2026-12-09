@@ -1,0 +1,379 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+G3-22-binds	50.0	saved non-test Apex	true	true	nonNull=true	50.0	n/a	0
+G3-22-binds	51.0	saved non-test Apex	true	true	nonNull=true	51.0	n/a	0
+G3-22-binds	52.0	saved non-test Apex	true	true	nonNull=true	52.0	n/a	0
+G3-22-binds	53.0	saved non-test Apex	true	true	nonNull=true	53.0	n/a	0
+G3-22-binds	54.0	saved non-test Apex	true	true	nonNull=true	54.0	n/a	0
+G3-22-binds	55.0	saved non-test Apex	true	true	nonNull=true	55.0	n/a	0
+G3-22-binds	56.0	saved non-test Apex	true	true	nonNull=true	56.0	n/a	0
+G3-22-binds	57.0	saved non-test Apex	true	true	nonNull=true	57.0	n/a	0
+G3-22-binds	58.0	saved non-test Apex	true	true	nonNull=true	58.0	n/a	0
+G3-22-binds	59.0	saved non-test Apex	true	true	nonNull=true	59.0	n/a	0
+G3-22-binds	60.0	saved non-test Apex	true	true	nonNull=true	60.0	n/a	0
+G3-22-string	50.0	saved non-test Apex	true	true	nonNull=true	50.0	n/a	0
+G3-22-string	51.0	saved non-test Apex	true	true	nonNull=true	51.0	n/a	0
+G3-22-string	52.0	saved non-test Apex	true	true	nonNull=true	52.0	n/a	0
+G3-22-string	53.0	saved non-test Apex	true	true	nonNull=true	53.0	n/a	0
+G3-22-string	54.0	saved non-test Apex	true	true	nonNull=true	54.0	n/a	0
+G3-22-string	55.0	saved non-test Apex	true	true	nonNull=true	55.0	n/a	0
+G3-22-string	56.0	saved non-test Apex	true	true	nonNull=true	56.0	n/a	0
+G3-22-string	57.0	saved non-test Apex	true	true	nonNull=true	57.0	n/a	0
+G3-22-string	58.0	saved non-test Apex	true	true	nonNull=true	58.0	n/a	0
+G3-22-string	59.0	saved non-test Apex	true	true	nonNull=true	59.0	n/a	0
+G3-22-string	60.0	saved non-test Apex	true	true	nonNull=true	60.0	n/a	0
+G3-24-binds-user	50.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	50.0,67.0	n/a	0
+G3-24-binds-user	51.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	51.0,67.0	n/a	0
+G3-24-binds-user	52.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	52.0,67.0	n/a	0
+G3-24-binds-user	53.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	53.0,67.0	n/a	0
+G3-24-binds-user	54.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	54.0,67.0	n/a	0
+G3-24-binds-user	55.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	55.0,67.0	n/a	0
+G3-24-binds-user	56.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	56.0,67.0	n/a	0
+G3-24-binds-user	57.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	57.0,67.0	n/a	0
+G3-24-binds-user	58.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	58.0,67.0	n/a	0
+G3-24-binds-user	59.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	59.0,67.0	n/a	0
+G3-24-binds-user	60.0	saved non-test Apex	true	true	"names=[""Nacre Orchard A"",""Nacre Orchard B""]"	60.0,67.0	n/a	0
+G3-24-string-contact	50.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	50.0,67.0	n/a	0
+G3-24-string-contact	51.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	51.0,67.0	n/a	0
+G3-24-string-contact	52.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	52.0,67.0	n/a	0
+G3-24-string-contact	53.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	53.0,67.0	n/a	0
+G3-24-string-contact	54.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	54.0,67.0	n/a	0
+G3-24-string-contact	55.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	55.0,67.0	n/a	0
+G3-24-string-contact	56.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	56.0,67.0	n/a	0
+G3-24-string-contact	57.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	57.0,67.0	n/a	0
+G3-24-string-contact	58.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	58.0,67.0	n/a	0
+G3-24-string-contact	59.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	59.0,67.0	n/a	0
+G3-24-string-contact	60.0	saved non-test Apex	true	true	"names=[""Tamarind Loom""]"	60.0,67.0	n/a	0
+G3-24-string-ordered	50.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	50.0,67.0	n/a	0
+G3-24-string-ordered	51.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	51.0,67.0	n/a	0
+G3-24-string-ordered	52.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	52.0,67.0	n/a	0
+G3-24-string-ordered	53.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	53.0,67.0	n/a	0
+G3-24-string-ordered	54.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	54.0,67.0	n/a	0
+G3-24-string-ordered	55.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	55.0,67.0	n/a	0
+G3-24-string-ordered	56.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	56.0,67.0	n/a	0
+G3-24-string-ordered	57.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	57.0,67.0	n/a	0
+G3-24-string-ordered	58.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	58.0,67.0	n/a	0
+G3-24-string-ordered	59.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	59.0,67.0	n/a	0
+G3-24-string-ordered	60.0	saved non-test Apex	true	true	"names=[""Nacre Orchard C"",""Nacre Orchard B""]"	60.0,67.0	n/a	0
+G3-27-deleted-records	50.0	saved non-test Apex	true	true	deleted=0	50.0,67.0	n/a	0
+G3-27-deleted-records	51.0	saved non-test Apex	true	true	deleted=0	51.0,67.0	n/a	0
+G3-27-deleted-records	52.0	saved non-test Apex	true	true	deleted=0	52.0,67.0	n/a	0
+G3-27-deleted-records	53.0	saved non-test Apex	true	true	deleted=0	53.0,67.0	n/a	0
+G3-27-deleted-records	54.0	saved non-test Apex	true	true	deleted=0	54.0,67.0	n/a	0
+G3-27-deleted-records	55.0	saved non-test Apex	true	true	deleted=0	55.0,67.0	n/a	0
+G3-27-deleted-records	56.0	saved non-test Apex	true	true	deleted=0	56.0,67.0	n/a	0
+G3-27-deleted-records	57.0	saved non-test Apex	true	true	deleted=0	57.0,67.0	n/a	0
+G3-27-deleted-records	58.0	saved non-test Apex	true	true	deleted=0	58.0,67.0	n/a	0
+G3-27-deleted-records	59.0	saved non-test Apex	true	true	deleted=0	59.0,67.0	n/a	0
+G3-27-deleted-records	60.0	saved non-test Apex	true	true	deleted=0	60.0,67.0	n/a	0
+G3-27-deleted-records	61.0	saved non-test Apex	true	true	deleted=0	61.0,67.0	n/a	0
+G3-27-deleted-records	62.0	saved non-test Apex	true	true	deleted=0	62.0,67.0	n/a	0
+G3-27-deleted-records	63.0	saved non-test Apex	true	true	deleted=0	63.0,67.0	n/a	0
+G3-27-deleted-records	64.0	saved non-test Apex	true	true	deleted=0	64.0,67.0	n/a	0
+G3-27-deleted-records	65.0	saved non-test Apex	true	true	deleted=0	65.0,67.0	n/a	0
+G3-27-fetch	50.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	50.0,67.0	n/a	0
+G3-27-fetch	51.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	51.0,67.0	n/a	0
+G3-27-fetch	52.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	52.0,67.0	n/a	0
+G3-27-fetch	53.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	53.0,67.0	n/a	0
+G3-27-fetch	54.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	54.0,67.0	n/a	0
+G3-27-fetch	55.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	55.0,67.0	n/a	0
+G3-27-fetch	56.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	56.0,67.0	n/a	0
+G3-27-fetch	57.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	57.0,67.0	n/a	0
+G3-27-fetch	58.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	58.0,67.0	n/a	0
+G3-27-fetch	59.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	59.0,67.0	n/a	0
+G3-27-fetch	60.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	60.0,67.0	n/a	0
+G3-27-fetch	61.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	61.0,67.0	n/a	0
+G3-27-fetch	62.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	62.0,67.0	n/a	0
+G3-27-fetch	63.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	63.0,67.0	n/a	0
+G3-27-fetch	64.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	64.0,67.0	n/a	0
+G3-27-fetch	65.0	saved non-test Apex	true	true	"names=[""Nacre Orchard B""]"	65.0,67.0	n/a	0
+G3-27-next-index	50.0	saved non-test Apex	true	true	nextIndex=2	50.0,67.0	n/a	0
+G3-27-next-index	51.0	saved non-test Apex	true	true	nextIndex=2	51.0,67.0	n/a	0
+G3-27-next-index	52.0	saved non-test Apex	true	true	nextIndex=2	52.0,67.0	n/a	0
+G3-27-next-index	53.0	saved non-test Apex	true	true	nextIndex=2	53.0,67.0	n/a	0
+G3-27-next-index	54.0	saved non-test Apex	true	true	nextIndex=2	54.0,67.0	n/a	0
+G3-27-next-index	55.0	saved non-test Apex	true	true	nextIndex=2	55.0,67.0	n/a	0
+G3-27-next-index	56.0	saved non-test Apex	true	true	nextIndex=2	56.0,67.0	n/a	0
+G3-27-next-index	57.0	saved non-test Apex	true	true	nextIndex=2	57.0,67.0	n/a	0
+G3-27-next-index	58.0	saved non-test Apex	true	true	nextIndex=2	58.0,67.0	n/a	0
+G3-27-next-index	59.0	saved non-test Apex	true	true	nextIndex=2	59.0,67.0	n/a	0
+G3-27-next-index	60.0	saved non-test Apex	true	true	nextIndex=2	60.0,67.0	n/a	0
+G3-27-next-index	61.0	saved non-test Apex	true	true	nextIndex=2	61.0,67.0	n/a	0
+G3-27-next-index	62.0	saved non-test Apex	true	true	nextIndex=2	62.0,67.0	n/a	0
+G3-27-next-index	63.0	saved non-test Apex	true	true	nextIndex=2	63.0,67.0	n/a	0
+G3-27-next-index	64.0	saved non-test Apex	true	true	nextIndex=2	64.0,67.0	n/a	0
+G3-27-next-index	65.0	saved non-test Apex	true	true	nextIndex=2	65.0,67.0	n/a	0
+G3-27-records	50.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	50.0,67.0	n/a	0
+G3-27-records	51.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	51.0,67.0	n/a	0
+G3-27-records	52.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	52.0,67.0	n/a	0
+G3-27-records	53.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	53.0,67.0	n/a	0
+G3-27-records	54.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	54.0,67.0	n/a	0
+G3-27-records	55.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	55.0,67.0	n/a	0
+G3-27-records	56.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	56.0,67.0	n/a	0
+G3-27-records	57.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	57.0,67.0	n/a	0
+G3-27-records	58.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	58.0,67.0	n/a	0
+G3-27-records	59.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	59.0,67.0	n/a	0
+G3-27-records	60.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	60.0,67.0	n/a	0
+G3-27-records	61.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	61.0,67.0	n/a	0
+G3-27-records	62.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	62.0,67.0	n/a	0
+G3-27-records	63.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	63.0,67.0	n/a	0
+G3-27-records	64.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	64.0,67.0	n/a	0
+G3-27-records	65.0	saved non-test Apex	true	true	size=1;name=Nacre Orchard B	65.0,67.0	n/a	0
+G3-29-cursor-count	50.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	50.0,67.0	n/a	0
+G3-29-cursor-count	51.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	51.0,67.0	n/a	0
+G3-29-cursor-count	52.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	52.0,67.0	n/a	0
+G3-29-cursor-count	53.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	53.0,67.0	n/a	0
+G3-29-cursor-count	54.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	54.0,67.0	n/a	0
+G3-29-cursor-count	55.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	55.0,67.0	n/a	0
+G3-29-cursor-count	56.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	56.0,67.0	n/a	0
+G3-29-cursor-count	57.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	57.0,67.0	n/a	0
+G3-29-cursor-count	58.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	58.0,67.0	n/a	0
+G3-29-cursor-count	59.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	59.0,67.0	n/a	0
+G3-29-cursor-count	60.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	60.0,67.0	n/a	0
+G3-29-cursor-count	61.0	saved non-test Apex	true	true	initial=0;openDelta=1;fetchDelta=0	61.0,67.0	n/a	0
+G3-29-row-count	50.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	50.0,67.0	n/a	0
+G3-29-row-count	51.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	51.0,67.0	n/a	0
+G3-29-row-count	52.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	52.0,67.0	n/a	0
+G3-29-row-count	53.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	53.0,67.0	n/a	0
+G3-29-row-count	54.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	54.0,67.0	n/a	0
+G3-29-row-count	55.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	55.0,67.0	n/a	0
+G3-29-row-count	56.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	56.0,67.0	n/a	0
+G3-29-row-count	57.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	57.0,67.0	n/a	0
+G3-29-row-count	58.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	58.0,67.0	n/a	0
+G3-29-row-count	59.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	59.0,67.0	n/a	0
+G3-29-row-count	60.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	60.0,67.0	n/a	0
+G3-29-row-count	61.0	saved non-test Apex	true	true	initial=0;openDelta=3;fetchDelta=0	61.0,67.0	n/a	0
+G3-30-count	51.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	51.0,67.0	n/a	n/a
+G3-30-count	52.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	52.0,67.0	n/a	n/a
+G3-30-count	53.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	53.0,67.0	n/a	n/a
+G3-30-count	54.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	54.0,67.0	n/a	n/a
+G3-30-count	55.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	55.0,67.0	n/a	n/a
+G3-30-count	56.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	56.0,67.0	n/a	n/a
+G3-30-count	57.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	57.0,67.0	n/a	n/a
+G3-30-count	59.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	59.0,67.0	n/a	n/a
+G3-30-count	60.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	60.0,67.0	n/a	n/a
+G3-30-count	61.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	61.0,67.0	n/a	n/a
+G3-30-count	63.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	63.0,67.0	n/a	n/a
+G3-30-count	64.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	64.0,67.0	n/a	n/a
+G3-30-count	65.0	saved @IsTest	true	true	"count=3;page=[""Nacre Orchard A"",""Nacre Orchard B"",""Nacre Orchard C""]"	65.0,67.0	n/a	n/a
+G3-31-scope	51.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	51.0,67.0	n/a	n/a
+G3-31-scope	52.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	52.0,67.0	n/a	n/a
+G3-31-scope	53.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	53.0,67.0	n/a	n/a
+G3-31-scope	54.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	54.0,67.0	n/a	n/a
+G3-31-scope	55.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	55.0,67.0	n/a	n/a
+G3-31-scope	56.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	56.0,67.0	n/a	n/a
+G3-31-scope	57.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	57.0,67.0	n/a	n/a
+G3-31-scope	59.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	59.0,67.0	n/a	n/a
+G3-31-scope	60.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	60.0,67.0	n/a	n/a
+G3-31-scope	61.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	61.0,67.0	n/a	n/a
+G3-31-scope	63.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	63.0,67.0	n/a	n/a
+G3-31-scope	64.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	64.0,67.0	n/a	n/a
+G3-31-scope	65.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	65.0,67.0	n/a	n/a
+G3-32-scope	51.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	51.0,67.0	n/a	n/a
+G3-32-scope	52.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	52.0,67.0	n/a	n/a
+G3-32-scope	53.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	53.0,67.0	n/a	n/a
+G3-32-scope	54.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	54.0,67.0	n/a	n/a
+G3-32-scope	55.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	55.0,67.0	n/a	n/a
+G3-32-scope	56.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	56.0,67.0	n/a	n/a
+G3-32-scope	57.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	57.0,67.0	n/a	n/a
+G3-32-scope	59.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	59.0,67.0	n/a	n/a
+G3-32-scope	60.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	60.0,67.0	n/a	n/a
+G3-32-scope	61.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	61.0,67.0	n/a	n/a
+G3-32-scope	63.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	63.0,67.0	n/a	n/a
+G3-32-scope	64.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	64.0,67.0	n/a	n/a
+G3-32-scope	65.0	saved @IsTest	true	true	"actor=count=2;first=[""Nacre Orchard A""];offset=[""Nacre Orchard B""];other=count=1;first=[""Nacre Orchard C""];offset=[]"	65.0,67.0	n/a	n/a
+G3-33-scope	51.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	51.0,67.0	n/a	n/a
+G3-33-scope	52.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	52.0,67.0	n/a	n/a
+G3-33-scope	53.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	53.0,67.0	n/a	n/a
+G3-33-scope	54.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	54.0,67.0	n/a	n/a
+G3-33-scope	55.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	55.0,67.0	n/a	n/a
+G3-33-scope	56.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	56.0,67.0	n/a	n/a
+G3-33-scope	57.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	57.0,67.0	n/a	n/a
+G3-33-scope	59.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	59.0,67.0	n/a	n/a
+G3-33-scope	60.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	60.0,67.0	n/a	n/a
+G3-33-scope	61.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	61.0,67.0	n/a	n/a
+G3-33-scope	63.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	63.0,67.0	n/a	n/a
+G3-33-scope	64.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	64.0,67.0	n/a	n/a
+G3-33-scope	65.0	saved @IsTest	true	true	System.QueryException: Cannot use the WITH AccessLevel clause in dynamic queries that also specify an access level.	65.0,67.0	n/a	n/a
+G3-34-cursor-cast	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-cursor-cast	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-cursor-cast	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-cursor-cast	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-cursor-cast	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-cursor-cast	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-cursor-cast	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-cursor-cast	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-cursor-cast	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-cursor-cast	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-cursor-cast	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-cursor-cast	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-cursor-clone	50.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	50.0	n/a	0
+G3-34-cursor-clone	51.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	51.0	n/a	0
+G3-34-cursor-clone	52.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	52.0	n/a	0
+G3-34-cursor-clone	53.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	53.0	n/a	0
+G3-34-cursor-clone	54.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	54.0	n/a	0
+G3-34-cursor-clone	55.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	55.0	n/a	0
+G3-34-cursor-clone	56.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	56.0	n/a	0
+G3-34-cursor-clone	57.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	57.0	n/a	0
+G3-34-cursor-clone	58.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	58.0	n/a	0
+G3-34-cursor-clone	59.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	59.0	n/a	0
+G3-34-cursor-clone	60.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	60.0	n/a	0
+G3-34-cursor-clone	61.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	61.0	n/a	0
+G3-34-cursor-field	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-cursor-field	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-cursor-field	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-cursor-field	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-cursor-field	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-cursor-field	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-cursor-field	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-cursor-field	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-cursor-field	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-cursor-field	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-cursor-field	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-cursor-field	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-cursor-literal	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-cursor-literal	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-cursor-literal	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-cursor-literal	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-cursor-literal	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-cursor-literal	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-cursor-literal	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-cursor-literal	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-cursor-literal	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-cursor-literal	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-cursor-literal	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-cursor-literal	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-cursor-property	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-cursor-property	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-cursor-property	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-cursor-property	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-cursor-property	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-cursor-property	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-cursor-property	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-cursor-property	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-cursor-property	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-cursor-property	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-cursor-property	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-cursor-property	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-result-cast	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-result-cast	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-result-cast	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-result-cast	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-result-cast	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-result-cast	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-result-cast	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-result-cast	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-result-cast	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-result-cast	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-result-cast	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-result-cast	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-result-cast	62.0	saved class	true	true	accepted	62.0	n/a	n/a
+G3-34-result-cast	63.0	saved class	true	true	accepted	63.0	n/a	n/a
+G3-34-result-cast	64.0	saved class	true	true	accepted	64.0	n/a	n/a
+G3-34-result-cast	65.0	saved class	true	true	accepted	65.0	n/a	n/a
+G3-34-result-clone	50.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	50.0	n/a	0
+G3-34-result-clone	51.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	51.0	n/a	0
+G3-34-result-clone	52.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	52.0	n/a	0
+G3-34-result-clone	53.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	53.0	n/a	0
+G3-34-result-clone	54.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	54.0	n/a	0
+G3-34-result-clone	55.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	55.0	n/a	0
+G3-34-result-clone	56.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	56.0	n/a	0
+G3-34-result-clone	57.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	57.0	n/a	0
+G3-34-result-clone	58.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	58.0	n/a	0
+G3-34-result-clone	59.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	59.0	n/a	0
+G3-34-result-clone	60.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	60.0	n/a	0
+G3-34-result-clone	61.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	61.0	n/a	0
+G3-34-result-clone	62.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	62.0	n/a	0
+G3-34-result-clone	63.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	63.0	n/a	0
+G3-34-result-clone	64.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	64.0	n/a	0
+G3-34-result-clone	65.0	saved class	true	true	typeMatch=true;sameReference=false;rows=1	65.0	n/a	0
+G3-34-result-field	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-result-field	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-result-field	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-result-field	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-result-field	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-result-field	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-result-field	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-result-field	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-result-field	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-result-field	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-result-field	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-result-field	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-result-field	62.0	saved class	true	true	accepted	62.0	n/a	n/a
+G3-34-result-field	63.0	saved class	true	true	accepted	63.0	n/a	n/a
+G3-34-result-field	64.0	saved class	true	true	accepted	64.0	n/a	n/a
+G3-34-result-field	65.0	saved class	true	true	accepted	65.0	n/a	n/a
+G3-34-result-literal	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-result-literal	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-result-literal	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-result-literal	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-result-literal	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-result-literal	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-result-literal	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-result-literal	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-result-literal	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-result-literal	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-result-literal	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-result-literal	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-result-literal	62.0	saved class	true	true	accepted	62.0	n/a	n/a
+G3-34-result-literal	63.0	saved class	true	true	accepted	63.0	n/a	n/a
+G3-34-result-literal	64.0	saved class	true	true	accepted	64.0	n/a	n/a
+G3-34-result-literal	65.0	saved class	true	true	accepted	65.0	n/a	n/a
+G3-34-result-property	50.0	saved class	true	true	accepted	50.0	n/a	n/a
+G3-34-result-property	51.0	saved class	true	true	accepted	51.0	n/a	n/a
+G3-34-result-property	52.0	saved class	true	true	accepted	52.0	n/a	n/a
+G3-34-result-property	53.0	saved class	true	true	accepted	53.0	n/a	n/a
+G3-34-result-property	54.0	saved class	true	true	accepted	54.0	n/a	n/a
+G3-34-result-property	55.0	saved class	true	true	accepted	55.0	n/a	n/a
+G3-34-result-property	56.0	saved class	true	true	accepted	56.0	n/a	n/a
+G3-34-result-property	57.0	saved class	true	true	accepted	57.0	n/a	n/a
+G3-34-result-property	58.0	saved class	true	true	accepted	58.0	n/a	n/a
+G3-34-result-property	59.0	saved class	true	true	accepted	59.0	n/a	n/a
+G3-34-result-property	60.0	saved class	true	true	accepted	60.0	n/a	n/a
+G3-34-result-property	61.0	saved class	true	true	accepted	61.0	n/a	n/a
+G3-34-result-property	62.0	saved class	true	true	accepted	62.0	n/a	n/a
+G3-34-result-property	63.0	saved class	true	true	accepted	63.0	n/a	n/a
+G3-34-result-property	64.0	saved class	true	true	accepted	64.0	n/a	n/a
+G3-34-result-property	65.0	saved class	true	true	accepted	65.0	n/a	n/a
+G3-36-clone	65.0	trigger	true	true	typeMatch=true;sameReference=false;rows=1;exception=null	66.0	65.0	0
+G3-36-declaration	65.0	trigger	true	true	accepted	n/a	65.0	n/a
+G3-38-mixed-case	59.0	saved class	false	false	Juniper38Mixedcase59: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	60.0	saved class	false	false	Juniper38Mixedcase60: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	61.0	saved class	false	false	Juniper38Mixedcase61: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	62.0	saved class	false	false	Juniper38Mixedcase62: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	63.0	saved class	false	false	Juniper38Mixedcase63: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	64.0	saved class	false	false	Juniper38Mixedcase64: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	65.0	saved class	false	false	Juniper38Mixedcase65: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	66.0	saved class	false	false	Juniper38Mixedcase66: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	67.0	saved class	false	false	Juniper38Mixedcase67: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-mixed-case	68.0	saved class	false	false	Juniper38Mixedcase68: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	59.0	saved class	false	false	Juniper38Ordinary59: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	60.0	saved class	false	false	Juniper38Ordinary60: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	61.0	saved class	false	false	Juniper38Ordinary61: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	62.0	saved class	false	false	Juniper38Ordinary62: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	63.0	saved class	false	false	Juniper38Ordinary63: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	64.0	saved class	false	false	Juniper38Ordinary64: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	65.0	saved class	false	false	Juniper38Ordinary65: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	66.0	saved class	false	false	Juniper38Ordinary66: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	67.0	saved class	false	false	Juniper38Ordinary67: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-ordinary	68.0	saved class	false	false	Juniper38Ordinary68: 3:20 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	59.0	saved class	false	false	Juniper38Qualified59: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	60.0	saved class	false	false	Juniper38Qualified60: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	61.0	saved class	false	false	Juniper38Qualified61: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	62.0	saved class	false	false	Juniper38Qualified62: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	63.0	saved class	false	false	Juniper38Qualified63: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	64.0	saved class	false	false	Juniper38Qualified64: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	65.0	saved class	false	false	Juniper38Qualified65: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	66.0	saved class	false	false	Juniper38Qualified66: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	67.0	saved class	false	false	Juniper38Qualified67: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-38-qualified	68.0	saved class	false	false	Juniper38Qualified68: 3:27 Method was removed after version 58.0: getSalesforceBaseUrl	n/a	n/a	n/a
+G3-39-cursor-counter	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-fetch-page	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-next-index	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-num-deleted	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-num-records	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-page-records	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-pagination-binds	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-pagination-factory	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-pagination-type	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-result-type	49.0	saved class	true	true	accepted	49.0	n/a	n/a
+G3-39-rows-counter	49.0	saved class	true	true	accepted	49.0	n/a	n/a

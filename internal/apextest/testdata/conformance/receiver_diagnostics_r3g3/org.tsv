@@ -1,6 +1,17 @@
 id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+R3G3-5_string-key_anonymous	62.0	anonymous	false	false	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	n/a	n/a	n/a
+R3G3-5_string-key_anonymous	63.0	anonymous	false	false	compile 1:1 Invalid type: System.DisplayType	n/a	n/a	n/a
+R3G3-5_string-key_anonymous	64.0	anonymous	false	false	compile 1:1 Invalid type: System.DisplayType	n/a	n/a	n/a
+R3G3-5_string-key_anonymous	65.0	anonymous	false	false	compile 1:1 Invalid type: System.DisplayType	n/a	n/a	n/a
+R3G3-5_string-key_anonymous	66.0	anonymous	false	false	compile 1:1 Invalid type: System.DisplayType	n/a	n/a	n/a
+R3G3-5_string-key_anonymous	67.0	anonymous	false	false	compile 1:1 Invalid type: System.DisplayType	n/a	n/a	n/a
+R3G3-5_string-key_anonymous	68.0	anonymous	false	false	compile 1:1 Invalid type: System.DisplayType	n/a	n/a	n/a
 R3G3-5_string-key_tooling	62.0	tooling	false	false	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	65.0	n/a	n/a
+R3G3-5_enum-key_tooling	62.0	tooling	true	true	ran	65.0	n/a	n/a
+R3G3-5_string-key_istest	62.0	istest	false	Fail	compile 5:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	62.0	n/a	n/a
 R3G3-5_string-key_tooling	65.0	tooling	false	false	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	65.0	n/a	n/a
+R3G3-5_enum-key_tooling	65.0	tooling	true	true	ran	65.0	n/a	n/a
+R3G3-5_string-key_istest	65.0	istest	false	Fail	compile 5:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>	65.0	n/a	n/a
 R3G3-8_two-calls_anonymous	50.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
 R3G3-8_two-calls_anonymous	62.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
 R3G3-8_two-calls_anonymous	63.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
@@ -9,3 +20,71 @@ R3G3-8_two-calls_anonymous	65.0	anonymous	false	false	compile 3:63 Method does n
 R3G3-8_two-calls_anonymous	66.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
 R3G3-8_two-calls_anonymous	67.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
 R3G3-8_two-calls_anonymous	68.0	anonymous	false	false	compile 3:63 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-8_two-calls_istest	50.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	50.0	n/a	n/a
+R3G3-8_two-calls_istest	62.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	62.0	n/a	n/a
+R3G3-8_two-calls_istest	63.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	63.0	n/a	n/a
+R3G3-8_two-calls_istest	64.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	64.0	n/a	n/a
+R3G3-8_two-calls_istest	65.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	65.0	n/a	n/a
+R3G3-8_two-calls_istest	66.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	66.0	n/a	n/a
+R3G3-8_two-calls_istest	67.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	67.0	n/a	n/a
+R3G3-8_two-calls_istest	68.0	istest	false	Fail	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	68.0	n/a	n/a
+R3G3-8_two-calls_named	50.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	50.0	n/a	n/a
+R3G3-8_two-calls_named	62.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	62.0	n/a	n/a
+R3G3-8_two-calls_named	63.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	63.0	n/a	n/a
+R3G3-8_two-calls_named	64.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	64.0	n/a	n/a
+R3G3-8_two-calls_named	65.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	65.0	n/a	n/a
+R3G3-8_two-calls_named	66.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	66.0	n/a	n/a
+R3G3-8_two-calls_named	67.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	67.0	n/a	n/a
+R3G3-8_two-calls_named	68.0	named	false	false	compile 5:71 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	68.0	n/a	n/a
+R3G3-7_chained_anonymous	50.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	62.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	63.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	64.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	65.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	66.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	67.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_anonymous	68.0	anonymous	false	false	compile 2:46 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_chained_named	63.0	named	false	false	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	63.0	n/a	n/a
+R3G3-7_chained_named	64.0	named	false	false	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	64.0	n/a	n/a
+R3G3-7_chained_named	65.0	named	false	false	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	65.0	n/a	n/a
+R3G3-7_chained_named	66.0	named	false	false	compile 4:54 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	66.0	n/a	n/a
+R3G3-7_standalone_anonymous	50.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	62.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	63.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	64.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	65.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	66.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	67.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_anonymous	68.0	anonymous	false	false	compile 2:21 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	n/a	n/a	n/a
+R3G3-7_standalone_named	63.0	named	false	false	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	63.0	n/a	n/a
+R3G3-7_standalone_named	64.0	named	false	false	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	64.0	n/a	n/a
+R3G3-7_standalone_named	65.0	named	false	false	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	65.0	n/a	n/a
+R3G3-7_standalone_named	66.0	named	false	false	compile 4:29 Method does not exist or incorrect signature: void addDays(Integer) from the type Object	66.0	n/a	n/a
+R3G3-9_chained-field_anonymous	63.0	anonymous	false	false	compile 2:24 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-9_chained-field_anonymous	64.0	anonymous	false	false	compile 2:24 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-9_chained-field_anonymous	65.0	anonymous	false	false	compile 2:24 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-9_chained-field_anonymous	66.0	anonymous	false	false	compile 2:24 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	50.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	62.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	63.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	64.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	65.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	66.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	67.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_read_anonymous	68.0	anonymous	false	false	compile 2:19 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	50.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	62.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	63.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	64.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	65.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	66.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	67.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_safe_anonymous	68.0	anonymous	false	false	compile 2:20 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	50.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	62.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	63.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	64.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	65.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	66.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	67.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a
+R3G3-10_write_anonymous	68.0	anonymous	false	false	compile 2:8 Variable does not exist: lastDate	n/a	n/a	n/a

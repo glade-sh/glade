@@ -8,8 +8,8 @@ The fixture classes are reused from those captures.
   transports successful counter observations through an assertion.
 - HeapLimitThrowTest uses the six list and map exhaustion rows per API from
   heap_throw_point/org.tsv. The capture is also recorded in heap_limits.json.
-  The byte count is preserved here. The test checks a positive byte count and
-  the native exception text because Glade measures allocations independently.
+  Replay uses the 990-byte startup baseline from heap_throw_point/recapture
+  and compares the full exception type and message.
 - SetupLimitFail uses the first named test's synchronous result from
   ../native_conformance/test_runner_coverage/org.tsv (rows 706 and 778).
   The table records the exception and message separately from the stack.

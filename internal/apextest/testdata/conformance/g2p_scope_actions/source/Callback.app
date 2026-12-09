@@ -1,0 +1,1 @@
+<aura:application controller="G2PCase" access="GLOBAL"><aura:attribute name="value" type="String" default="WAIT"/><aura:handler name="init" value="{!this}" action="{!c.load}"/><div id="g2pobs">{!v.value}</div></aura:application>

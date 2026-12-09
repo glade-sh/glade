@@ -122,7 +122,7 @@ func loadApexRestUpdateCountProject(t *testing.T, source, version string) typesy
 		if err != nil {
 			return err
 		}
-		writeServerTestFile(t, filepath.Join(root, rel), strings.ReplaceAll(string(data), "68.0", version))
+		writeServerTestFile(t, filepath.Join(root, rel), strings.NewReplacer("68.0", version, "__API__", version).Replace(string(data)))
 		return nil
 	}); err != nil {
 		t.Fatal(err)

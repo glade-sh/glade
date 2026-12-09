@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -312,5 +313,61 @@ func TestJSONOrgConformance(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+// TestJSONR303NativeAnonymous checks the fatal exception from the exact
+// generator operations in R303. Salesforce assigns a new error ID per request.
+func TestJSONR303NativeAnonymous(t *testing.T) {
+	const dir = "testdata/conformance/json"
+	var fixture struct {
+		Cases []struct{ ID, Code string }
+	}
+	data, err := os.ReadFile(filepath.Join(dir, "cases.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(data, &fixture); err != nil {
+		t.Fatal(err)
+	}
+	var code string
+	for _, probe := range fixture.Cases {
+		if probe.ID == "R303" {
+			code = probe.Code
+			break
+		}
+	}
+	if code == "" {
+		t.Fatal("missing source for R303")
+	}
+
+	rows := readNativeTSV(t, filepath.Join(dir, "org.tsv"))
+	seen := map[string]bool{}
+	for _, row := range rows {
+		api := row["api"]
+		if seen[api] || row["route"] != "anonymous" || row["case"] != "R303" {
+			t.Fatalf("invalid R303 row at %s", api)
+		}
+		seen[api] = true
+		t.Run(api, func(t *testing.T) {
+			if !strings.HasPrefix(row["observation"], "UNCAUGHT|System.UnexpectedException: Salesforce System Error: ") {
+				t.Fatalf("unexpected native observation %q", row["observation"])
+			}
+			source := "try { Object r; " + code + " } catch (Exception e) { System.assert(false, 'caught '+e.getTypeName()); }"
+			program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = vm.New(nil).Execute(program)
+			var fault *vm.RuntimeError
+			if !errors.As(err, &fault) || fault.Type != "System.UnexpectedException" || !strings.HasPrefix(fault.Message, "Salesforce System Error") {
+				t.Fatalf("native %s, local %v", row["observation"], err)
+			}
+		})
+	}
+	for major := 50; major <= 68; major++ {
+		if !seen[fmt.Sprintf("%d.0", major)] {
+			t.Fatalf("missing R303 native row at %d.0", major)
+		}
 	}
 }

@@ -34,9 +34,13 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 			if vm.currentUserObjectPermissionWithScope(objectName, "isDeletable", scope) &&
 				vm.currentUserCanWriteRecord(objectName, stored, userID, op) {
 				if explicitAllOrNoneIDList && len(value.List) == 1 && scope == "" && vm.foreignRecycleBinUndeleteDenied(stored, userID) {
-					return statementDMLException(op, []dml.Result{{
+					err := statementDMLException(op, []dml.Result{{
 						ID: stored.ID, Error: runAsObjectIDDenial, StatusCode: "INSUFFICIENT_ACCESS_OR_READONLY",
 					}}, []string{objectName})
+					if apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
+						return legacyUserModeSecurityException(err, "SecurityException")
+					}
+					return err
 				}
 				continue
 			}
@@ -117,11 +121,6 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 // For records created in this transaction, the soft-delete path stamps
 // the deleting user in LastModifiedByID.
 func (vm *VM) foreignRecycleBinUndeleteDenied(stored storage.Record, userID string) bool {
-	switch vm.currentSourceExecutionPolicy().APIVersion {
-	case "62.0", "66.0", "67.0", "68.0":
-	default:
-		return false
-	}
 	return vm.explicitRunAsDMLContext() &&
 		vm.recordCreations != nil && vm.recordCreations.Contains(stored.ID) &&
 		vm.ordinaryCustomPermissionObject(stored.Object) &&

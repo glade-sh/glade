@@ -110,7 +110,7 @@ func TestJSONRootDateNullKeepsUnobservedContexts(t *testing.T) {
 		root, sourceClass bool
 		value             any
 	}{
-		{name: "quoted-source61", api: "61.0", target: "Date", root: true, value: "null"},
+		{name: "quoted-below-capture", api: "49.0", target: "Date", root: true, value: "null"},
 		{name: "unknown-source", target: "Date", root: true},
 		{name: "recursive", api: "63.0", target: "Date"},
 		{name: "recursive-quoted", api: "63.0", target: "Date", value: "null"},

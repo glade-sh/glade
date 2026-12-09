@@ -45,6 +45,29 @@ func TestParallelism(t *testing.T) {
 	}
 }
 
+func TestNavigationBudgets(t *testing.T) {
+	for _, tc := range []struct {
+		scale                string
+		serial               int
+		navigation, watchdog time.Duration
+	}{
+		{"", 1, 2 * time.Minute, 12 * time.Minute},
+		{"2.5", 207, 5 * time.Minute, (10 + 207*5) * time.Minute},
+		{"NaN", 1, 2 * time.Minute, 12 * time.Minute},
+	} {
+		t.Setenv("GLADE_TEST_TIME_SCALE", tc.scale)
+		navigation, watchdog := NavigationBudgets(tc.serial, time.Time{})
+		if navigation != tc.navigation || watchdog != tc.watchdog {
+			t.Errorf("scale %q, %d navigations: got %s/%s, want %s/%s", tc.scale, tc.serial, navigation, watchdog, tc.navigation, tc.watchdog)
+		}
+	}
+	deadline := time.Now().Add(time.Minute)
+	_, watchdog := NavigationBudgets(207, deadline)
+	if watchdog > 55*time.Second || watchdog < time.Until(deadline)-5*time.Second {
+		t.Fatalf("watchdog %s must expire five seconds before the Go test alarm", watchdog)
+	}
+}
+
 func TestRun(t *testing.T) {
 	// Configure GLADE_HOME externally when running the concurrent cases.
 	for _, parallel := range []int{1, 2, 8} {

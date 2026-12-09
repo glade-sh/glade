@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"os"
 	"strings"
 	"testing"
@@ -11,7 +12,8 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-func TestCase174AccessMatrix(t *testing.T) {
+func case174AccessMatrixRows(t *testing.T) [][]string {
+	t.Helper()
 	f, err := os.Open("../apextest/testdata/conformance/case174_access_matrix/org.tsv")
 	if err != nil {
 		t.Fatal(err)
@@ -23,18 +25,16 @@ func TestCase174AccessMatrix(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// The Winter 27 recapture records API 68 as equal to 67 for this matrix.
-	for _, row := range rows[1:] {
-		if row[0] == "67.0" {
-			api68 := append([]string(nil), row...)
-			api68[0] = "68.0"
-			rows = append(rows, api68)
-		}
-	}
-	for _, r := range rows[1:] {
-		if (r[0] != "62.0" && r[0] != "67.0" && r[0] != "68.0") || !strings.HasPrefix(r[1], "istest") || (r[4] != "restricted" && r[4] != "admin") || r[3] == "-" || r[6] != "relationship" {
+	return rows[1:]
+}
+
+func TestCase174AccessMatrix(t *testing.T) {
+	checked := make(map[string]bool)
+	for _, r := range case174AccessMatrixRows(t) {
+		if !strings.HasPrefix(r[1], "istest") || (r[4] != "restricted" && r[4] != "admin") || r[3] == "-" || r[6] != "relationship" {
 			continue
 		}
+		checked[r[0]] = true
 		row := r
 		t.Run(strings.Join(row[:7], "/"), func(t *testing.T) {
 			t.Parallel()
@@ -119,6 +119,88 @@ func TestCase174AccessMatrix(t *testing.T) {
 				if _, err = machine.ExecuteInClass(prog, "Case174Matrix"); err != nil {
 					t.Fatalf("pass %d, native %s: %v", pass, row[7], err)
 				}
+			}
+		})
+	}
+	for api := 50; api <= 68; api++ {
+		if !checked[fmt.Sprintf("%d.0", api)] {
+			t.Errorf("missing native matrix rows for API %d.0", api)
+		}
+	}
+}
+
+func TestCase174AnonymousAccessMatrix(t *testing.T) {
+	source, err := os.ReadFile("../apextest/testdata/conformance/case174_review_capture/probe.apex")
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := make(map[string]map[string]string)
+	for _, row := range case174AccessMatrixRows(t) {
+		if row[1] != "anonymous" || row[6] != "relationship" {
+			continue
+		}
+		version, object := row[0], row[2]
+		if expected[version] == nil {
+			expected[version] = make(map[string]string)
+		}
+		if _, exists := expected[version][object]; exists {
+			t.Fatalf("duplicate native observation for API %s %s", version, object)
+		}
+		expected[version][object] = row[7]
+	}
+	// APIs 64–66 have only named-test captures.
+	for _, api := range []int{50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 67, 68} {
+		if expected[fmt.Sprintf("%d.0", api)] == nil {
+			t.Errorf("missing native anonymous projections for API %d.0", api)
+		}
+	}
+	for version, want := range expected {
+		t.Run(version, func(t *testing.T) {
+			if len(want) != 8 {
+				t.Fatalf("captured %d of 8 anonymous projections", len(want))
+			}
+			org := storage.NewOrgState()
+			org.APIVersion = version
+			for _, object := range []string{"Account", "Lead", "Campaign", "Product2", "Asset", "Pricebook2", "Contract", "Order", "PricebookEntry", "Opportunity", "OpportunityLineItem"} {
+				storage.EnsureStandardObject(&org, object)
+			}
+			storage.EnsureDeterministicPlatformData(&org)
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.SetCurrentUser(org.Objects["User"].Records[storage.DefaultUserID])
+			program, err := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: version})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := make(map[string]string)
+			for _, line := range result.Debug {
+				observation, ok := strings.CutPrefix(line, "CASE174R|projection|")
+				if !ok {
+					continue
+				}
+				fields := strings.SplitN(observation, "|", 3)
+				if len(fields) != 3 {
+					t.Fatalf("malformed projection %q", observation)
+				}
+				object, status, value := fields[0], fields[1], fields[2]
+				if _, exists := got[object]; exists {
+					t.Fatalf("duplicate local observation for %s", object)
+				}
+				switch status {
+				case "ok":
+					got[object] = value
+				case "reject":
+					got[object] = "reject:" + value
+				default:
+					t.Fatalf("unexpected projection status %q", status)
+				}
+			}
+			if !maps.Equal(got, want) {
+				t.Errorf("anonymous projections = %v, want native %v", got, want)
 			}
 		})
 	}

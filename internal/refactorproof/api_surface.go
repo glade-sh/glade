@@ -121,7 +121,19 @@ func gitFileAt(root, since, path string) string {
 	if err != nil {
 		return ""
 	}
-	cmd := exec.Command("git", "-C", root, "show", since+":"+filepath.ToSlash(rel))
+	// Git discovery returns paths outside the requested root in physical
+	// worktree coordinates. The requested root itself may be a symlink.
+	if !filepath.IsLocal(rel) {
+		physicalRoot, err := filepath.EvalSymlinks(root)
+		if err != nil {
+			return ""
+		}
+		rel, err = filepath.Rel(physicalRoot, path)
+		if err != nil {
+			return ""
+		}
+	}
+	cmd := exec.Command("git", "-C", root, "show", since+":./"+filepath.ToSlash(rel))
 	out, err := cmd.Output()
 	if err != nil {
 		return ""

@@ -1,0 +1,5 @@
+Source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0. Salesforce CLI, disposable Developer scratch org.
+The capture deployed the non-test source, schema and permission set from ../g2p_events/project at the row API. The local EvTrig.trigger replaces its subscriber to record one publication at a time. GrantPs was assigned to the publisher.
+Tooling executeAnonymous at the row API invoked EvPub.seedRunner(), then published one Evt__e with a fresh Note__c. Capture polled Account.Name and Account.Description for the matching marker until both trigger and future had recorded all 30 operations. The outcome keys omit the random marker and preserve the EvProbe.KEYS order.
+The earlier live_read in ../g2p_events used repeated account names across API phases. Its publisher cleanup could remove Probe__c rows while the future updated them. The isolated capture identifies each publication and waits for the future before cleanup.
+The shared scratch org was deleted. A Dev Hub ActiveScratchOrg query verified its removal at 2026-12-02T23:02:11Z.

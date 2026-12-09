@@ -4,8 +4,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/storage"
 )
 
 // Apex REST and Visualforce remoting reach Apex through VM.CallStatic. Work
@@ -16,6 +19,33 @@ const apexCallAsyncResource = `@RestResource(urlMapping='/asyncsignals/*')
 global class AsyncSignalResource {
     @HttpPost global static String publish() { return AsyncCtrl.pubEvent('r'); }
     @HttpPut global static String enqueue() { return AsyncCtrl.enqQueueable('r'); }
+    @HttpPatch global static Integer submitFuture() {
+        AsyncCtrl.enqFuture('r');
+        return [SELECT count() FROM Account WHERE Name = 'F-r'];
+    }
+    @HttpDelete global static String enqueueFailure() { return AsyncCtrl.enqQueueableFail('r'); }
+    @HttpGet global static String siblings() {
+        if (RestContext.request.requestURI.endsWith('/future-finalizer-failure')) {
+            enqueueFromFuture();
+            return 'ret';
+        }
+        System.enqueueJob(new AsyncCtrl.Q('throw', true, false));
+        System.enqueueJob(new AsyncCtrl.Q('ok', false, false));
+        System.enqueueJob(new AsyncCtrl.Q('chain', false, true));
+        AsyncCtrl.fut('later');
+        return 'ret';
+    }
+    @future static void enqueueFromFuture() { System.enqueueJob(new FailingFinalizer()); }
+    class FailingFinalizer implements Queueable, Finalizer {
+        public void execute(QueueableContext ctx) {
+            insert new Account(Name='Q-finalizer', Description='body');
+            System.attachFinalizer(this);
+        }
+        public void execute(FinalizerContext ctx) {
+            insert new Account(Name='F-finalizer');
+            throw new IllegalArgumentException('finalizer failed');
+        }
+    }
 }`
 
 const apexCallAsyncRemoting = `public class AsyncRemote {
@@ -94,5 +124,214 @@ global class AsyncFailResource {
 	}
 	if want := []string{"D-r:action"}; !equalRows(host.accounts(), want...) {
 		t.Fatalf("committed accounts = %v, want %v", host.accounts(), want)
+	}
+}
+
+type asyncSaveFunc func(storage.OrgState) error
+
+func (save asyncSaveFunc) Save(org storage.OrgState) error { return save(org) }
+
+func newApexRestAsyncStore(t *testing.T, host asyncDrainHost, rejectAccount string, rejectSecond bool) (*storage.SQLiteStore, func(*testing.T) *storage.SQLiteStore) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "glade.db")
+	openStore := func(t *testing.T) *storage.SQLiteStore {
+		t.Helper()
+		store, err := storage.OpenSQLite(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = store.Close() })
+		return store
+	}
+	store := openStore(t)
+	storage.EnsureStandardObject(host.org, "AsyncApexJob")
+	if err := store.Save(*host.org); err != nil {
+		t.Fatal(err)
+	}
+	host.handler.Store = store
+	if rejectSecond || rejectAccount != "" {
+		saves := 0
+		host.handler.Store = asyncSaveFunc(func(org storage.OrgState) error {
+			saves++
+			if rejectSecond && saves == 2 {
+				return fmt.Errorf("transient save failure")
+			}
+			for _, record := range org.Objects["Account"].Records {
+				if record.Fields["Name"].String == rejectAccount && rejectAccount != "" {
+					return fmt.Errorf("rejected Account %s", rejectAccount)
+				}
+			}
+			return store.Save(org)
+		})
+	}
+	return store, openStore
+}
+
+func TestApexRestAsyncWritesSurviveRestart(t *testing.T) {
+	const q = "Queueable:Completed"
+	const f = "Future:Completed"
+	const failed = "Queueable:Failed"
+	const siblings = "F-later:seesAction=0 Q-chain:seesAction=0 Q-chainc:seesAction=0 Q-ok:seesAction=0"
+	for _, tc := range []struct {
+		name, method, response, accounts, jobs, rejectAccount string
+	}{
+		{"queueable", http.MethodPut, `"ret"`, "D-r:action Q-r:seesAction=1", q, ""},
+		{"future", http.MethodPatch, "0", "D-r:action F-r:seesAction=1", f, ""},
+		{"future finalizer failure", http.MethodGet, `"ret"`, "Q-finalizer:body", f + " " + q, ""},
+		{"failed queueable", http.MethodDelete, `"ret"`, "D-r:action", failed, ""},
+		{"siblings", http.MethodGet, `"ret"`, siblings, strings.Join([]string{failed, q, q, f, q}, " "), ""},
+		{"uncommittable queueable", http.MethodGet, `"ret"`, "F-later:seesAction=0 Q-ok:seesAction=0", strings.Join([]string{failed, q, failed, f}, " "), "Q-chain"},
+		{"uncommittable future", http.MethodGet, `"ret"`, "Q-chain:seesAction=0 Q-chainc:seesAction=0 Q-ok:seesAction=0", strings.Join([]string{failed, q, q, "Future:Failed", q}, " "), "F-later"},
+	} {
+		run := func(t *testing.T, rejectSecond bool) {
+			t.Helper()
+			host := newApexCallAsyncHost(t, "67.0")
+			store, openStore := newApexRestAsyncStore(t, host, tc.rejectAccount, rejectSecond)
+			rec := httptest.NewRecorder()
+			host.handler.ServeHTTP(rec, httptest.NewRequest(tc.method, "/services/apexrest/asyncsignals/"+strings.ReplaceAll(tc.name, " ", "-"), nil))
+			if rec.Code != http.StatusOK {
+				t.Fatalf("submit status = %d body = %s", rec.Code, rec.Body.String())
+			}
+			if got := strings.TrimSpace(rec.Body.String()); got != tc.response {
+				t.Errorf("submit response = %s, want %s", got, tc.response)
+			}
+			check := func(t *testing.T, handler *Server) {
+				t.Helper()
+				queryPairs := func(first, second, object, order string) string {
+					rows := neighborRESTQueryRows(t, handler, serverTestDataPath, "query", "SELECT "+first+", "+second+" FROM "+object+" ORDER BY "+order)
+					var pairs []string
+					for _, row := range rows {
+						pairs = append(pairs, fmt.Sprintf("%s:%s", row[first], row[second]))
+					}
+					return strings.Join(pairs, " ")
+				}
+				if got := queryPairs("Name", "Description", "Account", "Name"); got != tc.accounts {
+					t.Errorf("accounts = %s, want %s", got, tc.accounts)
+				}
+				if got := queryPairs("JobType", "Status", "AsyncApexJob", "Id"); got != tc.jobs {
+					t.Errorf("jobs = %s, want %s", got, tc.jobs)
+				}
+			}
+			checkDisk := func(t *testing.T) {
+				t.Helper()
+				reopened := openStore(t)
+				org, err := reopened.Load()
+				if err != nil {
+					t.Fatal(err)
+				}
+				check(t, NewWithStore(&org, reopened))
+			}
+			t.Run("later request", func(t *testing.T) {
+				check(t, host.handler)
+				checkDisk(t)
+			})
+			if err := store.Close(); err != nil {
+				t.Fatal(err)
+			}
+			t.Run("after restart", checkDisk)
+		}
+		t.Run(tc.name, func(t *testing.T) { run(t, false) })
+		if tc.rejectAccount == "" {
+			t.Run(tc.name+"/second save rejected", func(t *testing.T) { run(t, true) })
+		}
+	}
+}
+
+func TestApexRestImmediateEventWritesSurviveRestart(t *testing.T) {
+	const route = "/services/apexrest/async-immediate/"
+	const resource = `@RestResource(urlMapping='/async-immediate/*')
+global class AsyncImmediateResource {
+    public class Publisher implements Queueable {
+        public void execute(QueueableContext context) {
+            insert new Account(Name = 'Pub');
+            EventBus.publish(new ImmediateSignal__e());
+        }
+    }
+    @HttpPost global static String enqueue() {
+        System.enqueueJob(new Publisher());
+        return 'queued';
+    }
+    @HttpPut global static String followup() {
+        insert new Account(Name = 'Next');
+        return 'saved';
+    }
+}`
+	const trigger = `trigger ImmediateSignalTrigger on ImmediateSignal__e (after insert) {
+    insert new Account(Name = 'Sub');
+}`
+	for _, tc := range []struct {
+		name, rejectAccount, status string
+		accounts                    []string
+	}{
+		{name: "save accepted", status: "Completed", accounts: []string{"Pub", "Sub"}},
+		// Known limit: rejecting the shared save discards both writes, even
+		// though PublishImmediately delivers the event in a separate transaction.
+		{name: "subscriber save rejected", rejectAccount: "Sub", status: "Failed"},
+		{name: "publisher save rejected", rejectAccount: "Pub", status: "Failed"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			host := newAsyncDrainHostWithFiles(t, "67.0", map[string]string{
+				"classes/AsyncImmediateResource.cls":                            resource,
+				"classes/AsyncImmediateResource.cls-meta.xml":                   `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><status>Active</status></ApexClass>`,
+				"triggers/ImmediateSignalTrigger.trigger":                       trigger,
+				"triggers/ImmediateSignalTrigger.trigger-meta.xml":              `<ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>67.0</apiVersion><status>Active</status></ApexTrigger>`,
+				"objects/ImmediateSignal__e/ImmediateSignal__e.object-meta.xml": `<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><deploymentStatus>Deployed</deploymentStatus><eventType>HighVolume</eventType><label>Immediate Signal</label><pluralLabel>Immediate Signals</pluralLabel><publishBehavior>PublishImmediately</publishBehavior></CustomObject>`,
+			})
+			_, openStore := newApexRestAsyncStore(t, host, tc.rejectAccount, false)
+			call := func(method, want string) {
+				t.Helper()
+				rec := httptest.NewRecorder()
+				host.handler.ServeHTTP(rec, httptest.NewRequest(method, route, nil))
+				if rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != want {
+					t.Fatalf("%s status = %d body = %s, want 200 and %s", method, rec.Code, rec.Body.String(), want)
+				}
+			}
+			check := func(t *testing.T, handler *Server, wantAccounts []string) {
+				t.Helper()
+				accounts := neighborRESTQueryRows(t, handler, serverTestDataPath, "query", "SELECT Name FROM Account ORDER BY Name")
+				var names []string
+				for _, row := range accounts {
+					names = append(names, fmt.Sprint(row["Name"]))
+				}
+				if !equalRows(names, wantAccounts...) {
+					t.Errorf("accounts = %v, want %v", names, wantAccounts)
+				}
+				jobs := neighborRESTQueryRows(t, handler, serverTestDataPath, "query", "SELECT JobType, Status, ExtendedStatus FROM AsyncApexJob")
+				if len(jobs) != 1 {
+					t.Fatalf("job count = %d, want 1", len(jobs))
+				}
+				job := jobs[0]
+				if job["JobType"] != "Queueable" || job["Status"] != tc.status {
+					t.Errorf("job = %v:%v, want Queueable:%s", job["JobType"], job["Status"], tc.status)
+				}
+				if tc.rejectAccount != "" {
+					if want := "rejected Account " + tc.rejectAccount; job["ExtendedStatus"] != want {
+						t.Errorf("job error = %v, want %q", job["ExtendedStatus"], want)
+					}
+				}
+			}
+			checkLiveAndDisk := func(t *testing.T, wantAccounts []string) {
+				t.Helper()
+				t.Run("later request", func(t *testing.T) { check(t, host.handler, wantAccounts) })
+				t.Run("fresh SQLite load", func(t *testing.T) {
+					reopened := openStore(t)
+					saved, err := reopened.Load()
+					if err != nil {
+						t.Fatal(err)
+					}
+					if tc.rejectAccount != "" && !orgStateEqual(*host.org, saved) {
+						t.Error("live org differs from the SQLite load")
+					}
+					check(t, NewWithStore(&saved, reopened), wantAccounts)
+				})
+			}
+
+			call(http.MethodPost, `"queued"`)
+			checkLiveAndDisk(t, tc.accounts)
+			if tc.rejectAccount != "" {
+				call(http.MethodPut, `"saved"`)
+				t.Run("next write", func(t *testing.T) { checkLiveAndDisk(t, []string{"Next"}) })
+			}
+		})
 	}
 }

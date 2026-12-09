@@ -1,0 +1,34 @@
+Captured 2026-12-02 in a new Developer Edition scratch org with REST API 68.0.
+Source APIs 50.0 through 68.0 used independently saved test classes and the
+custom object, fields and permission set from the parent fixture project.
+No custom sharing reasons were deployed.
+
+Each version used the picks method from LaneHProbe with two single-method
+test classes. The Metadata API limits failure messages to 750 characters.
+The Apex test runner returned each complete failure message after the classes
+were saved with NoTestRun. assertions.tsv contains the 38 complete OBS
+payloads. Their prefixes match the Metadata API messages exactly.
+The group methods in GatePick67MapTest captured each complete object array
+separately. Class names and metadata versions were varied together. org.tsv
+records all ten arrays at every version.
+
+GatePick67MapTest captured full entry value, label, active and default flags
+with the field's restriction flag. Its paged methods plus the two share tail
+methods in PickMembers67Test recover all entries. entries.tsv stores the
+joined lists and entry-digests.tsv stores the native SHA-256 of the unpaged
+JSON at every source API. Contact.BuyerAttributes used the text absent for the
+digest when there was no field token. PickMembers67Test also recorded field
+types and missing tokens at every source API in field-types.tsv.
+
+The parent fixture's two archived plain picklist rows have 30 RowCause values
+on each share object. This capture returned 31 values, ending in
+SalesPlanAccessShare, on both share objects at every source API. The archived
+rows record the count. They do not identify which entry differs or the
+underlying org release.
+
+The plain scratch definition was replayed in a fresh Developer org on REST
+API 68.0. The parent org.tsv rows labeled plain-rest68 record 31 restricted
+entries for both shares in anonymous and saved test Apex at source APIs 62.0
+and 67.0. In all four runs the last value was SalesPlanAccessShare. Salesforce
+only provisions current-release scratch orgs outside a release transition.
+The replay uses an older emulated runtime context for the historical count.

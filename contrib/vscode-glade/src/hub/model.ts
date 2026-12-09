@@ -1,7 +1,7 @@
 import type { GladeEnvironment } from "../environments";
 import type { LocalOrgSummary } from "../localOrgModel";
 import type { GladeProjectContext } from "../projectModel";
-import type { StartHereRunSummary } from "../startHereModel";
+import { describeTestRun, StartHereRunSummary } from "../startHereModel";
 
 export type HubTone = "ok" | "warn" | "error" | "muted";
 export type HubTaskId = "data" | "run" | "org" | "scratch" | "salesforce";
@@ -115,9 +115,9 @@ export function buildHubHome(snapshot: HubSnapshot): HubTaskGroup[] {
       title: "Local tests",
       summary: "Run changed Apex tests and control the local watch loop.",
       status: {
-        label: lastRun ? `${lastRun.passed} pass, ${lastRun.failed} fail` : "No local run",
+        label: lastRun ? describeTestRun(lastRun) : "No local run",
         detail: `${snapshot.watchRunning ? "watch running" : "watch stopped"}; changed since ${snapshot.changedSince}`,
-        tone: failed > 0 ? "error" : lastRun ? "ok" : "muted",
+        tone: failed > 0 || lastRun?.commandError ? "error" : lastRun ? "ok" : "muted",
       },
       primary: { id: "run-proof", label: "Run changed tests", command: "glade.runLocalProof", primary: true },
       actions: [
@@ -199,13 +199,13 @@ export function buildHubState(snapshot: HubSnapshot): HubStateSection[] {
     {
       id: "tests",
       title: "Tests",
-      tone: snapshot.lastRun?.failed ? "error" : snapshot.lastRun ? "ok" : "muted",
+      tone: snapshot.lastRun?.failed || snapshot.lastRun?.commandError ? "error" : snapshot.lastRun ? "ok" : "muted",
       rows: [
         { label: "Watch", value: snapshot.watchRunning ? "running" : "stopped" },
         { label: "Changed since", value: snapshot.changedSince },
         {
           label: "Last run",
-          value: snapshot.lastRun ? `${snapshot.lastRun.passed} pass, ${snapshot.lastRun.failed} fail` : "none",
+          value: snapshot.lastRun ? describeTestRun(snapshot.lastRun) : "none",
         },
       ],
     },

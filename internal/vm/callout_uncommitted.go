@@ -1,20 +1,34 @@
 package vm
 
+import "github.com/glade-sh/glade/internal/apexversion"
+
 // Callout eligibility is transaction state, independent of governor counters.
 // From API 60, rollback restores pending work. An active savepoint still blocks callouts.
 type calloutPendingWork struct {
-	pending    bool
-	savepoints map[string]bool
+	pending             bool
+	rolledBackTestWrite bool
+	savepoints          map[string]bool
 }
 
 func (vm *VM) checkCalloutAllowed() error {
+	return vm.checkCalloutAllowedForRoute(false)
+}
+
+func (vm *VM) checkCalloutAllowedForRoute(mockedHTTP bool) error {
 	if vm.futureCalloutDisabled {
 		// async_y9_c14 omittedFlag (API 62/67): a future body without
 		// callout=true rejects the callout.
 		return newExceptionError("System.CalloutException", "Callout not allowed from this future method. Please enable callout by annotating the future method. eg: @Future(callout=true)")
 	}
 	work := &vm.calloutPendingWork
-	if work.pending {
+	pending := work.pending
+	// For a write rolled back in a saved default Developer test, the API of
+	// the mocked HTTP sender determines whether the write still blocks it.
+	if mockedHTTP && work.rolledBackTestWrite && vm.currentAsyncKind == "" && !vm.currentTrigger &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
+		pending = apexversion.Before(vm.currentMethod.APIVersion, 60)
+	}
+	if pending {
 		return newExceptionError("CalloutException", "You have uncommitted work pending. Please commit or rollback before calling out")
 	}
 	if len(work.savepoints) > 0 {
@@ -31,6 +45,7 @@ func (vm *VM) incrementSavepointStatement() error {
 }
 
 func (vm *VM) saveCalloutPendingWork(id string) {
+	vm.calloutPendingWork.rolledBackTestWrite = false
 	if vm.calloutPendingWork.savepoints == nil {
 		vm.calloutPendingWork.savepoints = make(map[string]bool)
 	}
@@ -41,6 +56,7 @@ func (vm *VM) saveCalloutPendingWork(id string) {
 // Messaging.sendEmail(List<SingleEmailMessage>) as pending work. Other
 // enqueue and email overloads have no native row and keep base eligibility.
 func (vm *VM) markCalloutPendingWork() {
+	vm.calloutPendingWork.rolledBackTestWrite = false
 	vm.calloutPendingWork.pending = true
 }
 

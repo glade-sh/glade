@@ -1,0 +1,10 @@
+@IsTest private class CLASS_NAME {
+    @IsTest static void observe() {
+        List<String> outcomes=new List<String>();
+        try { List<Lead> rows=[SELECT Id FROM Lead LIMIT 1]; outcomes.add('ok'); }
+        catch(Exception e) { outcomes.add(e.getTypeName()+': '+e.getMessage()); }
+        try { List<Lead> rows=[SELECT LastTransferDate FROM Lead LIMIT 1]; outcomes.add('ok'); }
+        catch(Exception e) { outcomes.add(e.getTypeName()+': '+e.getMessage()); }
+        System.assert(false,'G4TAIL:'+String.join(outcomes,'|')+':END');
+    }
+}

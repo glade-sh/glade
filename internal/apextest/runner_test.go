@@ -4346,10 +4346,9 @@ func TestRunPerfCountersPreserveSuiteAndCaseOrder(t *testing.T) {
 }
 
 func TestRunPerfCountersReportAssemblyAndHistoryApply(t *testing.T) {
-	// Class duration history is applied by the parallel class scheduler.
+	// Class duration history orders work when at least two workers can run.
 	previous := runtime.GOMAXPROCS(2)
-	t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
-
+	defer runtime.GOMAXPROCS(previous)
 	ResetPerfCounters()
 	t.Cleanup(ResetPerfCounters)
 	InvalidateRuntimeCaches()

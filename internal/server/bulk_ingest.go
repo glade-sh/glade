@@ -5,6 +5,7 @@ import (
 	"bytes"
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"io"
 	"net/http"
@@ -86,7 +87,7 @@ func (s *Server) capturedBulkWriteRoute(r *http.Request, version string, parts [
 
 func capturedBulkWriteOperation(operation string) bool {
 	switch strings.ToLower(strings.TrimSpace(operation)) {
-	case "update", "upsert", "delete":
+	case "insert", "update", "upsert", "delete":
 		return true
 	}
 	return false
@@ -151,9 +152,20 @@ func decodeBulkIngestJobBody(w http.ResponseWriter, r *http.Request) (map[string
 		}
 		return nil, false
 	}
-	request := *r
-	request.Body = io.NopCloser(bytes.NewReader(body))
-	return decodeOptionalJSONObject(w, &request)
+	var input map[string]json.RawMessage
+	if err := decodeRESTJSONDocument(r, bytes.NewReader(body), &input); err != nil && err != io.EOF {
+		kind := errMalformedJSON
+		var extra *extraJSONValue
+		if errors.As(err, &extra) {
+			kind = errAPIError
+		}
+		writeSalesforceError(w, kind, err.Error())
+		return nil, false
+	}
+	if input == nil {
+		input = map[string]json.RawMessage{}
+	}
+	return input, true
 }
 
 func writeMissingBulkIngestJob(w http.ResponseWriter, r *http.Request, parts []string) {

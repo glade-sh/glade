@@ -21,7 +21,7 @@ import (
 )
 
 // The compiler and caller-visible logger results come from the same owned
-// component deployed at APIs 59, 62 and 67. Hosted event delivery is not observed.
+// component deployed at each API from 50 through 68. Hosted event delivery is not observed.
 // CI replays the retained rows without accessing Salesforce.
 func TestLoggerSalesforceConformanceHostRoutes(t *testing.T) {
 	if os.Getenv("GLADE_LWC_COMPILE") == "" {
@@ -40,10 +40,12 @@ func TestLoggerSalesforceConformanceHostRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 43 || !reflect.DeepEqual(rows[0], []string{"api", "case_id", "expected"}) {
-		t.Fatal("expected 42 native compile/runtime observations and the TSV header")
+	const firstAPI, lastAPI, casesPerVersion = 50, 68, 14
+	if len(rows) != 1+(lastAPI-firstAPI+1)*casesPerVersion || !reflect.DeepEqual(rows[0], []string{"api", "case_id", "expected"}) {
+		t.Fatal("expected every native compile/runtime observation for APIs 50 through 68 and the TSV header")
 	}
-	for _, api := range []string{"59.0", "62.0", "67.0"} {
+	for v := firstAPI; v <= lastAPI; v++ {
+		api := fmt.Sprintf("%d.0", v)
 		t.Run(api, func(t *testing.T) {
 			expected := map[string]string{}
 			for _, row := range rows[1:] {
@@ -54,7 +56,7 @@ func TestLoggerSalesforceConformanceHostRoutes(t *testing.T) {
 					expected[row[1]] = row[2]
 				}
 			}
-			if len(expected) != 14 || expected["compile"] != "COMPILE_OK" {
+			if len(expected) != casesPerVersion || expected["compile"] != "COMPILE_OK" {
 				t.Fatal("incomplete native observations")
 			}
 			root := t.TempDir()

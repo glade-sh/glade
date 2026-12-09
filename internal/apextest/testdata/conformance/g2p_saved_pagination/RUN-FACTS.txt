@@ -1,0 +1,11 @@
+Synthetic ApexClass metadata sources were deployed to the gate's disposable scratch org.
+Each component used its own source apiVersion, from 50.0 through 68.0.
+The Metadata API deployment used NoTestRun and per-component results with rollback disabled.
+A Tooling API query verified the saved name and API of every accepted class and absence of rejected classes.
+The capture ran on 2026-12-02 in a fresh Developer scratch org.
+Accept controls compiled in every scope. Every reject control reached the invalid factory overload.
+The nested class used the name PageReader. A preliminary deployment with a reserved name was discarded.
+Existing high-version overlaps include org_object_availability_routes/org.tsv lines 3 and 5 and hierarchy_setting_runas_pagination/org.tsv lines 3, 5 and 7.
+A supplementary deployment on the same scratch org tested calls with no Database receiver. Salesforce rejected all 266 bare calls. The Tooling API confirmed that none was saved.
+
+Scratch deletion was verified on 2026-12-02 by querying ActiveScratchOrg in the creating Dev Hub. No matching active record remained.

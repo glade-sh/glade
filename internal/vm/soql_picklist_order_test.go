@@ -19,9 +19,12 @@ func TestPicklistSourcePolicyPreservesCachedQueries(t *testing.T) {
 		{"63.0", "67.0", true, true},
 		{"66.0", "67.0", false, false},
 		{"67.0", "62.0", false, false},
-		// Uncaptured missing/older source retains the local zero-value policy.
+		// A missing source retains the local zero-value policy.
 		{"", "62.0", false, false},
-		{"61.0", "67.0", false, false},
+		{"49.0", "67.0", false, false},
+		{"50.0", "67.0", false, true},
+		// Restricted source-61 rows in restricted_picklist_null_order/source_policy/org.tsv.
+		{"61.0", "67.0", false, true},
 	} {
 		t.Run(tc.source+"/"+tc.transport, func(t *testing.T) {
 			machine := New(nil)
@@ -42,7 +45,7 @@ func TestPicklistSourcePolicyPreservesCachedQueries(t *testing.T) {
 			if query.LegacyPicklistNullOrder || query.ChildQueries[0].Query.LegacyPicklistNullOrder || query.ChildQueries[0].Query.ChildQueries[0].Query.LegacyPicklistNullOrder || query.Order[0].Nulls != "LAST" {
 				t.Fatal("source policy mutated cached query syntax")
 			}
-			if tc.legacy {
+			if tc.legacy || tc.restricted {
 				got.ChildQueries[0].Relationship = "Changed__r"
 				got.ChildQueries[0].Query.ChildQueries[0].Relationship = "ChangedNested__r"
 				if query.ChildQueries[0].Relationship != "Entries__r" || query.ChildQueries[0].Query.ChildQueries[0].Relationship != "Nested__r" {

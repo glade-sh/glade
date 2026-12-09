@@ -1,0 +1,17 @@
+Missing native captures, 2026-12-02 UTC.
+Developer scratch org with PersonAccounts.
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Each Metadata API deployment used the requested version. FollowupAccess was
+assigned to the executing scratch administrator. Each baseline anonymous
+execution preceded deployment of the Followup profile. Execute Anonymous
+ran anonymous.apex with savepoint/rollback for data isolation. After the
+profile deployment, the second anonymous capture was compared case by case
+with the first. The unmodified LookupFollowupsProbeTest.observe assertion
+ran as a versioned @IsTest class. The original 62.0 and 67.0 rows are retained.
+Each added API has 73 rows covering 55 anonymous outcomes, 15 field
+deployment results, the profile deployment, the second anonymous run,
+and the named test. The two invalid date metadata diagnostics include
+the format example returned on the capture date (12/2/2026).
+
+Salesforce CLI 2.159.7. All four recaptures used the same Developer scratch org with PersonAccounts and a one-day duration.
+Deleted the scratch org after capture and verified its absence from ActiveScratchOrg in the creating Dev Hub.

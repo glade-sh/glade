@@ -1,0 +1,26 @@
+Disposable Enterprise scratch org with B2BCommerce, Communities and ApexIntegrationTests.
+Final capture pass started 2026-12-02T10:14:38+00:00. Last response 2026-12-02T10:24:57+00:00.
+ApexClass and ApexTrigger source metadata API 50.0 through 68.0.
+Metadata deployment with partial success enabled records component failures.
+Salesforce CLI named Apex tests run asynchronously by source version; selected single methods run synchronously. Integration tests use the logic test command.
+G2COUNT assertion transport reports Limits.getQueries(),Limits.getAggregateQueries(). A passing control exercises ordinary test completion.
+Rows recorded 1042. Full matrix complete true.
+
+Each source file in fixtures uses {{api}} for the two-digit source version.
+Replace it in the source text and append the same digits to the component
+name for the deployment at that version. The metadata envelope and test
+runner requests used API 68.0. The org.tsv api column gives the component
+source API. Every trigger compiled before the saved-class methods ran.
+
+For each API, one asynchronous unit-test submission selects all accepted
+unit-test classes, including both classes marked isParallel. One synchronous
+submission selects only G2AggParA's first method. The integration class runs
+in a separate asynchronous logic test submission. G2COUNT transports the
+observed parent-query count before the relationship-query count. The two
+test methods in each class independently read their outer budgets. The
+ordinary passing control completes without a terminal assertion.
+
+The matched control checks that its Account has both an Opportunity and a
+Contact. The boundary control requests 74 four-child setup queries and then
+either four or five child selections in the method. A governor exception is
+retained exactly as Salesforce reports it.

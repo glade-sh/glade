@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -20,14 +21,15 @@ func TestAuthFlowDefaultDynamicAccessNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 49 {
-		t.Fatalf("native observations=%d, want 48", len(rows)-1)
+	if len(rows) != 153 {
+		t.Fatalf("native observations=%d, want 152", len(rows)-1)
 	}
 	observed := make(map[string]string, len(rows)-1)
 	for _, row := range rows[1:] {
 		observed[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, field := range []string{"FlowDefaultAccountId", "FlowDefaultProfileId"} {
 			for _, clause := range []string{"get", "put"} {
 				key := field + "/" + clause
@@ -43,11 +45,7 @@ func TestAuthFlowDefaultDynamicAccessNativeRoutes(t *testing.T) {
 					if clause == "put" {
 						call = "source.put('" + field + "',null)"
 					}
-					wantError := "false"
-					if anonymous != "ok" {
-						wantError = "true"
-					}
-					body := `AuthProvider source=new AuthProvider(); Boolean rejected=false; try { ` + call + `; } catch(SObjectException e) { rejected=true; } System.assertEquals(` + wantError + `,rejected);`
+					body := `AuthProvider source=new AuthProvider(); String observed='ok'; try { ` + call + `; } catch(SObjectException e) { observed=e.getTypeName()+': '+e.getMessage(); } System.assertEquals('` + anonymous + `',observed);`
 					runStandardFieldEvidenceRoutes(t, root, api, body)
 				})
 			}

@@ -27,6 +27,27 @@ func TestRESTHistoricalQueryContinuationNativeConformance(t *testing.T) {
 		return rec
 	}
 
+	// Follow the URL as issued by each historical opener, including queryAll.
+	for _, version := range []string{"v50.0", "v61.0"} {
+		for _, route := range []string{"query", "queryAll"} {
+			t.Run(route+"/"+version+"/own-cursor", func(t *testing.T) {
+				base := "/services/data/" + version
+				next := base + "/" + route + "?q=" + url.QueryEscape("SELECT Id FROM Account WHERE Name LIKE 'Fir Oracle Multi %'")
+				for i, count := range []int{200, 200, 7} {
+					rec := get(next)
+					page := restProbePage(t, rec)
+					if rec.Code != http.StatusOK || page.TotalSize != 407 || len(page.Records) != count || page.Done != (i == 2) {
+						t.Fatalf("page %d: HTTP %d, total %d, records %d, done %t", i+1, rec.Code, page.TotalSize, len(page.Records), page.Done)
+					}
+					next = page.NextRecordsURL
+					if page.Done && next != "" || !page.Done && !strings.HasPrefix(next, base+"/query/") {
+						t.Fatalf("page %d: unexpected nextRecordsUrl %q", i+1, next)
+					}
+				}
+			})
+		}
+	}
+
 	for _, row := range restProbeRows(t, "R4G2-review-paged") {
 		route := strings.TrimSuffix(strings.TrimPrefix(row[0], "R4G2-review-paged_"), "_rest")
 		version := "v" + row[1]

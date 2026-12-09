@@ -54,8 +54,8 @@ func (e *RuntimeError) stackTraceText(named bool) string {
 	if !rule.frames {
 		return rule.line
 	}
-	frames := e.apexFrameText()
-	if e.asyncJobFrames != nil && e.stackText == "" {
+	var frames string
+	if e.asyncJobFrames != nil {
 		// A failure from a job drained by Test.stopTest() shows the job's
 		// frames, or only the external entry when the job ran none.
 		// NATIVE apextest/testdata/conformance/async-ordering/observations.txt
@@ -67,6 +67,8 @@ func (e *RuntimeError) stackTraceText(named bool) string {
 			return rule.line
 		}
 		frames = apexStackTraceString(e.Stack[:*e.asyncJobFrames])
+	} else {
+		frames = e.apexFrameText()
 	}
 	if rule.line == "" {
 		return frames

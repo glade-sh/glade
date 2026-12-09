@@ -26,3 +26,18 @@ record types. ProbeAccess granted object CRUD. At APIs 62.0 and 67.0,
 Execute Anonymous and versioned @IsTest methods executed missing-first-hop.apex
 verbatim. All four uncaught exceptions identified RecordType. Scratch org
 deletion succeeded after the capture.
+
+API 50.0–61.0, 63.0–66.0 and 68.0 recapture on 2026-12-02 UTC
+Used the shared Developer scratch org with Person Accounts enabled. Deployed
+the checked-in objects and ProbeAccess and assigned the permission set.
+At each of the 17 versions, executed all three checked-in Apex bodies via
+SOAP executeAnonymous and via separate methods in a matching @IsTest class.
+Cleared the synthetic multi-hop records before each anonymous positive probe.
+Read the three USER_DEBUG values from the SOAP and Tooling test logs. Captured
+the negative results from SOAP exceptionMessage and runTestsSynchronous failures.
+Supplemental Tooling GET executeAnonymous ran both negative Apex bodies at all 17
+recaptured versions. All 34 compiled and returned the exact uncaught exception
+type and message recorded in the corresponding anonymous row.
+
+Salesforce CLI 2.159.7. All four recaptures used the same Developer scratch org with PersonAccounts and a one-day duration.
+Deleted the scratch org after capture and verified its absence from ActiveScratchOrg in the creating Dev Hub.

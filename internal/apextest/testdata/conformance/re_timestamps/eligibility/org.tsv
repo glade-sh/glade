@@ -1,0 +1,77 @@
+api	case	outcome
+50.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+51.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+52.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+53.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+54.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+55.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+56.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+57.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+58.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+59.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+60.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+61.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+62.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+63.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+64.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+65.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+66.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+67.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+68.0	deletedAccount	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+50.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+51.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+52.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+53.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+54.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+55.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+56.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+57.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+58.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+59.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+60.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+61.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+62.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+63.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+64.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+65.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+66.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+67.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+68.0	allDataAccount	System.AssertException: Assertion Failed: System.NoAccessException|Test methods with seeAllData=true don’t support Test.setCreatedDate().|sameCreated=true|sameStamp=true
+50.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+51.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+52.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+53.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+54.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+55.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+56.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+57.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+58.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+59.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+60.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+61.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+62.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+63.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+64.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+65.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+66.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+67.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+68.0	existingUser	System.AssertException: Assertion Failed: System.NoDataFoundException|The sObject with the ID <id> isn’t part of this transaction. Provide the ID of an sObject that this test method created.|sameCreated=true|sameStamp=true
+50.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+51.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+52.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+53.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+54.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+55.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+56.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+57.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+58.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+59.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+60.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+61.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+62.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+63.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+64.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+65.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+66.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+67.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.
+68.0	outside_test	System.NoAccessException: Use Test.setCreatedDate() within tests.

@@ -430,6 +430,91 @@ System.assert(rows[0].Name.endsWith(':Acme'));
 	}
 }
 
+func TestExecTestCreateSoqlStubPrecedesSavedSystemModeLookupErrors(t *testing.T) {
+	providerProgram, err := CompileAnonymous(`
+return Test.createStubQueryRows(targetType, new List<Map<String, Object>>{
+    new Map<String, Object>{'Id' => '001000000000123'}
+});
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	queryProgram, err := CompileAnonymous(`
+if (installStub) {
+    Test.createSoqlStub(targetType, new Provider());
+}
+return Database.query(query, AccessLevel.SYSTEM_MODE);
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, test := range []struct {
+		name, api, object, field, errorText string
+	}{
+		{"external_object", "67.0", "OutgoingEmailRelation", "RelationId", "ExternalObjectException"},
+		{"unavailable_object", "64.0", "DevopsEnvDeployment", "DeployRequestInfoId", "sObject type 'DevopsEnvDeployment' is not supported."},
+		{"missing_column", "66.0", "FlowOrchestrationWorkItem", "ParentWorkItemId", "No such column 'ParentWorkItemId'"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			machine := New(nil)
+			org := testDataOrg()
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			if err := machine.RegisterClass(Class{
+				Name:       "Provider",
+				Interfaces: []string{"SoqlStubProvider"},
+				Methods: map[string]Method{
+					"handleSoqlQuery": {
+						Name:       "Provider.handleSoqlQuery",
+						ClassName:  "Provider",
+						ReturnType: "List<SObject>",
+						Params: []Param{
+							{Name: "targetType", Type: "Schema.SObjectType"},
+							{Name: "query", Type: "String"},
+							{Name: "binds", Type: "Map<String,Object>"},
+						},
+						Program: providerProgram,
+					},
+				},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			if err := machine.RegisterClass(Class{
+				Name: "QueryRunner",
+				Methods: map[string]Method{
+					"run": {
+						Name:       "QueryRunner.run",
+						ClassName:  "QueryRunner",
+						APIVersion: test.api,
+						IsStatic:   true,
+						ReturnType: "List<SObject>",
+						Params: []Param{
+							{Name: "targetType", Type: "Schema.SObjectType"},
+							{Name: "query", Type: "String"},
+							{Name: "installStub", Type: "Boolean"},
+						},
+						Program: queryProgram,
+					},
+				},
+			}); err != nil {
+				t.Fatal(err)
+			}
+			query := String("SELECT Id FROM " + test.object + " WHERE " + test.field + " = null")
+			target := sObjectTypeToken(test.object)
+			if _, err := machine.CallStatic("QueryRunner.run", []Value{target, query, Bool(false)}); err == nil || !strings.Contains(err.Error(), test.errorText) {
+				t.Fatalf("unstubbed query = %v, want %q", err, test.errorText)
+			}
+			rows, err := machine.CallStatic("QueryRunner.run", []Value{target, query, Bool(true)})
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(rows.List) != 1 || rows.List[0].Fields["Id"].String() != "001000000000123" {
+				t.Fatalf("stubbed query rows = %v, want provider row", rows)
+			}
+		})
+	}
+}
+
 func TestExecTestCreateSoqlStubDispatchesRelationshipQueriesToProvider(t *testing.T) {
 	providerProgram, err := CompileAnonymous(`
 Map<String, Object> row = new Map<String, Object>{'Id' => '001000000000123', 'Name' => query};
@@ -4399,6 +4484,33 @@ System.assertEquals('2026-05-19 00:00:00', String.valueOf(value));
 	}
 	if _, err := Execute(program, nil); err != nil {
 		t.Fatal(err)
+	}
+}
+
+// lwc_param_conversion/org.tsv row 12838 retains the UTC clock when Date is boxed.
+func TestExecStringValueOfBoxedLightningDate(t *testing.T) {
+	program, err := CompileAnonymous(`
+Object boxed = value;
+System.Object qualified = value;
+System.assertEquals('2024-01-02 00:00:00', '' + value);
+System.assertEquals('2024-01-02 00:00:00', value.toString());
+System.Object ordinary = Date.newInstance(2024, 1, 2);
+System.assertEquals('2024-01-02', String.valueOf(ordinary));
+System.assertEquals('2024-01-02 03:04:05', String.valueOf(boxed));
+System.assertEquals('2024-01-02 03:04:05', String.valueOf(qualified));
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, typ := range []string{"Date", "System.Date"} {
+		m := New(nil)
+		if err := m.RegisterMethod(Method{Name: "Dates.run", ClassName: "Dates", APIVersion: "50.0", IsStatic: true, Modifiers: []string{"AuraEnabled"}, Params: []Param{{Name: "value", Type: typ}}, Program: program}); err != nil {
+			t.Fatal(err)
+		}
+		got, err := m.InvokeLWCMethod("Dates", "run", map[string]any{"value": "2024-01-02T03:04:05.000Z"})
+		if err != nil || !got.Success {
+			t.Fatalf("%s: %v, %#v", typ, err, got.Error)
+		}
 	}
 }
 

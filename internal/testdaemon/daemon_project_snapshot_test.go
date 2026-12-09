@@ -3,6 +3,7 @@ package testdaemon
 import (
 	"context"
 	"fmt"
+	"os"
 	"path/filepath"
 	"reflect"
 	"testing"
@@ -95,5 +96,81 @@ func TestDaemonProjectSnapshotRoutes(t *testing.T) {
 				}
 			})
 		}
+	}
+}
+
+func TestGitSelectionUsesPublishedProjectScope(t *testing.T) {
+	repo := t.TempDir()
+	root := filepath.Join(repo, "consumer")
+	config := filepath.Join(root, "glade.yml")
+	writeFile(t, config, "project:\n  extraMetadataDirs: [../supplemental]\n")
+	writeFile(t, filepath.Join(repo, "supplemental/README"), "")
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"src","default":true}]}`)
+	writeFile(t, filepath.Join(root, "src/classes/ScopeTest.cls"), "@IsTest private class ScopeTest { @IsTest static void runs() {} }")
+	d, err := New(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Commit a different configuration after the daemon has published its index.
+	// Only the new file in the previously loaded metadata directory is dirty.
+	writeFile(t, config, "project:\n  extraMetadataDirs: []\n")
+	protocolWiringGit(t, repo, "init", "-q")
+	protocolWiringGit(t, repo, "add", ".")
+	protocolWiringGit(t, repo, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "-c", "commit.gpgsign=false", "commit", "-qm", "baseline")
+	writeFile(t, filepath.Join(repo, "supplemental/sites/Synthetic.site"), "<CustomSite/>")
+
+	for _, route := range []string{"direct", "request"} {
+		t.Run(route, func(t *testing.T) {
+			checkGitSelectionRunsOneTest(t, d, route)
+		})
+	}
+}
+
+func TestGitSelectionAfterDependencyLinkDeletion(t *testing.T) {
+	for _, route := range []string{"direct", "request"} {
+		t.Run(route, func(t *testing.T) {
+			t.Cleanup(apextest.InvalidateRuntimeCaches)
+			root, _ := editSnapshotProject(t)
+			target := t.TempDir()
+			writeFile(t, filepath.Join(target, "sfdx-project.json"), `{"namespace":"pkg","packageDirectories":[{"path":"src"}]}`)
+			writeFile(t, filepath.Join(target, "src/classes/Service.cls"), "global class Service {}")
+			link := filepath.Join(root, "dependency")
+			if err := os.Symlink(target, link); err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, filepath.Join(root, "glade.yml"), "project:\n  managedPackageDependencies: [pkg:dependency]\n")
+			protocolWiringGit(t, root, "init", "-q")
+			protocolWiringGit(t, root, "add", ".")
+			protocolWiringGit(t, root, "-c", "user.name=Fixture", "-c", "user.email=fixture@example.test", "-c", "commit.gpgsign=false", "commit", "-qm", "baseline")
+			d, err := New(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if err := os.Remove(link); err != nil {
+				t.Fatal(err)
+			}
+			// The project test does not reference the missing dependency.
+			checkGitSelectionRunsOneTest(t, d, route)
+		})
+	}
+}
+
+func checkGitSelectionRunsOneTest(t *testing.T, d *Daemon, route string) {
+	t.Helper()
+	opts := apextest.Options{NoDiskCache: true, Parallelism: 1}
+	var run testreport.Run
+	var selection watch.TestSelection
+	var err error
+	if route == "request" {
+		run, selection, _, err = d.RunRequestV1(context.Background(), NewRunRequestV1(opts, "HEAD", 0, 0, false), nil, nil)
+	} else {
+		run, selection, err = d.RunChangedSinceOptions("HEAD", opts)
+	}
+	if err != nil {
+		t.Fatal(err)
+	}
+	if summary := run.Summary(); selection.Mode != watch.SelectionAll || summary.Total != 1 || summary.Passed != 1 {
+		t.Fatalf("selection = %v, summary = %#v, problems = %s; want all and one passing test", selection.Mode, summary, runProblems(run))
 	}
 }

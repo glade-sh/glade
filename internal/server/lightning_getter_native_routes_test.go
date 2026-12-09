@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,7 +19,7 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// Native imperative Lightning Out observations: lwc_getter_routes/org.tsv:2-21.
+// Native imperative Lightning Out observations: lwc_getter_routes/org.tsv.
 // Wire requests exercise the corresponding local server route.
 func TestLightningGetterNativeProjectRoutes(t *testing.T) {
 	const fixture = "../apextest/testdata/conformance/lwc_getter_routes"
@@ -33,22 +34,36 @@ func TestLightningGetterNativeProjectRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 21 {
-		t.Fatalf("got %d native rows including header, want 21", len(rows))
+	if len(rows) != 1+19*2*5 {
+		t.Fatalf("got %d native rows including header, want 191", len(rows))
 	}
 
-	for _, api := range []string{"62", "67"} {
+	observations := map[[3]string]string{}
+	for _, row := range rows[1:] {
+		key := [3]string{row[0], row[1], row[2]}
+		if _, duplicate := observations[key]; duplicate || row[3] != "LWC-LightningOut" {
+			t.Fatalf("invalid getter observation %v", row)
+		}
+		observations[key] = row[4]
+	}
+
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeLightningFixtureFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"67.0","packageDirectories":[{"path":"force-app","default":true}]}`)
 			for _, prefix := range []string{"WireCapture", "WireDirect", "WireFinite", "WireRecursive"} {
 				for _, suffix := range []string{".cls", ".cls-meta.xml"} {
-					name := prefix + api + suffix
+					template := "62"
+					if api == "67" {
+						template = "67"
+					}
+					name := prefix + template + suffix
 					content, err := os.ReadFile(filepath.Join(fixture, "project/force-app/main/default/classes", name))
 					if err != nil {
 						t.Fatal(err)
 					}
-					writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes", name), string(content))
+					writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes", prefix+api+suffix), strings.ReplaceAll(string(content), template, api))
 				}
 			}
 			p, err := project.Load(root)
@@ -77,6 +92,25 @@ func TestLightningGetterNativeProjectRoutes(t *testing.T) {
 				{"recursive", nil},
 				{"reject", nil},
 			} {
+				for _, caller := range []string{"59.0", "67.0"} {
+					native := observations[[3]string{api + ".0", caller, tc.name}]
+					switch tc.name {
+					case "recursive":
+						if !strings.HasPrefix(native, "error:An internal server error has occurred") {
+							t.Fatalf("%s/%s recursive: %q", api, caller, native)
+						}
+					case "reject":
+						if native != "error:control reject" {
+							t.Fatalf("%s/%s reject: %q", api, caller, native)
+						}
+					default:
+						var got any
+						text, ok := strings.CutPrefix(native, "ok:")
+						if !ok || json.Unmarshal([]byte(text), &got) != nil || !reflect.DeepEqual(got, tc.want) {
+							t.Fatalf("%s/%s/%s: %q, want %#v", api, caller, tc.name, native, tc.want)
+						}
+					}
+				}
 				for _, route := range []struct{ name, path, body string }{
 					{"wire", "/lightning/wire/apex", `{"className":"` + class + `","method":"` + tc.name + `","params":{}}`},
 					{"imperative", "/lightning/apex/" + class + "/" + tc.name, `{}`},

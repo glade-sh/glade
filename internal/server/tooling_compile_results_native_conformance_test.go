@@ -148,7 +148,6 @@ func newCompileResultsServer(t *testing.T, root string) *Server {
 // These uncaptured request shapes and version retain the origin/main response.
 func TestToolingCompileResultsUncapturedDifferential(t *testing.T) {
 	cases := []struct{ method, path, body, contentType, message string }{
-		{"POST", "/services/data/v68.0/tooling/apexCompileResults", `{"classes":[]}`, "application/json", "unknown tooling endpoint"},
 		{"POST", "/services/data/v68.0/tooling/apexCompileResults?other=1", `{}`, "application/json", "unknown tooling endpoint"},
 		{"POST", "/services/data/v68.0/tooling/apexCompileResults?", `{}`, "application/json", "unknown tooling endpoint"},
 		{"POST", "/services/data/v68.0/tooling/apexCompileResults/", `{}`, "application/json", "unknown tooling endpoint"},
@@ -159,6 +158,17 @@ func TestToolingCompileResultsUncapturedDifferential(t *testing.T) {
 		{"POST", "/services/data/v69.0/tooling/apexCompileResults", `{}`, "application/json", "The requested resource does not exist"},
 	}
 	handler := newEmptyCompileResultsServer(t)
+	t.Run("invalid field", func(t *testing.T) {
+		req := httptest.NewRequest(http.MethodPost, "/services/data/v68.0/tooling/apexCompileResults", strings.NewReader("{\"classes\":[]}"))
+		req.Header.Set("Content-Type", "application/json")
+		rec := httptest.NewRecorder()
+		handler.ServeHTTP(rec, req)
+		var got []salesforceError
+		want := []salesforceError{{ErrorCode: "INVALID_INPUT", Message: "Unrecognized field 'classes' found in request payload."}}
+		if rec.Code != http.StatusBadRequest || json.Unmarshal(rec.Body.Bytes(), &got) != nil || !reflect.DeepEqual(got, want) || !strings.HasPrefix(rec.Header().Get("Content-Type"), "application/json") {
+			t.Fatalf("unrecognized compile request field: HTTP %d, %s", rec.Code, rec.Body)
+		}
+	})
 	for _, tc := range cases {
 		rec := httptest.NewRecorder()
 		req := httptest.NewRequest(tc.method, tc.path, strings.NewReader(tc.body))
@@ -186,12 +196,22 @@ func TestToolingCompileResultsUncapturedDifferential(t *testing.T) {
 	if recAccept.Code != http.StatusNotFound || json.Unmarshal(recAccept.Body.Bytes(), &acceptErrors) != nil || len(acceptErrors) != 1 || acceptErrors[0].Code != "NOT_FOUND" || acceptErrors[0].Message != "unknown tooling endpoint" {
 		t.Fatalf("uncaptured Accept: %d %s", recAccept.Code, recAccept.Body.String())
 	}
-	handler.Source.Components = []metadataComponent{{Type: "ApexClass", FullName: "Example"}}
+	handler.Source.Project.LWCFiles = []string{"component.js"}
 	req := httptest.NewRequest(http.MethodPost, "/services/data/v68.0/tooling/apexCompileResults", strings.NewReader("{}"))
 	req.Header.Set("Content-Type", "application/json")
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
-	if rec.Code != http.StatusNotFound || !strings.Contains(rec.Body.String(), "unknown tooling endpoint") {
+	var result any
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &result) != nil || !reflect.DeepEqual(result, map[string]any{"status": "OK", "results": []any{}}) {
+		t.Fatalf("non-Apex source: %d %s", rec.Code, rec.Body.String())
+	}
+	handler.Source.Project.LWCFiles = nil
+	handler.Source.Components = []metadataComponent{{Type: "ApexClass", FullName: "Example"}}
+	req = httptest.NewRequest(http.MethodPost, "/services/data/v68.0/tooling/apexCompileResults", strings.NewReader("{}"))
+	req.Header.Set("Content-Type", "application/json")
+	rec = httptest.NewRecorder()
+	handler.ServeHTTP(rec, req)
+	if rec.Code != http.StatusOK || json.Unmarshal(rec.Body.Bytes(), &result) != nil || !reflect.DeepEqual(result, map[string]any{"status": "OK", "results": []any{}}) {
 		t.Fatalf("populated project: %d %s", rec.Code, rec.Body.String())
 	}
 }

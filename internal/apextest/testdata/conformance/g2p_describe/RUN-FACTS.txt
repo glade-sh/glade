@@ -1,0 +1,24 @@
+Capture date: 2026-12-02 UTC
+One fresh Developer scratch org; orderSettings.enableOrders was true.
+Source and Tooling API: 50.0 through 68.0 inclusive.
+Route: Tooling POST runTestsSynchronous with deployed Apex classes. Both the
+test class API and the Tooling endpoint were pinned for each run. Fixed-source
+helpers use API 50 or 68 as encoded in their class names.
+
+The standard captures preceded deployment of the Lead and Order custom fields.
+The second deployment added a text field and a geolocation field to each object.
+The fixtures include the deployed metadata and source templates. The setup test
+persists its own observation in Account.Description. The runAsGrant test assigns
+its explicit permission set before entering the en_US administrator runAs frame.
+The two mixed-source methods record observations from both frames in call order.
+
+org.tsv retains each failure message after removing the constant assertion
+transport prefix "System.AssertException: Assertion Failed: ". Each G2P| value
+is the native result transported by the assertion, including caught exceptions.
+Rows are sorted by numeric API, class, and method. Neither the keys nor the JSON
+properties in observations were sorted. All 790 requested method results were
+captured, and the longest retained observation is 1557 characters.
+
+The shared scratch org was deleted after capture. The Dev Hub returned one
+matching ActiveScratchOrg before deletion and zero afterward. The local
+scratch alias also stopped resolving.

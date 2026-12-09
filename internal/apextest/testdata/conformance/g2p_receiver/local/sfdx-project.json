@@ -1,0 +1,13 @@
+{
+  "packageDirectories": [
+    {
+      "path": "force-app",
+      "default": true
+    },
+    {
+      "path": "installed"
+    }
+  ],
+  "namespace": "",
+  "sourceApiVersion": "65.0"
+}

@@ -1,0 +1,13 @@
+Native Salesforce recapture
+
+Scratch org ready 2026-12-02 21:05:11 UTC
+Last observation 2026-12-02 21:17:31 UTC
+Salesforce CLI 2.159.7
+Edition Developer
+New source APIs 50.0–61.0, 63.0–66.0
+New rows 208
+Total rows 247
+
+Deployed the object, field and two permission sets from cases.json. Retargeted the named helper and test metadata to each missing API and used distinct class names for each grant configuration. Ran the anonymous helper and baseline runAs rejection at the matching transport API. Ran the three named test methods synchronously. Assigned the applicable grant to the administrator and the Standard User created by the test. Verified the administrator’s assignment count at each configuration change.
+
+All five fixtures used the same fresh disposable org. Scratch org deletion was verified on 2026-12-02 21:17:43 UTC.

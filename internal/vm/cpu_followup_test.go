@@ -3,8 +3,13 @@ package vm
 import (
 	"encoding/csv"
 	"errors"
+	"fmt"
 	"os"
+	"strconv"
+	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/ir"
 )
 
 // The existing native exhaustion captures report the message on both API floors.
@@ -138,5 +143,115 @@ func TestCPUFollowupMessageAcrossLocalCaps(t *testing.T) {
 	err = machine.checkLimit("dmlRows", 10001, 10000)
 	if !errors.As(err, &limitErr) || limitErr.Message != "Too many DML rows: 10001" {
 		t.Fatalf("native DML rows message: %v", err)
+	}
+}
+
+// The anonymous CPU probes submit real callbacks, then read the terminal job
+// and its Account marker in a second transaction.
+func TestCommittedAsyncCPUExhaustionNativeConformance(t *testing.T) {
+	const fixture = "../apextest/testdata/conformance/async_limit_messages"
+	f, err := os.Open(fixture + "/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	reader := csv.NewReader(f)
+	reader.Comma, reader.FieldsPerRecord = '\t', 4
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := make(map[[2]string]string)
+	for _, row := range rows {
+		if row[2] == "anonymous" && (row[0] == "a_cpu_q" || row[0] == "a_cpu_f") {
+			key := [2]string{row[0], row[1]}
+			if _, exists := want[key]; exists {
+				t.Fatalf("duplicate CPU row %v", key)
+			}
+			want[key] = row[3]
+		}
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		for _, tc := range []struct{ id, kind string }{{"a_cpu_q", "Queueable"}, {"a_cpu_f", "Future"}} {
+			t.Run(api+"/"+tc.kind, func(t *testing.T) {
+				expected, ok := want[[2]string{tc.id, api}]
+				if !ok {
+					t.Fatalf("missing %s %s anonymous in async_limit_messages/org.tsv", tc.id, api)
+				}
+				compile := func(source string) ir.Program {
+					t.Helper()
+					program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
+					if err != nil {
+						t.Fatal(err)
+					}
+					return program
+				}
+				route := func(suffix string) ir.Program {
+					t.Helper()
+					body, err := os.ReadFile(fixture + "/sources/" + tc.id + "." + suffix + ".apex")
+					if err != nil {
+						t.Fatal(err)
+					}
+					return compile("String obs;\n" + strings.ReplaceAll(string(body), "__A__", strconv.Itoa(major)))
+				}
+				org := testDataOrg()
+				org.APIVersion = api
+				machine := New(nil)
+				machine.SetOrg(&org)
+				machine.SetLimitMode(LimitModeStrict)
+				machine.EnableDeferredFutures()
+				class := "AsyncProbe" + strconv.Itoa(major)
+				mode := []Param{{Name: "mode", Type: "String"}}
+				// A bounded loop reaches the same governor, and a missing debug
+				// hook fails quickly. Successful completion writes the probe marker.
+				callback := compile("Integer x = 0;\nwhile (x < 8) { x++; }\ninsert new Account(Name='AOBS-" + strings.TrimPrefix(tc.id, "a_") + "', Description='completed');")
+				err := machine.RegisterClass(Class{
+					Name: class, APIVersion: api, Interfaces: []string{"Queueable"},
+					Constructors: []Method{{Name: class + ".<init>", ClassName: class, IsConstructor: true, Params: mode}},
+					Methods: map[string]Method{
+						"execute": {Name: class + ".execute", ClassName: class, APIVersion: api, ReturnType: "void", Params: []Param{{Name: "ctx", Type: "QueueableContext"}}, Program: callback},
+						"fut":     {Name: class + ".fut", ClassName: class, APIVersion: api, ReturnType: "void", Params: mode, IsStatic: true, Modifiers: []string{"future"}, Program: callback},
+					},
+				})
+				if err != nil {
+					t.Fatal(err)
+				}
+				result, err := machine.Execute(route("anonymous"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				atBoundary := false
+				machine.SetDebugHooks(DebugHooks{Breakpoints: []DebugBreakpoint{{Line: 2}}, OnPause: func(DebugPause) DebugAction {
+					if !atBoundary && machine.currentAsyncKind == tc.kind {
+						if !machine.limitCaps.nativeDefaults || machine.limitCaps.CPUTimeMS != 60000 {
+							t.Fatalf("callback CPU cap = %d, native defaults = %t", machine.limitCaps.CPUTimeMS, machine.limitCaps.nativeDefaults)
+						}
+						machine.cpuBudgetUsed = (machine.limitCaps.CPUTimeMS+1)*cpuBudgetUnitsPerMillisecond - 1
+						atBoundary = true
+					}
+					return DebugActionContinue
+				}})
+				if tc.kind == "Queueable" {
+					err = machine.DrainCommittedAsync(&result, func() error { return nil })
+					var fault *RuntimeError
+					if !errors.As(err, &fault) || fault.Type != "System.LimitException" {
+						t.Fatalf("committed Queueable: %v", err)
+					}
+				} else if ran, err := machine.DrainDeferredFutures(&result); err != nil || !ran {
+					t.Fatalf("deferred future ran=%t: %v", ran, err)
+				}
+				if !atBoundary {
+					t.Fatal("CPU callback did not reach its loop")
+				}
+				result, err = machine.Execute(route("post"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got := result.Vars["obs"]; got.Kind != ValueString || got.Text != expected {
+					t.Fatalf("%s %s anonymous: got %v, want native %q", tc.id, api, got, expected)
+				}
+			})
+		}
 	}
 }

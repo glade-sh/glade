@@ -14,6 +14,7 @@ import (
 func TestProjectManifestIncludesOnlyFileListsReview(t *testing.T) {
 	p := project.Project{
 		SourceNamespaces:    []string{"First", "Second"},
+		ConfigCandidates:    []string{"absent/.forceignore"},
 		SourceWarnings:      []string{"synthetic warning"},
 		ExtraMetadataDirs:   []string{"metadata-directory"},
 		ApexFiles:           []string{"one.cls"},
@@ -42,6 +43,8 @@ func TestProjectManifestIncludesOnlyFileListsReview(t *testing.T) {
 		// Excluded source is not an input; the governing .forceignore files
 		// are fingerprinted as config files instead.
 		case "ForceIgnored", "ForceIgnoreConfigs":
+		case "ConfigCandidates":
+			// Optional lookup paths describe the loaded view.
 		default:
 			t.Errorf("unclassified project string slice %s", field.Name)
 		}

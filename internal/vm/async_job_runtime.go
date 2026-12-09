@@ -20,20 +20,23 @@ import (
 // APIs 62 and 67).
 func (vm *VM) releaseSavepointsAtTestBoundary() {
 	for id := range vm.savepointOrder {
-		delete(vm.savepoints, id)
-		delete(vm.savepointMarks, id)
-		delete(vm.emailSavepoints, id)
-		delete(vm.localAsyncSavepoints, id)
-		delete(vm.creationSavepoints, id)
-		delete(vm.flowPathSavepoints, id)
-		delete(vm.calloutPendingWork.savepoints, id)
-		vm.releaseChangeDataCapture(id)
-		delete(vm.savepointOrder, id)
+		vm.discardSavepoint(id)
 		if vm.boundaryReleasedSavepoints == nil {
 			vm.boundaryReleasedSavepoints = make(map[string]bool)
 		}
 		vm.boundaryReleasedSavepoints[id] = true
 	}
+}
+
+func (vm *VM) discardSavepoint(id string) {
+	delete(vm.savepoints, id)
+	delete(vm.savepointMarks, id)
+	delete(vm.emailSavepoints, id)
+	delete(vm.creationSavepoints, id)
+	delete(vm.flowPathSavepoints, id)
+	delete(vm.calloutPendingWork.savepoints, id)
+	vm.releaseChangeDataCapture(id)
+	delete(vm.savepointOrder, id)
 }
 
 // testStateError is a misordered Test.startTest() or Test.stopTest() call.
@@ -95,11 +98,33 @@ func (vm *VM) testStop(result *Result) (Value, error) {
 	return Null, err
 }
 
-// DrainTestMethodAsync completes jobs left by a successful saved test that
-// did not enter an explicit Test.startTest window.
+// DrainTestMethodAsync completes a successful saved test's implicit async
+// window, including explicitly delivered subscriber jobs submitted after stopTest.
 func (vm *VM) DrainTestMethodAsync(result *Result) error {
-	if vm.testContext == nil || vm.testContext.Started || len(vm.testContext.AsyncJobs) == 0 {
+	if vm.testContext == nil || len(vm.testContext.AsyncJobs) == 0 {
 		return nil
+	}
+	if vm.testContext.Started {
+		if !vm.testContext.Stopped {
+			return nil
+		}
+		var postStop, pending []AsyncJob
+		for _, job := range vm.testContext.AsyncJobs {
+			if job.postStopSubscriberJob {
+				postStop = append(postStop, job)
+			} else {
+				pending = append(pending, job)
+			}
+		}
+		if len(postStop) == 0 {
+			return nil
+		}
+		start := vm.testContext.AsyncStartIndex
+		vm.testContext.AsyncJobs, vm.testContext.AsyncStartIndex = postStop, 0
+		defer func() {
+			vm.testContext.AsyncJobs = append(pending, vm.testContext.AsyncJobs...)
+			vm.testContext.AsyncStartIndex = min(start, len(vm.testContext.AsyncJobs))
+		}()
 	}
 	vm.testContext.completing = true
 	defer func() { vm.testContext.completing = false }()
@@ -189,14 +214,9 @@ func (vm *VM) DrainTestSetupAsync() error {
 	// queued, while Queueable and batch rows stay (native SetupFutureTest
 	// and SetupQTest rows, test_runner_coverage_carry).
 	if vm.Org != nil && len(futures) > 0 {
-		object := vm.Org.Objects["AsyncApexJob"]
 		for _, id := range futures {
-			if record, ok := object.Records[id]; ok {
-				vm.recordIsolationJournalMutation("AsyncApexJob", id, record, true)
-				object.DeleteRecord(id)
-			}
+			vm.removeAsyncRow("AsyncApexJob", id)
 		}
-		vm.Org.Objects["AsyncApexJob"] = object
 	}
 	var thrown *apexThrowError
 	if errors.As(err, &thrown) {
@@ -305,7 +325,7 @@ func (vm *VM) queueStopBatchContinuation(job AsyncJob) {
 			break
 		}
 	}
-	vm.testContext.AsyncJobs = slices.Insert(jobs, at, job)
+	vm.insertAsyncJob(&vm.testContext.AsyncJobs, at, job)
 }
 
 // orderStopAsyncJobs sorts each run without moving work across barriers.
@@ -495,6 +515,10 @@ func (vm *VM) enqueueJob(args []Value, result *Result) (Value, error) {
 	queued := cloneValueDetachedPreserveRefs(args[0])
 	detachAccessLevels(&queued, make(map[uint64]bool))
 	job := AsyncJob{ID: vm.nextAsyncJobID(), Kind: "Queueable", Object: queued, QueueableDelayMinutes: delayMinutes, QueueableDelaySet: delaySet, QueueableDuplicateSignature: duplicateSignature}
+	if api := vm.currentMethod.APIVersion; vm.toolingExecuteAnonymous && vm.testContext == nil &&
+		vm.currentAsyncKind == "Future" && (apexversion.Range{Since: 50, Until: 69}).Allows(api) {
+		job.anonymousFutureAPI = api
+	}
 	if delayMinutes > 0 {
 		job.NotBefore = vm.fakeNow.Add(time.Duration(delayMinutes) * time.Minute)
 	}
@@ -517,7 +541,7 @@ func (vm *VM) enqueueJob(args []Value, result *Result) (Value, error) {
 		return Null, fmt.Errorf("MaximumQueueableStackDepth exceeded")
 	}
 	if duplicateSignature != "" {
-		vm.queueableDuplicateSignatures[duplicateSignature] = job.ID
+		vm.reserveQueueableSignature(duplicateSignature, job.ID)
 	}
 	// Grid sharing_access_modes u2_06b (APIs 50–58) uses a direct Queueable
 	// submission inside runAs and stops the test outside the block. The
@@ -825,9 +849,9 @@ func (vm *VM) abortJob(args []Value) (Value, error) {
 			if err := vm.incrementLimit("dmlStatements", 1); err != nil {
 				return Null, err
 			}
-			vm.testContext.AsyncJobs[i].ScheduledAborted = true
+			vm.updateQueuedAsyncJob(&vm.testContext.AsyncJobs[i], func(job *AsyncJob) { job.ScheduledAborted = true })
 		} else {
-			vm.testContext.AsyncJobs = append(vm.testContext.AsyncJobs[:i], vm.testContext.AsyncJobs[i+1:]...)
+			vm.takeAsyncJob(&vm.testContext.AsyncJobs, i)
 		}
 		if job.Kind != "ScheduledBatch" || vm.asyncJobRecordStatus(job.ID) != "" {
 			vm.recordAsyncJob(job, "Aborted", "")
@@ -952,16 +976,11 @@ func (vm *VM) abortRecordedAsyncJob(jobID string) {
 	if strings.HasPrefix(asyncID, "08e") {
 		asyncID = strings.Replace(asyncID, "08e", "707", 1)
 	}
-	if object, ok := vm.Org.Objects["AsyncApexJob"]; ok {
-		if storedID, record, found := storage.LookupRecordByID(object.Records, storage.ID(asyncID)); found {
-			vm.recordIsolationJournalMutation("AsyncApexJob", storedID, record, true)
-			if record.Fields == nil {
-				record.Fields = make(map[string]storage.Value)
-			}
+	if storedID, _, found := storage.LookupRecordByID(vm.Org.Objects["AsyncApexJob"].Records, storage.ID(asyncID)); found {
+		vm.writeAsyncRow("AsyncApexJob", storedID, func(record *storage.Record, _ bool) bool {
 			record.Fields["Status"] = storage.StringValue("Aborted")
-			object.PutRecord(record.ID, record)
-			vm.Org.Objects["AsyncApexJob"] = object
-		}
+			return true
+		})
 	}
 	cronID := jobID
 	if strings.HasPrefix(cronID, "707") {
@@ -975,19 +994,14 @@ func (vm *VM) releaseScheduledCron(cronID string) {
 		return
 	}
 	var detailID storage.ID
-	if object, ok := vm.Org.Objects["CronTrigger"]; ok {
-		if storedID, record, found := storage.LookupRecordByID(object.Records, storage.ID(cronID)); found {
+	if storedID, _, found := storage.LookupRecordByID(vm.Org.Objects["CronTrigger"].Records, storage.ID(cronID)); found {
+		vm.writeAsyncRow("CronTrigger", storedID, func(record *storage.Record, _ bool) bool {
 			detailID = record.Fields["CronJobDetailId"].ID
-			vm.recordIsolationJournalMutation("CronTrigger", storedID, record, true)
-			if record.Fields == nil {
-				record.Fields = make(map[string]storage.Value)
-			}
 			record.Fields["State"] = storage.StringValue("Deleted")
 			record.System.IsDeleted = true
 			delete(record.Fields, "NextFireTime")
-			object.PutRecord(record.ID, record)
-			vm.Org.Objects["CronTrigger"] = object
-		}
+			return true
+		})
 	}
 	if detailID == "" {
 		return
@@ -997,13 +1011,14 @@ func (vm *VM) releaseScheduledCron(cronID string) {
 			return
 		}
 	}
-	if object, ok := vm.Org.Objects["CronJobDetail"]; ok {
-		if storedID, record, found := storage.LookupRecordByID(object.Records, detailID); found && !record.System.IsDeleted {
-			vm.recordIsolationJournalMutation("CronJobDetail", storedID, record, true)
+	if storedID, _, found := storage.LookupRecordByID(vm.Org.Objects["CronJobDetail"].Records, detailID); found {
+		vm.writeAsyncRow("CronJobDetail", storedID, func(record *storage.Record, _ bool) bool {
+			if record.System.IsDeleted {
+				return false
+			}
 			record.System.IsDeleted = true
-			object.PutRecord(storedID, record)
-			vm.Org.Objects["CronJobDetail"] = object
-		}
+			return true
+		})
 	}
 }
 func (vm *VM) asyncJobRecordStatus(jobID string) string {
@@ -1035,7 +1050,7 @@ func (vm *VM) drainTestAsync(result *Result) error {
 	if startIndex > len(vm.testContext.AsyncJobs) {
 		startIndex = len(vm.testContext.AsyncJobs)
 	}
-	return vm.drainAsyncJobsFrom(result, &vm.testContext.AsyncJobs, startIndex, &vm.testContext.Draining, &vm.testContext.ChainEnqueued, false, nil, false)
+	return vm.drainAsyncJobsFrom(result, &vm.testContext.AsyncJobs, startIndex, &vm.testContext.Draining, &vm.testContext.ChainEnqueued, false, asyncPersistence{}, drainUnbounded)
 }
 func (vm *VM) drainTestEventPublishes(result *Result) error {
 	if vm.testContext == nil {
@@ -1270,18 +1285,33 @@ func (vm *VM) drainLocalAsync(result *Result) error {
 	return vm.drainAsyncJobs(result, &vm.localAsyncJobs, &vm.localAsyncDrain, &vm.localAsyncChain)
 }
 func (vm *VM) drainAsyncJobs(result *Result, jobs *[]AsyncJob, draining *bool, chainEnqueued *bool) error {
-	return vm.drainAsyncJobsFrom(result, jobs, 0, draining, chainEnqueued, false, nil, false)
+	return vm.drainAsyncJobsFrom(result, jobs, 0, draining, chainEnqueued, false, asyncPersistence{}, drainUnbounded)
 }
 
 type asyncJobOutcome struct {
+	phaseMark             asyncMark
+	savePhase             func() error
+	isolated              bool
 	committed             bool
-	pendingJobs           []AsyncJob
-	eventMark             uint64
 	batchProjection       bool
 	batchCallbackFailed   bool
 	batchTransactions     bool
 	finalizerTransactions bool
 	rollbackFailed        bool
+}
+
+// The REST host restores its last durable org on a rejected phase. Keep the
+// pending callbacks at the same boundary as the records that enqueued them.
+func (vm *VM) persistAsyncPhase(outcome *asyncJobOutcome) error {
+	if outcome == nil || outcome.savePhase == nil {
+		return nil
+	}
+	if err := outcome.savePhase(); err != nil {
+		vm.rollbackAsyncTo(outcome.phaseMark, false)
+		return err
+	}
+	outcome.phaseMark = vm.asyncMark()
+	return nil
 }
 
 // A committed callback's sharing changes are visible to the next transaction.
@@ -1299,9 +1329,9 @@ type batchPhaseMark struct {
 	independentSharingWrites uint64
 }
 
-func (vm *VM) markBatchPhase() batchPhaseMark {
-	records, _ := vm.beginBatchChunkTransaction()
-	return batchPhaseMark{records: records, independentSharingWrites: vm.isolationJournal.IndependentRecordWrites(caseSharingObjects[:]...)}
+func (vm *VM) markBatchPhase() (batchPhaseMark, bool) {
+	records, enabled := vm.beginBatchChunkTransaction()
+	return batchPhaseMark{records: records, independentSharingWrites: vm.isolationJournal.IndependentRecordWrites(caseSharingObjects[:]...)}, enabled
 }
 
 func (vm *VM) batchSharingNeedsReconcile(mark batchPhaseMark) bool {
@@ -1309,7 +1339,21 @@ func (vm *VM) batchSharingNeedsReconcile(mark batchPhaseMark) bool {
 		vm.isolationJournal.IndependentRecordWrites(caseSharingObjects[:]...) != mark.independentSharingWrites
 }
 
-func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex int, draining *bool, chainEnqueued *bool, flushScheduledBatches bool, persistFailure func() error, bounded bool) error {
+type asyncDrainMode uint8
+
+const (
+	drainUnbounded asyncDrainMode = iota
+	drainBounded
+	drainBeforeCommit
+)
+
+type asyncPersistence struct {
+	checkpoint func() error
+	saveJob    func(AsyncJob, asyncJobOutcome)
+}
+
+func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex int, draining *bool, chainEnqueued *bool, flushScheduledBatches bool, persistence asyncPersistence, mode asyncDrainMode) error {
+	persistFailure := persistence.checkpoint
 	if *draining {
 		return nil
 	}
@@ -1358,7 +1402,7 @@ func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex in
 	maxJobs := -1
 	if vm.testContext != nil {
 		maxJobs = vm.drainableAsyncJobCount(*jobs, startIndex, flushScheduledBatches)
-	} else if bounded {
+	} else if mode == drainBounded {
 		// The CLI drains synchronously. A callback can keep queuing a successor
 		// without an Apex stack-depth limit, so bound work in this invocation.
 		maxJobs = max(callbackBudget, vm.drainableAsyncJobCount(*jobs, startIndex, flushScheduledBatches))
@@ -1367,11 +1411,27 @@ func (vm *VM) drainAsyncJobsFrom(result *Result, jobs *[]AsyncJob, startIndex in
 	var drainErr error
 	deferredPhase := false
 	allowDelayedBatches := flushScheduledBatches
+	// A drained callback is its own transaction: once it settles, its queue
+	// and row writes are independent of every rollback point around the drain.
+	// A saved Queueable that replays after a rollback stays undoable instead.
+	var taken *AsyncJob
+	var takenMark asyncMark
+	settleTaken := func() {
+		if taken == nil {
+			return
+		}
+		if replay := taken.replayWritesOnRollback; replay == nil || !*replay {
+			vm.commitAsyncSince(takenMark, asyncDurableCommit)
+		}
+		taken = nil
+	}
+	defer settleTaken()
 drain:
 	for {
+		settleTaken()
 		jobIndex := vm.nextDrainableAsyncJobIndex(*jobs, startIndex, allowDelayedBatches)
 		if jobIndex < 0 || processed == maxJobs {
-			if jobIndex >= 0 && bounded {
+			if jobIndex >= 0 && mode == drainBounded {
 				budgetErr := fmt.Errorf("anonymous async drain stopped after %d callbacks", processed)
 				if persistFailure == nil {
 					return budgetErr
@@ -1384,7 +1444,9 @@ drain:
 				*jobs = append(*jobs, futures...)
 				futures = nil
 				deferredPhase = true
-				result = &Result{}
+				if mode != drainBeforeCommit {
+					result = &Result{}
+				}
 				allowDelayedBatches = false
 			case deferredPhase && flushScheduledBatches && !allowDelayedBatches:
 				// Match the standalone deferred drain: due jobs run first.
@@ -1395,11 +1457,14 @@ drain:
 			}
 			// Each deferred pass has the same budget as its standalone pass.
 			processed = 0
-			maxJobs = max(callbackBudget, vm.drainableAsyncJobCount(*jobs, startIndex, allowDelayedBatches))
+			if mode == drainBounded {
+				maxJobs = max(callbackBudget, vm.drainableAsyncJobCount(*jobs, startIndex, allowDelayedBatches))
+			}
 			continue
 		}
-		job := (*jobs)[jobIndex]
-		*jobs = append((*jobs)[:jobIndex], (*jobs)[jobIndex+1:]...)
+		takenMark = vm.asyncMark()
+		job := vm.takeAsyncJob(jobs, jobIndex)
+		taken = &job
 		processed++
 		vm.asyncJobsProcessed++
 		var asyncStaticSnapshot map[string]map[string]Value
@@ -1429,16 +1494,23 @@ drain:
 			"kind":  job.Kind,
 			"jobId": job.ID,
 		})
-		outcome := asyncJobOutcome{committed: persistFailure != nil && !deferredPhase, eventMark: vm.flowAsyncSeq}
+		committed := persistFailure != nil && (!deferredPhase || persistence.saveJob != nil && (job.Kind == "Queueable" || asyncJobType(job) == "BatchApex"))
+		outcome := asyncJobOutcome{committed: committed, phaseMark: vm.asyncMark()}
+		if persistence.saveJob != nil {
+			outcome.savePhase = persistFailure
+		}
 		var isolationMark storage.IsolationMark
-		isolated := false
 		// A committed drain isolates every callback except Batch Apex, which
 		// isolates its own phases and reports failures on the job.
 		if outcome.committed && asyncJobType(job) != "BatchApex" || !outcome.committed && (vm.isolateAsyncJobFailures || deferredPhase) {
-			isolationMark, isolated = vm.beginBatchChunkTransaction()
+			isolationMark, outcome.isolated = vm.beginBatchChunkTransaction()
 		}
-		if outcome.committed || isolated {
-			outcome.pendingJobs = slices.Clone(*jobs)
+		bodyMark := vm.asyncMark()
+		emailsBefore, eventMark := vm.capturedEmails, vm.flowAsyncSeq
+		isolated := outcome.isolated
+		// A rolled-back delivery leaves later publications pending.
+		if job.eventApexBatch != 0 {
+			job = vm.takePlatformEventBatch(job, jobs, jobIndex)
 		}
 		vm.queueableBodyFailureRetained = false
 		err := vm.runAsyncJob(job, result, &outcome)
@@ -1454,14 +1526,16 @@ drain:
 				if rollbackErr := vm.rollbackBatchChunkTransaction(isolationMark); rollbackErr != nil {
 					return rollbackErr
 				}
+				vm.restoreCapturedEmails(emailsBefore, eventMark)
+			}
+			if outcome.committed || isolated {
+				// The failed callback's submissions roll back with it.
+				vm.rollbackAsyncTo(bodyMark, isolated)
 			}
 			// A deferred future's delayed batch has consumed its cron
 			// callback. Its terminal state must survive the job rollback.
 			if isolated && !outcome.committed && flushScheduledBatches && job.Kind == "ScheduledBatch" {
 				vm.recordCronTrigger(job, "Complete")
-			}
-			if outcome.committed || isolated {
-				restoreAsyncJobs(jobs, outcome.pendingJobs, outcome.eventMark)
 			}
 		}
 		if asyncStaticSnapshot != nil {
@@ -1485,12 +1559,25 @@ drain:
 						}
 					}
 				}
+				// A subscriber future with an uncaught security error exposes the
+				// Apex message in ExtendedStatus after the job rolls back.
+				if isolated && vm.testContext == nil && job.Kind == "Future" && job.platformEventSubscriberRoute == platformEventSubscriber &&
+					batchErrorExceptionType(err) == "System.SecurityException" {
+					detail = "First error: " + batchErrorMessage(err)
+				}
 				vm.recordAsyncJob(job, "Failed", detail)
+				if err == errFinalizerSavepoint {
+					vm.recordAsyncJobTotals(job, asyncTotalItems(job), 0, 0)
+				}
 			}
-			if outcome.committed {
+			if persistence.saveJob != nil {
+				persistence.saveJob(job, outcome)
+			} else if outcome.committed {
 				if persistErr := persistFailure(); persistErr != nil {
 					return persistErr
 				}
+			}
+			if outcome.committed {
 				// Batch Apex reports callback failures on the job. The
 				// anonymous submission already succeeded.
 				if outcome.batchCallbackFailed {
@@ -1505,7 +1592,7 @@ drain:
 				case "Queueable", "ScheduledApex", "FlowAsyncPath", platformEventFlowJobKind:
 					// The submission committed independently of the callback.
 					// Drain siblings before reporting the first callback error.
-					if drainErr == nil {
+					if drainErr == nil && persistence.saveJob == nil {
 						drainErr = err
 					}
 					continue
@@ -1515,30 +1602,30 @@ drain:
 			}
 			return err
 		}
-		if err := vm.reconcileCommittedAsyncSharing(&outcome); err != nil {
-			return err
+		if persistence.saveJob == nil {
+			if err := vm.reconcileCommittedAsyncSharing(&outcome); err != nil {
+				return err
+			}
 		}
-		if outcome.batchProjection {
-			// The captured batch path has already recorded its phase-specific
-			// status and totals, including Completed jobs with errors.
-			continue
-		}
-		if job.ScheduledAborted {
-			// Retained callback execution does not resurrect its aborted job row.
-			continue
-		}
-		if vm.testContext != nil && vm.testContext.Stopped && job.Kind == "ScheduledApex" && vm.asyncJobRecordStatus(job.ID) == "Aborted" {
-			// A callback can abort its own trigger after leaving the pending
-			// queue. Preserve that recorded status when the callback returns.
-			continue
-		}
-		if vm.testContext != nil && job.Kind == "BatchApex" {
-			vm.recordAsyncJob(job, "Completed", "")
-		} else if job.Kind == "ScheduledApex" {
+		switch {
+		case outcome.batchProjection:
+			// Batch phases already recorded their status and totals.
+		case job.ScheduledAborted:
+			// Running a retained callback does not resurrect its job.
+		case vm.testContext != nil && vm.testContext.Stopped && job.Kind == "ScheduledApex" && vm.asyncJobRecordStatus(job.ID) == "Aborted":
+			// A callback can abort its own trigger during stopTest.
+		case job.Kind == "ScheduledApex":
 			vm.recordAsyncJob(job, "Queued", "")
-		} else {
+		default:
 			vm.recordAsyncJob(job, "Completed", "")
 		}
+		if persistence.saveJob != nil {
+			persistence.saveJob(job, outcome)
+		}
+	}
+	if mode == drainBeforeCommit {
+		// The caller saves all recorded outcomes together after the drain.
+		return nil
 	}
 	if drainErr != nil && persistFailure != nil {
 		// Persist successful siblings too. The caller skips its final commit
@@ -1552,19 +1639,20 @@ drain:
 
 // The synchronous caller has no durable worker to resume these callbacks.
 func (vm *VM) failReadyAsyncJobs(jobs *[]AsyncJob, startIndex int, flushScheduledBatches bool, err error) {
-	pending := (*jobs)[:startIndex]
-	for _, job := range (*jobs)[startIndex:] {
-		if vm.asyncJobReady(job, flushScheduledBatches) {
-			vm.recordAsyncJob(job, "Failed", err.Error())
-			if job.Kind == "ScheduledBatch" {
-				vm.recordCronTrigger(job, "Error")
-			}
-		} else {
-			pending = append(pending, job)
+	mark := vm.asyncMark()
+	for i := startIndex; i < len(*jobs); {
+		if !vm.asyncJobReady((*jobs)[i], flushScheduledBatches) {
+			i++
+			continue
+		}
+		job := vm.takeAsyncJob(jobs, i)
+		vm.recordAsyncJob(job, "Failed", err.Error())
+		if job.Kind == "ScheduledBatch" {
+			vm.recordCronTrigger(job, "Error")
 		}
 	}
-	clear((*jobs)[len(pending):])
-	*jobs = pending
+	// The failure is terminal for these callbacks.
+	vm.commitAsyncSince(mark, asyncDurableCommit)
 }
 
 func (vm *VM) drainableAsyncJobCount(jobs []AsyncJob, startIndex int, flushScheduledBatches bool) int {
@@ -1740,10 +1828,10 @@ func (vm *VM) enqueueAsyncJob(job AsyncJob) {
 				job.Deferred = true
 			}
 		}
-		vm.testContext.AsyncJobs = append(vm.testContext.AsyncJobs, job)
+		vm.submitAsyncJob(&vm.testContext.AsyncJobs, job)
 		return
 	}
-	vm.localAsyncJobs = append(vm.localAsyncJobs, job)
+	vm.submitAsyncJob(&vm.localAsyncJobs, job)
 }
 func asyncOptionsInt(options Value, fieldName string) (int, bool) {
 	if options.Kind != ValueObject {
@@ -1846,6 +1934,8 @@ func markAsyncJobFrames(err error, callerFrames int) {
 	fault.asyncJobFrames = &count
 }
 
+var errFinalizerSavepoint = errors.New("Not Serializable: System.Savepoint")
+
 func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ...*asyncJobOutcome) error {
 	var outcome *asyncJobOutcome
 	if len(outcomes) != 0 {
@@ -1891,7 +1981,9 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		vm.futureModernOrgLimitsContext = vm.testContext != nil && vm.testContext.StopDraining &&
 			(vm.currentMethod.APIVersion == "67.0" || job.Method.APIVersion == "67.0")
 		defer func() { vm.futureModernOrgLimitsContext = previousLimitContext }()
+		classBytes := vm.limits.heapTestClassBytes
 		_, err := vm.withAsyncLimitWindow(func() (Value, error) {
+			vm.limits.heapTestClassBytes = classBytes
 			return vm.withAsyncKind("Future", func() (Value, error) {
 				previous := vm.futureCalloutDisabled
 				vm.futureCalloutDisabled = !futureMethodAllowsCallout(job.Method)
@@ -1933,6 +2025,10 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		}
 		previousFinalizer := vm.currentFinalizer
 		vm.currentFinalizer = Value{}
+		committed := outcome != nil && outcome.committed
+		deferredJob := job.anonymousFutureAPI != "" && job.anonymousFutureAPI == target.APIVersion &&
+			outcome != nil && outcome.isolated && !committed
+		var deferred, invalidFinalizerSavepoint bool
 		jobTransaction := vm.beginDMLRollbackPoint(vm.testContext == nil, false)
 		bodyEntered := false
 		// Native as04 (surf_async_options, API 62 and 67): a Queueable body that
@@ -1940,17 +2036,35 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		previousCalloutDisabled := vm.futureCalloutDisabled
 		vm.futureCalloutDisabled = !vm.typeMatches(job.Object.Type, "Database.AllowsCallouts", make(map[string]bool))
 		defer func() { vm.futureCalloutDisabled = previousCalloutDisabled }()
+		classBytes := vm.limits.heapTestClassBytes
 		_, err := vm.withAsyncLimitWindow(func() (Value, error) {
-			return vm.withQueueableJob(job, func() (Value, error) {
-				if staticExecute {
-					return vm.callAsyncEntry(target, Null, args, result, true, &bodyEntered)
-				}
-				return vm.callAsyncEntry(target, job.Object, args, result, true, &bodyEntered)
+			vm.limits.heapTestClassBytes = classBytes
+			receiver := job.Object
+			if staticExecute {
+				receiver = Null
+			}
+			value, err := vm.withQueueableJob(job, func() (Value, error) {
+				return vm.callAsyncEntry(target, receiver, args, result, true, &bodyEntered)
 			})
+			finalizer := vm.currentFinalizer
+			deferred = deferredJob && err == nil && finalizer.Kind == ValueObject && finalizer.Ref == job.Object.Ref
+			if deferred && len(vm.savepointOrder) != 0 {
+				// Check serialization while the body's savepoint handles are
+				// still live. The async window discards them on return.
+				for name, value := range finalizer.Fields {
+					if value.Type != "System.Savepoint" || vm.savepointOrder[value.Fields["Id"].Text] == 0 {
+						continue
+					}
+					if field, _, ok := vm.lookupField(finalizer.Type, name); ok && !jsonFieldIsTransient(field) {
+						invalidFinalizerSavepoint = true
+						break
+					}
+				}
+			}
+			return value, err
 		})
 		finalizer := vm.currentFinalizer
 		vm.currentFinalizer = previousFinalizer
-		committed := outcome != nil && outcome.committed
 		if err != nil && jobTransaction.enabled && finalizer.Kind == ValueObject {
 			// Live failures roll back the body before the Finalizer observes its
 			// parent. stopTest retains its Processing state and body effects.
@@ -1961,9 +2075,6 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 				}
 				err = rollbackErr
 			}
-			if committed {
-				restoreAsyncJobs(&vm.localAsyncJobs, outcome.pendingJobs, outcome.eventMark)
-			}
 			vm.recordAsyncJob(job, "Failed", err.Error())
 		} else {
 			if err == nil && job.replayWritesOnRollback != nil && jobTransaction.journal {
@@ -1972,30 +2083,36 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 			vm.finishDMLRollbackPoint(jobTransaction)
 		}
 		if finalizer.Kind == ValueObject {
+			if invalidFinalizerSavepoint {
+				return errFinalizerSavepoint
+			}
 			if err == nil {
 				if err := vm.reconcileCommittedAsyncSharing(outcome); err != nil {
 					return err
 				}
 				vm.recordAsyncJob(job, "Completed", "")
 			}
+			if saveErr := vm.persistAsyncPhase(outcome); saveErr != nil {
+				return saveErr
+			}
 			// Native fn01 (surf_async_options, API 62 and 67): a Finalizer may call
 			// out even when its parent Queueable lacks Database.AllowsCallouts.
 			vm.futureCalloutDisabled = previousCalloutDisabled
-			var pendingBeforeFinalizer []AsyncJob
-			if committed {
-				pendingBeforeFinalizer = slices.Clone(vm.localAsyncJobs)
-			}
-			finalizerTransaction := vm.beginDMLRollbackPoint(committed, false)
+			separateFinalizer := committed || deferred
+			finalizerTransaction := vm.beginDMLRollbackPoint(separateFinalizer, false)
 			finalizerErr := vm.runQueueableFinalizer(finalizer, job, result, err)
-			if committed {
+			if separateFinalizer {
 				// The finalizer has its own transaction, regardless of the
 				// result of the Queueable body.
 				if finalizerErr != nil {
+					if deferred {
+						// A deferred callback reserves its IDs even on rollback.
+						defer vm.applyMaxIDSequencesForJournalRollback(copyOrgIDSequences(vm.Org.IDSequences))
+					}
 					if rollbackErr := vm.restoreDMLRollbackPoint(finalizerTransaction); rollbackErr != nil {
 						outcome.rollbackFailed = true
 						return rollbackErr
 					}
-					restoreAsyncJobs(&vm.localAsyncJobs, pendingBeforeFinalizer, finalizerTransaction.sideEffects.flowPathMark)
 				} else {
 					vm.finishDMLRollbackPoint(finalizerTransaction)
 				}
@@ -2046,7 +2163,7 @@ func (vm *VM) runAsyncJobInTransaction(job AsyncJob, result *Result, outcomes ..
 		if len(target.Params) == 0 {
 			args = nil
 		}
-		_, err := vm.withScheduledLimitWindow(func() (Value, error) {
+		_, err := vm.withSynchronousLimitWindow(func() (Value, error) {
 			return vm.withAsyncKind("ScheduledApex", func() (Value, error) {
 				return vm.callAsyncEntry(target, job.Object, args, result, false)
 			})
@@ -2082,6 +2199,17 @@ func (vm *VM) callAsyncEntry(method Method, receiver Value, args []Value, result
 		mode, _ = vm.classSharingMode(method.ClassName)
 	}
 	entry := vm.testExecutionEntry
+	instanceQueueable := queueable && len(args) == 1 && receiver.Kind == ValueObject
+	if entry != nil && entry.heapBase > 0 && vm.testContext != nil && vm.testContext.StopDraining && (vm.currentAsyncKind == "Future" || instanceQueueable) {
+		// A Future or Queueable drained by stopTest retains the Test runtime's
+		// 118-byte allocation. A suspended Queueable also retains its context
+		// and receiver field slots while the called helper owns the arguments.
+		vm.limits.heapTestClassBytes += 118
+		vm.limits.heapAsyncEntryDepth = len(vm.callStack) + 1
+		if instanceQueueable {
+			vm.limits.heapSuspendedQueueBytes = heapQueueableContextSize + heapHandleSize + heapSlotSize*len(receiver.Fields)
+		}
+	}
 	inheritedTestEntry := mode == "inherited sharing" && entry != nil &&
 		strings.EqualFold(vm.currentClass, entry.className) && len(vm.callStack) == entry.depth &&
 		vm.currentMethod.SourceContextBound && strings.TrimSpace(vm.currentMethod.SharingMode) == ""
@@ -2374,6 +2502,9 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		processed := 0
 		processedItems := 0
 		for chunkIndex, chunk := range chunks {
+			if err := vm.persistAsyncPhase(outcome); err != nil {
+				return callbackFailure(err)
+			}
 			rollbackExecute, phaseMark := vm.beginBatchPhaseTransaction(committed)
 			receiver := batchTransactionReceiver(baseObject, stateful, &statefulObject)
 			_, err := vm.withAsyncLimitWindow(func() (Value, error) {
@@ -2411,7 +2542,7 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 					locatorErrors++
 					// The error trigger runs after rollback, with its own writes
 					// visible to the remaining QueryLocator chunks.
-					phaseMark = vm.markBatchPhase()
+					phaseMark, _ = vm.markBatchPhase()
 					if eventErr := vm.emitBatchApexErrorEvent(job, chunk, len(scope), "EXECUTE", err, result); eventErr != nil {
 						return eventErr
 					}
@@ -2468,6 +2599,9 @@ func (vm *VM) runBatchJob(job AsyncJob, result *Result, outcomes ...*asyncJobOut
 		return nil
 	}
 	if finish, ok := vm.resolveInstanceMethod(job.Object.Type, "finish"); ok {
+		if err := vm.persistAsyncPhase(outcome); err != nil {
+			return callbackFailure(err)
+		}
 		vm.recordAsyncJob(job, "Completed", "")
 		receiver := batchTransactionReceiver(baseObject, stateful, &statefulObject)
 		rollbackFinish, _ := vm.beginBatchPhaseTransaction(committed)
@@ -2930,14 +3064,14 @@ func statefulInterfaceName(name string) bool {
 	return strings.EqualFold(name, "Database.Stateful") || strings.EqualFold(name, "Stateful")
 }
 
-// Batch phases roll back independently in the committed drain. Callback
-// submissions and deferred side effects have the same lifetime as their phase.
+// Captured messages follow the phase's storage rollback on either drain.
+// Committed drains also isolate callback submissions and deferred effects.
 func (vm *VM) beginBatchPhaseTransaction(committed bool) (func() error, batchPhaseMark) {
-	mark := vm.markBatchPhase()
-	var pending []AsyncJob
+	mark, enabled := vm.markBatchPhase()
+	emailsBefore, eventMark := vm.capturedEmails, vm.flowAsyncSeq
+	asyncBefore := vm.asyncMark()
 	var sideEffects sideEffectSnapshot
 	if committed {
-		pending = slices.Clone(vm.localAsyncJobs)
 		sideEffects = vm.snapshotSideEffects()
 	}
 	return func() error {
@@ -2945,13 +3079,16 @@ func (vm *VM) beginBatchPhaseTransaction(committed bool) (func() error, batchPha
 			return err
 		}
 		if committed {
-			restoreAsyncJobs(&vm.localAsyncJobs, pending, sideEffects.flowPathMark)
-			vm.restoreSideEffects(sideEffects)
+			vm.restoreSideEffects(sideEffects, enabled)
 			// An immediate subscriber can commit independently of the failed
 			// phase. Reconcile its surviving writes before another phase runs.
 			if vm.batchSharingNeedsReconcile(mark) {
 				return dml.ReconcileCriteriaSharing(vm.Org)
 			}
+		} else if enabled {
+			vm.restoreCapturedEmails(emailsBefore, eventMark)
+			// A callback the failed phase submitted rolls back with its row.
+			vm.rollbackAsyncTo(asyncBefore, true)
 		}
 		return nil
 	}, mark
@@ -2982,6 +3119,10 @@ func (vm *VM) rollbackBatchChunkTransaction(mark storage.IsolationMark) error {
 func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 	restoreCreations := vm.beginRecordCreationTransaction()
 	defer restoreCreations()
+	// Savepoint handles belong to the callback that created them. A later
+	// callback must not roll its journal back into an earlier transaction.
+	parentSavepoints := vm.savepointOrder
+	vm.savepointOrder = make(map[string]int)
 	parentSingleReserved, parentMassReserved := vm.singleEmailReserved, vm.massEmailReserved
 	vm.singleEmailReserved, vm.massEmailReserved = 0, 0
 	parentCPUBudget := vm.cpuBudgetUsed
@@ -3002,6 +3143,10 @@ func (vm *VM) withAsyncLimitWindow(run func() (Value, error)) (Value, error) {
 	vm.heapFrameTotal = 0
 	vm.heapMapLiteral = nil
 	defer func() {
+		for id := range vm.savepointOrder {
+			vm.discardSavepoint(id)
+		}
+		vm.savepointOrder = parentSavepoints
 		vm.singleEmailReserved, vm.massEmailReserved = parentSingleReserved, parentMassReserved
 		vm.limits = parentLimits
 		vm.heapFrameTotal = parentFrameHeap
@@ -3431,13 +3576,13 @@ func (vm *VM) recordAsyncJob(job AsyncJob, status, detail string) {
 		return
 	}
 	vm.ensureAsyncObjects()
-	object := vm.Org.Objects["AsyncApexJob"]
-	id := storage.ID(job.ID)
-	record, exists := object.Records[id]
-	if record.ID == "" {
-		record = storage.Record{ID: storage.ID(job.ID), Object: "AsyncApexJob", Fields: make(map[string]storage.Value)}
-	}
-	vm.recordIsolationJournalMutation("AsyncApexJob", id, record, exists)
+	vm.writeAsyncRow("AsyncApexJob", storage.ID(job.ID), func(record *storage.Record, _ bool) bool {
+		vm.projectAsyncJob(record, job, status, detail)
+		return true
+	})
+}
+
+func (vm *VM) projectAsyncJob(record *storage.Record, job AsyncJob, status, detail string) {
 	if record.System.CreatedDate == "" {
 		record.System.CreatedDate = vm.fakeNow.Format(time.RFC3339)
 	}
@@ -3511,8 +3656,6 @@ func (vm *VM) recordAsyncJob(job AsyncJob, status, detail string) {
 	} else {
 		delete(record.Fields, "CompletedDate")
 	}
-	object.PutRecord(record.ID, record)
-	vm.Org.Objects["AsyncApexJob"] = object
 }
 
 func (vm *VM) recordBatchWorkerJob(parent AsyncJob, chunkIndex, processedItems int, chunk []Value, status, detail string) {
@@ -3569,31 +3712,26 @@ func (vm *VM) recordAsyncJobTotals(job AsyncJob, total, processed, errors int) {
 		return
 	}
 	vm.ensureAsyncObjects()
-	object := vm.Org.Objects["AsyncApexJob"]
-	id := storage.ID(job.ID)
-	record, exists := object.Records[id]
-	if record.ID == "" {
-		record = storage.Record{ID: storage.ID(job.ID), Object: "AsyncApexJob", Fields: make(map[string]storage.Value)}
-	}
-	vm.recordIsolationJournalMutation("AsyncApexJob", id, record, exists)
-	record.Fields["TotalJobItems"] = storage.IntegerValue(int64(total))
-	record.Fields["JobItemsProcessed"] = storage.IntegerValue(int64(processed))
-	record.Fields["NumberOfErrors"] = storage.IntegerValue(int64(errors))
-	object.PutRecord(record.ID, record)
-	vm.Org.Objects["AsyncApexJob"] = object
+	vm.writeAsyncRow("AsyncApexJob", storage.ID(job.ID), func(record *storage.Record, _ bool) bool {
+		record.Fields["TotalJobItems"] = storage.IntegerValue(int64(total))
+		record.Fields["JobItemsProcessed"] = storage.IntegerValue(int64(processed))
+		record.Fields["NumberOfErrors"] = storage.IntegerValue(int64(errors))
+		return true
+	})
 }
 func (vm *VM) recordCronTrigger(job AsyncJob, state string) {
 	if vm.Org == nil {
 		return
 	}
 	vm.ensureAsyncObjects()
-	object := vm.Org.Objects["CronTrigger"]
-	id := storage.ID(cronTriggerID(job.ID))
-	record, exists := object.Records[id]
-	if record.ID == "" {
-		record = storage.Record{ID: id, Object: "CronTrigger", Fields: make(map[string]storage.Value)}
-	}
-	vm.recordIsolationJournalMutation("CronTrigger", id, record, exists)
+	vm.writeAsyncRow("CronTrigger", storage.ID(cronTriggerID(job.ID)), func(record *storage.Record, exists bool) bool {
+		vm.projectCronTrigger(record, exists, job, state)
+		return true
+	})
+	vm.recordCronJobDetail(job)
+}
+
+func (vm *VM) projectCronTrigger(record *storage.Record, exists bool, job AsyncJob, state string) {
 	record.Fields["State"] = storage.StringValue(state)
 	record.Fields["CronExpression"] = storage.StringValue(job.Cron)
 	record.Fields["CronJobDetailId"] = storage.IDValue(storage.ID(cronJobDetailID(job.ID)))
@@ -3623,9 +3761,6 @@ func (vm *VM) recordCronTrigger(job AsyncJob, state string) {
 	if strings.EqualFold(state, "Deleted") {
 		delete(record.Fields, "NextFireTime")
 	}
-	object.PutRecord(record.ID, record)
-	vm.Org.Objects["CronTrigger"] = object
-	vm.recordCronJobDetail(job)
 }
 
 // cronClock returns the VM clock expressed in the running user's time zone,
@@ -3890,21 +4025,14 @@ func (vm *VM) recordCronJobDetail(job AsyncJob) {
 	if vm.Org == nil || job.Name == "" {
 		return
 	}
-	object := vm.Org.Objects["CronJobDetail"]
-	id := storage.ID(cronJobDetailID(job.ID))
-	if _, ok := object.Records[id]; ok {
-		return
-	}
-	vm.recordIsolationJournalMutation("CronJobDetail", id, storage.Record{}, false)
-	object.PutRecord(id, storage.Record{
-		ID:     id,
-		Object: "CronJobDetail",
-		Fields: map[string]storage.Value{
-			"Name":    storage.StringValue(job.Name),
-			"JobType": storage.StringValue(cronJobType(job)),
-		},
+	vm.writeAsyncRow("CronJobDetail", storage.ID(cronJobDetailID(job.ID)), func(record *storage.Record, exists bool) bool {
+		if exists {
+			return false
+		}
+		record.Fields["Name"] = storage.StringValue(job.Name)
+		record.Fields["JobType"] = storage.StringValue(cronJobType(job))
+		return true
 	})
-	vm.Org.Objects["CronJobDetail"] = object
 }
 func asyncClassName(job AsyncJob) string {
 	if job.Method.ClassName != "" {
@@ -4000,7 +4128,7 @@ func (vm *VM) bindTestScheduledReuse(job *AsyncJob) {
 	if found < 0 {
 		return
 	}
-	vm.testContext.AsyncJobs[found].ScheduledReusedBy = job.ID
+	vm.updateQueuedAsyncJob(&vm.testContext.AsyncJobs[found], func(prior *AsyncJob) { prior.ScheduledReusedBy = job.ID })
 	job.ScheduledReusedBy = job.ID
 }
 

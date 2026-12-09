@@ -184,7 +184,8 @@ func TestRESTToolingCursorContinuationNativeConformance(t *testing.T) {
 		}
 		return next
 	}
-	for issuer := 65; issuer <= 68; issuer++ {
+	// rest-query-locator/org.tsv records historical Tooling openers and continuations.
+	for _, issuer := range []int{50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 65, 66, 67, 68} {
 		t.Run(fmt.Sprintf("issued-%d", issuer), func(t *testing.T) {
 			toolingBase := fmt.Sprintf("/services/data/v%d.0/tooling/", issuer)
 			firstPath := toolingBase + "query?q=SELECT+Id,Name+FROM+ApexClass+ORDER+BY+Name"
@@ -197,6 +198,9 @@ func TestRESTToolingCursorContinuationNativeConformance(t *testing.T) {
 			t.Run("tooling", func(t *testing.T) {
 				follow(t, toolingBase)
 			})
+			if issuer <= 61 {
+				return
+			}
 			for request := 62; request <= 68; request++ {
 				t.Run(fmt.Sprintf("rest-%d", request), func(t *testing.T) {
 					follow(t, fmt.Sprintf("/services/data/v%d.0/", request))
@@ -207,11 +211,25 @@ func TestRESTToolingCursorContinuationNativeConformance(t *testing.T) {
 }
 
 func TestRESTToolingFallbackCursorContinuation(t *testing.T) {
-	handler := restLocatorTestServer(420)
+	// User is backed by org records on the Tooling query route.
+	// Account is rejected natively before a cursor is issued.
+	org := testOrg()
+	storage.EnsureStandardObject(&org, "User")
+	users := org.Objects["User"]
+	for i := 1; i <= 420; i++ {
+		id := sequenceID("005", 1000+i)
+		users.PutRecord(id, storage.Record{ID: id, Object: "User", Fields: map[string]storage.Value{
+			"LastName": storage.StringValue(fmt.Sprintf("GatePagingUser%04d", i)),
+		}})
+	}
+	org.Objects["User"] = users
+	handler := New(&org)
+	t.Cleanup(func() { handler.Close() })
+	const pagingQuery = "?q=SELECT+Id,LastName+FROM+User+WHERE+LastName+LIKE+%27GatePagingUser%25%27+ORDER+BY+LastName"
 	for issuer := 65; issuer <= 68; issuer++ {
 		for request := 62; request <= 68; request++ {
 			t.Run(fmt.Sprintf("issued-%d/request-%d", issuer, request), func(t *testing.T) {
-				firstPath := fmt.Sprintf("/services/data/v%d.0/tooling/query%s", issuer, restLocatorPagingQuery)
+				firstPath := fmt.Sprintf("/services/data/v%d.0/tooling/query%s", issuer, pagingQuery)
 				first := restLocatorPage(t, restLocatorRequest(handler, http.MethodGet, firstPath, "200"), 420, 200, false)
 				prefix := fmt.Sprintf("/services/data/v%d.0/query/", request)
 				next := restLocatorPage(t, restLocatorRequest(handler, http.MethodGet, prefix+path.Base(first), "200"), 420, 200, false)
@@ -259,11 +277,11 @@ func TestRESTCompletedQueryLocatorsDoNotEvictActive(t *testing.T) {
 func TestModeledToolingQueryPageSize(t *testing.T) {
 	h := modeledApexClassLocatorTestServer(t, 2001)
 	for _, tc := range []struct {
-		route, batch string
-		count        int
-	}{{"query", "", 2000}, {"queryAll", "200", 200}} {
-		t.Run(tc.route, func(t *testing.T) {
-			rec := restLocatorRequest(h, http.MethodGet, "/services/data/v68.0/tooling/"+tc.route+"?q=SELECT+Id,Name+FROM+ApexClass+ORDER+BY+Name", tc.batch)
+		name, batch string
+		count       int
+	}{{"default", "", 2000}, {"batchSize", "200", 200}} {
+		t.Run(tc.name, func(t *testing.T) {
+			rec := restLocatorRequest(h, http.MethodGet, "/services/data/v68.0/tooling/query?q=SELECT+Id,Name+FROM+ApexClass+ORDER+BY+Name", tc.batch)
 			next := restLocatorPage(t, rec, 2001, tc.count, false)
 			if !strings.HasPrefix(next, "/services/data/v68.0/tooling/query/") {
 				t.Fatalf("unexpected continuation %q", next)

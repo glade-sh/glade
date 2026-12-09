@@ -10,11 +10,13 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // childRelationshipLookupShapes are the org phases the lookup runs on: the
 // plain lazy seed, and the seed after a project shape applied.
 var childRelationshipLookupShapes = map[string][]string{
+	"orders":      {project.StandardFieldEditionDeveloper, project.DeveloperOrdersShape},
 	"plain":       nil,
 	"unspecified": {project.UnspecifiedStandardFieldShape},
 	"networks":    {"Communities", "NetworksEnabled", "Quotes", "MultiCurrency"},
@@ -36,6 +38,9 @@ func TestChildRelationshipLookupIsDeterministicAndInstallsNothing(t *testing.T) 
 	for name, features := range childRelationshipLookupShapes {
 		t.Run(name, func(t *testing.T) {
 			seed := childRelationshipLookupOrg(features, "")
+			if _, covered := vm.ChildRelationshipFilterRulesOut(&seed, "Account", "Contacts"); name == "orders" && !covered {
+				t.Fatal("Orders relationship filter is uncovered")
+			}
 			if !seed.StandardSpreadSourceBacked() {
 				t.Fatal("seed org is not source backed")
 			}
@@ -73,6 +78,9 @@ func TestChildRelationshipParentNameKeyMatchesResolveObjectName(t *testing.T) {
 		for _, namespace := range []string{"", "pkgns", "Knowledge"} {
 			t.Run(shape+"/"+namespace, func(t *testing.T) {
 				seed := childRelationshipLookupOrg(features, namespace)
+				if _, covered := vm.ChildRelationshipFilterRulesOut(&seed, "Account", "Contacts"); shape == "orders" && covered != (namespace == "") {
+					t.Fatalf("Orders relationship filter coverage = %t for namespace %q", covered, namespace)
+				}
 				fast := seed.CloneRuntimeFrozenDefinition()
 				resolved := seed.CloneRuntimeFrozenDefinition()
 				byCase := 0
@@ -185,6 +193,9 @@ func TestChildRelationshipLookupMatchesMaterializedSpread(t *testing.T) {
 						t.Errorf("lazy lookup has %q, which the completed spread lacks", key)
 					}
 				}
+			}
+			if name == "orders" && got.complete == nil {
+				t.Error("Orders lookup skipped the complete catalog retry")
 			}
 			if misses == 0 {
 				t.Fatal("no miss queried")

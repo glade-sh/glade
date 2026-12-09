@@ -30,6 +30,8 @@ func TestPluginSubprocessEnvUsesExplicitAllowlist(t *testing.T) {
 		"GLADE_SALESFORCE_DOCS_SOURCE=/docs/salesforce",
 		"GLADE_LWC_DOCS_SOURCE=/docs/lwc",
 		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR=/modules/playwright",
+		"GLADE_SIBLING_DEPENDENCIES=1",
+		"GLADE_STANDARD_DUPLICATE_RULES=on",
 		"GITHUB_TOKEN=github-secret",
 		"SF_ACCESS_TOKEN=salesforce-secret",
 		"AWS_SECRET_ACCESS_KEY=aws-secret",
@@ -45,6 +47,8 @@ func TestPluginSubprocessEnvUsesExplicitAllowlist(t *testing.T) {
 		"GLADE_SALESFORCE_DOCS_SOURCE=/docs/salesforce",
 		"GLADE_LWC_DOCS_SOURCE=/docs/lwc",
 		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR=/modules/playwright",
+		"GLADE_SIBLING_DEPENDENCIES=1",
+		"GLADE_STANDARD_DUPLICATE_RULES=on",
 		"GLADE_PLUGIN_HOST=glade",
 		"GLADE_PLUGIN_API_VERSION=" + APIVersion,
 	}

@@ -315,23 +315,6 @@ func validatePersonAccountRequiredFields(objectName string, record storage.Recor
 	return dmlErrorf("REQUIRED_FIELD_MISSING", []string{"LastName"}, "Required fields are missing: [LastName]")
 }
 
-func hasExplicitBusinessAccountRecordType(objectName string, definition storage.ObjectDefinition, record storage.Record) bool {
-	if !strings.EqualFold(objectName, "Account") || record.DMLRecordTypeDefaulted() {
-		return false
-	}
-	value, present := record.GetField("RecordTypeId")
-	if !present {
-		return false
-	}
-	id := idFromStorageValue(value)
-	for _, recordType := range definition.RecordTypes {
-		if id != "" && recordType.ID != "" && storage.IDsEqual(id, recordType.ID) {
-			return !recordType.PersonAccount
-		}
-	}
-	return false
-}
-
 func validateAccountNameRequiredFields(objectName string, definition storage.ObjectDefinition, record storage.Record, explicitBusinessRecordType bool) error {
 	if !strings.EqualFold(objectName, "Account") || isPersonAccountRecord(record) {
 		return nil

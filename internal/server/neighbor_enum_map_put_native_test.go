@@ -16,7 +16,17 @@ import (
 )
 
 func TestNeighborEnumMapPutNativeConformance(t *testing.T) {
-	source, err := os.ReadFile(filepath.Join(testutil.ReceiverFixture, "05", "string-key.anonymous.apex"))
+	checkNeighborEnumMapPut(t, "string-key.anonymous.apex", testutil.EnumMapPutDiagnostics(t))
+
+	t.Run("valid enum key", func(t *testing.T) {
+		rows := testutil.ReceiverRows(t, "R3G3-5_enum-key_tooling", "tooling", true, "62.0", "65.0")
+		checkNeighborEnumMapPut(t, "enum-key.anonymous.apex", rows)
+	})
+}
+
+func checkNeighborEnumMapPut(t *testing.T, file string, rows []testutil.ReceiverDiagnosticRow) {
+	t.Helper()
+	source, err := os.ReadFile(filepath.Join(testutil.ReceiverFixture, "05", file))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -24,7 +34,7 @@ func TestNeighborEnumMapPutNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, row := range testutil.EnumMapPutDiagnostics(t) {
+	for _, row := range rows {
 		t.Run(row.API, func(t *testing.T) {
 			t.Log(row.Citation)
 			root := t.TempDir()
@@ -47,10 +57,10 @@ func TestNeighborEnumMapPutNativeConformance(t *testing.T) {
 			if err := json.Unmarshal(rec.Body.Bytes(), &got); err != nil {
 				t.Fatal(err)
 			}
-			if rec.Code != http.StatusOK || got.Compiled == nil || got.Success == nil || *got.Compiled || *got.Success {
+			if rec.Code != http.StatusOK || got.Compiled == nil || got.Success == nil || *got.Compiled != row.Compiled || *got.Success != row.Compiled {
 				t.Fatalf("unexpected response: status=%d %s", rec.Code, rec.Body)
 			}
-			if got.Line != row.Line || got.Column != row.Column || got.CompileProblem != row.Problem {
+			if !row.Compiled && (got.Line != row.Line || got.Column != row.Column || got.CompileProblem != row.Problem) {
 				t.Fatalf("native %d:%d %q, Glade %d:%d %q", row.Line, row.Column, row.Problem, got.Line, got.Column, got.CompileProblem)
 			}
 		})

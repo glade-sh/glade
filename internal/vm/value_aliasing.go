@@ -834,6 +834,7 @@ func cloneValueDetachedPreserveRefs(value Value) Value {
 
 func cloneValueDetachedPreserveRefsSeen(value Value, memo map[uint64]Value) Value {
 	out := value
+	out.detachOptionalCheck()
 	out.primitiveSetState = clonePrimitiveSetState(value.primitiveSetState)
 	if value.Ref != 0 && cloneDetachedRefKind(value.Kind) {
 		if existing, ok := memo[value.Ref]; ok {
@@ -957,11 +958,12 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 	return before.scaleZeroNumberTokenDouble == after.scaleZeroNumberTokenDouble &&
 		before.datetimeWeekTerm == after.datetimeWeekTerm &&
 		before.soqlEmptyCurrencyDisplay == after.soqlEmptyCurrencyDisplay &&
-		before.loadedReferenceSnapshot == after.loadedReferenceSnapshot &&
+		before.soqlProjection == after.soqlProjection &&
 		before.jsonGeneratorBuffer == after.jsonGeneratorBuffer &&
 		before.platformHTTPDTO == after.platformHTTPDTO &&
 		before.projectClass == after.projectClass &&
 		before.classInstance == after.classInstance &&
+		before.nativePaginationCursor == after.nativePaginationCursor &&
 		before.jsonDecodedPropertyBacking == after.jsonDecodedPropertyBacking &&
 		before.lexicalClassLiteral == after.lexicalClassLiteral &&
 		before.dependencyClassLiteral == after.dependencyClassLiteral &&
@@ -984,7 +986,9 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.ExplicitScale == after.ExplicitScale &&
 		before.nativeListMembership == after.nativeListMembership &&
 		before.genericSObjectList == after.genericSObjectList &&
-		before.schemaConstructorOrigin == after.schemaConstructorOrigin &&
+		before.schemaIDConstructor == after.schemaIDConstructor &&
+		before.schemaBlankConstructor == after.schemaBlankConstructor &&
+		before.sobjectClonedFromIdentifiedRecord == after.sobjectClonedFromIdentifiedRecord &&
 		before.pluginBatchableDetached == after.pluginBatchableDetached &&
 		before.sobjectListNullMapKey == after.sobjectListNullMapKey &&
 		before.mapBackingShared == after.mapBackingShared &&
@@ -998,7 +1002,7 @@ func valueSameHeaderAndBacking(before, after Value) bool {
 		before.nativeListElement == after.nativeListElement &&
 		before.omitMetadataSystemModstamp == after.omitMetadataSystemModstamp &&
 		sameMapIdentity(before.Fields, after.Fields) &&
-		sameMapIdentity(before.aggregateNullLabelAliases, after.aggregateNullLabelAliases) &&
+		before.optionalChecked == after.optionalChecked &&
 		sameSliceHeaderBacking(before.List, after.List) &&
 		sameSliceHeaderBacking(before.Set, after.Set) &&
 		sameMapIdentity(before.Map, after.Map) &&
@@ -1051,6 +1055,7 @@ func cloneValuePreserveRefsSeen(value Value, seen map[uint64]bool) Value {
 
 func cloneValuePreserveRefsSeenWithObserver(value Value, seen map[uint64]bool, observeRef func(uint64)) Value {
 	out := value
+	out.detachOptionalCheck()
 	out.primitiveSetState = clonePrimitiveSetState(value.primitiveSetState)
 	if value.Ref != 0 {
 		if seen[value.Ref] {
@@ -1982,6 +1987,11 @@ func (vm *VM) propagateTopLevelCollectionAliases(scope map[string]Value, updated
 	}
 	changed := false
 	for name, value := range scope {
+		owner := scope
+		if value.Fields != nil && isIteratorValue(value) {
+			owner, name = value.Fields, "__collection"
+			value = owner[name]
+		}
 		if value.Ref == 0 || value.Ref != updated.Ref || value.Kind != updated.Kind {
 			continue
 		}
@@ -1989,7 +1999,7 @@ func (vm *VM) propagateTopLevelCollectionAliases(scope map[string]Value, updated
 		replacement.Type = value.Type
 		replacement.Static = value.Static
 		replacement.Runtime = value.Runtime
-		scope[name] = replacement
+		owner[name] = replacement
 		changed = true
 	}
 	return changed

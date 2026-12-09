@@ -28,6 +28,19 @@ func (vm *VM) callJSONGeneratorMember(receiver Value, method string, args []Valu
 	}
 	method = canonicalJSONGeneratorMethod(method)
 	switch method {
+	case "writeObject", "writeObjectField":
+		// Rendering an Apex property can call a getter that samples the
+		// partially written generator before this method returns.
+		defer vm.suspendHeapAccount()()
+	case "isClosed", "":
+	default:
+		vm.noteHeapStaticWrite(receiver)
+		vm.heapChanged = vm.heapWindow
+		if vm.heapAccount != nil && vm.heapAccount.tracks(receiver) {
+			defer vm.repriceWriterFields(receiver, "out", "stack", "rootWritten", "closed")()
+		}
+	}
+	switch method {
 	case "writeFieldName", "writeString", "writeStringField", "writeObject", "writeObjectField",
 		"writeNumber", "writeNumberField", "writeBoolean", "writeBooleanField", "writeNullField",
 		"writeDate", "writeDateField", "writeDateTime", "writeDatetime", "writeDateTimeField", "writeDatetimeField",

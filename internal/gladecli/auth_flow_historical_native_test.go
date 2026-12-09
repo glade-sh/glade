@@ -50,12 +50,17 @@ func checkHistoricalAuthProviderNativeRows(t *testing.T, family string) {
 			}
 			root := t.TempDir()
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
-			if shape == "enterprise-quotes" {
+			switch shape {
+			case "developer":
+				writeTestFile(t, filepath.Join(root, "config", "project-scratch-def.json"), `{"edition":"Developer"}`)
+			case "enterprise-quotes":
 				scratch, err := os.ReadFile(filepath.Join("..", "apextest", "testdata", "conformance", "auth_flow_default_direct_fields", "historical", "enterprise-scratch-def.json"))
 				if err != nil {
 					t.Fatal(err)
 				}
 				writeTestFile(t, filepath.Join(root, "config", "project-scratch-def.json"), string(scratch))
+			default:
+				t.Fatalf("unknown org shape %q", shape)
 			}
 			invocation := string(body)
 			execArgs := []string{"--project", root, "--json"}

@@ -1153,7 +1153,7 @@ clear-cache removes the project-local startup and semantic caches.
 | `--test-timeout <dur>` | Per-test wall-clock cap; overrides GLADE_TEST_TIMEOUT (default 10m; 0 disables). |
 | `--runtime-rest-api-version <version>` | Test org REST context (default 68.0), independent of source API versions. |
 | `--gc-aggressive` | Follow the soft memory limit instead of heap growth; unlimited memory falls back to GOGC=50 (default limit 4 GiB). |
-| `--limit-mode <mode>` | Use strict or permissive governor limits (default permissive). |
+| `--limit-mode <mode>` | Use strict or permissive governor limits (default strict). |
 
 **Serve flags**
 

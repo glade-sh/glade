@@ -1,0 +1,9 @@
+api	route	case	request_json_string	http_status	diagnostic	before	after
+67.0	POST sobjects/Account	string	"""{\""Name\"":\""G2pGateDiagstring\""} \""next\"""""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:31]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	null	"""{\""Name\"":\""G2pGateDiagnull\""} null"""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:63]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	scalar-whitespace	"""{\""Name\"":\""G2pGateDiagscalar-whitespace\""} true """	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:45]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	scalar-newline	"""{\""Name\"":\""G2pGateDiagscalar-newline\""}\ntrue"""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:2, column:46]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	extra-object	"""{\""Name\"":\""G2pGateDiagextra-object\""} {}"""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:37]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	extra-array	"""{\""Name\"":\""G2pGateDiagextra-array\""} []"""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:36]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	malformed	"""{\""Name\"":\""G2pGateDiagmalformed\""} xyz"""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:34]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0
+67.0	POST sobjects/Account	unicode	"""{\""Name\"":\""G2pGateDiagunicodeé\""} true"""	400	"[{""message"":""Extra JSON in request found after deserialization at: [line:1, column:73]"",""errorCode"":""JSON_PARSER_ERROR""}]"	0	0

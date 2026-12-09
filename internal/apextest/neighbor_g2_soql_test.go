@@ -25,9 +25,10 @@ func replayNeighborG2SOQL(t *testing.T, family, probe string) {
 	if len(rows) == 0 {
 		t.Fatal("no native captures")
 	}
-	for _, row := range rows {
+	for i, row := range rows {
 		id, api, route := row[0], row[1], row[2]
 		t.Run(id, func(t *testing.T) {
+			t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", id, dir, i+2, route, api)
 			parts := strings.Split(id, "_")
 			body, err := os.ReadFile(filepath.Join(dir, parts[3]+"-"+parts[4]+".apex"))
 			if err != nil {

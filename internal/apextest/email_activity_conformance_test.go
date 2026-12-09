@@ -194,15 +194,6 @@ func runEmailActivityNativeConformance(t *testing.T, fixture, probeClass, testCl
 						if !found || json.Unmarshal([]byte(payload), &got) != nil || json.Unmarshal([]byte(row[3]), &want) != nil {
 							t.Fatalf("invalid observation: %s", message)
 						}
-						// Flow Task persistence is an independently owned path. Carry
-						// only its captured missing Task; still assert EmailMessage
-						// logging and reject every other difference or Task count.
-						// Native: email_activity_routes/org.tsv flow*True rows.
-						if fixture == "email_activity_routes" && (method == "flowDirectTrue" || method == "flowTriggerSubflowTrue") && want["tasks"] == float64(1) && got["tasks"] == float64(0) {
-							t.Log("known differing field: tasks native=1 local=0; owner=flow_email_activity_persistence")
-							delete(got, "tasks")
-							delete(want, "tasks")
-						}
 						if !reflect.DeepEqual(got, want) {
 							t.Fatalf("native=%s; Glade=%s", row[3], payload)
 						}

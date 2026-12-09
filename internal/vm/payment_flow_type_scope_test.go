@@ -9,24 +9,19 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
+// NATIVE a SaleResponse can be assigned to GatewayResponse internal/apextest/testdata/conformance/g2p_payment_gate/org.tsv:1113 anonymous 63.0
 func TestPaymentFlowCapturedLocalAssignmentScope(t *testing.T) {
 	source := `commercepayments.SaleResponse response = new commercepayments.SaleResponse();
- commercepayments.GatewayResponse gateway = response;`
-	for _, tc := range []struct {
-		api     string
-		wantErr bool
-	}{{"62.0", false}, {"63.0", true}, {"67.0", false}} {
-		t.Run(tc.api, func(t *testing.T) {
-			program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: tc.api})
+commercepayments.GatewayResponse gateway = response;
+System.assert(gateway === response);`
+	for _, api := range []string{"62.0", "63.0", "67.0"} {
+		t.Run(api, func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
 			}
-			_, err = New(nil).Execute(program)
-			if (err != nil) != tc.wantErr {
-				t.Fatalf("error = %v, want error %v", err, tc.wantErr)
-			}
-			if tc.wantErr && !strings.Contains(strings.ToLower(err.Error()), "cannot assign commercepayments.saleresponse to commercepayments.gatewayresponse") {
-				t.Fatalf("expected response assignment mismatch, got %v", err)
+			if _, err := New(nil).Execute(program); err != nil {
+				t.Fatal(err)
 			}
 		})
 	}

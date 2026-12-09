@@ -1,0 +1,4 @@
+2026-12-02 UTC. Developer scratch org. Saved Apex classes, source API 50.0 through 68.0.
+Account OWD Private. Contact OWD Private.
+Each source compiled separately in a partial-success Metadata API deployment. The case name and source API distinguished the class names.
+The scratch org created for this capture was deleted. Its Dev Hub reported no matching active scratch org after deletion.

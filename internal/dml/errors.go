@@ -89,6 +89,7 @@ func resultFromError(id storage.ID, err error) Result {
 			additional.Fields = slices.Clone(additional.Fields)
 			result.Errors = append(result.Errors, additional)
 		}
+		result.occupiedSlot, _ = errors.AsType[*occupiedEmailSlot](err)
 		result.PlatformFault = typed.platformFault
 		result.RetryPartialTriggers = typed.retryPartialTriggers
 		return result

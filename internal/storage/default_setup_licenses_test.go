@@ -53,3 +53,35 @@ func TestDefaultSetupLicensesPreserveImportedRecords(t *testing.T) {
 		}
 	}
 }
+
+func TestDefaultPackageLicenseLegacyFixtureIDs(t *testing.T) {
+	for _, loader := range []struct {
+		name  string
+		apply func(*OrgState, Fixture) error
+	}{
+		{"server", ApplyFixture},
+		{"db seed", func(org *OrgState, fixture Fixture) error { return fixture.ApplyAndDiscard(org) }},
+	} {
+		t.Run(loader.name, func(t *testing.T) {
+			org := NewOrgState()
+			ensureDefaultPackageLicenses(&org)
+			const object = "PermissionSetLicense"
+			const standard = "SalesforceCPQ_CPQStandardPerm"
+			const aa = "SalesforceCPQ_CPQAAPerm"
+			fixture := NewFixture()
+			fixture.Objects = []FixtureObject{{Name: object, Records: []FixtureRecord{{
+				ID: "0PL000000000001", Fields: map[string]Value{"DeveloperName": StringValue(standard), "MasterLabel": StringValue("Imported")},
+			}}}}
+			if err := loader.apply(&org, fixture); err != nil {
+				t.Fatal(err)
+			}
+			ensureDefaultPackageLicenses(&org)
+			records := org.Objects[object].Records
+			if len(records) != 2 || records["0PL000000000001"].Fields["DeveloperName"].String != standard ||
+				records["0PL000000000001"].Fields["MasterLabel"].String != "Imported" ||
+				records["0PL000000000002"].Fields["DeveloperName"].String != aa {
+				t.Fatalf("legacy fixture changed the default license identities: %v", records)
+			}
+		})
+	}
+}

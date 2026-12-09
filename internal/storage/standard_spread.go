@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"maps"
+	"slices"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -65,7 +66,7 @@ func EnsureStandardObjectSpread(org *OrgState) {
 	var installed []string
 	pruned := plainDeveloperPrunedObjects()
 	for _, objectName := range canonicalStandardSpreadNames() {
-		if record && (objectName == pruned[0] || objectName == pruned[1] || objectName == pruned[2]) {
+		if record && slices.Contains(pruned[:], objectName) {
 			if _, exists := org.Objects[objectName]; !exists {
 				installed = append(installed, objectName)
 			}

@@ -1,6 +1,9 @@
 package vm
 
-import "testing"
+import (
+	"fmt"
+	"testing"
+)
 
 func runSurrogateR6(t *testing.T, api, source string) *VM {
 	t.Helper()
@@ -47,20 +50,21 @@ func TestRegexSurrogateMatcherReplaceAllUncapturedOptional(t *testing.T) {
 	}
 }
 
-// Native length of '😀'.replaceAll(”, '-') is 5 ('-', high, '-', low, '-'):
-// regex_java_divergence/org.tsv d10_replace_empty (62.0, 67.0: 9 for 'a😀b')
-// and matcher-replace-all-utf16/org.tsv (50.0-68.0) agree, so uncaptured 66.0
-// follows them rather than the base's 4.
+// Direct String.replaceAll output is captured in
+// internal/apextest/testdata/regex_java_divergence/org.tsv:758-759 and 2505-2506.
+// The shared Matcher path also preserves both halves at every API from 50 to 68
+// (internal/apextest/testdata/conformance/matcher-replace-all-utf16/org.tsv:2-39).
 func TestRegexSurrogateStringReplaceAllEmptyLength(t *testing.T) {
-	for _, api := range []string{"50.0", "62.0", "66.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
-			m := runSurrogateR6(t, api, `Integer single = '😀'.replaceAll('', '-').length(); Integer mixed = 'a😀b'.replaceAll('', '-').length();`)
-			if got := m.Globals["single"].Int; got != 5 {
-				t.Errorf("single = %d, want 5", got)
-			}
-			if got := m.Globals["mixed"].Int; got != 9 {
-				t.Errorf("mixed = %d, want 9", got)
-			}
+			runSurrogateR6(t, api, `
+String single = '😀'.replaceAll('', '-');
+String mixed = 'a😀b'.replaceAll('', '-');
+System.assertEquals(5, single.length());
+System.assertEquals(9, mixed.length());
+System.assertEquals(new List<Integer>{45, 55357, 45, 56832, 45}, single.getChars());
+System.assertEquals(new List<Integer>{45, 97, 45, 55357, 45, 56832, 45, 98, 45}, mixed.getChars());`)
 		})
 	}
 }

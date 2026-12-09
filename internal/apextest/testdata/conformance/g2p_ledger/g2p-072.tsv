@@ -1,0 +1,17 @@
+ledger_row	status	evidence
+1919	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:2
+1920	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:59
+1921	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:876
+1922	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:230
+1923	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:287
+1924	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:914
+1925	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:439
+1926	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_pagination/org.tsv:496
+1927	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_handled_actions/org.tsv:2
+1928	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_handled_actions/org.tsv:3
+1929	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_handled_actions/org.tsv:4
+1930	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_exception_messages/org.tsv:2
+1931	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_exception_messages/org.tsv:122
+1932	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_exception_messages/org.tsv:123
+1933	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_exception_messages/org.tsv:213
+1934	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_exception_messages/org.tsv:214
