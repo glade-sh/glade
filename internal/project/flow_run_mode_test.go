@@ -85,3 +85,20 @@ func TestFlowTransactionModelManifestVersion(t *testing.T) {
 		})
 	}
 }
+
+// Installed dependency packages deploy under their own API version, so the
+// consumer manifest's action-property checks must not reject their Flows.
+func TestFlowVersionRejectionsSkipInstalledDependencies(t *testing.T) {
+	const body = `<Flow><apiVersion>54.0</apiVersion><actionCalls><actionType>apex</actionType><nameSegment>X</nameSegment><offset>0</offset></actionCalls></Flow>`
+	own := "force-app/main/default/flows/Own.flow-meta.xml"
+	dep := "/r/.glade-deps/pkg/force-app/main/default/flows/UN_UserNotification_AfterUpdate.flow-meta.xml"
+	p := Project{RequestedSourceAPIVersion: "54.0", SourceAPIVersion: "54.0", FlowFiles: []string{own, dep}}
+	shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+	if _, ok := shapes[dep]; ok {
+		t.Fatalf("dependency flow was shaped: %+v", shapes)
+	}
+	got := FlowVersionRejectionsFromShapes(p, shapes)
+	if len(got) != 1 || got[0].File != own || got[0].Message != "Property 'nameSegment' not valid in version 54.0" {
+		t.Fatalf("rejections = %+v", got)
+	}
+}
