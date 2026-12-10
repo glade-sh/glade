@@ -52,10 +52,10 @@ See the [known limitations](https://glade.sh/guide/known-limitations) for a guid
 
 ## Platform
 
-### `platform.hosted-services`: Hosted Slack and ConnectApi services
+### `platform.hosted-services`: Hosted DataWeave, Slack, and ConnectApi services
 
 - Status: `unsupported`
-- Gap: Slack workspace installation, account linking, and message delivery require a connected workspace. Live Chatter, Einstein, CMS, Commerce, and Data Cloud services require Salesforce. See [the release policy](RELEASE_POLICY.md) for local workflows.
+- Gap: DataWeave scripts that use Salesforce-hosted resources or engine features beyond the local module and format subset require Salesforce. Slack workspace installation, account linking, and message delivery require a connected workspace. Live Chatter, Einstein, CMS, Commerce, and Data Cloud services require Salesforce. See [the release policy](RELEASE_POLICY.md) for local workflows.
 
 ## SOQL
 
