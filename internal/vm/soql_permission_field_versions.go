@@ -73,8 +73,7 @@ func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soq
 	root := strings.EqualFold(query.Object, "User")
 	referenced := func(name string) bool {
 		for _, field := range fields {
-			field = strings.ToLower(field)
-			if (root && field == strings.ToLower(name)) || strings.HasSuffix(field, "."+strings.ToLower(name)) {
+			if (root && strings.EqualFold(field, name)) || (len(field) > len(name) && field[len(field)-len(name)-1] == '.' && strings.EqualFold(field[len(field)-len(name):], name)) {
 				return true
 			}
 		}
