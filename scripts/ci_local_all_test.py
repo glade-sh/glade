@@ -454,11 +454,24 @@ r.run()
                 self.run_apex_timeout_fixture(kill_wrapper=True, active_sibling=True,
                                               failed_shard=failed_shard)
 
+    @staticmethod
+    def gnu_timeout():
+        # The fixture fires the timeout with SIGALRM while its duration is 0.
+        # GNU timeout honors that; uutils timeout ignores it and never expires.
+        for name in ('gtimeout', 'gnutimeout', 'timeout'):
+            path = shutil.which(name)
+            if not path:
+                continue
+            version = subprocess.run([path, '--version'], capture_output=True, text=True).stdout
+            if 'GNU coreutils' in version:
+                return path
+        return None
+
     def run_apex_timeout_fixture(self, discovery=None, terminate=False, kill_wrapper=False,
                                  active_sibling=False, failed_shard=0, startup_delay=0):
-        real_timeout = shutil.which('gtimeout') or shutil.which('timeout')
+        real_timeout = self.gnu_timeout()
         if not real_timeout:
-            self.skipTest('timeout executable is not installed')
+            self.skipTest('GNU timeout executable is not installed')
         real_pgrep = shutil.which('pgrep')
         if discovery == 'slow' and not real_pgrep:
             self.skipTest('pgrep is not installed')
