@@ -3,6 +3,8 @@ package project
 import (
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -100,5 +102,58 @@ func TestFlowVersionRejectionsSkipInstalledDependencies(t *testing.T) {
 	got := FlowVersionRejectionsFromShapes(p, shapes)
 	if len(got) != 1 || got[0].File != own || got[0].Message != "Property 'nameSegment' not valid in version 54.0" {
 		t.Fatalf("rejections = %+v", got)
+	}
+}
+
+// A published Flow saved at API 63.0 with an Apex action carrying nameSegment
+// and offset, deployed under an older manifest, is rejected exactly where the
+// native rows reject it. NATIVE flow action property by manifest version
+// internal/apextest/testdata/conformance/flow_filtered_conflict/org.tsv:5-27
+// istest 51.0-60.0 (nameSegment 51-57, offset 58-60); 61.0-68.0 deploy.
+// flow_filtered_same and flow_filtered_update org.tsv carry the same rows, and
+// flow_road541_matrix/criteria/org.tsv:158-190 records offset at 58.0 and 60.0.
+// The rows deploy the Flow at API 62.0; the Flow's own apiVersion does not
+// move the boundary, which the manifest sets.
+func TestFlowActionPropertyManifestVersionNative(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "apextest", "testdata", "conformance", "flow_filtered_conflict", "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[1:] {
+		cells := strings.SplitN(line, "\t", 4)
+		if len(cells) != 4 || cells[1] != "istest" {
+			t.Fatalf("bad native row %q", line)
+		}
+		const prefix = `{"deployError":"Property '`
+		if strings.HasPrefix(cells[3], prefix) {
+			native[cells[0]] = strings.SplitN(strings.TrimPrefix(cells[3], prefix), "'", 2)[0]
+		} else {
+			native[cells[0]] = ""
+		}
+	}
+	const file = "String_Normaliser_Demo_Subflow.flow-meta.xml"
+	const body = `<Flow><actionCalls><actionType>apex</actionType><nameSegment>Act</nameSegment><offset>0</offset></actionCalls><apiVersion>63.0</apiVersion></Flow>`
+	for major := 51; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		property, ok := native[api]
+		if !ok {
+			t.Fatalf("no native row for %s", api)
+		}
+		t.Run(api, func(t *testing.T) {
+			p := Project{RequestedSourceAPIVersion: api, SourceAPIVersion: api, FlowFiles: []string{file}}
+			shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+			got := FlowVersionRejectionsFromShapes(p, shapes)
+			if property == "" {
+				if len(got) != 0 {
+					t.Fatalf("native deploys at %s, got %+v", api, got)
+				}
+				return
+			}
+			want := "Property '" + property + "' not valid in version " + api
+			if len(got) != 1 || got[0].Code != "GLADEFLOWPROPERTY001" || got[0].Message != want {
+				t.Fatalf("rejections = %+v, want %q", got, want)
+			}
+		})
 	}
 }
