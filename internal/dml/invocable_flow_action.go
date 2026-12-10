@@ -61,20 +61,31 @@ func (e *Engine) updateInvocableFlowRecord(record storage.Record, targetCount in
 			previous := e.Options.EnforceDuplicateRules
 			e.Options.EnforceDuplicateRules = true
 			defer func() { e.Options.EnforceDuplicateRules = previous }()
+			// NATIVE after-save Flow updates of the triggering record do not run
+			// record-triggered Flows again: flow_after_save_self_update/org.tsv.
+			ownRecord := slices.ContainsFunc(e.flowSourceRecords, func(id storage.ID) bool { return storage.IDsEqual(id, record.ID) })
 			if targetCount > 1 {
+				if ownRecord {
+					deferred := e.DeferAutomation
+					e.DeferAutomation = true
+					defer func() { e.DeferAutomation = deferred }()
+				}
 				return e.updateOne(record)
 			}
 			// Run a single target's automation with its own prior record.
 			deferred := e.DeferAutomation
 			pending, active, priors := e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords
-			e.DeferAutomation = false
+			e.DeferAutomation = ownRecord
 			e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords = nil, "", nil
 			var trigger FlowBeforeUpdateTrigger
 			var restoreEffects func()
 			if e.BeginFlowRecordUpdate != nil {
 				trigger, restoreEffects = e.BeginFlowRecordUpdate(record.Object)
 				// Only the originating create event runs the nested before-update trigger.
-				if active == "" {
+				// The triggering record's own trigger stays with the outer save: Salesforce
+				// runs it once per batch (flow_after_save_self_update_triggers/org.tsv),
+				// and one run per interview exhausts the SOQL limit.
+				if active == "" || ownRecord {
 					trigger = nil
 				}
 			}

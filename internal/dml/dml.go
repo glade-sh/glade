@@ -149,23 +149,25 @@ type Engine struct {
 	workflowDepth             int
 	flowDepth                 int
 	runningProcessRecords     []storage.ID
-	summaryOrder              []string
-	summaryUpdates            map[string]SummaryUpdate
-	summaryHold               *storage.SummaryHold
-	summaryHoldRelations      []heldSummaryRelation
-	summaryHoldSuspended      bool
-	summaryTakeScope          map[string]bool
-	summaryRendered           map[string]storage.Record
-	summaryRenderedOrder      []string
-	automationRoll            map[string]bool
-	uniqueBatch               *uniqueBatchContext
-	activityRefresh           *activityRefreshBatch
-	uniqueFieldMap            map[string]bool
-	activeValRules            map[string]bool
-	uniqueFields              map[string][]string
-	uniqueIndexes             map[string]map[string]map[storage.ID]bool
-	SummaryByChild            *SummaryRelationCache
-	subflowCache              map[string]cachedSubflow
+	// flowSourceRecords holds the triggering records of the after-save Flows now running.
+	flowSourceRecords    []storage.ID
+	summaryOrder         []string
+	summaryUpdates       map[string]SummaryUpdate
+	summaryHold          *storage.SummaryHold
+	summaryHoldRelations []heldSummaryRelation
+	summaryHoldSuspended bool
+	summaryTakeScope     map[string]bool
+	summaryRendered      map[string]storage.Record
+	summaryRenderedOrder []string
+	automationRoll       map[string]bool
+	uniqueBatch          *uniqueBatchContext
+	activityRefresh      *activityRefreshBatch
+	uniqueFieldMap       map[string]bool
+	activeValRules       map[string]bool
+	uniqueFields         map[string][]string
+	uniqueIndexes        map[string]map[string]map[storage.ID]bool
+	SummaryByChild       *SummaryRelationCache
+	subflowCache         map[string]cachedSubflow
 
 	pendingCreatedAutomation  map[storage.ID]bool
 	activeCreatedAutomationID storage.ID

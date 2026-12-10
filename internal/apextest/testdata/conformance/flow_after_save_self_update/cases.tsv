@@ -1,0 +1,6 @@
+id	route	file	api
+self_change_then_noop	anonymous	self_change_then_noop.apex	-
+self_always_changes	anonymous	self_always_changes.apex	-
+self_two_flows	anonymous	self_two_flows.apex	-
+self_pure_noop	anonymous	self_pure_noop.apex	-
+self_update_path	anonymous	self_update_path.apex	-

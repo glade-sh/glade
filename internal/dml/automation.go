@@ -548,9 +548,11 @@ func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, 
 	}
 	e.flowDepth++
 	e.recordTriggeredFlow++
+	e.flowSourceRecords = append(e.flowSourceRecords, id)
 	defer func() {
 		e.flowDepth--
 		e.recordTriggeredFlow--
+		e.flowSourceRecords = e.flowSourceRecords[:len(e.flowSourceRecords)-1]
 	}()
 
 	object := e.Org.Objects[objectName]

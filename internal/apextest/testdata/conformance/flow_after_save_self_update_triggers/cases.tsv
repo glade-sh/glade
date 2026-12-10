@@ -1,0 +1,3 @@
+id	route	file	api
+trig_single	anonymous	trig_single.apex	-
+trig_bulk	anonymous	trig_bulk.apex	-
