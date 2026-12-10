@@ -16,6 +16,9 @@ const bundlingPermissionField = "PermissionsAcceptInboundBundling"
 // Supply missing fields from native dynamic-query observations for this
 // source API, including the versioned Profile and PermissionSet inventories.
 func (vm *VM) orgWithVersionedQueryFields(org *storage.OrgState, query *soql.Query) *storage.OrgState {
+	if saved := vm.orgWithSavedInventoryQueryFields(org, query); saved != org {
+		return saved
+	}
 	if org == nil || vm.dynamicSOQLBindRoute != "Database.query" {
 		return org
 	}
@@ -47,6 +50,61 @@ func (vm *VM) orgWithVersionedQueryFields(org *storage.OrgState, query *soql.Que
 		return org
 	}
 	return orgWithQueryFieldOverlay(org, query.Object, object, overlay)
+}
+
+// A saved test describes the plain Developer User checkboxes that the base
+// catalog lacks, and inline and dynamic queries select them on that route,
+// from User itself or through a relationship such as CreatedBy.
+func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soql.Query) *storage.OrgState {
+	if org == nil || vm.testContext == nil {
+		return org
+	}
+	object, ok := org.Objects["User"]
+	if !ok {
+		return org
+	}
+	fields := append([]string(nil), query.Fields...)
+	if query.Where != nil {
+		fields = append(fields, soqlConditionFields(query.Where)...)
+	}
+	for _, order := range query.Order {
+		fields = append(fields, order.Field)
+	}
+	root := strings.EqualFold(query.Object, "User")
+	referenced := func(name string) bool {
+		for _, field := range fields {
+			field = strings.ToLower(field)
+			if (root && field == strings.ToLower(name)) || strings.HasSuffix(field, "."+strings.ToLower(name)) {
+				return true
+			}
+		}
+		return false
+	}
+	names, api := vm.savedTestFieldInventory("User")
+	if names == nil {
+		return org
+	}
+	var overlay map[string]storage.Field
+	for _, name := range names {
+		if !referenced(name) {
+			continue
+		}
+		if _, exists := storage.ResolveFieldName(object.Definition, org.Namespace, name); exists {
+			continue
+		}
+		field, measured := savedCheckboxField("User", name, api)
+		if !measured {
+			continue
+		}
+		if overlay == nil {
+			overlay = make(map[string]storage.Field)
+		}
+		overlay[field.APIName] = field
+	}
+	if len(overlay) == 0 {
+		return org
+	}
+	return orgWithQueryFieldOverlay(org, "User", object, overlay)
 }
 
 // The API 68 Apex inventory can select the Profile and PermissionSet fields

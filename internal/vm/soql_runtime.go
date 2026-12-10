@@ -6207,6 +6207,11 @@ func (vm *VM) soqlRelationshipSecurityTargetsAllowed(targets []string, parts []s
 		}
 		if len(parts) == 1 {
 			canonicalField, ok := storage.ResolveFieldName(object.Definition, vm.soqlExecutionNamespace(), parts[0])
+			if !ok {
+				// A saved test also selects the User checkboxes that its
+				// describe inventory lists.
+				_, canonicalField, ok = vm.resolveDynamicField(object.Definition, vm.soqlExecutionNamespace(), parts[0])
+			}
 			if !ok || !vm.currentUserFieldPermissionWithScope(targetName, canonicalField, "isAccessible", permissionSetID) {
 				return false
 			}
