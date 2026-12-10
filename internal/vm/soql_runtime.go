@@ -6211,6 +6211,16 @@ func (vm *VM) soqlRelationshipSecurityTargetsAllowed(targets []string, parts []s
 				// A saved test also selects the User checkboxes that its
 				// describe inventory lists.
 				_, canonicalField, ok = vm.resolveDynamicField(object.Definition, vm.soqlExecutionNamespace(), parts[0])
+				if !ok && targetName == "User" {
+					if names, api := vm.savedTestFieldInventory("User"); names != nil {
+						for _, name := range names {
+							if _, measured := storage.SavedDeveloperFieldDetail("User", name, api); measured && strings.EqualFold(name, parts[0]) {
+								canonicalField, ok = name, true
+								break
+							}
+						}
+					}
+				}
 			}
 			if !ok || !vm.currentUserFieldPermissionWithScope(targetName, canonicalField, "isAccessible", permissionSetID) {
 				return false

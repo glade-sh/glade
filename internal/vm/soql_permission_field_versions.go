@@ -91,7 +91,8 @@ func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soq
 		if _, exists := storage.ResolveFieldName(object.Definition, org.Namespace, name); exists {
 			continue
 		}
-		field, measured := savedCheckboxField("User", name, api)
+		field, measured := storage.SavedDeveloperFieldDetail("User", name, api)
+		field.APIName = name
 		if !measured {
 			continue
 		}
