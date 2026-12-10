@@ -295,7 +295,7 @@ func testBlobPDFRenderingNativeConformance(t *testing.T, tooling bool) {
 						// The ordinary text writer paints these headings and table cells in Times-Roman.
 						wantFonts = []any{"Times-Roman"}
 					}
-					// Preserve the campaign's ordered checks on its original
+					// Preserve the original ordered checks on its original
 					// API 62 and 67 routes. The wider rolling matrix checks
 					// that both faces are present. The saved-run test below
 					// checks their order against complete native tuples.

@@ -12,7 +12,7 @@
   and test daemon together. The persistent Apex test daemon requires protocol
   5 and rejects older clients. The first run rebuilds the derived caches: the
   release uses `sema-v108`, `salesforce-platform-v85` and
-  `apextest-runtime-v67`, up from `sema-v107`, `salesforce-platform-v84` and
+  `apextest-runtime-v70`, up from `sema-v107`, `salesforce-platform-v84` and
   `apextest-runtime-v66` in v0.4.1.
 - Governor limits, including the heap limit, stay enforced by default in
   `glade test`, as in v0.4.1. The [v0.4.2 known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)

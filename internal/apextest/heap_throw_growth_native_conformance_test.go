@@ -312,7 +312,7 @@ func TestSavedHeapCheckpointDiskCache(t *testing.T) {
 }
 
 // grid/org.tsv holds the original saved-test results selected by
-// native_outcome_sha256 in advisor/oracle/fold11-heap/u1-heap-baseline/comparison.tsv.
+// native_outcome_sha256 recorded in the saved native baseline comparison.
 // The absolute starting footprint varies by org. Check every sample's growth,
 // along with the count, payload and completion status of the native loop.
 func TestHeapCheckpointGrowthNativeGrid(t *testing.T) {

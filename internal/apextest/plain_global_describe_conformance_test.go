@@ -357,7 +357,7 @@ func TestPlainPrivacyRTBFRequestNativeConformance(t *testing.T) {
 }
 
 func TestHistoricalPrivacyRTBFRequestNativeConformance(t *testing.T) {
-	// Independent INT6 observations: fixture-a6d6208a39fc57a3df92, LaneHProbe67Test.taskWhat.
+	// Independent native observations: fixture-a6d6208a39fc57a3df92, LaneHProbe67Test.taskWhat.
 	anchors := map[string]bool{"50.0": false, "58.0": false, "59.0": true}
 	native := map[string]bool{}
 	for _, row := range readNativeTSV(t, filepath.Join(plainGlobalDescribeFixture, "org.tsv")) {

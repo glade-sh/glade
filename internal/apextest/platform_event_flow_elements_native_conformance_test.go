@@ -156,7 +156,7 @@ func compareEventElements(t *testing.T, payload string, want map[string]any, ord
 	if want == nil || json.Unmarshal([]byte(payload), &got) != nil {
 		t.Fatalf("missing event observation: %s", payload)
 	}
-	// INT6 PE07 deliver and stop rows (including 09-66) capture Flow before
+	// Platform event deliver and stop rows (including 09-66) capture Flow before
 	// Apex. Only these test delivery routes assert subscriber order.
 	if ordered {
 		if !reflect.DeepEqual(got, want) {

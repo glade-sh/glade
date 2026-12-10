@@ -36,7 +36,7 @@ func TestApprovalLockPreferenceNativeConformance(t *testing.T) {
 		}
 		native[api][method] = outcome{strings.ToLower(row["outcome"]), row["message"]}
 	}
-	// INT6 03/2995f8ba captured the disabled preference for Approval.lock(Account)
+	// Native capture captured the disabled preference for Approval.lock(Account)
 	// in the intervening source versions, including API 51.0.
 	for minor := 50; minor <= 68; minor++ {
 		api := fmt.Sprintf("%d.0", minor)
@@ -73,7 +73,7 @@ func TestApprovalLockPreferenceNativeConformance(t *testing.T) {
     }
 `
 				if !baselineVersion {
-					// INT6 03/f0f7b866 and 08/3560e99d observed the overload with allOrNone.
+					// Native captures observed the overload with allOrNone.
 					source += `
     @IsTest static void lockLead() {
         Lead l = new Lead(LastName='Lock probe', Company='Lock probe'); insert l;

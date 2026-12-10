@@ -13,7 +13,7 @@ func TestStandardCheckboxNewSObjectGetAnonymousIsTestNamedVMNativeConformance(t 
 	runRuntimeShapeFixture(t, "testdata/conformance/standard_checkbox_new_sobject_get", "StdCheckboxProbe", "StdCheckboxProbeTest", 14, 0, nil, nativeAPIs50Through68()...)
 }
 
-// INT6 chunk 07, methodfixture-a5a66d6d100fb9cbb4b8c96d (StdCheckboxProbeTest.dot).
+// Native capture, methodfixture-a5a66d6d100fb9cbb4b8c96d (StdCheckboxProbeTest.dot).
 func TestHistoricalProductCheckboxNativeConformance(t *testing.T) {
 	for _, api := range []string{"50.0", "61.0", "63.0", "66.0"} {
 		t.Run(api, func(t *testing.T) {
