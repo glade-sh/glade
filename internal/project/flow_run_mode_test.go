@@ -108,8 +108,12 @@ func TestFlowVersionRejectionsSkipInstalledDependencies(t *testing.T) {
 // A published Flow saved at API 63.0 with an Apex action carrying nameSegment
 // and offset, deployed under an older manifest, is rejected exactly where the
 // native rows reject it. NATIVE flow action property by manifest version
-// internal/apextest/testdata/conformance/flow_filtered_conflict/org.tsv:5-27
-// istest 51.0-60.0 (nameSegment 51-57, offset 58-60); 61.0-68.0 deploy.
+// internal/apextest/testdata/conformance/flow_filtered_conflict/org.tsv:5-14
+// istest 51.0-60.0 (nameSegment 51-57 at lines 5-11, offset 58-60 at lines
+// 12-14); 61.0-68.0 deploy (lines 2-3 and 15-20).
+// NATIVE offset at manifest 60.0 fails the whole deployment; 62.0 and 67.0 deploy
+// internal/apextest/testdata/conformance/flow_action_offset_manifest_atomic/org.tsv:2-4
+// (asserted by TestFlowActionOffsetManifestAtomicNative in internal/apextest).
 // flow_filtered_same and flow_filtered_update org.tsv carry the same rows, and
 // flow_road541_matrix/criteria/org.tsv:158-190 records offset at 58.0 and 60.0.
 // The rows deploy the Flow at API 62.0; the Flow's own apiVersion does not
