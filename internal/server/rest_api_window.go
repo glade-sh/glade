@@ -483,7 +483,11 @@ func (s *Server) historicalPrefixRequest(r *http.Request, parts []string, versio
 	if len(parts) == 5 && parts[3] == "query" && r.URL.RawQuery == "" {
 		key, _, ok := parseQueryLocatorToken(parts[4])
 		state, exists := s.queryLocators[key]
-		return ok && exists && state.version == version && state.nextPath == "query"
+		// Only Account page cursors and their Contacts spill cursors were captured.
+		// Other issued cursors, such as consumed EntityDefinition pages, keep the
+		// ordinary historical window and its unsupported-version response.
+		return ok && exists && state.version == version && state.nextPath == "query" &&
+			(state.query == nil || strings.EqualFold(state.query.Object, "Account") || strings.EqualFold(state.query.Object, "Contact"))
 	}
 	if len(parts) != 4 {
 		return false
