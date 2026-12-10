@@ -62,10 +62,27 @@ func (e *Engine) updateInvocableFlowRecord(record storage.Record, targetCount in
 			e.Options.EnforceDuplicateRules = true
 			defer func() { e.Options.EnforceDuplicateRules = previous }()
 			// NATIVE after-save Flow updates of the triggering record do not run
-			// record-triggered Flows again: flow_after_save_self_update/org.tsv.
-			ownRecord := slices.ContainsFunc(e.flowSourceRecords, func(id storage.ID) bool { return storage.IDsEqual(id, record.ID) })
+			// record-triggered Flows again (flow_after_save_self_update/org.tsv). The
+			// write is a save of its own: it runs the object's before and after
+			// update Apex triggers and other automation once for the interviews of
+			// the batch (flow_after_save_self_update_triggers/org.tsv). Only the
+			// running flow's own source record is guarded; no row covers a flow
+			// chain that writes an outer flow's source record.
+			collect := false
+			if n := len(e.flowSourceRecords); n > 0 && storage.IDsEqual(e.flowSourceRecords[n-1], record.ID) {
+				e.flowReentryGuard = append(e.flowReentryGuard, record.ID)
+				defer func() { e.flowReentryGuard = e.flowReentryGuard[:len(e.flowReentryGuard)-1] }()
+				// A collecting host runs the triggers and automation of this
+				// write for the whole batch; store the values now, so that later
+				// elements of the interview read them.
+				if e.flowSourceUpdates != nil {
+					collect = true
+					finish := e.collectFlowSourceUpdate(record)
+					defer func() { finish(err) }()
+				}
+			}
 			if targetCount > 1 {
-				if ownRecord {
+				if collect {
 					deferred := e.DeferAutomation
 					e.DeferAutomation = true
 					defer func() { e.DeferAutomation = deferred }()
@@ -75,17 +92,14 @@ func (e *Engine) updateInvocableFlowRecord(record storage.Record, targetCount in
 			// Run a single target's automation with its own prior record.
 			deferred := e.DeferAutomation
 			pending, active, priors := e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords
-			e.DeferAutomation = ownRecord
+			e.DeferAutomation = collect
 			e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords = nil, "", nil
 			var trigger FlowBeforeUpdateTrigger
 			var restoreEffects func()
 			if e.BeginFlowRecordUpdate != nil {
 				trigger, restoreEffects = e.BeginFlowRecordUpdate(record.Object)
 				// Only the originating create event runs the nested before-update trigger.
-				// The triggering record's own trigger stays with the outer save: Salesforce
-				// runs it once per batch (flow_after_save_self_update_triggers/org.tsv),
-				// and one run per interview exhausts the SOQL limit.
-				if active == "" || ownRecord {
+				if active == "" || collect {
 					trigger = nil
 				}
 			}

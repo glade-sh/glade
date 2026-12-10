@@ -150,7 +150,11 @@ type Engine struct {
 	flowDepth                 int
 	runningProcessRecords     []storage.ID
 	// flowSourceRecords holds the triggering records of the after-save Flows now running.
-	flowSourceRecords    []storage.ID
+	flowSourceRecords []storage.ID
+	// flowReentryGuard holds source records whose running after-save Flow is writing them.
+	flowReentryGuard []storage.ID
+	// flowSourceUpdates collects those writes while the host batches their save.
+	flowSourceUpdates    *[]FlowSourceUpdate
 	summaryOrder         []string
 	summaryUpdates       map[string]SummaryUpdate
 	summaryHold          *storage.SummaryHold

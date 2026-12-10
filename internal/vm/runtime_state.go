@@ -3456,10 +3456,52 @@ func flowActionTargetName(action storage.FlowAction) string {
 	return strings.TrimSpace(action.ActionName)
 }
 
+// applyDeferredAutomation runs the automation of one save. An after-save Flow
+// that updates its own triggering record makes a second save of that record:
+// its before and after update triggers run once for the interviews of the
+// batch, then its other automation, and record-triggered Flows do not run
+// again (NATIVE flow_after_save_self_update_triggers/org.tsv: A1=1,B1=1,RA=1
+// for one record, A3=3,B3=3,RA=3 for three).
 func (vm *VM) applyDeferredAutomation(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
 	if engine == nil {
 		return nil
 	}
+	finish := engine.CollectFlowSourceUpdates()
+	err := vm.applySaveAutomation(insertSize, engine, records, oldRecords, allOrNone, rollback, result)
+	batches := finish()
+	if err != nil {
+		return err
+	}
+	for _, batch := range batches {
+		if err := vm.finishFlowSourceUpdates(engine, batch, allOrNone, rollback, result); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batch []dml.FlowSourceUpdate, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	ids := make([]storage.ID, 0, len(batch))
+	records := make([]storage.Record, 0, len(batch))
+	old := make([]storage.Record, 0, len(batch))
+	for _, update := range batch {
+		ids = append(ids, update.ID)
+		records = append(records, storage.Record{Object: update.Object, ID: update.ID})
+		old = append(old, update.Prior)
+	}
+	if err := vm.refireAutomationUpdateTriggersFor(batch[0].Object, ids, old, result); err != nil {
+		if allOrNone {
+			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+				return rollbackErr
+			}
+		}
+		return err
+	}
+	defer engine.BeginFlowSourceUpdateAutomation(batch)()
+	return vm.applyDeferredAutomation(0, engine, records, old, allOrNone, rollback, result)
+}
+
+func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
 	records, oldRecords = vm.withoutRunningProcessRecords(records, oldRecords)
 	if handled, err := vm.applyProcessObjectAutomation(engine, records, oldRecords, allOrNone, rollback, result); handled {
 		return err

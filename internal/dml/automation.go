@@ -543,6 +543,11 @@ func (e *Engine) hasActiveObjectAutomationFor(objectName string, definition stor
 }
 
 func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, error) {
+	// A running after-save Flow's write to its own source record does not run
+	// record-triggered Flows again.
+	if slices.ContainsFunc(e.flowReentryGuard, func(guarded storage.ID) bool { return storage.IDsEqual(guarded, id) }) {
+		return false, nil
+	}
 	if e.flowDepth > 8 {
 		return false, dmlErrorf("CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil, "dml: flow field update recursion limit exceeded")
 	}
@@ -2154,10 +2159,12 @@ func (e *Engine) executeFlowRecordUpdate(update storage.FlowRecordUpdate, source
 		if e.BeginFlowRecordUpdate != nil {
 			_, restoreEffects = e.BeginFlowRecordUpdate(targetName)
 		}
+		collected := e.flowSourceUpdateMark()
 		return func() {
 			err = finish(err)
 			if err != nil {
 				updated = 0
+				e.dropFlowSourceUpdates(collected)
 				if restoreEffects != nil {
 					restoreEffects()
 				}

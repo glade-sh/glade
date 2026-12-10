@@ -17,22 +17,18 @@ import (
 // and 68.0. Glade ran the Flow again for each such write until it hit its
 // recursion limit.
 func TestFlowAfterSaveSelfUpdateNativeConformance(t *testing.T) {
-	runFlowSelfUpdateNative(t, "testdata/conformance/flow_after_save_self_update", func(logs string) string { return logs })
+	runFlowSelfUpdateNative(t, "testdata/conformance/flow_after_save_self_update")
 }
 
 // NATIVE rows: testdata/conformance/flow_after_save_self_update_triggers/org.tsv.
 // The same write also runs the object's before and after update Apex triggers,
-// once per batch (the A and B tags). Glade leaves those triggers to the outer
-// save, so only the Flow log rows (the RA tag) are compared. Follow-up: run
-// the triggers once per batch for a Flow's write to its triggering records.
+// once per batch (the A and B tags): A1=1,B1=1 for one record and A3=3,B3=3 for
+// a three-record insert, whose three interviews write through one update.
 func TestFlowAfterSaveSelfUpdateTriggersNativeConformance(t *testing.T) {
-	flowOnly := regexp.MustCompile(`[AB][0-9]+=[0-9]+,`)
-	runFlowSelfUpdateNative(t, "testdata/conformance/flow_after_save_self_update_triggers", func(logs string) string {
-		return flowOnly.ReplaceAllString(logs, "")
-	})
+	runFlowSelfUpdateNative(t, "testdata/conformance/flow_after_save_self_update_triggers")
 }
 
-func runFlowSelfUpdateNative(t *testing.T, fixture string, normalize func(string) string) {
+func runFlowSelfUpdateNative(t *testing.T, fixture string) {
 	read := func(path string) string {
 		t.Helper()
 		body, err := os.ReadFile(filepath.Join(fixture, path))
@@ -95,8 +91,7 @@ func runFlowSelfUpdateNative(t *testing.T, fixture string, normalize func(string
 			if problem == nil {
 				t.Fatal("probe did not report")
 			}
-			got := normalize(problem.Message)
-			want := normalize(row.outcome)
+			got, want := problem.Message, row.outcome
 			if !strings.Contains(got, want) {
 				t.Fatalf("NATIVE %s/org.tsv:%d anonymous %s: want %q; Glade %q", filepath.Base(fixture), line, row.api, want, got)
 			}
