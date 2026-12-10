@@ -105,8 +105,8 @@ or [Choose a Glade workflow](https://glade.sh/guide/workflows).
   production validation remain with Salesforce.
 - The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
   Apex source API below 62.0 is unsupported, even when a project loads.
-  Execute Anonymous admits Tooling GET at API 50.0–68.0, Tooling POST at 65.0–68.0,
-  and SOAP at 65.0–68.0. Checked HTTP endpoints are 60.0 and 65.0–68.0 (default 65.0).
+  Execute Anonymous admits Tooling GET at API 38.0–68.0, Tooling POST at 65.0–68.0,
+  and native Apex SOAP at 38.0–68.0 (legacy SOAP has its own routing rules). Checked HTTP endpoints are 60.0 and 65.0–68.0 (default 65.0).
   CLI `glade exec` preserves project source versions without the HTTP gate.
 - The opt-in DataWeave toolchain runs CSV-to-typed-Apex scripts in local tests.
   ConnectApi supports a local plain-text Account record feed, type shapes, and

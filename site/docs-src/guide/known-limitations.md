@@ -26,7 +26,7 @@ The sections below list the rest.
 ## API versions and hosted services
 
 - Apex source support covers API 62.0-68.0. The LWC and Visualforce preview
-  window is 59.0-67.0. The native Apex SOAP and Tooling Execute Anonymous GET routes admit API 38.0-68.0. Other methods and legacy SOAP have their own routing rules.
+  window is 59.0-67.0. The native Apex SOAP and Tooling Execute Anonymous GET routes admit API 38.0-68.0, and Tooling POST admits 65.0-68.0. Legacy SOAP has its own routing rules.
   See the [Quickstart version table](/guide/quickstart#api-versions-are-separate-contracts)
   for the HTTP endpoint versions and the LWC compiler's separate version rules.
 - Salesforce handles live OAuth, deployment and retrieval, hosted Tooling

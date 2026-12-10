@@ -82,8 +82,8 @@ The ordinary REST versions are 60.0, 65.0, 66.0, 67.0, and 68.0. The project
 source and local HTTP server both default to 65.0. Apex tests use REST 68.0
 by default, independently of source API. Individual routes also admit the
 versions covered by their native captures. The native Apex SOAP and Tooling
-Execute Anonymous GET routes admit API 38.0 through 68.0. Other methods and
-legacy SOAP have their own routing rules.
+Execute Anonymous GET routes admit API 38.0 through 68.0, and Tooling POST
+admits 65.0 through 68.0. Legacy SOAP has its own routing rules.
 CLI `glade exec` uses the project source version.
 Admission or preservation alone does not establish supported behavior.
 

@@ -192,7 +192,7 @@ glade test --project .
 | --- | --- |
 | Apex source | 62.0-68.0 |
 | Historical Apex source below 62.0 | Unsupported, even if a well-formed version is preserved by the loader |
-| HTTP Execute Anonymous admission | Tooling GET 50.0–68.0, Tooling POST 65.0–68.0, SOAP 65.0–68.0 |
+| HTTP Execute Anonymous admission | Tooling GET 38.0–68.0, Tooling POST 65.0–68.0, native Apex SOAP 38.0–68.0 (legacy SOAP has its own rules) |
 | CLI `glade exec` | Preserves the project source version without applying the HTTP gate |
 | LWC bundles | 59.0-67.0 supported; compiler also admits 68.0 and defaults unversioned bundles to 68.0 |
 | Visualforce | 59.0-67.0 |
