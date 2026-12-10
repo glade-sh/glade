@@ -1,0 +1,17 @@
+Integer a=0, b=0, c=0, d=0, e=0, f=0, g=0;
+Limits.getHeapSize();
+a=Limits.getHeapSize();
+Long value;
+b=Limits.getHeapSize();
+value=456L;
+c=Limits.getHeapSize();
+value=null;
+d=Limits.getHeapSize();
+value=Long.valueOf('456');
+e=Limits.getHeapSize();
+value=null;
+f=Limits.getHeapSize();
+value=789;
+g=Limits.getHeapSize();
+System.assertEquals(789, value);
+System.assert(false,'HEAP|'+(b-a)+'|'+(c-b)+'|'+(d-c)+'|'+(e-d)+'|'+(f-e)+'|'+(g-f));

@@ -1,0 +1,13 @@
+Captured 2026-12-07 in one fresh plain Developer scratch org (P0), the same
+org shape used for case174_record_controls. The REST session used the scratch
+org's System Administrator profile. No permission grants or features were
+added for this describe probe.
+
+One authenticated GET per API from 50.0 through 68.0 used
+/services/data/v{api}/sobjects/ObjectPermissions/describe. Each response
+contained one ParentId field. org.tsv records its referenceTo targets in
+response order, polymorphicForeignKey, relationshipName, and whether
+referenceToInfos was present.
+
+The scratch org was deleted. The Dev Hub reported zero matching active
+scratch orgs.

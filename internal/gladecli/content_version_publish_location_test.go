@@ -18,7 +18,22 @@ func TestContentVersionPublishLocationNativeConformance(t *testing.T) {
 	for _, row := range cases[1:] {
 		sources[capture{row[0], row[1], row[2]}] = row[3]
 	}
-	if len(sources) != 36 || len(native)-1 != len(sources) {
+	if len(sources) != 36 {
+		t.Fatalf("incomplete original case table: %d cases", len(sources))
+	}
+	// The additional captures run the same publish.apex body with each mode.
+	// Expected outcomes for both routes come from their own native TSV rows.
+	for major := 50; major <= 68; major++ {
+		if major == 62 || major == 67 || major == 68 {
+			continue
+		}
+		for _, id := range []string{"private", "publish", "version", "version-location", "version-other", "version-null"} {
+			for _, route := range []string{"anonymous", "istest"} {
+				sources[capture{id, fmt.Sprintf("%d.0", major), route}] = "publish.apex"
+			}
+		}
+	}
+	if len(native)-1 != len(sources) {
 		t.Fatalf("incomplete capture: %d cases, %d observations", len(sources), len(native)-1)
 	}
 	for _, row := range native[1:] {

@@ -24,7 +24,8 @@ func TestProjectReportRunNative(t *testing.T) {
 			observed[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, route := range []string{"anonymous", "test", "isolated", "host"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				root := t.TempDir()
@@ -244,7 +245,8 @@ func TestProjectReportCommittedUpdatesNative(t *testing.T) {
 }
 
 func TestReportWithoutColumnsNativeRejection(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeVMTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -261,7 +263,7 @@ func TestReportWithoutColumnsNativeRejection(t *testing.T) {
 			}
 			machine := New(nil)
 			machine.SetOrg(&org)
-			code := `Report r=[SELECT Id FROM Report WHERE DeveloperName='B6_Summary' LIMIT 1];Boolean caught=false;try{Reports.ReportManager.runReport(r.Id,true);}catch(Reports.MetadataException e){caught=true;System.assertEquals('Can\'t run the report because it doesn\'t have any columns selected. Be sure to add fields as columns to the report through the user interface.',e.getMessage());}System.assert(caught);`
+			code := `Report r=[SELECT Id FROM Report WHERE DeveloperName='B6_Summary' LIMIT 1];for(Boolean details : new List<Boolean>{false,true}) {Boolean caught=false;try{Reports.ReportManager.runReport(r.Id,details);}catch(Reports.MetadataException e){caught=true;System.assertEquals('Can\'t run the report because it doesn\'t have any columns selected. Be sure to add fields as columns to the report through the user interface.',e.getMessage());}System.assert(caught);}`
 			program, err := CompileAnonymousWithOptions(code, CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)

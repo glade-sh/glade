@@ -3,11 +3,13 @@ package vm
 import (
 	"encoding/json"
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestChangeEventTriggerCompileRegisterAPIRoutes(t *testing.T) {
@@ -45,7 +47,7 @@ func TestChangeEventTriggerCompileRegisterAPIRoutes(t *testing.T) {
 }
 
 func TestChangeEventTriggerRuntimeObjectsAnonymousAndIsTestAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				org := testDataOrg()
@@ -61,6 +63,22 @@ func TestChangeEventTriggerRuntimeObjectsAnonymousAndIsTestAPIRoutes(t *testing.
 				machine.SetOrg(&org)
 				if route == "istest" {
 					machine.EnableTestContext()
+				}
+				raw, err := testutil.ReadVersionedNativeTable("../apextest/testdata/conformance/change_event_objects/native", api, route, "id\troute\tobservation", "istest")
+				if err != nil {
+					t.Fatal(err)
+				}
+				native := map[string]map[string]json.RawMessage{}
+				for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+					row := strings.SplitN(line, "\t", 3)
+					var observation map[string]json.RawMessage
+					var name string
+					if len(row) != 3 || row[1] != route || json.Unmarshal([]byte(row[2]), &observation) != nil ||
+						json.Unmarshal(observation["name"], &name) != nil || name == "" || native[name] != nil {
+						t.Fatal("invalid native change event field row")
+					}
+					delete(observation, "name")
+					native[name] = observation
 				}
 				for _, object := range []string{"AccountChangeEvent", "Parcel__ChangeEvent"} {
 					t.Run(object, func(t *testing.T) {
@@ -80,6 +98,18 @@ func TestChangeEventTriggerRuntimeObjectsAnonymousAndIsTestAPIRoutes(t *testing.
 						for _, field := range fields {
 							if _, ok := state.Definition.Fields[field]; !ok {
 								t.Errorf("native field %s.%s missing", object, field)
+							}
+						}
+						if len(native[object]) == 0 {
+							t.Fatalf("missing native fields for %s", object)
+						}
+						for field, payload := range native[object] {
+							var want bool
+							if err := json.Unmarshal(payload, &want); err != nil {
+								t.Fatal(err)
+							}
+							if _, got := state.Definition.Fields[field]; got != want {
+								t.Errorf("%s.%s present=%t, native=%t", object, field, got, want)
 							}
 						}
 						if _, ok := state.Definition.Fields["Missing__c"]; ok {
@@ -153,11 +183,9 @@ func changeEventObservation(t *testing.T, machine *VM, api, source string) strin
 	return payload
 }
 
-// Native describe rows (change_event_describe, APIs 62.0 and 67.0): Account
-// lists AccountChangeEvent.ParentId with a null relationship name and no
-// custom-event lookup, and event objects have no child relationships.
 func TestChangeEventDescribeChildRelationshipsAnonymousAndIsTestAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
+		native := testutil.ChangeEventDescribeRows(t, api)
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				org := testDataOrg()
@@ -190,22 +218,29 @@ func TestChangeEventDescribeChildRelationshipsAnonymousAndIsTestAPIRoutes(t *tes
 					}
 					return out
 				}
-				for _, event := range events {
-					if got := children(event); len(got) != 0 {
-						t.Errorf("%s child relationships = %v; native has none", event, got)
+				filter := func(children []string) []string {
+					var matches []string
+					for _, child := range children {
+						object, _, _ := strings.Cut(child, ".")
+						if object == "AccountChangeEvent" || object == "Parcel__ChangeEvent" || object == "Parcel__c" {
+							matches = append(matches, child)
+						}
 					}
+					sort.Strings(matches)
+					return matches
 				}
-				var accountEvents []string
-				for _, child := range children("Account") {
-					object, _, _ := strings.Cut(child, ".")
-					if object == "AccountChangeEvent" || object == "Parcel__ChangeEvent" || object == "Parcel__c" {
-						accountEvents = append(accountEvents, child)
+				for _, object := range append(events, "Account") {
+					observation, exists := native[object]
+					if !exists {
+						t.Fatalf("missing native describe row for %s", object)
 					}
-				}
-				sort.Strings(accountEvents)
-				want := []string{"AccountChangeEvent.ParentId:null", "Parcel__c.Acct__c:Parcels__r"}
-				if strings.Join(accountEvents, ",") != strings.Join(want, ",") {
-					t.Errorf("Account children = %v; native %v", accountEvents, want)
+					got, expected := children(object), observation.Children
+					if object == "Account" {
+						got, expected = filter(got), filter(expected)
+					}
+					if !slices.Equal(got, expected) {
+						t.Errorf("%s children = %v; native %v", object, got, expected)
+					}
 				}
 			})
 		}

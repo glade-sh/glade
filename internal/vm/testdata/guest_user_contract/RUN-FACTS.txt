@@ -1,0 +1,2 @@
+Observed 2026-12-06 UTC in a Developer scratch org with Communities and the synthetic Visualforce site from site_guest/ deployed to supply the Guest profile.
+Ran describeFlags and soqlRows as synchronous Apex test methods. The test class metadata and invocation used the row API version. The assertion messages carried the observations.

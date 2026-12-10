@@ -14,10 +14,11 @@ import (
 func TestAnonymousUserRecordAccessQueryHandlesNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/user_record_access_user_mode/anonymous_system_mode"
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
-	if len(rows) != 28 {
-		t.Fatalf("native observations = %d, want 28", len(rows))
+	if len(rows) != 19*4 {
+		t.Fatalf("native observations = %d, want 76", len(rows))
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))

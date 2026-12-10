@@ -1,3 +1,19 @@
 id	api	route	outcome
 case_vf	62.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
 case_vf	67.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	50.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	51.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	52.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	53.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	54.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	55.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	56.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	57.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException:DML operation DELETE not allowed on Case
+case_vf	58.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	59.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	60.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	61.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	63.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	64.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	65.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case
+case_vf	66.0	visualforce	describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException:DML operation DELETE not allowed on Case

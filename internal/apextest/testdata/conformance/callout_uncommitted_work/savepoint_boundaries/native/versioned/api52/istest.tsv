@@ -1,0 +1,41 @@
+api	id	value
+52.0	clean_after_http	ok
+52.0	clean_after_soap	ok
+52.0	clean_before_http	ok
+52.0	clean_before_soap	ok
+52.0	clean_inside_http	ok
+52.0	clean_inside_soap	ok
+52.0	dml_after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	dml_after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	dml_before_after_http	ok
+52.0	dml_before_after_soap	ok
+52.0	dml_before_before_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	dml_before_before_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	dml_before_inside_http	ok
+52.0	dml_before_inside_soap	ok
+52.0	dml_both_after_http	ok
+52.0	dml_both_after_soap	ok
+52.0	dml_inside_after_http	ok
+52.0	dml_inside_after_soap	ok
+52.0	dml_inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	dml_inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	inside_active_after_http	ok
+52.0	inside_active_after_soap	ok
+52.0	inside_release_inside_after_http	ok
+52.0	inside_release_inside_after_soap	ok
+52.0	pre_active_after_http	ok
+52.0	pre_active_after_soap	ok
+52.0	pre_active_inside_http	ok
+52.0	pre_active_inside_soap	ok
+52.0	pre_release_after_http	ok
+52.0	pre_release_after_soap	ok
+52.0	pre_release_inside_after_http	ok
+52.0	pre_release_inside_after_soap	ok
+52.0	pre_release_inside_new_active_after_http	ok
+52.0	pre_release_inside_new_active_after_soap	ok
+52.0	pre_rollback_inside_active_after_http	ok
+52.0	pre_rollback_inside_active_after_soap	ok
+52.0	pre_rollback_inside_release_after_http	ok
+52.0	pre_rollback_inside_release_after_soap	ok
+52.0	pre_rollback_release_inside_after_http	ok
+52.0	pre_rollback_release_inside_after_soap	ok

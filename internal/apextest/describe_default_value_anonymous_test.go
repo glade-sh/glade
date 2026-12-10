@@ -26,7 +26,7 @@ func TestDescribeDefaultValueAnonymousNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, filepath.Join(fixture, "project"))
+	index := loadDescribeNativeIndex(t, fixture, "DefaultProbe", "DefaultMatrix", "DefaultProbeTest")
 	selected := 0
 	for _, row := range rows[1:] {
 		if len(row) != 4 || row[1] != "anonymous" || row[2] != "null and non-null default overloads" {
@@ -48,7 +48,7 @@ func TestDescribeDefaultValueAnonymousNative(t *testing.T) {
 			}
 		})
 	}
-	if selected != 2 {
-		t.Fatalf("expected two native rows, got %d", selected)
+	if want := len(nativeAPIs50Through68()); selected != want {
+		t.Fatalf("got %d native rows, want %d", selected, want)
 	}
 }

@@ -1,9 +1,11 @@
 package vm
 
 import (
+	"fmt"
 	"runtime"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -28,7 +30,11 @@ func TestObjectPermissionFieldMapSourceAPICache(t *testing.T) {
 			base.PrimeMetadataSchema(&template.Org)
 			base.FreezeClassLookup()
 			var machines []*VM // Retain shared entries across each API transition.
-			for _, api := range []string{"67.0", "62.0", "63.0", "62.0", "67.0"} {
+			apis := []string{"67.0", "62.0", "63.0", "62.0", "67.0"}
+			for major := 50; major <= 68; major++ {
+				apis = append(apis, fmt.Sprintf("%d.0", major))
+			}
+			for _, api := range apis {
 				machine := base
 				if shared {
 					machine = base.CloneRuntimeFrozenShared(nil)
@@ -45,7 +51,7 @@ func TestObjectPermissionFieldMapSourceAPICache(t *testing.T) {
 					t.Fatal(err)
 				}
 				want := "true"
-				if api == "62.0" {
+				if apexversion.Before(api, 63) {
 					want = "false"
 				}
 				if len(result.Debug) != 1 || result.Debug[0] != want {

@@ -5,3 +5,54 @@ api	route	case	result
 67.0	isTest	map_and_null	pass
 62.0	metadata_deploy	unknown_target	rejected: field integrity exception
 67.0	metadata_deploy	unknown_target	rejected: field integrity exception
+50.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+50.0	isTest	map_and_null	pass
+50.0	metadata_deploy	unknown_target	rejected: field integrity exception
+51.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+51.0	isTest	map_and_null	pass
+51.0	metadata_deploy	unknown_target	rejected: field integrity exception
+52.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+52.0	isTest	map_and_null	pass
+52.0	metadata_deploy	unknown_target	rejected: field integrity exception
+53.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+53.0	isTest	map_and_null	pass
+53.0	metadata_deploy	unknown_target	rejected: field integrity exception
+54.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+54.0	isTest	map_and_null	pass
+54.0	metadata_deploy	unknown_target	rejected: field integrity exception
+55.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+55.0	isTest	map_and_null	pass
+55.0	metadata_deploy	unknown_target	rejected: field integrity exception
+56.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+56.0	isTest	map_and_null	pass
+56.0	metadata_deploy	unknown_target	rejected: field integrity exception
+57.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+57.0	isTest	map_and_null	pass
+57.0	metadata_deploy	unknown_target	rejected: field integrity exception
+58.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+58.0	isTest	map_and_null	pass
+58.0	metadata_deploy	unknown_target	rejected: field integrity exception
+59.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+59.0	isTest	map_and_null	pass
+59.0	metadata_deploy	unknown_target	rejected: field integrity exception
+60.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+60.0	isTest	map_and_null	pass
+60.0	metadata_deploy	unknown_target	rejected: field integrity exception
+61.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+61.0	isTest	map_and_null	pass
+61.0	metadata_deploy	unknown_target	rejected: field integrity exception
+63.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+63.0	isTest	map_and_null	pass
+63.0	metadata_deploy	unknown_target	rejected: field integrity exception
+64.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+64.0	isTest	map_and_null	pass
+64.0	metadata_deploy	unknown_target	rejected: field integrity exception
+65.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+65.0	isTest	map_and_null	pass
+65.0	metadata_deploy	unknown_target	rejected: field integrity exception
+66.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+66.0	isTest	map_and_null	pass
+66.0	metadata_deploy	unknown_target	rejected: field integrity exception
+68.0	anonymous	map_and_null	{"populated":{"LastName":"Map sample","Title":null},"title":null,"lastName":"Map sample"}
+68.0	isTest	map_and_null	pass
+68.0	metadata_deploy	unknown_target	rejected: field integrity exception

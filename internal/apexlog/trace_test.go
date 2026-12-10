@@ -56,6 +56,52 @@ func TestTraceDocumentConvertsMeasuredEvents(t *testing.T) {
 	}
 }
 
+func TestTraceDocumentKeepsGovernorWindows(t *testing.T) {
+	// Counter lines from email_field_case.json, B03, API 62.0 anonymous.
+	const input = `04:28:18.70 (70842797)|CUMULATIVE_LIMIT_USAGE
+04:28:18.70 (70842797)|LIMIT_USAGE_FOR_NS|(default)|
+  Number of SOQL queries: 0 out of 100
+  Number of DML statements: 1 out of 150
+04:28:18.70 (70842797)|CUMULATIVE_LIMIT_USAGE_END
+04:28:18.179 (179521035)|CUMULATIVE_LIMIT_USAGE
+04:28:18.179 (179521035)|LIMIT_USAGE_FOR_NS|(default)|
+  Number of SOQL queries: 0 out of 100
+  Number of DML statements: 2 out of 150
+04:28:18.179 (179521035)|CUMULATIVE_LIMIT_USAGE_END
+04:28:18.203 (203821873)|CUMULATIVE_LIMIT_USAGE
+04:28:18.203 (203821873)|LIMIT_USAGE_FOR_NS|(default)|
+  Number of SOQL queries: 1 out of 100
+  Number of DML statements: 2 out of 150
+04:28:18.203 (203821873)|CUMULATIVE_LIMIT_USAGE_END
+`
+	log, err := Parse(strings.NewReader(input))
+	if err != nil {
+		t.Fatal(err)
+	}
+	events := TraceDocument(log).TraceEvents
+	want := []struct {
+		timestamp int64
+		soql      int
+		dml       int
+	}{
+		{70842797, 0, 1},
+		{179521035, 0, 2},
+		{203821873, 1, 2},
+	}
+	if len(events) != len(want) {
+		t.Fatalf("governor events = %d, want %d", len(events), len(want))
+	}
+	for i, window := range want {
+		event := events[i]
+		if event.Name != "apex.limits" || event.Timestamp != window.timestamp ||
+			event.Args["namespace"] != "(default)" ||
+			event.Args["soqlStatements"] != window.soql ||
+			event.Args["dmlStatements"] != window.dml {
+			t.Errorf("governor event %d = %#v, want %+v for (default)", i, event, window)
+		}
+	}
+}
+
 func TestTraceDocumentIntegrationWithProfile(t *testing.T) {
 	log := mustReadLogTestdata(t, "core.log")
 	doc := TraceDocument(log)

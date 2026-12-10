@@ -107,6 +107,12 @@ func runNativeObservationProjectWith(t *testing.T, family, class string, apis []
 						t.Fatalf("expected one observation: %+v", run.Summary())
 					}
 					result := run.Suites[0].Cases[0]
+					if exception, ok := strings.CutPrefix(row[2], "exception: "); ok {
+						if result.Problem == nil || result.Problem.Type+": "+result.Problem.Message != exception {
+							t.Fatalf("native exception=%q; Glade problem=%+v", exception, result.Problem)
+						}
+						return
+					}
 					if result.Problem == nil || !strings.HasSuffix(result.Problem.Type, "AssertException") {
 						t.Fatalf("missing assertion transport: %+v; problem: %+v", result, result.Problem)
 					}

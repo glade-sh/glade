@@ -1,0 +1,7 @@
+Salesforce native capture on 2026-12-06.
+Developer scratch org with Knowledge enabled. Used case.cls with each of the
+three recorded base classes. The probe class names were unique per API and case
+and ended in Exception to satisfy Apex's exception-subclass naming rule. Sent
+all classes in one Metadata API deployment with the source API version in
+each class's metadata. The deployment rejected all 48 classes. Recorded the
+component diagnostic messages for APIs 50.0 through 61.0 and 63.0 through 66.0.

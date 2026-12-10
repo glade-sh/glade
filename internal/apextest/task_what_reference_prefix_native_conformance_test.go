@@ -8,14 +8,15 @@ import (
 )
 
 func TestTaskWhatReferencePrefixNativeConformance(t *testing.T) {
-	replayVMCoreNativeTests(t, "task-what-reference-prefix", 13, "json-c4e2cecb9c13f7fcfd5a3bd4", 51, 62)
+	additionalAPIs := []string{"53.0", "55.0", "56.0", "57.0", "59.0", "63.0", "64.0", "65.0", "66.0", "67.0"}
+	replayVMCoreNativeTestsWithAPIs(t, "task-what-reference-prefix", 13+2*len(additionalAPIs), "json-c4e2cecb9c13f7fcfd5a3bd4", additionalAPIs, 51, 62)
 }
 
 func TestTaskWhatFullReferenceOrderNativeConformance(t *testing.T) {
 	dir := "testdata/conformance/task-what-reference-prefix/r3g5-5"
 	rows := readVMCoreNativeTSV(t, dir, "org.tsv")
-	if len(rows) != 13 {
-		t.Fatalf("expected 12 native rows, got %d", len(rows)-1)
+	if len(rows) != 20 {
+		t.Fatalf("expected 19 native rows, got %d", len(rows)-1)
 	}
 	const class = "G5TaskProbe.cls"
 	source := vmCoreNeighborSource(t, dir, class)
@@ -36,8 +37,8 @@ func TestTaskWhatCustomReferenceOrderNativeConformance(t *testing.T) {
 	}
 	dir := family + "/r3g5-7"
 	rows := readVMCoreNativeTSV(t, dir, "org.tsv")
-	if len(rows) != 13 {
-		t.Fatalf("expected 12 native rows, got %d", len(rows)-1)
+	if len(rows) != 20 {
+		t.Fatalf("expected 19 native rows, got %d", len(rows)-1)
 	}
 	const class = "G5TaskVectorProbe.cls"
 	const object = "G5CitrineTarget__c"

@@ -30,8 +30,8 @@ func personReadRows(t *testing.T, file string) [][]string {
 
 func TestPersonAccountReadNativeRows(t *testing.T) {
 	rows := personReadRows(t, "org.tsv")
-	if len(rows) != 27 {
-		t.Fatalf("got %d rows, want 27", len(rows))
+	if len(rows) != 1+19*13 {
+		t.Fatalf("got %d rows, want 248", len(rows))
 	}
 	seen := map[string]bool{}
 	for _, r := range rows[1:] {
@@ -55,7 +55,8 @@ func TestPersonAccountReadNativeRows(t *testing.T) {
 			t.Errorf("%s observation=%s", key, r[5])
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, id := range []string{"READ", "ADJACENT", "CONTROL", "REJECTION"} {
 			for _, route := range []string{"anonymous", "named", "istest"} {
 				key := id + "/" + api + "/" + route
@@ -76,7 +77,8 @@ func TestPersonAccountReadRouteShapes(t *testing.T) {
 	if len(cases) != 6 {
 		t.Fatalf("unexpected cases: %v", cases)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, enabled := range []bool{false, true} {
 			for _, schema := range []bool{false, true} {
 				for _, row := range cases[1:4] {

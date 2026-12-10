@@ -51,7 +51,11 @@ func runKnowledgeObjectsShape(t *testing.T, prefix, shapeFile string) {
 		}
 		cells[key][row[2]] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	apis := []string{"62.0", "67.0"}
+	if prefix == "setting_only" {
+		apis = nativeAPIs50Through68()
+	}
+	for _, api := range apis {
 		for _, route := range []string{"anonymous", "isTest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				cell := cells[api+"/"+route]

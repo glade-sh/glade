@@ -1,11 +1,13 @@
 package apextest
 
 import (
+	"bytes"
 	"crypto/sha256"
 	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -13,11 +15,11 @@ import (
 
 // Fixtures whose API 67.0 rows (and, where recorded, API 62.0 rows) were
 // observed natively with and without the fixture's permission set assigned.
-// Each ASSIGNMENT-RUN.txt names the set to replay per API, or none.
+// Each assignment record names the set to replay per API, or none.
 var fixtureAssignmentRecords = []string{
 	"testdata/conformance/flow_followups",
 	"testdata/conformance/flow_profile_context",
-	"testdata/conformance/sobject_json",
+	sobjectJSONNativeFixture,
 	"testdata/conformance/sobject_json2",
 	"testdata/conformance/sobject_json2_namespace",
 	"../../testdata/conformance/custom_address_fields",
@@ -28,9 +30,17 @@ type fixtureAssignmentRecord struct {
 	entries map[string]string
 }
 
-// fixtureTreeSHA256 digests every fixture file except the assignment record:
-// sorted "<relative path>\t<file sha256>\n" lines, as ASSIGNMENT-RUN.txt states.
-func fixtureTreeSHA256(t *testing.T, fixture string) string {
+func fixtureAssignmentRecordName(fixture string) string {
+	if fixture == customAddressFixture || filepath.Base(fixture) == "sobject_json2" {
+		return "RUN-FACTS.txt"
+	}
+	return "ASSIGNMENT-RUN.txt"
+}
+
+// fixtureTreeSHA256 digests the fixture files as they were during the assignment
+// capture, excluding the assignment record. A nil entry in capturedFiles marks
+// a file added by a later capture.
+func fixtureTreeSHA256(t *testing.T, fixture string, capturedFiles map[string][]byte) string {
 	t.Helper()
 	var lines []string
 	err := filepath.WalkDir(fixture, func(path string, entry fs.DirEntry, err error) error {
@@ -38,14 +48,21 @@ func fixtureTreeSHA256(t *testing.T, fixture string) string {
 			return err
 		}
 		rel, err := filepath.Rel(fixture, path)
-		if err != nil || filepath.ToSlash(rel) == "ASSIGNMENT-RUN.txt" {
+		if err != nil || filepath.ToSlash(rel) == fixtureAssignmentRecordName(fixture) {
 			return err
 		}
-		body, err := os.ReadFile(path)
-		if err != nil {
-			return err
+		rel = filepath.ToSlash(rel)
+		body, recorded := capturedFiles[rel]
+		if recorded && body == nil {
+			return nil
 		}
-		lines = append(lines, fmt.Sprintf("%s\t%x\n", filepath.ToSlash(rel), sha256.Sum256(body)))
+		if !recorded {
+			body, err = os.ReadFile(path)
+			if err != nil {
+				return err
+			}
+		}
+		lines = append(lines, fmt.Sprintf("%s\t%x\n", rel, sha256.Sum256(body)))
 		return nil
 	})
 	if err != nil {
@@ -59,7 +76,7 @@ func fixtureTreeSHA256(t *testing.T, fixture string) string {
 // exact fixture tree and its retained rows.
 func readFixtureAssignmentRecord(t *testing.T, fixture string) fixtureAssignmentRecord {
 	t.Helper()
-	raw, err := os.ReadFile(filepath.Join(fixture, "ASSIGNMENT-RUN.txt"))
+	raw, err := os.ReadFile(filepath.Join(fixture, fixtureAssignmentRecordName(fixture)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -75,17 +92,104 @@ func readFixtureAssignmentRecord(t *testing.T, fixture string) fixtureAssignment
 	if entries["record_kind"] != "fresh_owned_capture" || entries["native_complete"] != "true" {
 		t.Fatalf("%s: incomplete native assignment record", fixture)
 	}
-	if got := fixtureTreeSHA256(t, fixture); entries["fixture_sha256"] != got {
-		t.Fatalf("%s: fixture changed since the native assignment capture", fixture)
-	}
 	rows, err := os.ReadFile(filepath.Join(fixture, entries["org_tsv"]))
 	if err != nil || entries["org_tsv"] == "" {
 		t.Fatalf("%s: native rows: %v", fixture, err)
+	}
+	capturedFiles, rows := fixtureAssignmentRecaptures(t, fixture, entries, rows)
+	if fixture == sobjectJSONNativeFixture {
+		// The assignment record covers the original API 62 and 67 rows.
+		// The follow-up matrix is checked by TestSObjectJSONNativeConformance.
+		apis := strings.Split(entries["source_apis"], ",")
+		var original bytes.Buffer
+		for line := range bytes.Lines(rows) {
+			api, _, _ := strings.Cut(string(line), "\t")
+			if api == "api" || slices.Contains(apis, api) {
+				original.Write(line)
+			}
+		}
+		rows = original.Bytes()
+		if capturedFiles == nil {
+			capturedFiles = map[string][]byte{}
+		}
+		capturedFiles[entries["org_tsv"]] = rows
+		capturedFiles["RUN-FACTS.txt"] = nil
+	}
+	if got := fixtureTreeSHA256(t, fixture, capturedFiles); entries["fixture_sha256"] != got {
+		t.Fatalf("%s: fixture changed since the native assignment capture", fixture)
 	}
 	if fmt.Sprintf("%x", sha256.Sum256(rows)) != entries["org_tsv_sha256"] {
 		t.Fatalf("%s: assignment observations are not bound to the retained rows", fixture)
 	}
 	return fixtureAssignmentRecord{entries: entries}
+}
+
+// An append-only recapture can extend an existing assignment fixture. The
+// original assignment record still authenticates the original row and facts
+// bytes. The run facts authenticate the expanded observation table.
+func fixtureAssignmentRecaptures(t *testing.T, fixture string, entries map[string]string, rows []byte) (map[string][]byte, []byte) {
+	t.Helper()
+	facts, err := os.ReadFile(filepath.Join(fixture, "RUN-FACTS.txt"))
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, rows
+		}
+		t.Fatal(err)
+	}
+	archive, extension, ok := strings.Cut(string(facts), "\nsource_apis_added=")
+	if !ok {
+		return nil, rows
+	}
+	extra := map[string]string{}
+	for _, line := range strings.Split("source_apis_added="+extension, "\n") {
+		key, value, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		if _, exists := extra[key]; exists {
+			t.Fatalf("%s: duplicate recapture fact %s", fixture, key)
+		}
+		extra[key] = value
+	}
+	if extra["recapture_org_tsv_sha256"] != fmt.Sprintf("%x", sha256.Sum256(rows)) {
+		t.Fatalf("%s: expanded native rows changed since capture", fixture)
+	}
+
+	added := map[string]bool{}
+	for _, api := range strings.Split(extra["source_apis_added"], ",") {
+		if api == "" || added[api] || strings.Contains(","+entries["source_apis"]+",", ","+api+",") {
+			t.Fatalf("%s: invalid added source API %q", fixture, api)
+		}
+		added[api] = true
+		for _, prefix := range []string{"deployment_success:", "unassigned_result:", "replay_assignment:", "permission_assignment_success:", "assigned_result:"} {
+			key := prefix + api
+			if value := extra[key]; value != "" {
+				entries[key] = value
+			}
+		}
+	}
+	entries["source_apis_added"] = extra["source_apis_added"]
+
+	historicalSize := 0
+	recaptureStarted := false
+	for _, row := range strings.SplitAfter(string(rows), "\n") {
+		if row == "" {
+			continue
+		}
+		api, _, _ := strings.Cut(row, "\t")
+		if added[api] {
+			recaptureStarted = true
+		} else if recaptureStarted {
+			t.Fatalf("%s: original observation follows appended rows", fixture)
+		} else {
+			historicalSize += len(row)
+		}
+	}
+	historical := rows[:historicalSize]
+	return map[string][]byte{
+		"RUN-FACTS.txt":    []byte(archive + "\n"),
+		entries["org_tsv"]: historical,
+	}, historical
 }
 
 // recordedFixtureAssignment returns the permission set the native capture
@@ -94,7 +198,7 @@ func readFixtureAssignmentRecord(t *testing.T, fixture string) fixtureAssignment
 // nothing; only a recorded, digest-checked assignment is replayed.
 func recordedFixtureAssignment(t *testing.T, fixture, api string) (string, []byte) {
 	t.Helper()
-	if _, err := os.Stat(filepath.Join(fixture, "ASSIGNMENT-RUN.txt")); os.IsNotExist(err) {
+	if _, err := os.Stat(filepath.Join(fixture, fixtureAssignmentRecordName(fixture))); os.IsNotExist(err) {
 		return "", nil
 	}
 	record := readFixtureAssignmentRecord(t, fixture)
@@ -141,7 +245,10 @@ func TestFixtureAssignmentRecords(t *testing.T) {
 		t.Run(filepath.Base(fixture), func(t *testing.T) {
 			record := readFixtureAssignmentRecord(t, fixture)
 			apis := []string{"62.0", "67.0"}
-			if filepath.Base(fixture) == "lookup_filter_relationship_paths" {
+			switch filepath.Base(fixture) {
+			case "custom_address_fields":
+				apis = conformanceAPIs50Through68()
+			case "lookup_filter_relationship_paths":
 				apis = lookupFilterPathAPIs()
 			}
 			if record.entries["source_apis"] != strings.Join(apis, ",") {

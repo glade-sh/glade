@@ -2,13 +2,12 @@ package vm
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestPlatformEventSubscriberUserRoutesNativeRows(t *testing.T) {
@@ -21,14 +20,16 @@ func TestPlatformEventApexOnlySubscriberUserRoutesNativeRows(t *testing.T) {
 
 func testPlatformEventSubscriberUserRoutes(t *testing.T, withFlow bool) {
 	t.Helper()
-	for _, api := range []string{"62.0", "67.0"} {
-		raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/platform_event_flow_elements/native", "api"+strings.TrimSuffix(api, ".0"), "org.tsv"))
-		if err != nil {
-			t.Fatal(err)
+	for _, api := range testutil.NativeCaptureAPIs() {
+		raw := testutil.VersionedTSV(t, "../apextest/testdata/conformance/platform_event_flow_elements/native/all-versioned.tsv", api)
+		faultModes := []bool{false}
+		if api == "62.0" || api == "67.0" {
+			// The archived fault cases cover restoration after an exception.
+			faultModes = append(faultModes, true)
 		}
 		for _, route := range []string{"anonymous", "deliver", "stop"} {
 			var want map[string]any
-			for _, line := range strings.Split(string(raw), "\n") {
+			for _, line := range strings.Split(raw, "\n") {
 				cells := strings.SplitN(line, "\t", 3)
 				if len(cells) == 3 && cells[0] == "PE07" && cells[1] == route {
 					if err := json.Unmarshal([]byte(cells[2]), &want); err != nil {
@@ -36,16 +37,19 @@ func testPlatformEventSubscriberUserRoutes(t *testing.T, withFlow bool) {
 					}
 				}
 			}
-			if want == nil {
-				t.Fatalf("missing native subscriber users: %s/%s", api, route)
+			flowAutomated, haveFlow := want["flowAutomated"].(bool)
+			triggerAutomated, haveTrigger := want["triggerAutomated"].(bool)
+			if !haveFlow || !haveTrigger || want["restored"] != true {
+				t.Fatalf("incomplete native subscriber-user control: %s/%s", api, route)
 			}
-			for _, throws := range []bool{false, true} {
+			for _, throws := range faultModes {
 				name := api + "/" + route + "/success"
 				if throws {
 					name = api + "/" + route + "/error_restoration"
 				}
 				t.Run(name, func(t *testing.T) {
 					machine := platformEventFlowMachine(t, loadPlatformEventFlowFixture(t), false)
+					machine.Org.APIVersion = api
 					storage.EnsureDeterministicPlatformData(machine.Org)
 					if route == "anonymous" {
 						machine.testContext = nil
@@ -58,11 +62,11 @@ func testPlatformEventSubscriberUserRoutes(t *testing.T, withFlow bool) {
 						testUser = machine.testContext.CurrentUser
 					}
 					flowUser := "Standard"
-					if want["flowAutomated"] == true {
+					if flowAutomated {
 						flowUser = "AutomatedProcess"
 					}
 					triggerUser := "Standard"
-					if want["triggerAutomated"] == true {
+					if triggerAutomated {
 						triggerUser = "AutomatedProcess"
 					}
 					triggerBody := "System.assertEquals('" + triggerUser + "',UserInfo.getUserType());"

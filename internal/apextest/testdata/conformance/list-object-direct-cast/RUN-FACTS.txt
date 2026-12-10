@@ -1,2 +1,3 @@
 Source: archived-advisor/oracle/families/list-object-direct-cast at oracle commit 3297c1028a8a34d415942a848d10ece4c87ace71.
 Native saved-test captures at API 50.0, 58.0, 62.0 and 68.0; scratch deletion verified in source README.
+2026-12-06. The six existing saved-test sources were deployed at APIs 51.0–57.0, 59.0–61.0, and 63.0–67.0. Tooling verified the declared class APIs. The captured messages are the six intentional test assertions at every API.

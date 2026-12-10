@@ -52,6 +52,7 @@ func (vm *VM) deliverPublisherEventBatches(records []storage.Record, result *Res
 	if len(records) == 0 {
 		return nil
 	}
+	vm.observeLocalPlatformEvents(records)
 	if recordsShareSingleObject(records) {
 		return vm.deliverPublishedEventGroup(records, result, publisher, ownTransactions)
 	}
@@ -172,7 +173,7 @@ func (vm *VM) runPlatformEventFlowJob(job AsyncJob, result *Result) error {
 						// Earlier subscriber DML remains visible to the next transaction.
 						return Null, nil
 					}
-					if job.toolingEventSubscriber != nil && errors.As(subscriber.cause, &thrown) &&
+					if job.retainSubscriberNPEWrites && errors.As(subscriber.cause, &thrown) &&
 						exceptionQualifiedTypeName(thrown.value.Type) == "System.NullPointerException" {
 						return Null, nil
 					}
@@ -188,7 +189,8 @@ func (vm *VM) runPlatformEventFlowJob(job AsyncJob, result *Result) error {
 
 func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *Result, explicitTestDelivery bool) error {
 	test := vm.testContext
-	synchronousTest := test != nil && test.RunAsDepth == 0 && vm.currentAsyncKind == "" && !vm.currentTrigger
+	synchronousDelivery := test != nil && vm.currentAsyncKind == "" && !vm.currentTrigger
+	synchronousTest := synchronousDelivery && test.RunAsDepth == 0
 	projectEvent := len(records) > 0 && vm.hasPlatformEventMetadata(records[0].Object)
 	explicitTestWindow := synchronousTest && projectEvent && explicitTestDelivery && test.Started && !test.Stopped
 	var firstCompanion, endCompanions int
@@ -201,6 +203,12 @@ func (vm *VM) deliverPlatformEventSubscribers(records []storage.Record, result *
 	testFlowFirst := synchronousTest && projectEvent &&
 		(test.StopTimeEventDelivery || explicitTestDelivery && !test.Started && !test.Stopped) &&
 		platformEventTestFlowFirstVersion(vm.currentMethod.APIVersion)
+	// Deployments at the same API can have different active subscriber order.
+	if synchronousDelivery && projectEvent && (explicitTestDelivery || test.StopTimeEventDelivery) {
+		if flowFirst, configured := vm.testEventFlowFirst[strings.ToLower(records[0].Object)]; configured {
+			testFlowFirst = flowFirst
+		}
+	}
 	if !testFlowFirst {
 		if err := vm.runPlatformEventTriggers(records, result, explicitTestDelivery, false); err != nil {
 			return err
@@ -235,6 +243,14 @@ func (vm *VM) applyTestPlatformEventFlows(records []storage.Record, result *Resu
 	}
 	defer vm.withInterviewJournal()()
 	engine := vm.newDeferredAutomationDMLEngine(result)
+	if test := vm.testContext; test != nil && test.StopTimeEventDelivery && test.calloutClassState != nil {
+		mark := vm.isolationJournal.Mark()
+		defer func() {
+			if vm.isolationJournal.HasRecordChangesSince(mark) {
+				test.calloutClassState.stopEventFlowWrite = true
+			}
+		}()
+	}
 	return engine.ApplyPlatformEventFlows(records)
 }
 
@@ -357,11 +373,11 @@ func (vm *VM) runPlatformEventTriggers(records []storage.Record, result *Result,
 		test.RunAsDepth == 0 && !vm.currentTrigger &&
 		((vm.currentAsyncKind == "" && !test.Stopped) || vm.currentAsyncKind == "BatchApex") &&
 		(apexversion.Range{Since: 50, Until: 62}).Allows(vm.currentMethod.APIVersion)
-	// INT6 chunk 03, BeProbeTest.b_start_cdc_schedule (API 65): the named
-	// test's custom change-event subscriber can write in USER_MODE.
-	changeEventWritePolicy := test != nil && test.RunAsDepth == 0 && vm.currentMethod.ClassName != "" &&
-		(explicitTestDelivery || test.StopTimeEventDelivery) && customChangeEvent && vm.currentMethod.APIVersion == "65.0"
-	if customPlatformEvent || legacyChangeEvent || changeEventWritePolicy {
+	// Named tests also exercise custom CDC field permissions before, during,
+	// and after the test window and while draining stop-time deliveries.
+	testChangeEvent := customChangeEvent && test != nil && test.RunAsDepth == 0 &&
+		vm.currentMethod.ClassName != "" && (explicitTestDelivery || test.StopTimeEventDelivery)
+	if customPlatformEvent || legacyChangeEvent || testChangeEvent {
 		vm.platformEventSubscriberRoute = platformEventSubscriber
 		if explicitTestDelivery {
 			vm.platformEventSubscriberRoute = explicitTestPlatformEventSubscriber
@@ -467,11 +483,13 @@ func (vm *VM) setEventSubscriberJobContext(job *AsyncJob) {
 	}
 	futureOrQueueable := job.Kind == "Future" || job.Kind == "Queueable"
 	test := vm.testContext
-	// INT6 chunk 03, BeProbeTest.d_pe_batch (APIs 50–58): a directly
-	// delivered event's Batch Apex job runs as the test runner and retains
-	// the explicit delivery field permissions.
+	// A platform event or custom change event delivered explicitly from a
+	// test method enqueues Batch Apex as the test runner through API 58.
+	// The batch still uses the explicit delivery field permissions.
+	events := vm.triggerGlobals["Trigger.new"]
+	customChangeEvent := events.Kind == ValueList && len(events.List) > 0 && hasSuffixFold(events.List[0].Type, "__ChangeEvent")
 	legacyBatch := job.Kind == "BatchApex" && test != nil && test.Started && !test.Stopped &&
-		test.RunAsDepth == 0 && vm.currentAsyncKind == "" && vm.eventBusTriggerContext != nil &&
+		test.RunAsDepth == 0 && vm.currentAsyncKind == "" && (vm.eventBusTriggerContext != nil || customChangeEvent) &&
 		vm.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber &&
 		(apexversion.Range{Since: 50, Until: 59}).Allows(vm.currentMethod.APIVersion)
 	if futureOrQueueable || legacyBatch {

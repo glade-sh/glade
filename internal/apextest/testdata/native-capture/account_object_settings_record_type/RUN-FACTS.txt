@@ -1,0 +1,6 @@
+Batch cap50-035 used one Developer scratch org. The Account record type was
+deployed as active without a profile assignment. Before capturing the missing
+versions, the deployed shape reproduced all original API 62.0 and 67.0 rows.
+The probe and test classes were deployed at each observed API. Anonymous Apex
+ran the same dynamic and static field probes at that API. The synchronous
+named test returned the dynamic rows in its deliberate assertion failure.

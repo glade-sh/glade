@@ -1,0 +1,9 @@
+case	api	method	route	content_type	accept	source
+POST-no-accept	67.0	POST	/services/data/v67.0/tooling/executeAnonymous	application/json		insert new Account(Name='Method routing probe');
+GET-no-accept	67.0	GET	/services/data/v67.0/tooling/executeAnonymous	application/json		insert new Account(Name='Method routing probe');
+POST-json-accept	67.0	POST	/services/data/v67.0/tooling/executeAnonymous	application/json	application/json	insert new Account(Name='Method routing probe');
+GET-json-accept	67.0	GET	/services/data/v67.0/tooling/executeAnonymous	application/json	application/json	insert new Account(Name='Method routing probe');
+POST-no-accept	68.0	POST	/services/data/v68.0/tooling/executeAnonymous	application/json		insert new Account(Name='Method routing probe');
+GET-no-accept	68.0	GET	/services/data/v68.0/tooling/executeAnonymous	application/json		insert new Account(Name='Method routing probe');
+POST-json-accept	68.0	POST	/services/data/v68.0/tooling/executeAnonymous	application/json	application/json	insert new Account(Name='Method routing probe');
+GET-json-accept	68.0	GET	/services/data/v68.0/tooling/executeAnonymous	application/json	application/json	insert new Account(Name='Method routing probe');

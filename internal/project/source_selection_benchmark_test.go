@@ -7,6 +7,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/slacklocal"
 )
 
 func BenchmarkAuditSelectedApexFiles(b *testing.B) {
@@ -84,4 +85,39 @@ func auditWriteSource(b *testing.B, path, contents string) {
 	if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
 		b.Fatal(err)
 	}
+}
+
+func BenchmarkMetadataNamespaceResolution(b *testing.B) {
+	p := project.Project{Root: b.TempDir(), SourceNamespaceRoots: map[string]string{}}
+	for i := range 64 {
+		ns := fmt.Sprintf("ns%d", i)
+		dir := filepath.Join(p.Root, ns)
+		p.SourceNamespaceRoots[dir] = ns
+		app := filepath.Join(dir, "slackapps", "Fixture.slackapp")
+		view := filepath.Join(dir, "viewdefinitions", "Fixture.view")
+		script := filepath.Join(dir, "dw", "Fixture.dwl")
+		auditWriteSource(b, app, "description: Fixture")
+		auditWriteSource(b, view, "components: []")
+		auditWriteSource(b, script+"-meta.xml", "<DataWeaveResource/>")
+		p.SlackAppFiles = append(p.SlackAppFiles, app)
+		p.SlackViewFiles = append(p.SlackViewFiles, view)
+		p.DataWeaveFiles = append(p.DataWeaveFiles, script)
+		p.DataWeaveMetas = append(p.DataWeaveMetas, script+"-meta.xml")
+	}
+	b.Run("DataWeave", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			if scripts, err := p.DataWeaveSources(); err != nil || len(scripts) != len(p.DataWeaveFiles) {
+				b.Fatalf("loaded %d scripts: %v", len(scripts), err)
+			}
+		}
+	})
+	b.Run("Slack", func(b *testing.B) {
+		b.ReportAllocs()
+		for b.Loop() {
+			if _, err := slacklocal.Load(p); err != nil {
+				b.Fatal(err)
+			}
+		}
+	})
 }

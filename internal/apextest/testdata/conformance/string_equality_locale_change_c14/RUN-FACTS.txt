@@ -1,0 +1,15 @@
+Captured 2026-12-07 UTC in one Developer Edition scratch org.
+Source APIs: 50.0-61.0, 63.0-66.0, 68.0.
+Added 3,250 rows to org.tsv.
+
+Anonymous (p1): Set the running administrator's locale to en_US. Run
+n6_same_txn.apex, then n6_eval.apex in a fresh transaction under tr_TR.
+Restore en_US using set_locale.apex and run n6_eval.apex again. Every
+anonymous execution used the target API version.
+
+Apex tests (p2a, p2b, p3, p3b, p4, p5): Redeploy LaneILocaleProbe with
+the class metadata at each source API and run its six methods synchronously.
+Read observations from CAP assertion messages. At 68.0, p3 and p4 returned
+the same DmlException as at 67.0 before emitting observations.
+
+Scratch org deletion was verified on the issuing Dev Hub.

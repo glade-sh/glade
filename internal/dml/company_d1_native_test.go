@@ -98,8 +98,8 @@ func TestCompanyNameD1Conformance(t *testing.T) {
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		if repeats[name] != 8 {
-			t.Fatalf("%s: %d observations, want 8", name, repeats[name])
+		if repeats[name] != companyFitRowsPerCase {
+			t.Fatalf("%s: %d observations, want %d", name, repeats[name], companyFitRowsPerCase)
 		}
 		src := cases[name]
 		list := src[strings.Index(src, "new List<String>{")+len("new List<String>{"):]

@@ -1,0 +1,5 @@
+The same saved Apex class bodies ran at source APIs 50.0 through 68.0 before, during and after a FieldService.fieldServiceOrgPref change in the capture scratch org. The Salesforce CLI deployed the setting, retrieved it from the org to verify false, then restored and retrieved true. Each of the 57 methods passed. Every restored debug array equals its initial array.
+
+Each SHAPE debug record contains the object name, field count and ordered field-presence checks, or the object name and "absent". The TimeSheetEntry checks are Id, Category, ReferenceRecordId and MissingFieldControl__c. The Profile and PermissionSet checks are Id, PermissionsAllowDirectAgenticWriteMode and MissingFieldControl__c. With the preference disabled, TimeSheetEntry was absent at all 19 APIs. At 68.0 the additional permission remained visible on both permission objects. The earlier org's nine field-membership differences therefore cannot be fully attributed to this setting.
+
+The three observations at each API use the same saved method and ApexTestResult log boundaries. The setting was restored before the Dev Hub confirmed deletion of the scratch org.

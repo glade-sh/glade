@@ -1,0 +1,8 @@
+Captured 2026-12-07 in a Developer scratch org.
+Ran all 150 cases in cases.json at APIs 50.0-61.0, 63.0-66.0, and 68.0.
+Used SOAP executeAnonymous debug observations at APIs 50.0-57.0.
+After Salesforce reached its debug-header limit, used Tooling REST
+executeAnonymous. Runtime cases emitted the same serialized observation
+through an exception in place of the final debug call. A replay of all
+150 cases at API 62.0 matched the archived observations.
+Compile errors record the final diagnostic, with the source caret omitted.

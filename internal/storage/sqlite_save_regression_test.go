@@ -379,3 +379,71 @@ func execSQLiteSaveTest(t *testing.T, store *SQLiteStore, query string) {
 		t.Fatal(err)
 	}
 }
+
+func TestSQLiteSaveDeltaLogicalIDCollision(t *testing.T) {
+	const short = "00100000000abCD"
+	long := ID18(short)
+	for _, merged := range []bool{false, true} {
+		for _, tc := range []struct {
+			name, peerID, insertedID string
+			conflict                 bool
+		}{
+			{"peer long", long, short, true},
+			{"peer short", short, long, true},
+			{"different case", long, strings.ToUpper(short), false},
+			{"different suffix", short, short + "AAA", false},
+		} {
+			name := tc.name
+			if merged {
+				name += " with trigger"
+			}
+			t.Run(name, func(t *testing.T) {
+				path := filepath.Join(t.TempDir(), "org.db")
+				store := openSQLiteSaveTest(t, path)
+				before := sqliteBenchmarkOrg(0)
+				if err := store.Save(before); err != nil {
+					t.Fatal(err)
+				}
+				peer := openSQLiteSaveTest(t, path)
+				withRow := func(id, value string) OrgState {
+					org := before.Clone()
+					account := org.Objects["Account"]
+					record := Record{ID: ID(id), Object: "Account", Fields: map[string]Value{"Name": StringValue(value)}}
+					account.PutRecord(record.ID, record)
+					org.Objects["Account"] = account
+					return org
+				}
+				if err := peer.SaveDelta(before, withRow(tc.peerID, "peer")); err != nil {
+					t.Fatal(err)
+				}
+				if merged {
+					execSQLiteSaveTest(t, store, "create trigger observe_save after insert on records begin select 1; end")
+				}
+				after := withRow(tc.insertedID, "new")
+				after.APIVersion = "67.0"
+				err := store.SaveDelta(before, after)
+				if tc.conflict && (err == nil || !strings.Contains(err.Error(), "concurrent SQLite write")) {
+					t.Fatalf("expected record conflict, got %v", err)
+				}
+				if !tc.conflict && err != nil {
+					t.Fatal(err)
+				}
+				got, err := peer.Load()
+				if err != nil {
+					t.Fatal(err)
+				}
+				rows := got.Objects["Account"].Records
+				if rows[ID(tc.peerID)].Fields["Name"].String != "peer" {
+					t.Fatal("peer row changed")
+				}
+				if tc.conflict {
+					if len(rows) != 1 || got.APIVersion != before.APIVersion {
+						t.Fatal("rejected delta changed database")
+					}
+				} else if len(rows) != 2 || rows[ID(tc.insertedID)].Fields["Name"].String != "new" {
+					t.Fatal("distinct row missing")
+				}
+			})
+		}
+	}
+}

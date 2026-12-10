@@ -11,3 +11,105 @@ fields_std	50.0	istest	false	false	FieldsStd: SELECT FIELDS(STANDARD) FROM Accou
 fields_std	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	51.0	n/a	n/a
 fields_custom	50.0	istest	false	false	FieldsCustom: SELECT FIELDS(CUSTOM) FROM Account LIMIT\n       ^\nERROR at Row:1:Column:8\nThe SOQL FIELDS function is not supported in this version of the API	50.0	n/a	n/a
 fields_custom	51.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	51.0	n/a	n/a
+fmt_quotes	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	52.0	n/a	n/a
+id_hash	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-476019681|h_short=-476019681|hashEq=true	52.0	n/a	n/a
+fn_callback	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	52.0	n/a	n/a
+fields_all	52.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	52.0	n/a	n/a
+fields_std	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	52.0	n/a	n/a
+fields_custom	52.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	52.0	n/a	n/a
+fmt_quotes	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	53.0	n/a	n/a
+id_hash	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-491213072|h_short=-491213072|hashEq=true	53.0	n/a	n/a
+fn_callback	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	53.0	n/a	n/a
+fields_all	53.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	53.0	n/a	n/a
+fields_std	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	53.0	n/a	n/a
+fields_custom	53.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	53.0	n/a	n/a
+fmt_quotes	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	54.0	n/a	n/a
+id_hash	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1123646215|h_short=-1123646215|hashEq=true	54.0	n/a	n/a
+fn_callback	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	54.0	n/a	n/a
+fields_all	54.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	54.0	n/a	n/a
+fields_std	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	54.0	n/a	n/a
+fields_custom	54.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	54.0	n/a	n/a
+fmt_quotes	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	55.0	n/a	n/a
+id_hash	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1121828964|h_short=-1121828964|hashEq=true	55.0	n/a	n/a
+fn_callback	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	55.0	n/a	n/a
+fields_all	55.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	55.0	n/a	n/a
+fields_std	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	55.0	n/a	n/a
+fields_custom	55.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	55.0	n/a	n/a
+fmt_quotes	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	56.0	n/a	n/a
+id_hash	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1108661334|h_short=-1108661334|hashEq=true	56.0	n/a	n/a
+fn_callback	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	56.0	n/a	n/a
+fields_all	56.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	56.0	n/a	n/a
+fields_std	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	56.0	n/a	n/a
+fields_custom	56.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	56.0	n/a	n/a
+fmt_quotes	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	57.0	n/a	n/a
+id_hash	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1121620427|h_short=-1121620427|hashEq=true	57.0	n/a	n/a
+fn_callback	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	57.0	n/a	n/a
+fields_all	57.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	57.0	n/a	n/a
+fields_std	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	57.0	n/a	n/a
+fields_custom	57.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	57.0	n/a	n/a
+fmt_quotes	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	58.0	n/a	n/a
+id_hash	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-612909307|h_short=-612909307|hashEq=true	58.0	n/a	n/a
+fn_callback	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	58.0	n/a	n/a
+fields_all	58.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	58.0	n/a	n/a
+fields_std	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	58.0	n/a	n/a
+fields_custom	58.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	58.0	n/a	n/a
+fmt_quotes	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	59.0	n/a	n/a
+id_hash	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1199464286|h_short=-1199464286|hashEq=true	59.0	n/a	n/a
+fn_callback	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	59.0	n/a	n/a
+fields_all	59.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	59.0	n/a	n/a
+fields_std	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	59.0	n/a	n/a
+fields_custom	59.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	59.0	n/a	n/a
+fmt_quotes	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	60.0	n/a	n/a
+id_hash	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-895774836|h_short=-895774836|hashEq=true	60.0	n/a	n/a
+fn_callback	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	60.0	n/a	n/a
+fields_all	60.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	60.0	n/a	n/a
+fields_std	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	60.0	n/a	n/a
+fields_custom	60.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	60.0	n/a	n/a
+fmt_quotes	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	61.0	n/a	n/a
+id_hash	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-765379645|h_short=-765379645|hashEq=true	61.0	n/a	n/a
+fn_callback	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	61.0	n/a	n/a
+fields_all	61.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	61.0	n/a	n/a
+fields_std	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	61.0	n/a	n/a
+fields_custom	61.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	61.0	n/a	n/a
+fmt_quotes	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	62.0	n/a	n/a
+id_hash	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-475125924|h_short=-475125924|hashEq=true	62.0	n/a	n/a
+fn_callback	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	62.0	n/a	n/a
+fields_all	62.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	62.0	n/a	n/a
+fields_std	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	62.0	n/a	n/a
+fields_custom	62.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	62.0	n/a	n/a
+fmt_quotes	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	63.0	n/a	n/a
+id_hash	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1134222004|h_short=-1134222004|hashEq=true	63.0	n/a	n/a
+fn_callback	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	63.0	n/a	n/a
+fields_all	63.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	63.0	n/a	n/a
+fields_std	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	63.0	n/a	n/a
+fields_custom	63.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	63.0	n/a	n/a
+fmt_quotes	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	64.0	n/a	n/a
+id_hash	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1183496326|h_short=-1183496326|hashEq=true	64.0	n/a	n/a
+fn_callback	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	64.0	n/a	n/a
+fields_all	64.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	64.0	n/a	n/a
+fields_std	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	64.0	n/a	n/a
+fields_custom	64.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	64.0	n/a	n/a
+fmt_quotes	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	65.0	n/a	n/a
+id_hash	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-473636374|h_short=-473636374|hashEq=true	65.0	n/a	n/a
+fn_callback	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	65.0	n/a	n/a
+fields_all	65.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	65.0	n/a	n/a
+fields_std	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	65.0	n/a	n/a
+fields_custom	65.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	65.0	n/a	n/a
+fmt_quotes	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	66.0	n/a	n/a
+id_hash	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1328101848|h_short=-1328101848|hashEq=true	66.0	n/a	n/a
+fn_callback	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	66.0	n/a	n/a
+fields_all	66.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	66.0	n/a	n/a
+fields_std	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	66.0	n/a	n/a
+fields_custom	66.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	66.0	n/a	n/a
+fmt_quotes	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	67.0	n/a	n/a
+id_hash	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-471729777|h_short=-471729777|hashEq=true	67.0	n/a	n/a
+fn_callback	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	67.0	n/a	n/a
+fields_all	67.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	67.0	n/a	n/a
+fields_std	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	67.0	n/a	n/a
+fields_custom	67.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	67.0	n/a	n/a
+fmt_quotes	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]	68.0	n/a	n/a
+id_hash	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: IDHASH_OBS|eq=true|h_full=-1196932075|h_short=-1196932075|hashEq=true	68.0	n/a	n/a
+fn_callback	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FN_OBS|isFunctionCallback=false	68.0	n/a	n/a
+fields_all	68.0	istest	false	false	FieldsAll: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	68.0	n/a	n/a
+fields_std	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: FIELDS_OBS|standard|ROWS=0	68.0	n/a	n/a
+fields_custom	68.0	istest	false	false	FieldsCustom: The SOQL FIELDS function is not supported with an unbounded set of fields in this API.	68.0	n/a	n/a

@@ -2,12 +2,12 @@ package gladecli
 
 import (
 	"context"
-	"encoding/csv"
 	"io"
-	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestExecProjectCompileNativeConformance(t *testing.T) {
@@ -23,20 +23,10 @@ func TestExecProjectCompileNativeConformance(t *testing.T) {
 
 func exerciseExecProjectCompileRows(t *testing.T, table string) {
 	t.Helper()
-	f, err := os.Open(table)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	reader := csv.NewReader(f)
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil || len(rows) < 2 {
-		t.Fatalf("read %s: %v (%d rows)", table, err, len(rows))
-	}
+	rows := testutil.ReadCaptureTSV(t, table)
 	for _, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
-			project := filepath.Join(filepath.Dir(table), "v"+strings.TrimSuffix(row[1], ".0"))
+			project := testutil.NeighborProbeProject(t, table, row[0], row[1])
 			matches, err := filepath.Glob(filepath.Join(project, "force-app", "main", "default", "classes", "*.cls"))
 			if err != nil || len(matches) != 1 {
 				t.Fatalf("find saved probe class at %s: %v (%v)", project, matches, err)

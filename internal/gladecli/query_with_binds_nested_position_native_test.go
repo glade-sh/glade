@@ -15,17 +15,22 @@ import (
 
 func TestQueryWithBindsNestedPositionNativeConformance(t *testing.T) {
 	const dir = "../sema/testdata/conformance/query-with-binds-overload-diagnostic/nested-call-position"
-	for _, row := range readNeighborCompilerRows(t, dir, 2) {
+	for _, row := range readNeighborCompilerRows(t, dir, 19) {
 		t.Run(row.api, func(t *testing.T) {
 			root := t.TempDir()
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
 				`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, row.api))
-			class := "NeighborNested" + strings.TrimSuffix(row.api, ".0") + "Test.cls"
-			src, err := os.ReadFile(filepath.Join(dir, class))
+			class := "NeighborNested" + strings.TrimSuffix(row.api, ".0") + "Test"
+			template := "NeighborNested60Test"
+			if row.api == "68.0" {
+				template = class
+			}
+			src, err := os.ReadFile(filepath.Join(dir, template+".cls"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			writeTestFile(t, filepath.Join(root, "force-app/main/default/classes", class), string(src))
+			source := strings.Replace(string(src), template, class, 1)
+			writeTestFile(t, filepath.Join(root, "force-app/main/default/classes", class+".cls"), source)
 			var stdout, stderr bytes.Buffer
 			code := Run(context.Background(), []string{"check", "--project", root, "--json", "--no-cache"}, &stdout, &stderr)
 			var report diagnostic.Report

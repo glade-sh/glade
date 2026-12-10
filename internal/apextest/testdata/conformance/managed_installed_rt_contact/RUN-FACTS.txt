@@ -1,0 +1,14 @@
+Salesforce native run
+
+Source API versions: 50.0 through 68.0 (every version)
+Captured at: 2026-12-08
+Observed outcomes: org.tsv (475 rows: 25 per API; anonymous rows carry phase inst or assigned, @IsTest rows carry phase inst)
+
+Provider: a persistent first-generation namespaced packaging org. Its package received three synthetic components through a Metadata API deploy whose package.xml named the existing package in a top-level fullName: custom object GladeRtObj__c with two active record types (RtA, RtB), a permission set (GladeRtGrant) granting object access and record-type visibility for RtA only, and the Contact custom field UngrantedNote__c (Text, length 255) with no field-level grant anywhere. One managed Beta (1.0, a later build, ReleaseState Beta, never promoted to released) was uploaded with sf package1 version create.
+Subscriber: a fresh Developer scratch org from a campaign Dev Hub. The Beta became installable more than 25 minutes after upload (earlier installs answered that the version does not exist). Installed with security type AdminsOnly, so the System Administrator profile holds the field grant and the Standard User profile holds none.
+Namespace: the captured namespace is replaced by gladens004 in every committed file; the replay fixture dep/ is the package source.
+
+Routes: anonymous (sf apex run at the row's REST API version, seven probe files in anon/, run as the administrator) and istest (one test class per API, NsqT<API>, saved at that API; NsqT.cls.template differs only by class name and apiVersion). Anonymous phase inst ran before, and phase assigned (rt_describe, rt_insert) after, the installed permission set was assigned to the administrator. @IsTest rows ran each probe as the administrator, as a Standard User, and for the record-type probes as a Standard User holding the installed permission set (assigned inside the test). Each test method fails on purpose with an OBS message that carries the observation.
+Probe definitions are derived, not recovered: the original ledger rows g2p-076 row 2040 (exec record-type default via a managed-package permission set) and g2p-065 row 1729 (ungranted namespaced Text(255) Contact field) are not in the repository, so the shapes follow their descriptions in POST-LAUNCH-FOLLOWUPS and the namespace-capture gap note.
+Residue: the anonymous contact_query rows were re-run in a clean state after deleting the Contacts the earlier anonymous rows had committed (the size had counted them). The scratch org was deleted after the run and the deletion verified; the Beta was installed in no persistent org.
+Replay: TestManagedInstalledRecordTypeContactNativeConformance asserts the installed grant on both routes. The known gaps cover only the Standard User’s ungranted Contact field error shape at APIs 67.0 and 68.0.

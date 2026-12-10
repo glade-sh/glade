@@ -10,7 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// P0 anonymous field-map membership was captured at all three source APIs in
+// P0 anonymous field-map membership was captured at APIs 50.0 through 68.0 in
 // testdata/conformance/standard_describe_api68_drift/org.tsv.
 func TestStandardDescribeAPI68NativeAnonymousMembership(t *testing.T) {
 	f, err := os.Open("testdata/conformance/standard_describe_api68_drift/org.tsv")
@@ -24,10 +24,14 @@ func TestStandardDescribeAPI68NativeAnonymousMembership(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
-		t.Fatalf("native rows = %d, want 12 plus header", len(rows))
+	const firstAPI, lastAPI = 50, 68
+	const rowsPerAPI = 4
+	const wantRows = 1 + (lastAPI-firstAPI+1)*rowsPerAPI
+	if len(rows) != wantRows {
+		t.Fatalf("native rows = %d, want %d including header", len(rows), wantRows)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			var source strings.Builder
 			var want []string
@@ -41,8 +45,8 @@ func TestStandardDescribeAPI68NativeAnonymousMembership(t *testing.T) {
 				fmt.Fprintf(&source, "System.debug(Schema.getGlobalDescribe().get('%s').getDescribe().fields.getMap().containsKey('%s'));\n", row[2], row[3])
 				want = append(want, row[4])
 			}
-			if len(want) != 4 {
-				t.Fatalf("native rows for %s = %d, want 4", api, len(want))
+			if len(want) != rowsPerAPI {
+				t.Fatalf("native rows for %s = %d, want %d", api, len(want), rowsPerAPI)
 			}
 			index := standardDescribeDeclaredBoundaryIndex(t, api, nil, nil)
 			program, err := vm.CompileAnonymousWithOptions(source.String(), vm.CompileOptions{APIVersion: api})

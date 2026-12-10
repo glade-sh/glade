@@ -1,0 +1,9 @@
+id	api	route	source	case
+post	62.0,67.0,68.0	execute-anonymous	post.apex	Post a plain text message to an existing Account with null community
+post_missing	62.0,67.0,68.0	execute-anonymous	post.apex	Post to an absent Account with an otherwise valid ID
+read	62.0,67.0,68.0	execute-anonymous	read.apex	Read that Account's record feed with null community
+read_internal	62.0,67.0,68.0	execute-anonymous	read.apex	Read the same Account with the internal community argument
+read_empty	62.0,67.0,68.0	execute-anonymous	read.apex	Read a second Account with no posts
+read_missing	62.0,67.0,68.0	execute-anonymous	read.apex	Read the record feed for an absent Account
+read_bad	62.0,67.0,68.0	execute-anonymous	read.apex	Pass a malformed non-null subject ID
+read_null	62.0,67.0,68.0	execute-anonymous	read.apex	Omit the subject ID while selecting a record feed

@@ -1,0 +1,4 @@
+Captured on 2026-12-07 in a Developer scratch org.
+The @IsTest caller and the two worker classes were compiled at each newly captured API.
+For APIs before 61.0 the assertions are the existing API 60.0 controls. The API 62.0 and 67.0 controls cover the later versions.
+The lower API controls were also tried with the later assertions, and Salesforce reported the lower-version dispatch instead. Native deploy names for the lower controls had a prefix to avoid collisions.

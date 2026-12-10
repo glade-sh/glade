@@ -99,3 +99,853 @@ d07_62	62.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
 d07_62	62.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
 d07_67	67.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
 d07_67	67.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_50	50.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_50	50.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_50	50.0	anonymous	dbl=false,list=false,ctl=true
+c02_50	50.0	istest	dbl=false,list=false,ctl=true
+c03_50	50.0	anonymous	list=false,ctl=true
+c03_50	50.0	istest	list=false,ctl=true
+c04_50	50.0	anonymous	set=false,map=false,dbl=false
+c04_50	50.0	istest	set=false,map=false,dbl=false
+c05_50	50.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_50	50.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_50	50.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_50	50.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_50	50.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_50	50.0	istest	has=false,idx=-1,op=false,eq=false
+c08_50	50.0	anonymous	op=false,eq=false,sys=false
+c08_50	50.0	istest	op=false,eq=false,sys=false
+c09_50	50.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_50	50.0	istest	op=false,eq=false,has=false,idx=-1
+c10_50	50.0	anonymous	size=2,has=false,map=2,get=b
+c10_50	50.0	istest	size=2,has=false,map=2,get=b
+c11_50	50.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_50	50.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_50	50.0	anonymous	retain=true:0,remove=true:1
+c12_50	50.0	istest	retain=true:0,remove=true:1
+c13_50	50.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_50	50.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_50	50.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_50	50.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_50	50.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_50	50.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_50	50.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_50	50.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_50	50.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_50	50.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_50	50.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_50	50.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_50	50.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_50	50.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_50	50.0	anonymous	ok
+d02_50	50.0	istest	after:ok
+d03_50	50.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_50	50.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_50	50.0	anonymous	ok
+d04_50	50.0	istest	after:ok
+d05_50	50.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_50	50.0	istest	Expected: 0.0, Actual: -0.0
+d06_50	50.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_50	50.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_50	50.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_50	50.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_51	51.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_51	51.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_51	51.0	anonymous	dbl=false,list=false,ctl=true
+c02_51	51.0	istest	dbl=false,list=false,ctl=true
+c03_51	51.0	anonymous	list=false,ctl=true
+c03_51	51.0	istest	list=false,ctl=true
+c04_51	51.0	anonymous	set=false,map=false,dbl=false
+c04_51	51.0	istest	set=false,map=false,dbl=false
+c05_51	51.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_51	51.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_51	51.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_51	51.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_51	51.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_51	51.0	istest	has=false,idx=-1,op=false,eq=false
+c08_51	51.0	anonymous	op=false,eq=false,sys=false
+c08_51	51.0	istest	op=false,eq=false,sys=false
+c09_51	51.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_51	51.0	istest	op=false,eq=false,has=false,idx=-1
+c10_51	51.0	anonymous	size=2,has=false,map=2,get=b
+c10_51	51.0	istest	size=2,has=false,map=2,get=b
+c11_51	51.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_51	51.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_51	51.0	anonymous	retain=true:0,remove=true:1
+c12_51	51.0	istest	retain=true:0,remove=true:1
+c13_51	51.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_51	51.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_51	51.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_51	51.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_51	51.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_51	51.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_51	51.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_51	51.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_51	51.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_51	51.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_51	51.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_51	51.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_51	51.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_51	51.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_51	51.0	anonymous	ok
+d02_51	51.0	istest	after:ok
+d03_51	51.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_51	51.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_51	51.0	anonymous	ok
+d04_51	51.0	istest	after:ok
+d05_51	51.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_51	51.0	istest	Expected: 0.0, Actual: -0.0
+d06_51	51.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_51	51.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_51	51.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_51	51.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_52	52.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_52	52.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_52	52.0	anonymous	dbl=false,list=false,ctl=true
+c02_52	52.0	istest	dbl=false,list=false,ctl=true
+c03_52	52.0	anonymous	list=false,ctl=true
+c03_52	52.0	istest	list=false,ctl=true
+c04_52	52.0	anonymous	set=false,map=false,dbl=false
+c04_52	52.0	istest	set=false,map=false,dbl=false
+c05_52	52.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_52	52.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_52	52.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_52	52.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_52	52.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_52	52.0	istest	has=false,idx=-1,op=false,eq=false
+c08_52	52.0	anonymous	op=false,eq=false,sys=false
+c08_52	52.0	istest	op=false,eq=false,sys=false
+c09_52	52.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_52	52.0	istest	op=false,eq=false,has=false,idx=-1
+c10_52	52.0	anonymous	size=2,has=false,map=2,get=b
+c10_52	52.0	istest	size=2,has=false,map=2,get=b
+c11_52	52.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_52	52.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_52	52.0	anonymous	retain=true:0,remove=true:1
+c12_52	52.0	istest	retain=true:0,remove=true:1
+c13_52	52.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_52	52.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_52	52.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_52	52.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_52	52.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_52	52.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_52	52.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_52	52.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_52	52.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_52	52.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_52	52.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_52	52.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_52	52.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_52	52.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_52	52.0	anonymous	ok
+d02_52	52.0	istest	after:ok
+d03_52	52.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_52	52.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_52	52.0	anonymous	ok
+d04_52	52.0	istest	after:ok
+d05_52	52.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_52	52.0	istest	Expected: 0.0, Actual: -0.0
+d06_52	52.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_52	52.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_52	52.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_52	52.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_53	53.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_53	53.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_53	53.0	anonymous	dbl=false,list=false,ctl=true
+c02_53	53.0	istest	dbl=false,list=false,ctl=true
+c03_53	53.0	anonymous	list=false,ctl=true
+c03_53	53.0	istest	list=false,ctl=true
+c04_53	53.0	anonymous	set=false,map=false,dbl=false
+c04_53	53.0	istest	set=false,map=false,dbl=false
+c05_53	53.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_53	53.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_53	53.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_53	53.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_53	53.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_53	53.0	istest	has=false,idx=-1,op=false,eq=false
+c08_53	53.0	anonymous	op=false,eq=false,sys=false
+c08_53	53.0	istest	op=false,eq=false,sys=false
+c09_53	53.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_53	53.0	istest	op=false,eq=false,has=false,idx=-1
+c10_53	53.0	anonymous	size=2,has=false,map=2,get=b
+c10_53	53.0	istest	size=2,has=false,map=2,get=b
+c11_53	53.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_53	53.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_53	53.0	anonymous	retain=true:0,remove=true:1
+c12_53	53.0	istest	retain=true:0,remove=true:1
+c13_53	53.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_53	53.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_53	53.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_53	53.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_53	53.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_53	53.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_53	53.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_53	53.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_53	53.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_53	53.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_53	53.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_53	53.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_53	53.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_53	53.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_53	53.0	anonymous	ok
+d02_53	53.0	istest	after:ok
+d03_53	53.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_53	53.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_53	53.0	anonymous	ok
+d04_53	53.0	istest	after:ok
+d05_53	53.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_53	53.0	istest	Expected: 0.0, Actual: -0.0
+d06_53	53.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_53	53.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_53	53.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_53	53.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_54	54.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_54	54.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_54	54.0	anonymous	dbl=false,list=false,ctl=true
+c02_54	54.0	istest	dbl=false,list=false,ctl=true
+c03_54	54.0	anonymous	list=false,ctl=true
+c03_54	54.0	istest	list=false,ctl=true
+c04_54	54.0	anonymous	set=false,map=false,dbl=false
+c04_54	54.0	istest	set=false,map=false,dbl=false
+c05_54	54.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_54	54.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_54	54.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_54	54.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_54	54.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_54	54.0	istest	has=false,idx=-1,op=false,eq=false
+c08_54	54.0	anonymous	op=false,eq=false,sys=false
+c08_54	54.0	istest	op=false,eq=false,sys=false
+c09_54	54.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_54	54.0	istest	op=false,eq=false,has=false,idx=-1
+c10_54	54.0	anonymous	size=2,has=false,map=2,get=b
+c10_54	54.0	istest	size=2,has=false,map=2,get=b
+c11_54	54.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_54	54.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_54	54.0	anonymous	retain=true:0,remove=true:1
+c12_54	54.0	istest	retain=true:0,remove=true:1
+c13_54	54.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_54	54.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_54	54.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_54	54.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_54	54.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_54	54.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_54	54.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_54	54.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_54	54.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_54	54.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_54	54.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_54	54.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_54	54.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_54	54.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_54	54.0	anonymous	ok
+d02_54	54.0	istest	after:ok
+d03_54	54.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_54	54.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_54	54.0	anonymous	ok
+d04_54	54.0	istest	after:ok
+d05_54	54.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_54	54.0	istest	Expected: 0.0, Actual: -0.0
+d06_54	54.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_54	54.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_54	54.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_54	54.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_55	55.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_55	55.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_55	55.0	anonymous	dbl=false,list=false,ctl=true
+c02_55	55.0	istest	dbl=false,list=false,ctl=true
+c03_55	55.0	anonymous	list=false,ctl=true
+c03_55	55.0	istest	list=false,ctl=true
+c04_55	55.0	anonymous	set=false,map=false,dbl=false
+c04_55	55.0	istest	set=false,map=false,dbl=false
+c05_55	55.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_55	55.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_55	55.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_55	55.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_55	55.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_55	55.0	istest	has=false,idx=-1,op=false,eq=false
+c08_55	55.0	anonymous	op=false,eq=false,sys=false
+c08_55	55.0	istest	op=false,eq=false,sys=false
+c09_55	55.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_55	55.0	istest	op=false,eq=false,has=false,idx=-1
+c10_55	55.0	anonymous	size=2,has=false,map=2,get=b
+c10_55	55.0	istest	size=2,has=false,map=2,get=b
+c11_55	55.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_55	55.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_55	55.0	anonymous	retain=true:0,remove=true:1
+c12_55	55.0	istest	retain=true:0,remove=true:1
+c13_55	55.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_55	55.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_55	55.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_55	55.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_55	55.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_55	55.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_55	55.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_55	55.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_55	55.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_55	55.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_55	55.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_55	55.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_55	55.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_55	55.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_55	55.0	anonymous	ok
+d02_55	55.0	istest	after:ok
+d03_55	55.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_55	55.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_55	55.0	anonymous	ok
+d04_55	55.0	istest	after:ok
+d05_55	55.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_55	55.0	istest	Expected: 0.0, Actual: -0.0
+d06_55	55.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_55	55.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_55	55.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_55	55.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_56	56.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_56	56.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_56	56.0	anonymous	dbl=false,list=false,ctl=true
+c02_56	56.0	istest	dbl=false,list=false,ctl=true
+c03_56	56.0	anonymous	list=false,ctl=true
+c03_56	56.0	istest	list=false,ctl=true
+c04_56	56.0	anonymous	set=false,map=false,dbl=false
+c04_56	56.0	istest	set=false,map=false,dbl=false
+c05_56	56.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_56	56.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_56	56.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_56	56.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_56	56.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_56	56.0	istest	has=false,idx=-1,op=false,eq=false
+c08_56	56.0	anonymous	op=false,eq=false,sys=false
+c08_56	56.0	istest	op=false,eq=false,sys=false
+c09_56	56.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_56	56.0	istest	op=false,eq=false,has=false,idx=-1
+c10_56	56.0	anonymous	size=2,has=false,map=2,get=b
+c10_56	56.0	istest	size=2,has=false,map=2,get=b
+c11_56	56.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_56	56.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_56	56.0	anonymous	retain=true:0,remove=true:1
+c12_56	56.0	istest	retain=true:0,remove=true:1
+c13_56	56.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_56	56.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_56	56.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_56	56.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_56	56.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_56	56.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_56	56.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_56	56.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_56	56.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_56	56.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_56	56.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_56	56.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_56	56.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_56	56.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_56	56.0	anonymous	ok
+d02_56	56.0	istest	after:ok
+d03_56	56.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_56	56.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_56	56.0	anonymous	ok
+d04_56	56.0	istest	after:ok
+d05_56	56.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_56	56.0	istest	Expected: 0.0, Actual: -0.0
+d06_56	56.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_56	56.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_56	56.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_56	56.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_57	57.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_57	57.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_57	57.0	anonymous	dbl=false,list=false,ctl=true
+c02_57	57.0	istest	dbl=false,list=false,ctl=true
+c03_57	57.0	anonymous	list=false,ctl=true
+c03_57	57.0	istest	list=false,ctl=true
+c04_57	57.0	anonymous	set=false,map=false,dbl=false
+c04_57	57.0	istest	set=false,map=false,dbl=false
+c05_57	57.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_57	57.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_57	57.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_57	57.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_57	57.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_57	57.0	istest	has=false,idx=-1,op=false,eq=false
+c08_57	57.0	anonymous	op=false,eq=false,sys=false
+c08_57	57.0	istest	op=false,eq=false,sys=false
+c09_57	57.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_57	57.0	istest	op=false,eq=false,has=false,idx=-1
+c10_57	57.0	anonymous	size=2,has=false,map=2,get=b
+c10_57	57.0	istest	size=2,has=false,map=2,get=b
+c11_57	57.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_57	57.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_57	57.0	anonymous	retain=true:0,remove=true:1
+c12_57	57.0	istest	retain=true:0,remove=true:1
+c13_57	57.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_57	57.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_57	57.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_57	57.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_57	57.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_57	57.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_57	57.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_57	57.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_57	57.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_57	57.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_57	57.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_57	57.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_57	57.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_57	57.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_57	57.0	anonymous	ok
+d02_57	57.0	istest	after:ok
+d03_57	57.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_57	57.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_57	57.0	anonymous	ok
+d04_57	57.0	istest	after:ok
+d05_57	57.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_57	57.0	istest	Expected: 0.0, Actual: -0.0
+d06_57	57.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_57	57.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_57	57.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_57	57.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_58	58.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_58	58.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_58	58.0	anonymous	dbl=false,list=false,ctl=true
+c02_58	58.0	istest	dbl=false,list=false,ctl=true
+c03_58	58.0	anonymous	list=false,ctl=true
+c03_58	58.0	istest	list=false,ctl=true
+c04_58	58.0	anonymous	set=false,map=false,dbl=false
+c04_58	58.0	istest	set=false,map=false,dbl=false
+c05_58	58.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_58	58.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_58	58.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_58	58.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_58	58.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_58	58.0	istest	has=false,idx=-1,op=false,eq=false
+c08_58	58.0	anonymous	op=false,eq=false,sys=false
+c08_58	58.0	istest	op=false,eq=false,sys=false
+c09_58	58.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_58	58.0	istest	op=false,eq=false,has=false,idx=-1
+c10_58	58.0	anonymous	size=2,has=false,map=2,get=b
+c10_58	58.0	istest	size=2,has=false,map=2,get=b
+c11_58	58.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_58	58.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_58	58.0	anonymous	retain=true:0,remove=true:1
+c12_58	58.0	istest	retain=true:0,remove=true:1
+c13_58	58.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_58	58.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_58	58.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_58	58.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_58	58.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_58	58.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_58	58.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_58	58.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_58	58.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_58	58.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_58	58.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_58	58.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_58	58.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_58	58.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_58	58.0	anonymous	ok
+d02_58	58.0	istest	after:ok
+d03_58	58.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_58	58.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_58	58.0	anonymous	ok
+d04_58	58.0	istest	after:ok
+d05_58	58.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_58	58.0	istest	Expected: 0.0, Actual: -0.0
+d06_58	58.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_58	58.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_58	58.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_58	58.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_59	59.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_59	59.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_59	59.0	anonymous	dbl=false,list=false,ctl=true
+c02_59	59.0	istest	dbl=false,list=false,ctl=true
+c03_59	59.0	anonymous	list=false,ctl=true
+c03_59	59.0	istest	list=false,ctl=true
+c04_59	59.0	anonymous	set=false,map=false,dbl=false
+c04_59	59.0	istest	set=false,map=false,dbl=false
+c05_59	59.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_59	59.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_59	59.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_59	59.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_59	59.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_59	59.0	istest	has=false,idx=-1,op=false,eq=false
+c08_59	59.0	anonymous	op=false,eq=false,sys=false
+c08_59	59.0	istest	op=false,eq=false,sys=false
+c09_59	59.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_59	59.0	istest	op=false,eq=false,has=false,idx=-1
+c10_59	59.0	anonymous	size=2,has=false,map=2,get=b
+c10_59	59.0	istest	size=2,has=false,map=2,get=b
+c11_59	59.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_59	59.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_59	59.0	anonymous	retain=true:0,remove=true:1
+c12_59	59.0	istest	retain=true:0,remove=true:1
+c13_59	59.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_59	59.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_59	59.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_59	59.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_59	59.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_59	59.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_59	59.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_59	59.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_59	59.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_59	59.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_59	59.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_59	59.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_59	59.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_59	59.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_59	59.0	anonymous	ok
+d02_59	59.0	istest	after:ok
+d03_59	59.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_59	59.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_59	59.0	anonymous	ok
+d04_59	59.0	istest	after:ok
+d05_59	59.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_59	59.0	istest	Expected: 0.0, Actual: -0.0
+d06_59	59.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_59	59.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_59	59.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_59	59.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_60	60.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_60	60.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_60	60.0	anonymous	dbl=false,list=false,ctl=true
+c02_60	60.0	istest	dbl=false,list=false,ctl=true
+c03_60	60.0	anonymous	list=false,ctl=true
+c03_60	60.0	istest	list=false,ctl=true
+c04_60	60.0	anonymous	set=false,map=false,dbl=false
+c04_60	60.0	istest	set=false,map=false,dbl=false
+c05_60	60.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_60	60.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_60	60.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_60	60.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_60	60.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_60	60.0	istest	has=false,idx=-1,op=false,eq=false
+c08_60	60.0	anonymous	op=false,eq=false,sys=false
+c08_60	60.0	istest	op=false,eq=false,sys=false
+c09_60	60.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_60	60.0	istest	op=false,eq=false,has=false,idx=-1
+c10_60	60.0	anonymous	size=2,has=false,map=2,get=b
+c10_60	60.0	istest	size=2,has=false,map=2,get=b
+c11_60	60.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_60	60.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_60	60.0	anonymous	retain=true:0,remove=true:1
+c12_60	60.0	istest	retain=true:0,remove=true:1
+c13_60	60.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_60	60.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_60	60.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_60	60.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_60	60.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_60	60.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_60	60.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_60	60.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_60	60.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_60	60.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_60	60.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_60	60.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_60	60.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_60	60.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_60	60.0	anonymous	ok
+d02_60	60.0	istest	after:ok
+d03_60	60.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_60	60.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_60	60.0	anonymous	ok
+d04_60	60.0	istest	after:ok
+d05_60	60.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_60	60.0	istest	Expected: 0.0, Actual: -0.0
+d06_60	60.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_60	60.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_60	60.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_60	60.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_61	61.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_61	61.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_61	61.0	anonymous	dbl=false,list=false,ctl=true
+c02_61	61.0	istest	dbl=false,list=false,ctl=true
+c03_61	61.0	anonymous	list=false,ctl=true
+c03_61	61.0	istest	list=false,ctl=true
+c04_61	61.0	anonymous	set=false,map=false,dbl=false
+c04_61	61.0	istest	set=false,map=false,dbl=false
+c05_61	61.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_61	61.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_61	61.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_61	61.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_61	61.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_61	61.0	istest	has=false,idx=-1,op=false,eq=false
+c08_61	61.0	anonymous	op=false,eq=false,sys=false
+c08_61	61.0	istest	op=false,eq=false,sys=false
+c09_61	61.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_61	61.0	istest	op=false,eq=false,has=false,idx=-1
+c10_61	61.0	anonymous	size=2,has=false,map=2,get=b
+c10_61	61.0	istest	size=2,has=false,map=2,get=b
+c11_61	61.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_61	61.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_61	61.0	anonymous	retain=true:0,remove=true:1
+c12_61	61.0	istest	retain=true:0,remove=true:1
+c13_61	61.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_61	61.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_61	61.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_61	61.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_61	61.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_61	61.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_61	61.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_61	61.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_61	61.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_61	61.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_61	61.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_61	61.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_61	61.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_61	61.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_61	61.0	anonymous	ok
+d02_61	61.0	istest	after:ok
+d03_61	61.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_61	61.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_61	61.0	anonymous	ok
+d04_61	61.0	istest	after:ok
+d05_61	61.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_61	61.0	istest	Expected: 0.0, Actual: -0.0
+d06_61	61.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_61	61.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_61	61.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_61	61.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_63	63.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_63	63.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_63	63.0	anonymous	dbl=false,list=false,ctl=true
+c02_63	63.0	istest	dbl=false,list=false,ctl=true
+c03_63	63.0	anonymous	list=false,ctl=true
+c03_63	63.0	istest	list=false,ctl=true
+c04_63	63.0	anonymous	set=false,map=false,dbl=false
+c04_63	63.0	istest	set=false,map=false,dbl=false
+c05_63	63.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_63	63.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_63	63.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_63	63.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_63	63.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_63	63.0	istest	has=false,idx=-1,op=false,eq=false
+c08_63	63.0	anonymous	op=false,eq=false,sys=false
+c08_63	63.0	istest	op=false,eq=false,sys=false
+c09_63	63.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_63	63.0	istest	op=false,eq=false,has=false,idx=-1
+c10_63	63.0	anonymous	size=2,has=false,map=2,get=b
+c10_63	63.0	istest	size=2,has=false,map=2,get=b
+c11_63	63.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_63	63.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_63	63.0	anonymous	retain=true:0,remove=true:1
+c12_63	63.0	istest	retain=true:0,remove=true:1
+c13_63	63.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_63	63.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_63	63.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_63	63.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_63	63.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_63	63.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_63	63.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_63	63.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_63	63.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_63	63.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_63	63.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_63	63.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_63	63.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_63	63.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_63	63.0	anonymous	ok
+d02_63	63.0	istest	after:ok
+d03_63	63.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_63	63.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_63	63.0	anonymous	ok
+d04_63	63.0	istest	after:ok
+d05_63	63.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_63	63.0	istest	Expected: 0.0, Actual: -0.0
+d06_63	63.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_63	63.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_63	63.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_63	63.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_64	64.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_64	64.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_64	64.0	anonymous	dbl=false,list=false,ctl=true
+c02_64	64.0	istest	dbl=false,list=false,ctl=true
+c03_64	64.0	anonymous	list=false,ctl=true
+c03_64	64.0	istest	list=false,ctl=true
+c04_64	64.0	anonymous	set=false,map=false,dbl=false
+c04_64	64.0	istest	set=false,map=false,dbl=false
+c05_64	64.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_64	64.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_64	64.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_64	64.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_64	64.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_64	64.0	istest	has=false,idx=-1,op=false,eq=false
+c08_64	64.0	anonymous	op=false,eq=false,sys=false
+c08_64	64.0	istest	op=false,eq=false,sys=false
+c09_64	64.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_64	64.0	istest	op=false,eq=false,has=false,idx=-1
+c10_64	64.0	anonymous	size=2,has=false,map=2,get=b
+c10_64	64.0	istest	size=2,has=false,map=2,get=b
+c11_64	64.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_64	64.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_64	64.0	anonymous	retain=true:0,remove=true:1
+c12_64	64.0	istest	retain=true:0,remove=true:1
+c13_64	64.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_64	64.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_64	64.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_64	64.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_64	64.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_64	64.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_64	64.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_64	64.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_64	64.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_64	64.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_64	64.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_64	64.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_64	64.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_64	64.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_64	64.0	anonymous	ok
+d02_64	64.0	istest	after:ok
+d03_64	64.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_64	64.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_64	64.0	anonymous	ok
+d04_64	64.0	istest	after:ok
+d05_64	64.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_64	64.0	istest	Expected: 0.0, Actual: -0.0
+d06_64	64.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_64	64.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_64	64.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_64	64.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_65	65.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_65	65.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_65	65.0	anonymous	dbl=false,list=false,ctl=true
+c02_65	65.0	istest	dbl=false,list=false,ctl=true
+c03_65	65.0	anonymous	list=false,ctl=true
+c03_65	65.0	istest	list=false,ctl=true
+c04_65	65.0	anonymous	set=false,map=false,dbl=false
+c04_65	65.0	istest	set=false,map=false,dbl=false
+c05_65	65.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_65	65.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_65	65.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_65	65.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_65	65.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_65	65.0	istest	has=false,idx=-1,op=false,eq=false
+c08_65	65.0	anonymous	op=false,eq=false,sys=false
+c08_65	65.0	istest	op=false,eq=false,sys=false
+c09_65	65.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_65	65.0	istest	op=false,eq=false,has=false,idx=-1
+c10_65	65.0	anonymous	size=2,has=false,map=2,get=b
+c10_65	65.0	istest	size=2,has=false,map=2,get=b
+c11_65	65.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_65	65.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_65	65.0	anonymous	retain=true:0,remove=true:1
+c12_65	65.0	istest	retain=true:0,remove=true:1
+c13_65	65.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_65	65.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_65	65.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_65	65.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_65	65.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_65	65.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_65	65.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_65	65.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_65	65.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_65	65.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_65	65.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_65	65.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_65	65.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_65	65.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_65	65.0	anonymous	ok
+d02_65	65.0	istest	after:ok
+d03_65	65.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_65	65.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_65	65.0	anonymous	ok
+d04_65	65.0	istest	after:ok
+d05_65	65.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_65	65.0	istest	Expected: 0.0, Actual: -0.0
+d06_65	65.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_65	65.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_65	65.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_65	65.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_66	66.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_66	66.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_66	66.0	anonymous	dbl=false,list=false,ctl=true
+c02_66	66.0	istest	dbl=false,list=false,ctl=true
+c03_66	66.0	anonymous	list=false,ctl=true
+c03_66	66.0	istest	list=false,ctl=true
+c04_66	66.0	anonymous	set=false,map=false,dbl=false
+c04_66	66.0	istest	set=false,map=false,dbl=false
+c05_66	66.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_66	66.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_66	66.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_66	66.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_66	66.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_66	66.0	istest	has=false,idx=-1,op=false,eq=false
+c08_66	66.0	anonymous	op=false,eq=false,sys=false
+c08_66	66.0	istest	op=false,eq=false,sys=false
+c09_66	66.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_66	66.0	istest	op=false,eq=false,has=false,idx=-1
+c10_66	66.0	anonymous	size=2,has=false,map=2,get=b
+c10_66	66.0	istest	size=2,has=false,map=2,get=b
+c11_66	66.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_66	66.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_66	66.0	anonymous	retain=true:0,remove=true:1
+c12_66	66.0	istest	retain=true:0,remove=true:1
+c13_66	66.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_66	66.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_66	66.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_66	66.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_66	66.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_66	66.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_66	66.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_66	66.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_66	66.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_66	66.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_66	66.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_66	66.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_66	66.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_66	66.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_66	66.0	anonymous	ok
+d02_66	66.0	istest	after:ok
+d03_66	66.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_66	66.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_66	66.0	anonymous	ok
+d04_66	66.0	istest	after:ok
+d05_66	66.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_66	66.0	istest	Expected: 0.0, Actual: -0.0
+d06_66	66.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_66	66.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_66	66.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_66	66.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}
+c01_68	68.0	anonymous	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c01_68	68.0	istest	meq=false,rev=false,sys=false,op=false,ctl=true,sysctl=true
+c02_68	68.0	anonymous	dbl=false,list=false,ctl=true
+c02_68	68.0	istest	dbl=false,list=false,ctl=true
+c03_68	68.0	anonymous	list=false,ctl=true
+c03_68	68.0	istest	list=false,ctl=true
+c04_68	68.0	anonymous	set=false,map=false,dbl=false
+c04_68	68.0	istest	set=false,map=false,dbl=false
+c05_68	68.0	anonymous	add=true,size=2,has=true,rm=true,after=1
+c05_68	68.0	istest	add=true,size=2,has=true,rm=true,after=1
+c06_68	68.0	anonymous	size=2,get=b,has=true,rm=b,after=1
+c06_68	68.0	istest	size=2,get=b,has=true,rm=b,after=1
+c07_68	68.0	anonymous	has=false,idx=-1,op=false,eq=false
+c07_68	68.0	istest	has=false,idx=-1,op=false,eq=false
+c08_68	68.0	anonymous	op=false,eq=false,sys=false
+c08_68	68.0	istest	op=false,eq=false,sys=false
+c09_68	68.0	anonymous	op=false,eq=false,has=false,idx=-1
+c09_68	68.0	istest	op=false,eq=false,has=false,idx=-1
+c10_68	68.0	anonymous	size=2,has=false,map=2,get=b
+c10_68	68.0	istest	size=2,has=false,map=2,get=b
+c11_68	68.0	anonymous	op=false,eq=false,all=false,allL=true,ctor=2
+c11_68	68.0	istest	op=false,eq=false,all=false,allL=true,ctor=2
+c12_68	68.0	anonymous	retain=true:0,remove=true:1
+c12_68	68.0	istest	retain=true:0,remove=true:1
+c13_68	68.0	anonymous	vop=false,veq=false,kop=false,keq=false
+c13_68	68.0	istest	vop=false,veq=false,kop=false,keq=false
+c14_68	68.0	anonymous	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c14_68	68.0	istest	(-0.0, -0.0, 0.0, 0.0, 1.0)|(-0.0, -0.0, 0.0, 0.0)
+c15_68	68.0	anonymous	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c15_68	68.0	istest	min=-0.0,max=0.0,sortbn=(-0.0, 0.0),sortcn=(-0.0, 0.0)
+c17_68	68.0	anonymous	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c17_68	68.0	istest	(-0.0, 0.0)|[-0.0,0.0]|-0.0|(-0.0, 0.0)
+c18_68	68.0	anonymous	(-0.0, 0.0)|-0.0|false|false
+c18_68	68.0	istest	(-0.0, 0.0)|-0.0|false|false
+c19_68	68.0	anonymous	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+c19_68	68.0	istest	{-0.0, 0.0}|{-0.0=a, 0.0=b}|[-0.0,0.0]
+d01_68	68.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d01_68	68.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d02_68	68.0	anonymous	ok
+d02_68	68.0	istest	after:ok
+d03_68	68.0	anonymous	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d03_68	68.0	istest	Expected: (0.0, 1.0), Actual: (-0.0, 1.0)
+d04_68	68.0	anonymous	ok
+d04_68	68.0	istest	after:ok
+d05_68	68.0	anonymous	Expected: 0.0, Actual: -0.0
+d05_68	68.0	istest	Expected: 0.0, Actual: -0.0
+d06_68	68.0	anonymous	Expected: {0.0}, Actual: {-0.0}
+d06_68	68.0	istest	Expected: {0.0}, Actual: {-0.0}
+d07_68	68.0	anonymous	Expected: {k=0.0}, Actual: {k=-0.0}
+d07_68	68.0	istest	Expected: {k=0.0}, Actual: {k=-0.0}

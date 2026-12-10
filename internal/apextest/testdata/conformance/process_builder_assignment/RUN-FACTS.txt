@@ -1,0 +1,4 @@
+Captured on 2026-12-06 in a Developer scratch org.
+Added all missing source APIs between 50.0 and 68.0. Existing 62.0 and 67.0 rows are the baseline.
+Deployed the existing Lead assignment rule, queue and two flows.
+Ran FernLeadTest.probe and the anonymous FernLead.run call using classes compiled at each recorded API.

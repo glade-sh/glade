@@ -1,0 +1,7 @@
+api	case	remoting_success	job_type	job_status	accounts
+50.0	success	true	Queueable	Completed	D-action,Q-seesAction=1
+50.0	failure	true	Queueable	Failed	D-action
+62.0	success	true	Queueable	Completed	D-action,Q-seesAction=1
+62.0	failure	true	Queueable	Failed	D-action
+68.0	success	true	Queueable	Completed	D-action,Q-seesAction=1
+68.0	failure	true	Queueable	Failed	D-action

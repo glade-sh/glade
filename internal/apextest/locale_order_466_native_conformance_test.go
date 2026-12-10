@@ -20,7 +20,7 @@ func TestLocaleOrder466NativeConformance(t *testing.T) {
 		return string(data)
 	}
 	lines := strings.Split(strings.TrimSpace(read("org.tsv")), "\n")
-	if len(lines) != 25 || lines[0] != "locale\tapi\troute\torder" {
+	if len(lines) != 1+12*len(nativeAPIs50Through68()) || lines[0] != "locale\tapi\troute\torder" {
 		t.Fatal("incomplete native capture")
 	}
 	rows := make(map[string]string)
@@ -37,13 +37,21 @@ func TestLocaleOrder466NativeConformance(t *testing.T) {
 	}
 	locales := []string{"de_DE", "sv_SE", "ja_JP", "fr_FR", "es_ES", "en_US"}
 	payload := regexp.MustCompile(`(de_DE|sv_SE|ja_JP|fr_FR|es_ES|en_US):([0-9,]+)`)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
-			name := "LocaleCapture" + api[:2]
+			capturedAPI := "62.0"
+			if api == "67.0" {
+				capturedAPI = api
+			}
+			name := "LocaleCapture" + capturedAPI[:2]
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 			for _, suffix := range []string{".cls", ".cls-meta.xml"} {
-				writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+suffix), read(name+suffix))
+				body := read(name + suffix)
+				if suffix == ".cls-meta.xml" {
+					body = strings.ReplaceAll(body, capturedAPI, api)
+				}
+				writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+suffix), body)
 			}
 			index := loadTestIndex(t, root)
 			run := Run(index, Options{SelectedClasses: []string{name}, NoDiskCache: true, Parallelism: 1})

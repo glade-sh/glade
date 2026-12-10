@@ -400,3 +400,9 @@ func TestSOQLQuotedNumericNativeAssignment(t *testing.T) {
 		}
 	}
 }
+
+// These saved probes insert their Account before executing the query.
+// The native capture deployed the permission set without assigning it.
+func TestAccountInsertErrorsBeforeSavedQueries(t *testing.T) {
+	replaySavedObservationMessages(t, "soql_quoted_numeric", "account-insert-errors.tsv", "QuotedNumericProbeTest", 8)
+}

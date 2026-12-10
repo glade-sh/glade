@@ -9,3 +9,88 @@ acyclic	59.0	browser	accepted	rgb(17, 34, 51)
 cycle	59.0	browser	accepted	rgb(17, 34, 51)
 acyclic	67.0	browser	accepted	rgb(17, 34, 51)
 cycle	67.0	browser	accepted	rgb(17, 34, 51)
+acyclic	50.0	deploy	accepted	deployed
+cycle	50.0	deploy	accepted	deployed
+missing	50.0	deploy	rejected	No MODULE named
+acyclic	51.0	deploy	accepted	deployed
+cycle	51.0	deploy	accepted	deployed
+missing	51.0	deploy	rejected	No MODULE named
+acyclic	52.0	deploy	accepted	deployed
+cycle	52.0	deploy	accepted	deployed
+missing	52.0	deploy	rejected	No MODULE named
+acyclic	53.0	deploy	accepted	deployed
+cycle	53.0	deploy	accepted	deployed
+missing	53.0	deploy	rejected	No MODULE named
+acyclic	54.0	deploy	accepted	deployed
+cycle	54.0	deploy	accepted	deployed
+missing	54.0	deploy	rejected	No MODULE named
+acyclic	55.0	deploy	accepted	deployed
+cycle	55.0	deploy	accepted	deployed
+missing	55.0	deploy	rejected	No MODULE named
+acyclic	56.0	deploy	accepted	deployed
+cycle	56.0	deploy	accepted	deployed
+missing	56.0	deploy	rejected	No MODULE named
+acyclic	57.0	deploy	accepted	deployed
+cycle	57.0	deploy	accepted	deployed
+missing	57.0	deploy	rejected	No MODULE named
+acyclic	58.0	deploy	accepted	deployed
+cycle	58.0	deploy	accepted	deployed
+missing	58.0	deploy	rejected	No MODULE named
+acyclic	60.0	deploy	accepted	deployed
+cycle	60.0	deploy	accepted	deployed
+missing	60.0	deploy	rejected	No MODULE named
+acyclic	61.0	deploy	accepted	deployed
+cycle	61.0	deploy	accepted	deployed
+missing	61.0	deploy	rejected	No MODULE named
+acyclic	62.0	deploy	accepted	deployed
+cycle	62.0	deploy	accepted	deployed
+missing	62.0	deploy	rejected	No MODULE named
+acyclic	63.0	deploy	accepted	deployed
+cycle	63.0	deploy	accepted	deployed
+missing	63.0	deploy	rejected	No MODULE named
+acyclic	64.0	deploy	accepted	deployed
+cycle	64.0	deploy	accepted	deployed
+missing	64.0	deploy	rejected	No MODULE named
+acyclic	65.0	deploy	accepted	deployed
+cycle	65.0	deploy	accepted	deployed
+missing	65.0	deploy	rejected	No MODULE named
+acyclic	66.0	deploy	accepted	deployed
+cycle	66.0	deploy	accepted	deployed
+missing	66.0	deploy	rejected	No MODULE named
+acyclic	68.0	deploy	accepted	deployed
+cycle	68.0	deploy	accepted	deployed
+missing	68.0	deploy	rejected	No MODULE named
+acyclic	50.0	browser	accepted	rgb(17, 34, 51)
+cycle	50.0	browser	accepted	rgb(17, 34, 51)
+acyclic	51.0	browser	accepted	rgb(17, 34, 51)
+cycle	51.0	browser	accepted	rgb(17, 34, 51)
+acyclic	52.0	browser	accepted	rgb(17, 34, 51)
+cycle	52.0	browser	accepted	rgb(17, 34, 51)
+acyclic	53.0	browser	accepted	rgb(17, 34, 51)
+cycle	53.0	browser	accepted	rgb(17, 34, 51)
+acyclic	54.0	browser	accepted	rgb(17, 34, 51)
+cycle	54.0	browser	accepted	rgb(17, 34, 51)
+acyclic	55.0	browser	accepted	rgb(17, 34, 51)
+cycle	55.0	browser	accepted	rgb(17, 34, 51)
+acyclic	56.0	browser	accepted	rgb(17, 34, 51)
+cycle	56.0	browser	accepted	rgb(17, 34, 51)
+acyclic	57.0	browser	accepted	rgb(17, 34, 51)
+cycle	57.0	browser	accepted	rgb(17, 34, 51)
+acyclic	58.0	browser	accepted	rgb(17, 34, 51)
+cycle	58.0	browser	accepted	rgb(17, 34, 51)
+acyclic	60.0	browser	accepted	rgb(17, 34, 51)
+cycle	60.0	browser	accepted	rgb(17, 34, 51)
+acyclic	61.0	browser	accepted	rgb(17, 34, 51)
+cycle	61.0	browser	accepted	rgb(17, 34, 51)
+acyclic	62.0	browser	accepted	rgb(17, 34, 51)
+cycle	62.0	browser	accepted	rgb(17, 34, 51)
+acyclic	63.0	browser	accepted	rgb(17, 34, 51)
+cycle	63.0	browser	accepted	rgb(17, 34, 51)
+acyclic	64.0	browser	accepted	rgb(17, 34, 51)
+cycle	64.0	browser	accepted	rgb(17, 34, 51)
+acyclic	65.0	browser	accepted	rgb(17, 34, 51)
+cycle	65.0	browser	accepted	rgb(17, 34, 51)
+acyclic	66.0	browser	accepted	rgb(17, 34, 51)
+cycle	66.0	browser	accepted	rgb(17, 34, 51)
+acyclic	68.0	browser	accepted	rgb(17, 34, 51)
+cycle	68.0	browser	accepted	rgb(17, 34, 51)

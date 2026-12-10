@@ -1,0 +1,96 @@
+api	route	method	message	outcome
+50.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+50.0	@IsTest	probe		Pass
+50.0	@IsTest	catchLock		Pass
+50.0	@IsTest	unlockList		Pass
+50.0	@IsTest	checkLock		Pass
+51.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+51.0	@IsTest	probe		Pass
+51.0	@IsTest	catchLock		Pass
+51.0	@IsTest	lockLead		Pass
+51.0	@IsTest	lockContact		Pass
+52.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+52.0	@IsTest	probe		Pass
+52.0	@IsTest	catchLock		Pass
+52.0	@IsTest	lockLead		Pass
+52.0	@IsTest	lockContact		Pass
+53.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+53.0	@IsTest	probe		Pass
+53.0	@IsTest	catchLock		Pass
+53.0	@IsTest	lockLead		Pass
+53.0	@IsTest	lockContact		Pass
+54.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+54.0	@IsTest	probe		Pass
+54.0	@IsTest	catchLock		Pass
+54.0	@IsTest	lockLead		Pass
+54.0	@IsTest	lockContact		Pass
+55.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+55.0	@IsTest	probe		Pass
+55.0	@IsTest	catchLock		Pass
+55.0	@IsTest	lockLead		Pass
+55.0	@IsTest	lockContact		Pass
+56.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+56.0	@IsTest	probe		Pass
+56.0	@IsTest	catchLock		Pass
+56.0	@IsTest	lockLead		Pass
+56.0	@IsTest	lockContact		Pass
+57.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+57.0	@IsTest	probe		Pass
+57.0	@IsTest	catchLock		Pass
+57.0	@IsTest	lockLead		Pass
+57.0	@IsTest	lockContact		Pass
+58.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+58.0	@IsTest	probe		Pass
+58.0	@IsTest	catchLock		Pass
+58.0	@IsTest	lockLead		Pass
+58.0	@IsTest	lockContact		Pass
+59.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+59.0	@IsTest	probe		Pass
+59.0	@IsTest	catchLock		Pass
+59.0	@IsTest	lockLead		Pass
+59.0	@IsTest	lockContact		Pass
+60.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+60.0	@IsTest	probe		Pass
+60.0	@IsTest	catchLock		Pass
+60.0	@IsTest	lockLead		Pass
+60.0	@IsTest	lockContact		Pass
+61.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+61.0	@IsTest	probe		Pass
+61.0	@IsTest	catchLock		Pass
+61.0	@IsTest	lockLead		Pass
+61.0	@IsTest	lockContact		Pass
+62.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+62.0	@IsTest	probe		Pass
+62.0	@IsTest	catchLock		Pass
+62.0	@IsTest	unlockList		Pass
+62.0	@IsTest	checkLock		Pass
+63.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+63.0	@IsTest	probe		Pass
+63.0	@IsTest	catchLock		Pass
+63.0	@IsTest	lockLead		Pass
+63.0	@IsTest	lockContact		Pass
+64.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+64.0	@IsTest	probe		Pass
+64.0	@IsTest	catchLock		Pass
+64.0	@IsTest	lockLead		Pass
+64.0	@IsTest	lockContact		Pass
+65.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+65.0	@IsTest	probe		Pass
+65.0	@IsTest	catchLock		Pass
+65.0	@IsTest	lockLead		Pass
+65.0	@IsTest	lockContact		Pass
+66.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+66.0	@IsTest	probe		Pass
+66.0	@IsTest	catchLock		Pass
+66.0	@IsTest	lockLead		Pass
+66.0	@IsTest	lockContact		Pass
+67.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+67.0	@IsTest	probe		Pass
+67.0	@IsTest	catchLock		Pass
+67.0	@IsTest	unlockList		Pass
+67.0	@IsTest	checkLock		Pass
+68.0	@IsTest	captureAdmin	System.AssertException: Assertion Failed: MUTATE_ROWS|update=true:NONE;delete=true:NONE;upsert=true:NONE;	Fail
+68.0	@IsTest	probe		Pass
+68.0	@IsTest	catchLock		Pass
+68.0	@IsTest	unlockList		Pass
+68.0	@IsTest	checkLock		Pass

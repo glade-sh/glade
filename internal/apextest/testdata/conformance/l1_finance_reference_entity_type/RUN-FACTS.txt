@@ -1,0 +1,1 @@
+2026-12-06. The Developer scratch shape was measured on both routes at all added APIs. MultiCurrency was then enabled and verified on Account before repeating both Finance routes at the added APIs. The EnableSetPasswordInApi-only shape remains uncaptured at the added APIs.

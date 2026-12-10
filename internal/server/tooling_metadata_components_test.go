@@ -107,6 +107,39 @@ func TestToolingSourceMetadataComponentsReadQueryAndDescribe(t *testing.T) {
 	}
 }
 
+func TestLegacyObjectUsesMetadataComponentName(t *testing.T) {
+	root := t.TempDir()
+	writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"68.0"}`)
+	writeServerTestFile(t, filepath.Join(root, "force-app", "objects", "Account.object"), `<CustomObject><label>Account</label></CustomObject>`)
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewSourceMetadataFromProject(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := testOrg()
+	handler := NewWithSource(&org, source)
+	query := "SELECT DeveloperName, FullName FROM CustomObject WHERE DeveloperName = 'Account'"
+	for _, tc := range []struct {
+		name string
+		path string
+		want string
+	}{
+		{"Metadata", "/metadata/components/CustomObject/Account", `"fullName":"Account"`},
+		{"Tooling", "/tooling/query?q=" + url.QueryEscape(query), `"FullName":"Account"`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			response := httptest.NewRecorder()
+			handler.ServeHTTP(response, httptest.NewRequest(http.MethodGet, serverTestDataPath+tc.path, nil))
+			if response.Code != http.StatusOK || !strings.Contains(response.Body.String(), tc.want) {
+				t.Fatalf("status = %d, body = %s, want %s", response.Code, response.Body, tc.want)
+			}
+		})
+	}
+}
+
 func TestToolingSourceMetadataUsesVisualforceSidecarVersionAndFallback(t *testing.T) {
 	root := filepath.Join(".testdata-generated", strings.NewReplacer("/", "_", " ", "_").Replace(t.Name()))
 	if err := os.RemoveAll(root); err != nil {

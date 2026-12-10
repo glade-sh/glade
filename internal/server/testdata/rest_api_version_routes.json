@@ -595,6 +595,7 @@
   },
   {
    "id": "rest_tooling_query_apexclass",
+      "localVersions": ["59.0", "64.0"],
    "path": "/services/data/v%s/tooling/query?q=SELECT+Id+FROM+ApexClass+LIMIT+1",
    "owner": "REST resource body shapes vs native rows",
    "native": {

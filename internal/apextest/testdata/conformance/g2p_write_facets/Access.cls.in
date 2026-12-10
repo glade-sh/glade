@@ -1,0 +1,335 @@
+@IsTest private class CLASSNAME {
+static User restrictedUser() {
+    Id prof=[SELECT Id FROM Profile WHERE Name='Minimum Access - Salesforce' LIMIT 1].Id;
+    return new User(Username='g2facet'+Crypto.getRandomLong()+'@example.invalid',Alias='g2facet',Email='g2@example.invalid',LastName='G2',ProfileId=prof,
+        TimeZoneSidKey='America/Los_Angeles',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US');
+}
+@IsTest static void probeAccount(){
+Map<String,Object> result = new Map<String,Object>();
+String kind = 'Account';
+User actor = restrictedUser();
+Id adminId = UserInfo.getUserId();
+System.runAs(new User(Id=adminId)) {
+    insert actor;
+    PermissionSet perm = new PermissionSet(Name='G2FacetGrant',Label='G2FacetGrant');
+    insert perm;
+    for (String grant : new List<String>{'all','create-edit','edit','read'}) {
+        try {
+            insert new ObjectPermissions(ParentId=perm.Id,SobjectType=kind,PermissionsRead=true,
+                PermissionsCreate=grant=='all' || grant=='create-edit',
+                PermissionsEdit=grant!='read',PermissionsDelete=grant=='all');
+            result.put(grant,'granted');
+            break;
+        } catch(DmlException problem) {
+            result.put(grant,String.valueOf(problem.getDmlStatusCode(0))+'|'+problem.getDmlMessage(0));
+        }
+    }
+    insert new PermissionSetAssignment(PermissionSetId=perm.Id,AssigneeId=actor.Id);
+}
+Id target;
+try {
+    if(kind=='Account') {
+        Account seeded = new Account(Name='G2 Seed',OwnerId=actor.Id);
+        insert seeded;
+        target=seeded.Id;
+    } else if(kind=='ContentDocument') {
+        ContentVersion cv = new ContentVersion(Title='G2 Seed', PathOnClient='g2.txt', VersionData=Blob.valueOf('G2'));
+        insert cv;
+        target=[SELECT ContentDocumentId FROM ContentVersion WHERE Id=:cv.Id].ContentDocumentId;
+    } else if(kind=='BusinessHours') {
+        target=[SELECT Id FROM BusinessHours WHERE IsDefault=true LIMIT 1].Id;
+    } else if(kind=='ServiceResource') {
+        SObject seeded = Schema.getGlobalDescribe().get(kind).newSObject();
+        seeded.put('Name','G2 Seed');
+        seeded.put('RelatedRecordId',actor.Id);
+        insert seeded;
+        target=(Id)seeded.get('Id');
+    }
+    result.put('seed', target==null?'none':'present');
+} catch(Exception problem) {
+    result.put('seed',problem.getTypeName()+'|'+problem.getMessage());
+}
+System.runAs(actor) {
+    Schema.SObjectType typ=Schema.getGlobalDescribe().get(kind);
+    if (typ==null) {
+        result.put('object','absent');
+    } else {
+        Schema.DescribeSObjectResult ds=typ.getDescribe();
+        result.put('object',new List<Boolean>{ds.isCreateable(),ds.isUpdateable(),ds.isDeletable()});
+        String fieldName=kind=='ContentDocument'?'Title':'Name';
+        Schema.SObjectField sfld=ds.fields.getMap().get(fieldName);
+        if (sfld!=null) {
+            Schema.DescribeFieldResult field=sfld.getDescribe();
+            result.put('field',new List<Boolean>{field.isAccessible(),field.isCreateable(),field.isUpdateable()});
+        } else { result.put('field','absent'); }
+        SObject row=typ.newSObject();
+        try { row.put(fieldName,'G2 Write'); } catch(Exception e){ result.put('set',e.getTypeName()+'|'+e.getMessage()); }
+        try {
+            SObjectAccessDecision dec=Security.stripInaccessible(AccessType.CREATABLE,new List<SObject>{row});
+            result.put('strip',new List<Object>{dec.getRecords().size(),dec.getRemovedFields()});
+        } catch(Exception e){result.put('strip',e.getTypeName()+'|'+e.getMessage());}
+        try {
+            Database.SaveResult sr=Database.insert(row,false,AccessLevel.USER_MODE);
+            if(sr.isSuccess()) {result.put('insert','saved');}
+            else {List<String> errors=new List<String>();for(Database.Error de:sr.getErrors()){errors.add(String.valueOf(de.getStatusCode())+'|'+de.getMessage());}result.put('insert',errors);}
+        } catch(Exception e){result.put('insert',e.getTypeName()+'|'+e.getMessage());}
+    }
+    if (target!=null) {
+        try {
+            Id uid=UserInfo.getUserId();
+            List<UserRecordAccess> rights=[SELECT RecordId,HasReadAccess,HasEditAccess,HasDeleteAccess FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:target];
+            if (rights.isEmpty()) {result.put('ura','no-row');}
+            else {result.put('ura',new List<Boolean>{rights[0].HasReadAccess,rights[0].HasEditAccess,rights[0].HasDeleteAccess});}
+        } catch(Exception e){result.put('ura',e.getTypeName()+'|'+e.getMessage());}
+    }
+}
+System.assert(false,'G2P021|'+JSON.serialize(result));
+
+}
+@IsTest static void probeBusinessHours(){
+Map<String,Object> result = new Map<String,Object>();
+String kind = 'BusinessHours';
+User actor = restrictedUser();
+Id adminId = UserInfo.getUserId();
+System.runAs(new User(Id=adminId)) {
+    insert actor;
+    PermissionSet perm = new PermissionSet(Name='G2FacetGrant',Label='G2FacetGrant');
+    insert perm;
+    for (String grant : new List<String>{'all','create-edit','edit','read'}) {
+        try {
+            insert new ObjectPermissions(ParentId=perm.Id,SobjectType=kind,PermissionsRead=true,
+                PermissionsCreate=grant=='all' || grant=='create-edit',
+                PermissionsEdit=grant!='read',PermissionsDelete=grant=='all');
+            result.put(grant,'granted');
+            break;
+        } catch(DmlException problem) {
+            result.put(grant,String.valueOf(problem.getDmlStatusCode(0))+'|'+problem.getDmlMessage(0));
+        }
+    }
+    insert new PermissionSetAssignment(PermissionSetId=perm.Id,AssigneeId=actor.Id);
+}
+Id target;
+try {
+    if(kind=='Account') {
+        Account seeded = new Account(Name='G2 Seed',OwnerId=actor.Id);
+        insert seeded;
+        target=seeded.Id;
+    } else if(kind=='ContentDocument') {
+        ContentVersion cv = new ContentVersion(Title='G2 Seed', PathOnClient='g2.txt', VersionData=Blob.valueOf('G2'));
+        insert cv;
+        target=[SELECT ContentDocumentId FROM ContentVersion WHERE Id=:cv.Id].ContentDocumentId;
+    } else if(kind=='BusinessHours') {
+        target=[SELECT Id FROM BusinessHours WHERE IsDefault=true LIMIT 1].Id;
+    } else if(kind=='ServiceResource') {
+        SObject seeded = Schema.getGlobalDescribe().get(kind).newSObject();
+        seeded.put('Name','G2 Seed');
+        seeded.put('RelatedRecordId',actor.Id);
+        insert seeded;
+        target=(Id)seeded.get('Id');
+    }
+    result.put('seed', target==null?'none':'present');
+} catch(Exception problem) {
+    result.put('seed',problem.getTypeName()+'|'+problem.getMessage());
+}
+System.runAs(actor) {
+    Schema.SObjectType typ=Schema.getGlobalDescribe().get(kind);
+    if (typ==null) {
+        result.put('object','absent');
+    } else {
+        Schema.DescribeSObjectResult ds=typ.getDescribe();
+        result.put('object',new List<Boolean>{ds.isCreateable(),ds.isUpdateable(),ds.isDeletable()});
+        String fieldName=kind=='ContentDocument'?'Title':'Name';
+        Schema.SObjectField sfld=ds.fields.getMap().get(fieldName);
+        if (sfld!=null) {
+            Schema.DescribeFieldResult field=sfld.getDescribe();
+            result.put('field',new List<Boolean>{field.isAccessible(),field.isCreateable(),field.isUpdateable()});
+        } else { result.put('field','absent'); }
+        SObject row=typ.newSObject();
+        try { row.put(fieldName,'G2 Write'); } catch(Exception e){ result.put('set',e.getTypeName()+'|'+e.getMessage()); }
+        try {
+            SObjectAccessDecision dec=Security.stripInaccessible(AccessType.CREATABLE,new List<SObject>{row});
+            result.put('strip',new List<Object>{dec.getRecords().size(),dec.getRemovedFields()});
+        } catch(Exception e){result.put('strip',e.getTypeName()+'|'+e.getMessage());}
+        try {
+            Database.SaveResult sr=Database.insert(row,false,AccessLevel.USER_MODE);
+            if(sr.isSuccess()) {result.put('insert','saved');}
+            else {List<String> errors=new List<String>();for(Database.Error de:sr.getErrors()){errors.add(String.valueOf(de.getStatusCode())+'|'+de.getMessage());}result.put('insert',errors);}
+        } catch(Exception e){result.put('insert',e.getTypeName()+'|'+e.getMessage());}
+    }
+    if (target!=null) {
+        try {
+            Id uid=UserInfo.getUserId();
+            List<UserRecordAccess> rights=[SELECT RecordId,HasReadAccess,HasEditAccess,HasDeleteAccess FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:target];
+            if (rights.isEmpty()) {result.put('ura','no-row');}
+            else {result.put('ura',new List<Boolean>{rights[0].HasReadAccess,rights[0].HasEditAccess,rights[0].HasDeleteAccess});}
+        } catch(Exception e){result.put('ura',e.getTypeName()+'|'+e.getMessage());}
+    }
+}
+System.assert(false,'G2P021|'+JSON.serialize(result));
+
+}
+@IsTest static void probeContentDocument(){
+Map<String,Object> result = new Map<String,Object>();
+String kind = 'ContentDocument';
+User actor = restrictedUser();
+Id adminId = UserInfo.getUserId();
+System.runAs(new User(Id=adminId)) {
+    insert actor;
+    PermissionSet perm = new PermissionSet(Name='G2FacetGrant',Label='G2FacetGrant');
+    insert perm;
+    for (String grant : new List<String>{'all','create-edit','edit','read'}) {
+        try {
+            insert new ObjectPermissions(ParentId=perm.Id,SobjectType=kind,PermissionsRead=true,
+                PermissionsCreate=grant=='all' || grant=='create-edit',
+                PermissionsEdit=grant!='read',PermissionsDelete=grant=='all');
+            result.put(grant,'granted');
+            break;
+        } catch(DmlException problem) {
+            result.put(grant,String.valueOf(problem.getDmlStatusCode(0))+'|'+problem.getDmlMessage(0));
+        }
+    }
+    insert new PermissionSetAssignment(PermissionSetId=perm.Id,AssigneeId=actor.Id);
+}
+Id target;
+try {
+    if(kind=='Account') {
+        Account seeded = new Account(Name='G2 Seed',OwnerId=actor.Id);
+        insert seeded;
+        target=seeded.Id;
+    } else if(kind=='ContentDocument') {
+        ContentVersion cv = new ContentVersion(Title='G2 Seed', PathOnClient='g2.txt', VersionData=Blob.valueOf('G2'));
+        insert cv;
+        target=[SELECT ContentDocumentId FROM ContentVersion WHERE Id=:cv.Id].ContentDocumentId;
+    } else if(kind=='BusinessHours') {
+        target=[SELECT Id FROM BusinessHours WHERE IsDefault=true LIMIT 1].Id;
+    } else if(kind=='ServiceResource') {
+        SObject seeded = Schema.getGlobalDescribe().get(kind).newSObject();
+        seeded.put('Name','G2 Seed');
+        seeded.put('RelatedRecordId',actor.Id);
+        insert seeded;
+        target=(Id)seeded.get('Id');
+    }
+    result.put('seed', target==null?'none':'present');
+} catch(Exception problem) {
+    result.put('seed',problem.getTypeName()+'|'+problem.getMessage());
+}
+System.runAs(actor) {
+    Schema.SObjectType typ=Schema.getGlobalDescribe().get(kind);
+    if (typ==null) {
+        result.put('object','absent');
+    } else {
+        Schema.DescribeSObjectResult ds=typ.getDescribe();
+        result.put('object',new List<Boolean>{ds.isCreateable(),ds.isUpdateable(),ds.isDeletable()});
+        String fieldName=kind=='ContentDocument'?'Title':'Name';
+        Schema.SObjectField sfld=ds.fields.getMap().get(fieldName);
+        if (sfld!=null) {
+            Schema.DescribeFieldResult field=sfld.getDescribe();
+            result.put('field',new List<Boolean>{field.isAccessible(),field.isCreateable(),field.isUpdateable()});
+        } else { result.put('field','absent'); }
+        SObject row=typ.newSObject();
+        try { row.put(fieldName,'G2 Write'); } catch(Exception e){ result.put('set',e.getTypeName()+'|'+e.getMessage()); }
+        try {
+            SObjectAccessDecision dec=Security.stripInaccessible(AccessType.CREATABLE,new List<SObject>{row});
+            result.put('strip',new List<Object>{dec.getRecords().size(),dec.getRemovedFields()});
+        } catch(Exception e){result.put('strip',e.getTypeName()+'|'+e.getMessage());}
+        try {
+            Database.SaveResult sr=Database.insert(row,false,AccessLevel.USER_MODE);
+            if(sr.isSuccess()) {result.put('insert','saved');}
+            else {List<String> errors=new List<String>();for(Database.Error de:sr.getErrors()){errors.add(String.valueOf(de.getStatusCode())+'|'+de.getMessage());}result.put('insert',errors);}
+        } catch(Exception e){result.put('insert',e.getTypeName()+'|'+e.getMessage());}
+    }
+    if (target!=null) {
+        try {
+            Id uid=UserInfo.getUserId();
+            List<UserRecordAccess> rights=[SELECT RecordId,HasReadAccess,HasEditAccess,HasDeleteAccess FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:target];
+            if (rights.isEmpty()) {result.put('ura','no-row');}
+            else {result.put('ura',new List<Boolean>{rights[0].HasReadAccess,rights[0].HasEditAccess,rights[0].HasDeleteAccess});}
+        } catch(Exception e){result.put('ura',e.getTypeName()+'|'+e.getMessage());}
+    }
+}
+System.assert(false,'G2P021|'+JSON.serialize(result));
+
+}
+@IsTest static void probeServiceResource(){
+Map<String,Object> result = new Map<String,Object>();
+String kind = 'ServiceResource';
+User actor = restrictedUser();
+Id adminId = UserInfo.getUserId();
+System.runAs(new User(Id=adminId)) {
+    insert actor;
+    PermissionSet perm = new PermissionSet(Name='G2FacetGrant',Label='G2FacetGrant');
+    insert perm;
+    for (String grant : new List<String>{'all','create-edit','edit','read'}) {
+        try {
+            insert new ObjectPermissions(ParentId=perm.Id,SobjectType=kind,PermissionsRead=true,
+                PermissionsCreate=grant=='all' || grant=='create-edit',
+                PermissionsEdit=grant!='read',PermissionsDelete=grant=='all');
+            result.put(grant,'granted');
+            break;
+        } catch(DmlException problem) {
+            result.put(grant,String.valueOf(problem.getDmlStatusCode(0))+'|'+problem.getDmlMessage(0));
+        }
+    }
+    insert new PermissionSetAssignment(PermissionSetId=perm.Id,AssigneeId=actor.Id);
+}
+Id target;
+try {
+    if(kind=='Account') {
+        Account seeded = new Account(Name='G2 Seed',OwnerId=actor.Id);
+        insert seeded;
+        target=seeded.Id;
+    } else if(kind=='ContentDocument') {
+        ContentVersion cv = new ContentVersion(Title='G2 Seed', PathOnClient='g2.txt', VersionData=Blob.valueOf('G2'));
+        insert cv;
+        target=[SELECT ContentDocumentId FROM ContentVersion WHERE Id=:cv.Id].ContentDocumentId;
+    } else if(kind=='BusinessHours') {
+        target=[SELECT Id FROM BusinessHours WHERE IsDefault=true LIMIT 1].Id;
+    } else if(kind=='ServiceResource') {
+        SObject seeded = Schema.getGlobalDescribe().get(kind).newSObject();
+        seeded.put('Name','G2 Seed');
+        seeded.put('RelatedRecordId',actor.Id);
+        insert seeded;
+        target=(Id)seeded.get('Id');
+    }
+    result.put('seed', target==null?'none':'present');
+} catch(Exception problem) {
+    result.put('seed',problem.getTypeName()+'|'+problem.getMessage());
+}
+System.runAs(actor) {
+    Schema.SObjectType typ=Schema.getGlobalDescribe().get(kind);
+    if (typ==null) {
+        result.put('object','absent');
+    } else {
+        Schema.DescribeSObjectResult ds=typ.getDescribe();
+        result.put('object',new List<Boolean>{ds.isCreateable(),ds.isUpdateable(),ds.isDeletable()});
+        String fieldName=kind=='ContentDocument'?'Title':'Name';
+        Schema.SObjectField sfld=ds.fields.getMap().get(fieldName);
+        if (sfld!=null) {
+            Schema.DescribeFieldResult field=sfld.getDescribe();
+            result.put('field',new List<Boolean>{field.isAccessible(),field.isCreateable(),field.isUpdateable()});
+        } else { result.put('field','absent'); }
+        SObject row=typ.newSObject();
+        try { row.put(fieldName,'G2 Write'); } catch(Exception e){ result.put('set',e.getTypeName()+'|'+e.getMessage()); }
+        try {
+            SObjectAccessDecision dec=Security.stripInaccessible(AccessType.CREATABLE,new List<SObject>{row});
+            result.put('strip',new List<Object>{dec.getRecords().size(),dec.getRemovedFields()});
+        } catch(Exception e){result.put('strip',e.getTypeName()+'|'+e.getMessage());}
+        try {
+            Database.SaveResult sr=Database.insert(row,false,AccessLevel.USER_MODE);
+            if(sr.isSuccess()) {result.put('insert','saved');}
+            else {List<String> errors=new List<String>();for(Database.Error de:sr.getErrors()){errors.add(String.valueOf(de.getStatusCode())+'|'+de.getMessage());}result.put('insert',errors);}
+        } catch(Exception e){result.put('insert',e.getTypeName()+'|'+e.getMessage());}
+    }
+    if (target!=null) {
+        try {
+            Id uid=UserInfo.getUserId();
+            List<UserRecordAccess> rights=[SELECT RecordId,HasReadAccess,HasEditAccess,HasDeleteAccess FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:target];
+            if (rights.isEmpty()) {result.put('ura','no-row');}
+            else {result.put('ura',new List<Boolean>{rights[0].HasReadAccess,rights[0].HasEditAccess,rights[0].HasDeleteAccess});}
+        } catch(Exception e){result.put('ura',e.getTypeName()+'|'+e.getMessage());}
+    }
+}
+System.assert(false,'G2P021|'+JSON.serialize(result));
+
+}
+}

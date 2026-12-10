@@ -3,8 +3,6 @@ package apextest
 import (
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/soql"
@@ -12,14 +10,15 @@ import (
 )
 
 func TestProfilePermissionRowsNativeObjects(t *testing.T) {
-	for _, api := range []string{"62", "67"} {
+	captures := readProfilePermissionObservations(t)
+	for _, api := range captures.apis {
 		for _, route := range []string{"anonymous", "test"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				file := fmt.Sprintf("s0-%s-%s-objects", api, route)
 				if api == "67" {
 					file += "-nullguard"
 				}
-				data, err := os.ReadFile(filepath.Join("testdata/conformance/profile_permission_rows/native-payload", file+".json"))
+				data, err := captures.payload("testdata/conformance/profile_permission_rows", file)
 				if err != nil {
 					t.Fatal(err)
 				}

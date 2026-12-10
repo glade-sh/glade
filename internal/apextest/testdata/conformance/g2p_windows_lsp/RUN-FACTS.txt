@@ -1,0 +1,12 @@
+The Salesforce scratch-org capture routes expose Apex and HTTP services. Windows language-server document identity and URI publication occur on the client. The capture host runs Linux. The repository has local Windows URI tests but no native conformance rows for these paths.
+1179	Windows URI decoding of an uppercase localhost authority requires opening both document URIs in the native Windows language server.
+1180	Windows URI decoding of a single-slash drive path requires resolving both document URIs in the native Windows language server.
+1181	Windows URI decoding of an escaped drive colon requires resolving the two file URIs to a single document in the native Windows language server.
+1182	Windows URI decoding of an escaped backslash requires observing the native Windows language server's drive-root handling.
+1183	Windows URI generation from a mixed-separator path requires observing the document URI published by the native Windows language server.
+1184	Windows URI generation from a drive-relative path requires a Windows process with a known per-drive working directory.
+1185	Windows URI generation from relative and root-relative paths requires a Windows process with a known current directory and current drive.
+
+cases.tsv defines synthetic inputs for a native Windows capture at each project API from 50.0 through 68.0. It contains no observed outcomes.
+Use a disposable workspace with C:\src\Apex.cls, C:\src\Other.cls and C:\gate\src\Apex.cls. Give each file a distinct synthetic missing-type name so its diagnostic identifies the file read. For 1184 also seed D:\session\src\Apex.cls and start the client from a shell that visited C:\gate before changing drives to D:\session.
+For each input, first open the reference twice and then open the distinct file. Record whether each open shares the reference document's unsaved edit. Repeat with the input spelling exactly as given. Retain the native client's document identity and the exact URI on each publishDiagnostics notification, including failures to open or publish.

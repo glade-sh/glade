@@ -7,3 +7,7 @@ access=FlowCoreAOCaptureAccess permission set granted to the probe user inside t
 project=project (apiVersion 62.0; the 67.0 capture deployed the same sources with every apiVersion and sourceApiVersion set to 67.0)
 org_delete=scratch org deleted after the capture session
 naming=Apex class, trigger and assertion-marker names were renamed after capture to behavior names; logic is unchanged. Any source_sha256 line refers to the original names.
+
+Batch cap50-096 reran the existing cases in one Developer scratch org.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Synthetic names distinguish versioned metadata. Apex classes use the captured API.

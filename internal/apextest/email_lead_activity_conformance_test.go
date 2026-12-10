@@ -13,7 +13,7 @@ import (
 
 // Native Lead email-activity rows: email_lead_activity/org.tsv, captured
 // from an owned scratch org (see ORG-RUN.txt). Each row runs anonymously and
-// as an @IsTest method through the project runner, at API 62.0 and 67.0.
+// as an @IsTest method through the project runner at the recorded API.
 func TestEmailLeadActivityNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata/conformance/email_lead_activity")
 	file, err := os.Open(filepath.Join(dir, "org.tsv"))
@@ -25,10 +25,10 @@ func TestEmailLeadActivityNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 21 {
+	if err != nil || len(rows) != 191 {
 		t.Fatalf("incomplete native matrix: %v rows=%d", err, len(rows))
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		root := t.TempDir()
 		project := filepath.Join(dir, "project")
 		err := filepath.WalkDir(project, func(path string, entry os.DirEntry, err error) error {

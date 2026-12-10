@@ -1834,7 +1834,7 @@ func (vm *VM) lookupSObjectFieldToken(parts []string) (Value, bool) {
 	// Anonymous Apex cannot name a standard field the default administrator has
 	// no grant on (native case_standard_field_fls E01, E06-E08: the token does not
 	// resolve).
-	if adminFLSStandardField(objectName, canonical) && vm.anonymousPolicyHiddenField(objectName, canonical) {
+	if vm.anonymousGrantStandardField(objectName, canonical) && vm.anonymousPolicyHiddenField(objectName, canonical) {
 		return Null, false
 	}
 	return vm.sObjectFieldTokenFromField(objectName, field), true
@@ -2641,17 +2641,9 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				continue
 			}
 			value = coerceRawRecordTypeDefaultTokenRuntimeValue(canonicalPart, value)
-			if value.Kind == ValueNull {
+			definition, fieldDef, hasField := vm.sObjectFieldDefinition(current.Type, canonicalPart)
+			if value.Kind != ValueList && !declaredSObjectColumn(definition, canonicalPart) {
 				if relationshipType, hasChildRelationship := vm.jsonSObjectChildRelationshipType(current.Type, canonicalPart); hasChildRelationship && !vm.sObjectParentRelationshipField(current.Type, canonicalPart) {
-					children := List()
-					children.Type = relationshipType
-					value = children
-					current = value
-					continue
-				}
-			}
-			if value.Kind != ValueList && vm.sObjectChildRelationshipField(current.Type, canonicalPart) && !vm.sObjectParentRelationshipField(current.Type, canonicalPart) {
-				if relationshipType, hasChildRelationship := vm.jsonSObjectChildRelationshipType(current.Type, canonicalPart); hasChildRelationship {
 					children := List()
 					children.Type = relationshipType
 					current = children
@@ -2674,7 +2666,7 @@ func (vm *VM) lookupPathFromHop(root Value, parts []string, hops int) (Value, er
 				current = value
 				continue
 			}
-			if definition, fieldDef, exists := vm.sObjectFieldDefinition(current.Type, canonicalPart); exists {
+			if hasField {
 				value = coerceReadSchemaFieldIdentity(current, value, fieldDef)
 				value = coerceDottedSObjectBooleanNull(current, value, canonicalPart, definition, fieldDef)
 				// Preserve the supplied COUNT and SUM snapshot on trigger records
@@ -2792,6 +2784,12 @@ func shallowCopyListValue(value Value) Value {
 		out.List = append([]Value(nil), value.List...)
 	}
 	return out
+}
+
+// A declared scalar column can share its name with a loaded child list.
+func declaredSObjectColumn(definition storage.ObjectDefinition, name string) bool {
+	kind := definition.Fields[name].Type
+	return kind != "" && kind != storage.FieldAny
 }
 
 func (vm *VM) sObjectChildRelationshipField(typeName, field string) bool {
@@ -2964,7 +2962,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 			value = coerced
 			value.Static = typeName
 		}
-		vm.Globals[actual] = value
+		vm.storeHeapLocal(actual, value)
 		if rebind && final {
 			vm.finalLocals[actual] = true
 		}
@@ -3146,7 +3144,7 @@ func (vm *VM) assignValueAfterInsertion(name string, value Value, rebind bool, i
 				if err := vm.checkMemberAccess(owner, def.Access, owner+"."+name, def.Modifiers); err != nil {
 					return err
 				}
-				if err := vm.inheritedFinalConstructorWrite(this, def, owner); err != nil {
+				if err := vm.inheritedFinalConstructorWrite(this, def, owner, value); err != nil {
 					return err
 				}
 				fieldType := vm.resolveTypeNameInClass(owner, def.Type)
@@ -3564,7 +3562,7 @@ func (vm *VM) assignPathWithWriteback(root Value, parts []string, value Value, d
 			return err
 		}
 		if len(parts) == 1 && def.InitializerLine == 0 {
-			if err := vm.inheritedFinalConstructorWrite(current, def, owner); err != nil {
+			if err := vm.inheritedFinalConstructorWrite(current, def, owner, value); err != nil {
 				return err
 			}
 		}

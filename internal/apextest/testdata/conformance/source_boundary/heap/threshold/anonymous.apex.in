@@ -1,0 +1,11 @@
+List<String> parts = new List<String>();
+String chunk = 'x'.repeat(100000);
+Integer i = 0;
+while (Limits.getHeapSize() < 52300000 && i < 600) { parts.add(chunk + i); i++; }
+Integer coarse = Limits.getHeapSize();
+String fine = 'y'.repeat(1000);
+Integer j = 0;
+while (Limits.getHeapSize() < @TARGET@ && j < 200) { parts.add(fine + j); j++; }
+Integer reached = Limits.getHeapSize();
+Integer cpu = Limits.getCpuTime();
+System.assert(false, 'P|@CASE@|limit=' + Limits.getLimitHeapSize() + '|coarse=' + coarse + '|i=' + i + '|j=' + j + '|heap=' + reached + '|cpu=' + cpu);

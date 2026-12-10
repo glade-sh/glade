@@ -11,7 +11,7 @@ import { debugAnonymousSessionOptions, debugReplayArgs, debugReplayConfig, debug
 import { registerGladeCommands } from "./commands";
 import { addEnvironment, clonedEnvironment, removeEnvironment, settingsValue } from "./environmentActions";
 import { environmentNameFromInput, GladeEnvironment } from "./environments";
-import { runGlade, runGladeJSON } from "./gladeCli";
+import { commandFailure, runGlade, runGladeJSON } from "./gladeCli";
 import { GladeHomeController } from "./hub/controller";
 import { HubSnapshot, ProjectOrgState, SalesforceTargetState } from "./hub/model";
 import { checkSalesforceTarget } from "./hub/salesforce";
@@ -26,7 +26,6 @@ import {
   dbSeedArgs,
   inspectLocalOrg,
   launchGladeCommand,
-  orgCreateArgs,
   orgStartArgs,
   schemaImportDescribeArgs,
   sendGladeTerminal,
@@ -44,7 +43,7 @@ import { StartHereState } from "./startHereState";
 import { GladeStatus } from "./status";
 import { GladeTestController } from "./tests/controller";
 import { currentApexTestAtOffset } from "./tests/discovery";
-import { apexTestArgs, changedTestArgs, runApexTest, runChangedTests, startHereSummary, testRunOutput } from "./tests/runner";
+import { changedTestArgs, runApexTest, runChangedTests, startHereSummary, testRunOutput } from "./tests/runner";
 import { GladeTestWatch } from "./tests/watch";
 import { DebugView } from "./views/debugView";
 import { EnvironmentsView } from "./views/environmentsView";
@@ -115,6 +114,7 @@ export function activate(context: vscode.ExtensionContext): void {
     log(message) {
       output.logs.appendLine(message);
     },
+    showError: message => { void vscode.window.showErrorMessage(message); },
     executeCommand: (command) => Promise.resolve(vscode.commands.executeCommand(command)).then(() => undefined),
   });
   const tests = new GladeTestController(context, output.tests, (summary) => {
@@ -222,8 +222,7 @@ export function activate(context: vscode.ExtensionContext): void {
       debugView.setProject(project);
       syncPluginViews();
       await lsp.sync(project);
-    } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
+    } catch {
       currentProject = undefined;
       salesforceTarget = undefined;
       projectOrg = undefined;
@@ -239,7 +238,7 @@ export function activate(context: vscode.ExtensionContext): void {
       debugView.setProject(undefined);
       syncPluginViews();
       await lsp.sync(undefined);
-      output.logs.appendLine(`project detection failed: ${message}`);
+      output.logs.appendLine("Project detection failed");
     }
   }
 
@@ -293,7 +292,7 @@ export function activate(context: vscode.ExtensionContext): void {
       updateHome();
       return;
     }
-    output.logs.appendLine(`$ ${terminalCommand(["glade", ...orgCreateArgs({ projectRoot: "." }, projectOrgAlias)])}`);
+    output.logs.appendLine("$ glade org create");
     await createProjectOrg(project, projectOrgAlias);
     projectOrg = { alias: projectOrgAlias, state: "stopped", detail: "created local org" };
     updateHome();
@@ -361,13 +360,13 @@ export function activate(context: vscode.ExtensionContext): void {
     }
     const environment = configuredActiveEnvironment(project);
     const args = debugReplayArgs(logPath, project.projectRoot, entryIndex);
-    output.logs.appendLine(`$ ${terminalCommand(["glade", ...args])}`);
+    output.logs.appendLine("$ glade debug replay");
     let replay: DebugReplayEnvelope;
     try {
       replay = await runGladeJSON<DebugReplayEnvelope>(args, { cwd: project.projectRoot }, "glade debug replay");
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
-      output.logs.appendLine(message);
+      output.logs.appendLine(commandFailure("Glade replay", error));
       void vscode.window.showErrorMessage(`Glade replay failed: ${message}`, "Show Output")
         .then((picked) => {
           if (picked === "Show Output") {
@@ -376,14 +375,12 @@ export function activate(context: vscode.ExtensionContext): void {
         });
       return;
     }
-    const source = replay.data?.source?.trim();
-    if (!source) {
+    const source = replay.data?.source;
+    if (!source?.trim()) {
       void vscode.window.showErrorMessage("Glade replay did not return Apex source.");
       return;
     }
-    for (const warning of replay.data?.warnings || []) {
-      output.logs.appendLine(`Replay warning: ${warning}`);
-    }
+    output.replayWarnings(replay.data?.warnings);
     const folder = vscode.workspace.getWorkspaceFolder(vscode.Uri.file(project.projectRoot));
     await vscode.debug.startDebugging(
       folder,
@@ -595,8 +592,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const command = `glade ${args.join(" ")}`;
       status.setBusy("running");
       output.tests.show(true);
-      output.tests.appendLine(`Environment: ${environment.name} (${environment.dbPath})`);
-      output.tests.appendLine(`$ ${command}`);
+      output.tests.appendLine("$ glade test changed");
       let runFinished = false;
       try {
         const run = await runChangedTests(project, changedSince);
@@ -616,8 +612,7 @@ export function activate(context: vscode.ExtensionContext): void {
         status.setMissingDb(false);
         status.setChangedRecords(undefined);
         localOrgView.setInspect(inspect, environment);
-        output.logs.appendLine("glade db inspect:");
-        output.logs.appendLine(JSON.stringify(inspect, null, 2));
+        output.databaseSummary(inspect);
         await tests.discover();
         startHereView.refresh();
         localOrgView.refresh();
@@ -631,7 +626,7 @@ export function activate(context: vscode.ExtensionContext): void {
           runsView.setState({ lastRun: runSummary, watchRunning: startHereState.snapshot().watchRunning });
           status.setLastRun({ failed: 1 }, command);
         }
-        output.tests.appendLine(message);
+        output.tests.appendLine(commandFailure("Glade changed tests", error));
         updateHome();
         const label = runFinished ? "Glade post-test refresh failed" : "Glade changed tests failed";
         void vscode.window.showErrorMessage(`${label}: ${message}`, "Show Output")
@@ -650,7 +645,7 @@ export function activate(context: vscode.ExtensionContext): void {
       try {
         projectOrg = { alias: projectOrgAlias, state: "unknown", detail: "creating" };
         updateHome();
-        output.logs.appendLine(`$ ${terminalCommand(["glade", ...orgCreateArgs({ projectRoot: "." }, projectOrgAlias)])}`);
+        output.logs.appendLine("$ glade org create");
         await createProjectOrg(project, projectOrgAlias);
         projectOrg = { alias: projectOrgAlias, state: "stopped", detail: "created local org" };
       } catch (error) {
@@ -672,7 +667,7 @@ export function activate(context: vscode.ExtensionContext): void {
         projectOrgTerminal?.dispose();
         const args = orgStartArgs({ projectRoot: "." }, projectOrgAlias);
         const command = terminalCommand(["glade", ...args]);
-        output.logs.appendLine(`$ ${command}`);
+        output.logs.appendLine("$ glade org start");
         projectOrgTerminal = sendGladeTerminal(args, project.projectRoot);
         projectOrg = { alias: projectOrgAlias, state: "running", detail: command };
         scheduleProjectOrgRefresh(project);
@@ -713,18 +708,16 @@ export function activate(context: vscode.ExtensionContext): void {
         return;
       }
       output.tests.show(true);
-      const environment = configuredActiveEnvironment(project);
-      output.tests.appendLine(`Environment: ${environment.name} (${environment.dbPath})`);
-      output.tests.appendLine(`$ glade ${apexTestArgs(project, target.className, target.methodName).join(" ")}`);
+      output.tests.appendLine("$ glade test");
       try {
         const result = await runApexTest(project, target.className, target.methodName);
-        output.tests.appendLine(JSON.stringify(result.summary, null, 2));
+        output.testSummary(result.summary);
         if (result.commandExitCode !== undefined) {
           output.tests.appendLine(testRunOutput(result, startHereSummary("CodeLens", result)));
         }
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
-        output.tests.appendLine(message);
+        output.tests.appendLine(commandFailure("Glade local test", error));
         void vscode.window.showErrorMessage(`Glade local test failed: ${message}`);
       }
     }),
@@ -935,8 +928,7 @@ export function activate(context: vscode.ExtensionContext): void {
       startHereView.refresh();
       localOrgView.refresh();
       updateHome();
-      output.logs.appendLine("glade db inspect:");
-      output.logs.appendLine(JSON.stringify(result, null, 2));
+      output.databaseSummary(result);
     }),
     vscode.commands.registerCommand("glade.seedLocalOrg", async () => {
       const project = await projectOrWarn();
@@ -1025,11 +1017,11 @@ export function activate(context: vscode.ExtensionContext): void {
       updateHome();
       try {
         salesforceTarget = await checkSalesforceTarget(currentProject?.projectRoot);
-        output.logs.appendLine(`Salesforce target: ${salesforceTarget.label} (${salesforceTarget.state})`);
+        output.salesforceStatus(salesforceTarget.state);
       } catch (error) {
         const message = error instanceof Error ? error.message : String(error);
         salesforceTarget = { label: "target check failed", state: "missing", detail: message };
-        output.logs.appendLine(`Salesforce target check failed: ${message}`);
+        output.logs.appendLine("Salesforce target check failed");
         void vscode.window.showErrorMessage(`Glade Salesforce target check failed: ${message}`);
       }
       updateHome();
@@ -1049,8 +1041,7 @@ export function activate(context: vscode.ExtensionContext): void {
       localOrgView.setInspect(result, environment);
       startHereView.refresh();
       updateHome();
-      output.logs.appendLine("glade db inspect:");
-      output.logs.appendLine(JSON.stringify(result, null, 2));
+      output.databaseSummary(result);
     }),
     vscode.commands.registerCommand("glade.statusQuickPick", async () => {
       const picked = await vscode.window.showQuickPick(

@@ -14,8 +14,8 @@ func TestBlobSortNoComparisonNativeConformance(t *testing.T) {
 		"blobNull":  "Blob.valueOf('b'), null",
 		"nullBlob":  "null, Blob.valueOf('b')",
 	}
-	if len(rows) != 42 {
-		t.Fatalf("native matrix has %d rows, want 42", len(rows))
+	if len(rows) != 114 {
+		t.Fatalf("native matrix has %d rows, want 114", len(rows))
 	}
 	for _, row := range rows {
 		api, route, name := row["api"], row["route"], row["case"]

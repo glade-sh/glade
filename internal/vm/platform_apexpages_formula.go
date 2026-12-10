@@ -413,7 +413,11 @@ func (vm *VM) standardControllerFieldProjection(record Value, fields Value) (Val
 	}
 	executionQuery := query
 	executionQuery.SecurityMode = ""
-	rows, err := soql.ExecuteWithCacheAndContext(*vm.Org, executionQuery, nil, soql.ExecutionContext{SetupUserID: storage.ID(vm.currentUserID())})
+	context := soql.ExecutionContext{SetupUserID: storage.ID(vm.currentUserID())}
+	if objectName == "SiteDetail" {
+		context.SourceRecordIDs = []storage.ID{id}
+	}
+	rows, err := soql.ExecuteWithCacheAndContext(*vm.Org, executionQuery, nil, context)
 	if err != nil {
 		var unsupported *soql.UnsupportedFeatureError
 		if errors.As(err, &unsupported) {

@@ -90,3 +90,29 @@ System.assertEquals('https://request-a.example.test:8443/apex/current', value.to
 		})
 	}
 }
+
+func TestURLStringValueOfAPIBoundary(t *testing.T) {
+	const source = `URL origin = URL.getOrgDomainUrl();
+System.debug(String.valueOf(origin));
+System.debug(origin.toExternalForm());`
+	for _, tc := range []struct {
+		api, valueOf string
+	}{
+		{"60.0", "Url:[delegate=https://local.glade.example]"},
+		{"61.0", "https://local.glade.example"},
+	} {
+		t.Run(tc.api, func(t *testing.T) {
+			program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: tc.api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := New(nil).Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if len(result.Debug) != 2 || result.Debug[0] != tc.valueOf || result.Debug[1] != "https://local.glade.example" {
+				t.Fatalf("URL display and external form = %q", result.Debug)
+			}
+		})
+	}
+}

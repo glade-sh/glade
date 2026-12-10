@@ -9,3 +9,88 @@ variable_index	62.0	anonymous	false	false	DML operation Delete not allowed on Ca
 variable_index	67.0	anonymous	false	false	DML operation Delete not allowed on Case
 system_mode	62.0	anonymous	false	false	DML operation Delete not allowed on Case
 system_mode	67.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_create_update	50.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	51.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	52.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	53.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	54.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	55.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	56.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	57.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	58.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	59.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	60.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	61.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	63.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	64.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	65.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	66.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_create_update	68.0	anonymous	true	true	describe=true,true,true,false|insert=ok|update=ok
+case_delete	50.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	51.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	52.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	53.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	54.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	55.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	56.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	57.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	58.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	59.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	60.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	61.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	63.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	64.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	65.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	66.0	anonymous	false	false	DML operation Delete not allowed on Case
+case_delete	68.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	50.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	51.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	52.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	53.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	54.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	55.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	56.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	57.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	58.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	59.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	60.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	61.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	63.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	64.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	65.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	66.0	anonymous	false	false	DML operation Delete not allowed on Case
+literal_one	68.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	50.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	51.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	52.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	53.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	54.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	55.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	56.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	57.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	58.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	59.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	60.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	61.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	63.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	64.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	65.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	66.0	anonymous	false	false	DML operation Delete not allowed on Case
+system_mode	68.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	50.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	51.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	52.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	53.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	54.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	55.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	56.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	57.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	58.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	59.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	60.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	61.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	63.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	64.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	65.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	66.0	anonymous	false	false	DML operation Delete not allowed on Case
+variable_index	68.0	anonymous	false	false	DML operation Delete not allowed on Case

@@ -871,3 +871,52 @@ func TestRuntimeSnapshotsIsolateSingleEmailSample(t *testing.T) {
 		})
 	}
 }
+
+func TestFixtureMergePreservesServiceReportLayoutLookups(t *testing.T) {
+	const id ID = "0SL00000000000a"
+	for _, records := range [][]FixtureRecord{nil, {{ID: "0SL00000000000b"}}} {
+		org := NewOrgState()
+		EnsureStandardObject(&org, "ServiceReportLayout")
+		putSeedRecord(&org, "ServiceReportLayout", Record{ID: id, Object: "ServiceReportLayout"})
+		lookups := Fixture{}
+		for _, name := range []string{"WorkOrder", "WorkOrderLineItem", "WorkType"} {
+			lookups.Objects = append(lookups.Objects, FixtureObject{Name: name, Records: []FixtureRecord{
+				{Fields: map[string]Value{"ServiceReportTemplateId": IDValue(id)}},
+			}})
+		}
+		if err := ApplyFixture(&org, lookups); err != nil {
+			t.Fatal(err)
+		}
+		if err := ApplyFixture(&org, Fixture{Objects: []FixtureObject{{Name: "ServiceReportLayout", Records: records}}}); err != nil {
+			t.Fatal(err)
+		}
+		for _, object := range lookups.Objects {
+			for _, row := range org.Objects[object.Name].Records {
+				target := row.Fields["ServiceReportTemplateId"].ID
+				if _, ok := org.Objects["ServiceReportLayout"].Records[target]; !ok || target != id {
+					t.Errorf("%s has dangling or modified layout lookup %q", object.Name, target)
+				}
+			}
+		}
+	}
+}
+
+func TestDeterministicPermissionSetAssignmentIsActive(t *testing.T) {
+	org := NewOrgState()
+	EnsureDeterministicPlatformData(&org)
+
+	id := seededInventoryID("0Pa", 1)
+	checkActive := func(t *testing.T) {
+		t.Helper()
+		assignment := org.Objects["PermissionSetAssignment"].Records[id]
+		if active, ok := assignment.GetField("IsActive"); !ok || active.Kind != ValueBoolean || !active.Boolean {
+			t.Errorf("seeded IsActive = %v (present=%t), want true", active, ok)
+		}
+	}
+	t.Run("new", checkActive)
+	t.Run("existing_seed", func(t *testing.T) {
+		delete(org.Objects["PermissionSetAssignment"].Records[id].Fields, "IsActive")
+		EnsureDeterministicPlatformData(&org)
+		checkActive(t)
+	})
+}

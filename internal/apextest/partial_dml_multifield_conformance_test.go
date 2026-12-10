@@ -82,6 +82,10 @@ func normalizePartialDMLCase(t *testing.T, raw map[string]any) map[string]any {
 		if stack, ok := ex["stackTrace"]; ok {
 			e["stackTrace"] = stack
 		}
+		if raw["outcome"] == "operationalException" {
+			out["exception"] = e
+			return out
+		}
 		rows := []any{}
 		for _, item := range ex["rows"].([]any) {
 			r := item.(map[string]any)
@@ -114,7 +118,7 @@ func partialDMLCases(t *testing.T, payload string) map[string]map[string]any {
 
 // Native multi-field partial DML: field order, row messages, result ids and
 // DmlException accessors for insert, update and both upsert forms; see
-// testdata/conformance/partial_dml_multifield/ORG-RUN.txt.
+// testdata/conformance/partial_dml_multifield/RUN-FACTS.txt.
 func TestPartialDMLMultifieldNativeConformance(t *testing.T) {
 	const family = "testdata/conformance/partial_dml_multifield"
 	raw, err := os.Open(filepath.Join(family, "org.tsv"))
@@ -129,7 +133,7 @@ func TestPartialDMLMultifieldNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 97 || strings.Join(rows[0], ",") != "probe-id,api,route,outcome_or_value,exact_message_text" {
+	if len(rows) != 609 || strings.Join(rows[0], ",") != "probe-id,api,route,outcome_or_value,exact_message_text" {
 		t.Fatal("incomplete native matrix")
 	}
 	native := map[string]map[string]any{}
@@ -144,7 +148,7 @@ func TestPartialDMLMultifieldNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		api := api
 		runConformanceSubtestParallel(t, api, func(t *testing.T) {
 			root := t.TempDir()

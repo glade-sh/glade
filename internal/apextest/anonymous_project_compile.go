@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"slices"
-	"strings"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
@@ -13,33 +12,27 @@ import (
 )
 
 // CheckAnonymousProjectReferences checks the saved source files that the
-// anonymous block binds to, including their saved dependencies.
+// anonymous request binds to, including their saved dependencies.
 func CheckAnonymousProjectReferences(index typesys.Index, body string, deferDiagnostic func(diagnostic.Diagnostic) bool) error {
-	sources := newSourceCache()
-	sources.expectedDigestLookup = index.SourceDigest
-	sources.configureNamespaceRemaps(index.Types, index.Triggers)
-	return checkAnonymousProjectReferences(index, body, deferDiagnostic, nil, sources)
-}
-
-func checkAnonymousProjectReferences(index typesys.Index, body string, deferDiagnostic func(diagnostic.Diagnostic) bool, artifacts *typesys.BuildArtifacts, sources *sourceCache) error {
+	sources := newSavedSources(index)
 	units := newCompileGateUnits(index)
-	if len(compileGateMentions(body, units.fileOf)) == 0 {
+	references := anonymousCompileReferences(body, units)
+	if len(references) == 0 {
 		return nil
 	}
-	wrapped := "class __GladeAnonymousCompile { static void execute() {\n" + body + "\n} }"
-	pending := compileGateReferences("__GladeAnonymousCompile.cls", wrapped, units)
-	if len(pending) == 0 {
-		return nil
-	}
-	analysis := sema.AnalyzeWithOptions(SemanticAnalysisIndex(index), sema.AnalyzeOptions{
-		Diagnostics:                    true,
-		SuppressPerformanceDiagnostics: true,
-		BuildArtifacts:                 artifacts,
-	})
+	analysis := sema.AnalyzeWithOptions(SemanticAnalysisIndex(index), savedClassAnalyzeOptions())
 	if !analysis.HasErrors() {
 		return nil
 	}
-	pending0 := slices.Clone(pending)
+	reached, err := anonymousReachableFiles(units, references, sources)
+	if err != nil {
+		return err
+	}
+	return anonymousReferenceDiagnostics(index, units, references, reached, analysis.Diagnostics, deferDiagnostic, sources)
+}
+
+func anonymousReachableFiles(units compileGateUnits, references []string, sources *sourceCache) (map[string]bool, error) {
+	pending := slices.Clone(references)
 	reached := make(map[string]bool)
 	for len(pending) > 0 {
 		name := pending[0]
@@ -51,65 +44,41 @@ func checkAnonymousProjectReferences(index typesys.Index, body string, deferDiag
 		reached[file] = true
 		source, err := sources.read(file)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		pending = append(pending, compileGateReferences(file, source, units)...)
 	}
-	var relevant []diagnostic.Diagnostic
-	for _, d := range analysis.Diagnostics {
-		if reached[filepath.Clean(d.File)] && (deferDiagnostic == nil || !deferDiagnostic(d)) {
-			relevant = append(relevant, d)
+	return reached, nil
+}
+
+func anonymousReferenceDiagnostics(index typesys.Index, units compileGateUnits, references []string, reached map[string]bool, diagnostics []diagnostic.Diagnostic, deferDiagnostic func(diagnostic.Diagnostic) bool, sources *sourceCache) error {
+	relevant := anonymousReachedDiagnostics(reached, diagnostics, deferDiagnostic)
+	units.order = slices.DeleteFunc(units.order, func(file string) bool { return !reached[file] })
+	if problem := anonymousDependentDiagnostic(index, units, references, relevant, sources, nil, false); problem != nil {
+		if at := problem.NativePosition; at != nil {
+			return fmt.Errorf("%d:%d %s", at.Line, at.Column, problem.Message)
 		}
+		if problem.Range != nil {
+			return fmt.Errorf("%d:%d %s", problem.Range.Start.Line, problem.Range.Start.Column, problem.Message)
+		}
+		return errors.New(problem.Message)
 	}
-	if len(relevant) > 0 {
-		if err := anonymousDependentClassError(index, units, relevant, pending0, sources); err != nil {
-			return err
+	for i, d := range relevant {
+		if d.SavedCallRange != nil {
+			relevant[i].Range = d.SavedCallRange
+			relevant[i].SavedCallRange = nil
 		}
 	}
 	return indexCompileError(relevant)
 }
 
-// anonymousDependentClassError reports a directly referenced saved class that
-// is invalid only because a class it depends on fails to recompile. Native
-// names the referenced class and the chain down to the failing class and
-// positions the error on the failing call (R3G3-2). A referenced class with an
-// error of its own keeps its own error message.
-func anonymousDependentClassError(index typesys.Index, units compileGateUnits, diagnostics []diagnostic.Diagnostic, references []string, sources *sourceCache) error {
-	byFile, ok := units.attribute(diagnostics)
-	if !ok || len(byFile) == 0 {
-		return nil
-	}
-	gate := compileGate{
-		excludedFiles: make(map[string]bool),
-		fileEntry:     make(map[string]int),
-		classEntry:    make(map[string]int),
-		rootProblems:  make(map[string]string),
-	}
-	if !gate.exclude(index, units, byFile, sources) {
-		return nil
-	}
-	for _, reference := range references {
-		entryIndex, excluded := gate.classEntry[reference]
-		if !excluded {
-			continue
+// Limit the dependency gate to files that the request actually reaches.
+func anonymousReachedDiagnostics(reached map[string]bool, diagnostics []diagnostic.Diagnostic, deferDiagnostic func(diagnostic.Diagnostic) bool) []diagnostic.Diagnostic {
+	var relevant []diagnostic.Diagnostic
+	for _, d := range diagnostics {
+		if reached[filepath.Clean(d.File)] && (deferDiagnostic == nil || !deferDiagnostic(d)) {
+			relevant = append(relevant, d)
 		}
-		entry := gate.excluded[entryIndex]
-		if strings.EqualFold(entry.Root, entry.ClassName) {
-			continue
-		}
-		rootFile := units.fileOf[strings.ToLower(entry.Root)]
-		rootMessage := gate.excluded[gate.classEntry[strings.ToLower(entry.Root)]].Message
-		message := compileGateDependentPrefix + entry.ClassName + " : " + entry.Message
-		for _, problem := range byFile[rootFile] {
-			text := problem.NativeMessage
-			if text == "" {
-				text = problem.Message
-			}
-			if text == rootMessage && problem.Range != nil {
-				return fmt.Errorf("%d:%d %s", problem.Range.Start.Line, problem.Range.Start.Column, message)
-			}
-		}
-		return errors.New(message)
 	}
-	return nil
+	return relevant
 }

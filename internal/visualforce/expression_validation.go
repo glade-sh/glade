@@ -320,6 +320,37 @@ func (ctx *expressionValidationContext) validate(tree *MarkupNode, sourceName st
 	return walk(tree, local.bindings)
 }
 
+// The API 65 deployment rejects an unbound output directly on the page.
+// Earlier apex:variable siblings can supply its value.
+func unboundPageOutput(root *MarkupNode, page Page) error {
+	if page.APIVersion != "65.0" || page.Controller != "" || page.StandardController != "" || len(page.Extensions) > 0 || len(page.MergeReferences) == 0 {
+		return nil
+	}
+	bound := map[string]bool{strings.ToLower(page.RecordSetVar): true}
+	for _, node := range root.Children {
+		if isApexStructureTag(node, "variable") {
+			bound[strings.ToLower(strings.TrimSpace(node.Attribute("var")))] = true
+		}
+		if !isApexStructureTag(node, "outputtext") {
+			continue
+		}
+		raw := strings.TrimSpace(node.Attribute("value"))
+		if !strings.HasPrefix(raw, "{!") || !strings.HasSuffix(raw, "}") {
+			continue
+		}
+		expr, err := parseExpression(strings.TrimSpace(raw[2 : len(raw)-1]))
+		id, ok := expr.(visualforceIdentifierExpr)
+		if err != nil || !ok || len(id.parts) != 1 {
+			continue
+		}
+		name := id.parts[0]
+		if !bound[strings.ToLower(name)] && !strings.HasPrefix(name, "$") && !strings.EqualFold(name, "currentPage") && !strings.EqualFold(name, "this") {
+			return rejectedPageUpdate{fmt.Errorf("Unknown property '%s' referenced in %s", name, page.Name)}
+		}
+	}
+	return nil
+}
+
 var scriptRepeatTag = regexp.MustCompile(`(?is)<apex:repeat\b[^>]*>|</apex:repeat\s*>`)
 var scriptRepeatVar = regexp.MustCompile(`(?is)\bvar\s*=\s*["']([^"']+)["']`)
 

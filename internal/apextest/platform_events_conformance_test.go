@@ -39,8 +39,10 @@ func TestPlatformEventsOrgConformance(t *testing.T) {
 	var data struct {
 		APIVersions              []string `json:"apiVersions"`
 		Files, NamedObservations map[string]string
-		// NamedByAPI holds native named-route answers that differ by source
-		// version, from event_publish_forwarding (API 62 and 67, @IsTest route).
+		// NamedByAPI records saved-test answers separately from execute anonymous.
+		// P003 exercises the concrete list overload.
+		// NATIVE concrete standard event list publication testdata/conformance/g2p_events/org-g2p-022.tsv:88 isTest 62.0
+		// NATIVE concrete standard event list publication testdata/conformance/g2p_events/org-g2p-022.tsv:123 isTest 67.0
 		NamedByAPI                  map[string]map[string]string `json:"namedByApi"`
 		Cases, Controls             []familyCase
 		Remaining, Excluded         []familyCase
@@ -383,6 +385,9 @@ func TestPlatformEventsOrgConformance(t *testing.T) {
 				t.Fatalf("named discovery: %d expected %d", len(namedCases), executable+len(data.NativeTests)+len(data.NativeExcluded))
 			}
 			namedRunner := newConformanceRunner(t, namedIndex, conformanceRunnerOptions{Base: anonymousRunner, LinkProject: true, Org: &org})
+			seedTemplate := namedRunner.initializedTestOrg()
+			namedGeneration := seedTemplate.Org.RuntimeGenerationID()
+			namedRunner.base.PrimeMetadataSchema(&seedTemplate.Org)
 			methods, methodErrors := compileTestMethods(namedCases)
 			programs, programErrors := compileTestInvokePrograms(namedCases)
 			runtimeMethods := indexTestRuntimeMethods(methods)
@@ -395,14 +400,16 @@ func TestPlatformEventsOrgConformance(t *testing.T) {
 				}
 				byName[key] = row
 			}
-			runNamed := func(class, method string) testreport.Case {
+			runNamed := func(t *testing.T, class, method string) testreport.Case {
 				row, ok := byName[class+"."+method]
 				if !ok {
 					t.Fatalf("missing named method: %s.%s", class, method)
 				}
 				key := testCaseKey(row)
-				seed := namedRunner.org.CloneRuntimeOrg()
-				initializeTestOrg(&seed)
+				seed := seedTemplate.CloneRuntimeOrg()
+				if got := seed.RuntimeGenerationID(); got != namedGeneration {
+					t.Fatalf("named row org generation = %d, want shared generation %d", got, namedGeneration)
+				}
 				return runCase(context.Background(), row, methods[key], runtimeMethods[testMethodSourceKey(row.ClassName, row.File)], methodErrors[key], programs[key], programErrors[key], namedRunner.base, nil, nil, nil, seed, 0, Options{NoDiskCache: true, Parallelism: 1}, false, nil, counters)
 			}
 			for _, tc := range apiRows {
@@ -444,7 +451,7 @@ func TestPlatformEventsOrgConformance(t *testing.T) {
 								return
 							}
 							if named {
-								if result := runNamed(namedClassByID[tc.ID], "observed"+tc.ID); result.Status != testreport.StatusPass {
+								if result := runNamed(t, namedClassByID[tc.ID], "observed"+tc.ID); result.Status != testreport.StatusPass {
 									t.Fatalf("named row: status %s problem %v", result.Status, result.Problem)
 								}
 								return
@@ -474,7 +481,7 @@ func TestPlatformEventsOrgConformance(t *testing.T) {
 					kind = "category"
 				}
 				counts.RunKind(t, "isTest", "native-"+tc.Class+"-"+tc.Method, "native-"+tc.Class+"-"+tc.Method, kind, func(t *testing.T) {
-					result := runNamed(tc.Class, tc.Method)
+					result := runNamed(t, tc.Class, tc.Method)
 					if tc.Outcome == "Pass" {
 						if result.Status != testreport.StatusPass {
 							t.Fatalf("native passed; local status %s problem %v", result.Status, result.Problem)

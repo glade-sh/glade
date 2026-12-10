@@ -53,3 +53,462 @@ source_api	case	compiled	message
 67.0	schema_sobject_fieldset_path	true	-
 67.0	schema_sobject_contact_fields_path	true	-
 67.0	custom_settings_field_token_path	true	-
+50.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+50.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+50.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+50.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+50.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+50.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+50.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+50.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+50.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+50.0	known_nested_instance	true	-
+50.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+50.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+50.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+50.0	known_nested_local_type	true	-
+50.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+50.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+50.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+50.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+50.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+50.0	schema_address_type	true	-
+50.0	page_reference_method	true	-
+50.0	component_nested_type	true	-
+50.0	rollup_enum_nested_receiver	true	-
+50.0	cache_org_exception_type	true	-
+50.0	schema_sobject_fieldset_path	true	-
+50.0	schema_sobject_contact_fields_path	true	-
+50.0	custom_settings_field_token_path	true	-
+51.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+51.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+51.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+51.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+51.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+51.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+51.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+51.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+51.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+51.0	known_nested_instance	true	-
+51.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+51.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+51.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+51.0	known_nested_local_type	true	-
+51.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+51.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+51.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+51.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+51.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+51.0	schema_address_type	true	-
+51.0	page_reference_method	true	-
+51.0	component_nested_type	true	-
+51.0	rollup_enum_nested_receiver	true	-
+51.0	cache_org_exception_type	true	-
+51.0	schema_sobject_fieldset_path	true	-
+51.0	schema_sobject_contact_fields_path	true	-
+51.0	custom_settings_field_token_path	true	-
+52.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+52.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+52.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+52.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+52.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+52.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+52.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+52.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+52.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+52.0	known_nested_instance	true	-
+52.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+52.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+52.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+52.0	known_nested_local_type	true	-
+52.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+52.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+52.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+52.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+52.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+52.0	schema_address_type	true	-
+52.0	page_reference_method	true	-
+52.0	component_nested_type	true	-
+52.0	rollup_enum_nested_receiver	true	-
+52.0	cache_org_exception_type	true	-
+52.0	schema_sobject_fieldset_path	true	-
+52.0	schema_sobject_contact_fields_path	true	-
+52.0	custom_settings_field_token_path	true	-
+53.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+53.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+53.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+53.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+53.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+53.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+53.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+53.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+53.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+53.0	known_nested_instance	true	-
+53.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+53.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+53.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+53.0	known_nested_local_type	true	-
+53.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+53.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+53.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+53.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+53.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+53.0	schema_address_type	true	-
+53.0	page_reference_method	true	-
+53.0	component_nested_type	true	-
+53.0	rollup_enum_nested_receiver	true	-
+53.0	cache_org_exception_type	true	-
+53.0	schema_sobject_fieldset_path	true	-
+53.0	schema_sobject_contact_fields_path	true	-
+53.0	custom_settings_field_token_path	true	-
+54.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+54.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+54.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+54.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+54.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+54.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+54.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+54.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+54.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+54.0	known_nested_instance	true	-
+54.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+54.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+54.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+54.0	known_nested_local_type	true	-
+54.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+54.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+54.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+54.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+54.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+54.0	schema_address_type	true	-
+54.0	page_reference_method	true	-
+54.0	component_nested_type	true	-
+54.0	rollup_enum_nested_receiver	true	-
+54.0	cache_org_exception_type	true	-
+54.0	schema_sobject_fieldset_path	true	-
+54.0	schema_sobject_contact_fields_path	true	-
+54.0	custom_settings_field_token_path	true	-
+55.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+55.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+55.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+55.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+55.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+55.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+55.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+55.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+55.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+55.0	known_nested_instance	true	-
+55.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+55.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+55.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+55.0	known_nested_local_type	true	-
+55.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+55.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+55.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+55.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+55.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+55.0	schema_address_type	true	-
+55.0	page_reference_method	true	-
+55.0	component_nested_type	true	-
+55.0	rollup_enum_nested_receiver	true	-
+55.0	cache_org_exception_type	true	-
+55.0	schema_sobject_fieldset_path	true	-
+55.0	schema_sobject_contact_fields_path	true	-
+55.0	custom_settings_field_token_path	true	-
+56.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+56.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+56.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+56.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+56.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+56.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+56.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+56.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+56.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+56.0	known_nested_instance	true	-
+56.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+56.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+56.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+56.0	known_nested_local_type	true	-
+56.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+56.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+56.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+56.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+56.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+56.0	schema_address_type	true	-
+56.0	page_reference_method	true	-
+56.0	component_nested_type	true	-
+56.0	rollup_enum_nested_receiver	true	-
+56.0	cache_org_exception_type	true	-
+56.0	schema_sobject_fieldset_path	true	-
+56.0	schema_sobject_contact_fields_path	true	-
+56.0	custom_settings_field_token_path	true	-
+57.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+57.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+57.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+57.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+57.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+57.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+57.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+57.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+57.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+57.0	known_nested_instance	true	-
+57.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+57.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+57.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+57.0	known_nested_local_type	true	-
+57.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+57.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+57.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+57.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+57.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+57.0	schema_address_type	true	-
+57.0	page_reference_method	true	-
+57.0	component_nested_type	true	-
+57.0	rollup_enum_nested_receiver	true	-
+57.0	cache_org_exception_type	true	-
+57.0	schema_sobject_fieldset_path	true	-
+57.0	schema_sobject_contact_fields_path	true	-
+57.0	custom_settings_field_token_path	true	-
+58.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+58.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+58.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+58.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+58.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+58.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+58.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+58.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+58.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+58.0	known_nested_instance	true	-
+58.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+58.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+58.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+58.0	known_nested_local_type	true	-
+58.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+58.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+58.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+58.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+58.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+58.0	schema_address_type	true	-
+58.0	page_reference_method	true	-
+58.0	component_nested_type	true	-
+58.0	rollup_enum_nested_receiver	true	-
+58.0	cache_org_exception_type	true	-
+58.0	schema_sobject_fieldset_path	true	-
+58.0	schema_sobject_contact_fields_path	true	-
+58.0	custom_settings_field_token_path	true	-
+59.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+59.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+59.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+59.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+59.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+59.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+59.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+59.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+59.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+59.0	known_nested_instance	true	-
+59.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+59.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+59.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+59.0	known_nested_local_type	true	-
+59.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+59.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+59.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+59.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+59.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+59.0	schema_address_type	true	-
+59.0	page_reference_method	true	-
+59.0	component_nested_type	true	-
+59.0	rollup_enum_nested_receiver	true	-
+59.0	cache_org_exception_type	true	-
+59.0	schema_sobject_fieldset_path	true	-
+59.0	schema_sobject_contact_fields_path	true	-
+59.0	custom_settings_field_token_path	true	-
+60.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+60.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+60.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+60.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+60.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+60.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+60.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+60.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+60.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+60.0	known_nested_instance	true	-
+60.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+60.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+60.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+60.0	known_nested_local_type	true	-
+60.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+60.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+60.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+60.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+60.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+60.0	schema_address_type	true	-
+60.0	page_reference_method	true	-
+60.0	component_nested_type	true	-
+60.0	rollup_enum_nested_receiver	true	-
+60.0	cache_org_exception_type	true	-
+60.0	schema_sobject_fieldset_path	true	-
+60.0	schema_sobject_contact_fields_path	true	-
+60.0	custom_settings_field_token_path	true	-
+61.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+61.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+61.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+61.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+61.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+61.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+61.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+61.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+61.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+61.0	known_nested_instance	true	-
+61.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+61.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+61.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+61.0	known_nested_local_type	true	-
+61.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+61.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+61.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+61.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+61.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+61.0	schema_address_type	true	-
+61.0	page_reference_method	true	-
+61.0	component_nested_type	true	-
+61.0	rollup_enum_nested_receiver	true	-
+61.0	cache_org_exception_type	true	-
+61.0	schema_sobject_fieldset_path	true	-
+61.0	schema_sobject_contact_fields_path	true	-
+61.0	custom_settings_field_token_path	true	-
+63.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+63.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+63.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+63.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+63.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+63.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+63.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+63.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+63.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+63.0	known_nested_instance	true	-
+63.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+63.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+63.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+63.0	known_nested_local_type	true	-
+63.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+63.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+63.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+63.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+63.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+63.0	schema_address_type	true	-
+63.0	page_reference_method	true	-
+63.0	component_nested_type	true	-
+63.0	rollup_enum_nested_receiver	true	-
+63.0	cache_org_exception_type	true	-
+63.0	schema_sobject_fieldset_path	true	-
+63.0	schema_sobject_contact_fields_path	true	-
+63.0	custom_settings_field_token_path	true	-
+64.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+64.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+64.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+64.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+64.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+64.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+64.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+64.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+64.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+64.0	known_nested_instance	true	-
+64.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+64.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+64.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+64.0	known_nested_local_type	true	-
+64.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+64.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+64.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+64.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+64.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+64.0	schema_address_type	true	-
+64.0	page_reference_method	true	-
+64.0	component_nested_type	true	-
+64.0	rollup_enum_nested_receiver	true	-
+64.0	cache_org_exception_type	true	-
+64.0	schema_sobject_fieldset_path	true	-
+64.0	schema_sobject_contact_fields_path	true	-
+64.0	custom_settings_field_token_path	true	-
+65.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+65.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+65.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+65.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+65.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+65.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+65.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+65.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+65.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+65.0	known_nested_instance	true	-
+65.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+65.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+65.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+65.0	known_nested_local_type	true	-
+65.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+65.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+65.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+65.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+65.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+65.0	schema_address_type	true	-
+65.0	page_reference_method	true	-
+65.0	component_nested_type	true	-
+65.0	rollup_enum_nested_receiver	true	-
+65.0	cache_org_exception_type	true	-
+65.0	schema_sobject_fieldset_path	true	-
+65.0	schema_sobject_contact_fields_path	true	-
+65.0	custom_settings_field_token_path	true	-
+66.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+66.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+66.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+66.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+66.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+66.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+66.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+66.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+66.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+66.0	known_nested_instance	true	-
+66.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+66.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+66.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+66.0	known_nested_local_type	true	-
+66.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+66.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+66.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+66.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+66.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+66.0	schema_address_type	true	-
+66.0	page_reference_method	true	-
+66.0	component_nested_type	true	-
+66.0	rollup_enum_nested_receiver	true	-
+66.0	cache_org_exception_type	true	-
+66.0	schema_sobject_fieldset_path	true	-
+66.0	schema_sobject_contact_fields_path	true	-
+66.0	custom_settings_field_token_path	true	-
+68.0	missingns_known_type_static	false	Variable does not exist: missingns.KnownType
+68.0	deep_missing_static_receiver	false	Variable does not exist: a.b.MissingUtility
+68.0	deep_known_static_receiver	false	Variable does not exist: a.b.KnownType
+68.0	missingns_known_inner_static	false	Variable does not exist: missingns.KnownType.Inner
+68.0	known_type_bogus_static_member	false	Variable does not exist: KnownType.Bogus
+68.0	system_bogus_static_member	false	Variable does not exist: System.Bogus
+68.0	namespace_before_system_static	false	Variable does not exist: missingns.System
+68.0	vendor_missing_static	false	Variable does not exist: vendor.MissingUtility
+68.0	known_nested_static	false	Variable does not exist: KnownType.Inner
+68.0	known_nested_instance	true	-
+68.0	missingns_known_nested_instance	false	Invalid type: missingns.KnownType.Nested
+68.0	missingns_known_inner_local_type	false	Invalid type: missingns.KnownType.Inner
+68.0	missingns_known_nested_local_type	false	Invalid type: missingns.KnownType.Nested
+68.0	known_nested_local_type	true	-
+68.0	deep_known_local_type	false	Invalid type: a.b.KnownType
+68.0	known_bogus_local_type	false	Invalid type: KnownType.Bogus
+68.0	new_missingns_known_type	false	Invalid type: missingns.KnownType
+68.0	new_deep_known_type	false	Invalid type: a.b.KnownType
+68.0	new_missingns_missing_type	false	Invalid type: missingns.MissingUtility
+68.0	schema_address_type	true	-
+68.0	page_reference_method	true	-
+68.0	component_nested_type	true	-
+68.0	rollup_enum_nested_receiver	true	-
+68.0	cache_org_exception_type	true	-
+68.0	schema_sobject_fieldset_path	true	-
+68.0	schema_sobject_contact_fields_path	true	-
+68.0	custom_settings_field_token_path	true	-

@@ -1,0 +1,6 @@
+Capture UTC 2026-12-02T22:10:05+00:00
+One fresh Developer scratch org with Communities, NetworksEnabled, and Quotes enabled. Public unpackaged custom metadata type G2DFlag__mdt.
+Versioned saved classes at 55.0 and 56.0 produce the field map with Schema.getGlobalDescribe().get('G2DFlag__mdt').getDescribe().fields.getMap(). Saved consumers run at the other source version. API 68.0 Tooling executeAnonymous invokes the producer and consumer using the familyprobe exception transport.
+The describe operation calls get(key), emitting null for a missing token and token.getDescribe().getName() otherwise. The lookup operation tests get(key) != null alone. Both visit Id, SystemModstamp and G2DDummy__c in that order. A caught Apex exception records its exact type and message, joined with a pipe.
+
+The disposable scratch org used for the independent 2026-12-02 capture was deleted. The Dev Hub returned zero matching ActiveScratchOrg records after deletion.

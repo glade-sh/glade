@@ -1,0 +1,4 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Deployed the original simpleProbe bundle once per missing API using
+that API for both the Metadata API request and the bundle sidecar.
+Each deployment reported component success and zero component errors.

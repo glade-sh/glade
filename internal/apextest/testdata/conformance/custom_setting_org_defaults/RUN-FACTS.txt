@@ -1,0 +1,12 @@
+Captured in a Developer scratch org on 2026-12-06.
+
+Source APIs:
+50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+
+Deployed the hierarchy Prefs__c and list ListPrefs__c custom settings,
+including their Flag__c fields, and saved the existing SettingProbe and
+SettingProbeTest classes at each source API. Captured the shapes.txt cases
+through Tooling API executeAnonymous and synchronous @IsTest runs at the
+same API. Each anonymous assertion emitted the observation before rolling
+back the transaction, leaving no setting rows for the next shape. The API
+62.0 control reproduced all existing observations on both routes.

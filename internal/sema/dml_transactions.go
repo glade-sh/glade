@@ -10,11 +10,54 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
+const databaseDMLAsyncCallbackType = "Database.DmlAsyncCallback"
+
 // Qualified names can resolve to project-owned nested types. Apply
 // DML platform restrictions only to the symbol selected by normal resolution.
 func semaDMLPlatformType(model *semaTypeMemberView, typeName string) bool {
 	members, _, ok := semaLookupTypeMembers(model, typeName)
 	return ok && members.platform
+}
+
+const authProviderInsertDeniedMessage = "DML operation Insert not allowed on AuthProvider"
+
+// Salesforce rejects a statically typed AuthProvider insert at compile time.
+// Erased SObject operands reach the runtime DML rules instead.
+func semaStaticInsertDenial(api, operandType string, model *semaTypeMemberView) string {
+	if strings.EqualFold(operandType, "AuthProvider") || strings.EqualFold(operandType, "Schema.AuthProvider") {
+		if (apexversion.Range{Since: 50, Until: 69}).Allows(api) && semaDMLRecordType(operandType, model) {
+			return authProviderInsertDeniedMessage
+		}
+	}
+	return semaNamedApexReferenceInsertMessage(semaDMLObjectType(operandType), model)
+}
+
+// Database.UnitOfWork is present in the platform symbols but inaccessible to
+// Apex source at the captured API versions.
+func semaDMLHiddenType(api, typeName string, model *semaTypeMemberView) string {
+	const hidden = "Database.UnitOfWork"
+	if !(apexversion.Range{Since: 50, Until: 69}).Allows(api) {
+		return ""
+	}
+	switch normalizeName(typeName) {
+	case "database.unitofwork":
+		if semaDMLPlatformType(model, typeName) {
+			return hidden
+		}
+	case "system.database.unitofwork":
+		if members, _, found := semaLookupTypeMembers(model, typeName); found {
+			if members.platform {
+				return hidden
+			}
+		} else if model != nil && model.state != nil {
+			// An explicit System qualifier selects the platform namespace
+			// even when project source declares its own Database type.
+			if members, found := model.state.platform.lookup(normalizeName(hidden)); found && members.platform {
+				return hidden
+			}
+		}
+	}
+	return ""
 }
 
 // Database DTOs have a closed public field surface even though their captured
@@ -111,7 +154,13 @@ func (a *Analyzer) semaDMLCallMessage(receiverType, method string, args []ir.Exp
 	rejected := false
 	switch normalizeName(receiverType) {
 	case "database":
-		switch normalizeName(method) {
+		methodName := normalizeName(method)
+		if len(argTypes) == 1 && (methodName == "insertimmediate" || methodName == "updateimmediate") &&
+			semaDMLAccountType(argTypes[0], model) {
+			// Native g2p_fls rejects a concrete Account for immediate DML.
+			return "Argument must be of virtual sObject type."
+		}
+		switch methodName {
 		case "update", "delete":
 			if len(argTypes) > 0 && semaGeneratedHistoryType(semaDMLObjectType(argTypes[0]), model) {
 				return "DML operation " + strings.ToUpper(method[:1]) + strings.ToLower(method[1:]) + " not allowed on " + argTypes[0]
@@ -194,6 +243,10 @@ func semaAnonymousAccountAsyncInsert(argTypes []string, model *semaTypeMemberVie
 	if !strings.EqualFold(base, "List") || len(elements) != 1 {
 		return false
 	}
-	members, _, ok := semaLookupTypeMembers(model, elements[0])
+	return semaDMLAccountType(elements[0], model)
+}
+
+func semaDMLAccountType(name string, model *semaTypeMemberView) bool {
+	members, _, ok := semaLookupTypeMembers(model, name)
 	return ok && members.sobject && strings.EqualFold(members.name, "Account")
 }

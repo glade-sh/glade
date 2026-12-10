@@ -9,8 +9,8 @@ import (
 
 func TestBlobSortCompareOnlyNativeConformance(t *testing.T) {
 	rows := readNativeTSV(t, "testdata/conformance/blob_sort_compare_only/org.tsv")
-	if len(rows) != 4 {
-		t.Fatalf("native matrix has %d rows, want 4", len(rows))
+	if len(rows) != 76 {
+		t.Fatalf("native matrix has %d rows, want 76", len(rows))
 	}
 	const helperClass = "BlobSortP1CompareOnly"
 	const testClass = "BlobSortP1NativeTest"

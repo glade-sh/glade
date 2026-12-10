@@ -1,0 +1,3 @@
+Captured 2026-12-02 UTC in a fresh default Developer scratch org. Each saved Apex class used the apiVersion in its row. Classes were submitted through Metadata API deploy, with accepted named tests run through Tooling runTestsSynchronous. Rejected classes preserve native component problems, line and column. Successful marker assertions supplied the JSON observations for the named-test rows. The synthetic class templates in sources.json use {CLASS} for the class name in cases.tsv.
+The Dev Hub confirmed deletion of this task’s default Developer scratch org on 2026-12-02 UTC.
+For the API 50.0 safe-navigation probe, Glade already matched the InterviewStatus diagnostic. The missing custom-field control exposed a separate diagnostic difference on the same route.

@@ -49,7 +49,7 @@ func TestProcessBuilderReviewAfterDateFirstAnonymousNativeConformance(t *testing
 			t.Fatal(err)
 		}
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCases", "")
 	loaded, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -67,6 +67,7 @@ func TestProcessBuilderReviewAfterDateFirstAnonymousNativeConformance(t *testing
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index, class := indexForAPI(t, api)
 			org := orgFromIndex(index)
 			// Salesforce capture used a separately created synthetic user.
 			users := org.Objects["User"]
@@ -88,7 +89,6 @@ func TestProcessBuilderReviewAfterDateFirstAnonymousNativeConformance(t *testing
 					t.Fatal(err)
 				}
 			}
-			class := "FernCases" + strings.TrimSuffix(api, ".0")
 			program, err := vm.CompileAnonymousWithOptions("System.debug('FERNROW' + "+class+"."+name+"());", vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
@@ -149,7 +149,7 @@ func TestProcessBuilderReviewAfterDateFirstNamedNativeConformance(t *testing.T) 
 			t.Fatal(err)
 		}
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCases", "Test")
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		fields := strings.Split(line, "\t")
@@ -162,7 +162,7 @@ func TestProcessBuilderReviewAfterDateFirstNamedNativeConformance(t *testing.T) 
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
-			class := "FernCases" + strings.TrimSuffix(api, ".0") + "Test"
+			index, class := indexForAPI(t, api)
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
 			const marker = "Expected: SENTINEL, Actual: "
@@ -188,7 +188,7 @@ func TestProcessBuilderReviewAfterDateFirstNamedNativeConformance(t *testing.T) 
 
 		})
 	}
-	if count != 10 {
+	if count != 95 {
 		t.Fatalf("got %d rows", count)
 	}
 }

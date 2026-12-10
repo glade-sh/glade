@@ -1,0 +1,15 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02T15:09:54.379144Z, 2026-12-02T15:09:58.703479Z, 2026-12-02T15:10:06.525977Z, 2026-12-02T15:10:11.494392Z, 2026-12-02T15:10:16.128653Z, 2026-12-02T15:10:21.119405Z, 2026-12-02T15:10:27.132528Z, 2026-12-02T15:10:33.226838Z, 2026-12-02T15:10:40.819499Z, 2026-12-02T15:10:47.332998Z, 2026-12-02T15:10:53.384297Z, 2026-12-02T15:11:00.130171Z, 2026-12-02T15:11:05.812341Z, 2026-12-02T15:11:11.398388Z, 2026-12-02T15:11:15.144860Z, 2026-12-02T15:11:20.341621Z, 2026-12-02T15:11:25.561193Z, 2026-12-02T15:11:31.896804Z, 2026-12-02T15:11:37.431514Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org. Retrieved ApexSettings confirmed enableApexApprovalLockUnlock=true.
+Deployed the helper and named test class with matching ApexClass apiVersion metadata for each source API.
+All 38 classes deployed through Metadata API 68.0. The scratch admin ran each class synchronously.
+The Apex methods are those in TestApprovalLockPreferenceNativeConformance and its ApprovalMutationCapture fixture.
+Class names had a source-version suffix so all pairs could coexist in the same org.
+captureAdmin deliberately uses System.assert(false, ...) to transmit the admin mutation outcomes.
+The probe row records the named test outcome. The captured mutation payload comes from captureAdmin.
+The remaining rows are the version's catch and overload controls. Each method ran in its own test transaction.
+Verified deletion in the Dev Hub after capture.

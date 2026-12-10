@@ -225,7 +225,7 @@ func StandardFeaturePicklistDescribeValues(definition ObjectDefinition, field Fi
 }
 
 // StandardFeaturePicklistTestValueCaptured identifies the values asserted by
-// the enabled-org @IsTest probe at 62, 67 and 68.
+// the enabled-org @IsTest probes at APIs 50.0–68.0.
 func StandardFeaturePicklistTestValueCaptured(definition ObjectDefinition, field Field, value string) bool {
 	if field.PicklistValuesConfigured {
 		return false

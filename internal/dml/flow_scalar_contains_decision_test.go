@@ -4,13 +4,12 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 // A scalar String input compared with the Contains operator, run through the
 // Flow.Interview path (InvocableFlow unset). Contains is false when the left
-// side is null and true on a substring match, ignoring case. Native scalar rows:
-// flow_text_email/api{62,67}/org.tsv, direct_A through direct_D. The address
-// strings here are local variations of those native text comparisons.
+// side is null and true on a substring match, ignoring case.
 func TestAutolaunchedFlowScalarContainsDecision(t *testing.T) {
 	rule := storage.FlowRule{
 		Name: "ScalarContains", Active: true, ProcessType: "AutoLaunchedFlow",
@@ -25,6 +24,19 @@ func TestAutolaunchedFlowScalarContainsDecision(t *testing.T) {
 				Steps: []storage.FlowStep{{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "B", Target: "route", Operator: "Assign", LiteralValue: "id"}}}},
 		}}},
 	}
+	run := func(t *testing.T, api, comparison string, input map[string]storage.Value) string {
+		t.Helper()
+		rule.Steps[0].Branches[0].Criteria[0].Value = comparison
+		org := storage.NewOrgState()
+		org.APIVersion = api
+		engine := NewEngine(&org)
+		out, err := engine.RunAutolaunchedFlowWithOutput(rule, FlowInterviewInput{Scalars: input})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return out.Scalars["route"].String
+	}
+
 	for _, tc := range []struct {
 		name  string
 		input map[string]storage.Value
@@ -39,15 +51,36 @@ func TestAutolaunchedFlowScalarContainsDecision(t *testing.T) {
 		{"omitted", map[string]storage.Value{}, "id"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			org := storage.NewOrgState()
-			engine := NewEngine(&org)
-			out, err := engine.RunAutolaunchedFlowWithOutput(rule, FlowInterviewInput{Scalars: tc.input})
-			if err != nil {
-				t.Fatal(err)
-			}
-			if got := out.Scalars["route"].String; got != tc.want {
+			if got := run(t, "", "Mail.", tc.input); got != tc.want {
 				t.Fatalf("route = %q, want %q", got, tc.want)
 			}
 		})
+	}
+
+	for api := range testutil.FlowCaptureAPIs {
+		native := flowTextEmailNativeRows(t, api)
+		for _, tc := range []struct {
+			id, comparison string
+			input          storage.Value
+		}{
+			{"direct_A", "World", storage.StringValue("Hello World")},
+			{"direct_B", "world", storage.StringValue("Hello World")},
+			{"direct_C", "x", storage.NullValue()},
+			{"direct_D", "x", storage.StringValue("")},
+		} {
+			t.Run(api+"/"+tc.id, func(t *testing.T) {
+				want := native[tc.id].Matched
+				if want == nil {
+					t.Fatalf("missing native Contains comparison %s", tc.id)
+				}
+				wantRoute := "id"
+				if *want {
+					wantRoute = "address"
+				}
+				if got := run(t, api, tc.comparison, map[string]storage.Value{"target": tc.input}); got != wantRoute {
+					t.Fatalf("route = %q, native matched = %t", got, *want)
+				}
+			})
+		}
 	}
 }

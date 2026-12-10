@@ -2,18 +2,18 @@ package vm
 
 import (
 	"errors"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestCalloutUncommittedHTTPAnonymousAndIsTestRoutes(t *testing.T) {
 	const fixture = "../apextest/testdata/conformance/callout_uncommitted_work/native"
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
-				raw, err := os.ReadFile(filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"), route, "org.tsv"))
+				raw, err := testutil.ReadVersionedNativeTable(fixture, api, route, "id\tvalue", "anonymous", "istest")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -56,9 +56,9 @@ func TestCalloutUncommittedHTTPAnonymousAndIsTestRoutes(t *testing.T) {
 
 // Both callout entry points must reject pending work before transport or mocks.
 func TestCalloutUncommittedHTTPAndSOAPAnonymousAndIsTestNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
-			raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/callout_uncommitted_work/native", "api"+strings.TrimSuffix(api, ".0"), route, "org.tsv"))
+			raw, err := testutil.ReadVersionedNativeTable("../apextest/testdata/conformance/callout_uncommitted_work/native", api, route, "id\tvalue", "anonymous", "istest")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -166,9 +166,9 @@ func TestCalloutUncommittedHTTPAndSOAPAnonymousAndIsTestNewExecutionRoutes(t *te
 }
 
 func TestCalloutUncommittedFutureLexicalAndQualifiedAnonymousAndIsTestRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
-			raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/callout_uncommitted_work/native", "api"+strings.TrimSuffix(api, ".0"), route, "org.tsv"))
+			raw, err := testutil.ReadVersionedNativeTable("../apextest/testdata/conformance/callout_uncommitted_work/native", api, route, "id\tvalue", "anonymous", "istest")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -191,7 +191,7 @@ func TestCalloutUncommittedFutureLexicalAndQualifiedAnonymousAndIsTestRoutes(t *
 						machine.EnableTestContext()
 						machine.testContext.HTTPMock = Object("SyntheticResponse")
 					}
-					if err := machine.RegisterClass(Class{Name: "FutureWorker", Methods: map[string]Method{"later": {Name: "FutureWorker.later", ClassName: "FutureWorker", ReturnType: "void", IsStatic: true, Modifiers: []string{"future"}, APIVersion: api}}}); err != nil {
+					if err := machine.RegisterClass(Class{Name: "FutureWorker", Methods: map[string]Method{"later": {Name: "FutureWorker.later", ClassName: "FutureWorker", ReturnType: "void", IsStatic: true, Modifiers: []string{"@future(callout=true)"}, APIVersion: api}}}); err != nil {
 						t.Fatal(err)
 					}
 					source := invocation + `HttpRequest request=new HttpRequest();request.setEndpoint('https://native.invalid');request.setMethod('GET');String observed='ok';try{new Http().send(request);}catch(Exception failure){observed=failure.getTypeName()+'|'+failure.getMessage();}System.debug(observed);`

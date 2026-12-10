@@ -1,0 +1,20 @@
+id	route	file	api
+fls_optout_read	anonymous	fls_optout_read.apex	62.0 67.0
+fls_optout_read_pos	tooling	fls_optout_read_pos.json	62.0 67.0
+fls_donotcall_read	anonymous	fls_donotcall_read.apex	62.0 67.0
+fls_donotcall_read_pos	tooling	fls_donotcall_read_pos.json	62.0 67.0
+fls_optout_write	anonymous	fls_optout_write.apex	62.0 67.0
+fls_optout_write_pos	tooling	fls_optout_write_pos.json	62.0 67.0
+fls_donotcall_ctor	anonymous	fls_donotcall_ctor.apex	62.0 67.0
+fls_donotcall_ctor_pos	tooling	fls_donotcall_ctor_pos.json	62.0 67.0
+fls_optout_soql	anonymous	fls_optout_soql.apex	62.0 67.0
+fls_optout_soql_pos	tooling	fls_optout_soql_pos.json	62.0 67.0
+fls_donotcall_soql	anonymous	fls_donotcall_soql.apex	62.0 67.0
+fls_donotcall_soql_pos	tooling	fls_donotcall_soql_pos.json	62.0 67.0
+fls_control_read	anonymous	fls_control_read.apex	62.0 67.0
+fls_control_read_pos	tooling	fls_control_read_pos.json	62.0 67.0
+fls_missing_read	anonymous	fls_missing_read.apex	62.0 67.0
+fls_missing_read_pos	tooling	fls_missing_read_pos.json	62.0 67.0
+fls_describe	anonymous	fls_describe.apex	62.0 67.0
+fls_describe_pos	tooling	fls_describe_pos.json	62.0 67.0
+fls_saved_test	istest	FlsSavedProbeTest	62.0 67.0

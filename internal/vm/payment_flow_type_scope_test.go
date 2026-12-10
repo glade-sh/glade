@@ -122,7 +122,11 @@ func TestPaymentFlowContextDeclarationShapes(t *testing.T) {
 		{"captured", `commercepayments.PaymentGatewayContext ctx = new commercepayments.PaymentGatewayContext(req, commercepayments.RequestType.Sale);`, false},
 		{"object declaration", `Object ctx = new commercepayments.PaymentGatewayContext(req, commercepayments.RequestType.Sale);`, true},
 		{"variable enum", `commercepayments.RequestType kind = commercepayments.RequestType.Sale; commercepayments.PaymentGatewayContext ctx = new commercepayments.PaymentGatewayContext(req, kind);`, true},
-		{"wrong enum", `commercepayments.PaymentGatewayContext ctx = new commercepayments.PaymentGatewayContext(req, commercepayments.RequestType.AuthorizationReversal);`, true},
+		// NATIVE The context returns the original SaleRequest and the supplied AuthorizationReversal enum internal/apextest/testdata/conformance/g2p_payment_adapter_neighbors/org.tsv:33 istest 62.0
+		{"sale with reversal type", `commercepayments.PaymentGatewayContext ctx = new commercepayments.PaymentGatewayContext(req, commercepayments.RequestType.AuthorizationReversal);
+			System.assert(ctx.getPaymentRequest() === req);
+			System.assertEquals(commercepayments.RequestType.AuthorizationReversal, ctx.getPaymentRequestType());`, false},
+		{"later assignment with reversal type", `commercepayments.PaymentGatewayContext ctx; ctx = new commercepayments.PaymentGatewayContext(req, commercepayments.RequestType.AuthorizationReversal);`, true},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

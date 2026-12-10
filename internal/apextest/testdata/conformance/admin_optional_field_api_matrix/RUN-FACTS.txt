@@ -1,0 +1,1 @@
+2026-12-06 follow-up: captured API 50.0 through 61.0 and 63.0 through 65.0 in a temporary Developer Edition scratch org. Replayed the synthetic custom object probes with and without the assigned permission set. The anonymous route used each selected API, and the named test and static security probe used the matching saved-class API.

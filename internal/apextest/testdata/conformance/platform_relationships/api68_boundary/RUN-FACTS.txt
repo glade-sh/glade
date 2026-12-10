@@ -1,0 +1,7 @@
+Capture date: 2026-12-06
+API versions: 50.0–61.0 and 63.0–66.0
+Route: Salesforce SOAP executeAnonymous at each API version, one request per case.
+Sources: ../api68-static.apex and ../api68-dynamic.apex.
+Setup: Developer Edition scratch org. Both sources use standard metadata only.
+Outcomes: static compiler rejection names ContactPointOttSvcs; dynamic debug
+marker records the caught exception type.

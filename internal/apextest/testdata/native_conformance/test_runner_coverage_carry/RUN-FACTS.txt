@@ -26,3 +26,19 @@ notes:
   @TestSetup coverage is in the first test row of the class in that order only.
   A synchronous run lists every trigger in every per-test row and in its summary; an asynchronous run lists only what tests reached.
   A setup whose async job throws, or chains another Queueable, fails every method and the class has no per-test rows.
+
+capture: 2026-12-07 (UTC)
+apis: 50.0-61.0, 63.0-66.0 and 68.0
+org: one Developer scratch org, shared by the main and f7 fixtures (identical CvTrig source)
+route: same synchronous and asynchronous Tooling tests and selections, two repeats per API
+  Class and trigger metadata was redeployed and verified at each test API.
+  Stored asynchronous test results were read at API 68.0 to distinguish setup rows from test methods.
+  Per-test and aggregate coverage were read at the test API immediately after each case.
+  Run summaries use the same aggregate selection and percentage rounding as the Salesforce CLI.
+  Parallel Apex testing was enabled for x12-par-on and disabled for x12-par-off, then re-enabled.
+state: cleared ApexCodeCoverage and ApexCodeCoverageAggregate before each API's main sequence and
+  before the first step of each f7a and f7b pair to reproduce the empty coverage state.
+  Fifteen unselected temporary test classes increased the scratch org's async test allowance for 66.0 and 68.0.
+observations: both repeats are retained for every new API.
+  Run summaries vary between repeats at SetupChainTest, mix-full, mix-gamma, setup for all newly captured APIs.
+  Test outcomes and per-method rows agree between repeats for all newly captured APIs.

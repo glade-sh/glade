@@ -7,3 +7,71 @@ source_api	route	case	observation
 67.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
 67.0	istest	controls	PASS
 67.0	deploy	missing	Invalid type: MissingReceiverDependency
+50.0	anonymous	loaded	value:ready
+50.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+50.0	istest	controls	PASS
+50.0	deploy	missing	Invalid type: MissingReceiverDependency
+51.0	anonymous	loaded	value:ready
+51.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+51.0	istest	controls	PASS
+51.0	deploy	missing	Invalid type: MissingReceiverDependency
+52.0	anonymous	loaded	value:ready
+52.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+52.0	istest	controls	PASS
+52.0	deploy	missing	Invalid type: MissingReceiverDependency
+53.0	anonymous	loaded	value:ready
+53.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+53.0	istest	controls	PASS
+53.0	deploy	missing	Invalid type: MissingReceiverDependency
+54.0	anonymous	loaded	value:ready
+54.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+54.0	istest	controls	PASS
+54.0	deploy	missing	Invalid type: MissingReceiverDependency
+55.0	anonymous	loaded	value:ready
+55.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+55.0	istest	controls	PASS
+55.0	deploy	missing	Invalid type: MissingReceiverDependency
+56.0	anonymous	loaded	value:ready
+56.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+56.0	istest	controls	PASS
+56.0	deploy	missing	Invalid type: MissingReceiverDependency
+57.0	anonymous	loaded	value:ready
+57.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+57.0	istest	controls	PASS
+57.0	deploy	missing	Invalid type: MissingReceiverDependency
+58.0	anonymous	loaded	value:ready
+58.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+58.0	istest	controls	PASS
+58.0	deploy	missing	Invalid type: MissingReceiverDependency
+59.0	anonymous	loaded	value:ready
+59.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+59.0	istest	controls	PASS
+59.0	deploy	missing	Invalid type: MissingReceiverDependency
+60.0	anonymous	loaded	value:ready
+60.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+60.0	istest	controls	PASS
+60.0	deploy	missing	Invalid type: MissingReceiverDependency
+61.0	anonymous	loaded	value:ready
+61.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+61.0	istest	controls	PASS
+61.0	deploy	missing	Invalid type: MissingReceiverDependency
+63.0	anonymous	loaded	value:ready
+63.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+63.0	istest	controls	PASS
+63.0	deploy	missing	Invalid type: MissingReceiverDependency
+64.0	anonymous	loaded	value:ready
+64.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+64.0	istest	controls	PASS
+64.0	deploy	missing	Invalid type: MissingReceiverDependency
+65.0	anonymous	loaded	value:ready
+65.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+65.0	istest	controls	PASS
+65.0	deploy	missing	Invalid type: MissingReceiverDependency
+66.0	anonymous	loaded	value:ready
+66.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+66.0	istest	controls	PASS
+66.0	deploy	missing	Invalid type: MissingReceiverDependency
+68.0	anonymous	loaded	value:ready
+68.0	anonymous	null	caught:System.NullPointerException|Attempt to de-reference a null object|5
+68.0	istest	controls	PASS
+68.0	deploy	missing	Invalid type: MissingReceiverDependency

@@ -50,6 +50,48 @@ func runGit(t *testing.T, root string, args ...string) {
 	}
 }
 
+func TestGitChangesSinceMetadataOnlyChanges(t *testing.T) {
+	for _, tc := range []struct {
+		name, path, before, after string
+		selected                  bool
+	}{
+		{"scratch definition", "config/project-scratch-def.json", `{"edition":"Developer"}`, `{"edition":"Enterprise"}`, false},
+		{"class API version", "force-app/main/default/classes/InvoiceService.cls-meta.xml", "<ApexClass><apiVersion>62.0</apiVersion></ApexClass>", "<ApexClass><apiVersion>67.0</apiVersion></ApexClass>", false},
+		{"legacy object", "force-app/main/default/objects/Invoice__c.object", "<CustomObject><label>Invoice</label></CustomObject>", "<CustomObject><label>Updated invoice</label></CustomObject>", true},
+		{"flow", "force-app/main/default/flows/Invoice.flow-meta.xml", "<Flow><status>Draft</status></Flow>", "<Flow><status>Active</status></Flow>", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			runGit(t, root, "init")
+			runGit(t, root, "config", "user.email", "glade@example.test")
+			runGit(t, root, "config", "user.name", "GLADE")
+			path := filepath.Join(root, filepath.FromSlash(tc.path))
+			writeWatchFile(t, path, tc.before)
+			runGit(t, root, "add", ".")
+			runGit(t, root, "commit", "-m", "baseline")
+			writeWatchFile(t, path, tc.after)
+
+			changes, err := GitChangesSince(root, "HEAD")
+			if err != nil {
+				t.Fatal(err)
+			}
+			selection := SelectAffectedTests(testIndex(root), changes)
+			if !tc.selected {
+				if len(changes) != 0 || selection.Mode != SelectionNone {
+					t.Fatalf("changes = %#v, selection = %#v, want no selection", changes, selection)
+				}
+				return
+			}
+			if len(changes) != 1 || changes[0].Path != path || changes[0].Op != ChangeModified {
+				t.Fatalf("changes = %#v, want one modification for %s", changes, tc.path)
+			}
+			if selection.Mode != SelectionAll || len(selection.TestClasses) != 2 {
+				t.Fatalf("selection = %#v, want both tests", selection)
+			}
+		})
+	}
+}
+
 func TestGitChangesAcrossProjectScopeBoundaries(t *testing.T) {
 	repo := gitFixtureRoot(t)
 	root := filepath.Join(repo, "app")

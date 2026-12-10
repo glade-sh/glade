@@ -36,7 +36,7 @@ func TestSystemCustomHashNativeConformance(t *testing.T) {
 		cases[row[0]] = row
 	}
 	rows := read("org.tsv")
-	if len(rows) != 18 {
+	if len(rows) != 3*19+6 {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	for _, row := range rows {

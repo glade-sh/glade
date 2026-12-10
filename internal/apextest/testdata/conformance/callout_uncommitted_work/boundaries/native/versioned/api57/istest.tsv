@@ -1,0 +1,15 @@
+api	id	value
+57.0	before_inside_http	ok
+57.0	before_inside_soap	ok
+57.0	before_after_http	ok
+57.0	before_after_soap	ok
+57.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	inside_after_http	ok
+57.0	inside_after_soap	ok
+57.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	clean_after_http	ok
+57.0	clean_after_soap	ok
+57.0	both_after_http	ok
+57.0	both_after_soap	ok

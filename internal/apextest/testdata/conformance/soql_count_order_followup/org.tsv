@@ -5,3 +5,54 @@ api	route	case	result
 67.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
 67.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
 67.0	anonymous	quoted_control	[]
+50.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+50.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+50.0	anonymous	quoted_control	[]
+51.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+51.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+51.0	anonymous	quoted_control	[]
+52.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+52.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+52.0	anonymous	quoted_control	[]
+53.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+53.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+53.0	anonymous	quoted_control	[]
+54.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+54.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+54.0	anonymous	quoted_control	[]
+55.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+55.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+55.0	anonymous	quoted_control	[]
+56.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+56.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+56.0	anonymous	quoted_control	[]
+57.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+57.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+57.0	anonymous	quoted_control	[]
+58.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+58.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+58.0	anonymous	quoted_control	[]
+59.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+59.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+59.0	anonymous	quoted_control	[]
+60.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+60.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+60.0	anonymous	quoted_control	[]
+61.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+61.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+61.0	anonymous	quoted_control	[]
+63.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+63.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+63.0	anonymous	quoted_control	[]
+64.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+64.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+64.0	anonymous	quoted_control	[]
+65.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+65.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+65.0	anonymous	quoted_control	[]
+66.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+66.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+66.0	anonymous	quoted_control	[]
+68.0	anonymous	name_number	"{""message"":""value of filter criterion for field 'Name' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+68.0	anonymous	phone_number	"{""message"":""value of filter criterion for field 'Phone' must be of type string and should be enclosed in quotes"",""type"":""System.QueryException""}"
+68.0	anonymous	quoted_control	[]

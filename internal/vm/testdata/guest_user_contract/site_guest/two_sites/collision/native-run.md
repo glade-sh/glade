@@ -24,8 +24,19 @@ FROM Site WHERE Name IN ('ProbeGuestSite', 'ProbeGuestSite2')
 
 The counts are the number of Site rows, distinct non-null GuestUserIds, and
 distinct active guests whose user and profile types are Guest and whose license
-is Guest User License. The final column compares ProbeGuestSite2's GuestUserId
+is Guest User License. The first_site_kept_guest column compares ProbeGuestSite2's GuestUserId
 with its value before ProbeGuestSite was added. The query also confirmed that
 the first guest kept its updated login.
 
 The Dev Hub confirmed deletion of the scratch org after capture.
+
+## API 50.0 through 68.0 repeat
+
+On 2026-12-07 UTC the administrator repeated the same setup in one fresh
+Enterprise scratch org using the original page, Site metadata and login edit.
+Salesforce CLI 2.159.7 ran two independent queries at each REST API version
+both before and after the deployment of ProbeGuestSite. Each new row records
+whether the first Site kept its original guest link and whether that guest
+kept its edited login. Metadata was deployed at API 68.0. The same org was
+used for the distinct-name control after the collision probe. The Dev Hub
+verified deletion.

@@ -2,3 +2,19 @@ id	api	route	compiled	success	outcome	class_api	trigger_api	residue
 price_inputs	62.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	62.0	n/a	n/a
 price_inputs	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	67.0	n/a	n/a
 price_inputs	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	68.0	n/a	n/a
+price_inputs	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	50.0	n/a	n/a
+price_inputs	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	51.0	n/a	n/a
+price_inputs	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	52.0	n/a	n/a
+price_inputs	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	53.0	n/a	n/a
+price_inputs	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	54.0	n/a	n/a
+price_inputs	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	55.0	n/a	n/a
+price_inputs	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	59.0	n/a	n/a
+price_inputs	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	60.0	n/a	n/a
+price_inputs	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	61.0	n/a	n/a
+price_inputs	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	63.0	n/a	n/a
+price_inputs	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	64.0	n/a	n/a
+price_inputs	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	65.0	n/a	n/a
+price_inputs	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: OBS|adjustedNull=true,listNull=true,quantity=3,addressNull=false,exception=System.NullPointerException	66.0	n/a	n/a
+price_inputs	56.0	deploy	false	false	Field does not exist: OptionsCartCalculateEnabled on WebStore	n/a	n/a	n/a
+price_inputs	57.0	deploy	false	false	Field does not exist: OptionsCartCalculateEnabled on WebStore	n/a	n/a	n/a
+price_inputs	58.0	deploy	false	false	Field does not exist: OptionsCartCalculateEnabled on WebStore	n/a	n/a	n/a

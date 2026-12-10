@@ -123,8 +123,8 @@ type namespaceFamilyReplay struct {
 	istestDir, istestClass, istestKey string
 }
 
-func (r namespaceFamilyReplay) run(t *testing.T, rows []namespaceFamilyRow) {
-	for _, api := range []string{"62.0", "67.0"} {
+func (r namespaceFamilyReplay) run(t *testing.T, rows []namespaceFamilyRow, apis []string) {
+	for _, api := range apis {
 		api := api
 		t.Run(api, func(t *testing.T) {
 			index := namespaceFamilyProject(t, r.namespace, api, r.owner)
@@ -229,8 +229,10 @@ func (r namespaceFamilyReplay) run(t *testing.T, rows []namespaceFamilyRow) {
 
 func TestNamespaceExternalPositionsNativeConformance(t *testing.T) {
 	rows := readNamespaceFamilyRows(t, namespaceExternalPositionsDir)
-	if len(rows) != 48 {
-		t.Fatalf("org.tsv rows=%d, want 48", len(rows))
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	wantRows := 24 * len(apis)
+	if len(rows) != wantRows {
+		t.Fatalf("org.tsv rows=%d, want %d", len(rows), wantRows)
 	}
 	namespaceFamilyReplay{
 		dir:         namespaceExternalPositionsDir,
@@ -238,7 +240,7 @@ func TestNamespaceExternalPositionsNativeConformance(t *testing.T) {
 		istestDir:   "controls",
 		istestClass: "ExtForNameOnlyV035Test",
 		istestKey:   "forName",
-	}.run(t, rows)
+	}.run(t, rows, apis)
 }
 
 func TestNamespaceOwnerNestedInventoryNativeConformance(t *testing.T) {
@@ -253,19 +255,30 @@ func TestNamespaceOwnerNestedInventoryNativeConformance(t *testing.T) {
 		istestDir:   "transport",
 		istestClass: "V035ReflectTest",
 		istestKey:   "reflect",
-	}.run(t, rows)
+	}.run(t, rows, []string{"62.0", "67.0"})
 }
 
 // testdata/conformance/namespace_unqualified_root/org.tsv: an unqualified
 // root that names no class and no namespace (RootV035) rejects like an
 // absent namespace in every type position, and a static read or call
 // through it is `Variable does not exist: <receiver>`. Anonymous and @IsTest
-// check-only routes at API 62.0 and 67.0.
+// check-only routes at API 50.0 through 68.0.
 func TestNamespaceUnqualifiedRootNativeConformance(t *testing.T) {
 	const dir = "../../testdata/conformance/namespace_unqualified_root"
+	const casesPerAPI = 18
 	rows := readNamespaceFamilyRows(t, dir)
-	if len(rows) != 36 {
-		t.Fatalf("org.tsv rows=%d, want 36", len(rows))
+	counts := make(map[string]int)
+	for _, row := range rows {
+		counts[row.API]++
 	}
-	namespaceFamilyReplay{dir: dir, owner: map[string]string{}}.run(t, rows)
+	apis := conformanceAPIs50Through68()
+	for _, api := range apis {
+		if counts[api] != casesPerAPI {
+			t.Errorf("API %s: org.tsv rows=%d, want %d", api, counts[api], casesPerAPI)
+		}
+	}
+	if want := len(apis) * casesPerAPI; len(rows) != want {
+		t.Fatalf("org.tsv rows=%d, want %d", len(rows), want)
+	}
+	namespaceFamilyReplay{dir: dir, owner: map[string]string{}}.run(t, rows, apis)
 }

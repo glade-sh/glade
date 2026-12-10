@@ -1,0 +1,28 @@
+Captured 2026-12-02 on disposable Enterprise and Developer scratch orgs with
+Communities enabled. The test class and source metadata used matching API
+versions 50.0 through 68.0. Its methods differ only in the selection and
+observation of MaxAccessLevel. The administrator inserts a roleless Standard
+User and creates a Case and Lead inside runAs for the administrator. The
+four observations report the named reader and owner on Case, then on Lead.
+The Apex test result message carries row count, read/edit/transfer flags and,
+for transfer(), the maximum level. Each observation rolled back with the test.
+
+The Account and Case internal models are in each row. Lead was public
+read/write/transfer, and all three external models were Private. EntityDefinition
+confirmed the models before each set of tests. The Enterprise captures include
+both public and private Account controls. The Developer and Enterprise matching
+model rows gave identical answers. A private Case returned a row with no access
+for the named reader. The owner retained all access. An unrelated Standard User
+had transfer on a public-transfer Case or Lead in both projections.
+
+The prior declared_public_transfer fixture reports false for Lead transfer at
+62.0 and 67.0. Re-running its Lead-only method at those same APIs in both
+current orgs, with Case Private, returned one row with read, edit and transfer
+all true. Its original capture lacks scratch edition and feature facts. The
+current results persisted across projection, edition and internal Case model
+controls. The current Standard User profile had no TransferAnyCase,
+TransferAnyLead or TransferAnyEntity permission. The captures do not establish
+the cause of the difference with the earlier run. The existing oracle continues
+to cover projects with an unspecified scratch shape.
+
+After capture, both disposable orgs were deleted. Dev Hub queries confirmed each registration was Deleted and each active scratch-org record was gone.

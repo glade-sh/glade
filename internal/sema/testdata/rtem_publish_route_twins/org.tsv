@@ -27,3 +27,241 @@ api	route	case	compiled	observation
 67.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
 67.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
 67.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+50.0	named	file_scalar	false	Invalid type: FileEvent
+50.0	named	file_schema	false	Invalid type: Schema.FileEvent
+50.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+50.0	named	file_callback	false	Invalid type: FileEvent
+50.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+50.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+50.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+50.0	istest	file_scalar	false	Invalid type: FileEvent
+50.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+50.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+50.0	istest	file_callback	false	Invalid type: FileEvent
+50.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+50.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+50.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+51.0	named	file_scalar	false	Invalid type: FileEvent
+51.0	named	file_schema	false	Invalid type: Schema.FileEvent
+51.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+51.0	named	file_callback	false	Invalid type: FileEvent
+51.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+51.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+51.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+51.0	istest	file_scalar	false	Invalid type: FileEvent
+51.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+51.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+51.0	istest	file_callback	false	Invalid type: FileEvent
+51.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+51.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+51.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+52.0	named	file_scalar	false	Invalid type: FileEvent
+52.0	named	file_schema	false	Invalid type: Schema.FileEvent
+52.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+52.0	named	file_callback	false	Invalid type: FileEvent
+52.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+52.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+52.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+52.0	istest	file_scalar	false	Invalid type: FileEvent
+52.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+52.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+52.0	istest	file_callback	false	Invalid type: FileEvent
+52.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+52.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+52.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+53.0	named	file_scalar	false	Invalid type: FileEvent
+53.0	named	file_schema	false	Invalid type: Schema.FileEvent
+53.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+53.0	named	file_callback	false	Invalid type: FileEvent
+53.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+53.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+53.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+53.0	istest	file_scalar	false	Invalid type: FileEvent
+53.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+53.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+53.0	istest	file_callback	false	Invalid type: FileEvent
+53.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+53.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+53.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+54.0	named	file_scalar	false	Invalid type: FileEvent
+54.0	named	file_schema	false	Invalid type: Schema.FileEvent
+54.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+54.0	named	file_callback	false	Invalid type: FileEvent
+54.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+54.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+54.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+54.0	istest	file_scalar	false	Invalid type: FileEvent
+54.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+54.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+54.0	istest	file_callback	false	Invalid type: FileEvent
+54.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+54.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+54.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+55.0	named	file_scalar	false	Invalid type: FileEvent
+55.0	named	file_schema	false	Invalid type: Schema.FileEvent
+55.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+55.0	named	file_callback	false	Invalid type: FileEvent
+55.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+55.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+55.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+55.0	istest	file_scalar	false	Invalid type: FileEvent
+55.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+55.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+55.0	istest	file_callback	false	Invalid type: FileEvent
+55.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+55.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+55.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+56.0	named	file_scalar	false	Invalid type: FileEvent
+56.0	named	file_schema	false	Invalid type: Schema.FileEvent
+56.0	named	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+56.0	named	file_callback	false	Invalid type: FileEvent
+56.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+56.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+56.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+56.0	istest	file_scalar	false	Invalid type: FileEvent
+56.0	istest	file_schema	false	Invalid type: Schema.FileEvent
+56.0	istest	file_list	false	Invalid type: FileEvent; Invalid type: FileEvent
+56.0	istest	file_callback	false	Invalid type: FileEvent
+56.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+56.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+56.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+57.0	named	file_scalar	true	accepted
+57.0	named	file_schema	true	accepted
+57.0	named	file_list	true	accepted
+57.0	named	file_callback	true	accepted
+57.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+57.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+57.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+57.0	istest	file_scalar	true	accepted
+57.0	istest	file_schema	true	accepted
+57.0	istest	file_list	true	accepted
+57.0	istest	file_callback	true	accepted
+57.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+57.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+57.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+58.0	named	file_scalar	true	accepted
+58.0	named	file_schema	true	accepted
+58.0	named	file_list	true	accepted
+58.0	named	file_callback	true	accepted
+58.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+58.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+58.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+58.0	istest	file_scalar	true	accepted
+58.0	istest	file_schema	true	accepted
+58.0	istest	file_list	true	accepted
+58.0	istest	file_callback	true	accepted
+58.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+58.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+58.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+59.0	named	file_scalar	true	accepted
+59.0	named	file_schema	true	accepted
+59.0	named	file_list	true	accepted
+59.0	named	file_callback	true	accepted
+59.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+59.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+59.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+59.0	istest	file_scalar	true	accepted
+59.0	istest	file_schema	true	accepted
+59.0	istest	file_list	true	accepted
+59.0	istest	file_callback	true	accepted
+59.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+59.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+59.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+60.0	named	file_scalar	true	accepted
+60.0	named	file_schema	true	accepted
+60.0	named	file_list	true	accepted
+60.0	named	file_callback	true	accepted
+60.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+60.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+60.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+60.0	istest	file_scalar	true	accepted
+60.0	istest	file_schema	true	accepted
+60.0	istest	file_list	true	accepted
+60.0	istest	file_callback	true	accepted
+60.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+60.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+60.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+61.0	named	file_scalar	true	accepted
+61.0	named	file_schema	true	accepted
+61.0	named	file_list	true	accepted
+61.0	named	file_callback	true	accepted
+61.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+61.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+61.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+61.0	istest	file_scalar	true	accepted
+61.0	istest	file_schema	true	accepted
+61.0	istest	file_list	true	accepted
+61.0	istest	file_callback	true	accepted
+61.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+61.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+61.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+63.0	named	file_scalar	true	accepted
+63.0	named	file_schema	true	accepted
+63.0	named	file_list	true	accepted
+63.0	named	file_callback	true	accepted
+63.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+63.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+63.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+63.0	istest	file_scalar	true	accepted
+63.0	istest	file_schema	true	accepted
+63.0	istest	file_list	true	accepted
+63.0	istest	file_callback	true	accepted
+63.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+63.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+63.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+64.0	named	file_scalar	true	accepted
+64.0	named	file_schema	true	accepted
+64.0	named	file_list	true	accepted
+64.0	named	file_callback	true	accepted
+64.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+64.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+64.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+64.0	istest	file_scalar	true	accepted
+64.0	istest	file_schema	true	accepted
+64.0	istest	file_list	true	accepted
+64.0	istest	file_callback	true	accepted
+64.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+64.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+64.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+65.0	named	file_scalar	true	accepted
+65.0	named	file_schema	true	accepted
+65.0	named	file_list	true	accepted
+65.0	named	file_callback	true	accepted
+65.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+65.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+65.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+65.0	istest	file_scalar	true	accepted
+65.0	istest	file_schema	true	accepted
+65.0	istest	file_list	true	accepted
+65.0	istest	file_callback	true	accepted
+65.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+65.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+65.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+66.0	named	file_scalar	true	accepted
+66.0	named	file_schema	true	accepted
+66.0	named	file_list	true	accepted
+66.0	named	file_callback	true	accepted
+66.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+66.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+66.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+66.0	istest	file_scalar	true	accepted
+66.0	istest	file_schema	true	accepted
+66.0	istest	file_list	true	accepted
+66.0	istest	file_callback	true	accepted
+66.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+66.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+66.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+68.0	named	file_scalar	true	accepted
+68.0	named	file_schema	true	accepted
+68.0	named	file_list	true	accepted
+68.0	named	file_callback	true	accepted
+68.0	named	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+68.0	named	account_scalar	false	Argument must be a Platform Event sObject type.
+68.0	named	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.
+68.0	istest	file_scalar	true	accepted
+68.0	istest	file_schema	true	accepted
+68.0	istest	file_list	true	accepted
+68.0	istest	file_callback	true	accepted
+68.0	istest	report_scalar	false	DML operation Insert not allowed on ReportEvent; Argument must be a Platform Event sObject type.
+68.0	istest	account_scalar	false	Argument must be a Platform Event sObject type.
+68.0	istest	login_scalar	false	DML operation Insert not allowed on LoginEvent; Argument must be a Platform Event sObject type.

@@ -14,17 +14,16 @@ var capturedFinalIntegerInitializer = regexp.MustCompile(`^\s*[0-9]+\s*;?\s*$`)
 // A nested subclass constructor can write its direct base's private or protected
 // final for the six captured types. Keep other owners,
 // initializer blocks, properties and anonymous nesting on the existing path.
-func capturedInheritedFinalConstructor(typ typesys.TypeSymbol, member typesys.MemberSymbol, field resolvedMember, models []*semaTypeMemberView, start, end int, source string) bool {
+func capturedInheritedFinalConstructor(typ typesys.TypeSymbol, member typesys.MemberSymbol, field resolvedMember, models []*semaTypeMemberView, target, source string) bool {
 	if typ.NestingDepth != 1 || typ.OwnerName == "" || typ.Dependency ||
 		typ.Namespace != "" || !hasModifier(typ.Modifiers, "public") || hasModifier(typ.Modifiers, "abstract") ||
-		hasModifier(typ.Modifiers, "virtual") || start < 0 || end > len(source) || start >= end ||
+		hasModifier(typ.Modifiers, "virtual") ||
 		len(models) != 1 ||
 		hasModifier(typ.Modifiers, vm.AnonymousClassModifier) ||
 		member.Kind != apexast.DeclarationConstructor || len(member.Parameters) > 1 ||
 		!hasEitherModifier(field.member.Modifiers, "private", "protected") {
 		return false
 	}
-	target := strings.TrimSpace(source[start:end])
 	if !strings.EqualFold(target, field.member.Name) && !strings.EqualFold(target, "this."+field.member.Name) {
 		return false
 	}

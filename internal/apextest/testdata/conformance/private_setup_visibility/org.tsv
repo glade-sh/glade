@@ -4,3 +4,17 @@ source_api	method	observation
 66.0	visibility	{"exceptionType":"System.QueryException","inside":0,"message":"List has no rows for assignment to SObject","outside":1,"withoutSharing":1}
 67.0	visibility	{"exceptionType":"System.QueryException","inside":0,"message":"List has no rows for assignment to SObject","outside":1,"withoutSharing":0}
 68.0	visibility	{"exceptionType":"System.QueryException","inside":0,"message":"List has no rows for assignment to SObject","outside":1,"withoutSharing":0}
+50.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+51.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+52.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+53.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+54.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+55.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+56.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+57.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+58.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+59.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+60.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+61.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+63.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}
+64.0	visibility	{"message":"List has no rows for assignment to SObject","exceptionType":"System.QueryException","withoutSharing":1,"inside":0,"outside":1}

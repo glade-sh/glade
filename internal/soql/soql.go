@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"math/big"
 	"slices"
@@ -41,7 +42,7 @@ func cachedParsedQueryWithTimeZone(input string, now time.Time, fiscalYearStartM
 	if !ok {
 		return Query{}, false
 	}
-	return cloneQueryForCacheHit(query), true
+	return cloneQuery(query), true
 }
 
 func storeParsedQuery(input string, now time.Time, fiscalYearStartMonth int, query Query) {
@@ -83,39 +84,6 @@ func cloneQuery(query Query) Query {
 	return query
 }
 
-func cloneQueryForCacheHit(query Query) Query {
-	query.Fields = append([]string(nil), query.Fields...)
-	query.ChildQueries = append([]ChildQuery(nil), query.ChildQueries...)
-	for i := range query.ChildQueries {
-		query.ChildQueries[i].Query = cloneQueryForCacheHit(query.ChildQueries[i].Query)
-	}
-	query.Typeofs = append([]TypeofSpec(nil), query.Typeofs...)
-	for i := range query.Typeofs {
-		query.Typeofs[i].When = cloneStringSliceMap(query.Typeofs[i].When)
-		query.Typeofs[i].whenOrder = append([]string(nil), query.Typeofs[i].whenOrder...)
-		query.Typeofs[i].Else = append([]string(nil), query.Typeofs[i].Else...)
-	}
-	query.Order = append([]OrderSpec(nil), query.Order...)
-	query.GroupBy = append([]string(nil), query.GroupBy...)
-	query.Aggregates = append([]Aggregate(nil), query.Aggregates...)
-	query.HavingAggregates = append([]Aggregate(nil), query.HavingAggregates...)
-	if query.Where != nil {
-		where := *query.Where
-		if conditionContainsSubquery(where) || conditionHasFormula(&where) {
-			where = cloneCondition(where)
-		}
-		query.Where = &where
-	}
-	if query.Having != nil {
-		having := *query.Having
-		if conditionContainsSubquery(having) || conditionHasFormula(&having) {
-			having = cloneCondition(having)
-		}
-		query.Having = &having
-	}
-	return query
-}
-
 func cloneCondition(condition Condition) Condition {
 	if condition.Formula != nil {
 		formula := *condition.Formula
@@ -129,7 +97,11 @@ func cloneCondition(condition Condition) Condition {
 	for i := range condition.Or {
 		condition.Or[i] = cloneCondition(condition.Or[i])
 	}
+	originalBareIDOperands := condition.hasOriginalBareIDOperands()
 	condition.Values = append([]storage.Value(nil), condition.Values...)
+	if originalBareIDOperands {
+		condition.bareIDSource = &condition.Values[0]
+	}
 	if condition.Subquery != nil {
 		subquery := cloneQuery(*condition.Subquery)
 		condition.Subquery = &subquery
@@ -288,6 +260,9 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	if strings.EqualFold(query.Object, "KnowledgeArticleVersion") {
 		org = *storage.KnowledgeArticleVersionReadView(&org)
 	}
+	if strings.EqualFold(query.Object, "SiteDetail") {
+		org = *storage.SiteDetailReadView(&org)
+	}
 	if !capturedVersionedRootIDQuery(query) && org.SuppressesSpreadObject(query.Object) {
 		return Result{}, queryError(MissingObjectMessage(query.Object), "unknown object "+query.Object)
 	}
@@ -351,6 +326,10 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 	if err := validateQueryReferencesWithChildCache(org, object.Definition, query, query.SecurityMode, childCache, childPredicates, false); err != nil {
 		return Result{}, err
 	}
+	if objectName == "SiteDetail" && len(sourceRecordIDs) == 0 && !siteDetailHasDurableIDFilter(org, object.Definition, query.Where) {
+		const detail = "SiteDetail: a filter on a reified column is required"
+		return Result{}, &QueryError{Message: "MALFORMED QUERY: " + detail, Err: errors.New(detail)}
+	}
 	if len(query.ChildQueries) > 0 && queryHasAggregates(query) {
 		return Result{}, unsupportedSOQLErrorf("child relationship subqueries are not supported in aggregate queries")
 	}
@@ -388,6 +367,11 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		for _, id := range sourceRecordIDs {
 			if _, ok := object.Records[id]; ok {
 				ids = append(ids, string(id))
+			} else if objectName == "SiteDetail" {
+				// An internal projection can carry the other spelling of a saved ID.
+				if stored, _, ok := storage.LookupRecordByID(object.Records, id); ok && idTextEqual(string(stored), string(id)) {
+					ids = append(ids, string(stored))
+				}
 			}
 		}
 	}
@@ -472,7 +456,20 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 			AggregateInputRows: aggregateQueryInputRows(org, object.Definition, matchedRecords, query, context.formulaActor()),
 		}, nil
 	}
-	if order := defaultOrder; len(order) > 0 {
+	// With a selective name range the index can also drive a short prefix
+	// or an uncovered projection. The match count is before LIMIT/OFFSET.
+	if strings.EqualFold(objectName, "Account") {
+		defaultOrder = nameRangeOrder(query, objectName, "Name", len(ids), len(matchedRecords), context, defaultOrder)
+	}
+	if defaultMetadataNameOrder(object.Definition, query) {
+		// Default metadata order is case-sensitive. Explicit ORDER BY
+		// DeveloperName still uses the query collation.
+		slices.SortStableFunc(matchedRecords, func(a, b storage.Record) int {
+			left, _ := customMetadataSystemValue(object.Definition, a, "DeveloperName")
+			right, _ := customMetadataSystemValue(object.Definition, b, "DeveloperName")
+			return strings.Compare(left.String, right.String)
+		})
+	} else if order := defaultOrder; len(order) > 0 {
 		// The default (index) order feeds only the LIMIT window, so rank just
 		// the rows the window keeps. An explicit ORDER BY keeps the full sort.
 		top := 0
@@ -483,6 +480,7 @@ func ExecuteWithCacheAndContext(org storage.OrgState, query Query, cache *Execut
 		}
 		sortRecordsByOrderTop(org, object.Definition, matchedRecords, collateOrder(order, query.textComparator), query.LegacyPicklistNullOrder, query.LegacyRestrictedPicklistNullOrder, top, likeTexts, context.formulaActor())
 	}
+	context.singleParentLookup = query.singleParentLookup(len(matchedRecords))
 	matchedRecords = applyWindow(matchedRecords, query.Offset, query.Limit, query.HasLimit)
 	// A dense result can replace its matched rows in place. Use a separate
 	// slice for sparse or offset results so the result retains only its rows.
@@ -659,7 +657,7 @@ var virtualSchemaBuilds atomic.Int64
 // win over hydration), hydrates a private view as before.
 func virtualSchemaQueryOrg(org storage.OrgState, query Query, cache *ExecutionCache) storage.OrgState {
 	runtimeStamp := strings.TrimSpace(org.RuntimeSchemaStamp)
-	if cache == nil || runtimeStamp == "" || virtualSchemaObjectsHaveRecords(org) {
+	if cache == nil || runtimeStamp == "" || org.ToolingQueryVersion != "" || virtualSchemaObjectsHaveRecords(org) {
 		return hydratedVirtualSchemaView(org)
 	}
 	hydrationStamp := virtualSchemaHydrationStamp(org)
@@ -995,7 +993,7 @@ func hydrateVirtualSchemaTables(org *storage.OrgState, want map[string]bool) {
 				}
 				particleID := storage.ID(object.Definition.APIName + "." + field.APIName)
 				if _, exists := entityParticles.Records[particleID]; wantParticle && !exists {
-					entityParticles.PutRecord(particleID, virtualEntityParticleRecord(object.Definition, field))
+					entityParticles.PutRecord(particleID, virtualEntityParticleRecord(org, object.Definition, field))
 				}
 				if _, exists := fieldDefinitions.Records[particleID]; wantField && !exists {
 					fieldDefinitions.PutRecord(particleID, VirtualFieldDefinitionRecord(object.Definition, field))
@@ -1195,8 +1193,8 @@ func capturedCaseLeadSharingDefaults(org storage.OrgState) bool {
 		slices.Contains(org.Features, "Communities") && slices.Contains(org.Features, "NetworksEnabled")
 }
 
-// PclModelsTest captures the omitted defaults and the private external model
-// for both public read/write models and Lead's public read model.
+// In a Communities Developer org, Case and Lead retain Private external
+// sharing when their internal model is public Read or ReadWrite.
 func capturedEntitySharingModels(definition storage.ObjectDefinition, scratchDefaults bool) (string, string) {
 	internal := capturedEntitySharingModel(definition.SharingModel)
 	if definition.APIName != "Case" && definition.APIName != "Lead" {
@@ -1206,7 +1204,7 @@ func capturedEntitySharingModels(definition storage.ObjectDefinition, scratchDef
 		internal = "ReadWriteTransfer"
 	}
 	if definition.ExternalSharingModel == "" && (internal == "ReadWriteTransfer" ||
-		scratchDefaults && (internal == "ReadWrite" || internal == "Read" && definition.APIName == "Lead")) {
+		scratchDefaults && (internal == "ReadWrite" || internal == "Read")) {
 		return internal, "Private"
 	}
 	return internal, ""
@@ -1325,7 +1323,7 @@ func virtualEntityDefinitionCapability(definition storage.ObjectDefinition, key 
 	return false, false
 }
 
-func virtualEntityParticleRecord(definition storage.ObjectDefinition, field storage.Field) storage.Record {
+func virtualEntityParticleRecord(org *storage.OrgState, definition storage.ObjectDefinition, field storage.Field) storage.Record {
 	label := field.Label
 	if label == "" {
 		label = field.APIName
@@ -1339,7 +1337,7 @@ func virtualEntityParticleRecord(definition storage.ObjectDefinition, field stor
 		length = 255
 	}
 	fieldID := definition.APIName + "." + field.APIName
-	return storage.Record{ID: storage.ID(fieldID), Object: "EntityParticle", Fields: map[string]storage.Value{
+	record := storage.Record{ID: storage.ID(fieldID), Object: "EntityParticle", Fields: map[string]storage.Value{
 		"DurableId":          storage.StringValue(fieldID),
 		"QualifiedApiName":   storage.StringValue(field.APIName),
 		"DeveloperName":      storage.StringValue(strings.TrimSuffix(field.APIName, "__c")),
@@ -1352,6 +1350,17 @@ func virtualEntityParticleRecord(definition storage.ObjectDefinition, field stor
 		"EntityDefinitionId": storage.StringValue(definition.APIName),
 		"FieldDefinitionId":  storage.StringValue(fieldID),
 	}}
+	// Every profile's EntityParticle capture at 62 and 67 records false for
+	// both facets on each assignment field. Other objects keep unset facets
+	// until their own particle captures are replayed as a whole.
+	if definition.APIName == "PermissionSetAssignment" && (org.ToolingQueryVersion == "62.0" || org.ToolingQueryVersion == "67.0") {
+		switch field.APIName {
+		case "Id", "AssigneeId", "PermissionSetId", "PermissionSetGroupId", "ExpirationDate", "IsActive", "IsRevoked", "SystemModstamp":
+			record.Fields["IsComponent"] = storage.BooleanValue(false)
+			record.Fields["IsPermissionable"] = storage.BooleanValue(false)
+		}
+	}
+	return record
 }
 
 // VirtualFieldDefinitionRecord builds the common schema row for SOQL and Tooling.
@@ -1448,7 +1457,9 @@ func candidateRecordIDs(org storage.OrgState, object storage.ObjectState, where 
 	if ids, ok := indexedCandidateIDs(org, object, where, allRows, scratch); ok {
 		out := make([]string, 0, len(ids))
 		for _, id := range ids {
-			out = append(out, string(id))
+			if _, exists := object.Records[id]; exists {
+				out = append(out, string(id))
+			}
 		}
 		return out
 	}
@@ -1483,6 +1494,10 @@ func indexedCandidateIDs(org storage.OrgState, object storage.ObjectState, where
 		if best != nil {
 			return best, true
 		}
+		return nil, false
+	}
+	if siteDetailDurableIDField(storage.OrgState{}, object.Definition, where.Field) {
+		// A filter can use a different length than the stored durable key.
 		return nil, false
 	}
 	// Revoked direct assignments can read as inactive while stored as active.
@@ -1681,7 +1696,7 @@ func aggregateRecords(org storage.OrgState, definition storage.ObjectDefinition,
 		}
 		fields := make(map[string]storage.Value, len(group.values)+len(query.Aggregates))
 		for _, field := range query.GroupBy {
-			value := group.values[field].Clone()
+			value := restQueryProjectedValue(org, definition, field, group.values[field]).Clone()
 			fields[field] = value
 			if alias := aggregateGroupFieldImplicitAlias(field); alias != "" {
 				if _, exists := fields[alias]; !exists {
@@ -1764,7 +1779,7 @@ func addAggregateToLabelFields(fields map[string]storage.Value, org storage.OrgS
 		if key == "" {
 			continue
 		}
-		value, err := aggregateValue(org, definition, records, Aggregate{Func: "MIN", Field: arg}, userIDs...)
+		value, err := aggregateValue(org, definition, records, Aggregate{Func: "MIN", Field: arg}, false, userIDs...)
 		if err != nil {
 			return err
 		}
@@ -1906,10 +1921,10 @@ func aggregateResultValue(org storage.OrgState, definition storage.ObjectDefinit
 		}
 		return storage.IntegerValue(0), nil
 	}
-	return aggregateValue(org, definition, records, aggregate, userIDs...)
+	return aggregateValue(org, definition, records, aggregate, grouping != nil, userIDs...)
 }
 
-func aggregateValue(org storage.OrgState, definition storage.ObjectDefinition, records []storage.Record, aggregate Aggregate, userIDs ...storage.ID) (storage.Value, error) {
+func aggregateValue(org storage.OrgState, definition storage.ObjectDefinition, records []storage.Record, aggregate Aggregate, grouped bool, userIDs ...storage.ID) (storage.Value, error) {
 	switch aggregate.Func {
 	case "COUNT":
 		if aggregate.Field == "" {
@@ -1949,6 +1964,16 @@ func aggregateValue(org storage.OrgState, definition storage.ObjectDefinition, r
 		}
 		if count == 0 {
 			return storage.NullValue(), nil
+		}
+		if org.RESTQueryVersion != "" && grouped && aggregate.Func == "SUM" && sum.IsInt() && sum.Num().IsInt64() {
+			// REST preserves the integer type for grouped SUM of an integer
+			// field. Ungrouped SUM uses the usual double conversion.
+			fields, known := fieldDefinitionsForReference(org, definition, aggregate.Field)
+			if known && len(fields) > 0 && !slices.ContainsFunc(fields, func(f storage.Field) bool {
+				return f.Type != storage.FieldInteger
+			}) {
+				return storage.IntegerValue(sum.Num().Int64()), nil
+			}
 		}
 		if aggregate.Func == "AVG" {
 			sum.Quo(sum, new(big.Rat).SetInt64(count))
@@ -2011,7 +2036,7 @@ func aggregateValue(org storage.OrgState, definition storage.ObjectDefinition, r
 		if !found {
 			return storage.NullValue(), nil
 		}
-		return best, nil
+		return restQueryProjectedValue(org, definition, aggregate.Field, best), nil
 	default:
 		return storage.Value{}, fmt.Errorf("soql: unsupported aggregate %s", aggregate.Func)
 	}
@@ -2252,7 +2277,9 @@ func matchesWithScratch(org storage.OrgState, definition storage.ObjectDefinitio
 	}
 	var left storage.Value
 	var ok bool
-	if field := scratch.conditionLiteralField(org, definition, condition); field != nil && (len(field.readers) > 0 || field.uniformClass != plainLiteral) {
+	if condition.boundHavingField != "" && record.Object == "AggregateResult" {
+		left, ok = record.GetField(condition.boundHavingField)
+	} else if field := scratch.conditionLiteralField(org, definition, condition); field != nil && (len(field.readers) > 0 || field.uniformClass != plainLiteral) {
 		row := literalRecord{binding: field, fields: literalRecordFields{class: field.uniformClass}}
 		if field.relations != nil {
 			left, ok = relationshipValueWithLiteral(org, record, field.path, &row, context.formulaActor())
@@ -2815,7 +2842,7 @@ func projectRecord(org storage.OrgState, definition storage.ObjectDefinition, re
 			continue
 		}
 		if value, ok := recordFieldValue(org, record, canonicalField); ok {
-			out.Fields[canonicalField] = value.Clone()
+			out.Fields[canonicalField] = restQueryProjectedValue(org, definition, canonicalField, value).Clone()
 			continue
 		}
 		if value, ok := recordValue(org, definition, record, field, context.formulaActor()); ok {
@@ -2935,9 +2962,19 @@ func executeChildRelationshipRows(org storage.OrgState, parentDefinition storage
 			matched = append(matched, child)
 		}
 	}
-	if order := defaultChildOrder(query, childObjectName); len(order) > 0 {
+	order := query.Order
+	if !context.singleParentLookup {
+		order = defaultChildOrder(query, childObjectName)
+	}
+	// A single-parent lookup can retain the foreign key bucket's Id order.
+	// A selective child prefix within the bucket instead drives a name scan.
+	if strings.EqualFold(childObjectName, "Contact") {
+		order = nameRangeOrder(query, childObjectName, "LastName", len(ids), len(matched), context, order)
+	}
+	if len(order) > 0 {
 		sortRecordsByOrder(org, childObject.Definition, matched, collateOrder(order, context.textComparatorForQuery()), query.LegacyPicklistNullOrder, query.LegacyRestrictedPicklistNullOrder, context.formulaActor())
 	}
+	context.singleParentLookup = query.singleParentLookup(len(matched))
 	matched = applyWindow(matched, query.Offset, query.Limit, query.HasLimit)
 	out := make([]storage.Record, 0, len(matched))
 	if len(matched) > 0 && prepared.projection == nil {
@@ -3973,6 +4010,11 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 	if err := validateConditionReferences(org, definition, query.Where, mode); err != nil {
 		return err
 	}
+	if definition.APIName == "UserRecordAccess" {
+		if err := validateDirectUserRecordAccessFilters(query); err != nil {
+			return err
+		}
+	}
 	// An unloaded or nested child still binds its WHERE when there are no parent rows.
 	if inChild && childPredicates != nil {
 		if err := validateCurrencyLiteralConditionRates(org, definition, query.Where, childPredicates); err != nil {
@@ -4017,6 +4059,9 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 		}
 	}
 	for _, childQuery := range query.ChildQueries {
+		if query.InvalidChildOffset(childQuery.Query) {
+			return queryError(ChildOffsetMessage, ChildOffsetMessage)
+		}
 		childName, relation, ok := contentChildRelationshipForQuery(org, definition, childQuery, childCache)
 		if !ok || query.ApexChildRelationshipAPI != "" && !storage.IsCustomSettingDefinition(definition) &&
 			!storage.CustomPlatformChildFieldVisible(definition.APIName, childName, relation.Field, query.ApexChildRelationshipAPI) {
@@ -4040,6 +4085,30 @@ func validateQueryReferencesWithChildCache(org storage.OrgState, definition stor
 		}
 	}
 	return nil
+}
+
+// Each branch of a SiteDetail query must constrain the reified DurableId key.
+func siteDetailHasDurableIDFilter(org storage.OrgState, definition storage.ObjectDefinition, condition *Condition) bool {
+	if condition == nil || condition.Not {
+		return false
+	}
+	if len(condition.And) > 0 {
+		for i := range condition.And {
+			if siteDetailHasDurableIDFilter(org, definition, &condition.And[i]) {
+				return true
+			}
+		}
+		return false
+	}
+	if len(condition.Or) > 0 {
+		for i := range condition.Or {
+			if !siteDetailHasDurableIDFilter(org, definition, &condition.Or[i]) {
+				return false
+			}
+		}
+		return true
+	}
+	return siteDetailDurableIDField(org, definition, condition.Field) && (condition.Op == "=" || condition.Op == "IN")
 }
 
 func validateAggregateReference(org storage.OrgState, definition storage.ObjectDefinition, aggregate Aggregate, mode string) error {
@@ -4096,6 +4165,21 @@ func aggregateFieldMayBeNumeric(org storage.OrgState, definition storage.ObjectD
 		}
 	}
 	return true
+}
+
+// Whole Number and Currency values can be stored as integers. Use the
+// declared field type for REST output without changing comparisons or storage.
+func restQueryProjectedValue(org storage.OrgState, definition storage.ObjectDefinition, field string, value storage.Value) storage.Value {
+	if org.RESTQueryVersion == "" || value.Kind != storage.ValueInteger {
+		return value
+	}
+	fields, known := fieldDefinitionsForReference(org, definition, field)
+	if known && len(fields) > 0 && !slices.ContainsFunc(fields, func(f storage.Field) bool {
+		return f.Type != storage.FieldDecimal
+	}) {
+		return storage.DecimalValue(strconv.FormatInt(value.Integer, 10))
+	}
+	return value
 }
 
 func fieldDefinitionsForReference(org storage.OrgState, definition storage.ObjectDefinition, field string) ([]storage.Field, bool) {
@@ -4290,6 +4374,29 @@ func validateAggregateConditionReferences(org storage.OrgState, definition stora
 	}
 	if condition.RewrittenAggregate && aggregateOrderFieldKnown(query, condition.Field) {
 		return nil
+	}
+	if condition.boundHavingField != "" {
+		bound := condition.HavingField()
+		if bound != condition.Field {
+			parts := strings.Split(trimRelationshipAliasRoot(bound, query.Object), ".")
+			current := definition
+			for _, hop := range parts[:len(parts)-1] {
+				relations := matchingParentRelations(org.Namespace, current, hop)
+				if len(relations) == 0 {
+					msg := MissingRelationshipMessage(hop, "field path")
+					return &QueryError{Message: msg, Err: fmt.Errorf("soql: %s", msg), MissingColumn: condition.Field, MissingParentRelationship: hop, FieldOffset: &condition.FieldSpan[0]}
+				}
+				if len(relations) != 1 || len(relations[0].ParentObjects) != 1 {
+					break
+				}
+				name, ok := storage.ResolveObjectName(org, relations[0].ParentObjects[0])
+				if !ok {
+					break
+				}
+				current = org.Objects[name].Definition
+			}
+		}
+		condition.Field = bound
 	}
 	aggregate, ok, err := parseAggregateField(condition.Field)
 	if err != nil {
@@ -5234,7 +5341,7 @@ func projectRESTParentField(org storage.OrgState, source storage.Record, project
 		} else if strings.EqualFold(path, "Id") {
 			path = "Id"
 		}
-		projected.Fields[path] = value.Clone()
+		projected.Fields[path] = restQueryProjectedValue(org, definition, path, value).Clone()
 		return
 	}
 	id, parent, ok := parentRelationshipRecord(org, source, relationship)
@@ -5554,6 +5661,17 @@ func recordValue(org storage.OrgState, definition storage.ObjectDefinition, reco
 }
 
 func missingRecordFieldValue(org storage.OrgState, definition storage.ObjectDefinition, record storage.Record, canonicalField string, userIDs ...storage.ID) (storage.Value, bool) {
+	// Older fixtures omit IsActive on the default user's profile assignment.
+	if canonicalField == "IsActive" && definition.APIName == "PermissionSetAssignment" &&
+		storage.IDsEqual(idFieldValue(record.Fields["AssigneeId"]).ID, storage.DefaultUserID) && idFieldValue(record.Fields["PermissionSetGroupId"]).ID == "" &&
+		record.Fields["ExpirationDate"].String == "" && !record.Fields["IsRevoked"].Boolean {
+		_, set, ok := storage.LookupRecordByID(org.Objects["PermissionSet"].Records, idFieldValue(record.Fields["PermissionSetId"]).ID)
+		_, user, _ := storage.LookupRecordByID(org.Objects["User"].Records, storage.DefaultUserID)
+		profileID := idFieldValue(user.Fields["ProfileId"]).ID
+		if ok && set.Fields["IsOwnedByProfile"].Boolean && profileID != "" && storage.IDsEqual(idFieldValue(set.Fields["ProfileId"]).ID, profileID) {
+			return storage.BooleanValue(true), true
+		}
+	}
 	if strings.EqualFold(record.Object, "Organization") {
 		if value, ok := organizationDefaultAccess(org, canonicalField); ok {
 			return value, true
@@ -5867,7 +5985,29 @@ func equalFieldValuesInOrg(org storage.OrgState, definition storage.ObjectDefini
 	return equalFieldValuesInOrgWithScratch(org, definition, field, left, right, locale, nil)
 }
 
+func siteDetailDurableIDField(org storage.OrgState, definition storage.ObjectDefinition, field string) bool {
+	if definition.APIName != "SiteDetail" {
+		return false
+	}
+	if base, ok := stripQualifiedCurrentObjectField(org, definition, field); ok {
+		field = base
+	}
+	return strings.EqualFold(field, "DurableId")
+}
+
 func equalFieldValuesInOrgWithScratch(org storage.OrgState, definition storage.ObjectDefinition, field string, left, right storage.Value, locale string, scratch *predicateScratch) bool {
+	if left.Kind == storage.ValueString && siteDetailDurableIDField(org, definition, field) {
+		rightText := right.String
+		if right.Kind == storage.ValueID {
+			rightText = string(right.ID)
+		}
+		if right.Kind == storage.ValueString || right.Kind == storage.ValueID {
+			if (len(left.String) == 15 && storage.ID18(left.String) == rightText) ||
+				(len(rightText) == 15 && storage.ID18(rightText) == left.String) {
+				return true
+			}
+		}
+	}
 	// Custom metadata record identities compare their full qualified name;
 	// the current namespace must not make an unqualified name an alias.
 	if storage.IsCustomMetadataDefinition(definition) && strings.EqualFold(field, "QualifiedApiName") {
@@ -7109,6 +7249,18 @@ func customNumberNotGroupable(field storage.Field) bool {
 	return field.Groupable == nil && field.Type == storage.FieldDecimal && !field.AutoNumber && strings.HasSuffix(field.APIName, "__c")
 }
 
+// defaultMetadataNameOrder covers the unfiltered, unwindowed DeveloperName
+// projection of a local metadata type captured in custom_query_describe_order.
+// Order has already had ignored label clauses removed.
+func defaultMetadataNameOrder(definition storage.ObjectDefinition, query Query) bool {
+	return len(query.Fields) == 1 && strings.EqualFold(query.Fields[0], "DeveloperName") &&
+		storage.IsCustomMetadataDefinition(definition) && strings.Count(definition.APIName, "__") == 1 &&
+		query.Where == nil && len(query.Order) == 0 && !query.HasLimit && !query.HasOffset &&
+		len(query.ChildQueries) == 0 && len(query.Typeofs) == 0 && !query.HasFromRelationships() &&
+		!query.Count && !queryHasAggregates(query) && !query.AllRows && !query.ForUpdate && !query.ForView && !query.ForReference &&
+		query.UsingScope == "" && query.SecurityMode == "" && query.OptionsBind == ""
+}
+
 // customMetadataOrder drops ORDER BY on the label of a custom metadata type.
 // Native rows (share_mdt_runas_access, API 62.0 and 67.0) return the records in
 // their default order for ORDER BY MasterLabel and ORDER BY Label in both
@@ -7130,24 +7282,31 @@ func customMetadataOrder(definition storage.ObjectDefinition, order []OrderSpec)
 	return kept
 }
 
-// organizationDefaultAccess reports the org-wide default of Account and
-// Contact from the object's declared sharing model. A Contact whose model is
-// omitted is ControlledByParent (g2p_runas_filtered_query_visibility/org.tsv
-// staticRead: Account Private reads None, omitted Contact reads
-// ControlledByParent).
+// organizationDefaultAccess renders sharing models in the Organization picklist
+// vocabulary. The runAs visibility and CaseShare native captures cover both
+// declared models and omitted defaults.
 func organizationDefaultAccess(org storage.OrgState, field string) (storage.Value, bool) {
 	var object string
 	switch {
 	case strings.EqualFold(field, "DefaultAccountAccess"):
 		object = "Account"
+	case strings.EqualFold(field, "DefaultCaseAccess"):
+		object = "Case"
 	case strings.EqualFold(field, "DefaultContactAccess"):
 		object = "Contact"
+	case strings.EqualFold(field, "DefaultLeadAccess"):
+		object = "Lead"
+	case strings.EqualFold(field, "DefaultOpportunityAccess"):
+		object = "Opportunity"
 	default:
 		return storage.Value{}, false
 	}
 	model := strings.TrimSpace(org.Objects[object].Definition.SharingModel)
-	if model == "" && object == "Contact" {
-		model = "ControlledByParent"
+	if model == "" {
+		model = storage.StandardObjectDefaultSharingModel(object)
+		if object == "Lead" {
+			model = "ReadWriteTransfer"
+		}
 	}
 	switch strings.ToLower(model) {
 	case "private":
@@ -7155,6 +7314,9 @@ func organizationDefaultAccess(org storage.OrgState, field string) (storage.Valu
 	case "read":
 		return storage.StringValue("Read"), true
 	case "readwrite", "readwritetransfer":
+		if (object == "Case" || object == "Lead") && strings.EqualFold(model, "ReadWriteTransfer") {
+			return storage.StringValue("ReadEditTransfer"), true
+		}
 		return storage.StringValue("Edit"), true
 	case "controlledbyparent":
 		return storage.StringValue("ControlledByParent"), true

@@ -1,0 +1,6 @@
+project	classes_dir	class	original_api	methods
+user_mode_inaccessible_shapes/project	force-app/main/default/classes	V35IaShapesTest	62.0	m_antijoin m_sub_child_parent_field rel_deniedlookup_name rel_object_denied rel_parent_ok rel_parent_own_denied sub_child_both typeof_when typeof_when_ok
+c11_q345/project/c11-q5-fresh-api67-restricted-admin-c1	packet/classes	C11Q5R67C1	67.0	typeofAllowed typeofDenied
+c11sharing_typeof_custom/project	packet/classes	C11Q5R68C1	68.0	typeofAllowed typeofDenied
+soql_security_q5_c14/project	force-app/main/default/classes	DootSoqlQ5TestB1031	62.0	typeofAllowed typeofDenied
+soql_security_q14_c14/project	force-app/main/default/classes	DootSoqlQ14TestB1031	62.0	allowedGroup hiddenGroup hiddenHaving systemHaving

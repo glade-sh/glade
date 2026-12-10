@@ -4,14 +4,18 @@ import (
 	"bytes"
 	"compress/zlib"
 	"context"
+	"crypto/sha256"
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/project"
@@ -42,7 +46,7 @@ func TestPageReferenceGetContentOrdinaryAndSVGProcessingInstructions(t *testing.
 	const instruction = "<?php echo 1 > 0 ?>"
 	const svg = `<svg xmlns="http://www.w3.org/2000/svg">`
 	const marker = `<apex:outputText value="MARK"/>`
-	for _, api := range []string{"50.0", "59.0", "62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			t.Run("HTML", func(t *testing.T) {
 				assertPageReferenceContentMarkup(t, api,
@@ -541,11 +545,219 @@ func TestPageReferenceGetContentAsPDFRendersDefaultPDFBlob(t *testing.T) {
 		t.Fatalf("body = %#v, want Blob", body)
 	}
 	pdf := body.Fields["value"].Text
+	ids := regexp.MustCompile(`/ID \[<([0-9a-f]{32})><([0-9a-f]{32})>\]`).FindSubmatch([]byte(pdf))
+	if ids == nil || !bytes.Equal(ids[1], ids[2]) {
+		t.Fatal("expected matching IDs in a new Visualforce PDF")
+	}
 	if !strings.Contains(pagePDFStreamText(t, []byte(pdf)), "(Invoice Total)Tj") {
 		t.Fatal("PDF omitted Invoice Total page text")
 	}
 	if !strings.HasPrefix(pdf, "%PDF-1.4") || !strings.Contains(pdf, "/BaseFont/Times-Roman") || !strings.Contains(pdf, "/Filter/FlateDecode") {
 		t.Fatalf("pdf blob = %q", pdf[:min(len(pdf), 80)])
+	}
+}
+
+func TestPageReferenceLinkedPDFTaggedNativeConformance(t *testing.T) {
+	rows, err := os.ReadFile("testdata/pdf_text_layout/visualforce_tables/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(rows)), "\n")[1:]
+	if len(lines) != 4 {
+		t.Fatalf("expected four native tagged PDF observations, got %d", len(lines))
+	}
+	for _, line := range lines {
+		row := strings.Split(line, "\t")
+		api, variant, wantSize, wantStream := row[0], row[2], row[3], row[4]
+		t.Run(api+"/"+variant, func(t *testing.T) {
+			version := strings.TrimSuffix(api, ".0")
+			name := "CapPdf" + version
+			path := filepath.Join("../apextest/testdata/conformance/api68_native/pdf/src", "v"+version, "force-app/main/default/pages", name+".page")
+			source, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			markup := string(source)
+			switch variant {
+			case "no_header_scope":
+				markup = strings.Replace(markup, ` scope="col"`, "", 1)
+			case "border_zero":
+				markup = strings.Replace(markup, "<table>", `<table border="0">`, 1)
+			}
+			root := makePageReferenceContentProject(t, markup)
+			writePageRenderTestFile(t, filepath.Join(root, "force-app/main/default/pages/Invoice.page-meta.xml"),
+				"<ApexPage><apiVersion>"+api+"</apiVersion><label>Invoice</label></ApexPage>")
+			machine := compileContentProject(t, root)
+			visualforce.SetVMRenderEnvironment(machine, mustLoadProject(t, root))
+			t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
+			program, err := vm.CompileAnonymousWithOptions("Blob pdf = Page.Invoice.getContentAsPDF();", vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pdf := []byte(result.Vars["pdf"].Fields["value"].Text)
+			if strconv.Itoa(len(pdf)) != wantSize {
+				t.Errorf("linked PDF size = %d bytes, native %s", len(pdf), wantSize)
+			}
+			stream := pagePDFStreamText(t, pdf)
+			if digest := fmt.Sprintf("%x", sha256.Sum256([]byte(stream))); digest != wantStream {
+				t.Errorf("page stream SHA-256 = %s, native %s\n%s", digest, wantStream, stream)
+			}
+		})
+	}
+}
+
+func TestPageReferencePDFHeadingMarginFitsText(t *testing.T) {
+	rows, err := os.ReadFile("testdata/pdf_text_layout/visualforce_page_margin/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSpace(string(rows)), "\n")[1:]
+	if len(lines) != 9 {
+		t.Fatalf("expected nine native margin observations, got %d", len(lines))
+	}
+	heading := regexp.MustCompile(`24 Tf\n1 0 0 1 [0-9.]+ ([0-9.]+) Tm\n\(Invoice\)Tj`)
+	for _, line := range lines {
+		row := strings.Split(line, "\t")
+		api, route, margin := row[0], row[1], row[2]
+		t.Run(api+"/"+route+"/"+margin, func(t *testing.T) {
+			markup := `<apex:page showHeader="false" sidebar="false" standardStylesheets="false" renderAs="pdf" applyHtmlTag="false" applyBodyTag="false"><html><head><style type="text/css">@page{size:landscape;margin:` + margin + `pt}</style></head><body><h1>Invoice</h1></body></html></apex:page>`
+			root := makePageReferenceContentProject(t, markup)
+			writePageRenderTestFile(t, filepath.Join(root, "force-app/main/default/pages/Invoice.page-meta.xml"),
+				"<ApexPage><apiVersion>"+api+"</apiVersion><label>Invoice</label></ApexPage>")
+			machine := compileContentProject(t, root)
+			visualforce.SetVMRenderEnvironment(machine, mustLoadProject(t, root))
+			t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
+			if route == "istest" {
+				machine.EnableTestContext()
+			}
+			program, err := vm.CompileAnonymousWithOptions("Blob pdf = Page.Invoice.getContentAsPDF();", vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if row[3] != "pdf" {
+				var fault *vm.RuntimeError
+				if !errors.As(err, &fault) || "System."+strings.TrimPrefix(fault.Type, "System.")+"|"+fault.ExceptionMessage() != row[3] {
+					t.Fatalf("got %v, native %s", err, row[3])
+				}
+				return
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			pdf := []byte(result.Vars["pdf"].Fields["value"].Text)
+			streams := pagePDFStreams(t, pdf)
+			count := bytes.Count(pdf, []byte("/Type/Page/"))
+			if strconv.Itoa(count) != row[4] || len(streams) != count {
+				t.Fatalf("got %d pages, %d streams, native %s pages", count, len(streams), row[4])
+			}
+			clip := map[string]string{"280": "280.01 331.99 m", "296": "295.99 316.01 m"}[margin]
+			var painted, baselines []string
+			for i, stream := range streams {
+				if !strings.Contains(stream, clip) {
+					t.Errorf("page %d omitted the %s pt clip", i+1, margin)
+				}
+				if strings.Contains(stream, "(Invoice)Tj") {
+					m := heading.FindStringSubmatch(stream)
+					if m == nil {
+						t.Fatalf("missing full-size heading on page %d", i+1)
+					}
+					painted = append(painted, strconv.Itoa(i+1))
+					baselines = append(baselines, m[1])
+				}
+			}
+			if strings.Join(painted, ",") != row[5] {
+				t.Errorf("heading painted on %v, native %s", painted, row[5])
+			}
+			if row[6] != "-" && strings.Join(baselines, ",") != row[6] {
+				t.Errorf("heading baselines %v, native %s", baselines, row[6])
+			}
+		})
+	}
+}
+
+func TestPageReferencePDFDoesNotClipInvoiceText(t *testing.T) {
+	raw, err := os.ReadFile("testdata/pdf_text_layout/visualforce_invoice/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")[1:]
+	if len(rows) != 22 {
+		t.Fatalf("expected 22 native invoice captures, got %d", len(rows))
+	}
+	words := strings.Repeat("m", 26) + " " + strings.Repeat("m", 30)
+	wordDraw := regexp.MustCompile(`/F(\d+) 12 Tf\n1 0 0 1 [0-9.]+ [0-9.]+ Tm\n\(([m ]+)\)Tj`)
+	for _, line := range rows {
+		row := strings.Split(line, "\t")
+		api, route, shape, margin, family := row[0], row[1], row[2], row[3], row[4]
+		t.Run(strings.Join(row[:5], "/"), func(t *testing.T) {
+			page, call, _ := strings.Cut(route, ".")
+			renderAs := ""
+			if page == "pdfPage" {
+				renderAs = ` renderAs="pdf"`
+			}
+			body := `<p>Invoice Total</p><p style="font-family:` + family + `">` + words + `</p>`
+			if shape == "twins" {
+				body = `<p>one</p>` + body + `<div style="page-break-before:always"></div><p>two</p><select><option>United States</option><option>Canada</option></select>`
+			}
+			markup := `<apex:page` + renderAs + `><style>@page{margin:` + margin + `pt}</style>` + body + `</apex:page>`
+			root := makePageReferenceContentProject(t, markup)
+			writePageRenderTestFile(t, filepath.Join(root, "force-app/main/default/pages/Invoice.page-meta.xml"),
+				"<ApexPage><apiVersion>"+api+"</apiVersion><label>Invoice</label></ApexPage>")
+			machine := compileContentProject(t, root)
+			visualforce.SetVMRenderEnvironment(machine, mustLoadProject(t, root))
+			t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
+			program, err := vm.CompileAnonymousWithOptions("Blob pdf = Page.Invoice."+call+"();", vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pdf := result.Vars["pdf"].Fields["value"].Text
+			streams := pagePDFStreams(t, []byte(pdf))
+			if strconv.Itoa(len(streams)) != row[5] {
+				t.Fatalf("got %d page streams, native %s", len(streams), row[5])
+			}
+			if !strings.Contains(streams[0], row[6]+" m") || !strings.Contains(streams[0], "(Invoice Total)Tj") {
+				t.Fatalf("missing native clip or invoice text on page 1: %q", streams[0])
+			}
+			if !strings.Contains(streams[0], "(@page{margin:"+margin+"pt})Tj") {
+				t.Errorf("missing literal invoice stylesheet on page 1: %q", streams[0])
+			}
+			if shape == "twins" {
+				if !strings.Contains(streams[0], "(one)Tj") || !strings.Contains(streams[1], "(two)Tj") {
+					t.Fatal("missing text on either side of the page break")
+				}
+				optionDraw := regexp.MustCompile(`1 0 0 1 ([0-9.]+) ([0-9.]+) Tm\n\((United States|Canada)\)Tj`)
+				options := optionDraw.FindAllStringSubmatch(streams[1], -1)
+				if len(options) != 2 || options[0][3] != "United States" || options[1][3] != "Canada" || options[0][2] != options[1][2] {
+					t.Fatalf("expected both option labels at one baseline on page 2: %q", streams[1])
+				}
+				firstX, _ := strconv.ParseFloat(options[0][1], 64)
+				secondX, _ := strconv.ParseFloat(options[1][1], 64)
+				// At 12 pt in Times-Roman the label spans 64.332 pt and a space spans 3 pt.
+				if secondX-firstX < 67.33 {
+					t.Errorf("option origins %.2f and %.2f leave less than a space", firstX, secondX)
+				}
+			}
+			var draws []string
+			for _, match := range wordDraw.FindAllStringSubmatch(streams[0], -1) {
+				draws = append(draws, match[2])
+				resource := regexp.MustCompile(`/F` + match[1] + ` (\d+) 0 R`).FindStringSubmatch(pdf)
+				if resource == nil || !regexp.MustCompile(`(?m)^`+resource[1]+` 0 obj[^\n]*?/BaseFont/`+row[7]+`/`).MatchString(pdf) {
+					t.Errorf("word run uses F%s, expected %s", match[1], row[7])
+				}
+			}
+			if strings.Join(draws, "|") != row[8] {
+				t.Errorf("word draws %q, native %s", draws, row[8])
+			}
+		})
 	}
 }
 
@@ -662,15 +874,59 @@ func writePageRenderTestFile(t *testing.T, path, content string) {
 	}
 }
 
-func pagePDFStreamText(t *testing.T, data []byte) string {
+func TestTextPDFDrawingMatchesNativeSample(t *testing.T) {
+	for _, tc := range []struct{ sample, input string }{
+		{"sample62.0_SAMPLE_PLAIN.pdf", "Hello PDF world"},
+		{"sample62.0_TEST.pdf", "<html><body><p>Hello PDF world</p></body></html>"},
+	} {
+		t.Run(tc.sample, func(t *testing.T) {
+			native, err := os.ReadFile("../apextest/testdata/conformance/blob_pdf_rendering/" + tc.sample)
+			if err != nil {
+				t.Fatal(err)
+			}
+			pdf := vm.SavedBlobPDFForTest(t, "62.0", time.Unix(0, 0), "return Blob.toPdf('"+tc.input+"');")
+			got, want := pagePDFStreamText(t, pdf), pagePDFStreamText(t, native)
+			if want == "" || got != want {
+				t.Fatalf("page stream differs: got %q, want %q", got, want)
+			}
+			gotStreams := pagePDFCompressedStreams(t, pdf)
+			wantStreams := pagePDFCompressedStreams(t, native)
+			if len(wantStreams) == 0 || !slices.EqualFunc(gotStreams, wantStreams, bytes.Equal) {
+				t.Fatal("compressed page streams differ from the native sample")
+			}
+			headers := regexp.MustCompile(`(?m)^\d+ 0 obj *<<`)
+			gotHeaders, wantHeaders := headers.FindAllString(string(pdf), -1), headers.FindAllString(string(native), -1)
+			if len(wantHeaders) == 0 || !slices.Equal(gotHeaders, wantHeaders) {
+				t.Fatalf("object headers differ: got %q, want %q", gotHeaders, wantHeaders)
+			}
+		})
+	}
+}
+
+func pagePDFCompressedStreams(t *testing.T, data []byte) [][]byte {
 	t.Helper()
-	var text strings.Builder
+	var streams [][]byte
 	for _, m := range regexp.MustCompile(`/Length (\d+)>>stream\n`).FindAllSubmatchIndex(data, -1) {
 		n, err := strconv.Atoi(string(data[m[2]:m[3]]))
 		if err != nil || n > len(data)-m[1] {
 			t.Fatal("invalid PDF stream length")
 		}
-		r, err := zlib.NewReader(bytes.NewReader(data[m[1] : m[1]+n]))
+		streams = append(streams, data[m[1]:m[1]+n])
+	}
+	return streams
+}
+
+func pagePDFStreamText(t *testing.T, data []byte) string {
+	t.Helper()
+	return strings.Join(pagePDFStreams(t, data), "")
+}
+
+func pagePDFStreams(t *testing.T, data []byte) []string {
+	t.Helper()
+	compressed := pagePDFCompressedStreams(t, data)
+	streams := make([]string, 0, len(compressed))
+	for _, stream := range compressed {
+		r, err := zlib.NewReader(bytes.NewReader(stream))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -679,9 +935,9 @@ func pagePDFStreamText(t *testing.T, data []byte) string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		text.Write(content)
+		streams = append(streams, string(content))
 	}
-	return text.String()
+	return streams
 }
 
 func TestPageReferenceContentTestContextRoutes(t *testing.T) {
@@ -756,6 +1012,40 @@ System.assertEquals('edit', ApexPages.currentPage().getParameters().get('mode'))
 			}
 			if _, err := machine.Execute(program); err != nil {
 				t.Fatal(err)
+			}
+		})
+	}
+}
+
+func TestPageReferencePDFWrapsAdjacentLabels(t *testing.T) {
+	label := strings.Repeat("A", 55)
+	draw := regexp.MustCompile(`1 0 0 1 ([0-9.]+) ([0-9.]+) Tm\n\(([^)]*)\)Tj`)
+	for name, body := range map[string]string{
+		"options":    "<select><option>" + label + "</option><option>" + label + "</option></select>",
+		"selectList": "<apex:selectList><apex:selectOption itemLabel='" + label + "'/><apex:selectOption itemLabel='" + label + "'/></apex:selectList>",
+		"stylesheet": "<style>@page{margin:36pt}</style><span>" + label + "</span>",
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := makePageReferenceContentProject(t, "<apex:page>"+body+"</apex:page>")
+			machine := compileContentProject(t, root)
+			visualforce.SetVMRenderEnvironment(machine, mustLoadProject(t, root))
+			t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
+			program, err := vm.CompileAnonymousWithOptions("Blob pdf = Page.Invoice.getContentAsPDF();", vm.CompileOptions{APIVersion: "67.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := machine.Execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			stream := pagePDFStreamText(t, []byte(result.Vars["pdf"].Fields["value"].Text))
+			m := draw.FindAllStringSubmatch(stream, -1)
+			first := label
+			if name == "stylesheet" {
+				first = "@page{margin:36pt}"
+			}
+			if len(m) != 2 || m[0][3] != first || m[1][3] != label || m[0][1] != "42" || m[1][1] != "42" || m[0][2] == m[1][2] {
+				t.Fatalf("expected two complete draws on separate lines at 42 pt, got %q", m)
 			}
 		})
 	}

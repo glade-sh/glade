@@ -1,0 +1,4 @@
+Captured 2026-12-06 in an unnamespaced Developer scratch org.
+Source APIs 50.0–61.0 and 63.0–66.0 ran probe.apex anonymously and in a versioned DescribeProjection test class.
+The two projections per route were extracted from debug logs. The probe masks the synthetic Account ID before logging.
+All new observations used REST v68.0 in the serialized record URLs.

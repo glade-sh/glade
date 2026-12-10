@@ -15,7 +15,7 @@ func TestRenderRootedIncludeFallsBackToUnqualifiedPage(t *testing.T) {
 	child := filepath.Join(root, "Child.page")
 	writeFile(t, parent, `<apex:page><apex:include pageName="/apex/pkg__Child"/></apex:page>`)
 	writeFile(t, child, `<apex:page>Unqualified child body</apex:page>`)
-	p := project.Project{Root: root, VisualforcePageFiles: []string{parent, child}}
+	p := project.Project{Root: root, SourceAPIVersion: "64.0", VisualforcePageFiles: []string{parent, child}}
 	idx, err := LoadProject(p)
 	if err != nil {
 		t.Fatal(err)

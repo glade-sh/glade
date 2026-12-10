@@ -8,3 +8,12 @@ A platform exception preceding the assertion is recorded with its type and messa
 dev = fresh Developer without additional features scratch org. Verified absent from the active list and ScratchOrgInfo.Status = Deleted.
 hconly = fresh Enterprise with HealthCloudAddOn scratch org. Verified absent from the active list and ScratchOrgInfo.Status = Deleted.
 psa = fresh Enterprise with PublicSectorAccess scratch org. Verified absent from the active list and ScratchOrgInfo.Status = Deleted.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Additional APIs were captured in the same Developer scratch org with no added features.
+The Enterprise HealthCloudAddOn and PublicSectorAccess observations remain at APIs 62.0 and 67.0.

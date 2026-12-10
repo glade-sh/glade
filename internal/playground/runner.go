@@ -2,6 +2,7 @@ package playground
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"io"
 	"path/filepath"
@@ -13,6 +14,7 @@ import (
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/redact"
 	gladeschema "github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
@@ -253,29 +255,48 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 		}
 	}
 
-	if diagnostics := sema.AnonymousStringJoinDiagnostics(runtime.index, req.AnonymousBody, runtime.apiVersion); len(diagnostics) != 0 {
+	compileFailure := func(items ...Diagnostic) (RunResult, error) {
 		result.Status = RunStatusCompileError
-		result.Diagnostics = append(result.Diagnostics, diagnosticsFromIndex(diagnostics)...)
+		result.Diagnostics = append(result.Diagnostics, items...)
 		result.CompileMS = millisSince(compileStart)
-		result.CompletedAt = time.Now().UTC()
-		return result, nil
-	}
-
-	program, err := vm.CompileAnonymousWithOptions(req.AnonymousBody, vm.CompileOptions{APIVersion: runtime.apiVersion})
-	result.CompileMS = millisSince(compileStart)
-	if err != nil {
-		result.Status = RunStatusCompileError
-		result.Diagnostics = append(result.Diagnostics, Diagnostic{Severity: "error", Message: err.Error()})
 		result.CompletedAt = time.Now().UTC()
 		return result, nil
 	}
 
 	r.store.mu.Lock()
 	before := mergeOrgSchema(r.store.org, runtime.org)
-	runOrg := before.Clone()
 	r.store.mu.Unlock()
 
+	keepRecordType := runtime.apiVersion == "62.0" || runtime.apiVersion == "67.0"
+	index := sema.WithAnonymousOrgSchema(runtime.index, &before, keepRecordType)
+	prepared, err := apextest.PrepareAnonymousSource(req.AnonymousBody, index, runtime.apiVersion)
+	if err != nil {
+		var declaration *apextest.AnonymousDeclarationAnalysisError
+		if errors.As(err, &declaration) {
+			return compileFailure(anonymousDiagnostics([]diagnostic.Diagnostic{declaration.Diagnostic})...)
+		}
+		return compileFailure(Diagnostic{Severity: "error", Message: err.Error()})
+	}
+	defer prepared.Close()
+
+	runOrg := before.Clone()
 	machine := runtime.template.CloneRuntime(nil)
+	machine.SetOrg(&runOrg)
+	index, analysis := sema.AnalyzeAnonymousWithFieldVisibility(prepared.Index, prepared.Body, prepared.APIVersion,
+		machine.AnonymousPolicyHiddenFields(prepared.APIVersion, prepared.Body), nil, machine.Org)
+	if analysis.HasErrors() {
+		return compileFailure(anonymousDiagnostics(analysis.Diagnostics)...)
+	}
+	result.Diagnostics = append(result.Diagnostics, anonymousDiagnostics(analysis.Diagnostics)...)
+	approved := sema.ApprovedAnonymousPrefixStatements(index, prepared.Body, prepared.APIVersion)
+	program, err := vm.CompileAnonymousWithOptions(prepared.Body, vm.CompileOptions{
+		APIVersion: prepared.APIVersion, ApprovedPrefixStatements: approved,
+	})
+	if err != nil {
+		return compileFailure(Diagnostic{Severity: "error", Message: err.Error()})
+	}
+	result.CompileMS = millisSince(compileStart)
+
 	machine.SetContext(ctx)
 	// Playground runs are anonymous transactions, like glade exec.
 	machine.SetToolingExecuteAnonymous(true)
@@ -286,7 +307,9 @@ func (r *Runner) Run(ctx context.Context, req RunRequest) (RunResult, error) {
 	if req.LimitCaps != nil {
 		machine.SetLimitCaps(*req.LimitCaps)
 	}
-	machine.SetOrg(&runOrg)
+	if err := prepared.RegisterRuntime(machine); err != nil {
+		return compileFailure(Diagnostic{Severity: "error", Message: err.Error()})
+	}
 
 	execStart := time.Now()
 	vmResult, execErr := machine.Execute(program)
@@ -340,11 +363,11 @@ func (r *Runner) loadRuntimeTemplate(workspaceHash string) (*cachedRuntimeTempla
 	if err != nil {
 		return nil, nil, err
 	}
-	template := vm.New(nil)
-	template.SetTraceEnabled(true)
-	if err := apextest.RegisterProjectRuntimeForRequest(template, index); err != nil {
-		return nil, indexDiagnostics, err
+	template, index, err := apextest.NewProjectRuntimeWithSourceSnapshot(index)
+	if err != nil {
+		return nil, indexDiagnostics, redact.HostFilesystemError(err)
 	}
+	template.SetTraceEnabled(true)
 	r.runtimeTemplate = &cachedRuntimeTemplate{
 		workspaceHash: workspaceHash,
 		projectRoot:   r.workspace.ProjectRoot,
@@ -443,7 +466,7 @@ func saveDBOrg(path string, org storage.OrgState) error {
 func loadWorkspaceIndex(root string) (typesys.Index, []diagnostic.Diagnostic, error) {
 	p, err := project.Load(root)
 	if err != nil {
-		return typesys.Index{}, nil, err
+		return typesys.Index{}, nil, redact.New().DiagnosticError(redact.HostFilesystemError(err))
 	}
 	p.Namespace = ""
 	s, err := gladeschema.LoadProject(p)
@@ -452,7 +475,7 @@ func loadWorkspaceIndex(root string) (typesys.Index, []diagnostic.Diagnostic, er
 		index.Diagnostics = append(index.Diagnostics, diagnostic.Diagnostic{
 			Severity: diagnostic.Error,
 			Code:     "GLADESCHEMA001",
-			Message:  fmt.Sprintf("metadata schema load failed: %v", err),
+			Message:  "metadata schema load failed: " + redact.New().DiagnosticError(redact.HostFilesystemError(err)).Error(),
 		})
 		return index, index.Diagnostics, nil
 	}
@@ -469,6 +492,23 @@ func diagnosticsFromIndex(in []diagnostic.Diagnostic) []Diagnostic {
 			result.Column = d.Range.Start.Column
 		}
 		out = append(out, result)
+	}
+	return out
+}
+
+func anonymousDiagnostics(in []diagnostic.Diagnostic) []Diagnostic {
+	out := diagnosticsFromIndex(in)
+	for i, item := range in {
+		if item.NativeMessage != "" {
+			out[i].Message = strings.TrimPrefix(item.NativeMessage, "\n")
+		}
+		if item.NativePosition != nil {
+			out[i].Line = item.NativePosition.Line
+			out[i].Column = item.NativePosition.Column
+		}
+		if item.NativeLine != nil {
+			out[i].Line = *item.NativeLine
+		}
 	}
 	return out
 }

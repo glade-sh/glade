@@ -43,3 +43,8 @@ REPLAY SOURCE SHA-256
 e38f3b4e66cb3404e9ee8bd19dd2855dfa3f36c94f7ca512527a26ca99c39f1e  project/force-app/main/default/permissionsets/JuniperMarkProbe.permissionset-meta.xml
 34776dcb40bcaa1b9d436a72d0b942c65e1a2c066a9b4731e7c8c1beb029344b  project/glade.yml
 47fd4e3d65afc00ac1a86262c1cc0cc4b2796cf9040d28190754d2be65006729  project/sfdx-project.json
+
+Additional Salesforce capture, 2026-12-06, batch cap50-095
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New native rows: 34
+Replayed the retained cases in a disposable scratch org. Saved Apex used the recorded API versions.

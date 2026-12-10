@@ -12,6 +12,8 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+type FlowBeforeUpdateTrigger func(rows, prior []storage.Record) ([]Result, error)
+
 type Engine struct {
 	// Apex saves these relationship changes through its trigger pipeline
 	// before the Contact's after triggers.
@@ -29,6 +31,7 @@ type Engine struct {
 	PermissionUserFields       map[string]storage.Value
 	// ToolingExecuteAnonymous identifies the Apex request, including saved code it calls.
 	ToolingExecuteAnonymous bool
+	SOAPExecuteAnonymous    bool
 	// UserHasCustomPermission consults the host's current execution-user context.
 	UserHasCustomPermission func(string) bool
 	// PermissionAssignmentHidden reports a test-made assignment the host's
@@ -62,6 +65,9 @@ type Engine struct {
 	DeleteSideEffectCheckpoint func() func()
 	// SnapshotSideEffects saves host effects that must be restored with a full org snapshot.
 	SnapshotSideEffects func() func()
+	// BeginFlowRecordUpdate supplies the target's before-update trigger and a
+	// checkpoint for host effects, including jobs submitted by nested automation.
+	BeginFlowRecordUpdate func(object string) (FlowBeforeUpdateTrigger, func())
 	// FlowActionInvokerWithContext receives the values materialized by Flow
 	// assignments and lookups for an Apex action. The legacy invoker remains
 	// available for callers that only model the triggering record.
@@ -80,6 +86,8 @@ type Engine struct {
 	ProcessActionFailure func(error) string
 	// CapturedMixedAfterSaveErrorSuffix supplies route-specific Salesforce detail.
 	CapturedMixedAfterSaveErrorSuffix func() string
+	// FlowEmailAfterInsert runs Apex after-insert triggers on a logged message.
+	FlowEmailAfterInsert func(storage.Record) ([]Result, error)
 	// InvocableFlowRecordCreator routes scalar Create Records through
 	// the caller's Apex trigger orchestration. Other engines use insertOne.
 	InvocableFlowRecordCreator func(storage.Record) (Result, error)
@@ -96,6 +104,9 @@ type Engine struct {
 	IsolationJournal   *storage.IsolationJournal
 	RecordCreations    *RecordCreations
 	LookupHistoryScope *storage.LookupHistoryScope
+
+	// BeginDuplicateDetector starts a log code unit before evaluating active rules.
+	BeginDuplicateDetector func() func()
 
 	// BeginPlatformEventInterview starts the transaction of one event-triggered
 	// Flow interview and returns the function that rolls it back. Without it a
@@ -129,7 +140,7 @@ type Engine struct {
 	// rules, and its unhandled Apex action failures surface as the flow's
 	// process failure (native rows in automation_residual_paths).
 	recordTriggeredFlow       int
-	activeFlowName            string
+	activeFlowAPIVersion      string
 	pendingInterviewEvents    []storage.Record
 	capturedMixedAfterSave    bool
 	capturedCaseAfterSave     bool
@@ -137,6 +148,7 @@ type Engine struct {
 	capturedShareReplacement  bool
 	workflowDepth             int
 	flowDepth                 int
+	runningProcessRecords     []storage.ID
 	summaryOrder              []string
 	summaryUpdates            map[string]SummaryUpdate
 	summaryHold               *storage.SummaryHold
@@ -246,6 +258,11 @@ func (c *SummaryRelationCache) store(childObjectName string, relations []summary
 }
 
 type Options struct {
+	// Starting at source API 60 an immediate scalar insert does not
+	// consume a DML statement or row. Work performed by triggers still does.
+	UnmeteredImmediateInsert bool
+	// Partial Apex insert overloads whose external-ID width is measured in UTF-16.
+	UTF16ExternalIDInsert bool
 	// Set for platform changes to a Contact's primary relationship.
 	GeneratedContactRelation bool
 	// ApexSetupInsertRowsRefused marks a partial Database list insert that
@@ -253,8 +270,8 @@ type Options struct {
 	// statement, rows and CPU for the submitted list, and the row pipeline
 	// fails the refused rows in place.
 	ApexSetupInsertRowsRefused bool
-	// RejectSparsePricebookPermission is the captured partial Apex list insert.
-	RejectSparsePricebookPermission bool
+	// ValidateSparseObjectPermissions applies the saved-test permission-set insert checks.
+	ValidateSparseObjectPermissions bool
 	// Version of the Apex code issuing the DML operation.
 	ApexSourceAPIVersion string
 	// ApexUserMode includes both explicit user mode and the source API default.
@@ -267,10 +284,13 @@ type Options struct {
 	// AccessLevel.USER_MODE; ExplicitUserModePartialRecord narrows it to a
 	// partial single-record call.
 	ExplicitUserMode, ExplicitUserModePartialRecord bool
-	// DefaultUpdateSharing enables the persisted-record sharing status on
-	// default-mode Apex update routes that have native observations.
-	DefaultUpdateSharing bool
-	AssignmentRule       *storage.AssignmentRuleSelection
+	// UpdateSharingReadOnly enables the observed read-only sharing status
+	// for a persisted record on selected Apex update routes.
+	UpdateSharingReadOnly bool
+	// AnonymousAssignmentRevoke applies the ID-based revocation semantics
+	// observed for ordinary anonymous updates on PermissionSetAssignment.
+	AnonymousAssignmentRevoke bool
+	AssignmentRule            *storage.AssignmentRuleSelection
 	// Apex insert/update statements enforce duplicate rules; explicit
 	// Database.DMLOptions.DuplicateRuleHeader.allowSave saves Allow+Alert matches.
 	EnforceDuplicateRules, AllowDuplicateSave bool
@@ -448,6 +468,7 @@ func (e *Engine) RunAutolaunchedFlowWithOutput(rule storage.FlowRule, input Flow
 	}
 	frame := newFlowFrame()
 	frame.autolaunched = true
+	frame.apiVersion = rule.APIVersion
 	mode := strings.TrimSpace(rule.RunInMode)
 	frame.userMode = strings.EqualFold(mode, "UserMode")
 	// Default-mode lookups inherit Apex sharing from API 62 for either
@@ -680,7 +701,10 @@ func (e *Engine) insertRows(records []storage.Record, results []Result, statemen
 			// Keep the original input's writeability check ahead of automation.
 			// A separate copy avoids stripping fields from the Flow's input.
 			input := record.Clone()
-			stripImplicitReadOnlyDefaultFields(object.Definition, e.Org.Namespace, &input, true)
+			if err := prepareFieldWriteabilityCheck(object.Definition, e.Org.Namespace, &input, record.Fields, true); err != nil {
+				results[i] = resultFromError(record.ID, err)
+				continue
+			}
 			if err := e.validateInsertFieldWriteability(object.Definition, input); err != nil {
 				results[i] = resultFromError(record.ID, err)
 				continue
@@ -741,6 +765,7 @@ func (e *Engine) Update(records []storage.Record) []Result {
 	input := updateInput{
 		generatedContactRelation: e.Options.GeneratedContactRelation,
 		productConflict:          e.workOrderLineProductBatchConflict(records, true),
+		ordinaryUpdate:           true,
 	}
 	for i, record := range records {
 		if err := e.updateOneWithInput(record, input); err != nil {
@@ -981,12 +1006,12 @@ func (e *Engine) Merge(master storage.Record, duplicates []storage.Record) []Res
 			results[i] = resultFromError(duplicate.ID, fmt.Errorf("dml: merge duplicate object %s does not match master %s", duplicate.Object, objectName))
 			continue
 		}
-		if duplicate.ID == master.ID {
+		storedDuplicateID, storedDuplicate, ok := storage.LookupRecordByID(object.Records, duplicate.ID)
+		if ok && storedDuplicateID == master.ID {
 			// Retain the master Id, with no field list.
 			results[i] = resultFromError(duplicate.ID, dmlErrorf("INVALID_ID_FIELD", nil, "dml: merge duplicate cannot be master"))
 			continue
 		}
-		storedDuplicateID, storedDuplicate, ok := storage.LookupRecordByID(object.Records, duplicate.ID)
 		if !ok || storedDuplicate.System.IsDeleted {
 			results[i] = resultFromError(duplicate.ID, fmt.Errorf("dml: merge duplicate %s does not exist", duplicate.ID))
 			continue
@@ -1209,6 +1234,7 @@ func (e *Engine) TakeSummaryUpdates() []SummaryUpdate {
 }
 
 type insertInput struct {
+	afterInsert           func(storage.Record) error
 	directContactRelation bool
 	originalFields        map[string]storage.Value
 	// The statement path supplies original fields even when the map is nil.
@@ -1271,7 +1297,7 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if err != nil {
 		return "", err
 	}
-	if err := e.validateManagedShareInsert(record); err != nil {
+	if err := e.validateShareInsert(record); err != nil {
 		return "", err
 	}
 	NormalizeTextWrites(object.Definition, e.Org.Namespace, &record, "")
@@ -1290,9 +1316,20 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		delete(record.Fields, "IsDirect")
 		delete(record.ExplicitNulls, "IsDirect")
 	}
-	stripImplicitReadOnlyDefaultFields(object.Definition, e.Org.Namespace, &record, true)
+	supplied := record.Fields
+	if input.ordinaryInsert {
+		supplied = input.originalFields
+	}
+	if err := prepareFieldWriteabilityCheck(object.Definition, e.Org.Namespace, &record, supplied, true); err != nil {
+		return "", err
+	}
 	if err := e.validateInsertFieldWriteability(object.Definition, record); err != nil {
 		return "", err
+	}
+	generatedEmailTask := !input.ordinaryInsert && objectName == "Task" && record.Fields["TaskSubtype"].String == "Email"
+	generatedEmailMessage := !input.ordinaryInsert && objectName == "EmailMessage" && idFromStorageValue(record.Fields["ActivityId"]) != ""
+	if generatedEmailTask && record.Fields["Status"].String == "Completed" {
+		record.Fields["IsClosed"] = storage.BooleanValue(true)
 	}
 	if input.directContactRelation {
 		record.Fields["IsDirect"] = storage.BooleanValue(true)
@@ -1343,6 +1380,14 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	applyOmittedRequiredCheckboxDefaults(object.Definition, &record)
 	for name, value := range storage.StandardObjectInsertForcedValues(objectName) {
 		if field, ok := storage.ResolveFieldName(object.Definition, e.Org.Namespace, name); ok {
+			if strings.EqualFold(objectName, "WebStore") && name == "OptionsPreserveGuestCartEnabled" &&
+				(apexversion.Range{Since: 50, Until: 56}).Allows(e.SourceAPIVersion) {
+				// Older Apex callers preserve explicit values and default unset or null to false.
+				if supplied, exists := record.GetField(field); exists && supplied.Kind == storage.ValueBoolean {
+					continue
+				}
+				value = false
+			}
 			deleteExplicitNull(record.ExplicitNulls, field)
 			if record.Fields == nil {
 				record.Fields = make(map[string]storage.Value)
@@ -1363,7 +1408,9 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	e.applyWorkOrderLineProduct(&record, nil)
 	e.applyOpportunityLineItemDerivedFields(&record, record, storage.Record{})
 	e.applyAppointmentAccountDefault(&record)
-	if err := e.applyStringLengthRules(object.Definition, &record); err != nil {
+	clipExternalID := e.Options.AllowFieldTruncation && e.AnonymousApex && !e.Options.ApexMultirowInput &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(e.SourceAPIVersion)
+	if err := e.applyStringLengthRules(object.Definition, &record, input.ordinaryInsert && (clipExternalID || e.Options.UTF16ExternalIDInsert), false); err != nil {
 		return "", err
 	}
 	// Captured Apex API gates run before generic required-field validation.
@@ -1399,6 +1446,14 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		// Pin both order references before the parent comparison below; the
 		// unresolved case reports its error after required-field checks.
 		for _, field := range []string{"ParentRecordId", "WorkOrderId"} {
+			id := idFromStorageValue(record.Fields[field])
+			if id.HasInvalidChecksum() {
+				// Preserve exact keys from imported fixtures. A different suffix
+				// cannot identify an order solely by sharing its first 15 bytes.
+				if _, exact := e.Org.Objects["WorkOrder"].Records[id]; !exact && strings.HasPrefix(string(id), storage.StandardKeyPrefix("WorkOrder")) {
+					return "", dmlErrorf("MALFORMED_ID", []string{field}, "%s: id value of incorrect type: %s", object.Definition.Fields[field].Label, id)
+				}
+			}
 			e.resolveInsertReference(&record, field, "WorkOrder")
 		}
 	}
@@ -1433,6 +1488,12 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		return "", err
 	}
 	if strings.EqualFold(objectName, "ObjectPermissions") {
+		// The B2B SobjectType picklist refuses these non-grantable targets
+		// even when the input grants read access alone.
+		target, _ := record.GetField("SobjectType")
+		if e.Org.HasCapturedB2BCommerceShape() && (strings.EqualFold(target.String, "BusinessHours") || strings.EqualFold(target.String, "ContentDocument")) {
+			return "", dmlErrorf("INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST", []string{"SobjectType"}, "SObject Type Name: bad value for restricted picklist field: %s", target.String)
+		}
 		parent, supplied := record.GetField("ParentId")
 		// An omitted ParentId is rejected like an explicit null (case289_followups
 		// OPV4, OPV7 at API 62.0 and 67.0).
@@ -1474,17 +1535,10 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 			return "", err
 		}
 	}
-	if e.Options.RejectSparsePricebookPermission && input.ordinaryInsert &&
-		objectName == "ObjectPermissions" && len(input.originalFields) == 3 && len(record.ExplicitNulls) == 0 {
-		objectType, _ := record.GetField("SobjectType")
-		read, _ := record.GetField("PermissionsRead")
-		if strings.EqualFold(objectType.String, "Pricebook2") && read.Kind == storage.ValueBoolean && read.Boolean {
-			parentID := idFromStorageValue(record.Fields["ParentId"])
-			_, parent, found := storage.LookupRecordByID(e.Org.Objects["PermissionSet"].Records, parentID)
-			profileOwned, _ := parent.GetField("IsOwnedByProfile")
-			if found && !profileOwned.Boolean {
-				return "", dmlErrorf("FIELD_INTEGRITY_EXCEPTION", []string{"Permissions"}, "Invalid permissions")
-			}
+	if e.Options.ValidateSparseObjectPermissions && input.ordinaryInsert && objectName == "ObjectPermissions" &&
+		len(input.originalFields) == 3 && len(record.ExplicitNulls) == 0 {
+		if err := e.validateSparseObjectPermission(record); err != nil {
+			return "", err
 		}
 	}
 	switch objectName {
@@ -1527,6 +1581,11 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	}
 	if err := e.validateActiveOwner(object.Definition, record.System.OwnerID, ""); err != nil {
 		return "", err
+	}
+	if strings.EqualFold(objectName, "ContentDocumentLink") {
+		if err := e.validatePrivateFileLinkInsert(record); err != nil {
+			return "", err
+		}
 	}
 	if !personContact {
 		if err := e.validateContactPersonAccountParent(objectName, record); err != nil {
@@ -1605,6 +1664,12 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 	if record.ID == "" {
 		e.recordJournalSequence(objectName)
 		id, err := e.nextInsertID(objectName)
+		for generatedEmailTask && err == nil {
+			if _, _, used := storage.LookupRecordByID(object.Records, id); !used {
+				break
+			}
+			id, err = e.IDs.Next(objectName)
+		}
 		if err != nil {
 			return "", err
 		}
@@ -1678,6 +1743,9 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 		e.removeUniqueIndexRecord(objectName, object.Definition, replacedRelation)
 	}
 	object.PutRecord(record.ID, storedRecord)
+	if generatedEmailTask || generatedEmailMessage {
+		object.IndexInsertedRecord(storedRecord)
+	}
 	e.Org.Objects[objectName] = object
 	if objectName == "EmailMessageRelation" {
 		e.noteEmailRecipientWrite(object, record.ID, storage.Record{}, storedRecord)
@@ -1728,6 +1796,13 @@ func (e *Engine) insertOneWithInput(record storage.Record, statementStamp *strin
 			}
 			return "", err
 		}
+	}
+	if input.afterInsert != nil {
+		e.syncOrgIDSequences()
+		if err := input.afterInsert(e.Org.Objects[objectName].Records[record.ID]); err != nil {
+			return "", err
+		}
+		e.IDs.Sequences = maxSequences(e.IDs.Sequences, e.Org.IDSequences)
 	}
 	e.markCreatedAutomation(record.ID)
 	if !e.DeferAutomation {

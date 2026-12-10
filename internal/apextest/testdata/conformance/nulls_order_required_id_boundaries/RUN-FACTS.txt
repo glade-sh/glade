@@ -1,0 +1,5 @@
+Capture started 2026-12-02 UTC in one fresh Developer scratch org using the remaining lookup scratch definition (LiveAgent and LiveMessage).
+Reconstructed the synthetic create trials from SETUP.txt. Each trial used a fresh regular group or FieldServiceMobileSettings. The null case omitted the target field. The control supplied a workspace permission or valid profile. Successful assignments were removed to prevent duplicate-profile interference. The messages array preserves the Salesforce CLI message and nested data.message, including repetitions.
+Across these 17 APIs, the nested native error for an omitted workspace permission was REQUIRED_FIELD_MISSING with fields [ContentWorkspacePermissionId]. For an omitted profile it was FIELD_INTEGRITY_EXCEPTION with fields [ProfileId].
+Captured API 50–61, 63–66 and 68. Existing API 62 and 67 rows are preserved.
+Deletion verified 2026-12-02 UTC from the matching Dev Hub ScratchOrgInfo record with status Deleted.

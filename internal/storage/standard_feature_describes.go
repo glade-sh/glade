@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	_ "embed"
 	"encoding/json"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -21,7 +22,114 @@ var standardFeatureDescribeData []byte
 
 type sourceFieldVersions map[string]map[string]map[string]bool
 
+// RESTCatalogEntry carries a global describe summary and the status of an
+// independently captured direct describe. An unrequested describe has status zero.
+type RESTCatalogEntry struct {
+	Label     string              `json:"label"`
+	KeyPrefix string              `json:"prefix"`
+	Status    int                 `json:"status"`
+	Describe  *restObjectDescribe `json:"describe"`
+}
+
+type restObjectDescribe struct {
+	Name, Label, LabelPlural string
+	KeyPrefix                string
+	Searchable               bool
+	Fields                   []standardDescribeField
+	Attributes               map[string]any
+	FieldTraits              map[string]map[string]any
+	GrantedFields            map[string]map[string]any
+	PicklistFacets           map[string][]map[string]any
+	ChildRelationships       []map[string]any
+	RecordTypeInfos          []map[string]any
+}
+
+// Definition fills the catalog fields for this REST profile while
+// retaining fields and labels supplied by the project or a saved fixture.
+func (describe *restObjectDescribe) Definition(org *OrgState, stored ObjectDefinition) ObjectDefinition {
+	result := stored
+	result.APIName = describe.Name
+	result.KeyPrefix = describe.KeyPrefix
+	result.Label = describe.Label
+	result.PluralLabel = describe.LabelPlural
+	result.EnableSearch = describe.Searchable
+	result.Fields = make(map[string]Field, len(describe.Fields))
+	for _, declaration := range describe.Fields {
+		field := describeField(declaration)
+		// This request-local definition retains the REST spelling (e.g. int).
+		field.DisplayType = declaration.Type
+		result.Fields[field.APIName] = field
+	}
+	if currency, ok := result.Fields["CurrencyIsoCode"]; ok && hasGeneratedCurrencyFacets(result.APIName) {
+		// The active CurrencyType rows supply the generated choices for this org.
+		currency.PicklistValues = nil
+		result.Fields["CurrencyIsoCode"] = currency
+	}
+	if stored.APIName == "" {
+		return result
+	}
+
+	// Compare to the local seed so a lazy install does not masquerade as a
+	// customization. Project and saved changes still override catalog defaults.
+	stock := NewOrgState()
+	// Spreading the schema installs the plain object, then applies the org shape.
+	EnsureStandardObject(&stock, stored.APIName)
+	stock.Features = org.ResolvedFeaturesReadOnly()
+	ApplyOrgShapeToObject(&stock, stored.APIName)
+	generated := stock.Objects[stored.APIName].Definition
+	if stored.KeyPrefix != generated.KeyPrefix {
+		result.KeyPrefix = stored.KeyPrefix
+	}
+	if stored.Label != generated.Label {
+		result.Label = stored.Label
+	}
+	if stored.PluralLabel != generated.PluralLabel {
+		result.PluralLabel = stored.PluralLabel
+	}
+	if stored.EnableSearch != generated.EnableSearch {
+		result.EnableSearch = stored.EnableSearch
+	}
+	if reflect.DeepEqual(stored.RecordTypes, generated.RecordTypes) {
+		result.RecordTypes = nil
+	}
+	canonicalizeCurrencyField(&stored)
+	for name, field := range stored.Fields {
+		original, ok := generated.Fields[name]
+		if ok && !StandardFieldPolicyPreservesConfiguredField(stored, name) {
+			if captured, known := result.Fields[name]; known && field.Type == FieldPicklist && !reflect.DeepEqual(original.PicklistValues, field.PicklistValues) {
+				original.PicklistValues = field.PicklistValues
+				captured.PicklistValues = field.PicklistValues
+				result.Fields[name] = captured
+			}
+			if reflect.DeepEqual(field, original) {
+				continue
+			}
+		}
+		if describe.Name == "WorkType" && name == "ShouldAutoCreateSvcAppt" && field.Groupable == nil {
+			field.Groupable = result.Fields[name].Groupable
+		}
+		result.Fields[firstStorageString(field.APIName, name)] = field
+	}
+	return result
+}
+
+// StandardRESTCatalog returns the read-only standard inventory of a captured
+// profile at the requested REST version.
+func StandardRESTCatalog(features []string, api string) map[string]RESTCatalogEntry {
+	if api != "62.0" && api != "67.0" {
+		return nil
+	}
+	profile, _ := StandardDescribeCaptureProfile(features)
+	switch profile {
+	case "P0", "P11", "PU":
+		return loadStandardFeatureDescribes().RESTCatalogs[profile+"/"+api]
+	}
+	return nil
+}
+
 type standardFeatureDescribeBundle struct {
+	SavedDeveloperFieldDetails        map[string]map[string][]savedDeveloperFieldBand   `json:"savedDeveloperFieldDetails"`
+	RESTCatalogs                      map[string]map[string]RESTCatalogEntry            `json:"restCatalogs"`
 	FeedParentTargets                 map[string][]string                               `json:"feedParentTargets"`
 	SavedObjectCreateDenied           map[string]map[string]bool                        `json:"savedObjectCreateDenied"`
 	MessagingLookupSchema             standardApexSchema                                `json:"messagingLookupSchema"`
@@ -252,6 +360,12 @@ func StandardRESTDescribeFieldVisible(object, field, api string) bool {
 
 // StandardRESTFieldVersion applies REST-only observations without changing Apex policy.
 func StandardRESTFieldVersion(object, field, api string) (bool, bool) {
+	if strings.EqualFold(object, "PermissionSetAssignment") {
+		switch strings.ToLower(field) {
+		case "isactive", "expirationdate", "isrevoked":
+			return StandardFeatureFieldVersion(object, field, api)
+		}
+	}
 	for name, fields := range loadStandardFeatureDescribes().RESTFieldVersions {
 		if !strings.EqualFold(name, object) {
 			continue

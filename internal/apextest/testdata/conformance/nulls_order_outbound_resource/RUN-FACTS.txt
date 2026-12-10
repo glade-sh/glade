@@ -1,0 +1,10 @@
+Captured 2026-12-06 in the same Developer scratch org as the Messaging Lookup
+captures. The saved @IsTest method probe ran with SeeAllData=true. The deployed
+class API was verified for 50.0-61.0, 63.0-66.0, and 68.0.
+
+The API 67 probe was used with versioned class names. Through API 56.0 it used
+the legacy Database.insert overload with the same partial-success behavior.
+When the lookup was available, the test selected a default template view,
+inserted synthetic records, and ran all six ordering variants. The test
+transaction rolled back. The scratch org deletion was verified through
+ScratchOrgInfo. The earlier 62.0 and 67.0 captures are retained.

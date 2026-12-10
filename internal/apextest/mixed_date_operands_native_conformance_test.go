@@ -16,8 +16,9 @@ import (
 
 func TestMixedDateOperandsNativeConformance(t *testing.T) {
 	rows := readNativeTSV(t, "testdata/conformance/mixed_date_operands/org.tsv")
-	if len(rows) != 72 {
-		t.Fatalf("native observations = %d, want 72", len(rows))
+	const wantRows = 19 * 2 * 6
+	if len(rows) != wantRows {
+		t.Fatalf("native observations = %d, want %d", len(rows), wantRows)
 	}
 
 	root := t.TempDir()

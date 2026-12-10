@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"io/fs"
 	"os"
@@ -34,15 +35,19 @@ func TestCustomMetadataTriggerLookupNativeConformance(t *testing.T) {
 			t.Fatalf("duplicate row %s", key)
 		}
 		seen[key] = true
-		if id == "trigger" {
-			if route != "anonymous" || row[3] != "True" || row[4] != "True" || row[5] != "TRIGGER=pass" {
+		const unavailable = "System.TypeException: Unsupported sobject type and/or version"
+		switch id {
+		case "trigger":
+			if route != "anonymous" || row[3] != "True" ||
+				!(row[4] == "True" && row[5] == "TRIGGER=pass" || api == "50.0" && row[4] == "False" && row[5] == unavailable) {
 				t.Fatalf("unexpected row: %q", row)
 			}
-		} else if id == "trigger_test" {
-			if route != "istest" || row[3] != "true" || row[4] != "Passed" || row[5] != "run=Pass" {
+		case "trigger_test":
+			if route != "istest" || row[3] != "true" ||
+				!(row[4] == "Passed" && row[5] == "run=Pass" || api == "50.0" && row[4] == "Failed" && row[5] == "run=Fail "+unavailable) {
 				t.Fatalf("unexpected row: %q", row)
 			}
-		} else {
+		default:
 			t.Fatalf("unexpected case: %q", row)
 		}
 		t.Run(key, func(t *testing.T) {
@@ -73,8 +78,14 @@ func TestCustomMetadataTriggerLookupNativeConformance(t *testing.T) {
 			index := loadTestIndex(t, root)
 			if route == "istest" {
 				run := Run(index, Options{SelectedClasses: []string{"MetadataTriggerTest"}, NoDiskCache: true, Parallelism: 1})
-				if s := run.Summary(); s.Total != 1 || s.Passed != 1 {
-					t.Fatalf("result: %+v; %s", s, firstRunProblem(run))
+				if summary := run.Summary(); summary.Total != 1 || summary.Passed != 1 && row[4] == "Passed" {
+					t.Fatalf("result: %+v; %s", summary, firstRunProblem(run))
+				}
+				if row[4] == "Failed" {
+					problem := run.Suites[0].Cases[0].Problem
+					if problem == nil || problem.Type+": "+problem.Message != strings.TrimPrefix(row[5], "run=Fail ") {
+						t.Fatalf("Glade problem %+v, native %q", problem, row[5])
+					}
 				}
 				return
 			}
@@ -89,12 +100,26 @@ func TestCustomMetadataTriggerLookupNativeConformance(t *testing.T) {
 			org := orgFromIndex(index)
 			org.APIVersion = api
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			if _, err := runner.newMachine().Execute(program); err != nil {
+			_, err = runner.newMachine().Execute(program)
+			if row[4] == "False" {
+				var runtimeErr *vm.RuntimeError
+				if !errors.As(err, &runtimeErr) || runtimeErr.TestExceptionType()+": "+runtimeErr.ExceptionMessage() != row[5] {
+					t.Fatalf("Glade error %v, native %q", err, row[5])
+				}
+			} else if err != nil {
 				t.Fatal(err)
 			}
 		})
 	}
-	if len(seen) != 4 || !seen["62.0/anonymous"] || !seen["67.0/anonymous"] || !seen["62.0/istest"] || !seen["67.0/istest"] {
-		t.Fatalf("missing native rows: %v", seen)
+	for api := 50; api <= 68; api++ {
+		for _, route := range []string{"anonymous", "istest"} {
+			key := fmt.Sprintf("%d.0/%s", api, route)
+			if !seen[key] {
+				t.Fatalf("missing native row %s", key)
+			}
+		}
+	}
+	if len(seen) != 38 {
+		t.Fatalf("unexpected native rows: %v", seen)
 	}
 }

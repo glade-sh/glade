@@ -105,18 +105,21 @@ or [Choose a Glade workflow](https://glade.sh/guide/workflows).
   production validation remain with Salesforce.
 - The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
   Apex source API below 62.0 is unsupported, even when a project loads.
-  HTTP Execute Anonymous admits 65.0, 66.0, 67.0, and 68.0. Checked HTTP endpoints
-  are a separate axis: 60.0, 65.0, 66.0, 67.0, and 68.0; the default is 65.0.
+  Execute Anonymous admits Tooling GET at API 50.0–68.0, Tooling POST at 65.0–68.0,
+  and SOAP at 65.0–68.0. Checked HTTP endpoints are 60.0 and 65.0–68.0 (default 65.0).
   CLI `glade exec` preserves project source versions without the HTTP gate.
-- DataWeave and Slack are unsupported. ConnectApi provides types for local
-  code and tests. Its hosted services require Salesforce.
+- The opt-in DataWeave toolchain runs CSV-to-typed-Apex scripts in local tests.
+  ConnectApi supports a local plain-text Account record feed, type shapes, and
+  selected test behavior. Hosted ConnectApi services require Salesforce.
+- Glade runs [local Apex Slack app tests and previews](https://glade.sh/guide/local-api-server#preview-an-apex-slack-app).
+  Slack app installation, OAuth, and hosted delivery require Salesforce and Slack.
 - Local test isolation is not an OS sandbox. Plugins run as your user.
   Review network use by custom code and external AI providers.
 - Preview and deterministic harness behavior have named limits. A supported
   harness row does not implement the corresponding live hosted service.
 
 Use [What Glade runs locally](https://glade.sh/guide/support-map),
-[v0.4.1 known issues](docs/KNOWN-ISSUES.md),
+[v0.4.2 known issues](docs/KNOWN-ISSUES.md),
 [Known limitations](https://glade.sh/guide/known-limitations), [stdlib ledger](docs/STDLIB_COVERAGE.md),
 [compatibility policy](docs/COMPATIBILITY.md), and
 [Apex language contract](docs/APEX_LANGUAGE_COMPATIBILITY.md) for detail.

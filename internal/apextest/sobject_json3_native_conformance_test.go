@@ -12,6 +12,8 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 )
 
+// TestSObjectJSON3NativeConformance replays the native projection and owner observations
+// captured twice at API 50.0–68.0. See org.tsv, owner-org.tsv, and RUN-FACTS.txt.
 func TestSObjectJSON3NativeConformance(t *testing.T) {
 	t.Run("projection", func(t *testing.T) {
 		runSObjectJSON2NativeConformance(t, "testdata/conformance/sobject_json3", "SObjectJSON3Probe", "SOBJECT_JSON3|", "", "numberHigh numberZero numberNegative standardDouble standardZero standardNegative formatNumber formatAlias formatDate formatDateEndYear formatDateMidYear formatZeroCurrency formatNegativeCurrency formatNull toLabel toLabelAlias toLabelNull taskOwner unknownField invalidOwnerType emptyBoundary", "serialize", "suppress")
@@ -51,7 +53,8 @@ func runSObjectJSON3OwnerNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	releaseRuntimeCachesAfterTest(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			if len(rows[api]) != 4 {
 				t.Fatalf("expected four owner contexts, got %d", len(rows[api]))
@@ -94,8 +97,9 @@ func runSObjectJSON3OwnerNativeConformance(t *testing.T) {
 	}
 }
 
-// The route fixture uses the same locale and translation setup as the main
-// capture, but keeps its independently captured observations separate.
+// The route fixture used the French locale and Industry translation with standard
+// Opportunity Stage labels. See routes-org.tsv and RUN-FACTS.txt for both passes
+// at API 50.0–68.0.
 func TestSObjectJSON3RouteNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/sobject_json3"
 	root := t.TempDir()
@@ -113,7 +117,8 @@ func TestSObjectJSON3RouteNativeConformance(t *testing.T) {
 }
 
 // Boundary captures use a common French locale with independently activated
-// French and German user languages. Each oracle is captured on both routes.
+// French and German user languages. See boundary-fr-org.tsv, boundary-de-org.tsv,
+// and RUN-FACTS.txt for both routes and both passes at API 50.0–68.0.
 func TestSObjectJSON3BoundaryNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/sobject_json3"
 	for _, language := range []string{"fr", "de"} {

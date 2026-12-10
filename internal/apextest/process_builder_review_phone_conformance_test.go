@@ -48,6 +48,7 @@ func TestProcessBuilderReviewPhoneAnonymousNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	loaded, err := project.Load(root)
 	if err != nil {
@@ -66,6 +67,7 @@ func TestProcessBuilderReviewPhoneAnonymousNativeConformance(t *testing.T) {
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index := processBuilderCaptureIndexForVersion(index, "FernCases", api)
 			org := orgFromIndex(index)
 			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
 				t.Fatal(err)
@@ -141,6 +143,7 @@ func TestProcessBuilderReviewPhoneNamedNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
@@ -154,6 +157,7 @@ func TestProcessBuilderReviewPhoneNamedNativeConformance(t *testing.T) {
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index := processBuilderCaptureIndexForVersion(index, "FernCases", api)
 			class := "FernCases" + strings.TrimSuffix(api, ".0") + "Test"
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
@@ -177,7 +181,7 @@ func TestProcessBuilderReviewPhoneNamedNativeConformance(t *testing.T) {
 
 		})
 	}
-	if count != 2 {
+	if count != 19 {
 		t.Fatalf("got %d rows", count)
 	}
 }

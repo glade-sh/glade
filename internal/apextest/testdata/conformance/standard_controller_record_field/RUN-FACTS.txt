@@ -1,0 +1,6 @@
+Fresh Developer Edition scratch org. Used the API 67 fixture as a template for
+the accepted Apex class, rejected Apex class, and Visualforce page and extension.
+Class and page metadata each declared the row API. Metadata API 68.0 submitted
+the deployments. The negative classes were deployed separately as one batch
+and their deployment rolled back. The page rows report deployment only.
+APIs added: 50.0 through 58.0, 60.0, 61.0, 63.0 through 66.0, and 68.0.

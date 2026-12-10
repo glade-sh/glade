@@ -3,7 +3,6 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
-	"fmt"
 	"html"
 	"os"
 	"path/filepath"
@@ -34,22 +33,8 @@ func TestJSONRootDateNullNativeConformance(t *testing.T) {
 		cases[row[0]] = row
 	}
 	rows := readTSV("org.tsv")
-	if len(rows) != 9 || len(cases) != 2 {
+	if len(rows) != len(nativeAPIs50Through68())*2+1 || len(cases) != 2 {
 		t.Fatal("incomplete native matrix")
-	}
-	// The original eight rows are native captures. Additional versions below
-	// exercise the general rule inferred from those unchanged samples.
-	for api := 50; api <= 68; api++ {
-		if api == 50 || api == 58 || api == 62 || api == 68 {
-			continue
-		}
-		for _, captured := range rows[1:] {
-			if captured[1] == "50.0" {
-				extrapolated := append([]string(nil), captured...)
-				extrapolated[1] = fmt.Sprintf("%d.0", api)
-				rows = append(rows, extrapolated)
-			}
-		}
 	}
 	for _, row := range rows[1:] {
 		row := row

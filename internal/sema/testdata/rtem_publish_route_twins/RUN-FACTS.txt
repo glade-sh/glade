@@ -1,0 +1,8 @@
+Captured 2026-12-07 in a Developer scratch org without a namespace.
+Added API versions 50.0–61.0, 63.0–66.0, and 68.0.
+Each case from cases.json was deployed as its own Apex class at the recorded
+API version. The named route used a public class with a static method. The
+istest route used an @IsTest class and method. No test methods ran. No metadata
+other than the probe classes was needed.
+The deployment captured all component outcomes, in diagnostic order for
+classes with multiple errors. The API 62.0 comparison reproduced all saved rows.

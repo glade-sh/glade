@@ -77,9 +77,9 @@ HeapStaticHolder.label += 'klmnopqrst';
 Integer before = Limits.getHeapSize();
 HeapStaticHolder.label = 'z';
 Integer after = Limits.getHeapSize();
-// before declares one Integer local the after read also counts, and the first
-// read leaves its 4 bytes: 19 chars - 8 - 4.
-System.assert(before - after == 7, 'before ' + before + ' after ' + after);
+// The replacement frees 19 string bytes. Holding the first reading adds
+// one 8-byte Integer. A heap read itself retains no storage.
+System.assert(before - after == 11, 'before ' + before + ' after ' + after);
 `
 	program, err := CompileAnonymous(source)
 	if err != nil {

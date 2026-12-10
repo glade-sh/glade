@@ -6,3 +6,7 @@ source_sha256:N_B_N/class-Ln67ANBNH=9805c1904c85e6f84544d65410061990448b08924643
 source_sha256:N_B_N/class-Ln67ANBNProvider=b52b2c38baa02dc1582aced8169b9e7a9c74eea39d3ded1ba491bdcc15ec9ee6
 source_sha256:N_B_N/class-Ln67ANBNTarget=016f50d277fd17e15537e681f8d210666b04e78a2fb7d791785b5394c9f97e99
 source_sha256:N_C_N/anonymous=8dd9d7d59abf69f25d3346a31e3d2bec1075fb0720d45336eacd80d1b7ab4c6d
+supplemental_capture_date=2026-12-06 UTC
+supplemental_source_api=67.0
+supplemental_route=anonymous in a disposable Developer scratch org
+supplemental_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,68.0

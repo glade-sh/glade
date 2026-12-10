@@ -11,4 +11,6 @@ scripts/release-tools-lockstep.sh "$ROOT" "${GLADE_TOOLS_DIR:-$ROOT/../glade-too
 python3 scripts/release-licenses.py
 npm run release:check --prefix site
 scripts/ci-go-test.sh local-release
+scripts/ci-dataweave.sh missing
+scripts/ci-dataweave.sh installed
 scripts/smoke.sh

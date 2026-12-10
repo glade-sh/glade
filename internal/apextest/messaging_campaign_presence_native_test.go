@@ -24,7 +24,7 @@ func TestMessagingCampaignFieldPresenceNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 3 {
+	if len(rows) != 20 {
 		t.Fatalf("native rows=%d", len(rows)-1)
 	}
 	cfg, err := os.ReadFile(filepath.Join(dir, "scratch-def.json"))
@@ -112,7 +112,7 @@ func TestMessagingCampaignFieldNativeFacets(t *testing.T) {
 
 func TestMessagingCampaignFieldNativeCompileAndQueryRoutes(t *testing.T) {
 	const dir = "testdata/conformance/messaging_campaign_presence"
-	f, err := os.Open(filepath.Join(dir, "routes.tsv"))
+	f, err := os.Open(filepath.Join(dir, "native-routes", "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -142,14 +142,7 @@ func TestMessagingCampaignFieldNativeCompileAndQueryRoutes(t *testing.T) {
 					tag = "Invalid"
 				}
 				name := "MsgRoute" + tag + strings.TrimSuffix(row[0], ".0")
-				for _, s := range []string{".cls", ".cls-meta.xml"} {
-					rel := filepath.Join("force-app/main/default/classes", name+s)
-					b, err := os.ReadFile(filepath.Join(dir, "routes-project", rel))
-					if err != nil {
-						t.Fatal(err)
-					}
-					writeFile(t, filepath.Join(root, rel), string(b))
-				}
+				writeMessagingVersionedClass(t, root, filepath.Join(dir, "routes-project"), name, row[0])
 				idx := loadTestIndex(t, root)
 				analysis := sema.Analyze(idx)
 				got := !idx.HasErrors() && !analysis.HasErrors()
@@ -178,7 +171,12 @@ func TestMessagingCampaignFieldNativeCompileAndQueryRoutes(t *testing.T) {
 			}
 			org := orgFromIndex(idx)
 			runner := newConformanceRunner(t, idx, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			if _, err = runner.execute(program); err != nil {
+			_, err = runner.execute(program)
+			if row[2] == "error" {
+				if err == nil {
+					t.Fatal("native dynamic query failed; Glade succeeded")
+				}
+			} else if err != nil {
 				t.Fatalf("native query succeeded: %v", err)
 			}
 		})
@@ -187,7 +185,7 @@ func TestMessagingCampaignFieldNativeCompileAndQueryRoutes(t *testing.T) {
 
 func TestMessagingCampaignNativeQueryVersionRoutes(t *testing.T) {
 	const dir = "testdata/conformance/messaging_campaign_presence"
-	f, err := os.Open(filepath.Join(dir, "query-versions.tsv"))
+	f, err := os.Open(filepath.Join(dir, "native-query-versions", "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,7 +196,7 @@ func TestMessagingCampaignNativeQueryVersionRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
+	if len(rows) != 17 {
 		t.Fatalf("native rows=%d", len(rows)-1)
 	}
 	cfg, err := os.ReadFile(filepath.Join(dir, "scratch-def.json"))
@@ -213,14 +211,7 @@ func TestMessagingCampaignNativeQueryVersionRoutes(t *testing.T) {
 			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), string(cfg))
 			if row[1] == "static-query" {
 				name := "MsgStaticQuery" + strings.TrimSuffix(row[0], ".0")
-				for _, s := range []string{".cls", ".cls-meta.xml"} {
-					rel := filepath.Join("force-app/main/default/classes", name+s)
-					b, err := os.ReadFile(filepath.Join(dir, "query-project", rel))
-					if err != nil {
-						t.Fatal(err)
-					}
-					writeFile(t, filepath.Join(root, rel), string(b))
-				}
+				writeMessagingVersionedClass(t, root, filepath.Join(dir, "query-project"), name, row[0])
 				idx := loadTestIndex(t, root)
 				analysis := sema.Analyze(idx)
 				got := !idx.HasErrors() && !analysis.HasErrors()
@@ -236,7 +227,12 @@ func TestMessagingCampaignNativeQueryVersionRoutes(t *testing.T) {
 			}
 			org := orgFromIndex(idx)
 			runner := newConformanceRunner(t, idx, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			if _, err = runner.execute(program); err != nil {
+			_, err = runner.execute(program)
+			if row[2] == "error" {
+				if err == nil {
+					t.Fatal("native dynamic query failed; Glade succeeded")
+				}
+			} else if err != nil {
 				t.Fatalf("native dynamic query succeeded: %v", err)
 			}
 		})
@@ -325,7 +321,7 @@ func TestMessagingCampaignFieldAPI68NativeRoutes(t *testing.T) {
 
 func TestMessagingAdjacentCustomFieldNativeCompileRoutes(t *testing.T) {
 	const dir = "testdata/conformance/messaging_campaign_presence"
-	f, err := os.Open(filepath.Join(dir, "custom-adjacent.tsv"))
+	f, err := os.Open(filepath.Join(dir, "native-custom-adjacent", "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -336,7 +332,7 @@ func TestMessagingAdjacentCustomFieldNativeCompileRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
+	if len(rows) != 1+19*6 {
 		t.Fatalf("native rows=%d", len(rows)-1)
 	}
 	cfg, err := os.ReadFile(filepath.Join(dir, "scratch-def.json"))
@@ -359,14 +355,7 @@ func TestMessagingAdjacentCustomFieldNativeCompileRoutes(t *testing.T) {
 			}
 			name := "MsgAdjacent" + row[2] + strings.TrimSuffix(row[0], ".0")
 			if row[1] == "named" {
-				for _, s := range []string{".cls", ".cls-meta.xml"} {
-					rel := filepath.Join("force-app/main/default/classes", name+s)
-					b, err := os.ReadFile(filepath.Join(dir, "custom-adjacent-project", rel))
-					if err != nil {
-						t.Fatal(err)
-					}
-					writeFile(t, filepath.Join(root, rel), string(b))
-				}
+				writeMessagingVersionedClass(t, root, filepath.Join(dir, "custom-adjacent-project"), name, row[0])
 				idx := loadTestIndex(t, root)
 				analysis := sema.Analyze(idx)
 				got := !idx.HasErrors() && !analysis.HasErrors()
@@ -383,6 +372,26 @@ func TestMessagingAdjacentCustomFieldNativeCompileRoutes(t *testing.T) {
 				t.Fatalf("anonymous accepted=%t native=%s diagnostics=%v", got, row[3], analysis.Diagnostics)
 			}
 		})
+	}
+}
+
+func writeMessagingVersionedClass(t *testing.T, root, project, name, api string) {
+	t.Helper()
+	const classes = "force-app/main/default/classes"
+	template := strings.TrimSuffix(name, strings.TrimSuffix(api, ".0")) + "62"
+	for _, ext := range []string{".cls", ".cls-meta.xml"} {
+		body, err := os.ReadFile(filepath.Join(project, classes, name+ext))
+		if os.IsNotExist(err) {
+			body, err = os.ReadFile(filepath.Join(project, classes, template+ext))
+			if err == nil {
+				body = []byte(strings.ReplaceAll(string(body), template, name))
+				body = []byte(strings.ReplaceAll(string(body), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
+			}
+		}
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, classes, name+ext), string(body))
 	}
 }
 

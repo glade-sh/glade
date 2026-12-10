@@ -28,7 +28,8 @@ func TestManagedDependencyCustomPermissionsStaySeparatePerNamespace(t *testing.T
 		{Namespace: "pkga", Status: "loaded", SourceRoot: "a", Project: &depA},
 		{Namespace: "pkgb", Status: "loaded", SourceRoot: "b", Project: &depB},
 	}}
-	applyManagedDependencyPermissionSetRecords(&org, p, map[string]permissionSetMetadataCacheEntry{})
+	ApplyProjectPermissionSets(&org, p)
+	ApplyProjectPermissionSets(&org, own)
 
 	permissions := org.Objects["CustomPermission"]
 	byNamespace := map[string]storage.ID{}
@@ -42,7 +43,7 @@ func TestManagedDependencyCustomPermissionsStaySeparatePerNamespace(t *testing.T
 	if len(byNamespace) != 3 {
 		t.Fatalf("want rows for the project and two packages, got %v", byNamespace)
 	}
-	for _, ns := range []string{"pkga", "pkgb"} {
+	for _, ns := range []string{"", "pkga", "pkgb"} {
 		var setID storage.ID
 		for id, record := range org.Objects["PermissionSet"].Records {
 			if record.Fields["NamespacePrefix"].String == ns {

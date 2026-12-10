@@ -3,6 +3,7 @@ package project
 import (
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -82,11 +83,12 @@ func TestCustomPersonQueryNativeSuggestionRoutes(t *testing.T) {
 		}
 		observed[key] = row[4]
 	}
-	if len(observed) != (len(cases)+1)*4 {
+	if len(observed) != (len(cases)+1)*19*2 {
 		t.Fatalf("incomplete native matrix: %d rows", len(observed))
 	}
 	field := customPersonQuerySource(t, "objects/Contact/fields/Loyalty__c.field-meta.xml")
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, route := range []string{"anonymous", "isTest"} {
 			if got := observed["fieldMetadata/"+api+"/"+route]; got != "true/true" {
 				t.Fatalf("native field metadata: %q", got)

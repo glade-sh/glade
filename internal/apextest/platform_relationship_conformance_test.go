@@ -107,6 +107,14 @@ func TestPlatformRelationshipsNativeConformance(t *testing.T) {
 			for _, name := range []string{"Account", "User", "Case", "Contact", "Opportunity"} {
 				storage.EnsureStandardObject(&org, name)
 			}
+			// Every row enables test context, which installs the async object schema.
+			// Install it before freezing the template so that row-local initialization
+			// keeps the same schema generation and its relationship and DML indexes.
+			now, today := org.Now, org.Today
+			fixtureMachine := vm.New(nil)
+			fixtureMachine.SetOrg(&org)
+			fixtureMachine.EnableTestContext()
+			org.Now, org.Today = now, today
 			base := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true})
 			setup := `Account a=new Account(Name='Relationship probe');insert a;Contact c=new Contact(LastName='Probe',AccountId=a.Id);insert c;LinkProbe__c link=new LinkProbe__c(Name='Probe',Account__c=a.Id);insert link;Case issue=new Case(Subject='Probe',Status='New',Origin='Web');insert issue;`
 			t.Run("nativeStaticSlice", func(t *testing.T) {

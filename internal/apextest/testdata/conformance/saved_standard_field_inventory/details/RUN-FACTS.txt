@@ -1,0 +1,1 @@
+Salesforce measured 3,279 field describes for 202 supplementary fields at their available source APIs. The table combines adjacent APIs with identical measured values. The original capture confirmed scratch deletion. The rows and the saved probe are from 82663846115aa5e555fafa15b2e27bd93280e863.

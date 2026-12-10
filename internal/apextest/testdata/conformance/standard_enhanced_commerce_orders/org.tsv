@@ -105,3 +105,445 @@ api	variant	route	case	outcome	observation
 67.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
 67.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
 67.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+50.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+50.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+50.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+50.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+50.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+50.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+50.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+50.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+50.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+50.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+50.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+50.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+50.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+50.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+50.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+50.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+51.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+51.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+51.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+51.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+51.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+51.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+51.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+51.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+51.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+51.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+51.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+51.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+51.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+51.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+51.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+51.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+52.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+52.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+52.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+52.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+52.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+52.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+52.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+52.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+52.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+52.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+52.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+52.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+52.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+52.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+52.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+52.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+53.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+53.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+53.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+53.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+53.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+53.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+53.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+53.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+53.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+53.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+53.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+53.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+53.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+53.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+53.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+53.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+54.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+54.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+54.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+54.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+54.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+54.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+54.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+54.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+54.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+54.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+54.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+54.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+54.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+54.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+54.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+54.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+55.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+55.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+55.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+55.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+55.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+55.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+55.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+55.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+55.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+55.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+55.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+55.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+55.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+55.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+55.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+55.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+56.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+56.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+56.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+56.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+56.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+56.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+56.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+56.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+56.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+56.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+56.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+56.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+56.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+56.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+56.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+56.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+57.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+57.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+57.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+57.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+57.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+57.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+57.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+57.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+57.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+57.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+57.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+57.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+57.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+57.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+57.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+57.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+58.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+58.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+58.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+58.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+58.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+58.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+58.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+58.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+58.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+58.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+58.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+58.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+58.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+58.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+58.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+58.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+59.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+59.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+59.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+59.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+59.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+59.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+59.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+59.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+59.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+59.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+59.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+59.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+59.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+59.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+59.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+59.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+60.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+60.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+60.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+60.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+60.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+60.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+60.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+60.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+60.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+60.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+60.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+60.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+60.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+60.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+60.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+60.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+61.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+61.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+61.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+61.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+61.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+61.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+61.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+61.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+61.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+61.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+61.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+61.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+61.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+61.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+61.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+61.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+63.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+63.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+63.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+63.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+63.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+63.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+63.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+63.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+63.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+63.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+63.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+63.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+63.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+63.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+63.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+63.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+64.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+64.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+64.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+64.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+64.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+64.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+64.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+64.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+64.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+64.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+64.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+64.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+64.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+64.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+64.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+64.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+65.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+65.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+65.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+65.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+65.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+65.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+65.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+65.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+65.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+65.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+65.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+65.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+65.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+65.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+65.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+65.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+66.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+66.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+66.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+66.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+66.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+66.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+66.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+66.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+66.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+66.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+66.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+66.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+66.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+66.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+66.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+66.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+68.0	setting-only	deploy-compile	order_ordereddate_ctor	accepted	-
+68.0	capitalized-settings	deploy-compile	order_ordereddate_ctor	accepted	-
+68.0	setting-only	deploy-compile	order_ordereddate_datetime	accepted	-
+68.0	capitalized-settings	deploy-compile	order_ordereddate_datetime	accepted	-
+68.0	setting-only	deploy-compile	order_ordereddate_read	accepted	-
+68.0	capitalized-settings	deploy-compile	order_ordereddate_read	accepted	-
+68.0	setting-only	deploy-compile	order_ordereddate_describe	accepted	-
+68.0	capitalized-settings	deploy-compile	order_ordereddate_describe	accepted	-
+68.0	setting-only	deploy-compile	orderitem_totallineamount_read	accepted	-
+68.0	capitalized-settings	deploy-compile	orderitem_totallineamount_read	accepted	-
+68.0	setting-only	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+68.0	capitalized-settings	deploy-compile	orderitem_totallineamount_ctor	accepted	-
+68.0	setting-only	deploy-compile	orderitem_totallineamount_describe	accepted	-
+68.0	capitalized-settings	deploy-compile	orderitem_totallineamount_describe	accepted	-
+68.0	setting-only	deploy-compile	order_effectivedate_control	accepted	-
+68.0	capitalized-settings	deploy-compile	order_effectivedate_control	accepted	-
+50.0	setting-only	test-runner-compile	runtime-class	accepted	-
+51.0	setting-only	test-runner-compile	runtime-class	accepted	-
+52.0	setting-only	test-runner-compile	runtime-class	accepted	-
+53.0	setting-only	test-runner-compile	runtime-class	accepted	-
+54.0	setting-only	test-runner-compile	runtime-class	accepted	-
+55.0	setting-only	test-runner-compile	runtime-class	accepted	-
+56.0	setting-only	test-runner-compile	runtime-class	accepted	-
+57.0	setting-only	test-runner-compile	runtime-class	accepted	-
+58.0	setting-only	test-runner-compile	runtime-class	accepted	-
+59.0	setting-only	test-runner-compile	runtime-class	accepted	-
+60.0	setting-only	test-runner-compile	runtime-class	accepted	-
+61.0	setting-only	test-runner-compile	runtime-class	accepted	-
+63.0	setting-only	test-runner-compile	runtime-class	accepted	-
+64.0	setting-only	test-runner-compile	runtime-class	accepted	-
+65.0	setting-only	test-runner-compile	runtime-class	accepted	-
+66.0	setting-only	test-runner-compile	runtime-class	accepted	-
+68.0	setting-only	test-runner-compile	runtime-class	accepted	-
+61.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+61.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+61.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+61.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+61.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+61.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+61.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+61.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+61.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+65.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+65.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+65.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+65.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+65.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+65.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+65.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+65.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+65.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+68.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+68.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+68.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+68.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+68.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+68.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+68.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+68.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+68.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+66.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+66.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+66.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+66.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+66.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+66.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+66.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+66.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+66.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+56.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+56.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+56.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+56.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+56.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+56.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+56.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+56.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+56.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+51.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+51.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+51.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+51.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+51.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+51.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+51.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+51.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+51.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+63.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+63.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+63.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+63.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+63.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+63.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+63.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+63.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+63.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+64.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+64.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+64.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+64.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+64.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+64.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+64.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+64.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+64.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+52.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+52.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+52.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+52.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+52.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+52.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+52.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+52.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+52.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+58.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+58.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+58.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+58.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+58.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+58.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+58.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+58.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+58.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+54.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+54.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+54.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+54.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+54.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+54.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+54.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+54.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+54.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+53.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+53.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+53.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+53.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+53.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+53.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+53.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+53.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+53.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+50.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+50.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+50.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+50.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+50.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+50.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+50.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+50.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+50.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+57.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+57.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+57.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+57.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+57.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+57.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+57.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+57.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+57.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+59.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+59.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+59.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+59.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+59.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+59.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+59.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+59.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+59.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+55.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+55.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+55.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+55.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+55.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+55.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+55.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+55.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+55.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal
+60.0	setting-only	test-runner-granted	dml:order_date_value	observed	2023-01-01 00:00:00
+60.0	setting-only	test-runner-granted	dml:order_datetime_value	observed	2023-01-01 05:06:07
+60.0	setting-only	test-runner-granted	dml:order_default_value	observed	null
+60.0	setting-only	test-runner-granted	dml:item_total_line_amount	observed	20.00|total_price=20.00
+60.0	setting-only	test-runner-granted	dml:item_default_total_line_amount	observed	null
+60.0	setting-only	test-runner-granted	members:has_OrderedDate	observed	true
+60.0	setting-only	test-runner-granted	members:has_TotalLineAmount	observed	true
+60.0	setting-only	test-runner-granted	members:ordereddate_desc	observed	OrderedDate|DATETIME|ctrue|utrue|ntrue|calcfalse|len0|p0|s0|label Ordered Date
+60.0	setting-only	test-runner-granted	members:totallineamount_desc	observed	TotalLineAmount|CURRENCY|ctrue|utrue|ntrue|calcfalse|len0|p18|s2|label Product Subtotal

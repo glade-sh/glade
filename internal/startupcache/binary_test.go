@@ -553,6 +553,14 @@ func TestWriteWithStatsRestrictsExistingTestCacheDirectory(t *testing.T) {
 	}
 }
 
+// Set the on-disk mode explicitly when a fixture checks that it stays unchanged.
+func setStartupCacheFixtureMode(t *testing.T, path string, mode os.FileMode) {
+	t.Helper()
+	if err := os.Chmod(path, mode); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestWriteWithStatsRejectsSymlinkTestCacheDirectoryWithoutChangingTarget(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("Unix symlink and permission behavior is not available on Windows")
@@ -562,6 +570,7 @@ func TestWriteWithStatsRejectsSymlinkTestCacheDirectoryWithoutChangingTarget(t *
 	if err := os.Mkdir(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, target, 0o755)
 	cacheDir := filepath.Join(dir, ".glade", "test")
 	if err := os.MkdirAll(filepath.Dir(cacheDir), 0o755); err != nil {
 		t.Fatal(err)
@@ -703,6 +712,7 @@ func TestWriteRejectsExistingPayloadSymlinkWithoutChangingTarget(t *testing.T) {
 	if err := os.WriteFile(external, payload, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, external, 0o644)
 	if err := os.Symlink(external, payloadPath); err != nil {
 		t.Skipf("symlinks unavailable: %v", err)
 	}
@@ -762,6 +772,7 @@ func TestWriteRejectsExistingInCachePayloadSymlinkWithoutChangingTarget(t *testi
 	if err := os.WriteFile(target, payload, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, target, 0o644)
 	if err := os.Symlink(targetName, payloadPath); err != nil {
 		t.Skipf("symlinks unavailable: %v", err)
 	}
@@ -788,6 +799,7 @@ func TestWriteWithStatsRejectsSymlinkedCacheAncestorWithoutChangingTarget(t *tes
 	if err := os.Mkdir(externalCache, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, externalCache, 0o755)
 	if err := os.Symlink(externalRoot, filepath.Join(dir, ".glade")); err != nil {
 		t.Skipf("symlinks unavailable: %v", err)
 	}
@@ -814,6 +826,7 @@ func TestWriteWithStatsRejectsInProjectSymlinkedCacheAncestor(t *testing.T) {
 	if err := os.Mkdir(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, target, 0o755)
 	if err := os.WriteFile(filepath.Join(target, "sentinel"), []byte("unchanged\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -838,6 +851,7 @@ func TestWriteWithStatsRejectsInProjectSymlinkedCacheLeaf(t *testing.T) {
 	if err := os.MkdirAll(target, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, target, 0o755)
 	if err := os.WriteFile(filepath.Join(target, "sentinel"), []byte("unchanged\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -944,6 +958,7 @@ func TestWriteWithStatsContinuesInOpenedCacheAfterPathSwap(t *testing.T) {
 	if err := os.Mkdir(externalCache, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, externalCache, 0o755)
 	if err := os.WriteFile(filepath.Join(externalCache, "sentinel"), []byte("unchanged\n"), 0o600); err != nil {
 		t.Fatal(err)
 	}
@@ -1021,6 +1036,7 @@ func TestWriteWithStatsRejectsPayloadSymlinkSwappedAfterCacheRootOpen(t *testing
 	if err := os.WriteFile(external, payload, 0o644); err != nil {
 		t.Fatal(err)
 	}
+	setStartupCacheFixtureMode(t, external, 0o644)
 	hook := func() error {
 		if err := os.Remove(payloadPath); err != nil {
 			return err

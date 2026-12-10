@@ -6,3 +6,10 @@ hub: campaign Dev Hub (plain Developer scratch org, deleted after the run)
 mode: live
 note: the anonymous probe logs the sorted permission field names. Three identical named test copies, at source versions 50.0, 58.0 and 62.0, fail with the SHA-256 hashes of the sorted names and the two null counts. The test and anonymous hashes matched at each API.
 note: the tier2 org.tsv records the corresponding readable and enabled counts. internal/storage/seeddata/developer_apex_permission_fields.tsv is the shared checkbox list from these observations, tagged with the APIs at which each name was present. The Profile install alias and the PermissionSet install alias differ, and only PermissionSet has PermissionSetGroupId.
+
+Follow-up capture: 2026-12-06 to 2026-12-07 UTC.
+New APIs: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+Ran the retained anonymous and named inventory probes, using the requested API for anonymous execution and the matching metadata source API for named execution. Hashed the exact ordered native field lists.
+
+Follow-up capture: 2026-12-07 UTC, fresh 1-day Developer scratch org with no extra features.
+Added the API 67.0 saved inventory from two matching assertion messages. Tooling verified the deployed source API. The scratch org was deleted and verified gone.

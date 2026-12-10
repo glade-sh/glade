@@ -48,7 +48,7 @@ func TestCIVMHistoryRefreshAcceptsNativeBoundarySubtestsInsidePassingParent(t *t
 			passed = []string{boundary}
 			deferred = []string{dataWeave}
 			event("run", dataWeave, "")
-			event("output", dataWeave, `,"Output":"    stdlib_test.go:1: requires explicitly installed DataWeave toolchain\n"`)
+			event("output", dataWeave, `,"Output":"    stdlib_test.go:1: set GLADE_DATAWEAVE_TEST_EXECUTABLE to the built glade-dataweave helper\n"`)
 			event("skip", dataWeave, `,"Elapsed":0`)
 			event("run", boundary, "")
 			for _, api := range []string{"62.0", "67.0"} {

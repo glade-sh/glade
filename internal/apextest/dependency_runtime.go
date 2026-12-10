@@ -149,6 +149,7 @@ func (e *dependencyExplainer) explain(source string, err error) error {
 	}
 	cache := newSourceCache()
 	cache.expectedDigestLookup = index.SourceDigest
+	cache.capturedSource = index.CapturedSource()
 	cache.configureNamespaceRemaps(index.Types, index.Triggers)
 	var stack []vm.StackFrame
 	if runtimeErr != nil {

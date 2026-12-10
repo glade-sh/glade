@@ -163,7 +163,7 @@ func TestConnectedRunUsesPublishedProjectSnapshot(t *testing.T) {
 					if route.name != "auto_connect" {
 						args = append([]string{"--no-cache"}, args...)
 					}
-					got := runNoCacheRoutingInvocation(t, fixture.projectRoot, args...)
+					got := runNoCacheRoutingInvocation(t, fixture.projectRoot, 1, args...)
 					assertNoCacheRoutingResult(t, got, 1, "AlphaTest.passes")
 				})
 			}

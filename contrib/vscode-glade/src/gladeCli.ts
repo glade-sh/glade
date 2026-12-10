@@ -13,6 +13,20 @@ export interface GladeRunResult {
   stderr: string;
 }
 
+class GladeCommandError extends Error {
+  constructor(message: string, readonly exitCode: number | null) {
+    super(message);
+  }
+}
+
+// Keep the helper's diagnostic on the Error for the caller. Operational logs
+// can report a fixed operation and the exit status without copying its output.
+export function commandFailure(operation: string, errorOrCode: unknown): string {
+  const code = errorOrCode instanceof GladeCommandError ? errorOrCode.exitCode : errorOrCode;
+  if (code === null) return `${operation} terminated`;
+  return code !== 0 && Number.isInteger(code) ? `${operation} failed (exit code ${code})` : `${operation} failed`;
+}
+
 export function buildGladeArgs(command: string, args: string[]): string[] {
   return [command, ...args];
 }
@@ -104,10 +118,10 @@ export function parseJSONOutput<T>(stdout: string, label: string): T {
 export function parseJSONRunResult<T>(result: GladeRunResult, label: string, allowedCodes: Array<number | null> = [0]): T {
   if (!allowedCodes.includes(result.code)) {
     const detail = result.stderr.trim() || result.stdout.trim() || `exit code ${result.code}`;
-    throw new Error(`${label} failed: ${detail}`);
+    throw new GladeCommandError(`${label} failed: ${detail}`, result.code);
   }
   if (result.stdout.trim() === "" && result.stderr.trim() !== "") {
-    throw new Error(`${label} failed: ${firstLine(result.stderr.trim())}`);
+    throw new GladeCommandError(`${label} failed: ${firstLine(result.stderr.trim())}`, result.code);
   }
   return parseJSONOutput<T>(result.stdout, label);
 }

@@ -56,6 +56,21 @@ func (vm *VM) standardAPI68Profile() (string, bool) {
 }
 
 const api68ActivityWhatTarget = "ShiftAllocationRequest"
+const anomalyEvent = "UniversalAnomalyEvent"
+
+// schema-pe observes the event in saved classes at APIs 66–68. The default
+// Developer 67 describe supplies the eighteen fields in their native order.
+func (vm *VM) hasSavedAnomalyEvent() bool {
+	if vm == nil || vm.currentClass == "" || vm.currentTrigger || vm.testContext != nil ||
+		!(apexversion.Range{Since: 66, Until: 69}).Allows(vm.currentMethod.APIVersion) || !vm.defaultDeveloperFieldOrg() {
+		return false
+	}
+	if _, supplied := vm.Org.Objects[anomalyEvent]; supplied {
+		return false
+	}
+	class, ok := vm.lookupClass(vm.currentClass)
+	return ok && !class.PlatformType && !methodHasModifier(class.Modifiers, AnonymousClassModifier)
+}
 
 // Plain Developer captures include this target in both activity reference
 // lists and global describe at API 68, including the scratch variant with
@@ -84,12 +99,19 @@ func (vm *VM) standardAPI68ObjectContext(name string) (profile string, major int
 }
 
 func (vm *VM) standardAPI68PermissionInventory(profile, object string) bool {
-	return !vm.currentTrigger && storage.StandardAPI68HasPermissionInventory(profile, object)
+	if vm.currentTrigger || !storage.StandardAPI68HasPermissionInventory(profile, object) {
+		return false
+	}
+	// The Person Accounts API 68 observation is the running administrator's
+	// anonymous inventory. Retain the original plain Developer route coverage.
+	return profile != "P2" || (vm.currentClass == "" && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator")
 }
 
 func (vm *VM) applyStandardAPI68DescribeCacheContext(key *describeCacheKey, object string) {
 	profile, major, named, known := vm.standardAPI68ObjectContext(object)
 	key.DeveloperPermissionInventoryAPI = vm.developerApexPermissionInventoryAPI(object)
+	// Keep the API 67 anonymous permission field describes separate from saved-test entries.
+	key.FeatureNamedSource = key.FeatureNamedSource || (key.DeveloperPermissionInventoryAPI == 67 && named)
 	key.API68CapturedShape = known && major == 68
 	key.API68NamedRoute = key.API68CapturedShape && named
 	key.API68PermissionInventory = key.API68CapturedShape && vm.standardAPI68PermissionInventory(profile, object)
@@ -106,16 +128,21 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 		major = 68
 		names = []string{api68ActivityWhatTarget}
 	}
+	showAnomalyEvent := vm.hasSavedAnomalyEvent()
+	if showAnomalyEvent {
+		names = append(names, anomalyEvent)
+	}
 	if len(names) == 0 {
 		return value
 	}
 	changed := false
 	projected := value
 	for _, name := range names {
+		visible := major == 68 || (showAnomalyEvent && name == anomalyEvent)
 		for _, alias := range vm.schemaDescribeMapAliases(name) {
 			key := mapKey(String(alias))
 			_, exists := projected.Map[key]
-			if (major == 68 && exists) || (major < 68 && !exists) {
+			if visible == exists {
 				continue
 			}
 			if !changed {
@@ -124,7 +151,7 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 				projected.Ref = newValueRef()
 				changed = true
 			}
-			if major == 68 {
+			if visible {
 				vm.putSchemaGlobalDescribeAlias(&projected, alias, name, sObjectTypeToken(name))
 			} else {
 				delete(projected.Map, key)
@@ -141,7 +168,7 @@ func (vm *VM) projectStandardAPI68Global(value Value) Value {
 // so another API version or source route cannot reuse this projection.
 func (vm *VM) projectStandardAPI68Fields(name string, definition, source storage.ObjectDefinition) storage.ObjectDefinition {
 	if api := vm.developerApexPermissionInventoryAPI(name); api != 0 {
-		return projectDeveloperApexPermissionFields(name, api, definition, source)
+		return projectDeveloperApexPermissionFields(name, api, vm.inTopLevelAnonymousSource(), definition, source)
 	}
 	profile, major, named, ok := vm.standardAPI68Context()
 	if !ok || major != 68 {

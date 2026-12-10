@@ -85,7 +85,7 @@ func (e *Engine) RunFlowPath(objectName string, rule storage.FlowRule, path stor
 		return err
 	}
 	if changed {
-		if err := e.updateInvocableFlowRecord(record); err != nil {
+		if err := e.updateInvocableFlowRecord(record, 1); err != nil {
 			return err
 		}
 	}

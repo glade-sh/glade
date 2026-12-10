@@ -1,0 +1,22 @@
+Developer scratch org. Run U0083RejectionTest using Apex 67.0 for all enclosed sources.
+Deploy ActivityEmailTrue from the sibling project with its original Flow API 62.0.
+Copy ActivityEmailTriggerTrue as U0083RejectSend. Use CreateAndUpdate, filter
+BEGINS({!$Record.Name}, "U0083 send "), and pass $Record.Name as Subject.
+Keep its child Flow, related Account, recipient and body input bindings.
+Create U0083Immediately__e and U0083AfterCommit__e as high-volume platform events
+with the corresponding publish modes and an optional Text(80) field Token__c.
+Read the U0083| JSON from each final assertion and sort its keys for org.tsv.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-09
+Observed outcomes: org.tsv
+
+The 19-version capture used one fresh Developer scratch org. Both Flows kept
+API 62.0. At each source API, Tooling queries confirmed that all three Apex
+classes and all three triggers had compiled at that version. Two separate
+synchronous test requests at the matching API each ran all eight methods.
+All 152 method/version pairs repeated exactly, including the original API
+67.0 observations above. The creating Dev Hub showed one active scratch org
+record for the new org before capture and zero after deletion.

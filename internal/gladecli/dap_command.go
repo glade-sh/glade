@@ -13,6 +13,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/config"
 	"github.com/glade-sh/glade/internal/dap"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/flagparse"
@@ -91,7 +92,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	state, err := awaitDAPStartup(ctx, projectRoot, testLaunch)
+	state, err := awaitDAPStartup(ctx, projectRoot, &launch)
 	if err != nil {
 		return err
 	}
@@ -100,13 +101,17 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	preparedAnonymous, err := apextest.PrepareAnonymousSource(source, typesys.Index{}, apiVersion)
+	var projectIndex typesys.Index
+	if !testLaunch {
+		projectIndex = state.index.Index
+	}
+	preparedAnonymous, err := apextest.PrepareAnonymousSource(source, projectIndex, apiVersion)
 	if err != nil {
 		return err
 	}
 	defer preparedAnonymous.Close()
-	if apexversion.Before(preparedAnonymous.APIVersion, sema.StringJoinSetMinAPI) {
-		analysisIndex := apextest.MergeAnonymousIndex(*state.index, preparedAnonymous.Index)
+	if testLaunch && apexversion.Before(preparedAnonymous.APIVersion, sema.StringJoinSetMinAPI) {
+		analysisIndex := apextest.MergeAnonymousIndex(state.index.Index, preparedAnonymous.Index)
 		if diagnostics := sema.AnonymousStringJoinDiagnostics(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion); len(diagnostics) != 0 {
 			return errors.New(diagnostics[0].Message)
 		}
@@ -115,28 +120,100 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err != nil {
 		return err
 	}
-	trace.mark("compile-anonymous")
+	if testLaunch {
+		// A named launch executes a wrapper around the saved test, so it does
+		// not run the general anonymous analysis below.
+		if strings.Contains(strings.ToLower(preparedAnonymous.Body), "insert") {
+			analysisIndex := apextest.MergeAnonymousIndex(state.index.Index, preparedAnonymous.Index)
+			if issue := sema.CheckAnonymousAuthProviderInsert(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion); issue != nil {
+				return anonymousBodyDiagnosticError(*issue, preparedAnonymous.Body)
+			}
+		}
+		if state.index.testErr != nil {
+			return state.index.testErr
+		}
+	}
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	if dbPath != "" {
+	persist := dbPath != "" && !dryRun && !testLaunch
+	var before storage.OrgState
+	loadDatabase := func() error {
 		loadedStore, dbOrg, err := openDBStore(nil, dbPath, projectRoot)
 		if err != nil {
 			return err
 		}
 		org = dbOrg
-		if err := loadedStore.Close(); err != nil {
+		if persist {
+			// Opening applies project metadata in memory only. Commit it now,
+			// as glade exec does, so the session delta has a baseline that
+			// matches SQLite and edits made while paused survive.
+			opened := storage.SnapshotRuntimeOrg(&org)
+			if err := loadedStore.SaveIfChanged(opened); err != nil {
+				_ = loadedStore.Close()
+				return err
+			}
+			// Keep the baseline isolated from VM writes while the session runs.
+			before = opened.CloneRuntimeFrozenDefinition()
+		}
+		return loadedStore.Close()
+	}
+	// Existing data can contribute object declarations. A new database does
+	// not need to be created to validate the project and platform symbols.
+	useStoredSchema := !testLaunch && dbPath != "" && !sqliteDBNeedsInitialization(dbPath)
+	if useStoredSchema {
+		if err := loadDatabase(); err != nil {
+			return err
+		}
+	}
+	machine := vm.New(nil)
+	if !testLaunch {
+		analysisIndex := preparedAnonymous.Index
+		if useStoredSchema {
+			machine.SetOrg(&org)
+			analysisIndex = sema.WithAnonymousOrgSchema(analysisIndex, &org, true)
+		}
+		_, analysis := sema.AnalyzeAnonymousWithFieldVisibility(analysisIndex, preparedAnonymous.Body, preparedAnonymous.APIVersion,
+			machine.AnonymousPolicyHiddenFields(preparedAnonymous.APIVersion, preparedAnonymous.Body), nil, machine.Org)
+		if len(analysis.Diagnostics) != 0 {
+			first := analysis.Diagnostics[0]
+			paymentVersion := first.Code == "GLADESEMA028" && strings.HasPrefix(first.NativeMessage, "Method not added until version ") &&
+				strings.Contains(first.NativeMessage, ": void commercepayments.")
+			if (first.StringJoinSetUnavailable || paymentVersion) && first.NativeMessage != "" {
+				return errors.New(first.NativeMessage)
+			}
+			return anonymousBodyDiagnosticError(first, preparedAnonymous.Body)
+		}
+	}
+	trace.mark("compile-anonymous")
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	if dbPath != "" && !useStoredSchema {
+		if err := loadDatabase(); err != nil {
 			return err
 		}
 	}
 	if testLaunch && state.index.Project.ProfilePermissionSetLabelsByName {
 		storage.ApplyProfilePermissionSetNameLabels(&org)
 	}
-	machine := vm.New(nil)
 	machine.SetTraceEnabled(true)
-	machine.SetOrg(&org)
+	if !useStoredSchema {
+		machine.SetOrg(&org)
+	}
 	machine.SetCurrentNamespace(org.Namespace)
 	if testLaunch {
+		settings, _, err := config.LoadNearest(state.index.Project.Root)
+		if err != nil && !errors.Is(err, config.ErrNotFound) {
+			return err
+		}
+		environment := config.TestConfig{
+			HeapBaselineBytes: settings.Test.HeapBaselineBytes,
+			EventSubscribers:  state.index.eventSubscribers,
+		}
+		if err := machine.ConfigureTestEnvironment(environment); err != nil {
+			return err
+		}
 		machine.EnableTestContext()
 	} else {
 		// An anonymous launch is an anonymous transaction, as in glade exec.
@@ -152,7 +229,7 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		return err
 	}
 	if testLaunch {
-		if err := apextest.RegisterTestMethodForRequest(machine, *state.index, launch.ClassName, launch.MethodName); err != nil {
+		if err := apextest.PrepareDebuggerTest(ctx, machine, state.index.Index, launch.ClassName, launch.MethodName); err != nil {
 			return err
 		}
 	}
@@ -161,11 +238,11 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	handler.PrepareLiveSessionInClassWithHooks(machine, program, strings.TrimSpace(launch.ClassName), func(machine *vm.VM) {
+	handler.PrepareLiveSessionInClassWithHooks(machine, program, strings.TrimSpace(launch.ClassName), testLaunch, func(machine *vm.VM) {
 		visualforce.SetVMLazyRenderEnvironment(machine, projectRoot)
 	}, func(machine *vm.VM, execErr error) error {
 		defer visualforce.ClearVMRenderEnvironment(machine)
-		if dbPath == "" || execErr != nil || dryRun || testLaunch || machine.Org == nil {
+		if !persist || execErr != nil || machine.Org == nil {
 			return nil
 		}
 		store, _, err := openDBStore(nil, dbPath, projectRoot)
@@ -176,30 +253,25 @@ func handleDAPLaunch(ctx context.Context, handler *dap.Handler, launch dap.Launc
 		if err := dml.ReconcileCriteriaSharing(machine.Org); err != nil {
 			return err
 		}
-		return store.Save(storage.SnapshotRuntimeOrg(machine.Org))
+		return store.SaveDelta(before, storage.SnapshotRuntimeOrg(machine.Org))
 	})
 	return nil
 }
-
-// dapTestIndexLoader obtains the index when a cached launch needs project types. Tests replace it.
-var dapTestIndexLoader = loadDAPTestIndex
 
 type dapStartup struct {
 	org        storage.OrgState
 	runtime    apextest.CompiledProjectRuntime
 	apiVersion string
-	// Launches that need project types retain the index paired with the runtime.
-	index *typesys.Index
+	// A launch that requests diagnostics gets the project index and metadata
+	// that match its runtime, including on a startup cache hit.
+	index *dapProjectIndex
 	err   error
 }
 
 // dapStartupLoader builds the launch state for a project root. Tests replace it.
 // It should stop early and publish nothing once ctx ends.
-var dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
-	needsIndex := func(api string) bool {
-		return namedTest || apexversion.Before(api, sema.StringJoinSetMinAPI)
-	}
-	org, runtime, apiVersion, index, err := loadDAPStartup(ctx, root, needsIndex, dapLoadSeams{})
+var dapStartupLoader = func(ctx context.Context, root string, launch *dap.LaunchRequest) dapStartup {
+	org, runtime, apiVersion, index, err := loadDAPStartupStateWithIndexAndSeams(ctx, root, dapLoadSeams{}, launch)
 	return dapStartup{org: org, runtime: runtime, apiVersion: apiVersion, index: index, err: err}
 }
 
@@ -218,38 +290,27 @@ func acquireDAPLoadSlot(ctx context.Context, root string) (release func(), err e
 	}
 }
 
-// runCancellable runs work and returns its result, or ctx.Err() as soon as ctx
-// ends. The work gets a context that ends with ctx and keeps running until it
-// notices, but only one load per root runs at once and a cancelled load does
-// not publish cache state. Results are never shared between launches.
-func runCancellable[T any](ctx context.Context, root string, work func(context.Context) T) (T, error) {
-	var zero T
+// A cancelled launch returns immediately. Its remaining loader work retains
+// the per-project slot until it observes cancellation.
+func awaitDAPStartup(ctx context.Context, root string, launch *dap.LaunchRequest) (dapStartup, error) {
 	if normalized, err := normalizedDAPRoot(root); err == nil {
 		root = normalized
 	}
 	release, err := acquireDAPLoadSlot(ctx, root)
 	if err != nil {
-		return zero, err
-	}
-	result := make(chan T, 1)
-	go func() {
-		defer release()
-		result <- work(ctx)
-	}()
-	select {
-	case value := <-result:
-		return value, nil
-	case <-ctx.Done():
-		return zero, ctx.Err()
-	}
-}
-
-func awaitDAPStartup(ctx context.Context, root string, namedTest bool) (dapStartup, error) {
-	state, err := runCancellable(ctx, root, func(c context.Context) dapStartup { return dapStartupLoader(c, root, namedTest) })
-	if err != nil {
 		return dapStartup{}, err
 	}
-	return state, state.err
+	result := make(chan dapStartup, 1)
+	go func() {
+		defer release()
+		result <- dapStartupLoader(ctx, root, launch)
+	}()
+	select {
+	case state := <-result:
+		return state, state.err
+	case <-ctx.Done():
+		return dapStartup{}, ctx.Err()
+	}
 }
 
 type dapStartupTrace struct {
@@ -296,7 +357,7 @@ func launchSource(launch dap.LaunchRequest) (string, error) {
 		return string(data), nil
 	}
 	if strings.Contains(program, ";") || strings.Contains(program, "\n") || strings.Contains(program, "(") {
-		return program, nil
+		return launch.Program, nil
 	}
 	return program + "();", nil
 }

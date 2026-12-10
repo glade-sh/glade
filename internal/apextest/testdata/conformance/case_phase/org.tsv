@@ -4,3 +4,37 @@ case_phase_anon_observe	62.0	anonymous			OBS&#124;case-share&#124;during=false:0
 case_phase_anon_observe	67.0	anonymous			OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter\n17:11:07.32 (192955361)|EXCEPTION_THROWN|[15]|System.AssertException: Assertion Failed: OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false
 case_phase_named62	62.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|
 case_phase_named67	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|
+case_phase_anon_observe	50.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named50	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	51.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named51	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	52.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named52	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	53.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named53	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	54.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named54	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	55.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named55	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	56.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named56	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	57.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named57	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	58.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named58	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	59.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named59	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	60.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named60	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	61.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named61	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	63.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named63	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	64.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named64	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	65.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named65	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	66.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named66	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter
+case_phase_anon_observe	68.0	anonymous	True	False	OBS&#124;case-share&#124;during=false:0&#124;after=false,false&#124;escalation=false:submitter>false:submitter
+case_phase_named68	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: Expected: EXPECTED, Actual: during:false:0:false:submitter|after:false,false|testQuery:0,0|escalation:false:submitter

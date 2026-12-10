@@ -430,7 +430,7 @@ r.run()
                     proc.wait()
 
     def test_apex_helper_timeout_stops_json_worker_with_unreaped_child(self):
-        self.run_apex_timeout_fixture()
+        self.run_apex_timeout_fixture(startup_delay=2)
 
     def test_apex_helper_timeout_stops_json_worker_when_discovery_outlives_grace(self):
         # Cleanup that outlasts kill-after must hold the shard slot.
@@ -455,8 +455,9 @@ r.run()
                                               failed_shard=failed_shard)
 
     def run_apex_timeout_fixture(self, discovery=None, terminate=False, kill_wrapper=False,
-                                 active_sibling=False, failed_shard=0):
-        if not (shutil.which('gtimeout') or shutil.which('timeout')):
+                                 active_sibling=False, failed_shard=0, startup_delay=0):
+        real_timeout = shutil.which('gtimeout') or shutil.which('timeout')
+        if not real_timeout:
             self.skipTest('timeout executable is not installed')
         real_pgrep = shutil.which('pgrep')
         if discovery == 'slow' and not real_pgrep:
@@ -475,6 +476,7 @@ r.run()
 import json
 import os
 from pathlib import Path
+import signal
 import subprocess
 import sys
 import time
@@ -482,6 +484,9 @@ import time
 shard_dir = Path(os.environ['CI_APEXTEST_ARTIFACT_DIR'])
 active_sibling = os.environ['ACTIVE_SIBLING'] == '1'
 if '-list' in sys.argv:
+    if shard_dir.name == 'shard-' + os.environ['FAILED_SHARD']:
+        # Model shard setup taking longer than the fixture's one-second timeout.
+        time.sleep({startup_delay})
     if shard_dir.name == 'shard-1' and not active_sibling:
         pid = Path(os.environ['MARKER']).read_text()
         state = subprocess.run(['ps', '-o', 'stat=', '-p', pid],
@@ -505,6 +510,8 @@ marker = Path(os.environ['MARKER'])
 marker.with_suffix('.child').write_text(str(child.pid))
 marker.with_suffix('.tmp').write_text(str(os.getpid()))
 marker.with_suffix('.tmp').replace(marker)
+if timeout_pid := os.environ.get('FIXTURE_TIMEOUT_PID'):
+    os.kill(int(timeout_pid), signal.SIGALRM)
 # Leave the child unreaped after cancellation kills it.
 time.sleep(60)
 """)
@@ -538,6 +545,14 @@ signal.pause()
                 'SIBLING_MARKER': str(sibling_marker), 'RELEASE_SIBLING': str(release_sibling),
                 'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS': '60' if terminate or kill_wrapper else '1',
             }
+            if not (terminate or kill_wrapper):
+                # Signal the real timeout at readiness and keep its kill-after grace.
+                timeout = root / 'gtimeout'
+                timeout.write_text(
+                    f'#!/bin/bash\nexport FIXTURE_TIMEOUT_PID=$$\n'
+                    f'exec {shlex.quote(real_timeout)} "$1" 0 "${{@:3}}"\n'
+                )
+                timeout.chmod(0o755)
             if kill_wrapper:
                 bash_env = root / 'capture-wrapper.sh'
                 bash_env.write_text('''if [[ "$0" == */ci-go-test.sh && "$*" == "apex-shard $FAILED_SHARD" ]]; then
@@ -601,7 +616,7 @@ fi
 
                 result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=20)
                 self.assertEqual(result.returncode, 1, result.stderr)
-                self.wait_for(marker)
+                self.assertTrue(marker.is_file(), 'JSON worker did not publish its PID before timeout')
                 status = (evidence / 'shard-0' / 'exit-status.txt').read_text().strip()
                 state = subprocess.run(['ps', '-o', 'stat=', '-p', marker.read_text()],
                                        capture_output=True, text=True).stdout.strip()

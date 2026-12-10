@@ -11,3 +11,105 @@ api	route	case	actual
 67.0	anonymous	lookupmissing	api=67.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
 67.0	istest	lookupreject	api=67.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
 67.0	anonymous	lookupreject	api=67.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+50.0	istest	lookuphtml	api=50.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+50.0	anonymous	lookuphtml	api=50.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+50.0	istest	lookupmissing	api=50.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+50.0	anonymous	lookupmissing	api=50.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+50.0	istest	lookupreject	api=50.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+50.0	anonymous	lookupreject	api=50.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+51.0	istest	lookuphtml	api=51.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+51.0	anonymous	lookuphtml	api=51.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+51.0	istest	lookupmissing	api=51.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+51.0	anonymous	lookupmissing	api=51.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+51.0	istest	lookupreject	api=51.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+51.0	anonymous	lookupreject	api=51.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+52.0	istest	lookuphtml	api=52.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+52.0	anonymous	lookuphtml	api=52.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+52.0	istest	lookupmissing	api=52.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+52.0	anonymous	lookupmissing	api=52.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+52.0	istest	lookupreject	api=52.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+52.0	anonymous	lookupreject	api=52.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+53.0	istest	lookuphtml	api=53.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+53.0	anonymous	lookuphtml	api=53.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+53.0	istest	lookupmissing	api=53.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+53.0	anonymous	lookupmissing	api=53.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+53.0	istest	lookupreject	api=53.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+53.0	anonymous	lookupreject	api=53.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+54.0	istest	lookuphtml	api=54.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+54.0	anonymous	lookuphtml	api=54.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+54.0	istest	lookupmissing	api=54.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+54.0	anonymous	lookupmissing	api=54.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+54.0	istest	lookupreject	api=54.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+54.0	anonymous	lookupreject	api=54.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+55.0	istest	lookuphtml	api=55.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+55.0	anonymous	lookuphtml	api=55.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+55.0	istest	lookupmissing	api=55.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+55.0	anonymous	lookupmissing	api=55.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+55.0	istest	lookupreject	api=55.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+55.0	anonymous	lookupreject	api=55.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+56.0	istest	lookuphtml	api=56.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+56.0	anonymous	lookuphtml	api=56.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+56.0	istest	lookupmissing	api=56.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+56.0	anonymous	lookupmissing	api=56.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+56.0	istest	lookupreject	api=56.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+56.0	anonymous	lookupreject	api=56.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+57.0	istest	lookuphtml	api=57.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+57.0	anonymous	lookuphtml	api=57.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+57.0	istest	lookupmissing	api=57.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+57.0	anonymous	lookupmissing	api=57.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+57.0	istest	lookupreject	api=57.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+57.0	anonymous	lookupreject	api=57.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+58.0	istest	lookuphtml	api=58.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+58.0	anonymous	lookuphtml	api=58.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+58.0	istest	lookupmissing	api=58.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+58.0	anonymous	lookupmissing	api=58.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+58.0	istest	lookupreject	api=58.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+58.0	anonymous	lookupreject	api=58.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+59.0	istest	lookuphtml	api=59.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+59.0	anonymous	lookuphtml	api=59.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+59.0	istest	lookupmissing	api=59.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+59.0	anonymous	lookupmissing	api=59.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+59.0	istest	lookupreject	api=59.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+59.0	anonymous	lookupreject	api=59.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+60.0	istest	lookuphtml	api=60.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+60.0	anonymous	lookuphtml	api=60.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+60.0	istest	lookupmissing	api=60.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+60.0	anonymous	lookupmissing	api=60.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+60.0	istest	lookupreject	api=60.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+60.0	anonymous	lookupreject	api=60.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+61.0	istest	lookuphtml	api=61.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+61.0	anonymous	lookuphtml	api=61.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+61.0	istest	lookupmissing	api=61.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+61.0	anonymous	lookupmissing	api=61.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+61.0	istest	lookupreject	api=61.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+61.0	anonymous	lookupreject	api=61.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+63.0	istest	lookuphtml	api=63.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+63.0	anonymous	lookuphtml	api=63.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+63.0	istest	lookupmissing	api=63.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+63.0	anonymous	lookupmissing	api=63.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+63.0	istest	lookupreject	api=63.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+63.0	anonymous	lookupreject	api=63.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+64.0	istest	lookuphtml	api=64.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+64.0	anonymous	lookuphtml	api=64.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+64.0	istest	lookupmissing	api=64.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+64.0	anonymous	lookupmissing	api=64.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+64.0	istest	lookupreject	api=64.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+64.0	anonymous	lookupreject	api=64.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+65.0	istest	lookuphtml	api=65.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+65.0	anonymous	lookuphtml	api=65.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+65.0	istest	lookupmissing	api=65.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+65.0	anonymous	lookupmissing	api=65.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+65.0	istest	lookupreject	api=65.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+65.0	anonymous	lookupreject	api=65.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+66.0	istest	lookuphtml	api=66.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+66.0	anonymous	lookuphtml	api=66.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+66.0	istest	lookupmissing	api=66.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+66.0	anonymous	lookupmissing	api=66.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+66.0	istest	lookupreject	api=66.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+66.0	anonymous	lookupreject	api=66.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+68.0	istest	lookuphtml	api=68.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+68.0	anonymous	lookuphtml	api=68.0 | mixed: Con.BI3:null Con.AI3:null Con.BU2:one Con.AU2:one => a:one;b:two;c:null
+68.0	istest	lookupmissing	api=68.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+68.0	anonymous	lookupmissing	api=68.0 | result=true:none | log=Con.BI1:null Con.AI1:null Con.BU1:null Con.AU1:null
+68.0	istest	lookupreject	api=68.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny
+68.0	anonymous	lookupreject	api=68.0 | result=false:CANNOT_EXECUTE_FLOW_TRIGGER | log=Con.BI1:null Con.AI1:null Con.BU1:deny

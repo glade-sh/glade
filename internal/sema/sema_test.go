@@ -6202,7 +6202,12 @@ func TestAnalyzeDatabaseQueryAssignsSingleAndListSObjectContexts(t *testing.T) {
 	root := t.TempDir()
 	writeSemaFile(t, filepath.Join(root, "UsesDatabaseQuery.cls"), `
 public class UsesDatabaseQuery {
-  public void run(String query, Map<String, Object> binds) {
+  static String pick(Object value) { return 'object'; }
+  static Integer pick(Account value) { return 1; }
+  static Integer pick(Contact value) { return 2; }
+  public void run(String query, Map<String, Object> binds, Boolean first) {
+    String selected = pick(first ? Database.query(query) : Database.query(query));
+    List<SObject> selectedRows = first ? Database.query(query, AccessLevel.USER_MODE) : Database.query(query, AccessLevel.SYSTEM_MODE);
     SObject single = Database.query(query);
     Account account = Database.query(query);
     List<SObject> records = Database.query(query);
@@ -11407,6 +11412,9 @@ func TestAnalyzeSameNamespaceSourceDependencyShortName(t *testing.T) {
 	if err := os.MkdirAll(consumerRoot, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	database := filepath.Join(depRoot, "Database.cls")
+	writeSemaFile(t, database, `global class Database { global static Object query(String q) { return null; } }`)
+	writeSemaFile(t, filepath.Join(consumerRoot, "UsesQ.cls-meta.xml"), `<ApexClass><apiVersion>68.0</apiVersion></ApexClass>`)
 	writeSemaFile(t, filepath.Join(depRoot, "Q.cls"), `
 global class Q {}
 `)
@@ -11416,12 +11424,15 @@ public class UsesQ {
   public void run() {
     Q localQuery = new Q();
   }
+  public void queryRecords(Boolean first, String q) {
+    List<SObject> records = first ? Database.query(q) : Database.query(q);
+  }
 }
 `)
 	depProject := project.Project{
 		Root:      depRoot,
 		Namespace: "pkgx",
-		ApexFiles: []string{filepath.Join(depRoot, "Q.cls")},
+		ApexFiles: []string{filepath.Join(depRoot, "Q.cls"), database},
 	}
 	index := typesys.Build(project.Project{
 		Root:      consumerRoot,
@@ -11438,6 +11449,7 @@ public class UsesQ {
 	result := Analyze(index)
 	assertNoDiagnosticContaining(t, result, "GLADESEMA002", "Q")
 	assertNoDiagnosticContaining(t, result, "GLADESEMA006", "Q")
+	assertDiagnosticAt(t, result, "GLADESEMA018", `"records" with Object`, 8, 29)
 }
 
 func TestAnalyzeSameNamespaceSourceDependencyProtectedFieldAccess(t *testing.T) {

@@ -43,10 +43,11 @@ func TestPendingNotificationPermissionsNativeConformance(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 109 || strings.Join(rows[0], ",") != "source_api,route,case_id,observation" {
+	if err != nil || len(rows) != 1+19*54 || strings.Join(rows[0], ",") != "source_api,route,case_id,observation" {
 		t.Fatalf("incomplete native matrix: rows=%d err=%v", len(rows), err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")

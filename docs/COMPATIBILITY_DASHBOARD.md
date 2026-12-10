@@ -19,7 +19,7 @@ This checklist does not establish complete Salesforce parity.
 
 | Status | Features |
 | --- | ---: |
-| `supported` | 31 |
+| `supported` | 34 |
 | `partial` | 0 |
 | `stub` | 0 |
 | `unsupported` | 10 |
@@ -69,7 +69,10 @@ This checklist does not establish complete Salesforce parity.
 | Limits | `limits.exact-salesforce-accounting` | `unsupported` | Exact hosted Salesforce governor accounting | Exact Salesforce runtime counter deltas require hosted execution accounting and remain outside deterministic local execution. |
 | Local API server | `server.rest-breadth.hosted-auth-live-org-deploy` | `unsupported` | Hosted auth, live-org Tooling, and deployment services | OAuth token issuance, live org-only Tooling objects, live metadata deploy/retrieve, and broader hosted REST namespaces require Salesforce services. |
 | Local API server | `server.rest-breadth.local-expanded` | `supported` | Expanded local REST, Composite, Bulk, layout, and metadata jobs | Composite Batch, Tree, and Composite Graph local requests, Bulk API v2 simple query jobs, layout/default-value metadata, metadata job status, REST limits, and local Tooling shapes are covered by server tests. |
-| Platform | `platform.exclusions` | `unsupported` | Excluded platforms | DataWeave and Slack are excluded and unsupported. ConnectApi types are passive   shapes; its hosted services are not implemented (see release policy). |
+| Platform | `platform.connectapi.local` | `supported` | Local ConnectApi feeds and test fixtures | ConnectApi persists supported Account, Case, and Opportunity posts and comments, supports documented Apex test registrations, and has project-configured typed Einstein, CMS, and Commerce fixtures. See [the release policy](RELEASE_POLICY.md) for supported overloads and read paths. |
+| Platform | `platform.dataweave.local` | `supported` | Local DataWeave script execution | The opt-in native engine executes project DataWeave resources in local Apex, including typed Apex outputs, versioned language levels, and package visibility. See [the release policy](RELEASE_POLICY.md) for the qualified scope. |
+| Platform | `platform.hosted-services` | `unsupported` | Hosted Slack and ConnectApi services | Slack workspace installation, account linking, and message delivery require a connected workspace. Live Chatter, Einstein, CMS, Commerce, and Data Cloud services require Salesforce. See [the release policy](RELEASE_POLICY.md) for local workflows. |
+| Platform | `platform.slack.local` | `supported` | Local Apex Slack apps | The Slack SDK test harness and loopback preview run project slash commands, shortcuts, and App Home from SlackApp and ViewDefinition metadata. See [the release policy](RELEASE_POLICY.md) for the qualified scope. |
 | Release | `compat.fixture-expansion` | `supported` | Compatibility fixture expansion | Fixture evidence coverage is gated by the first-party compat tooling and generated fixture reports. |
 | Release | `release.distribution-automation` | `supported` | Package-manager distribution, signing, and promotion automation | Release scripts build installable archives, checksums, manifests, smoke checks, and promotion metadata for the local binary distribution path. |
 | Runtime | `stdlib.platform-breadth` | `supported` | Broader System stdlib and platform service parity | All locally pursuable stdlib rows are modeled as supported local behavior or split into exact hosted-service unsupported rows with stable diagnostics. |

@@ -1,0 +1,78 @@
+{
+ "copies": [
+  {
+   "class": "FeedItemProbe",
+   "copy": "FeedItemProbe_50",
+   "api": "50.0",
+   "dir": "copies/50"
+  },
+  {
+   "class": "FeedItemProbe",
+   "copy": "FeedItemProbe_62",
+   "api": "62.0",
+   "dir": "copies/62"
+  },
+  {
+   "class": "FeedItemProbe",
+   "copy": "FeedItemProbe_67",
+   "api": "67.0",
+   "dir": "copies/67"
+  },
+  {
+   "class": "FeedItemProbe",
+   "copy": "FeedItemProbe_68",
+   "api": "68.0",
+   "dir": "copies/68"
+  }
+ ],
+ "cases": {
+  "feedItemUnfiltered": {
+   "route": "istest",
+   "apis": {
+    "50.0": {
+     "closure": [
+      "FeedItemProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    },
+    "62.0": {
+     "closure": [
+      "FeedItemProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    },
+    "67.0": {
+     "closure": [
+      "FeedItemProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    },
+    "68.0": {
+     "closure": [
+      "FeedItemProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    }
+   },
+   "file": "FeedItemProbe",
+   "file_class": "FeedItemProbe"
+  }
+ },
+ "blocked": [],
+ "versions": [
+  "50",
+  "62",
+  "67",
+  "68"
+ ],
+ "classes": [
+  "FeedItemProbe"
+ ],
+ "triggers": [],
+ "trigger_closure": [],
+ "global_reason": ""
+}

@@ -10,7 +10,8 @@ import (
 // load_defaults_boolean_false/org.tsv records presence before and after read,
 // after an explicit write, and the loaded control for these standard fields.
 func TestSchemaUnloadedBooleanPresenceNative(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, tc := range []struct{ object, field string }{
 			{"Product2", "IsActive"}, {"Opportunity", "IsPrivate"}, {"Task", "IsReminderSet"},
 		} {

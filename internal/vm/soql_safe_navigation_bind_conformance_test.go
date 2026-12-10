@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,7 +19,7 @@ type soqlSafeNavigationBindCase struct {
 }
 
 type soqlSafeNavigationBindRow struct {
-	api, id, source, outcome, observation string
+	source, outcome, observation string
 }
 
 func TestSOQLSafeNavigationBindNativeConformance(t *testing.T) {
@@ -26,63 +27,65 @@ func TestSOQLSafeNavigationBindNativeConformance(t *testing.T) {
 	if len(cases) != 15 {
 		t.Fatalf("case table has %d rows, want 15", len(cases))
 	}
-	for _, api := range []string{"62.0", "67.0"} {
-		rows := loadSOQLSafeNavigationBindRows(t, api)
-		if len(rows) != len(cases) {
-			t.Fatalf("API %s has %d native rows, want %d", api, len(rows), len(cases))
+	for _, sourceAPI := range []string{"62.0", "67.0"} {
+		rowsByAPI := loadSOQLSafeNavigationBindRows(t, sourceAPI)
+		if len(rowsByAPI) != 19 {
+			t.Fatalf("capture %s has %d APIs, want 19", sourceAPI, len(rowsByAPI))
 		}
-		run, err := os.ReadFile(filepath.Join(soqlSafeNavigationBindFixture, "native", "api"+api[:2], "anonymous", "RUN-FACTS.txt"))
+		run, err := os.ReadFile(filepath.Join(soqlSafeNavigationBindFixture, "native", "api"+sourceAPI[:2], "anonymous", "RUN-FACTS.txt"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if !strings.Contains(string(run), "source_api="+api) || !strings.Contains(string(run), "context=anonymous") {
-			t.Fatalf("API %s run metadata is incomplete", api)
+		if !strings.Contains(string(run), "source_api="+sourceAPI) || !strings.Contains(string(run), "context=anonymous") {
+			t.Fatalf("API %s run metadata is incomplete", sourceAPI)
 		}
-		for _, tc := range cases {
-			row, ok := rows[tc.id]
-			if !ok || row.api != api || row.source != tc.source || row.outcome != tc.outcome {
-				t.Fatalf("API %s native row for %s = %+v; want source %s and outcome %s", api, tc.id, row, tc.source, tc.outcome)
+		for major := 50; major <= 68; major++ {
+			api := strconv.Itoa(major) + ".0"
+			rows := rowsByAPI[api]
+			if len(rows) != len(cases) {
+				t.Fatalf("capture %s, API %s has %d native rows, want %d", sourceAPI, api, len(rows), len(cases))
 			}
-			if tc.outcome == "pass" {
-				if row.observation != tc.observation {
-					t.Fatalf("API %s native observation for %s = %q, want %q", api, tc.id, row.observation, tc.observation)
+			for _, tc := range cases {
+				row, ok := rows[tc.id]
+				observationMatches := row.observation == tc.observation
+				if tc.outcome != "pass" {
+					observationMatches = strings.Contains(row.observation, tc.observation)
 				}
-			} else if !strings.Contains(row.observation, tc.observation) {
-				t.Fatalf("API %s native rejection for %s = %q, want it to contain %q", api, tc.id, row.observation, tc.observation)
+				if !ok || row.source != tc.source || row.outcome != tc.outcome || !observationMatches {
+					t.Fatalf("API %s native row for %s = %+v; want source %s, outcome %s, observation %q", api, tc.id, row, tc.source, tc.outcome, tc.observation)
+				}
+				if !tc.replay && api != sourceAPI {
+					continue
+				}
+				t.Run(api+"/"+tc.id, func(t *testing.T) {
+					if !tc.replay {
+						t.Skip("native boundary is captured but outside this bind replay")
+					}
+					source, err := os.ReadFile(filepath.Join(soqlSafeNavigationBindFixture, "native", "sources", tc.source))
+					if err != nil {
+						t.Fatal(err)
+					}
+					program, compileErr := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: api})
+					if tc.outcome == "compile_rejected" {
+						if compileErr == nil {
+							t.Fatal("Glade compiled a native-rejected static query")
+						}
+						return
+					}
+					if compileErr != nil {
+						t.Fatalf("Glade compile: %v", compileErr)
+					}
+					machine := newSOQLSafeNavigationBindMachine(t)
+					_, executeErr := machine.Execute(program)
+					if tc.outcome == "runtime_rejected" {
+						if executeErr == nil || !strings.Contains(executeErr.Error(), tc.observation) {
+							t.Fatalf("Glade dynamic rejection = %v, want it to contain %q", executeErr, tc.observation)
+						}
+					} else if executeErr != nil {
+						t.Fatalf("Glade execution: %v", executeErr)
+					}
+				})
 			}
-			t.Run(api+"/"+tc.id, func(t *testing.T) {
-				if !tc.replay {
-					t.Skip("native boundary is captured but outside this bind replay")
-				}
-				source, err := os.ReadFile(filepath.Join(soqlSafeNavigationBindFixture, "native", "sources", tc.source))
-				if err != nil {
-					t.Fatal(err)
-				}
-				program, compileErr := CompileAnonymousWithOptions(string(source), CompileOptions{APIVersion: api})
-				if tc.outcome == "compile_rejected" {
-					if compileErr == nil {
-						t.Fatal("Glade compiled a native-rejected static query")
-					}
-					return
-				}
-				if compileErr != nil {
-					t.Fatalf("Glade compile: %v", compileErr)
-				}
-				machine := newSOQLSafeNavigationBindMachine(t)
-				_, executeErr := machine.Execute(program)
-				if tc.outcome == "runtime_rejected" {
-					if executeErr == nil {
-						t.Fatal("Glade executed a native-rejected dynamic query")
-					}
-					if !strings.Contains(executeErr.Error(), tc.observation) {
-						t.Fatalf("Glade dynamic rejection = %v, want it to contain %q", executeErr, tc.observation)
-					}
-					return
-				}
-				if executeErr != nil {
-					t.Fatalf("Glade execution: %v", executeErr)
-				}
-			})
 		}
 	}
 }
@@ -111,7 +114,7 @@ func loadSOQLSafeNavigationBindCases(t *testing.T) []soqlSafeNavigationBindCase 
 	return cases
 }
 
-func loadSOQLSafeNavigationBindRows(t *testing.T, api string) map[string]soqlSafeNavigationBindRow {
+func loadSOQLSafeNavigationBindRows(t *testing.T, api string) map[string]map[string]soqlSafeNavigationBindRow {
 	t.Helper()
 	f, err := os.Open(filepath.Join(soqlSafeNavigationBindFixture, "native", "api"+api[:2], "anonymous", "org.tsv"))
 	if err != nil {
@@ -128,12 +131,15 @@ func loadSOQLSafeNavigationBindRows(t *testing.T, api string) map[string]soqlSaf
 	if len(rows) == 0 || strings.Join(rows[0], ",") != "api,case,source,outcome,observation" {
 		t.Fatal("native table header changed")
 	}
-	out := make(map[string]soqlSafeNavigationBindRow, len(rows)-1)
+	out := make(map[string]map[string]soqlSafeNavigationBindRow)
 	for _, row := range rows[1:] {
-		if _, exists := out[row[1]]; exists {
+		if out[row[0]] == nil {
+			out[row[0]] = make(map[string]soqlSafeNavigationBindRow)
+		}
+		if _, exists := out[row[0]][row[1]]; exists {
 			t.Fatalf("duplicate native row for %s/%s", api, row[1])
 		}
-		out[row[1]] = soqlSafeNavigationBindRow{row[0], row[1], row[2], row[3], row[4]}
+		out[row[0]][row[1]] = soqlSafeNavigationBindRow{row[2], row[3], row[4]}
 	}
 	return out
 }

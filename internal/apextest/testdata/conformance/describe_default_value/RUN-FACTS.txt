@@ -1,0 +1,2 @@
+Captured 2026-12-06 in one Developer scratch org at APIs 50.0–61.0, 63.0–66.0 and 68.0.
+The original DefaultProbe object and the matching API-pinned classes were deployed. Anonymous calls recorded overload and metadata defaults and the invalid integer rejection. The API-pinned named test passed.

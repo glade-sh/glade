@@ -10,7 +10,7 @@ import (
 )
 
 func TestStandardProfilesNativeSeedAndResetRoutes(t *testing.T) {
-	for _, shape := range []string{"developer", "communities"} {
+	for shape, wantRows := range map[string]int{"developer": 115, "communities": 13} {
 		file, err := os.Open(filepath.Join("../apextest/testdata/conformance/standard_profiles/native", shape, "org.tsv"))
 		if err != nil {
 			t.Fatal(err)
@@ -19,8 +19,8 @@ func TestStandardProfilesNativeSeedAndResetRoutes(t *testing.T) {
 		reader.Comma, reader.LazyQuotes = '\t', true
 		rows, err := reader.ReadAll()
 		file.Close()
-		if err != nil || len(rows) != 13 {
-			t.Fatalf("incomplete native matrix: %v", err)
+		if err != nil || len(rows) != wantRows {
+			t.Fatalf("%s native matrix: got %d CSV records, want %d (including header): %v", shape, len(rows), wantRows, err)
 		}
 		for _, row := range rows[1:] {
 			if row[2] != "anonymous" || row[3] != "profiles" {

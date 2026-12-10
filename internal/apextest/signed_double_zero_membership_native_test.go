@@ -10,19 +10,12 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// NATIVE testdata/signed_double_zero_membership/org.tsv rows 2–5.
+// NATIVE testdata/signed_double_zero_membership/org.tsv.
 func TestSignedDoubleZeroMembershipNative(t *testing.T) {
 	dir := filepath.Join("testdata", "signed_double_zero_membership")
-	data, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 5 || lines[0] != "api\troute\tobservation" {
-		t.Fatal("invalid native table")
-	}
-	for _, api := range []string{"62.0", "67.0"} {
-		suffix := strings.TrimSuffix(api, ".0")
+	for _, version := range signedZeroNativeRows(t, dir, nil, nativeAPIs50Through68()...) {
+		api := version.api
+		suffix := signedZeroSourceSuffix(api, "62.0", "67.0")
 		classes := map[string]string{}
 		for _, prefix := range []string{"ZeroMembership", "ZeroMembershipTest"} {
 			name := prefix + suffix
@@ -39,14 +32,7 @@ func TestSignedDoubleZeroMembershipNative(t *testing.T) {
 		org := orgFromIndex(index)
 		org.APIVersion = api
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-		for _, line := range lines[1:] {
-			row := strings.Split(line, "\t")
-			if len(row) != 3 {
-				t.Fatalf("invalid row %q", line)
-			}
-			if row[0] != api {
-				continue
-			}
+		for _, row := range version.rows {
 			t.Run(api+"/"+row[1], func(t *testing.T) {
 				machine := runner.newMachine()
 				var observation string

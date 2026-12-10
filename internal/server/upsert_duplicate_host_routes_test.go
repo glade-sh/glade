@@ -19,7 +19,7 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// Host route twins of upsert_duplicate_native/api{62,67}/istest/org.tsv:2-5.
+// Host route twins of the versioned upsert_duplicate_native isTest observations.
 // The controller uses the same synthetic matching and duplicate rules.
 const upsertHostController = `public class AjaxController {
   private static String run(String email) {
@@ -187,10 +187,18 @@ func grantUpsertHostRouteKey(srv *Server) {
 	srv.Org.Objects["FieldPermissions"].Records["0FP000000000179"] = storage.Record{ID: "0FP000000000179", Object: "FieldPermissions", Fields: map[string]storage.Value{"ParentId": storage.IDValue(set), "SObjectType": storage.StringValue("Contact"), "Field": storage.StringValue("Contact.RouteKey__c"), "PermissionsRead": storage.BooleanValue(true), "PermissionsEdit": storage.BooleanValue(true)}}
 }
 
+func upsertNativeAPIs() []string {
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, fmt.Sprintf("%d.0", version))
+	}
+	return apis
+}
+
 func upsertHostNativeExpected(t *testing.T, api, label, shape string) string {
 	t.Helper()
-	path := filepath.Join("../apextest/testdata/conformance/upsert_duplicate_native", "api"+strings.TrimSuffix(api, ".0"), "istest", "org.tsv")
-	data, err := os.ReadFile(path)
+	root := "../apextest/testdata/conformance/upsert_duplicate_native"
+	data, err := os.ReadFile(filepath.Join(root, "versioned-istest.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -198,18 +206,51 @@ func upsertHostNativeExpected(t *testing.T, api, label, shape string) string {
 	if label == "duplicate" {
 		key = shape + "_database_partial_true"
 	}
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		row := strings.Split(line, "\t")
-		if len(row) == 4 && row[0] == key {
-			return row[1]
+	header, body, ok := strings.Cut(string(data), "\n")
+	if !ok || header != "api\tcase\tstatus\tcreated\tcount" {
+		t.Fatal("invalid versioned upsert header")
+	}
+	rows := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSuffix(body, "\n"), "\n") {
+		version, row, ok := strings.Cut(line, "\t")
+		if !ok {
+			t.Fatalf("invalid upsert row %q", line)
+		}
+		if version != api {
+			continue
+		}
+		id, value, ok := strings.Cut(row, "\t")
+		if !ok || len(strings.Split(value, "\t")) != 3 || rows[id] != "" {
+			t.Fatalf("invalid or repeated upsert row %q", line)
+		}
+		rows[id] = value
+	}
+	if len(rows) != 24 || rows[key] == "" {
+		t.Fatalf("API %s has %d upsert cases, requested %s", api, len(rows), key)
+	}
+	status, _, _ := strings.Cut(rows[key], "\t")
+	if api == "62.0" || api == "67.0" {
+		data, err := os.ReadFile(filepath.Join(root, "api"+strings.TrimSuffix(api, ".0"), "istest", "org.tsv"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, row := range strings.Split(strings.TrimSpace(string(data)), "\n")[1:] {
+			id, value, ok := strings.Cut(row, "\t")
+			captured, found := rows[id]
+			if !ok || !found || captured != value {
+				t.Fatalf("capture differs from original at %s/%s", api, id)
+			}
+			delete(rows, id)
+		}
+		if len(rows) != 0 {
+			t.Fatalf("API %s original is missing %d upsert cases", api, len(rows))
 		}
 	}
-	t.Fatalf("missing native row %s in %s", key, path)
-	return ""
+	return status
 }
 
 func TestUpsertDuplicateLightningControllerNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range upsertNativeAPIs() {
 		for _, tc := range []struct{ label, email string }{{"distinct", "distinct@example.invalid"}, {"duplicate", "duplicate@example.invalid"}} {
 			t.Run(api+"/"+tc.label, func(t *testing.T) {
 				srv := upsertHostServer(t, api)
@@ -234,7 +275,7 @@ func TestUpsertDuplicateLightningControllerNativeRoutes(t *testing.T) {
 }
 
 func TestUpsertDuplicateVisualforceControllerNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range upsertNativeAPIs() {
 		for _, tc := range []struct{ label, email string }{{"distinct", "distinct@example.invalid"}, {"duplicate", "duplicate@example.invalid"}} {
 			t.Run(api+"/"+tc.label, func(t *testing.T) {
 				srv := upsertHostServer(t, api)
@@ -286,7 +327,7 @@ func TestUpsertDuplicateListVisualforcePreservesShipping(t *testing.T) {
 }
 
 func TestUpsertDuplicateUpdateLightningNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range upsertNativeAPIs() {
 		for _, tc := range []struct{ label, email string }{{"distinct", "distinct@example.invalid"}, {"duplicate", "duplicate@example.invalid"}} {
 			t.Run(api+"/"+tc.label, func(t *testing.T) {
 				srv := upsertHostServer(t, api)
@@ -311,7 +352,7 @@ func TestUpsertDuplicateUpdateLightningNativeRoutes(t *testing.T) {
 }
 
 func TestUpsertDuplicateUpdateVisualforceNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range upsertNativeAPIs() {
 		for _, tc := range []struct{ label, email string }{{"distinct", "distinct@example.invalid"}, {"duplicate", "duplicate@example.invalid"}} {
 			t.Run(api+"/"+tc.label, func(t *testing.T) {
 				srv := upsertHostServer(t, api)
@@ -433,10 +474,16 @@ func TestUpsertDuplicateAlertLightningAndVisualforce(t *testing.T) {
 	}
 }
 
-// API62/67 istest/org.tsv:11: rejected custom-key update keeps the input Id null and stored email unchanged.
+// upsert_duplicate_native/versioned-istest.tsv and the archived API 62/67
+// istest/org.tsv row 11 record a null input Id and unchanged stored email
+// after a rejected custom-key update.
 func TestUpsertDuplicateFailureStateLightningAndVisualforce(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
-		want := "DUPLICATES_DETECTED|true|original@example.invalid"
+	for _, api := range upsertNativeAPIs() {
+		status := upsertHostNativeExpected(t, api, "duplicate", "custom_update")
+		if status != "DUPLICATES_DETECTED" {
+			t.Fatalf("native rejected update status: %s", status)
+		}
+		want := status + "|true|original@example.invalid"
 		t.Run(api+"/lightning", func(t *testing.T) {
 			srv := upsertHostServer(t, api)
 			rec := httptest.NewRecorder()

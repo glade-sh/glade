@@ -1,0 +1,33 @@
+@IsTest private class CLASSNAME {
+static User restrictedUser() {
+    Id prof=[SELECT Id FROM Profile WHERE Name='Minimum Access - Salesforce' LIMIT 1].Id;
+    return new User(Username='g2facet'+Crypto.getRandomLong()+'@example.invalid',Alias='g2facet',Email='g2@example.invalid',LastName='G2',ProfileId=prof,
+        TimeZoneSidKey='America/Los_Angeles',LocaleSidKey='en_US',EmailEncodingKey='UTF-8',LanguageLocaleKey='en_US');
+}
+@IsTest static void admin(){
+Map<String,Object> result = new Map<String,Object>();
+Map<String,Schema.SObjectType> types = Schema.getGlobalDescribe();
+for (String name : new List<String>{'Account','Report','BusinessHours','ContentDocument','ContentVersion','TaskStatus','ApprovalSubmission','CartCheckoutSession','WebStoreNetwork','G2Absent__c'}) {
+    if (!types.containsKey(name)) {
+        result.put(name, 'absent');
+        continue;
+    }
+    Schema.DescribeSObjectResult obj = types.get(name).getDescribe();
+    result.put(name, new List<Boolean>{obj.isCreateable(),obj.isUpdateable(),obj.isDeletable()});
+}
+System.assert(false,'G2P021|'+JSON.serialize(result));
+}
+@IsTest static void limited(){
+User u=restrictedUser();insert u;System.runAs(u){Map<String,Object> result = new Map<String,Object>();
+Map<String,Schema.SObjectType> types = Schema.getGlobalDescribe();
+for (String name : new List<String>{'Account','Report','BusinessHours','ContentDocument','ContentVersion','TaskStatus','ApprovalSubmission','CartCheckoutSession','WebStoreNetwork','G2Absent__c'}) {
+    if (!types.containsKey(name)) {
+        result.put(name, 'absent');
+        continue;
+    }
+    Schema.DescribeSObjectResult obj = types.get(name).getDescribe();
+    result.put(name, new List<Boolean>{obj.isCreateable(),obj.isUpdateable(),obj.isDeletable()});
+}
+System.assert(false,'G2P021|'+JSON.serialize(result));}
+}
+}

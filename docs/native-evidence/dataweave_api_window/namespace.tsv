@@ -1,0 +1,13 @@
+caller_api	provider_api	case	result
+50.0	68.0	owner	OK|private:private
+50.0	68.0	visible-dynamic	OK|exported
+50.0	68.0	hidden-dynamic	ERROR|System.NoDataFoundException|Could not find DataWeave script gladeProbePrivate
+50.0	68.0	visible-no-namespace	ERROR|System.NoDataFoundException|Could not find DataWeave script gladeProbeVisible
+50.0	68.0	visible-generated	OK|exported
+50.0	68.0	hidden-generated	COMPILE|Type is not visible: provider.DataWeaveScriptResource.gladeProbePrivate
+68.0	68.0	owner	OK|private:private
+68.0	68.0	visible-dynamic	OK|exported
+68.0	68.0	hidden-dynamic	ERROR|System.NoDataFoundException|Could not find DataWeave script gladeProbePrivate
+68.0	68.0	visible-no-namespace	ERROR|System.NoDataFoundException|Could not find DataWeave script gladeProbeVisible
+68.0	68.0	visible-generated	OK|exported
+68.0	68.0	hidden-generated	COMPILE|Type is not visible: provider.DataWeaveScriptResource.gladeProbePrivate

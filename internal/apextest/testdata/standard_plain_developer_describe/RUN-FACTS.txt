@@ -1,2 +1,22 @@
 Salesforce ran these observations in a fresh plain Developer scratch org. The default administrator used en_US and America/Los_Angeles. The anonymous programs and named tests invoked the retained, version-matched helper at source and transport APIs 62.0 and 67.0. The table retains original observation line numbers for the Account field map and the selected Account, Case, Contact and Lead picklist signatures. The native evidence commit is 60a41c151e18ed4b4f820893d21197a8a98a17e6.
 The user language was not recorded; the captured labels are English. Other user languages are not qualified by these rows.
+
+On 2026-12-06 Salesforce ran the same cases at source and transport APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0 in a plain Developer scratch org with the default administrator. The retained helper and test sources were deployed with their class names and metadata API versions matched to each run. Anonymous cases returned their observations through a debug marker. New native_row values continue the retained numbering in capture order. Named cases returned the observations in the actual value of the assertion failure.
+
+Salesforce native run
+
+Source API versions: 50.0
+Run API versions: 50.0
+Captured at: 2026-12-07T11:21:13.214984Z
+Observed outcomes: org.tsv
+
+A fresh plain Developer scratch org reproduced native rows 172–181. Salesforce Tooling confirmed that the helper and named caller were saved at API 50.0. Five observations came from anonymous debug markers and five from named test assertion actuals. Scratch org deletion was verified on the Dev Hub.
+
+2026-12-02 recapture
+Added 170 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Plain Developer scratch org, before any custom fields or flow metadata. The version-matched helper and test classes ran through anonymous Apex and named synchronous tests. For the added APIs native_row identifies the data line in that API capture, counting its header as line 1.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Deployed the retained SchemaProbe and SchemaTest with matching class names and source versions. Anonymous Apex invoked the same selected and names calls as the Go replay. The selected named test methods transported their values by assertion.
+The independent run matched all 170 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

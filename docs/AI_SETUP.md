@@ -58,6 +58,7 @@ below assume `CGO_ENABLED=1` unless a no-CGO test is explicitly requested.
 | Changed surface | Source and checks |
 | --- | --- |
 | CLI and repository conventions | `internal/gladecli`, `internal/repoguard`; `go test ./internal/gladecli ./internal/repoguard` |
+| DataWeave | `scripts/ci-dataweave.sh missing` checks clean-home diagnostics. Run `scripts/ci-dataweave.sh installed` to build the native helper and run the engine, VM, and typed Apex tests. |
 | Parser and semantics | `internal/apexast`, `internal/sema`; run affected package tests. For `third_party/glade-apex-parser`, run `go test ./...` inside that module with both `CGO_ENABLED=1` and `CGO_ENABLED=0`. Root tests do not include it. |
 | Runtime and data | `internal/vm`, `internal/apextest`, `internal/soql`, `internal/dml`, `internal/storage`, `internal/server`; run affected package tests and `scripts/smoke-runtime.sh ./bin/glade` against a freshly built binary when integration moves. |
 | Site content | `site/docs-src`, `site/.vitepress`; `npm test --prefix site`. For rendered behavior, use the sequence below. |

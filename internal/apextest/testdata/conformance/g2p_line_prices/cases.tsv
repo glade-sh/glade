@@ -1,0 +1,96 @@
+ledger_row	api	route	org_shape	source	case
+1171	50.0	anonymous SOQL	default	price.apex	insert-read
+1171	50.0	Apex after insert	default	price.trigger	Trigger.new
+1172	50.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	50.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	50.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	51.0	anonymous SOQL	default	price.apex	insert-read
+1171	51.0	Apex after insert	default	price.trigger	Trigger.new
+1172	51.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	51.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	51.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	52.0	anonymous SOQL	default	price.apex	insert-read
+1171	52.0	Apex after insert	default	price.trigger	Trigger.new
+1172	52.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	52.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	52.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	53.0	anonymous SOQL	default	price.apex	insert-read
+1171	53.0	Apex after insert	default	price.trigger	Trigger.new
+1172	53.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	53.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	53.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	54.0	anonymous SOQL	default	price.apex	insert-read
+1171	54.0	Apex after insert	default	price.trigger	Trigger.new
+1172	54.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	54.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	54.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	55.0	anonymous SOQL	default	price.apex	insert-read
+1171	55.0	Apex after insert	default	price.trigger	Trigger.new
+1172	55.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	55.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	55.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	56.0	anonymous SOQL	default	price.apex	insert-read
+1171	56.0	Apex after insert	default	price.trigger	Trigger.new
+1172	56.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	56.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	56.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	57.0	anonymous SOQL	default	price.apex	insert-read
+1171	57.0	Apex after insert	default	price.trigger	Trigger.new
+1172	57.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	57.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	57.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	58.0	anonymous SOQL	default	price.apex	insert-read
+1171	58.0	Apex after insert	default	price.trigger	Trigger.new
+1172	58.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	58.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	58.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	59.0	anonymous SOQL	default	price.apex	insert-read
+1171	59.0	Apex after insert	default	price.trigger	Trigger.new
+1172	59.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	59.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	59.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	60.0	anonymous SOQL	default	price.apex	insert-read
+1171	60.0	Apex after insert	default	price.trigger	Trigger.new
+1172	60.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	60.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	60.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	61.0	anonymous SOQL	default	price.apex	insert-read
+1171	61.0	Apex after insert	default	price.trigger	Trigger.new
+1172	61.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	61.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	61.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	62.0	anonymous SOQL	default	price.apex	insert-read
+1171	62.0	Apex after insert	default	price.trigger	Trigger.new
+1172	62.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	62.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	62.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	63.0	anonymous SOQL	default	price.apex	insert-read
+1171	63.0	Apex after insert	default	price.trigger	Trigger.new
+1172	63.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	63.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	63.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	64.0	anonymous SOQL	default	price.apex	insert-read
+1171	64.0	Apex after insert	default	price.trigger	Trigger.new
+1172	64.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	64.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	64.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	65.0	anonymous SOQL	default	price.apex	insert-read
+1171	65.0	Apex after insert	default	price.trigger	Trigger.new
+1172	65.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	65.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	65.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	66.0	anonymous SOQL	default	price.apex	insert-read
+1171	66.0	Apex after insert	default	price.trigger	Trigger.new
+1172	66.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	66.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	66.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	67.0	anonymous SOQL	default	price.apex	insert-read
+1171	67.0	Apex after insert	default	price.trigger	Trigger.new
+1172	67.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	67.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	67.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH
+1171	68.0	anonymous SOQL	default	price.apex	insert-read
+1171	68.0	Apex after insert	default	price.trigger	Trigger.new
+1172	68.0	REST describe	default	OpportunityLineItem	UnitPrice, TotalPrice, Quantity, absent field
+1173	68.0	Apex update	default	price.apex	scale-only unit and scale-only total; single-price and both-changed controls
+1174	68.0	REST PATCH	default	seed.apex	quantity 2, unit 10; PATCH (unit,total) as (10,26), (9,26), (11,omitted), (omitted,30), (17,32); GET both fields after each PATCH

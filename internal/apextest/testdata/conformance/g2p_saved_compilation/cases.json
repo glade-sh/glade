@@ -1,0 +1,219 @@
+{
+  "01-Chained-anonymous": {
+    "priorClasses": {
+      "NeighborG3ChainedInput": "public class NeighborG3ChainedInput { public static Date stamp() { return Date.today(); } }\n"
+    },
+    "route": "anonymous",
+    "source": "NeighborG3Chained.inspect();\n",
+    "classes": {
+      "NeighborG3Chained": "public class NeighborG3Chained {\n    public static void inspect() {\n        Datetime result = Datetime.newInstance(NeighborG3ChainedInput.stamp().addDays(2), Time.newInstance(0,0,0,0));\n    }\n}\n",
+      "NeighborG3ChainedInput": "public class NeighborG3ChainedInput { public static Object stamp() { return Date.today(); } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "01-Enum-anonymous": {
+    "priorClasses": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static Hue key() { return Hue.Amber; } }\n"
+    },
+    "route": "anonymous",
+    "source": "NeighborG3Enum.inspect();\n",
+    "classes": {
+      "NeighborG3Enum": "public class NeighborG3Enum {\n    public static void inspect() {\n        Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\n        Integer previous = palette.put(NeighborG3EnumInput.key(), 11);\n    }\n}\n",
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "01-Standalone-anonymous": {
+    "priorClasses": {
+      "NeighborG3StandaloneInput": "public class NeighborG3StandaloneInput { public static Datetime stamp() { return Datetime.now(); } }\n"
+    },
+    "route": "anonymous",
+    "source": "NeighborG3Standalone.inspect();\n",
+    "classes": {
+      "NeighborG3Standalone": "public class NeighborG3Standalone {\n    public static void inspect() {\n        Long result = NeighborG3StandaloneInput.stamp().addDays(2).getTime();\n    }\n}\n",
+      "NeighborG3StandaloneInput": "public class NeighborG3StandaloneInput { public static Object stamp() { return Datetime.now(); } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "03-cast-anonymous": {
+    "route": "anonymous",
+    "source": "Object pod = null; NeighborG3Mid leaf = (NeighborG3Mid)pod;\n",
+    "classes": {
+      "NeighborG3Mid": "public class NeighborG3Mid { public static Integer value() { return NeighborG3Root.value(); } }\n",
+      "NeighborG3Top": "public class NeighborG3Top { public static Integer value() { return NeighborG3Mid.value(); } }\n",
+      "NeighborG3Root": "public class NeighborG3Root { public static Integer value(Integer seed) { return seed; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "03-class-literal-anonymous": {
+    "route": "anonymous",
+    "source": "Type t = NeighborG3Mid.class;\n",
+    "classes": {
+      "NeighborG3Mid": "public class NeighborG3Mid { public static Integer value() { return NeighborG3Root.value(); } }\n",
+      "NeighborG3Top": "public class NeighborG3Top { public static Integer value() { return NeighborG3Mid.value(); } }\n",
+      "NeighborG3Root": "public class NeighborG3Root { public static Integer value(Integer seed) { return seed; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "03-constructor-anonymous": {
+    "route": "anonymous",
+    "source": "Object pod = new NeighborG3Mid();\n",
+    "classes": {
+      "NeighborG3Mid": "public class NeighborG3Mid { public static Integer value() { return NeighborG3Root.value(); } }\n",
+      "NeighborG3Top": "public class NeighborG3Top { public static Integer value() { return NeighborG3Mid.value(); } }\n",
+      "NeighborG3Root": "public class NeighborG3Root { public static Integer value(Integer seed) { return seed; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "03-namespace-anonymous": {
+    "route": "anonymous",
+    "source": "Object pod = new NeighborG3Void.NeighborG3Mid();\n",
+    "classes": {
+      "NeighborG3Mid": "public class NeighborG3Mid { public static Integer value() { return NeighborG3Root.value(); } }\n",
+      "NeighborG3Top": "public class NeighborG3Top { public static Integer value() { return NeighborG3Mid.value(); } }\n",
+      "NeighborG3Root": "public class NeighborG3Root { public static Integer value(Integer seed) { return seed; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "04-multiline-anonymous": {
+    "route": "anonymous",
+    "source": "String label = '''\nFir parcel doesn't need tape\n''';\nInteger measured = NeighborG3Top.value();\n",
+    "classes": {
+      "NeighborG3Mid": "public class NeighborG3Mid { public static Integer value() { return NeighborG3Root.value(); } }\n",
+      "NeighborG3Top": "public class NeighborG3Top { public static Integer value() { return NeighborG3Mid.value(); } }\n",
+      "NeighborG3Root": "public class NeighborG3Root { public static Integer value(Integer seed) { return seed; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "04-multiline-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        String label = '''\n        Fir parcel doesn't need tape\n        ''';\n        Integer measured = NeighborG3Top.value();\n    }\n}\n",
+    "classes": {
+      "NeighborG3Mid": "public class NeighborG3Mid { public static Integer value() { return NeighborG3Root.value(); } }\n",
+      "NeighborG3Top": "public class NeighborG3Top { public static Integer value() { return NeighborG3Mid.value(); } }\n",
+      "NeighborG3Root": "public class NeighborG3Root { public static Integer value(Integer seed) { return seed; } }\n"
+    },
+    "dependencyAPI": "62.0",
+    "testDependency": true
+  },
+  "05-string-key-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\n        Integer prior = palette.put('Amber', 4);\n    }\n}\n",
+    "classes": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "06-other-enum-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\n        Integer prior = palette.put(LoggingLevel.INFO, 4);\n    }\n}\n",
+    "classes": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "62.0"
+  },
+  "07-chained-anonymous": {
+    "route": "anonymous",
+    "source": "Object stamp = Date.today();\nDatetime result = Datetime.newInstance(stamp.addDays(2).getTime());\n"
+  },
+  "07-chained-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Object stamp = Date.today();\n        Datetime result = Datetime.newInstance(stamp.addDays(2).getTime());\n    }\n}\n"
+  },
+  "07-chained-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Object stamp = Date.today();\n        Datetime result = Datetime.newInstance(stamp.addDays(2).getTime());\n    }\n}\n"
+  },
+  "07-standalone-anonymous": {
+    "route": "anonymous",
+    "source": "Object stamp = Date.today();\nLong result = stamp.addDays(2).getTime();\n"
+  },
+  "07-standalone-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Object stamp = Date.today();\n        Long result = stamp.addDays(2).getTime();\n    }\n}\n"
+  },
+  "07-standalone-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Object stamp = Date.today();\n        Long result = stamp.addDays(2).getTime();\n    }\n}\n"
+  },
+  "08-two-calls-anonymous": {
+    "route": "anonymous",
+    "source": "Date valid = Date.today();\nObject stamp = valid;\nList<Object> parts = new List<Object>{valid.addDays(2), stamp.addDays(2)};\n"
+  },
+  "08-two-calls-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Date valid = Date.today();\n        Object stamp = valid;\n        List<Object> parts = new List<Object>{valid.addDays(2), stamp.addDays(2)};\n    }\n}\n"
+  },
+  "08-two-calls-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Date valid = Date.today();\n        Object stamp = valid;\n        List<Object> parts = new List<Object>{valid.addDays(2), stamp.addDays(2)};\n    }\n}\n"
+  },
+  "09-chained-field-anonymous": {
+    "route": "anonymous",
+    "source": "Object holder = Date.today();\nLong measured = holder.lastDate.getTime();\n"
+  },
+  "09-chained-field-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Object holder = Date.today();\n        Long measured = holder.lastDate.getTime();\n    }\n}\n"
+  },
+  "09-chained-field-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Object holder = Date.today();\n        Long measured = holder.lastDate.getTime();\n    }\n}\n"
+  },
+  "10-read-anonymous": {
+    "route": "anonymous",
+    "source": "Object holder = Date.today();\nObject d = holder.lastDate;\n"
+  },
+  "10-read-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Object holder = Date.today();\n        Object d = holder.lastDate;\n    }\n}\n"
+  },
+  "10-read-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Object holder = Date.today();\n        Object d = holder.lastDate;\n    }\n}\n"
+  },
+  "10-safe-anonymous": {
+    "route": "anonymous",
+    "source": "Object holder = Date.today();\nObject d = holder?.lastDate;\n"
+  },
+  "10-safe-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Object holder = Date.today();\n        Object d = holder?.lastDate;\n    }\n}\n"
+  },
+  "10-safe-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Object holder = Date.today();\n        Object d = holder?.lastDate;\n    }\n}\n"
+  },
+  "10-write-anonymous": {
+    "route": "anonymous",
+    "source": "Object holder = Date.today();\nholder.lastDate = Date.today();\n"
+  },
+  "10-write-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Object holder = Date.today();\n        holder.lastDate = Date.today();\n    }\n}\n"
+  },
+  "10-write-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public static void runProbe() {\n        Object holder = Date.today();\n        holder.lastDate = Date.today();\n    }\n}\n"
+  },
+  "11-constructor-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    public SourceProbe() {\n        FirParcelMissing__c row;\n    }\n}\n"
+  },
+  "11-helper-named": {
+    "route": "named",
+    "source": "@IsTest public class SourceProbe {\n    private static void inspect() {\n        FirParcelMissing__c row;\n    }\n    @IsTest static void runProbe() { inspect(); }\n}\n"
+  },
+  "11-initializer-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    static {\n        FirParcelMissing__c row;\n    }\n}\n"
+  },
+  "12-comma-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    private FirParcelMissing__c a, b;\n}\n"
+  },
+  "12-initialized-named": {
+    "route": "named",
+    "source": "public class SourceProbe {\n    private FirParcelMissing__c item = null;\n}\n"
+  }
+}

@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"sort"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -47,23 +48,8 @@ var api68NativeGaps = map[string]string{
 	"heap/HEAP-READ":                  "async getHeapSize bytes; the native org also held one more async68 row than the case sequence enqueued",
 	"heap/HEAP-READ-OVERRIDE":         "async getHeapSize bytes are not byte-exact in Glade",
 	"sharing-on/SHARE-ON-PERSISTED":   "Metadata API settings retrieve is not a Glade route",
-	"schema-pe/PE-SCHEMA-68":          "describe: UniversalAnomalyEvent is missing from the generated standard catalog; FlowOrchestrationWorkItemEvent reports permission-derived createable/queryable and sorted field keys instead of the bundle's object flags and field order",
-	"schema-pe/PE-SCHEMA-67":          "describe: UniversalAnomalyEvent is missing from the generated standard catalog",
+	"schema-pe/PE-SCHEMA-68":          "describe: FlowOrchestrationWorkItemEvent reports permission-derived createable/queryable and sorted field keys instead of the bundle's object flags and field order",
 }
-
-// api68NativePartialGaps compare a row after removing the one segment Glade
-// does not model; the rest of the row must match exactly.
-var api68NativePartialGaps = map[string]api68PartialGap{
-	"sharing-off/SHARE-OFF-68": {api68CustomRowCauseSegment, api68CustomRowCauseReason},
-	"sharing-off/SHARE-OFF-67": {api68CustomRowCauseSegment, api68CustomRowCauseReason},
-	"sharing-on/SHARE-ON-68":   {api68CustomRowCauseSegment, api68CustomRowCauseReason},
-	"sharing-on/SHARE-ON-67":   {api68CustomRowCauseSegment, api68CustomRowCauseReason},
-}
-
-// The customReason test method logs first (methods run in name order).
-var api68CustomRowCauseSegment = regexp.MustCompile(`^CUSTOM_[A-Z]+=.*?;(MANUAL_SHARES=)`)
-
-const api68CustomRowCauseReason = "AccountShare RowCause accepts Capture__c: Glade has no AccountShare RowCause value set to reject it"
 
 type api68NativeCase struct {
 	family, id, api, route, phase, variant, source string
@@ -84,7 +70,7 @@ type api68NativeOrg struct {
 }
 
 func TestAPI68NativeCaptureConformance(t *testing.T) {
-	api68ReplayFamilies(t, "testdata/conformance/api68_native", api68NativeGaps, api68NativePartialGaps)
+	api68ReplayFamilies(t, "testdata/conformance/api68_native", api68NativeGaps, nil)
 }
 
 type api68PartialGap = struct {
@@ -201,7 +187,8 @@ func api68NativeRows(t *testing.T, rel string) [][]string {
 func api68NativeFamilyCases(t *testing.T, family string) []api68NativeCase {
 	t.Helper()
 	native := map[string]string{}
-	for _, row := range api68NativeRows(t, filepath.Join(family, "org.tsv"))[1:] {
+	nativeRows := api68NativeRows(t, filepath.Join(family, "org.tsv"))[1:]
+	for _, row := range nativeRows {
 		if len(row) != 6 {
 			t.Fatalf("%s org.tsv row has %d columns", family, len(row))
 		}
@@ -219,10 +206,69 @@ func api68NativeFamilyCases(t *testing.T, family string) []api68NativeCase {
 		delete(native, row[0])
 		cases = append(cases, api68NativeCase{family: family, id: row[0], api: row[1], route: row[2], phase: row[3], variant: row[4], source: row[5], native: outcome})
 	}
+	var additional []api68NativeCase
+	for _, row := range nativeRows {
+		outcome, extra := native[row[0]]
+		if !extra {
+			continue
+		}
+		if c, ok := api68AdditionalCase(family, row[0], row[1], row[2], outcome); ok {
+			additional = append(additional, c)
+			delete(native, c.id)
+		}
+	}
+	if family == "sharing-off" && len(additional) > 0 {
+		restore := cases[len(cases)-1]
+		if restore.id != "SHARE-SETTING-ON" {
+			t.Fatal("missing sharing setting restore")
+		}
+		cases = append(cases[:len(cases)-1], additional...)
+		cases = append(cases, restore)
+	} else {
+		cases = append(cases, additional...)
+	}
 	if len(native) != 0 {
 		t.Fatalf("%s org.tsv rows without a case: %v", family, native)
 	}
 	return cases
+}
+
+func api68AdditionalCase(family, id, api, route, native string) (api68NativeCase, bool) {
+	c := api68NativeCase{family: family, id: id, api: api, route: route, native: native}
+	version, err := strconv.Atoi(strings.TrimSuffix(api, ".0"))
+	if err != nil || version < 50 || version > 66 || api != strconv.Itoa(version)+".0" {
+		return c, false
+	}
+	major := strconv.Itoa(version)
+	switch family {
+	case "versioning":
+		c.variant = "v" + major
+		switch {
+		case route == "deploy" && id == "VERSION-DEPLOY-"+major:
+			c.phase = "after"
+		case route == "anonymous" && id == "VERSION-RUN-"+major:
+			c.source = "snippets/ver67.apex"
+		case route == "anonymous" && id == "VERSION-RUN-19-CALL-"+major:
+			c.source = "snippets/ver19.apex"
+		case route == "anonymous" && id == "VERSION-RUN-20-CALL-"+major:
+			c.source = "snippets/ver20.apex"
+		default:
+			return c, false
+		}
+	case "sharing-off":
+		c.variant = "vbase" + major
+		switch {
+		case route == "deploy" && id == "SHARE-DEPLOY-"+major:
+			c.phase = "after"
+		case route == "test" && id == "SHARE-OFF-"+major:
+			c.source = "CapShare" + major + "Test"
+		default:
+			return c, false
+		}
+	default:
+		return c, false
+	}
+	return c, true
 }
 
 var (
@@ -254,7 +300,27 @@ func api68NormalizeGlade(outcome string) string {
 func (o *api68NativeOrg) variantFiles(family, variant string) map[string]string {
 	t := o.t
 	t.Helper()
-	root := filepath.Join(api68NativeRoot, family, "src", variant, "force-app", "main", "default")
+	sourceVariant := variant
+	render := strings.NewReplacer()
+	if family == "schema-pe" {
+		kind := strings.TrimRight(variant, "0123456789")
+		major := strings.TrimPrefix(variant, kind)
+		if major != "67" && major != "68" {
+			// The follow-up capture varied the saved class name and metadata API.
+			sourceVariant = kind + "67"
+			render = strings.NewReplacer("CapPeDeclare67", "CapPeDeclare"+major, "CapPeSchema67", "CapPeSchema"+major, ">67.0<", ">"+major+".0<")
+		}
+	}
+	if family == "versioning" || family == "sharing-off" {
+		kind := strings.TrimRight(variant, "0123456789")
+		major := strings.TrimPrefix(variant, kind)
+		number, err := strconv.Atoi(major)
+		if err == nil && number >= 50 && number <= 66 {
+			sourceVariant = kind + "67"
+			render = strings.NewReplacer("CapVer67", "CapVer"+major, "'V67'", "'V"+major+"'", "CapShare67Test", "CapShare"+major+"Test", ">67.0<", ">"+major+".0<")
+		}
+	}
+	root := filepath.Join(api68NativeRoot, family, "src", sourceVariant, "force-app", "main", "default")
 	files := map[string]string{}
 	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
@@ -265,7 +331,7 @@ func (o *api68NativeOrg) variantFiles(family, variant string) map[string]string 
 			return err
 		}
 		rel, err := filepath.Rel(root, path)
-		files[filepath.ToSlash(rel)] = string(body)
+		files[render.Replace(filepath.ToSlash(rel))] = render.Replace(string(body))
 		return err
 	})
 	if err != nil {
@@ -505,6 +571,12 @@ func (o *api68NativeOrg) anonymous(row api68NativeCase) string {
 		t.Fatal(err)
 	}
 	source := string(body)
+	if row.family == "schema-pe" {
+		source = strings.ReplaceAll(source, "CapPeSchema67", "CapPeSchema"+strings.TrimSuffix(row.api, ".0"))
+	}
+	if row.family == "versioning" && row.source == "snippets/ver67.apex" {
+		source = strings.ReplaceAll(source, "CapVer67", "CapVer"+strings.TrimSuffix(row.api, ".0"))
+	}
 	_, machine := o.session()
 	if analysis := sema.AnalyzeAnonymous(o.current(), source, row.api); analysis.HasErrors() {
 		var messages []string

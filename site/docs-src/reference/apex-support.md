@@ -11,9 +11,13 @@ for receiver-level behavior and named limits.
 Use this page when deciding if an Apex loop belongs in Glade.
 The full support map carries the current local contract.
 
-Glade supports Apex source API 62.0-68.0. Source API below 62.0 is unsupported;
-DataWeave and Slack are excluded and unsupported. ConnectApi types are passive
-shapes; its hosted services are not implemented.
+Glade accepts Apex source API 50.0–68.0 for local workflows. The checked
+Salesforce release inventory covers 62.0–68.0, with feature-specific evidence
+in the support rows.
+The optional native DataWeave toolchain covers CSV to typed Apex records in local tests.
+ConnectApi provides type shapes, selected Apex test behavior, and a local
+plain-text Account record feed. The [local Slack preview](/guide/local-api-server#preview-an-apex-slack-app)
+and Apex test harness share project Slack app and view definitions.
 
 ## Start here
 

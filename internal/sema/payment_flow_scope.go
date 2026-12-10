@@ -3,9 +3,9 @@ package sema
 import (
 	"strings"
 
-	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // Give only captured method bodies a private view of these interface edges.
@@ -39,8 +39,12 @@ func semaPaymentFlowRoute(typ typesys.TypeSymbol, member typesys.MemberSymbol, m
 	return (model.anonymous || typ.IsTest && member.IsTest) && typesys.PaymentFlowCapturedVersion(typ.EffectiveAPIVersion)
 }
 
-func semaPaymentFlowResponseAssignment(typ typesys.TypeSymbol, model *semaTypeMemberView, target, value string) bool {
-	if !(model.anonymous || typ.IsTest) || !strings.EqualFold(target, "commercepayments.GatewayResponse") || !strings.EqualFold(typesys.PaymentFlowCapturedInterface(value, typ.EffectiveAPIVersion), target) {
+func semaPaymentFlowInterfaceAssignment(typ typesys.TypeSymbol, member typesys.MemberSymbol, model *semaTypeMemberView, target, value string) bool {
+	if !(model.anonymous || typ.IsTest) || target == "" || !strings.EqualFold(typesys.PaymentFlowCapturedInterface(value, typ.EffectiveAPIVersion), target) {
+		return false
+	}
+	if strings.EqualFold(target, "commercepayments.PaymentGatewayRequest") &&
+		!(model.anonymous && !model.anonymousLocalMethod || typ.IsTest && member.IsTest) {
 		return false
 	}
 	targetMembers, ok := model.lookup(normalizeName(target))
@@ -51,8 +55,9 @@ func semaPaymentFlowResponseAssignment(typ typesys.TypeSymbol, model *semaTypeMe
 	return ok && valueMembers.platform
 }
 
-func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, member typesys.MemberSymbol, targetType string, expr ir.Expr, scope irSemaScope, model *semaTypeMemberView) bool {
+func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, member typesys.MemberSymbol, targetType string, inst ir.Instruction, scope irSemaScope, model *semaTypeMemberView) bool {
 	const context = "commercepayments.PaymentGatewayContext"
+	expr := inst.Expr
 	if !strings.EqualFold(targetType, context) ||
 		expr.Kind != ir.ExprCall || !strings.EqualFold(expr.Callee, "new:"+context) ||
 		len(expr.Args) != 2 || len(expr.NamedArgs) != 0 || expr.Args[1].Kind != ir.ExprVariable ||
@@ -71,7 +76,15 @@ func (a *Analyzer) semaPaymentFlowContextInitializer(typ typesys.TypeSymbol, mem
 		return false
 	}
 	if !strings.EqualFold(expr.Args[1].Name, expected) {
-		return false
+		if model.anonymous {
+			if model.anonymousLocalMethod || request != "commercepayments.salerequest" ||
+				!strings.EqualFold(expr.Args[1].Name, "commercepayments.RequestType.AuthorizationReversal") {
+				return false
+			}
+		} else if !scope.hasNonFieldBinding(expr.Args[0].Name) ||
+			!vm.SavedSaleContextWithReversalType(inst.Op, expr, request, typ.EffectiveAPIVersion) {
+			return false
+		}
 	}
 	target, ok := model.lookup(normalizeName(context))
 	if !ok || !target.platform {
@@ -109,9 +122,6 @@ func semaPaymentRequestConstructorMessage(typ typesys.TypeSymbol, model *semaTyp
 	target, ok := model.lookup(normalizeName(name))
 	if !ok || !target.platform {
 		return ""
-	}
-	if strings.EqualFold(name, "commercepayments.AuthorizationReversalRequest") && apexversion.Before(typ.EffectiveAPIVersion, 51) && (strings.EqualFold(args[0], "Integer") || strings.EqualFold(args[0], "Double")) {
-		return "Method not added until version 51.0: void commercepayments.AuthorizationReversalRequest.<init>(Double, String)"
 	}
 	if !strings.EqualFold(args[0], "Decimal") {
 		return ""

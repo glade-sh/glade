@@ -1,0 +1,1 @@
+Recaptured the anonymous, named Apex, Visualforce, and UI API routes for the 16 missing APIs. Assigned the fixture permission sets. Visualforce used its existing API 67.0 controller and pages versioned to the captured API. Anonymous Apex used assertion messages to carry the three original debug observations.

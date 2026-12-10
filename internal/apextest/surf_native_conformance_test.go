@@ -108,11 +108,8 @@ func runSurfFamily(t *testing.T, family string) {
 		native[key] = text
 	}
 	versions := []string{"62.0", "67.0"}
-	if family == "async_options" || family == "collections_strings" {
-		versions = nil
-		for major := 50; major <= 68; major++ {
-			versions = append(versions, strconv.Itoa(major)+".0")
-		}
+	if family == "json" || family == "collections_strings" || family == "async_options" {
+		versions = conformanceAPIs50Through68()
 	}
 	if want := len(versions) * len(cases); len(native) != want {
 		t.Fatalf("native rows %d, want %d", len(native), want)

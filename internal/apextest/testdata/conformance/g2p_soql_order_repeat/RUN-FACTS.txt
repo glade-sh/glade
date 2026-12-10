@@ -1,0 +1,18 @@
+2026-12-02 UTC. Developer scratch org. Synchronous saved Apex test.
+
+Source: ../soql_filter_order/project/force-app/main/default/classes/OrderFilterPrefixWindow.cls
+Test: ../soql_filter_order/project/force-app/main/default/classes/OrderFilterPrefixWindowTest.cls
+
+Tooling query confirmed neither original class existed before deployment.
+Both .cls files were deployed byte-for-byte under their original class names.
+The two metadata versions were set to 62.0 and then 67.0. At each version
+the CLI ran OrderFilterPrefixWindowTest synchronously, selected its capture
+method, and extracted the 30 ordered observations from its OUT assertion.
+The test creates its own data and runs without SeeAllData.
+
+The explicit ID and field control results agree with the earlier capture for
+both objects and both windows. For the three-literal Account prefix, the
+original org.tsv:1112,1115,1172,1175 entries follow explicit field order.
+This run's org.tsv:26,29,56,59 entries follow explicit ID order. All 56
+other observations agree. A prior repeat under different class names in
+the same scratch org produced the same four differences.

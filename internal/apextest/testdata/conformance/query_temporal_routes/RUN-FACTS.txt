@@ -1,1 +1,6 @@
 native_complete=true
+
+Follow-up capture: 2026-12-07 UTC, Developer scratch org.
+Added APIs 50.0–61.0, 63.0–66.0, and 68.0 on all four entry routes. Each version had its own copies of the owned Apex and flow components. The trigger acts on the route state of its corresponding class.
+Permission assignment: sf org assign permset --name TemporalQueryAccess
+The follow-up deployment manifest used Metadata API 68.0. Each deployed Flow retained the requested runtime API.

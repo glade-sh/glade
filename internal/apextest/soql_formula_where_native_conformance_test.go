@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -13,6 +14,9 @@ import (
 )
 
 func TestSOQLFormulaWhereNativeConformance(t *testing.T) {
+	const firstAPI, lastAPI = 50, 68
+	const routeCount, caseCount = 2, 40
+	const apiCount = lastAPI - firstAPI + 1
 	const fixture = "testdata/conformance/soql_formula_where"
 	read := func(name string) string {
 		t.Helper()
@@ -25,7 +29,7 @@ func TestSOQLFormulaWhereNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(read("org.tsv")))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 241 {
+	if err != nil || len(rows) != 1+apiCount*routeCount*caseCount {
 		t.Fatalf("incomplete native formula matrix: %d rows, %v", len(rows), err)
 	}
 	want := map[string]map[string]string{}
@@ -39,10 +43,11 @@ func TestSOQLFormulaWhereNativeConformance(t *testing.T) {
 		}
 		want[key][row[2]] = row[3]
 	}
-	if len(want) != 6 {
-		t.Fatal("expected six native API/route pairs")
+	if len(want) != apiCount*routeCount {
+		t.Fatalf("native API/route pairs: got %d, want %d", len(want), apiCount*routeCount)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := strconv.Itoa(version) + ".0"
 		root := t.TempDir()
 		base := "force-app/main/default/"
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -106,7 +111,7 @@ func TestSOQLFormulaWhereNativeConformance(t *testing.T) {
 					nativeRoute = "istest"
 				}
 				var got map[string]string
-				if err := json.Unmarshal([]byte(observed), &got); err != nil || len(got) != 40 || len(want[api+"/"+nativeRoute]) != 40 {
+				if err := json.Unmarshal([]byte(observed), &got); err != nil || len(got) != caseCount || len(want[api+"/"+nativeRoute]) != caseCount {
 					t.Fatalf("incomplete observations: %v %s", err, observed)
 				}
 				for id, expected := range want[api+"/"+nativeRoute] {

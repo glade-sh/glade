@@ -2,8 +2,10 @@ package vm_test
 
 import (
 	"bufio"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -14,7 +16,7 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// guest_user_contract holds native @IsTest observations (API 62.0 and 67.0)
+// guest_user_contract holds native @IsTest observations
 // of a Guest-type profile user reading the User object: describe flags, field
 // flags against a Standard User, and own-row SOQL with per-column access.
 func TestGuestUserContractNativeConformance(t *testing.T) {
@@ -25,6 +27,7 @@ func TestGuestUserContractNativeConformance(t *testing.T) {
 	}
 	defer file.Close()
 	native := map[string]string{}
+	versions := map[string]bool{"62.0": true, "67.0": true}
 	scanner := bufio.NewScanner(file)
 	scanner.Buffer(make([]byte, 1<<20), 1<<20)
 	scanner.Scan()
@@ -33,18 +36,26 @@ func TestGuestUserContractNativeConformance(t *testing.T) {
 		if len(parts) != 3 {
 			t.Fatalf("bad row %q", scanner.Text())
 		}
-		native[parts[0]+"/"+parts[1]] = parts[2]
+		versions[parts[0]] = true
+		key := parts[0] + "/" + parts[1]
+		if _, exists := native[key]; exists {
+			t.Fatalf("duplicate native row %s", key)
+		}
+		native[key] = parts[2]
 	}
-	if len(native) != 4 {
-		t.Fatalf("expected 4 native rows, got %d", len(native))
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	if count := 2 * len(versions); len(native) != count {
+		t.Fatalf("expected %d native rows, got %d", count, len(native))
+	}
+	for _, api := range slices.Sorted(maps.Keys(versions)) {
 		suffix := ""
 		if api == "62.0" {
 			suffix = "62"
 		}
 		t.Run(api, func(t *testing.T) {
-			report := runGuestUserContractProject(t, dir, "GuestUserContract"+suffix)
+			report := runGuestUserContractProject(t, dir, "GuestUserContract"+suffix, api)
 			seen := 0
 			for _, suite := range report.Suites {
 				for _, c := range suite.Cases {
@@ -69,7 +80,7 @@ func TestGuestUserContractNativeConformance(t *testing.T) {
 	}
 }
 
-func runGuestUserContractProject(t *testing.T, dir, class string) testreport.Run {
+func runGuestUserContractProject(t *testing.T, dir, class, api string) testreport.Run {
 	t.Helper()
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
 	root := t.TempDir()
@@ -82,7 +93,11 @@ func runGuestUserContractProject(t *testing.T, dir, class string) testreport.Run
 		if err != nil {
 			t.Fatal(err)
 		}
-		files[filepath.Join("force-app/main/default/classes", name)] = string(body)
+		content := string(body)
+		if strings.HasSuffix(name, ".cls-meta.xml") && api != "62.0" {
+			content = strings.Replace(content, "<apiVersion>67.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>", 1)
+		}
+		files[filepath.Join("force-app/main/default/classes", name)] = content
 	}
 	for name, content := range files {
 		path := filepath.Join(root, name)

@@ -2,6 +2,7 @@ const assert = require("assert");
 const crypto = require("crypto");
 const fs = require("fs");
 const path = require("path");
+const { test } = require("node:test");
 
 const root = path.resolve(__dirname, "..");
 const manifest = require(path.join(root, "package.json"));
@@ -14,6 +15,17 @@ assert.strictEqual(fs.readFileSync(path.join(root, "NOTICE"), "utf8"), "Glade\nC
 assert.strictEqual(manifest.version, "0.0.2");
 assert.strictEqual(lock.version, manifest.version);
 assert.strictEqual(lock.packages[""].version, manifest.version);
+
+test("minimatch is locked to a patched version", () => {
+  const { version } = lock.packages["node_modules/minimatch"];
+  assert.strictEqual(version, manifest.overrides.minimatch);
+  const [major, minor, patch] = version.split(".").map(Number);
+  assert(
+    major > 11 || (major === 11 && (minor > 0 || patch >= 12)),
+    `minimatch must be at least 11.0.12, found ${version}`,
+  );
+});
+
 assert.strictEqual(manifest.homepage, "https://glade.sh/guide/editor");
 assert.deepStrictEqual(manifest.repository, {
   type: "git", url: "https://github.com/glade-sh/glade.git", directory: "contrib/vscode-glade",

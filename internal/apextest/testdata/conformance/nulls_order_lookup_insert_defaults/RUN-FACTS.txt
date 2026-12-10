@@ -1,0 +1,11 @@
+Lookup insert defaults, APIs 50.0–68.0
+
+A Developer scratch org ran Schema.SObjectType.newSObject(null, loadDefaults)
+and inserted each FinanceTransaction and Order as a scalar or a one-record
+list. Both false and true were used for loadDefaults. The Order cases set
+EffectiveDate and Status before insert. Execute Anonymous used the indicated
+API, and the saved tests used that API in ApexClass metadata.
+
+Each row records the loaded field value, the exact DML exception message,
+the status code, and the denied fields. A dash denotes an empty field list.
+The API 62.0 and 67.0 recaptures matched the existing observations.

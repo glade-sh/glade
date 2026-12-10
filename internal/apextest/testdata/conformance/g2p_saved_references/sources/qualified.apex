@@ -1,0 +1,1 @@
+Type result = c.SdPalette.class;

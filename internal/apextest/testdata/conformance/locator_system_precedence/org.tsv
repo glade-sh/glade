@@ -59,3 +59,133 @@ api	route	field	observation
 67.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
 67.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
 67.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+50.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+50.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+50.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+50.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+50.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+50.0	istest	account	ok
+50.0	istest	contact	ok
+50.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+50.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+50.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+51.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+51.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+51.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+51.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+51.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+51.0	istest	account	ok
+51.0	istest	contact	ok
+51.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+51.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+51.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+52.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+52.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+52.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+52.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+52.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+52.0	istest	account	ok
+52.0	istest	contact	ok
+52.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+52.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+52.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+53.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+53.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+53.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+53.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+53.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+53.0	istest	account	ok
+53.0	istest	contact	ok
+53.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+53.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+53.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+54.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+54.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+54.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+54.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+54.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+54.0	istest	account	ok
+54.0	istest	contact	ok
+54.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+54.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+54.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+55.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+55.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+55.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+55.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+55.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+55.0	istest	account	ok
+55.0	istest	contact	ok
+55.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+55.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+55.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+56.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+56.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+56.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+56.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+56.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+56.0	istest	account	ok
+56.0	istest	contact	ok
+56.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+56.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+56.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+57.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+57.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+57.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+57.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+57.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+57.0	istest	account	ok
+57.0	istest	contact	ok
+57.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+57.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+57.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+58.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+58.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+58.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+58.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+58.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+58.0	istest	account	ok
+58.0	istest	contact	ok
+58.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+58.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+58.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+59.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+59.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+59.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+59.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+59.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+59.0	istest	account	ok
+59.0	istest	contact	ok
+59.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+59.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+59.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+60.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+60.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+60.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+60.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+60.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+60.0	istest	account	ok
+60.0	istest	contact	ok
+60.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+60.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+60.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+61.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+61.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+61.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+61.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+61.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+61.0	istest	account	ok
+61.0	istest	contact	ok
+61.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+61.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+61.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap
+68.0	anonymous	account	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+68.0	anonymous	contact	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+68.0	anonymous	count	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+68.0	anonymous	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+68.0	anonymous	missingBind	System.SecurityException: Cannot use SYSTEM_MODE access level in anonymous execution of Apex.
+68.0	istest	account	ok
+68.0	istest	contact	ok
+68.0	istest	count	System.QueryException: use countQuery() for [select count()...] queries
+68.0	istest	invalid	System.QueryException: unexpected token: 'SELECT FROM'
+68.0	istest	missingBind	System.QueryException: Key 'absent' does not exist in the bindMap

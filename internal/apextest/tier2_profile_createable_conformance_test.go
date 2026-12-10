@@ -80,9 +80,14 @@ func tier2ProbeClasses(t *testing.T, path string) map[string]string {
 
 func runTier2SavedProbe(t *testing.T, api string, classes map[string]string, class, method string) ([]string, *testreport.Problem) {
 	t.Helper()
+	return runTier2SavedProbeWithShape(t, api, classes, class, method, `{"edition":"Developer"}`)
+}
+
+func runTier2SavedProbeWithShape(t *testing.T, api string, classes map[string]string, class, method, scratchDefinition string) ([]string, *testreport.Problem) {
+	t.Helper()
 	root := t.TempDir()
 	writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
-	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer"}`)
+	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), scratchDefinition)
 	for name, source := range classes {
 		path := filepath.Join(root, "force-app/main/default/classes", name+".cls")
 		writeFile(t, path, source)

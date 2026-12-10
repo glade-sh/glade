@@ -28,6 +28,12 @@ func runStandardExtUpsertNativeConformance(t *testing.T, family string) {
 		}
 		want[api][name] = row[2]
 	}
+	for _, row := range readStandardExtUpsertRecap(t, family) {
+		api, name := row[0], row[2]
+		if original, ok := want[api][name]; !ok || original != row[3] {
+			t.Errorf("%s/%s: original %q, recap %q", api, name, original, row[3])
+		}
+	}
 	if len(want) != 19 {
 		t.Fatalf("expected 19 API groups, got %d", len(want))
 	}
@@ -74,4 +80,20 @@ func runStandardExtUpsertNativeConformance(t *testing.T, family string) {
 			}
 		})
 	}
+}
+
+// The recap preserves the fixture and permission-set context of each case.
+func readStandardExtUpsertRecap(t *testing.T, fixture string) [][]string {
+	t.Helper()
+	path := filepath.Join("testdata", "native-capture", "standard_ext_upsert", "one_day_recap", "org.tsv")
+	var observations [][]string
+	for _, row := range readReleaseGateTSV(t, path, "fixture,source_api,set,case,observation,comparison") {
+		if row[0] == fixture {
+			if row[5] != "match" {
+				t.Fatalf("unexpected comparison for %s/%s/%s: %q", row[0], row[1], row[3], row[5])
+			}
+			observations = append(observations, row[1:5])
+		}
+	}
+	return observations
 }

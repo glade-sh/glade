@@ -26,7 +26,7 @@ func TestLocaleOrder466NativeConformanceExec(t *testing.T) {
 		return string(raw)
 	}
 	lines := strings.Split(strings.TrimSpace(read("org.tsv")), "\n")
-	if len(lines) != 25 || lines[0] != "locale\tapi\troute\torder" {
+	if len(lines) != 229 || lines[0] != "locale\tapi\troute\torder" {
 		t.Fatal("incomplete native capture")
 	}
 	rows := make(map[string]string)
@@ -43,7 +43,8 @@ func TestLocaleOrder466NativeConformanceExec(t *testing.T) {
 	}
 	source := read("seed.apex") + "\n" + read("query.apex")
 	payload := regexp.MustCompile(`ROAD466ROW:(de_DE|sv_SE|ja_JP|fr_FR|es_ES|en_US):([0-9,]+)`)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, locale := range []string{"de_DE", "sv_SE", "ja_JP", "fr_FR", "es_ES", "en_US"} {
 			t.Run(api+"/"+locale, func(t *testing.T) {
 				root := t.TempDir()

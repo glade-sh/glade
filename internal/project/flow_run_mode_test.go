@@ -4,6 +4,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
 // apextest api68_native flow FLOW-DEPLOY-67-USERMODE rejects UserMode at
@@ -43,20 +45,28 @@ func TestFlowRunModeRejections(t *testing.T) {
 // Rel_EM1–EM3. Older manifests still receive the normal source-floor advisory.
 func TestFlowTransactionModelManifestVersion(t *testing.T) {
 	const file = "Rel_EM1.flow-meta.xml"
+	const prefix = `<Flow><apiVersion>50.0</apiVersion><actionCalls>`
 	for _, tc := range []struct {
 		requested string
 		runtime   string
+		action    string
 		reject    bool
 	}{
-		{"49.0", "50.0", false},
-		{"50.0", "50.0", true},
-		{"v50.0", "50.0", true},
-		{"51.0", "51.0", false},
+		{"49.0", "50.0", "emailSimple", false},
+		{"50.0", "50.0", "emailSimple", true},
+		{"v50.0", "50.0", "emailSimple", true},
+		{"51.0", "51.0", "emailSimple", false},
+		// flow_action_dependency/org.tsv:74-75 and the flow_filtered_* org.tsv
+		// rows record the same manifest 50.0 rejection for Apex actions.
+		{"50.0", "50.0", "apex", true},
+		{"51.0", "51.0", "apex", false},
+		// No capture records other action types; they deploy as before.
+		{"50.0", "50.0", "submit", false},
 	} {
-		t.Run(tc.requested, func(t *testing.T) {
+		t.Run(tc.requested+"/"+tc.action, func(t *testing.T) {
 			p := Project{RequestedSourceAPIVersion: tc.requested, SourceAPIVersion: tc.runtime, FlowFiles: []string{file}}
 			shapes := FlowVersionShapes(p, func(string) ([]byte, error) {
-				return []byte(`<Flow><apiVersion>50.0</apiVersion><actionCalls><flowTransactionModel>CurrentTransaction</flowTransactionModel></actionCalls></Flow>`), nil
+				return []byte(prefix + `<actionType>` + tc.action + `</actionType><flowTransactionModel>CurrentTransaction</flowTransactionModel></actionCalls><start><object>Contact</object><triggerType>RecordAfterSave</triggerType></start></Flow>`), nil
 			})
 			got := FlowVersionRejectionsFromShapes(p, shapes)
 			if !tc.reject {
@@ -66,6 +76,9 @@ func TestFlowTransactionModelManifestVersion(t *testing.T) {
 				return
 			}
 			want := FlowVersionRejection{Code: "GLADEFLOWPROPERTY001", File: file, Message: "Property 'flowTransactionModel' not valid in version 50.0"}
+			if tc.action == "apex" {
+				want.Position = diagnostic.Position{Line: 1, Column: len(prefix) + 1, Offset: len(prefix)}
+			}
 			if len(got) != 1 || got[0] != want {
 				t.Fatalf("rejections = %+v, want %+v", got, want)
 			}

@@ -1,0 +1,22 @@
+{
+  "version": "glade.storage.v1",
+  "objects": [
+    {
+      "name": "Account",
+      "records": [
+        {
+          "id": "001000000000001AAA",
+          "fields": {
+            "Name": { "kind": "string", "string": "Chatter Demo Account" }
+          }
+        },
+        {
+          "id": "001000000000002AAA",
+          "fields": {
+            "Name": { "kind": "string", "string": "Second Chatter Demo Account" }
+          }
+        }
+      ]
+    }
+  ]
+}

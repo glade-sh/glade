@@ -5,3 +5,4 @@ Deployed each saved class with its requested class API and executed observe.apex
 New observations: 153
 Merged org.tsv SHA-256: 037bfe90e48cb34d8916d0ad5b42b3830f81d60bc4b99cb89ceb70134c0545c0
 Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+2026-12-06. Developer scratch org with default setup. Deployed the nine fixture classes at each listed source API. Ran observe.apex through version-matched anonymous Apex, calling the corresponding saved classes. No features or record types were enabled for this capture.

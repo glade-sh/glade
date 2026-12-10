@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -34,14 +35,18 @@ func TestPlatformBatchSuperclassNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(cases) != 7 || len(rows) != 1+2*len(cases) || strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostics" {
+	if err != nil || len(cases) != 7 || len(rows) != 1+(68-50+1)*len(cases) || strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostics" {
 		t.Fatalf("incomplete native matrix: %v", err)
+	}
+	validAPIs := make(map[string]bool)
+	for api := 50; api <= 68; api++ {
+		validAPIs[strconv.Itoa(api)+".0"] = true
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		key := row[0] + "/" + row[1] + "/" + row[2]
 		c := byID[row[2]]
-		if seen[key] || c.name == "" || (row[0] != "62.0" && row[0] != "67.0") || row[1] != "deploy" || (row[3] != "accepted" && row[3] != "rejected") {
+		if seen[key] || c.name == "" || !validAPIs[row[0]] || row[1] != "deploy" || (row[3] != "accepted" && row[3] != "rejected") {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[key] = true

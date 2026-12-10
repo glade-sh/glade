@@ -1,0 +1,18 @@
+Existing Developer scratch capture from 2026-11-26. The enum class used source API 65.0.
+Source 617480ae01aa2efe17b7c19ed553034bf5cae2d6 internal/apextest/testdata/conformance/receiver_diagnostics_r3g3/org.tsv lines 9, 10, 12 and 13.
+Both Tooling request versions rejected the String key. The matching enum key compiled and ran.
+The TSV renders compiled=true and success=true as success. Rejections reproduce the observed compile result.
+The four case bodies are the planned accept and reject controls for APIs 50.0 through 68.0.
+The 2026-12-02 scratch run deployed the saved enum. Its first Tooling request and two retries disconnected.
+It produced no compile results or test-class deployments. The Dev Hub verified deletion.
+Captured saved test rejections at APIs 62.0 through 68.0 are in ../g2p_saved_compilation/org.tsv lines 65 through 71.
+
+The replacement Developer allocation exceeded the one-org rule. No expiry or edition exception was recorded.
+It supplied all four controls at APIs 50.0 through 68.0 on 2026-12-02 UTC with saved enum source API 65.0.
+The anonymous route used Tooling Execute Anonymous GET at each request version.
+The @IsTest route used Metadata API 68.0 check-only deployments with SourceProbe
+set to each source version. Each deployment contained one test class.
+The String key failed at the put token on both routes. The matching enum
+key executed anonymously and its test class compiled at every source version.
+All four earlier rows matched their repeats. Lines 6 through 77 contain the other 72 observations.
+The creating hub verified deletion. On December 4 the two December 2 task-labelled allocations (01:00:38 and 05:01:14 UTC) were both Deleted and absent from ActiveScratchOrg.

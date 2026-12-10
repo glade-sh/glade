@@ -101,3 +101,515 @@ P01	67	istest	OBSERVED	{"size":0,"values":["Existing Customer - Upgrade","Existi
 P01	67	anonymous	OBSERVED	{"size":0,"values":["Existing Customer - Upgrade","Existing Customer - Replacement","Existing Customer - Downgrade","New Customer"]}
 P01	68	istest	OBSERVED	{"size":0,"values":["Existing Customer - Upgrade","Existing Customer - Replacement","Existing Customer - Downgrade","New Customer"]}
 P01	68	anonymous	OBSERVED	{"size":0,"values":["Existing Customer - Upgrade","Existing Customer - Replacement","Existing Customer - Downgrade","New Customer"]}
+V01	50	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	50	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0250","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0250","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0250 : Illegal conversion from void to Object"}]}
+V02	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0250","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0250","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0250 : Illegal conversion from void to Object"}]}
+V03	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0350","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0350","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0350 : Illegal conversion from Object to Integer"}]}
+V03	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0350","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0350","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0350 : Illegal conversion from Object to Integer"}]}
+V04	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0450","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0450","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0450 : Void method must not return a value"}]}
+V04	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0450","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0450","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0450 : Void method must not return a value"}]}
+V05	50	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	50	istest	OBSERVED	{"size":1,"completed":true}
+V06	50	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	50	istest	OBSERVED	{"size":1,"completed":true}
+V07	50	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	50	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0850","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0850","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0850 : Illegal conversion from Object to Integer"}]}
+V08	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0850","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0850","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0850 : Illegal conversion from Object to Integer"}]}
+F01	50	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	50	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	50	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	50	istest	OBSERVED	{"size":0,"ticks":3}
+F03	50	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	50	istest	OBSERVED	{"size":0,"ticks":0}
+F04	50	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	50	istest	OBSERVED	{"size":0,"ticks":5}
+V09	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0950","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0950","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0950 : Illegal conversion from void to Object"}]}
+V09	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0950","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0950","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0950 : Illegal conversion from void to Object"}]}
+V10	50	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	50	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1150","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1150","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1150 : Illegal conversion from Object to String"}]}
+V11	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1150","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1150","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1150 : Illegal conversion from Object to String"}]}
+V12	50	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1250","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1250","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1250 : Illegal conversion from void to Integer"}]}
+V12	50	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1250","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1250","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1250 : Illegal conversion from void to Integer"}]}
+V01	51	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	51	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0251","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0251","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0251 : Illegal conversion from void to Object"}]}
+V02	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0251","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0251","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0251 : Illegal conversion from void to Object"}]}
+V03	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0351","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0351","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0351 : Illegal conversion from Object to Integer"}]}
+V03	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0351","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0351","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0351 : Illegal conversion from Object to Integer"}]}
+V04	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0451","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0451","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0451 : Void method must not return a value"}]}
+V04	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0451","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0451","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0451 : Void method must not return a value"}]}
+V05	51	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	51	istest	OBSERVED	{"size":1,"completed":true}
+V06	51	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	51	istest	OBSERVED	{"size":1,"completed":true}
+V07	51	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	51	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0851","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0851","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0851 : Illegal conversion from Object to Integer"}]}
+V08	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0851","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0851","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0851 : Illegal conversion from Object to Integer"}]}
+F01	51	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	51	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	51	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	51	istest	OBSERVED	{"size":0,"ticks":3}
+F03	51	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	51	istest	OBSERVED	{"size":0,"ticks":0}
+F04	51	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	51	istest	OBSERVED	{"size":0,"ticks":5}
+V09	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0951","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0951","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0951 : Illegal conversion from void to Object"}]}
+V09	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0951","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0951","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0951 : Illegal conversion from void to Object"}]}
+V10	51	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	51	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1151","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1151","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1151 : Illegal conversion from Object to String"}]}
+V11	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1151","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1151","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1151 : Illegal conversion from Object to String"}]}
+V12	51	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1251","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1251","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1251 : Illegal conversion from void to Integer"}]}
+V12	51	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1251","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1251","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1251 : Illegal conversion from void to Integer"}]}
+V01	52	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	52	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0252","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0252","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0252 : Illegal conversion from void to Object"}]}
+V02	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0252","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0252","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0252 : Illegal conversion from void to Object"}]}
+V03	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0352","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0352","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0352 : Illegal conversion from Object to Integer"}]}
+V03	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0352","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0352","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0352 : Illegal conversion from Object to Integer"}]}
+V04	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0452","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0452","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0452 : Void method must not return a value"}]}
+V04	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0452","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0452","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0452 : Void method must not return a value"}]}
+V05	52	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	52	istest	OBSERVED	{"size":1,"completed":true}
+V06	52	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	52	istest	OBSERVED	{"size":1,"completed":true}
+V07	52	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	52	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0852","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0852","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0852 : Illegal conversion from Object to Integer"}]}
+V08	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0852","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0852","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0852 : Illegal conversion from Object to Integer"}]}
+F01	52	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	52	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	52	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	52	istest	OBSERVED	{"size":0,"ticks":3}
+F03	52	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	52	istest	OBSERVED	{"size":0,"ticks":0}
+F04	52	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	52	istest	OBSERVED	{"size":0,"ticks":5}
+V09	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0952","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0952","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0952 : Illegal conversion from void to Object"}]}
+V09	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0952","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0952","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0952 : Illegal conversion from void to Object"}]}
+V10	52	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	52	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1152","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1152","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1152 : Illegal conversion from Object to String"}]}
+V11	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1152","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1152","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1152 : Illegal conversion from Object to String"}]}
+V12	52	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1252","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1252","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1252 : Illegal conversion from void to Integer"}]}
+V12	52	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1252","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1252","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1252 : Illegal conversion from void to Integer"}]}
+V01	53	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	53	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0253","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0253","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0253 : Illegal conversion from void to Object"}]}
+V02	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0253","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0253","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0253 : Illegal conversion from void to Object"}]}
+V03	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0353","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0353","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0353 : Illegal conversion from Object to Integer"}]}
+V03	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0353","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0353","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0353 : Illegal conversion from Object to Integer"}]}
+V04	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0453","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0453","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0453 : Void method must not return a value"}]}
+V04	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0453","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0453","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0453 : Void method must not return a value"}]}
+V05	53	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	53	istest	OBSERVED	{"size":1,"completed":true}
+V06	53	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	53	istest	OBSERVED	{"size":1,"completed":true}
+V07	53	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	53	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0853","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0853","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0853 : Illegal conversion from Object to Integer"}]}
+V08	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0853","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0853","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0853 : Illegal conversion from Object to Integer"}]}
+F01	53	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	53	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	53	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	53	istest	OBSERVED	{"size":0,"ticks":3}
+F03	53	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	53	istest	OBSERVED	{"size":0,"ticks":0}
+F04	53	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	53	istest	OBSERVED	{"size":0,"ticks":5}
+V09	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0953","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0953","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0953 : Illegal conversion from void to Object"}]}
+V09	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0953","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0953","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0953 : Illegal conversion from void to Object"}]}
+V10	53	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	53	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1153","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1153","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1153 : Illegal conversion from Object to String"}]}
+V11	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1153","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1153","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1153 : Illegal conversion from Object to String"}]}
+V12	53	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1253","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1253","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1253 : Illegal conversion from void to Integer"}]}
+V12	53	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1253","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1253","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1253 : Illegal conversion from void to Integer"}]}
+V01	54	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	54	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0254","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0254","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0254 : Illegal conversion from void to Object"}]}
+V02	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0254","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0254","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0254 : Illegal conversion from void to Object"}]}
+V03	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0354","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0354","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0354 : Illegal conversion from Object to Integer"}]}
+V03	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0354","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0354","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0354 : Illegal conversion from Object to Integer"}]}
+V04	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0454","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0454","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0454 : Void method must not return a value"}]}
+V04	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0454","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0454","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0454 : Void method must not return a value"}]}
+V05	54	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	54	istest	OBSERVED	{"size":1,"completed":true}
+V06	54	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	54	istest	OBSERVED	{"size":1,"completed":true}
+V07	54	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	54	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0854","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0854","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0854 : Illegal conversion from Object to Integer"}]}
+V08	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0854","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0854","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0854 : Illegal conversion from Object to Integer"}]}
+F01	54	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	54	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	54	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	54	istest	OBSERVED	{"size":0,"ticks":3}
+F03	54	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	54	istest	OBSERVED	{"size":0,"ticks":0}
+F04	54	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	54	istest	OBSERVED	{"size":0,"ticks":5}
+V09	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0954","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0954","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0954 : Illegal conversion from void to Object"}]}
+V09	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0954","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0954","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0954 : Illegal conversion from void to Object"}]}
+V10	54	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	54	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1154","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1154","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1154 : Illegal conversion from Object to String"}]}
+V11	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1154","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1154","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1154 : Illegal conversion from Object to String"}]}
+V12	54	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1254","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1254","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1254 : Illegal conversion from void to Integer"}]}
+V12	54	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1254","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1254","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1254 : Illegal conversion from void to Integer"}]}
+V01	55	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	55	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0255","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0255","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0255 : Illegal conversion from void to Object"}]}
+V02	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0255","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0255","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0255 : Illegal conversion from void to Object"}]}
+V03	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0355","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0355","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0355 : Illegal conversion from Object to Integer"}]}
+V03	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0355","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0355","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0355 : Illegal conversion from Object to Integer"}]}
+V04	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0455","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0455","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0455 : Void method must not return a value"}]}
+V04	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0455","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0455","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0455 : Void method must not return a value"}]}
+V05	55	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	55	istest	OBSERVED	{"size":1,"completed":true}
+V06	55	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	55	istest	OBSERVED	{"size":1,"completed":true}
+V07	55	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	55	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0855","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0855","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0855 : Illegal conversion from Object to Integer"}]}
+V08	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0855","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0855","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0855 : Illegal conversion from Object to Integer"}]}
+F01	55	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	55	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	55	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	55	istest	OBSERVED	{"size":0,"ticks":3}
+F03	55	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	55	istest	OBSERVED	{"size":0,"ticks":0}
+F04	55	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	55	istest	OBSERVED	{"size":0,"ticks":5}
+V09	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0955","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0955","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0955 : Illegal conversion from void to Object"}]}
+V09	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0955","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0955","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0955 : Illegal conversion from void to Object"}]}
+V10	55	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	55	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1155","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1155","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1155 : Illegal conversion from Object to String"}]}
+V11	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1155","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1155","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1155 : Illegal conversion from Object to String"}]}
+V12	55	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1255","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1255","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1255 : Illegal conversion from void to Integer"}]}
+V12	55	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1255","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1255","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1255 : Illegal conversion from void to Integer"}]}
+V01	56	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	56	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0256","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0256","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0256 : Illegal conversion from void to Object"}]}
+V02	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0256","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0256","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0256 : Illegal conversion from void to Object"}]}
+V03	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0356","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0356","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0356 : Illegal conversion from Object to Integer"}]}
+V03	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0356","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0356","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0356 : Illegal conversion from Object to Integer"}]}
+V04	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0456","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0456","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0456 : Void method must not return a value"}]}
+V04	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0456","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0456","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0456 : Void method must not return a value"}]}
+V05	56	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	56	istest	OBSERVED	{"size":1,"completed":true}
+V06	56	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	56	istest	OBSERVED	{"size":1,"completed":true}
+V07	56	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	56	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0856","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0856","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0856 : Illegal conversion from Object to Integer"}]}
+V08	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0856","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0856","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0856 : Illegal conversion from Object to Integer"}]}
+F01	56	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	56	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	56	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	56	istest	OBSERVED	{"size":0,"ticks":3}
+F03	56	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	56	istest	OBSERVED	{"size":0,"ticks":0}
+F04	56	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	56	istest	OBSERVED	{"size":0,"ticks":5}
+V09	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0956","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0956","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0956 : Illegal conversion from void to Object"}]}
+V09	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0956","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0956","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0956 : Illegal conversion from void to Object"}]}
+V10	56	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	56	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1156","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1156","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1156 : Illegal conversion from Object to String"}]}
+V11	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1156","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1156","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1156 : Illegal conversion from Object to String"}]}
+V12	56	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1256","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1256","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1256 : Illegal conversion from void to Integer"}]}
+V12	56	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1256","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1256","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1256 : Illegal conversion from void to Integer"}]}
+V01	57	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	57	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0257","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0257","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0257 : Illegal conversion from void to Object"}]}
+V02	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0257","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0257","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0257 : Illegal conversion from void to Object"}]}
+V03	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0357","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0357","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0357 : Illegal conversion from Object to Integer"}]}
+V03	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0357","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0357","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0357 : Illegal conversion from Object to Integer"}]}
+V04	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0457","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0457","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0457 : Void method must not return a value"}]}
+V04	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0457","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0457","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0457 : Void method must not return a value"}]}
+V05	57	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	57	istest	OBSERVED	{"size":1,"completed":true}
+V06	57	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	57	istest	OBSERVED	{"size":1,"completed":true}
+V07	57	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	57	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0857","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0857","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0857 : Illegal conversion from Object to Integer"}]}
+V08	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0857","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0857","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0857 : Illegal conversion from Object to Integer"}]}
+F01	57	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	57	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	57	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	57	istest	OBSERVED	{"size":0,"ticks":3}
+F03	57	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	57	istest	OBSERVED	{"size":0,"ticks":0}
+F04	57	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	57	istest	OBSERVED	{"size":0,"ticks":5}
+V09	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0957","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0957","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0957 : Illegal conversion from void to Object"}]}
+V09	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0957","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0957","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0957 : Illegal conversion from void to Object"}]}
+V10	57	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	57	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1157","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1157","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1157 : Illegal conversion from Object to String"}]}
+V11	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1157","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1157","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1157 : Illegal conversion from Object to String"}]}
+V12	57	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1257","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1257","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1257 : Illegal conversion from void to Integer"}]}
+V12	57	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1257","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1257","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1257 : Illegal conversion from void to Integer"}]}
+V01	58	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	58	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0258","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0258","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0258 : Illegal conversion from void to Object"}]}
+V02	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0258","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0258","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0258 : Illegal conversion from void to Object"}]}
+V03	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0358","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0358","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0358 : Illegal conversion from Object to Integer"}]}
+V03	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0358","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0358","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0358 : Illegal conversion from Object to Integer"}]}
+V04	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0458","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0458","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0458 : Void method must not return a value"}]}
+V04	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0458","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0458","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0458 : Void method must not return a value"}]}
+V05	58	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	58	istest	OBSERVED	{"size":1,"completed":true}
+V06	58	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	58	istest	OBSERVED	{"size":1,"completed":true}
+V07	58	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	58	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0858","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0858","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0858 : Illegal conversion from Object to Integer"}]}
+V08	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0858","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0858","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0858 : Illegal conversion from Object to Integer"}]}
+F01	58	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	58	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	58	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	58	istest	OBSERVED	{"size":0,"ticks":3}
+F03	58	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	58	istest	OBSERVED	{"size":0,"ticks":0}
+F04	58	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	58	istest	OBSERVED	{"size":0,"ticks":5}
+V09	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0958","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0958","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0958 : Illegal conversion from void to Object"}]}
+V09	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0958","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0958","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0958 : Illegal conversion from void to Object"}]}
+V10	58	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	58	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1158","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1158","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1158 : Illegal conversion from Object to String"}]}
+V11	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1158","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1158","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1158 : Illegal conversion from Object to String"}]}
+V12	58	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1258","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1258","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1258 : Illegal conversion from void to Integer"}]}
+V12	58	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1258","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1258","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1258 : Illegal conversion from void to Integer"}]}
+V01	59	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	59	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0259","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0259","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0259 : Illegal conversion from void to Object"}]}
+V02	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0259","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0259","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0259 : Illegal conversion from void to Object"}]}
+V03	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0359","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0359","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0359 : Illegal conversion from Object to Integer"}]}
+V03	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0359","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0359","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0359 : Illegal conversion from Object to Integer"}]}
+V04	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0459","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0459","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0459 : Void method must not return a value"}]}
+V04	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0459","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0459","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0459 : Void method must not return a value"}]}
+V05	59	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	59	istest	OBSERVED	{"size":1,"completed":true}
+V06	59	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	59	istest	OBSERVED	{"size":1,"completed":true}
+V07	59	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	59	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0859","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0859","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0859 : Illegal conversion from Object to Integer"}]}
+V08	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0859","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0859","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0859 : Illegal conversion from Object to Integer"}]}
+F01	59	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	59	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	59	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	59	istest	OBSERVED	{"size":0,"ticks":3}
+F03	59	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	59	istest	OBSERVED	{"size":0,"ticks":0}
+F04	59	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	59	istest	OBSERVED	{"size":0,"ticks":5}
+V09	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0959","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0959","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0959 : Illegal conversion from void to Object"}]}
+V09	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0959","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0959","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0959 : Illegal conversion from void to Object"}]}
+V10	59	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	59	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1159","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1159","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1159 : Illegal conversion from Object to String"}]}
+V11	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1159","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1159","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1159 : Illegal conversion from Object to String"}]}
+V12	59	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1259","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1259","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1259 : Illegal conversion from void to Integer"}]}
+V12	59	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1259","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1259","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1259 : Illegal conversion from void to Integer"}]}
+V01	60	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	60	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0260","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0260","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0260 : Illegal conversion from void to Object"}]}
+V02	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0260","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0260","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0260 : Illegal conversion from void to Object"}]}
+V03	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0360","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0360","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0360 : Illegal conversion from Object to Integer"}]}
+V03	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0360","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0360","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0360 : Illegal conversion from Object to Integer"}]}
+V04	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0460","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0460","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0460 : Void method must not return a value"}]}
+V04	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0460","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0460","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0460 : Void method must not return a value"}]}
+V05	60	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	60	istest	OBSERVED	{"size":1,"completed":true}
+V06	60	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	60	istest	OBSERVED	{"size":1,"completed":true}
+V07	60	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	60	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0860","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0860","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0860 : Illegal conversion from Object to Integer"}]}
+V08	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0860","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0860","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0860 : Illegal conversion from Object to Integer"}]}
+F01	60	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	60	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	60	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	60	istest	OBSERVED	{"size":0,"ticks":3}
+F03	60	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	60	istest	OBSERVED	{"size":0,"ticks":0}
+F04	60	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	60	istest	OBSERVED	{"size":0,"ticks":5}
+V09	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0960","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0960","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0960 : Illegal conversion from void to Object"}]}
+V09	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0960","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0960","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0960 : Illegal conversion from void to Object"}]}
+V10	60	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	60	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1160","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1160","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1160 : Illegal conversion from Object to String"}]}
+V11	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1160","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1160","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1160 : Illegal conversion from Object to String"}]}
+V12	60	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1260","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1260","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1260 : Illegal conversion from void to Integer"}]}
+V12	60	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1260","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1260","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1260 : Illegal conversion from void to Integer"}]}
+V01	61	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	61	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0261","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0261","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0261 : Illegal conversion from void to Object"}]}
+V02	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0261","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0261","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0261 : Illegal conversion from void to Object"}]}
+V03	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0361","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0361","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0361 : Illegal conversion from Object to Integer"}]}
+V03	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0361","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0361","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0361 : Illegal conversion from Object to Integer"}]}
+V04	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0461","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0461","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0461 : Void method must not return a value"}]}
+V04	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0461","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0461","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0461 : Void method must not return a value"}]}
+V05	61	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	61	istest	OBSERVED	{"size":1,"completed":true}
+V06	61	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	61	istest	OBSERVED	{"size":1,"completed":true}
+V07	61	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	61	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0861","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0861","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0861 : Illegal conversion from Object to Integer"}]}
+V08	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0861","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0861","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0861 : Illegal conversion from Object to Integer"}]}
+F01	61	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	61	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	61	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	61	istest	OBSERVED	{"size":0,"ticks":3}
+F03	61	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	61	istest	OBSERVED	{"size":0,"ticks":0}
+F04	61	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	61	istest	OBSERVED	{"size":0,"ticks":5}
+V09	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0961","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0961","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0961 : Illegal conversion from void to Object"}]}
+V09	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0961","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0961","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0961 : Illegal conversion from void to Object"}]}
+V10	61	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	61	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1161","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1161","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1161 : Illegal conversion from Object to String"}]}
+V11	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1161","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1161","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1161 : Illegal conversion from Object to String"}]}
+V12	61	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1261","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1261","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1261 : Illegal conversion from void to Integer"}]}
+V12	61	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1261","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1261","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1261 : Illegal conversion from void to Integer"}]}
+V01	63	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	63	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0263","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0263","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0263 : Illegal conversion from void to Object"}]}
+V02	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0263","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0263","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0263 : Illegal conversion from void to Object"}]}
+V03	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0363","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0363","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0363 : Illegal conversion from Object to Integer"}]}
+V03	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0363","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0363","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0363 : Illegal conversion from Object to Integer"}]}
+V04	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0463","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0463","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0463 : Void method must not return a value"}]}
+V04	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0463","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0463","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0463 : Void method must not return a value"}]}
+V05	63	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	63	istest	OBSERVED	{"size":1,"completed":true}
+V06	63	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	63	istest	OBSERVED	{"size":1,"completed":true}
+V07	63	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	63	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0863","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0863","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0863 : Illegal conversion from Object to Integer"}]}
+V08	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0863","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0863","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0863 : Illegal conversion from Object to Integer"}]}
+F01	63	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	63	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	63	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	63	istest	OBSERVED	{"size":0,"ticks":3}
+F03	63	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	63	istest	OBSERVED	{"size":0,"ticks":0}
+F04	63	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	63	istest	OBSERVED	{"size":0,"ticks":5}
+V09	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0963","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0963","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0963 : Illegal conversion from void to Object"}]}
+V09	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0963","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0963","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0963 : Illegal conversion from void to Object"}]}
+V10	63	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	63	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1163","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1163","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1163 : Illegal conversion from Object to String"}]}
+V11	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1163","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1163","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1163 : Illegal conversion from Object to String"}]}
+V12	63	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1263","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1263","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1263 : Illegal conversion from void to Integer"}]}
+V12	63	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1263","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1263","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1263 : Illegal conversion from void to Integer"}]}
+V01	64	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	64	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0264","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0264","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0264 : Illegal conversion from void to Object"}]}
+V02	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0264","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0264","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0264 : Illegal conversion from void to Object"}]}
+V03	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0364","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0364","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0364 : Illegal conversion from Object to Integer"}]}
+V03	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0364","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0364","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0364 : Illegal conversion from Object to Integer"}]}
+V04	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0464","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0464","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0464 : Void method must not return a value"}]}
+V04	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0464","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0464","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0464 : Void method must not return a value"}]}
+V05	64	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	64	istest	OBSERVED	{"size":1,"completed":true}
+V06	64	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	64	istest	OBSERVED	{"size":1,"completed":true}
+V07	64	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	64	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0864","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0864","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0864 : Illegal conversion from Object to Integer"}]}
+V08	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0864","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0864","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0864 : Illegal conversion from Object to Integer"}]}
+F01	64	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	64	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	64	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	64	istest	OBSERVED	{"size":0,"ticks":3}
+F03	64	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	64	istest	OBSERVED	{"size":0,"ticks":0}
+F04	64	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	64	istest	OBSERVED	{"size":0,"ticks":5}
+V09	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0964","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0964","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0964 : Illegal conversion from void to Object"}]}
+V09	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0964","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0964","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0964 : Illegal conversion from void to Object"}]}
+V10	64	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	64	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1164","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1164","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1164 : Illegal conversion from Object to String"}]}
+V11	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1164","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1164","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1164 : Illegal conversion from Object to String"}]}
+V12	64	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1264","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1264","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1264 : Illegal conversion from void to Integer"}]}
+V12	64	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1264","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1264","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1264 : Illegal conversion from void to Integer"}]}
+V01	65	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	65	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0265","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0265","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0265 : Illegal conversion from void to Object"}]}
+V02	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0265","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0265","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0265 : Illegal conversion from void to Object"}]}
+V03	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0365","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0365","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0365 : Illegal conversion from Object to Integer"}]}
+V03	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0365","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0365","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0365 : Illegal conversion from Object to Integer"}]}
+V04	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0465","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0465","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0465 : Void method must not return a value"}]}
+V04	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0465","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0465","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0465 : Void method must not return a value"}]}
+V05	65	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	65	istest	OBSERVED	{"size":1,"completed":true}
+V06	65	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	65	istest	OBSERVED	{"size":1,"completed":true}
+V07	65	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	65	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0865","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0865","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0865 : Illegal conversion from Object to Integer"}]}
+V08	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0865","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0865","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0865 : Illegal conversion from Object to Integer"}]}
+F01	65	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	65	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	65	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	65	istest	OBSERVED	{"size":0,"ticks":3}
+F03	65	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	65	istest	OBSERVED	{"size":0,"ticks":0}
+F04	65	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	65	istest	OBSERVED	{"size":0,"ticks":5}
+V09	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0965","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0965","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0965 : Illegal conversion from void to Object"}]}
+V09	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0965","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0965","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0965 : Illegal conversion from void to Object"}]}
+V10	65	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	65	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1165","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1165","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1165 : Illegal conversion from Object to String"}]}
+V11	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1165","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1165","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1165 : Illegal conversion from Object to String"}]}
+V12	65	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1265","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1265","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1265 : Illegal conversion from void to Integer"}]}
+V12	65	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1265","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1265","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1265 : Illegal conversion from void to Integer"}]}
+V01	66	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V01	66	istest	OBSERVED	{"size":1,"returnedNull":true}
+V02	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0266","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0266","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0266 : Illegal conversion from void to Object"}]}
+V02	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":110,"fullName":"ExpressionProbeV0266","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":110,"fullName":"ExpressionTestV0266","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0266 : Illegal conversion from void to Object"}]}
+V03	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0366","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0366","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0366 : Illegal conversion from Object to Integer"}]}
+V03	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":94,"fullName":"ExpressionProbeV0366","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":94,"fullName":"ExpressionTestV0366","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0366 : Illegal conversion from Object to Integer"}]}
+V04	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0466","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0466","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0466 : Void method must not return a value"}]}
+V04	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":91,"fullName":"ExpressionProbeV0466","lineNumber":1,"problem":"Void method must not return a value"},{"columnNumber":91,"fullName":"ExpressionTestV0466","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0466 : Void method must not return a value"}]}
+V05	66	anonymous	OBSERVED	{"size":1,"completed":true}
+V05	66	istest	OBSERVED	{"size":1,"completed":true}
+V06	66	anonymous	OBSERVED	{"size":1,"completed":true}
+V06	66	istest	OBSERVED	{"size":1,"completed":true}
+V07	66	anonymous	OBSERVED	{"size":1,"returnedNull":true}
+V07	66	istest	OBSERVED	{"size":1,"returnedNull":true}
+V08	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0866","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0866","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0866 : Illegal conversion from Object to Integer"}]}
+V08	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":125,"fullName":"ExpressionProbeV0866","lineNumber":1,"problem":"Illegal conversion from Object to Integer"},{"columnNumber":125,"fullName":"ExpressionTestV0866","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0866 : Illegal conversion from Object to Integer"}]}
+F01	66	anonymous	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F01	66	istest	OBSERVED	{"size":0,"emptyNull":true,"last":"last"}
+F02	66	anonymous	OBSERVED	{"size":0,"ticks":3}
+F02	66	istest	OBSERVED	{"size":0,"ticks":3}
+F03	66	anonymous	OBSERVED	{"size":0,"ticks":0}
+F03	66	istest	OBSERVED	{"size":0,"ticks":0}
+F04	66	anonymous	OBSERVED	{"size":0,"ticks":5}
+F04	66	istest	OBSERVED	{"size":0,"ticks":5}
+V09	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0966","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0966","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0966 : Illegal conversion from void to Object"}]}
+V09	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":113,"fullName":"ExpressionProbeV0966","lineNumber":1,"problem":"Illegal conversion from void to Object"},{"columnNumber":113,"fullName":"ExpressionTestV0966","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV0966 : Illegal conversion from void to Object"}]}
+V10	66	anonymous	OBSERVED	{"size":0,"returnedNull":true}
+V10	66	istest	OBSERVED	{"size":0,"returnedNull":true}
+V11	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1166","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1166","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1166 : Illegal conversion from Object to String"}]}
+V11	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":131,"fullName":"ExpressionProbeV1166","lineNumber":1,"problem":"Illegal conversion from Object to String"},{"columnNumber":131,"fullName":"ExpressionTestV1166","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1166 : Illegal conversion from Object to String"}]}
+V12	66	istest	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1266","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1266","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1266 : Illegal conversion from void to Integer"}]}
+V12	66	anonymous	COMPILE-REJECTED	{"errors":[{"columnNumber":114,"fullName":"ExpressionProbeV1266","lineNumber":1,"problem":"Illegal conversion from void to Integer"},{"columnNumber":114,"fullName":"ExpressionTestV1266","lineNumber":1,"problem":"Dependent class is invalid and needs recompilation:\n Class ExpressionProbeV1266 : Illegal conversion from void to Integer"}]}

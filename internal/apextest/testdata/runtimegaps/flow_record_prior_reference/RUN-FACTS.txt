@@ -1,0 +1,4 @@
+Captured 2026-12-07 in a Developer scratch org at APIs 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+Deployed the Product2 after-save Flow and the two Apex classes embedded in the Go test. The deployment used Metadata API 68.0 with matching source API versions for the Flow and the two classes.
+Each deployment updated the same active Flow. Tooling queries verified the ApexClass versions. The lock retries also checked the active Flow version, including API 50.0.
+Ran the saved comparesAgainstPriorRecord IsTest method. Its assertion passed at each captured source API.

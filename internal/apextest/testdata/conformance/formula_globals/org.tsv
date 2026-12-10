@@ -7,3 +7,71 @@ api	route	id	observation
 66.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
 66.0	istest	ton	{"v":true}
 66.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+50.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+50.0	istest	on	{"v":true}
+50.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+50.0	istest	ton	{"v":true}
+51.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+51.0	istest	on	{"v":true}
+51.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+51.0	istest	ton	{"v":true}
+52.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+52.0	istest	on	{"v":true}
+52.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+52.0	istest	ton	{"v":true}
+53.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+53.0	istest	on	{"v":true}
+53.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+53.0	istest	ton	{"v":true}
+54.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+54.0	istest	on	{"v":true}
+54.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+54.0	istest	ton	{"v":true}
+55.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+55.0	istest	on	{"v":true}
+55.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+55.0	istest	ton	{"v":true}
+56.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+56.0	istest	on	{"v":true}
+56.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+56.0	istest	ton	{"v":true}
+57.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+57.0	istest	on	{"v":true}
+57.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+57.0	istest	ton	{"v":true}
+58.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+58.0	istest	on	{"v":true}
+58.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+58.0	istest	ton	{"v":true}
+59.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+59.0	istest	on	{"v":true}
+59.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+59.0	istest	ton	{"v":true}
+60.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+60.0	istest	on	{"v":true}
+60.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+60.0	istest	ton	{"v":true}
+61.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+61.0	istest	on	{"v":true}
+61.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+61.0	istest	ton	{"v":true}
+63.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+63.0	istest	on	{"v":true}
+63.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+63.0	istest	ton	{"v":true}
+64.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+64.0	istest	on	{"v":true}
+64.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+64.0	istest	ton	{"v":true}
+65.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+65.0	istest	on	{"v":true}
+65.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+65.0	istest	ton	{"v":true}
+67.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+67.0	istest	on	{"v":true}
+67.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+67.0	istest	ton	{"v":true}
+68.0	istest	off	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+68.0	istest	on	{"v":true}
+68.0	istest	toff	{"e":["configure","System.IllegalArgumentException","Formula globals list cannot be null or empty"]}
+68.0	istest	ton	{"v":true}

@@ -103,10 +103,7 @@ func TestCase174DirectUserRecordAccessNative(t *testing.T) {
 			var src strings.Builder
 			fmt.Fprintf(&src, "Id rid='%s';", id)
 			mode := map[string]string{"istest-user": " WITH USER_MODE", "istest-system": " WITH SYSTEM_MODE"}[row[1]]
-			if row[3] != "-" {
-				// The OrderBoundary methods (grant "-") ran the direct query alone.
-				fmt.Fprintf(&src, "List<SObject> rel=Database.query('SELECT UserRecordAccess.HasReadAccess,UserRecordAccess.HasEditAccess,UserRecordAccess.HasDeleteAccess,UserRecordAccess.HasTransferAccess,UserRecordAccess.HasAllAccess,UserRecordAccess.MaxAccessLevel FROM %s WHERE Id=:rid%s');", row[2], mode)
-			}
+			fmt.Fprintf(&src, "List<SObject> rel=Database.query('SELECT UserRecordAccess.HasReadAccess,UserRecordAccess.HasEditAccess,UserRecordAccess.HasDeleteAccess,UserRecordAccess.HasTransferAccess,UserRecordAccess.HasAllAccess,UserRecordAccess.MaxAccessLevel FROM %s WHERE Id=:rid%s');", row[2], mode)
 			fmt.Fprintf(&src, "List<UserRecordAccess> rows=[SELECT %s FROM UserRecordAccess WHERE UserId=:UserInfo.getUserId() AND RecordId=:rid];System.assertEquals(1,rows.size());UserRecordAccess a=rows[0];", strings.Join(fields, ","))
 			for i, field := range fields {
 				literal := fmt.Sprint(want[i])

@@ -44,11 +44,14 @@ func (w *case339DeadlineTransport) currentDeadline() time.Time {
 }
 
 type case339DeadlineBody struct {
-	r         io.Reader
-	w         *case339DeadlineTransport
-	read      int64
-	firstRead chan struct{}
-	firstOnce sync.Once
+	r                 io.Reader
+	w                 *case339DeadlineTransport
+	read              int64
+	freshTailDeadline bool
+	staged            chan struct{}
+	firstRead         chan struct{}
+	firstOnce         sync.Once
+	once              sync.Once
 }
 
 func (b *case339DeadlineBody) Read(p []byte) (int, error) {
@@ -56,11 +59,17 @@ func (b *case339DeadlineBody) Read(p []byte) (int, error) {
 		b.firstOnce.Do(func() { close(b.firstRead) })
 	}
 	d := b.w.currentDeadline()
+	if b.read >= (32<<20)+1 {
+		b.freshTailDeadline = !d.IsZero() && time.Now().Before(d)
+	}
 	if !d.IsZero() && time.Now().After(d) {
 		return 0, os.ErrDeadlineExceeded
 	}
 	n, err := b.r.Read(p)
 	b.read += int64(n)
+	if b.read >= (32<<20)+1 {
+		b.once.Do(func() { close(b.staged) })
+	}
 	return n, err
 }
 func (*case339DeadlineBody) Close() error { return nil }
@@ -120,7 +129,7 @@ func TestCase339ServerBoundsConcurrentBodies(t *testing.T) {
 			}))
 			server.mu.Lock()
 			w := &case339DeadlineTransport{ResponseRecorder: httptest.NewRecorder(), deadline: time.Now().Add(5 * time.Second)}
-			body := &case339DeadlineBody{r: strings.NewReader("synthetic payload"), w: w, firstRead: make(chan struct{})}
+			body := &case339DeadlineBody{r: strings.NewReader("synthetic payload"), w: w, staged: make(chan struct{}), firstRead: make(chan struct{})}
 			req := httptest.NewRequest(http.MethodGet, "/services/apexrest/synthetic/42", nil)
 			req.Body = body
 			if known {
@@ -146,6 +155,42 @@ func TestCase339ServerBoundsConcurrentBodies(t *testing.T) {
 			}
 		})
 	}
+	t.Run("large_body_waits_for_org_lock", func(t *testing.T) {
+		org := testOrg()
+		server := New(&org)
+		server.mu.Lock()
+		w := &case339DeadlineTransport{ResponseRecorder: httptest.NewRecorder()}
+		payload := `{"ignored":"` + strings.Repeat("x", 32<<20) + `","compositeRequest":[]}`
+		body := &case339DeadlineBody{r: strings.NewReader(payload), w: w, staged: make(chan struct{})}
+		req := httptest.NewRequest(http.MethodPost, serverTestDataPath+"/composite", nil)
+		req.Body = body
+		req.ContentLength = -1
+		done := make(chan struct{})
+		go func() { server.ServeHTTP(w, req); close(done) }()
+		select {
+		case <-body.staged:
+		case <-time.After(30 * time.Second):
+			server.mu.Unlock()
+			<-done
+			t.Fatal("prefix was not staged")
+		}
+		time.Sleep(6 * time.Second)
+		server.mu.Unlock()
+		select {
+		case <-done:
+		case <-time.After(30 * time.Second):
+			t.Fatal("request did not finish")
+		}
+		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "compositeRequest is required") {
+			t.Fatalf("ready upload expired while waiting for org lock: %d %s", w.Code, w.Body.String())
+		}
+		if !body.freshTailDeadline {
+			t.Fatal("tail read did not receive a fresh deadline")
+		}
+		if d := w.currentDeadline(); !d.IsZero() {
+			t.Fatalf("deadline retained after response: %v", d)
+		}
+	})
 	t.Run("oversize_body_rejected_before_org_lock", func(t *testing.T) {
 		org := testOrg()
 		server := New(&org)
@@ -153,7 +198,7 @@ func TestCase339ServerBoundsConcurrentBodies(t *testing.T) {
 		server.mu.Lock()
 		w := &case339DeadlineTransport{ResponseRecorder: httptest.NewRecorder()}
 		payload := strings.Repeat("x", int(maxRequestBodyBytes+1))
-		body := &case339DeadlineBody{r: strings.NewReader(payload), w: w}
+		body := &case339DeadlineBody{r: strings.NewReader(payload), w: w, staged: make(chan struct{})}
 		req := httptest.NewRequest(http.MethodPost, serverTestDataPath+"/composite/tree/Account", nil)
 		req.Body = body
 		req.ContentLength = -1

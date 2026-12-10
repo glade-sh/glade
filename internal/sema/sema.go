@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"maps"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -23,12 +24,12 @@ import (
 // SemanticABI identifies the behavior of semantic diagnostics, inference,
 // visibility, and exported types. Any change to those behaviors must bump this
 // value so persisted semantic results fail closed.
-const SemanticABI = "sema-v107"
+const SemanticABI = "sema-v108"
 
 // PlatformABI identifies the built-in Salesforce platform model consumed by
 // semantic analysis. Changes to built-in signatures, aliases, or visibility
 // must bump this value so persisted semantic results fail closed.
-const PlatformABI = "salesforce-platform-v84"
+const PlatformABI = "salesforce-platform-v85"
 
 type Result struct {
 	Project     typesys.ProjectInfo      `json:"project"`
@@ -63,11 +64,13 @@ const (
 )
 
 type Analyzer struct {
+	trackSavedReturns bool
 	// nativeCallTokenRanges moves saved-class "Method does not exist" ranges
 	// to the method token (dependent-class reports only).
 	nativeCallTokenRanges              bool
 	anonymousCommunityCaseDeleteDenied bool
 	anonymousConstructorFieldHidden    func(string, string) bool
+	anonymousPolicyHiddenFields        map[string][]string
 	anonymousEnclosingMethods          map[string][]resolvedMember
 	known                              map[string]TypeReference
 	namedApexReferenceObjects          bool
@@ -195,6 +198,48 @@ func AnalyzeWithOptions(index typesys.Index, opts AnalyzeOptions) (result Result
 	return analyzer.analyzeWithOptions(index, opts, &recorder)
 }
 
+// SavedClassDiagnostics compares a rejected call's resolved overload with the
+// same overload in the previous index when a project is reloaded.
+func SavedClassDiagnostics(index typesys.Index, previous *typesys.Index, opts AnalyzeOptions) ([]diagnostic.Diagnostic, map[diagnostic.SourceMethod]bool) {
+	a := NewAnalyzer()
+	a.trackSavedReturns = true
+	diagnostics := a.AnalyzeWithOptions(index, opts).Diagnostics
+	if previous == nil || len(diagnostics) == 0 {
+		return diagnostics, nil
+	}
+	before := semaLazyView{index: *previous}
+	after := semaLazyView{state: a.typeMemberState, index: index}
+	var changed map[diagnostic.SourceMethod]bool
+	for _, diag := range diagnostics {
+		method := diag.ReturnValueMethod
+		if method.Owner == "" {
+			continue
+		}
+		oldType := savedStaticReturnType(before.get(), method)
+		newType := savedStaticReturnType(after.get(), method)
+		if oldType != "" && newType != "" && !strings.EqualFold(oldType, newType) {
+			if changed == nil {
+				changed = make(map[diagnostic.SourceMethod]bool)
+			}
+			changed[method] = true
+		}
+	}
+	return diagnostics, changed
+}
+
+func savedStaticReturnType(model *semaTypeMemberView, method diagnostic.SourceMethod) string {
+	owner, ok := model.lookup(normalizeName(method.Owner))
+	if !ok {
+		return ""
+	}
+	for _, member := range owner.methods[normalizeName(method.Name)] {
+		if hasModifier(member.Modifiers, "static") && methodSignatureKey(member) == method.Signature {
+			return member.Type
+		}
+	}
+	return ""
+}
+
 // SetNativeCallTokenRanges makes saved-class "Method does not exist or
 // incorrect signature" diagnostics point at the method token.
 func (a *Analyzer) SetNativeCallTokenRanges(on bool) { a.nativeCallTokenRanges = on }
@@ -263,14 +308,15 @@ func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, re
 	}
 
 	if opts.Diagnostics {
-		result.Diagnostics = append(result.Diagnostics, sourceAPIVersionDiagnostics(index)...)
+		result.Diagnostics = append(result.Diagnostics, sourceAPIVersionDiagnostics(index, a.sources)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkTriggers(index)...)
 		typeMemberState := buildSemaTypeMemberState(index, recorder, a.sources)
 		typeMemberState.anonymousEnclosingMethods = a.anonymousEnclosingMethods
 		a.typeMemberState = typeMemberState
 		result.Diagnostics = append(result.Diagnostics, a.checkDeclarationContracts(index, typeMemberState)...)
 		typeMemberView := typeMemberState.view()
-		result.Diagnostics = append(result.Diagnostics, a.checkMemberTypes(index, typeMemberView)...)
+		memberTypes := a.checkMemberTypes(index, typeMemberView)
+		result.Diagnostics = append(result.Diagnostics, memberTypes...)
 		result.Diagnostics = append(result.Diagnostics, a.checkSourceTypeContracts(index)...)
 		result.Diagnostics = append(result.Diagnostics, checkCustomExceptionNames(index, typeMemberView)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkMethodParameters(index, typeMemberView)...)
@@ -278,12 +324,23 @@ func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, re
 		result.Diagnostics = append(result.Diagnostics, checkAnnotationCatalog(index)...)
 		result.Diagnostics = append(result.Diagnostics, checkAnnotationContracts(index, a.sources)...)
 		result.Diagnostics = append(result.Diagnostics, checkWebExposureContracts(index)...)
+		var bodyDiagnostics []diagnostic.Diagnostic
 		if incr != nil {
-			result.Diagnostics = append(result.Diagnostics, a.checkMethodBodiesIncremental(index, typeMemberView, recorder, incr)...)
+			bodyDiagnostics = a.checkMethodBodiesIncremental(index, typeMemberView, recorder, incr)
 			incr.armLaterPasses(typeMemberState)
 		} else {
-			result.Diagnostics = append(result.Diagnostics, a.checkMethodBodiesWithView(index, typeMemberView, recorder)...)
+			bodyDiagnostics = a.checkMethodBodiesWithView(index, typeMemberView, recorder)
 		}
+		for _, d := range memberTypes {
+			// Deployment rejects the missing callback in the declaration
+			// before checking the class's method bodies (g2p_fls).
+			if d.Code == "GLADESEMA006" && strings.EqualFold(d.NativeMessage, "Invalid type: "+databaseDMLAsyncCallbackType) {
+				bodyDiagnostics = slices.DeleteFunc(bodyDiagnostics, func(body diagnostic.Diagnostic) bool {
+					return body.File == d.File && body.Severity == diagnostic.Error
+				})
+			}
+		}
+		result.Diagnostics = append(result.Diagnostics, bodyDiagnostics...)
 		result.Diagnostics = append(result.Diagnostics, a.checkImplicitDefaultConstructors(index, typeMemberView)...)
 		result.Diagnostics = append(result.Diagnostics, a.checkTriggerBodiesWithView(index, typeMemberView, recorder)...)
 		if !opts.SuppressPerformanceDiagnostics {
@@ -302,6 +359,20 @@ func (a *Analyzer) analyzeInContext(index typesys.Index, opts AnalyzeOptions, re
 		result.Diagnostics = nativeLifecycleDiagnostics(index, result.Diagnostics, typeMemberState, a.sources)
 		if indexHasSourceBackedDependency(index) {
 			result.Diagnostics = downgradeSourceDependencySemanticDiagnostics(index, result.Diagnostics, a, typeMemberView)
+		}
+		positionedRetirement := func(d diagnostic.Diagnostic) bool {
+			return d.Code == retiringClassAPIVersionCode && d.HasNativeTokenRange
+		}
+		if slices.ContainsFunc(result.Diagnostics, positionedRetirement) && result.HasErrors() {
+			failed := make(map[string]bool)
+			for _, d := range result.Diagnostics {
+				if d.Severity == diagnostic.Error {
+					failed[d.File] = true
+				}
+			}
+			result.Diagnostics = slices.DeleteFunc(result.Diagnostics, func(d diagnostic.Diagnostic) bool {
+				return positionedRetirement(d) && failed[d.File]
+			})
 		}
 	}
 
@@ -347,6 +418,9 @@ func (a *Analyzer) prepareAnalysisContext(index typesys.Index, opts AnalyzeOptio
 	var perf *perfRecorder
 	if len(recorder) > 0 {
 		perf = recorder[0]
+	}
+	if opts.CapturedSource == nil {
+		opts.CapturedSource = index.CapturedSource()
 	}
 	a.sources = newSemaSourcesWithCaptured(opts.BuildArtifacts, opts.CapturedSource, perf)
 	a.typeMemberState = nil
@@ -774,6 +848,17 @@ func semaTypeKey(namespace, name string) string {
 		return normalizeName(name)
 	}
 	return normalizeName(namespace + "." + name)
+}
+
+// DeploymentDiagnostics returns the messages of the selected deployment. The
+// API 19 warning is emitted only when the compilation succeeds.
+func (r Result) DeploymentDiagnostics() []diagnostic.Diagnostic {
+	if !r.HasErrors() {
+		return r.Diagnostics
+	}
+	return slices.DeleteFunc(slices.Clone(r.Diagnostics), func(d diagnostic.Diagnostic) bool {
+		return d.Code == retiringClassAPIVersionCode
+	})
 }
 
 func (r Result) HasErrors() bool {
@@ -1389,19 +1474,27 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 	}
 	scopeStart, scopeEnd := blockBoundsAt(body, match[2])
 	visibleStart := semaLocalVisibleStart(body, match[1]-1, match[5])
+	visibility := ""
+	if member.IsTest && body[match[1]-1] == ';' {
+		visibility = semaCommerceContractVisibilityMessage(typ, member, typeName, model)
+	}
 	for _, ref := range extractTypeNames(typeName) {
-		if !semaTypeReferenceKnownAtVersion(a, model, typ.Name, ref, typ.EffectiveAPIVersion) {
+		if visibility != "" || !semaTypeReferenceKnownAtVersion(a, model, typ.Name, ref, typ.EffectiveAPIVersion) {
 			message := fmt.Sprintf("%s %q declares local %q with unknown type %q", member.Kind, member.Name, name, ref)
 			if semaFormulaEvalQualifiedType(ref) || storage.IsReferenceOnlyStandardObject(ref) {
 				message = "Invalid type: " + ref
 			}
 			// Native (namespace_anonymous_owner a28): an unknown local type is
 			// "Invalid type: <spelling>" on the named route as well.
+			native := "Invalid type: " + ref
+			if visibility != "" {
+				message, native = visibility, visibility
+			}
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{
 				Severity:      diagnostic.Error,
 				Code:          "GLADESEMA006",
 				Message:       message,
-				NativeMessage: "Invalid type: " + ref,
+				NativeMessage: native,
 				File:          typ.File,
 				Range:         semaRange(source, bodyOffset+match[2], bodyOffset+match[3]),
 			})
@@ -1412,9 +1505,14 @@ func (a *Analyzer) collectSemaLocalDecl(typ typesys.TypeSymbol, member typesys.M
 		value := trimSemaArg(body, match[1], semaLocalInitializerEnd(body, match[1]))
 		bindings := scopes.flatAtCopy(value.start)
 		valueType := semaResolveConstructedExpressionType(model, typ.Name, value.text, bindings)
-		paymentResponse := semaPaymentFlowResponseAssignment(typ, model, resolvedTypeName, valueType) &&
-			(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) || semaReceiverExprResolvesFieldPath(value.text, bindings, model))
-		if valueType != "" && valueType != "null" && !paymentResponse && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
+		if base, _ := semaGenericBaseAndArgs(resolvedTypeName); valueType == "Object" && strings.EqualFold(base, "List") && strings.Contains(value.text, "?") {
+			if expr, err := vm.CompileSOQLBindExpression(value.text); err == nil && a.semaConditionalDatabaseQuery(resolvedTypeName, expr, newIRSemaScope(bindings), model, typ) {
+				valueType = resolvedTypeName
+			}
+		}
+		paymentAssignment := semaPaymentFlowInterfaceAssignment(typ, member, model, resolvedTypeName, valueType) &&
+			(simpleIdentifierPattern.MatchString(strings.TrimSpace(value.text)) || strings.EqualFold(resolvedTypeName, "commercepayments.GatewayResponse") && semaReceiverExprResolvesFieldPath(value.text, bindings, model))
+		if valueType != "" && valueType != "null" && !paymentAssignment && !semaAssignableToType(resolvedTypeName, valueType, model) && !semaSOQLSingletonAssignable(resolvedTypeName, valueType, value.text, model) && !semaChildRelationshipSingletonAssignable(resolvedTypeName, valueType, value.text, bindings, model) {
 			message := fmt.Sprintf("%s %q initializes %s local %q with %s", member.Kind, member.Name, typeName, name, valueType)
 			code := "GLADESEMA018"
 			message = semaRelationshipAssignmentMessage(resolvedTypeName, valueType, value.text, bindings, model, message)

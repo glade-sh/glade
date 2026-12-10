@@ -8,12 +8,30 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/testreport"
 )
 
 // The original native collector recorded method outcomes from whole-class runs.
 // A separate capture records the complete Administrator permission inventory.
-func TestGridH3SavedOutcomeNativeConformance(t *testing.T) {
+func TestGridH3SavedOutcomeNativeConformanceAPIThrough54(t *testing.T) {
+	runGridH3SavedOutcome(t, apexversion.Range{Until: 55})
+}
+
+func TestGridH3SavedOutcomeNativeConformanceAPI55To59(t *testing.T) {
+	runGridH3SavedOutcome(t, apexversion.Range{Since: 55, Until: 60})
+}
+
+func TestGridH3SavedOutcomeNativeConformanceAPI60To64(t *testing.T) {
+	runGridH3SavedOutcome(t, apexversion.Range{Since: 60, Until: 65})
+}
+
+func TestGridH3SavedOutcomeNativeConformanceAPI65AndLater(t *testing.T) {
+	runGridH3SavedOutcome(t, apexversion.Range{Since: 65})
+}
+
+func runGridH3SavedOutcome(t *testing.T, versions apexversion.Range) {
+	t.Helper()
 	const dir = "testdata/conformance/grid_h3_open"
 	const permissionProbe = "fixture-418450f2cfca9a7d1a7d"
 	type selection struct{ class, method string }
@@ -69,6 +87,12 @@ func TestGridH3SavedOutcomeNativeConformance(t *testing.T) {
 		wantByAPI[api] = anonymousInventories[api]
 	}
 	for _, api := range apis {
+		if _, ok := apexversion.Major(api); !ok {
+			t.Fatalf("invalid captured source API %q", api)
+		}
+		if !versions.Allows(api) {
+			continue
+		}
 		t.Run(api, func(t *testing.T) {
 			root := gridH3ProjectAtAPI(t, dir, api)
 			index := loadTestIndex(t, root)

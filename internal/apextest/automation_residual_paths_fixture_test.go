@@ -103,10 +103,11 @@ func newAutomationResidualRun(t *testing.T, api, actionAPI string, assignFields 
 		}
 		version := api
 		switch {
-		// The deployment manifest must admit the Flow properties. Only
-		// the Apex callers vary independently of the Flow and its actions.
-		case name == "sfdx-project.json", strings.HasSuffix(name, ".flow-meta.xml"),
-			entry.Name() == "ResidualThrow.cls-meta.xml", entry.Name() == "ResidualCallout.cls-meta.xml":
+		case name == "sfdx-project.json",
+			strings.HasSuffix(name, ".flow-meta.xml"),
+			entry.Name() == "ResidualThrow.cls-meta.xml",
+			entry.Name() == "ResidualCallout.cls-meta.xml":
+			// The capture deploys the Flows and invocable classes at actionAPI.
 			version = actionAPI
 		}
 		writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", version))
@@ -205,7 +206,7 @@ func runAutomationResidualRows(t *testing.T, methods ...string) {
 		want[method] = true
 	}
 	rows := automationResidualRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			anonymous, named := newAutomationResidualFixtureRun(t, api)
 			seen := map[string]bool{}

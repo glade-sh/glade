@@ -23,3 +23,207 @@ api	route	case	http	result	fields
 67.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
 67.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
 67.0	rest	account_valid_control	201	SUCCESS	
+50.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+50.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+50.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+50.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+50.0	rest	account_valid	201	SUCCESS	
+50.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+50.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+50.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+50.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+50.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+50.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+50.0	rest	account_valid_control	201	SUCCESS	
+51.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+51.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+51.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+51.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+51.0	rest	account_valid	201	SUCCESS	
+51.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+51.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+51.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+51.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+51.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+51.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+51.0	rest	account_valid_control	201	SUCCESS	
+52.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+52.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+52.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+52.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+52.0	rest	account_valid	201	SUCCESS	
+52.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+52.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+52.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+52.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+52.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+52.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+52.0	rest	account_valid_control	201	SUCCESS	
+53.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+53.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+53.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+53.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+53.0	rest	account_valid	201	SUCCESS	
+53.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+53.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+53.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+53.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+53.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+53.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+53.0	rest	account_valid_control	201	SUCCESS	
+54.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+54.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+54.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+54.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+54.0	rest	account_valid	201	SUCCESS	
+54.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+54.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+54.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+54.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+54.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+54.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+54.0	rest	account_valid_control	201	SUCCESS	
+55.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+55.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+55.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+55.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+55.0	rest	account_valid	201	SUCCESS	
+55.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+55.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+55.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+55.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+55.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+55.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+55.0	rest	account_valid_control	201	SUCCESS	
+56.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+56.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+56.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+56.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+56.0	rest	account_valid	201	SUCCESS	
+56.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+56.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+56.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+56.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+56.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+56.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+56.0	rest	account_valid_control	201	SUCCESS	
+57.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+57.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+57.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+57.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+57.0	rest	account_valid	201	SUCCESS	
+57.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+57.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+57.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+57.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+57.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+57.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+57.0	rest	account_valid_control	201	SUCCESS	
+58.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+58.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+58.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+58.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+58.0	rest	account_valid	201	SUCCESS	
+58.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+58.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+58.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+58.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+58.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+58.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+58.0	rest	account_valid_control	201	SUCCESS	
+59.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+59.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+59.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+59.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+59.0	rest	account_valid	201	SUCCESS	
+59.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+59.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+59.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+59.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+59.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+59.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+59.0	rest	account_valid_control	201	SUCCESS	
+60.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+60.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+60.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+60.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+60.0	rest	account_valid	201	SUCCESS	
+60.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+60.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+60.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+60.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+60.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+60.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+60.0	rest	account_valid_control	201	SUCCESS	
+61.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+61.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+61.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+61.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+61.0	rest	account_valid	201	SUCCESS	
+61.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+61.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+61.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+61.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+61.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+61.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+61.0	rest	account_valid_control	201	SUCCESS	
+63.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+63.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+63.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+63.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+63.0	rest	account_valid	201	SUCCESS	
+63.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+63.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+63.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+63.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+63.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+63.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+63.0	rest	account_valid_control	201	SUCCESS	
+64.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+64.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+64.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+64.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+64.0	rest	account_valid	201	SUCCESS	
+64.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+64.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+64.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+64.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+64.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+64.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+64.0	rest	account_valid_control	201	SUCCESS	
+65.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+65.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+65.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+65.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+65.0	rest	account_valid	201	SUCCESS	
+65.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+65.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+65.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+65.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+65.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+65.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+65.0	rest	account_valid_control	201	SUCCESS	
+66.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+66.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+66.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+66.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+66.0	rest	account_valid	201	SUCCESS	
+66.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+66.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+66.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+66.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+66.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+66.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+66.0	rest	account_valid_control	201	SUCCESS	
+68.0	rest	account_unmatched	400	REQUIRED_FIELD_MISSING	LastName
+68.0	rest	account_phone	400	REQUIRED_FIELD_MISSING	LastName
+68.0	rest	account_same_type	400	REQUIRED_FIELD_MISSING	LastName
+68.0	rest	account_explicit_type	400	INVALID_FIELD_FOR_INSERT_UPDATE	LastName
+68.0	rest	account_valid	201	SUCCESS	
+68.0	rest	user_reject	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+68.0	rest	user_unmatched	400	INVALID_FIELD_FOR_INSERT_UPDATE	Name
+68.0	rest	user_without_name	400	FIELD_CUSTOM_VALIDATION_EXCEPTION	
+68.0	rest	account_description	400	REQUIRED_FIELD_MISSING	LastName
+68.0	rest	account_decision	400	REQUIRED_FIELD_MISSING	LastName
+68.0	rest	account_unmatched_control	400	REQUIRED_FIELD_MISSING	LastName
+68.0	rest	account_valid_control	201	SUCCESS	

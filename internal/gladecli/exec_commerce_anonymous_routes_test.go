@@ -4,6 +4,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -33,13 +34,22 @@ func TestExecCommerceAnonymousRoutesMatchNativeRows(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		checked := 0
+		remaining := map[string]bool{"62.0": true, "67.0": true}
+		if fixture == "commerce_cart_custom_fields" || fixture == "commerce_cartutil_anonymous" || fixture == "commerce_inventory_request_getters" {
+			for api := 50; api <= 68; api++ {
+				remaining[strconv.Itoa(api)+".0"] = true
+			}
+		}
 		for _, row := range strings.Split(strings.TrimSpace(string(table)), "\n")[1:] {
 			cols := strings.Split(row, "\t")
 			if len(cols) < 9 || cols[2] != "anonymous" {
 				continue
 			}
 			api, want := cols[1], strings.ReplaceAll(cols[5], "&#124;", "|")
+			if !remaining[api] {
+				t.Fatalf("%s: unexpected or repeated anonymous API %s", fixture, api)
+			}
+			delete(remaining, api)
 			t.Run(fixture+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -67,10 +77,9 @@ func TestExecCommerceAnonymousRoutesMatchNativeRows(t *testing.T) {
 					t.Fatalf("NATIVE %s/org.tsv %s anonymous: want %q; Glade ok=%v %s", fixture, api, want, ok, output)
 				}
 			})
-			checked++
 		}
-		if checked != 2 {
-			t.Fatalf("%s: %d anonymous rows", fixture, checked)
+		if len(remaining) != 0 {
+			t.Fatalf("%s: missing anonymous APIs %v", fixture, remaining)
 		}
 	}
 }

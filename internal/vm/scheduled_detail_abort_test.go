@@ -146,3 +146,43 @@ func TestScheduledDetailReleaseJournalRollbackRestoresBothRows(t *testing.T) {
 		t.Fatal("journal rollback did not restore the job detail")
 	}
 }
+
+func TestWaitingScheduledJobResolvesStoredDetailID(t *testing.T) {
+	const name = "waiting detail"
+	const short storage.ID = "08e000000000001"
+	long := storage.ID(storage.ID18(string(short)))
+	for _, tc := range []struct {
+		name      string
+		reference storage.ID
+		detail    storage.ID
+	}{
+		{"short detail", long, short},
+		{"long detail", short, long},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := storage.NewOrgState()
+			const triggerID storage.ID = "08e000000000002"
+			org.Objects["CronTrigger"] = storage.ObjectState{Records: map[storage.ID]storage.Record{
+				triggerID: {ID: triggerID, Fields: map[string]storage.Value{
+					"State":           storage.StringValue("WAITING"),
+					"CronJobDetailId": storage.IDValue(tc.reference),
+				}},
+			}}
+			details := map[storage.ID]storage.Record{
+				tc.detail: {ID: tc.detail, Fields: map[string]storage.Value{"Name": storage.StringValue(name)}},
+			}
+			org.Objects["CronJobDetail"] = storage.ObjectState{Records: details}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			if !machine.hasWaitingScheduledJob(name) {
+				t.Fatal("waiting job was not found through its stored detail")
+			}
+			details[tc.reference] = storage.Record{ID: tc.reference, Fields: map[string]storage.Value{
+				"Name": storage.StringValue("other detail"),
+			}}
+			if machine.hasWaitingScheduledJob(name) || !machine.hasWaitingScheduledJob("other detail") {
+				t.Fatal("waiting job resolved to the alternate spelling despite an exact match")
+			}
+		})
+	}
+}

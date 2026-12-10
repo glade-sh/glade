@@ -578,6 +578,46 @@ state, and any Apex controller arguments the component passes through.
 For persistent local data loops, seed a database separately with `glade db seed`
 and use the local API or test commands that target that database.
 
+## CMS topic fixtures
+
+Local Lightning Apex can replay the six-argument
+`ConnectApi.ManagedContent.getManagedContentByTopics` overload at controller
+source API versions 50.0–68.0. Add a JSON fixture path to `connectApiFixtures`
+in the project's [`.glade/services.yml` configuration](ENTERPRISE_WORKFLOWS.md#connectapi-fixtures-in-local-browser-preview).
+The arguments are the community ID, ordered topic list, page number, page size,
+language, and content type. Use separate entries for each language or page you
+want to preview. An explicit `null` and an empty list `[]` match separately.
+
+```json
+[
+  {
+    "id": "garden-bulletin",
+    "signature": "ConnectApi.ManagedContent.getManagedContentByTopics(String, List<String>, Integer, Integer, String, String)",
+    "args": [null, ["Garden"], 0, 3, "en_US", "Bulletin"],
+    "result": {
+      "total": 1,
+      "items": [
+        {
+          "managedContentId": "bulletin-one",
+          "language": "en_US",
+          "contentUrlName": "rain-garden",
+          "contentNodes": {
+            "title": {"nodeType": "Text", "value": "Rain garden"},
+            "excerpt": {"nodeType": "RichText", "value": "&lt;p&gt;Water slowly.&lt;/p&gt;"},
+            "bannerImage": {"nodeType": "Media", "url": "/media/garden.png"}
+          }
+        }
+      ]
+    }
+  }
+]
+```
+
+Use `"result": {"total": 0, "items": []}` for an empty collection or an
+`error` string for a configured exception. An unmatched topic call follows
+the usual local runtime path. Response edits take effect on the next request.
+Remove the corresponding entry in `services.yml` when removing a fixture file.
+
 ## Diagnostics
 
 Known unsupported or approximate behavior returns stable `GLADELWC` diagnostics

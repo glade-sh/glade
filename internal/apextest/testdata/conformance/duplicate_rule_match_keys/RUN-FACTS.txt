@@ -5,3 +5,10 @@ row value: {"rule","stored","candidate","find"}; find is "1@<confidence>" when t
 rules: cases.json; C1 rules are NullNotAllowed custom rules (C1 K10 varies the Description field for the name probes, so only its company probes compare a rule field); B2 rows run the builtin Standard_Contact_Match_Rule_v1_1 and Standard_Lead_Match_Rule_v1_0
 ids: C1.<rule>.<probe> and B2.<panel>.<pair index>; no record, org or user id, username or alias is stored
 holdouts: the holdout probes of both captures are not included
+
+API coverage follow-up (2026-12-06)
+apis: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+setup: one Developer Edition scratch org. B2 used the standard Contact and Lead duplicate rules. C1 used one active custom duplicate rule per probed object.
+routes: versioned Tooling API anonymous Apex and @IsTest with two repeats per route. Read back each probe and test class version.
+results: 359 cases and 24,412 new observations. Every verdict and confidence agrees with the original captures.
+cleanup: scratch org deletion verified on the Dev Hub and in the local org list

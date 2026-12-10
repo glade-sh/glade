@@ -3,6 +3,7 @@ package gladecli
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -13,6 +14,7 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/gladehome"
 	"github.com/glade-sh/glade/internal/packageartifact"
 )
 
@@ -42,6 +44,15 @@ func TestCommandJSONUsageErrorKeepsLiteralFlagValues(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestDataWeaveToolchainEngineFlagPreservesJSONOnMissingValue(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := Run(t.Context(), []string{"toolchain", "install", "dataweave", "--engine-from", "--json"}, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("exit=%d, want 2; stdout=%s stderr=%s", code, &stdout, &stderr)
+	}
+	requireJSONDiagnostic(t, requireCommandJSON(t, stdout.Bytes(), "toolchain", code), "--engine-from requires a value")
 }
 
 func TestCommandJSONCanceledExecReportsJSON(t *testing.T) {
@@ -234,30 +245,42 @@ func TestCommandJSONHelpKeepsLiteralFlagValue(t *testing.T) {
 	requireCommandJSON(t, stdout.Bytes(), "editor", 0)
 }
 
-// An unsupported command refuses before any flag parse, so it reads the JSON
-// option after its name itself. After "--" the option is a value.
-func TestCommandJSONUnsupportedCommandReadsTrailingOption(t *testing.T) {
+// Commands that fail at runtime still honor the JSON option. After "--" the
+// token is a literal argument and cannot select JSON output.
+func TestCommandJSONRuntimeErrorsReadTrailingOption(t *testing.T) {
 	t.Chdir(t.TempDir())
 	t.Setenv("GLADE_HOME", t.TempDir())
 	for _, tc := range []struct {
-		args    []string
-		command string
+		args            []string
+		command         string
+		literalExitCode int
+		statusJSON      bool
 	}{
-		{[]string{"toolchain", "install", "dataweave", "--json"}, "toolchain"},
-		{[]string{"toolchain", "status", "dataweave", "-j"}, "toolchain"},
-		{[]string{"inspect", "performance", "--json"}, "inspect"},
+		{[]string{"toolchain", "install", "dataweave", "--json"}, "toolchain", 2, false},
+		{[]string{"toolchain", "status", "dataweave", "-j"}, "toolchain", 2, true},
+		{[]string{"inspect", "performance", "--json"}, "inspect", 1, false},
 	} {
 		var stdout, stderr bytes.Buffer
 		if code := Run(t.Context(), tc.args, &stdout, &stderr); code != 1 {
 			t.Fatalf("args=%v exit=%d, want 1; stdout=%s stderr=%s", tc.args, code, &stdout, &stderr)
 		}
-		requireCommandJSON(t, stdout.Bytes(), tc.command, 1)
+		if tc.statusJSON {
+			var status gladehome.DataWeaveToolchainStatus
+			if err := json.Unmarshal(stdout.Bytes(), &status); err != nil {
+				t.Fatalf("args=%v status JSON: %v; stdout=%s", tc.args, err, &stdout)
+			}
+			if status.OK || !strings.Contains(status.Detail, gladehome.ErrDataWeaveToolchainMissing.Error()) {
+				t.Fatalf("args=%v expected missing toolchain status; got %+v", tc.args, status)
+			}
+		} else {
+			requireCommandJSON(t, stdout.Bytes(), tc.command, 1)
+		}
 
 		literal := append(slices.Clone(tc.args[:len(tc.args)-1]), "--", "--json")
 		stdout.Reset()
 		stderr.Reset()
-		if code := Run(t.Context(), literal, &stdout, &stderr); code != 1 || stdout.Len() != 0 {
-			t.Fatalf("args=%v exit=%d stdout=%q, want exit 1 and text mode", literal, code, &stdout)
+		if code := Run(t.Context(), literal, &stdout, &stderr); code != tc.literalExitCode || stdout.Len() != 0 {
+			t.Fatalf("args=%v exit=%d stdout=%q, want exit %d and text mode", literal, code, &stdout, tc.literalExitCode)
 		}
 	}
 }

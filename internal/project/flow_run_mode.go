@@ -11,6 +11,7 @@ import (
 	"sync"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
 // flowShapeCache maps a Flow file's content hash to its parsed shape, so
@@ -32,17 +33,41 @@ func flowShapeForContent(data []byte) (FlowVersionShape, bool) {
 		return shape, true
 	}
 	var parsed struct {
-		APIVersion        string   `xml:"apiVersion"`
-		RunInMode         string   `xml:"runInMode"`
-		TransactionModels []string `xml:"actionCalls>flowTransactionModel"`
+		APIVersion string `xml:"apiVersion"`
+		RunInMode  string `xml:"runInMode"`
+		Start      struct {
+			Object      string `xml:"object"`
+			TriggerType string `xml:"triggerType"`
+		} `xml:"start"`
+		Subflows []FlowVersionSubflow `xml:"subflows"`
+		Actions  []flowVersionAction  `xml:"actionCalls"`
 	}
 	if err := xml.Unmarshal(data, &parsed); err != nil {
 		return FlowVersionShape{}, false
 	}
 	shape = FlowVersionShape{
-		APIVersion:                strings.TrimSpace(parsed.APIVersion),
-		RunInMode:                 strings.TrimSpace(parsed.RunInMode),
-		HasActionTransactionModel: len(parsed.TransactionModels) > 0,
+		APIVersion: strings.TrimSpace(parsed.APIVersion),
+		RunInMode:  strings.TrimSpace(parsed.RunInMode),
+		Subflows:   parsed.Subflows,
+	}
+	for _, action := range parsed.Actions {
+		if len(action.NameSegments) > 0 {
+			shape.HasActionNameSegment = true
+		}
+		if len(action.Offsets) > 0 {
+			shape.HasActionOffset = true
+		}
+		if action.TransactionModel == nil {
+			continue
+		}
+		// Native captures cover Apex actions and the Rel_EM1–EM3 email actions.
+		if strings.EqualFold(strings.TrimSpace(action.Type), "apex") && shape.ActionTransactionModelPosition.Line == 0 {
+			shape.ActionTransactionModelPosition = action.start
+		}
+		if *action.TransactionModel != "" && action.Type == "emailSimple" &&
+			parsed.Start.Object == "Contact" && parsed.Start.TriggerType == "RecordAfterSave" {
+			shape.HasEmailTransactionModel = true
+		}
 	}
 	flowShapeCacheMu.Lock()
 	if len(flowShapeCache) >= flowShapeCacheLimit {
@@ -53,19 +78,46 @@ func flowShapeForContent(data []byte) (FlowVersionShape, bool) {
 	return shape, true
 }
 
+type flowVersionAction struct {
+	start            diagnostic.Position
+	Type             string   `xml:"actionType"`
+	TransactionModel *string  `xml:"flowTransactionModel"`
+	NameSegments     []string `xml:"nameSegment"`
+	Offsets          []string `xml:"offset"`
+}
+
+// Salesforce places the property rejection immediately after the opening actionCalls tag.
+func (action *flowVersionAction) UnmarshalXML(decoder *xml.Decoder, start xml.StartElement) error {
+	line, column := decoder.InputPos()
+	action.start = diagnostic.Position{Line: line, Column: column, Offset: int(decoder.InputOffset())}
+	type fields flowVersionAction
+	return decoder.DecodeElement((*fields)(action), &start)
+}
+
 // FlowVersionRejection names a Flow file that Salesforce rejects at deploy
 // time because a property needs a later Flow API version.
 type FlowVersionRejection struct {
-	Code    string
-	File    string
-	Message string
+	Code     string
+	File     string
+	Message  string
+	Position diagnostic.Position
 }
 
 // FlowVersionShape contains the Flow metadata used by version-dependent deploy checks.
 type FlowVersionShape struct {
-	APIVersion                string
-	RunInMode                 string
-	HasActionTransactionModel bool
+	APIVersion                     string
+	RunInMode                      string
+	ActionTransactionModelPosition diagnostic.Position  `json:",omitzero"`
+	HasEmailTransactionModel       bool                 `json:",omitempty"`
+	HasActionNameSegment           bool                 `json:",omitempty"`
+	HasActionOffset                bool                 `json:",omitempty"`
+	Subflows                       []FlowVersionSubflow `json:",omitempty"`
+}
+
+// FlowVersionSubflow identifies a call to another deployed Flow.
+type FlowVersionSubflow struct {
+	Name     string `xml:"name"`
+	FlowName string `xml:"flowName"`
 }
 
 // FlowVersionShapes selects files that use version-dependent properties and
@@ -77,10 +129,16 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 	if read == nil {
 		read = p.ReadFile
 	}
+	manifestVersion, _ := apexversion.NormalizeSource(p.RequestedSourceVersion())
+	checkSubflows := manifestVersion == "50.0"
 	var shapes map[string]FlowVersionShape
 	for _, file := range p.FlowFiles {
 		data, err := read(file)
-		if err != nil || (!bytes.Contains(data, []byte("runInMode")) && !bytes.Contains(data, []byte("flowTransactionModel"))) {
+		if err != nil || (!bytes.Contains(data, []byte("runInMode")) &&
+			!bytes.Contains(data, []byte("flowTransactionModel")) &&
+			!bytes.Contains(data, []byte("nameSegment")) &&
+			!bytes.Contains(data, []byte("offset")) &&
+			(!checkSubflows || !bytes.Contains(data, []byte("subflows")))) {
 			continue
 		}
 		shape, ok := flowShapeForContent(data)
@@ -89,6 +147,9 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 		}
 		if shapes == nil {
 			shapes = make(map[string]FlowVersionShape)
+		}
+		if !checkSubflows {
+			shape.Subflows = nil
 		}
 		shapes[file] = shape
 	}
@@ -99,6 +160,7 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 // Flow's declared runtime version separately.
 func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionShape) []FlowVersionRejection {
 	manifestVersion, _ := apexversion.NormalizeSource(p.RequestedSourceVersion())
+	effectiveVersion, _ := apexversion.PreserveSource(p.RequestedSourceVersion())
 	var rejections []FlowVersionRejection
 	for _, file := range p.FlowFiles {
 		shape, ok := shapes[file]
@@ -106,12 +168,31 @@ func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionSha
 			continue
 		}
 		// The source-directory deploy uses the project's version in package.xml.
-		// Rel_EM1–EM3 reject this property with manifest 50.0. The refire
+		// Rel_EM1–EM3 (email) and the flow_filtered_* and flow_action_dependency
+		// Apex actions reject this property with manifest 50.0. The refire
 		// controls deploy Flow 50.0 with this property under manifest 67.0.
-		if shape.HasActionTransactionModel && manifestVersion == "50.0" {
+		var unsupportedActionProperty string
+		var position diagnostic.Position
+		version := manifestVersion
+		switch {
+		case shape.ActionTransactionModelPosition.Line != 0 && effectiveVersion == "50.0":
+			unsupportedActionProperty = "flowTransactionModel"
+			position = shape.ActionTransactionModelPosition
+			version = effectiveVersion
+		case shape.HasEmailTransactionModel && manifestVersion == "50.0":
+			unsupportedActionProperty = "flowTransactionModel"
+		// The flow_filtered_* native deployments rejected these action properties
+		// against the package manifest before the named tests could run.
+		case shape.HasActionNameSegment && (apexversion.Range{Since: 51, Until: 58}).Allows(manifestVersion):
+			unsupportedActionProperty = "nameSegment"
+		case shape.HasActionOffset && (apexversion.Range{Since: 58, Until: 61}).Allows(manifestVersion):
+			unsupportedActionProperty = "offset"
+		}
+		if unsupportedActionProperty != "" {
 			rejections = append(rejections, FlowVersionRejection{
 				Code: "GLADEFLOWPROPERTY001", File: file,
-				Message: "Property 'flowTransactionModel' not valid in version 50.0",
+				Message:  fmt.Sprintf("Property '%s' not valid in version %s", unsupportedActionProperty, version),
+				Position: position,
 			})
 		}
 		major, err := strconv.ParseFloat(shape.APIVersion, 64)
@@ -119,11 +200,54 @@ func FlowVersionRejectionsFromShapes(p Project, shapes map[string]FlowVersionSha
 		if shape.RunInMode != "UserMode" || err != nil || major >= 68 {
 			continue
 		}
-		name := strings.TrimSuffix(strings.TrimSuffix(filepath.Base(file), "-meta.xml"), ".flow")
+		name := flowVersionComponentName(file)
 		rejections = append(rejections, FlowVersionRejection{
 			Code: "GLADEFLOWMODE001", File: file,
 			Message: fmt.Sprintf("We can't save the %q flow. The Explicit User Mode run mode requires API version 68 or later. Select API version 68 or later, or choose a different run mode.", name),
 		})
 	}
+	if manifestVersion == "50.0" && len(rejections) != 0 {
+		rejections = appendSubflowVersionRejections(p.FlowFiles, shapes, rejections)
+	}
 	return rejections
+}
+
+func appendSubflowVersionRejections(files []string, shapes map[string]FlowVersionShape, rejections []FlowVersionRejection) []FlowVersionRejection {
+	type reference struct {
+		file string
+		call FlowVersionSubflow
+	}
+	dependents := make(map[string][]reference)
+	for _, file := range files {
+		for _, call := range shapes[file].Subflows {
+			target := strings.ToLower(strings.TrimSpace(call.FlowName))
+			dependents[target] = append(dependents[target], reference{file, call})
+		}
+	}
+	rejected := make(map[string]bool, len(rejections))
+	for _, rejection := range rejections {
+		rejected[rejection.File] = true
+	}
+	for i := 0; i < len(rejections); i++ {
+		rejection := rejections[i]
+		if rejection.Code != "GLADEFLOWPROPERTY001" {
+			continue
+		}
+		name := strings.ToLower(flowVersionComponentName(rejection.File))
+		for _, ref := range dependents[name] {
+			if rejected[ref.file] {
+				continue
+			}
+			rejected[ref.file] = true
+			rejections = append(rejections, FlowVersionRejection{
+				Code: rejection.Code, File: ref.file,
+				Message: fmt.Sprintf("%s (Subflow) - The flow %s doesn't exist.", ref.call.Name, ref.call.FlowName),
+			})
+		}
+	}
+	return rejections
+}
+
+func flowVersionComponentName(file string) string {
+	return strings.TrimSuffix(strings.TrimSuffix(filepath.Base(file), "-meta.xml"), ".flow")
 }

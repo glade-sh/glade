@@ -1,0 +1,4 @@
+A Developer scratch org ran the saved Order.OriginalOrderId Apex test at API 50.0 through 68.0.
+Orders and Reduction Orders were enabled before capture, and the saved probe and its helper each used the tested class metadata API version.
+The deliberate CAPTURE assertion returned the lookup describe attributes and the saved ordering observations.
+Repeated API 62.0 and 67.0 controls matched the existing observations.

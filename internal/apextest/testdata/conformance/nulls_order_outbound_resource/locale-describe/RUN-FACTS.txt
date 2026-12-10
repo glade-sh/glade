@@ -1,0 +1,5 @@
+A Developer scratch org ran OutboundLocaleDescribeProbe.observe as an Apex test at APIs 62.0 through 68.0.
+Each deployed class used the saved probe body and the corresponding class metadata API version.
+The test used System.runAs for a user on the same profile with locale fr_FR and language fr.
+The FIELD-MAP assertion showed both fields absent at API 62.0 and present at APIs 63.0 through 68.0.
+The repeated API 62.0 and 63.0 controls matched the existing observations.

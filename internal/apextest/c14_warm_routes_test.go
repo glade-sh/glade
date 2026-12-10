@@ -28,12 +28,17 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	families = append(families, filepath.Join(base, "scheduled_limit_c09", "org.tsv"), filepath.Join(base, "batch_limit_c09", "org.tsv"))
+	families = append(families, filepath.Join(base, "batch_limit_c09", "execute-template62.tsv"))
 	type fixtureKey struct{ project, api, onlyClass, clock string }
 	fixtures := make(map[fixtureKey]typesys.Index)
 	// Projects outlive their rows so each exact source shape is indexed once.
 	newRoot := t.TempDir
 	for _, path := range families {
 		name := filepath.Base(filepath.Dir(path))
+		var batchTemplate string
+		if name == "batch_limit_c09" && filepath.Base(path) == "execute-template62.tsv" {
+			batchTemplate = "62"
+		}
 		file, err := os.Open(path)
 		if err != nil {
 			t.Fatal(err)
@@ -54,6 +59,7 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 		for _, row := range rows[1:] {
 			row := row
 			api, class, method, capture := "", "", "", ""
+			var batchPhase, batchPhaseCode string
 			sourceRoot := filepath.Join(filepath.Dir(path), "project")
 			switch name {
 			case "scheduled_limit_c09":
@@ -65,14 +71,14 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 			case "batch_limit_c09":
 				api, method = row[0], row[2]
 				code := strings.TrimSuffix(api, ".0")
-				phase := strings.TrimPrefix(row[1], "Batch.")
-				phaseCode := map[string]string{"start": "3", "execute": "4", "finish": "5"}[phase]
-				if phaseCode == "" {
+				batchPhase = strings.TrimPrefix(row[1], "Batch.")
+				batchPhaseCode = map[string]string{"start": "3", "execute": "4", "finish": "5"}[batchPhase]
+				if batchPhaseCode == "" {
 					t.Fatal("unknown batch phase")
 				}
-				class = "DootGT" + code + "C" + phaseCode + "C09"
-				capture = "C09_" + code + "_" + phaseCode + "_" + strings.TrimPrefix(method, "case")
-				sourceRoot = filepath.Join(filepath.Dir(path), code+"-"+phase)
+				class = "DootGT" + code + "C" + batchPhaseCode + "C09"
+				capture = "C09_" + code + "_" + batchPhaseCode + "_" + strings.TrimPrefix(method, "case")
+				sourceRoot = filepath.Join(filepath.Dir(path), batchPhase+batchTemplate)
 			case "stdlib_core_c14":
 				api, class, method, capture = row[0], "DootStdlibFollow67A1031", row[1], row[2]
 			default:
@@ -81,7 +87,11 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 				}
 				api, class, method, capture = row[0], row[1], row[2], row[3]
 			}
-			t.Run(name+"/"+api+"/"+class+"/"+method, func(t *testing.T) {
+			route := name + "/" + api + "/" + class + "/" + method
+			if batchTemplate != "" {
+				route += "/template" + batchTemplate
+			}
+			t.Run(route, func(t *testing.T) {
 				clock := ""
 				if name == "soql_clock_held_c14" {
 					var want map[string]any
@@ -120,18 +130,7 @@ func TestC14WarmProjectRoutes(t *testing.T) {
 					if name == "scheduled_limit_c09" {
 						writeScheduledLimitProject(t, sourceRoot, root, api)
 					} else if name == "batch_limit_c09" {
-						entries, err := os.ReadDir(sourceRoot)
-						if err != nil {
-							t.Fatal(err)
-						}
-						for _, entry := range entries {
-							body, err := os.ReadFile(filepath.Join(sourceRoot, entry.Name()))
-							if err != nil {
-								t.Fatal(err)
-							}
-							writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", entry.Name()), string(body))
-						}
-						writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+api+`"}`)
+						writeBatchLimitProject(t, filepath.Dir(path), root, api, batchPhase, batchPhaseCode, batchTemplate)
 					} else {
 						err := filepath.WalkDir(sourceRoot, func(p string, entry fs.DirEntry, err error) error {
 							if err != nil || entry.IsDir() {

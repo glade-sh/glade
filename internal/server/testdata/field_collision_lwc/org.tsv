@@ -3,3 +3,37 @@ field_collision	59.0	62.0	lwc-browser	passed
 missing_method	59.0	62.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel62.Builder
 field_collision	67.0	67.0	lwc-browser	passed
 missing_method	67.0	67.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel67.Builder
+field_collision	50.0	50.0	lwc-browser	passed
+missing_method	50.0	50.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel50.Builder
+field_collision	51.0	51.0	lwc-browser	passed
+missing_method	51.0	51.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel51.Builder
+field_collision	52.0	52.0	lwc-browser	passed
+missing_method	52.0	52.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel52.Builder
+field_collision	53.0	53.0	lwc-browser	passed
+missing_method	53.0	53.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel53.Builder
+field_collision	54.0	54.0	lwc-browser	passed
+missing_method	54.0	54.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel54.Builder
+field_collision	55.0	55.0	lwc-browser	passed
+missing_method	55.0	55.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel55.Builder
+field_collision	56.0	56.0	lwc-browser	passed
+missing_method	56.0	56.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel56.Builder
+field_collision	57.0	57.0	lwc-browser	passed
+missing_method	57.0	57.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel57.Builder
+field_collision	58.0	58.0	lwc-browser	passed
+missing_method	58.0	58.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel58.Builder
+field_collision	59.0	59.0	lwc-browser	passed
+missing_method	59.0	59.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel59.Builder
+field_collision	60.0	60.0	lwc-browser	passed
+missing_method	60.0	60.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel60.Builder
+field_collision	61.0	61.0	lwc-browser	passed
+missing_method	61.0	61.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel61.Builder
+field_collision	63.0	63.0	lwc-browser	passed
+missing_method	63.0	63.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel63.Builder
+field_collision	64.0	64.0	lwc-browser	passed
+missing_method	64.0	64.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel64.Builder
+field_collision	65.0	65.0	lwc-browser	passed
+missing_method	65.0	65.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel65.Builder
+field_collision	66.0	66.0	lwc-browser	passed
+missing_method	66.0	66.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel66.Builder
+field_collision	68.0	68.0	lwc-browser	passed
+missing_method	68.0	68.0	metadata-deploy	Method does not exist or incorrect signature: void missing(String) from the type Parcel68.Builder

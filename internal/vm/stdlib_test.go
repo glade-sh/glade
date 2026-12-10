@@ -1779,11 +1779,17 @@ func TestExecDataWeaveRecipeConversionsReturnStructuredValues(t *testing.T) {
         Map<String,Object> renamed = (Map<String,Object>)renamedList.get(0);
         System.assertEquals('Abel', renamed.get('FirstName'));
         System.assertEquals('Street', renamed.get('MailingStreet'));
+
+        Blob binary = EncodingUtil.convertFromHex('00ff80');
+        String encoded = DataWeave.Script.createScript('blobToBase64').execute(new Map<String,Object>{'payload' => binary}).getValueAsString();
+        System.assertEquals(EncodingUtil.base64Encode(binary), encoded);
+        List<Contact> csvFromBlob = (List<Contact>)DataWeave.Script.createScript('csvToContacts').execute(new Map<String,Object>{'records' => Blob.valueOf(contactsCsv)}).getValue();
+        System.assertEquals('Hopper', csvFromBlob.get(1).LastName);
 `, CompileOptions{APIVersion: "65.0"})
 	if err != nil {
 		t.Fatal(err)
 	}
-	machine := legacyDataWeaveMachine(t, "65.0", "csvToContacts", "csvToJsonBasic", "jsonToContacts", "csvToJsonWithFieldRenaming")
+	machine := legacyDataWeaveMachine(t, "65.0", "csvToContacts", "csvToJsonBasic", "jsonToContacts", "csvToJsonWithFieldRenaming", "blobToBase64")
 	if _, err := machine.Execute(program); err != nil {
 		t.Fatal(err)
 	}

@@ -107,7 +107,7 @@ func (vm *VM) currentUserHasPermission(permission string) bool {
 		return !known || active
 	})
 }
-func objectWritePermissionDenied(objectName, method string) bool {
+func (vm *VM) objectWritePermissionDenied(objectName, method string) bool {
 	switch method {
 	case "isCreateable", "isUpdateable", "isDeletable":
 	default:
@@ -116,6 +116,23 @@ func objectWritePermissionDenied(objectName, method string) bool {
 	// The setup object observations come from Apex describes. Keep them as
 	// overrides where the REST catalog advertises a wider write surface.
 	switch strings.ToLower(objectName) {
+	case "approvalsubmission":
+		if vm.Org.HasCapturedB2BCommerceShape() {
+			return method == "isCreateable"
+		}
+		version := vm.currentMethod.APIVersion
+		if version == "" && vm.Org != nil {
+			version = vm.Org.APIVersion
+		}
+		major, _ := apexversion.Major(version)
+		switch major {
+		case 62, 63, 67:
+			// The captured PU definition includes settings-derived features.
+			profile, _ := storage.StandardDescribeCaptureProfile(vm.Org.ResolvedFeaturesReadOnly())
+			if profile == "P0" || profile == "PU" {
+				return method == "isCreateable"
+			}
+		}
 	case "organization", "profile", "recordtype", "apexlog", "apexclass", "apextrigger", "userlicense":
 		return true
 	case "paymentgatewayprovider":
@@ -123,6 +140,17 @@ func objectWritePermissionDenied(objectName, method string) bool {
 	case "user":
 		if method == "isDeletable" {
 			return true
+		}
+	}
+	// Apex exposes different ceilings from the REST catalog on this shape.
+	if vm.Org.HasCapturedB2BCommerceShape() {
+		switch strings.ToLower(objectName) {
+		case "businesshours":
+			return true
+		case "cartcheckoutsession":
+			return false
+		case "webstorenetwork":
+			return apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 57)
 		}
 	}
 	access := storage.StandardObjectDescribeWriteAccess(objectName)
@@ -136,7 +164,47 @@ func objectWritePermissionDenied(objectName, method string) bool {
 	}
 }
 
+// The outbound target probes use a saved SeeAllData test in a Developer
+// scratch org with Loyalty Management provisioned.
+func (vm *VM) loyaltyOutboundSavedTest() bool {
+	return vm.Org != nil && vm.testContext != nil && vm.testContext.SeeAllData && vm.currentMethod.ClassName != "" &&
+		vm.Org.HasFeature(project.StandardFieldEditionDeveloper) && vm.Org.HasFeature("B2CLoyaltyManagement") &&
+		(apexversion.Range{Since: 63, Until: 69}).Allows(vm.currentMethod.APIVersion)
+}
+
+// The default scratch user has no Promotion create grant in the outbound
+// boundary capture. The repeat of the successful probe assigned these three
+// standard permission sets before using the same object.
+func (vm *VM) loyaltyPromotionCreateDenied(objectName string) bool {
+	if !strings.EqualFold(objectName, "Promotion") || !vm.loyaltyOutboundSavedTest() {
+		return false
+	}
+	var admin, programs, configuration bool
+	for _, source := range vm.assignedPermissionSources(vm.currentUserID(), true) {
+		if vm.sourceObjectPermission(source, objectName, "isCreateable") {
+			return false
+		}
+		permissionSet, found := vm.findOrgRecord("PermissionSet", storage.ID(source.ID))
+		custom := permissionSet.Fields["IsCustom"]
+		if !found || custom.Kind != storage.ValueBoolean || custom.Boolean {
+			continue
+		}
+		switch strings.ToLower(permissionSet.Fields["Name"].String) {
+		case "loyaltyadmin":
+			admin = true
+		case "manageloyaltyprograms":
+			programs = true
+		case "loyaltyprogramconfigurationuser":
+			configuration = true
+		}
+	}
+	return !(admin && programs && configuration)
+}
+
 func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
+	if strings.EqualFold(objectName, anomalyEvent) && (method == "isCreateable" || method == "isQueryable") && vm.hasSavedAnomalyEvent() {
+		return false
+	}
 	if (method == "isQueryable" || method == "isUpdateable") && vm.hasCapturedAnalyticsTaskStatusEvent(objectName) {
 		return false
 	}
@@ -151,7 +219,7 @@ func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
 		// delete and read access to every user.
 		return false
 	}
-	if objectWritePermissionDenied(objectName, method) {
+	if vm.objectWritePermissionDenied(objectName, method) {
 		return false
 	}
 	if method == "isSearchable" {
@@ -190,6 +258,20 @@ func (vm *VM) currentUserObjectPermission(objectName, method string) bool {
 	}
 	profileID := stringField(user, "ProfileId")
 	profileName := vm.currentUserProfileName(user)
+	if profileName == "Minimum Access - Salesforce" && vm.Org.HasCapturedB2BCommerceShape() {
+		switch strings.ToLower(objectName) {
+		case "contentdocument", "contentversion":
+			// The object ceiling above excludes unsupported write operations.
+			if method == "isCreateable" || method == "isUpdateable" || method == "isDeletable" {
+				return true
+			}
+		case "serviceresource":
+			// An all-CRUD grant still leaves this unlicensed actor without access.
+			if method == "isAccessible" || method == "isCreateable" || method == "isUpdateable" || method == "isDeletable" {
+				return false
+			}
+		}
+	}
 	if profileName == "System Administrator" {
 		// AuthProvider insert has a setup DML restriction that takes effect
 		// before checking the administrator’s object permissions.
@@ -475,6 +557,9 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 	if vm.Org == nil {
 		return true
 	}
+	if describe && method == "isCreateable" && strings.EqualFold(fieldName, "Name") && vm.loyaltyPromotionCreateDenied(objectName) {
+		return false
+	}
 	if method == "isAccessible" {
 		if granted, applicable := vm.customMetadataTypeAccess(objectName); applicable {
 			return granted
@@ -534,7 +619,7 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 		olderRouteNeedsGrant := vm.legacyTestOptionalFieldPolicy(api) &&
 			vm.ordinaryCustomPermissionObject(objectName) && isCustomSchemaName(fieldName) && !vm.customFieldHasIntrinsicAccess(objectName, fieldName)
 		if (standardProfileHiddenOptOutField(objectName, fieldName) && !vm.enterpriseContactDoNotCallDefaultAccess(objectName, fieldName)) ||
-			(adminOptionalFieldPolicyAPI(api) && vm.adminFieldNeedsExplicitGrant(objectName, fieldName)) ||
+			(adminOptionalFieldPolicyAPI(api) && (vm.adminFieldNeedsExplicitGrant(objectName, fieldName) || vm.developerContactPreferenceField(objectName, fieldName))) ||
 			(describe && vm.testAccountTextDescribeNeedsGrant(objectName, fieldName)) || olderRouteNeedsGrant ||
 			vm.legacyNamedTextFieldPolicy(api, objectName, fieldName) {
 			if !vm.explicitUserModeAccess && vm.adminSameUserRunAs(api) &&
@@ -545,6 +630,12 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 			return vm.adminExplicitFieldGrant(user, profileID, objectName, fieldName, method)
 		}
 		return true
+	}
+	if describe && profileName == "Minimum Access - Salesforce" && vm.Org.HasCapturedB2BCommerceShape() {
+		if strings.EqualFold(objectName, "BusinessHours") && strings.EqualFold(fieldName, "Name") ||
+			strings.EqualFold(objectName, "ContentDocument") && strings.EqualFold(fieldName, "Title") {
+			return method == "isAccessible" || method == "isUpdateable" || (method == "isCreateable" && strings.EqualFold(objectName, "BusinessHours"))
+		}
 	}
 	intrinsicAccess := vm.customFieldHasIntrinsicAccess(objectName, fieldName)
 	if method == "isAccessible" && isBaselineSystemFieldReadableWithoutObjectAccess(fieldName) && !intrinsicAccess &&
@@ -634,13 +725,11 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 	if method == "isAccessible" && vm.isBaselineReadableField(objectName, fieldName) {
 		return true
 	}
-	switch profileName {
-	case "Standard User":
-		if vm.ordinaryCustomPermissionObject(objectName) && (method != "isUpdateable" || isCustomSchemaName(fieldName)) {
-			return false
-		}
-		// Object CRUD does not grant access to optional, permissionable custom
-		// fields on standard objects. Explicit field grants above still combine.
+	// The Standard User and Community Plus Case rows both require an explicit
+	// grant for an optional permissionable custom field. Grants have already
+	// been checked above.
+	plusCaseWrite := method == "isUpdateable" && strings.EqualFold(objectName, "Case") && vm.profileHasLicenseKey(profileID, "PID_Customer_Community_Plus")
+	if profileName == "Standard User" || plusCaseWrite {
 		if canonical, definition, ok := vm.describeObjectDefinition(objectName); ok && storage.IsKnownStandardObject(canonical) {
 			if field, found := storage.ResolveFieldName(definition, vm.Org.Namespace, fieldName); found && isCustomSchemaName(field) {
 				metadata := definition.Fields[field]
@@ -648,6 +737,12 @@ func (vm *VM) currentUserFieldPermissionForRoute(objectName, fieldName, method s
 					return false
 				}
 			}
+		}
+	}
+	switch profileName {
+	case "Standard User":
+		if vm.ordinaryCustomPermissionObject(objectName) && (method != "isUpdateable" || isCustomSchemaName(fieldName)) {
+			return false
 		}
 	case "Minimum Access - Salesforce":
 		return false
@@ -700,6 +795,14 @@ func (vm *VM) customProfileUnlistedStandardField(profileName, profileID, profile
 	return ok && !field.Required && storage.FieldFlagValue(field.Permissionable, true)
 }
 
+// HasAssignedFieldReadGrant resolves a REST principal's profile and assigned
+// permission sets using the same field grants as an administrator describe.
+func HasAssignedFieldReadGrant(org *storage.OrgState, user storage.Record, objectName, fieldName string) bool {
+	probe := VM{Org: org}
+	principal := vmValueFromRecord(user)
+	return probe.adminExplicitFieldGrant(principal, stringField(principal, "ProfileId"), objectName, fieldName, "isAccessible")
+}
+
 // HasExplicitFieldEditGrant checks the user's profile and active permission sets
 // for a REST field that requires an explicit edit grant.
 func HasExplicitFieldEditGrant(org *storage.OrgState, user storage.Record, object, field string) bool {
@@ -713,6 +816,12 @@ func HasExplicitFieldEditGrant(org *storage.OrgState, user storage.Record, objec
 	return machine.explicitFieldGrant(principal, stringField(principal, "ProfileId"), object, field, "isUpdateable", true)
 }
 
+// Anonymous Contact captures distinguish deployed permission sets from assigned grants.
+func (vm *VM) anonymousContactRequiresAssignedGrant(objectName, fieldName string) bool {
+	api := vm.currentMethod.APIVersion
+	return (api == "62.0" || api == "67.0") && vm.inTopLevelAnonymousSource() && vm.developerContactPreferenceField(objectName, fieldName)
+}
+
 // adminExplicitFieldGrant resolves the profile and assigned permission-set grants
 // used for an administrator's optional custom field access.
 func (vm *VM) adminExplicitFieldGrant(user Value, profileID, objectName, fieldName, method string) bool {
@@ -724,7 +833,7 @@ func (vm *VM) explicitFieldGrant(user Value, profileID, objectName, fieldName, m
 		method = "isAccessible"
 	}
 	parents := []string{vm.profileOwnedPermissionSetID(profileID), profileID}
-	if vm.assumeDeployedPermissionSets && vm.testContext == nil {
+	if vm.assumeDeployedPermissionSets && vm.testContext == nil && !vm.anonymousContactRequiresAssignedGrant(objectName, fieldName) {
 		var excluded map[string]bool
 		if len(vm.deployedFieldGrantExclusions) > 0 {
 			if canonical, ok := vm.resolveObjectName(objectName); ok {
@@ -1118,12 +1227,22 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 			objectName = resolved
 		}
 	}
+	// CaseShare's parent and recipient fields are create-only. A new share
+	// upsert checks them with insert permissions (g2p_case_share t_grant).
+	if op == "upsert" && objectName == "CaseShare" && sObjectIDFromFields(record.Fields) == "" &&
+		(len(externalKey) == 0 || externalKey[0] == "" || strings.EqualFold(externalKey[0], "Id")) {
+		op = "insert"
+		objectPermission, fieldPermission = userModeDMLPermissions(op)
+	}
 	// The external private Case model rejects the inaccessible target as a
 	// DML row before applying object or field checks to its update.
 	if vm.explicitUserModeAccess && scopedPermissionSetID == "" && vm.portalUpdateDeniedBySharing(op, objectName, record) {
 		return nil, nil
 	}
 	if !vm.currentUserObjectPermissionWithScope(objectName, objectPermission, scopedPermissionSetID) {
+		if op == "undelete" && !explicitScope && vm.caseUndeleteTargetUsesRowAccess(record) {
+			return nil, nil
+		}
 		if vm.communityCaseHostPermissionShape(op, objectName, scopedPermissionSetID) {
 			profileID := vm.currentUserInfoField("ProfileId", "")
 			ownedID := vm.profileOwnedPermissionSetID(profileID)
@@ -1133,7 +1252,11 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 				return nil, newExceptionError("SecurityException", fmt.Sprintf("Access to entity '%s' denied", objectName))
 			}
 			if vm.capturedCommunityCaseHostDelete(record) {
-				return nil, newExceptionError("TypeException", "DML operation DELETE not allowed on Case")
+				exceptionType := "TypeException"
+				if vm.capturedCommunityCasePageAction() && apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
+					exceptionType = "SecurityException"
+				}
+				return nil, newExceptionError(exceptionType, "DML operation DELETE not allowed on Case")
 			}
 			// The host rows do not cover other record shapes; preserve the
 			// former permissive Case default for those records.
@@ -1231,7 +1354,16 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 		vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" && vm.ordinaryCustomPermissionObject(objectName) {
 		fieldPermission = "isCreateable"
 	}
+	checkInsertDefaults := op == "insert" && len(standardInsertDefaults[materializedDMLObject(objectName)]) > 0 && vm.appliesLoadedInsertDefaults(objectName)
 	for field, fieldValue := range record.Fields {
+		if checkInsertDefaults {
+			if def, ok := implicitStandardInsertDefault(record, objectName, field); ok {
+				if def.checkAccess {
+					policyFields = append(policyFields, field)
+				}
+				continue
+			}
+		}
 		if len(loadedFields) > 0 && isLoadedSObjectDefault(record, field) && (objectName == "Announcement" || !isExplicitSObjectField(record, field)) &&
 			slices.ContainsFunc(loadedFields, func(d loadedInsertDefault) bool { return d.name == field && d.since <= loadedAPI }) {
 			// Inserts of loaded Lead records accept the untouched
@@ -1305,9 +1437,8 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 			if _, definition, known := vm.sObjectFieldDefinition(objectName, canonicalField); known &&
 				!storage.FieldFlagValue(definition.Permissionable, true) {
 				allowed = storage.FieldFlagValue(definition.Updateable, true) ||
-					(definition.Type == storage.FieldReference &&
-						storage.FieldFlagValue(definition.Createable, false) &&
-						vm.anonymousAssignmentLookupUnchanged(record, canonicalField, fieldValue))
+					(definition.Type == storage.FieldReference && storage.FieldFlagValue(definition.Createable, false) &&
+						vm.anonymousAssignmentLookupAccepted(record, canonicalField, fieldValue))
 			}
 		}
 		if allowed && vm.adminLegacyExplicitUserModeFieldDenied(op, objectName, canonicalField, fieldPermission, scopedPermissionSetID, explicitScope) {
@@ -1362,13 +1493,27 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 				vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator" &&
 				(op == "insert" || op == "update" || insertingUpsert ||
 					op == "upsert" && len(externalKey) > 0 && vm.customExternalUpsertKey(objectName, externalKey[0]))
-			// access_denial_source_versions extends the unscoped, explicit
-			// runAs field denials on ordinary custom objects down to API 50.
-			legacyRunAs := vm.explicitUserModeAccess && !explicitScope && vm.explicitRunAsDMLContext() &&
+			// Ordinary custom-object field denials use DmlException in legacy
+			// explicit runAs DML. api67_access_defaults std_g2, std_g9 and
+			// std_trg_db cover Database.insert, including partial lists, at
+			// APIs 50–54. permission_scope_mute observes the same
+			// result for scoped single-record inserts and updates, and
+			// partial_dml_multifield covers saved methods called from Execute
+			// Anonymous at APIs 50–54.
+			scopedRunAsWrite := scopedPermissionSetID != "" && vm.userModeSingleRecord &&
+				!vm.explicitUserModePartialRecord && (op == "insert" || op == "update")
+			savedMethod := vm.testContext == nil && vm.currentMethod.ClassName != "" && !vm.currentTrigger && vm.currentAsyncKind == ""
+			legacyExplicit := vm.explicitUserModeAccess &&
+				((!explicitScope || scopedRunAsWrite) && vm.explicitRunAsDMLContext() || !explicitScope && savedMethod) &&
 				(apexversion.Range{Since: 50, Until: 55}).Allows(api)
 			customFieldWrite := customObjectField && (op == "insert" || op == "update" || op == "upsert")
-			if subscriberFieldDenied || legacyAdminWrite || legacyNamedWrite || customFieldWrite &&
-				(legacyRunAs || userModeCustomObjectFieldDMLAPI(api)) {
+			// An ungranted custom Case field fails as a DML field error even
+			// when the private record is also hidden by sharing.
+			deniedCaseUpdate := vm.explicitUserModeStatement && vm.userModeSingleRecord && isCustomSchemaName(canonicalField) && vm.declaredPrivateCaseUpdate(op, objectName)
+			defaultRunAsField := !vm.explicitUserModeAccess && !explicitScope && (len(externalKey) == 0 || externalKey[0] == "") &&
+				isCustomSchemaName(canonicalField) && strings.EqualFold(canonicalField, vm.defaultRunAsAccountField(objectName, record))
+			if defaultRunAsField || deniedCaseUpdate || subscriberFieldDenied || legacyAdminWrite || legacyNamedWrite || customFieldWrite &&
+				(legacyExplicit || userModeCustomObjectFieldDMLAPI(api)) {
 				policyFields = append(policyFields, canonicalField)
 				continue
 			}
@@ -1382,7 +1527,10 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 				continue
 			}
 			api62FieldDenial := adminOptionalFieldPolicyAPI(api) && (customObjectField || standardFieldDenial || standardExternalUpsert || standardObjectCustomField)
-			if (op == "insert" || op == "update" || op == "upsert") && (api62FieldDenial || runAsExplicit && standardObjectCustomField) {
+			legacyUpsertFieldDenial := standardExternalUpsert && vm.legacyStandardUserUpsertPolicy(api, scopedPermissionSetID)
+			legacyStandardExternalUpsert := standardExternalUpsert && !explicitScope && vm.explicitUserModeAccess &&
+				vm.explicitRunAsDMLContext() && (apexversion.Range{Since: 50, Until: 62}).Allows(api)
+			if (op == "insert" || op == "update" || op == "upsert") && (api62FieldDenial || legacyUpsertFieldDenial || legacyStandardExternalUpsert || runAsExplicit && standardObjectCustomField) {
 				policyFields = append(policyFields, canonicalField)
 				continue
 			}
@@ -1396,6 +1544,14 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 	for _, field := range loadedFields {
 		if field.since <= loadedAPI && isLoadedSObjectDefault(record, field.name) && !isExplicitSObjectField(record, field.name) {
 			order[strings.ToLower(field.name)] = len(order)
+		}
+	}
+	if checkInsertDefaults && len(policyFields) > 1 {
+		for _, def := range standardInsertDefaults[materializedDMLObject(objectName)] {
+			key := strings.ToLower(def.name)
+			if _, ranked := order[key]; !ranked && def.checkAccess && isImplicitCapturedInsertDefault(record, def.name) {
+				order[key] = len(order)
+			}
 		}
 	}
 	sort.SliceStable(policyFields, func(i, j int) bool {
@@ -1412,11 +1568,18 @@ func (vm *VM) userModeDMLRecordAccessForScope(op string, record Value, objectPer
 	return policyFields, nil
 }
 
-// anonymousAssignmentLookupUnchanged checks the create-only lookup values
-// carried over from an inserted assignment on the captured anonymous route.
-func (vm *VM) anonymousAssignmentLookupUnchanged(record Value, field string, value Value) bool {
-	if vm.testContext != nil || vm.currentClass != "" || vm.currentMethod.ClassName != "" || vm.currentTrigger {
+// A plain anonymous revocation operates on the existing assignment ID. A
+// saved class named anon changes the default-mode field check at secure
+// source versions, even when none of that class's methods were invoked.
+func (vm *VM) anonymousAssignmentLookupAccepted(record Value, field string, value Value) bool {
+	if !vm.inTopLevelAnonymousSource() {
 		return false
+	}
+	if vm.hasSavedAnonymousOwner() {
+		return false
+	}
+	if revoked := record.Fields["IsRevoked"]; revoked.Kind == ValueBool && revoked.Bool {
+		return true
 	}
 	id, ok := idValueText(value)
 	if !ok || id == "" {
@@ -1424,6 +1587,15 @@ func (vm *VM) anonymousAssignmentLookupUnchanged(record Value, field string, val
 	}
 	stored, ok := vm.findOrgRecord("PermissionSetAssignment", storage.ID(stringField(record, "Id")))
 	return ok && !stored.System.IsDeleted && storage.IDsEqual(storage.ID(id), storageIDFromValueOrString(stored, field))
+}
+
+func (vm *VM) hasSavedAnonymousOwner() bool {
+	if vm.anonymousLocal != nil {
+		return vm.anonymousLocal.savedOwner
+	}
+	name := vm.topLevelClassLookupIndex()[anonymousLocalClass].ByNamespace[""]
+	owner, ok := vm.classEntryRaw(name)
+	return ok && !owner.Nested && !methodHasModifier(owner.Modifiers, AnonymousClassModifier)
 }
 
 // The saved Partner Lead fixtures at APIs 67 and 68 activate an Account
@@ -1461,6 +1633,24 @@ func (vm *VM) capturedAccountCustomFieldPrincipal(objectName string) bool {
 		return vm.testContext.RunAsDepth == 0
 	}
 	return false
+}
+
+// The g2p_fls rows write one Text field alongside Name, Name and OwnerId, or a merge master's Id.
+func (vm *VM) defaultRunAsAccountField(objectName string, record Value) string {
+	if !vm.runAsSecureDefaults() || apexversion.AtLeast(vm.currentSourceExecutionPolicy().APIVersion, 69) || !vm.capturedAccountCustomFieldPrincipal(objectName) {
+		return ""
+	}
+	names := explicitSObjectFieldNames(record)
+	hasName := slices.Contains(names, "name")
+	if len(names) == 2 && (hasName || slices.Contains(names, "id")) ||
+		len(names) == 3 && hasName && slices.Contains(names, "ownerid") {
+		for _, name := range names {
+			if vm.capturedTextCustomField(objectName, name) {
+				return name
+			}
+		}
+	}
+	return ""
 }
 
 // scopedRowCheckCaptured reports the scoped capture's record shape: one
@@ -1733,7 +1923,7 @@ func (vm *VM) anyFieldPermissionGrant(objectName, fieldName string) bool {
 
 // subscriberCustomFieldWriteDenied applies the captured USER_MODE custom field
 // policy for event triggers and their future and queueable jobs, and the
-// captured explicit batch writes.
+// captured explicit batch and asynchronous Flow writes.
 // Explicit test delivery observes the denial below API 62 even when a legacy
 // job runs as the test administrator. From API 65, the captured subscriber
 // inserts and updates by Automated Process succeed.
@@ -1748,6 +1938,7 @@ func (vm *VM) subscriberCustomFieldWriteDenied(op, objectName, fieldName, method
 	subscriberWrite := vm.explicitUserModeAccess && op != "upsert" && vm.platformEventSubscriberRoute != noPlatformEventSubscriber
 	batchWrite := vm.explicitUserModeAccess && op != "upsert" && vm.currentAsyncKind == "BatchApex"
 	legacyVersion := apexversion.Before(version, 62)
+	flowWrite := vm.explicitUserModeAccess && (op == "insert" || op == "update") && vm.currentAsyncKind == "FlowAsyncPath"
 	legacyDelivery := legacyVersion && subscriberWrite && vm.platformEventSubscriberRoute == explicitTestPlatformEventSubscriber
 	// Legacy custom event subscribers deny these writes in tests and for
 	// the captured live Automated Process route.
@@ -1759,19 +1950,27 @@ func (vm *VM) subscriberCustomFieldWriteDenied(op, objectName, fieldName, method
 		legacyDelivery = legacyVersion && subscriberWrite && vm.userModeSingleRecord && !vm.explicitUserModeStatement && !vm.inFinalizer
 		subscriberWrite = legacyDelivery
 	}
-	if (legacyVersion && !legacyDelivery && !legacySubscriber && !batchWrite) ||
-		((subscriberWrite || batchWrite) && apexversion.AtLeast(version, 65)) {
+	if (legacyVersion && !legacyDelivery && !legacySubscriber && !batchWrite && !flowWrite) ||
+		((subscriberWrite || batchWrite || flowWrite) && apexversion.AtLeast(version, 65)) {
 		return false
 	}
 	user := vm.fieldPermissionPrincipal()
 	automated := strings.EqualFold(stringField(user, "UserType"), "AutomatedProcess")
-	if !automated && !(legacyDelivery && vm.currentUserProfileName(user) == "System Administrator") {
+	// The Flow async paths retain the source user's grants before API 62.
+	if !automated && !((legacyDelivery || legacyVersion && flowWrite) && vm.currentUserProfileName(user) == "System Administrator") {
 		return false
 	}
 	if !vm.ordinaryCustomPermissionObject(objectName) || vm.customFieldHasIntrinsicAccess(objectName, fieldName) {
 		return false
 	}
 	return !legacyVersion || !vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), objectName, fieldName, method)
+}
+
+// The standard-user recap extends the key and payload grant checks to the
+// same saved runAs route at API 50–61.
+func (vm *VM) legacyStandardUserUpsertPolicy(api, permissionSetID string) bool {
+	return permissionSetID == "" && (apexversion.Range{Since: 50, Until: 62}).Allows(api) &&
+		vm.explicitRunAsDMLContext() && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "Standard User"
 }
 
 // A user-mode upsert checks external-key access before record permissions.
@@ -1785,10 +1984,12 @@ func (vm *VM) userModeUpsertKeyFieldDenial(op string, value Value, externalIDFie
 	}
 	api := vm.currentSourceExecutionPolicy().APIVersion
 	ordinaryPolicy := adminOptionalFieldPolicyAPI(api)
-	legacyAnonymousPolicy := vm.anonymousEntry && vm.currentMethod.ClassName != "" &&
-		!vm.currentTrigger && vm.currentAsyncKind == "" && scopedPermissionSetID == "" &&
+	legacySavedPolicy := vm.currentMethod.ClassName != "" && !vm.currentTrigger &&
+		vm.currentAsyncKind == "" && scopedPermissionSetID == "" &&
 		(apexversion.Range{Since: 50, Until: 62}).Allows(api)
-	if !ordinaryPolicy && !legacyAnonymousPolicy && !vm.legacyDirectTestOptionalFieldPolicy(api) {
+	legacyAnonymousPolicy := legacySavedPolicy && vm.anonymousEntry
+	legacyStandardUserPolicy := vm.legacyStandardUserUpsertPolicy(api, scopedPermissionSetID)
+	if !ordinaryPolicy && !legacySavedPolicy && !legacyStandardUserPolicy && !vm.legacyDirectTestOptionalFieldPolicy(api) {
 		return nil
 	}
 	records := dmlAccessRecords(value)
@@ -1807,7 +2008,15 @@ func (vm *VM) userModeUpsertKeyFieldDenial(op string, value Value, externalIDFie
 	if !isCustomSchemaName(canonical) {
 		return nil
 	}
-	if legacyAnonymousPolicy {
+	standardKey := vm.standardExternalUpsertKey(objectName, canonical)
+	if legacyStandardUserPolicy && !standardKey {
+		return nil
+	}
+	legacyStandardKey := legacySavedPolicy && standardKey
+	if legacySavedPolicy && !legacyStandardKey && !legacyAnonymousPolicy && !vm.legacyDirectTestOptionalFieldPolicy(api) {
+		return nil
+	}
+	if legacyAnonymousPolicy && !standardKey {
 		_, selector, defined := vm.sObjectFieldDefinition(objectName, canonical)
 		if !customObject || !defined || selector.ExternalID || selector.IDLookup ||
 			!storage.FieldFlagValue(selector.Permissionable, true) || vm.customFieldHasIntrinsicAccess(objectName, canonical) {
@@ -1824,7 +2033,7 @@ func (vm *VM) userModeUpsertKeyFieldDenial(op string, value Value, externalIDFie
 		// standard_ext_upsert covers the default administrator's access
 		// to ungranted custom keys on standard objects.
 		// Leave invalid selectors and other key shapes on their existing paths.
-		if !vm.standardExternalUpsertKey(objectName, canonical) {
+		if !standardKey {
 			return nil
 		}
 		user := vm.fieldPermissionPrincipal()
@@ -1836,7 +2045,7 @@ func (vm *VM) userModeUpsertKeyFieldDenial(op string, value Value, externalIDFie
 			if allowed, ok := vm.explicitFieldPermission(vm.canonicalPermissionSetKey(scopedPermissionSetID), objectName, canonical, "isAccessible"); scopedPermissionSetID != "" && ok && allowed {
 				return nil
 			}
-		} else if !ordinaryPolicy || vm.currentUserFieldPermissionWithScope(objectName, canonical, "isAccessible", scopedPermissionSetID) {
+		} else if (!ordinaryPolicy && !legacyStandardUserPolicy && !legacyStandardKey) || vm.currentUserFieldPermissionWithScope(objectName, canonical, "isAccessible", scopedPermissionSetID) {
 			return nil
 		}
 	} else if !customObject || !ordinaryPolicy && !vm.customExternalUpsertKey(objectName, canonical) &&
@@ -1997,7 +2206,11 @@ func (vm *VM) legacyNamedTextFieldPolicy(api, objectName, fieldName string) bool
 		return false
 	}
 	_, field, found := vm.sObjectFieldDefinition(objectName, fieldName)
-	return found && field.Type == storage.FieldString && strings.EqualFold(field.DisplayType, "STRING") &&
+	return found && isLegacyOptionalTextField(field)
+}
+
+func isLegacyOptionalTextField(field storage.Field) bool {
+	return field.Type == storage.FieldString && strings.EqualFold(field.DisplayType, "STRING") &&
 		!field.Required && !field.AutoNumber && !describeFieldCalculated(field)
 }
 
@@ -2057,6 +2270,37 @@ func (vm *VM) sobjectFormulaField(objectName, field string) bool {
 	return ok && (describeFieldCalculated(metadata) || metadata.AutoNumber)
 }
 
+// A runAs update of a Case with declared private sharing checks CRUD and
+// fields first. A hidden record then fails through the DML row pipeline.
+func (vm *VM) declaredPrivateCaseUpdate(op, objectName string) bool {
+	if op != "update" || !strings.EqualFold(objectName, "Case") || vm.Org == nil || vm.testContext == nil || vm.userRunAsDepth() == 0 {
+		return false
+	}
+	def := vm.Org.Objects["Case"].Definition
+	model := def.SharingModel
+	if vm.currentUserIsCapturedPortalUser() {
+		model = def.ExternalSharingModel
+	}
+	return strings.EqualFold(model, "Private")
+}
+
+// The deployed Case update capture uses a Standard User in with-sharing Apex
+// at APIs 62 and 67, with both sharing models declared Private.
+func (vm *VM) deployedPrivateCaseUpdate() bool {
+	if vm.Org == nil || vm.testContext != nil || vm.currentMethod.ClassName == "" || vm.currentTrigger || vm.currentAsyncKind != "" {
+		return false
+	}
+	policy := vm.currentSourceExecutionPolicy()
+	def := vm.Org.Objects["Case"].Definition
+	return (policy.APIVersion == "62.0" || policy.APIVersion == "67.0") && strings.EqualFold(policy.SharingMode, "with sharing") &&
+		strings.EqualFold(def.SharingModel, "Private") && strings.EqualFold(def.ExternalSharingModel, "Private") &&
+		vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "Standard User"
+}
+
+func (vm *VM) deployedCaseUpdateHidden(record storage.Record) bool {
+	return strings.EqualFold(record.Object, "Case") && !record.System.IsDeleted && !vm.userModeRecordVisible(record.Object, record, vm.currentUserID())
+}
+
 func (vm *VM) portalUpdateUsesSharingRow(op, objectName string) bool {
 	return op == "update" && vm.currentUserHasUndeclaredPrivateExternalDefault(objectName)
 }
@@ -2075,12 +2319,16 @@ func (vm *VM) portalUpdateDeniedBySharing(op, objectName string, record Value) b
 		!vm.currentUserCanWriteRecord(objectName, stored, vm.currentUserID(), op)
 }
 
-func (vm *VM) enforceDMLRecordAccess(op string, value Value, externalIDField string, userMode bool) error {
+func (vm *VM) enforceDMLRecordAccess(op string, value Value, externalIDField string, userMode, checksRowAccess, deployedCaseUpdate bool) error {
 	if vm == nil || vm.Org == nil || (op != "update" && op != "delete" && op != "undelete" && op != "upsert") {
 		return nil
 	}
 	if !userMode && (vm.currentTrigger || !strings.EqualFold(vm.currentSharingMode(), "with sharing")) {
 		return nil
+	}
+	privateCaseRowFailureAPI := apexversion.Range{Since: 62, Until: 69}
+	if checksRowAccess {
+		privateCaseRowFailureAPI.Since = 58
 	}
 	defer vm.beginCaseShareLookup()()
 	for _, item := range dmlAccessRecords(value) {
@@ -2111,6 +2359,12 @@ func (vm *VM) enforceDMLRecordAccess(op string, value Value, externalIDField str
 			}
 		}
 		if found && !vm.currentUserCanWriteRecord(record.Object, stored, vm.currentUserID(), op) {
+			if checksRowAccess && op == "undelete" && vm.caseUndeleteUsesRowAccess(stored) {
+				continue
+			}
+			if deployedCaseUpdate && vm.deployedCaseUpdateHidden(stored) {
+				continue
+			}
 			if userMode && vm.explicitUserModeDML && !stored.System.IsDeleted && vm.portalUpdateUsesSharingRow(op, record.Object) &&
 				!vm.userModeRecordVisible(record.Object, stored, vm.currentUserID()) {
 				continue
@@ -2119,13 +2373,13 @@ func (vm *VM) enforceDMLRecordAccess(op string, value Value, externalIDField str
 			// object grant, Private custom object, APIs 50.0-68.0): explicit
 			// USER_MODE update and delete preserve the sharing failure for each
 			// row. The caller selects the exception type by source API.
-			if userMode && vm.explicitRunAsSharingRowFailure(op, record.Object) {
+			if userMode && (vm.explicitRunAsSharingRowFailure(op, record.Object) || checksRowAccess && vm.runAsReadCaseUpdate(op, record.Object)) {
 				continue
 			}
-			// R5G3-50: the USER_MODE update routes for a private Case in
-			// runAs report record denials through the DML row pipeline.
+			// The private Case update captures at APIs 58.0–61.0 use
+			// statement and Database updates with a second access check.
 			if userMode && op == "update" && vm.hasPrivateCaseSharing(record.Object) && vm.testContext != nil &&
-				vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && (apexversion.Range{Since: 62, Until: 69}).Allows(vm.currentSourceExecutionPolicy().APIVersion) {
+				vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth && privateCaseRowFailureAPI.Allows(vm.currentSourceExecutionPolicy().APIVersion) {
 				continue
 			}
 			// A denied User update is a DmlException row failure at API 67.0
@@ -2213,7 +2467,7 @@ func (vm *VM) currentUserObjectPermissionWithScope(objectName, method, permissio
 	// rows, API 62 and 67): the user's access stays effective and the set
 	// can only widen it.
 	allowed := vm.currentUserObjectPermission(objectName, method)
-	if !allowed && permissionSetID != "" && !objectWritePermissionDenied(objectName, method) {
+	if !allowed && permissionSetID != "" && !vm.objectWritePermissionDenied(objectName, method) {
 		explicit, ok := vm.explicitObjectPermission(permissionSetID, objectName, method)
 		allowed = ok && explicit
 	}
@@ -2337,6 +2591,10 @@ func (vm *VM) userModeInsertObjectDenial(value Value, customTextRequired bool) (
 }
 
 func (vm *VM) userModePartialInsertObjectDenials(value Value, customTextRequired bool) ([]dml.Result, bool) {
+	if customTextRequired && value.Kind == ValueObject && strings.EqualFold(value.Type, "ServiceResource") &&
+		vm.Org.HasCapturedB2BCommerceShape() && !vm.currentUserObjectPermission(value.Type, "isAccessible") {
+		return []dml.Result{{StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", Error: "Access to entity 'ServiceResource' denied"}}, true
+	}
 	_, message, denied := vm.userModeInsertObjectDenial(value, customTextRequired)
 	if !denied {
 		return nil, false
@@ -2402,7 +2660,8 @@ func (vm *VM) stripInaccessibleRecord(accessType string, record *Value, enforceR
 		// Native sharing_access_modes u1_01 rows (APIs 62.0-68.0): READABLE on
 		// an object the user cannot read omits the object name; the other
 		// access types name it (u1_03, u1_04).
-		if strings.EqualFold(strings.TrimSpace(accessType), "READABLE") && scopedPermissionSetID == "" {
+		if scopedPermissionSetID == "" && (strings.EqualFold(strings.TrimSpace(accessType), "READABLE") ||
+			(strings.EqualFold(objectName, "ServiceResource") && vm.Org.HasCapturedB2BCommerceShape() && !vm.currentUserObjectPermission(objectName, "isAccessible"))) {
 			return false, newExceptionError("NoAccessException", "No access to entity")
 		}
 		return false, newExceptionError("NoAccessException", "No access to entity: "+objectName)
@@ -2815,6 +3074,11 @@ func addStripInaccessibleRemovedField(removedFields Value, objectName, fieldName
 	removedFields.MapKeys[key] = String(objectName)
 }
 func (vm *VM) explicitObjectPermission(parentID, objectName, method string) (bool, bool) {
+	skipDeleted := method == "isAccessible" && vm.testContext != nil && vm.testContext.RunAsDepth > 0
+	return vm.explicitObjectPermissionField(parentID, objectName, objectPermissionField(method), skipDeleted)
+}
+
+func (vm *VM) explicitObjectPermissionField(parentID, objectName, field string, skipDeleted bool) (bool, bool) {
 	if parentID == "" || vm.Org == nil {
 		return false, false
 	}
@@ -2825,9 +3089,8 @@ func (vm *VM) explicitObjectPermission(parentID, objectName, method string) (boo
 	if !ok {
 		return false, false
 	}
-	field := objectPermissionField(method)
 	for _, record := range state.Records {
-		if method == "isAccessible" && record.System.IsDeleted && vm.testContext != nil && vm.testContext.RunAsDepth > 0 {
+		if skipDeleted && record.System.IsDeleted {
 			continue
 		}
 		if parentIDValue, ok := record.GetField("ParentId"); !ok || !storageIDValueEquals(parentIDValue, parentID) {
@@ -3029,6 +3292,12 @@ func (vm *VM) assignedPermissionSetIDsFiltered(userID string, activeOnly bool) [
 }
 
 func (vm *VM) assignedPermissionSources(userID string, activeOnly bool) []permissionGrantSource {
+	return vm.resolvePermissionSources(userID, activeOnly, false)
+}
+
+// The live group path resolves the assignment through its current members.
+// PermissionSetId on a group assignment refers to the group's aggregate set.
+func (vm *VM) resolvePermissionSources(userID string, activeOnly, liveGroupsOnly bool) []permissionGrantSource {
 	if userID == "" || vm.Org == nil {
 		return nil
 	}
@@ -3044,15 +3313,16 @@ func (vm *VM) assignedPermissionSources(userID string, activeOnly bool) []permis
 		if vm.permissionAssignmentNotYetApplied(record, userID) {
 			continue
 		}
-		group, hasGroup := record.GetField("PermissionSetGroupId")
-		if activeOnly && (!hasGroup || storageValueIDText(group) == "") {
+		group, _ := record.GetField("PermissionSetGroupId")
+		groupID := storageValueIDText(group)
+		if activeOnly && (groupID == "" || liveGroupsOnly) {
 			active, known := dml.PermissionAssignmentState(record, func() time.Time { return vm.fakeNow })
 			if known && !active {
 				continue
 			}
 		}
 		if assigneeValue, ok := record.GetField("AssigneeId"); ok && storage.IDsEqual(storage.ID(storageValueIDText(assigneeValue)), storage.ID(userID)) {
-			if permissionSetValue, ok := record.GetField("PermissionSetId"); ok {
+			if permissionSetValue, ok := record.GetField("PermissionSetId"); ok && (!liveGroupsOnly || groupID == "") {
 				if id := storageValueIDText(permissionSetValue); id != "" {
 					// Text conversion can expand an Id to eighteen characters.
 					// Existing permission rows still refer to the stored set key.
@@ -3062,8 +3332,8 @@ func (vm *VM) assignedPermissionSources(userID string, activeOnly bool) []permis
 					out = append(out, permissionGrantSource{ID: id})
 				}
 			}
-			if permissionSetGroupValue, ok := record.GetField("PermissionSetGroupId"); ok {
-				members, mutes := vm.permissionSetGroupGrantSets(storageValueIDText(permissionSetGroupValue))
+			if groupID != "" {
+				members, mutes := vm.permissionSetGroupGrantSets(groupID, liveGroupsOnly)
 				for _, member := range members {
 					out = append(out, permissionGrantSource{ID: member, Mutes: mutes})
 				}
@@ -3076,11 +3346,16 @@ func (vm *VM) assignedPermissionSources(userID string, activeOnly bool) []permis
 // sourceObjectPermission reports an explicit object grant on the source that
 // none of its group's muting sets removes (same permission flag).
 func (vm *VM) sourceObjectPermission(source permissionGrantSource, objectName, method string) bool {
-	if allowed, ok := vm.explicitObjectPermission(source.ID, objectName, method); !ok || !allowed {
+	skipDeleted := method == "isAccessible" && vm.testContext != nil && vm.testContext.RunAsDepth > 0
+	return vm.sourceObjectPermissionField(source, objectName, objectPermissionField(method), skipDeleted)
+}
+
+func (vm *VM) sourceObjectPermissionField(source permissionGrantSource, objectName, field string, skipDeleted bool) bool {
+	if allowed, ok := vm.explicitObjectPermissionField(source.ID, objectName, field, skipDeleted); !ok || !allowed {
 		return false
 	}
 	for _, mute := range source.Mutes {
-		if muted, ok := vm.explicitObjectPermission(mute, objectName, method); ok && muted {
+		if muted, ok := vm.explicitObjectPermissionField(mute, objectName, field, skipDeleted); ok && muted {
 			return false
 		}
 	}
@@ -3100,13 +3375,13 @@ func (vm *VM) sourceFieldPermission(source permissionGrantSource, objectName, fi
 }
 
 func (vm *VM) permissionSetGroupComponentIDs(groupID string) []string {
-	members, _ := vm.permissionSetGroupGrantSets(groupID)
+	members, _ := vm.permissionSetGroupGrantSets(groupID, false)
 	return members
 }
 
 // permissionSetGroupGrantSets splits a group's components into granting sets
 // and the muting sets recorded in MutingPermissionSet.
-func (vm *VM) permissionSetGroupGrantSets(groupID string) (members, mutes []string) {
+func (vm *VM) permissionSetGroupGrantSets(groupID string, liveOnly bool) (members, mutes []string) {
 	if groupID == "" || vm.Org == nil {
 		return nil, nil
 	}
@@ -3115,7 +3390,15 @@ func (vm *VM) permissionSetGroupGrantSets(groupID string) (members, mutes []stri
 		return nil, nil
 	}
 	muting := vm.Org.Objects["MutingPermissionSet"].Records
+	if liveOnly {
+		if _, group, found := storage.LookupRecordByID(vm.Org.Objects["PermissionSetGroup"].Records, storage.ID(groupID)); found && group.System.IsDeleted {
+			return nil, nil
+		}
+	}
 	for _, record := range state.Records {
+		if liveOnly && record.System.IsDeleted {
+			continue
+		}
 		if groupValue, ok := record.GetField("PermissionSetGroupId"); !ok || !storageIDValueEquals(groupValue, groupID) {
 			continue
 		}
@@ -3248,12 +3531,12 @@ func (vm *VM) externalCommunityCaseLeadPermission(profileID, objectName, method 
 		(vm.currentClass == "" || vm.capturedCommunityCaseRESTRequest() || vm.capturedCommunityCasePageAction()) {
 		return false, true
 	}
-	// community_case_dml/org.tsv:2-3: the unmodified Customer Community
-	// profile cannot delete Case in the captured test runAs routes.
+	// community_case_dml/org.tsv: the unmodified Customer Community profile
+	// cannot delete Case in test runAs at APIs 50.0 through 68.0.
 	api := vm.currentSourceExecutionPolicy().APIVersion
 	if strings.EqualFold(objectName, "Case") && method == "isDeletable" &&
 		!vm.currentTrigger && vm.testContext != nil && vm.testContext.RunAsDepth > vm.testContext.PackageRunAsDepth &&
-		(api == "62.0" || api == "67.0") && vm.currentProfileName(profileID) == "Customer Community User" &&
+		(apexversion.Range{Since: 50, Until: 69}).Allows(api) && vm.currentProfileName(profileID) == "Customer Community User" &&
 		vm.profileHasLicenseKey(profileID, "PID_Customer_Community") {
 		return false, true
 	}
@@ -3267,13 +3550,21 @@ func (vm *VM) externalCommunityCaseLeadPermission(profileID, objectName, method 
 	return false, false
 }
 
-// capturedCommunityCaseAnonymousDelete is the permission shape in
-// community_case_anonymous/org.tsv:2-5, APIs 62.0 and 67.0.
+// capturedCommunityCaseAnonymousDelete checks the external-user permission
+// shape shared by the anonymous, REST, and Visualforce captures.
 func (vm *VM) capturedCommunityCaseAnonymousDelete(profileID, api string) bool {
-	if vm == nil || vm.Org == nil || vm.testContext != nil || vm.currentTrigger || (api != "62.0" && api != "67.0") ||
+	if vm == nil || vm.Org == nil || vm.testContext != nil || vm.currentTrigger ||
 		!vm.profileHasLicenseKey(profileID, "PID_Customer_Community") || vm.currentUserInfoField("UserType", "") != "CspLitePortal" ||
 		!vm.recordHasAnyBooleanPermission("Profile", profileID, "PermissionsApiEnabled") {
 		return false
+	}
+	if api != "62.0" && api != "67.0" {
+		// Anonymous captures cover APIs 50–68. Named page actions cover 50–67.
+		major, known := apexversion.Major(api)
+		if !known || major < 50 || major > 68 ||
+			(vm.currentClass != "" && (major > 67 || !vm.capturedCommunityCasePageAction())) {
+			return false
+		}
 	}
 	for _, source := range vm.assignedPermissionSources(vm.currentUserID(), false) {
 		read := vm.sourceObjectPermission(source, "Case", "isAccessible")
@@ -3438,6 +3729,10 @@ func (vm *VM) deployedPermissionSetIDs() []string {
 	}
 	var out []string
 	for id, record := range state.Records {
+		// An installed set grants field access only through an assignment.
+		if record.Fields["NamespacePrefix"].String != "" {
+			continue
+		}
 		if owned, ok := record.Fields["IsOwnedByProfile"]; ok && owned.Kind == storage.ValueBoolean && owned.Boolean {
 			continue
 		}

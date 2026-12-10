@@ -126,7 +126,7 @@ content-addressed temporary file and activated atomically.
 ## Freshness: how the cache stays up to date
 
 Each cache entry carries a schema-versioned **manifest** of fingerprints
-recorded at write time. The current cache version is **19** and the current
+recorded at write time. The current cache version is **24** and the current
 manifest schema is **1**. On load, `Fresh()` requires:
 
 - Cache version, manifest schema, and platform ABI match the running Glade
@@ -355,7 +355,7 @@ even when a server is running.
 
 ## Upgrading a test server
 
-The persistent test server uses daemon protocol **4**. Stop a server started by
+The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

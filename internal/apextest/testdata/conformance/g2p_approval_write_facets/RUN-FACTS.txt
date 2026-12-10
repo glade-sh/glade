@@ -1,0 +1,18 @@
+Review recapture on 2026-12-03 UTC used the P0 and PU Developer definitions in
+standard_describe_profiles/profiles on separate Dev Hubs. Each hub issued one
+disposable org for its shape. Both deletion commands returned success. The
+earlier B2B and P0 requests were scheduled to expire before this recapture.
+The original December 2 P0 request preceded the B2B org's expiration and was
+outside that run's allowance. The December 3 observations replace its rows.
+
+Each scratch administrator ran anonymous.apex at source APIs 62.0, 63.0 and
+67.0 via Execute Anonymous. The saved-test route used the same body inside
+G2PReviewProbe.observe, a static @IsTest method in an @IsTest class compiled
+at each source API by a dry-run Metadata API deploy with RunSpecifiedTests.
+The assertion messages in both routes carried the same JSON payload. C, U and
+D stand for isCreateable(), isUpdateable() and isDeletable(). Account and
+FacetMissing__c serve as controls. The PU Apex flags agree with its REST flags
+at APIs 62.0 and 67.0. API 63.0 is the cache-warming version from the review.
+
+The B2B ApprovalSubmission observations at source APIs 62.0 and 67.0 are
+in g2p_write_facets/org.tsv:99 and g2p_write_facets/org.tsv:139.

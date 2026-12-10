@@ -661,7 +661,7 @@ func RenderPageURL(machine *vm.VM, pageURL string, asPDF bool) (vm.Value, error)
 	savedPageContext := machine.SnapshotVisualforcePageContext()
 	defer machine.RestoreVisualforcePageContext(savedPageContext)
 	if asPDF && renderEnvironmentFromVM(machine).Project.Root == "" {
-		pdfBytes, err := renderPDFForVM(machine, ctx, "", pageURL)
+		pdfBytes, err := renderPDFWithToolchain(machine, machine.RenderTextPDF, ctx, "", pageURL)
 		if err != nil {
 			return vm.Null, err
 		}
@@ -690,7 +690,8 @@ func RenderPageURL(machine *vm.VM, pageURL string, asPDF bool) (vm.Value, error)
 		}
 		return vm.Null, err
 	}
-	if _, ok := idx.Page(pageName); !ok {
+	page, ok := idx.Page(pageName)
+	if !ok {
 		return vm.Null, missingPageReferenceError(pageName, asPDF)
 	}
 	result, err := RenderPage(PageRenderRequest{
@@ -714,7 +715,8 @@ func RenderPageURL(machine *vm.VM, pageURL string, asPDF bool) (vm.Value, error)
 		if err := CheckVisualforcePDFHTMLResponseSize(len(result.HTML)); err != nil {
 			return vm.Null, err
 		}
-		pdfBytes, err := renderPDFForVM(machine, ctx, result.HTML, pageURL)
+		render := func(html string) []byte { return machine.RenderVisualforcePDF(html, page.APIVersion) }
+		pdfBytes, err := renderPDFWithToolchain(machine, render, ctx, result.HTML, pageURL)
 		if err != nil {
 			return vm.Null, err
 		}
@@ -748,7 +750,35 @@ func pageReferenceRenderError(err error) error {
 	if errors.As(err, &runtimeErr) || errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded) {
 		return err
 	}
+	// NATIVE visualforce_exception_test_routes/org.tsv vf_anon_fail_direct and
+	// vf_anon_fail_report (anonymous 62.0 and 67.0): a page whose controller
+	// constructor throws surfaces from getContent as System.VisualforceException
+	// with the thrown message and no cause. Other render failures keep the
+	// ExecutionException shape until a native row says otherwise.
+	var constructErr *controllerConstructionError
+	if errors.As(err, &constructErr) {
+		return vm.NewVisualforceException(err.Error())
+	}
 	return vm.NewExecutionException(err.Error())
+}
+
+// controllerConstructionError marks a failure raised while constructing a
+// page controller or extension. It keeps the wrapped error's message and
+// chain.
+type controllerConstructionError struct{ err error }
+
+func (e *controllerConstructionError) Error() string { return e.err.Error() }
+func (e *controllerConstructionError) Unwrap() error { return e.err }
+
+func wrapControllerConstructionError(err error) error {
+	if err == nil {
+		return nil
+	}
+	var runtimeErr *vm.RuntimeError
+	if errors.As(err, &runtimeErr) {
+		return err
+	}
+	return &controllerConstructionError{err: err}
 }
 
 func RenderPageForTest(machine *vm.VM, projectRoot, pageName string) (string, error) {
@@ -843,7 +873,7 @@ func bootstrapControllers(machine *vm.VM, page Page, saved *ViewStatePayload, re
 	if page.Controller != "" {
 		constructed, err := machine.ConstructController(page.Controller)
 		if err != nil {
-			return vm.Null, nil, vm.Null, err
+			return vm.Null, nil, vm.Null, wrapControllerConstructionError(err)
 		}
 		controller = constructed
 		if saved != nil && saved.ControllerValues != nil {
@@ -880,7 +910,7 @@ func bootstrapControllers(machine *vm.VM, page Page, saved *ViewStatePayload, re
 	for i, extName := range page.Extensions {
 		ext, err := constructVisualforceExtension(machine, extName, controller, stdController)
 		if err != nil {
-			return vm.Null, nil, vm.Null, err
+			return vm.Null, nil, vm.Null, wrapControllerConstructionError(err)
 		}
 		bindStandardSetControllerExtensionFields(machine, &ext, extName, stdController)
 		if saved != nil && i < len(saved.ExtensionValues) && saved.ExtensionValues[i] != nil {

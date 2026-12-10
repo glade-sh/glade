@@ -43,8 +43,8 @@ func TestConfiguredPermissionsNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 17 {
-		t.Fatalf("native rows=%d, want 16", len(rows)-1)
+	if len(rows) != 153 {
+		t.Fatalf("native rows=%d, want 152", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {

@@ -1,0 +1,5 @@
+api	route	case	observation
+68.0	Apex-update	both-changed	["INVALID_FIELD","Cannot change both 'UnitPrice' and 'TotalPrice' in update call",["UnitPrice"]]
+68.0	Apex-insert	missing-parents	["REQUIRED_FIELD_MISSING","Required fields are missing: [OpportunityId]",["OpportunityId"]]
+68.0	REST-PATCH	both-changed	["INVALID_FIELD","Cannot change both 'UnitPrice' and 'TotalPrice' in update call",["UnitPrice"]]
+68.0	REST-POST	missing-parents	["REQUIRED_FIELD_MISSING","Required fields are missing: [OpportunityId]",["OpportunityId"]]

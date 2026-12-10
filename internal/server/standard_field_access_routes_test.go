@@ -66,7 +66,8 @@ func TestStandardFieldAccessServerRoutes(t *testing.T) {
 					if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "INVALID_VERSION") {
 						t.Fatalf("SOAP version boundary status=%d body=%s", rec.Code, rec.Body.String())
 					}
-					return
+					rec = httptest.NewRecorder()
+					handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, path, strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+source+"</apex:String></apex:executeAnonymous>"))))
 				}
 				result := decodeSOAPResult(t, rec.Body.String())
 				if rec.Code != http.StatusOK || result["compiled"] != "false" || !strings.Contains(result["compileProblem"], "Variable does not exist") {

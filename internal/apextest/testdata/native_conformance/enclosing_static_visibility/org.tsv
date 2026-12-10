@@ -29,3 +29,275 @@ outer_instance	62.0	metadata-deploy	Method does not exist or incorrect signature
 outer_instance	67.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1167.Adapter
 missing_method	62.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1262.Adapter
 missing_method	67.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1267.Adapter
+missing_method	50.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1250.Adapter
+outer_instance	50.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1150.Adapter
+overload_boolean	50.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1050.Adapter
+overload_integer	50.0	metadata-deploy	accepted
+overload_integer	50.0	anonymous	value=integer
+overload_null	50.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	50.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	50.0	metadata-deploy	Method is not visible: String VisOwner0350.value()
+private_inside	50.0	metadata-deploy	accepted
+private_inside	50.0	anonymous	value=private
+protected_external	50.0	metadata-deploy	Method is not visible: String VisOwner0550.value(); protected methods cannot be static
+protected_inside	50.0	metadata-deploy	protected methods cannot be static
+protected_subclass	50.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0650 : protected methods cannot be static; protected methods cannot be static
+public_external	50.0	metadata-deploy	accepted
+public_external	50.0	anonymous	value=public
+missing_method	51.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1251.Adapter
+outer_instance	51.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1151.Adapter
+overload_boolean	51.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1051.Adapter
+overload_integer	51.0	metadata-deploy	accepted
+overload_integer	51.0	anonymous	value=integer
+overload_null	51.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	51.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	51.0	metadata-deploy	Method is not visible: String VisOwner0351.value()
+private_inside	51.0	metadata-deploy	accepted
+private_inside	51.0	anonymous	value=private
+protected_external	51.0	metadata-deploy	Method is not visible: String VisOwner0551.value(); protected methods cannot be static
+protected_inside	51.0	metadata-deploy	protected methods cannot be static
+protected_subclass	51.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0651 : protected methods cannot be static; protected methods cannot be static
+public_external	51.0	metadata-deploy	accepted
+public_external	51.0	anonymous	value=public
+missing_method	52.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1252.Adapter
+outer_instance	52.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1152.Adapter
+overload_boolean	52.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1052.Adapter
+overload_integer	52.0	metadata-deploy	accepted
+overload_integer	52.0	anonymous	value=integer
+overload_null	52.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	52.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	52.0	metadata-deploy	Method is not visible: String VisOwner0352.value()
+private_inside	52.0	metadata-deploy	accepted
+private_inside	52.0	anonymous	value=private
+protected_external	52.0	metadata-deploy	Method is not visible: String VisOwner0552.value(); protected methods cannot be static
+protected_inside	52.0	metadata-deploy	protected methods cannot be static
+protected_subclass	52.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0652 : protected methods cannot be static; protected methods cannot be static
+public_external	52.0	metadata-deploy	accepted
+public_external	52.0	anonymous	value=public
+missing_method	53.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1253.Adapter
+outer_instance	53.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1153.Adapter
+overload_boolean	53.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1053.Adapter
+overload_integer	53.0	metadata-deploy	accepted
+overload_integer	53.0	anonymous	value=integer
+overload_null	53.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	53.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	53.0	metadata-deploy	Method is not visible: String VisOwner0353.value()
+private_inside	53.0	metadata-deploy	accepted
+private_inside	53.0	anonymous	value=private
+protected_external	53.0	metadata-deploy	Method is not visible: String VisOwner0553.value(); protected methods cannot be static
+protected_inside	53.0	metadata-deploy	protected methods cannot be static
+protected_subclass	53.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0653 : protected methods cannot be static; protected methods cannot be static
+public_external	53.0	metadata-deploy	accepted
+public_external	53.0	anonymous	value=public
+missing_method	54.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1254.Adapter
+outer_instance	54.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1154.Adapter
+overload_boolean	54.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1054.Adapter
+overload_integer	54.0	metadata-deploy	accepted
+overload_integer	54.0	anonymous	value=integer
+overload_null	54.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	54.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	54.0	metadata-deploy	Method is not visible: String VisOwner0354.value()
+private_inside	54.0	metadata-deploy	accepted
+private_inside	54.0	anonymous	value=private
+protected_external	54.0	metadata-deploy	Method is not visible: String VisOwner0554.value(); protected methods cannot be static
+protected_inside	54.0	metadata-deploy	protected methods cannot be static
+protected_subclass	54.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0654 : protected methods cannot be static; protected methods cannot be static
+public_external	54.0	metadata-deploy	accepted
+public_external	54.0	anonymous	value=public
+missing_method	55.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1255.Adapter
+outer_instance	55.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1155.Adapter
+overload_boolean	55.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1055.Adapter
+overload_integer	55.0	metadata-deploy	accepted
+overload_integer	55.0	anonymous	value=integer
+overload_null	55.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	55.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	55.0	metadata-deploy	Method is not visible: String VisOwner0355.value()
+private_inside	55.0	metadata-deploy	accepted
+private_inside	55.0	anonymous	value=private
+protected_external	55.0	metadata-deploy	Method is not visible: String VisOwner0555.value(); protected methods cannot be static
+protected_inside	55.0	metadata-deploy	protected methods cannot be static
+protected_subclass	55.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0655 : protected methods cannot be static; protected methods cannot be static
+public_external	55.0	metadata-deploy	accepted
+public_external	55.0	anonymous	value=public
+missing_method	56.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1256.Adapter
+outer_instance	56.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1156.Adapter
+overload_boolean	56.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1056.Adapter
+overload_integer	56.0	metadata-deploy	accepted
+overload_integer	56.0	anonymous	value=integer
+overload_null	56.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	56.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	56.0	metadata-deploy	Method is not visible: String VisOwner0356.value()
+private_inside	56.0	metadata-deploy	accepted
+private_inside	56.0	anonymous	value=private
+protected_external	56.0	metadata-deploy	Method is not visible: String VisOwner0556.value(); protected methods cannot be static
+protected_inside	56.0	metadata-deploy	protected methods cannot be static
+protected_subclass	56.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0656 : protected methods cannot be static; protected methods cannot be static
+public_external	56.0	metadata-deploy	accepted
+public_external	56.0	anonymous	value=public
+missing_method	57.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1257.Adapter
+outer_instance	57.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1157.Adapter
+overload_boolean	57.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1057.Adapter
+overload_integer	57.0	metadata-deploy	accepted
+overload_integer	57.0	anonymous	value=integer
+overload_null	57.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	57.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	57.0	metadata-deploy	Method is not visible: String VisOwner0357.value()
+private_inside	57.0	metadata-deploy	accepted
+private_inside	57.0	anonymous	value=private
+protected_external	57.0	metadata-deploy	Method is not visible: String VisOwner0557.value(); protected methods cannot be static
+protected_inside	57.0	metadata-deploy	protected methods cannot be static
+protected_subclass	57.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0657 : protected methods cannot be static; protected methods cannot be static
+public_external	57.0	metadata-deploy	accepted
+public_external	57.0	anonymous	value=public
+missing_method	58.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1258.Adapter
+outer_instance	58.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1158.Adapter
+overload_boolean	58.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1058.Adapter
+overload_integer	58.0	metadata-deploy	accepted
+overload_integer	58.0	anonymous	value=integer
+overload_null	58.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	58.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	58.0	metadata-deploy	Method is not visible: String VisOwner0358.value()
+private_inside	58.0	metadata-deploy	accepted
+private_inside	58.0	anonymous	value=private
+protected_external	58.0	metadata-deploy	Method is not visible: String VisOwner0558.value(); protected methods cannot be static
+protected_inside	58.0	metadata-deploy	protected methods cannot be static
+protected_subclass	58.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0658 : protected methods cannot be static; protected methods cannot be static
+public_external	58.0	metadata-deploy	accepted
+public_external	58.0	anonymous	value=public
+missing_method	59.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1259.Adapter
+outer_instance	59.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1159.Adapter
+overload_boolean	59.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1059.Adapter
+overload_integer	59.0	metadata-deploy	accepted
+overload_integer	59.0	anonymous	value=integer
+overload_null	59.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	59.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	59.0	metadata-deploy	Method is not visible: String VisOwner0359.value()
+private_inside	59.0	metadata-deploy	accepted
+private_inside	59.0	anonymous	value=private
+protected_external	59.0	metadata-deploy	Method is not visible: String VisOwner0559.value(); protected methods cannot be static
+protected_inside	59.0	metadata-deploy	protected methods cannot be static
+protected_subclass	59.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0659 : protected methods cannot be static; protected methods cannot be static
+public_external	59.0	metadata-deploy	accepted
+public_external	59.0	anonymous	value=public
+missing_method	60.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1260.Adapter
+outer_instance	60.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1160.Adapter
+overload_boolean	60.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1060.Adapter
+overload_integer	60.0	metadata-deploy	accepted
+overload_integer	60.0	anonymous	value=integer
+overload_null	60.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	60.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	60.0	metadata-deploy	Method is not visible: String VisOwner0360.value()
+private_inside	60.0	metadata-deploy	accepted
+private_inside	60.0	anonymous	value=private
+protected_external	60.0	metadata-deploy	Method is not visible: String VisOwner0560.value(); protected methods cannot be static
+protected_inside	60.0	metadata-deploy	protected methods cannot be static
+protected_subclass	60.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0660 : protected methods cannot be static; protected methods cannot be static
+public_external	60.0	metadata-deploy	accepted
+public_external	60.0	anonymous	value=public
+missing_method	61.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1261.Adapter
+outer_instance	61.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1161.Adapter
+overload_boolean	61.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1061.Adapter
+overload_integer	61.0	metadata-deploy	accepted
+overload_integer	61.0	anonymous	value=integer
+overload_null	61.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	61.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	61.0	metadata-deploy	Method is not visible: String VisOwner0361.value()
+private_inside	61.0	metadata-deploy	accepted
+private_inside	61.0	anonymous	value=private
+protected_external	61.0	metadata-deploy	Method is not visible: String VisOwner0561.value(); protected methods cannot be static
+protected_inside	61.0	metadata-deploy	protected methods cannot be static
+protected_subclass	61.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0661 : protected methods cannot be static; protected methods cannot be static
+public_external	61.0	metadata-deploy	accepted
+public_external	61.0	anonymous	value=public
+missing_method	63.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1263.Adapter
+outer_instance	63.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1163.Adapter
+overload_boolean	63.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1063.Adapter
+overload_integer	63.0	metadata-deploy	accepted
+overload_integer	63.0	anonymous	value=integer
+overload_null	63.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	63.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	63.0	metadata-deploy	Method is not visible: String VisOwner0363.value()
+private_inside	63.0	metadata-deploy	accepted
+private_inside	63.0	anonymous	value=private
+protected_external	63.0	metadata-deploy	Method is not visible: String VisOwner0563.value(); protected methods cannot be static
+protected_inside	63.0	metadata-deploy	protected methods cannot be static
+protected_subclass	63.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0663 : protected methods cannot be static; protected methods cannot be static
+public_external	63.0	metadata-deploy	accepted
+public_external	63.0	anonymous	value=public
+missing_method	64.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1264.Adapter
+outer_instance	64.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1164.Adapter
+overload_boolean	64.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1064.Adapter
+overload_integer	64.0	metadata-deploy	accepted
+overload_integer	64.0	anonymous	value=integer
+overload_null	64.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	64.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	64.0	metadata-deploy	Method is not visible: String VisOwner0364.value()
+private_inside	64.0	metadata-deploy	accepted
+private_inside	64.0	anonymous	value=private
+protected_external	64.0	metadata-deploy	Method is not visible: String VisOwner0564.value(); protected methods cannot be static
+protected_inside	64.0	metadata-deploy	protected methods cannot be static
+protected_subclass	64.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0664 : protected methods cannot be static; protected methods cannot be static
+public_external	64.0	metadata-deploy	accepted
+public_external	64.0	anonymous	value=public
+missing_method	65.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1265.Adapter
+outer_instance	65.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1165.Adapter
+overload_boolean	65.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1065.Adapter
+overload_integer	65.0	metadata-deploy	accepted
+overload_integer	65.0	anonymous	value=integer
+overload_null	65.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	65.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	65.0	metadata-deploy	Method is not visible: String VisOwner0365.value()
+private_inside	65.0	metadata-deploy	accepted
+private_inside	65.0	anonymous	value=private
+protected_external	65.0	metadata-deploy	Method is not visible: String VisOwner0565.value(); protected methods cannot be static
+protected_inside	65.0	metadata-deploy	protected methods cannot be static
+protected_subclass	65.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0665 : protected methods cannot be static; protected methods cannot be static
+public_external	65.0	metadata-deploy	accepted
+public_external	65.0	anonymous	value=public
+missing_method	66.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1266.Adapter
+outer_instance	66.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1166.Adapter
+overload_boolean	66.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1066.Adapter
+overload_integer	66.0	metadata-deploy	accepted
+overload_integer	66.0	anonymous	value=integer
+overload_null	66.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	66.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	66.0	metadata-deploy	Method is not visible: String VisOwner0366.value()
+private_inside	66.0	metadata-deploy	accepted
+private_inside	66.0	anonymous	value=private
+protected_external	66.0	metadata-deploy	Method is not visible: String VisOwner0566.value(); protected methods cannot be static
+protected_inside	66.0	metadata-deploy	protected methods cannot be static
+protected_subclass	66.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0666 : protected methods cannot be static; protected methods cannot be static
+public_external	66.0	metadata-deploy	accepted
+public_external	66.0	anonymous	value=public
+missing_method	68.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1268.Adapter
+outer_instance	68.0	metadata-deploy	Method does not exist or incorrect signature: void value() from the type VisOwner1168.Adapter
+overload_boolean	68.0	metadata-deploy	Method does not exist or incorrect signature: void value(Boolean) from the type VisOwner1068.Adapter
+overload_integer	68.0	metadata-deploy	accepted
+overload_integer	68.0	anonymous	value=integer
+overload_null	68.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+overload_object_null	68.0	metadata-deploy	Ambiguous method signature: void value(NULL)
+private_external	68.0	metadata-deploy	Method is not visible: String VisOwner0368.value()
+private_inside	68.0	metadata-deploy	accepted
+private_inside	68.0	anonymous	value=private
+protected_external	68.0	metadata-deploy	Method is not visible: String VisOwner0568.value(); protected methods cannot be static
+protected_inside	68.0	metadata-deploy	protected methods cannot be static
+protected_subclass	68.0	metadata-deploy	Dependent class is invalid and needs recompilation: Class VisOwner0668 : protected methods cannot be static; protected methods cannot be static
+public_external	68.0	metadata-deploy	accepted
+public_external	68.0	anonymous	value=public
+protected_subclass	50.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0650 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	51.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0651 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	52.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0652 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	53.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0653 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	54.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0654 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	55.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0655 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	56.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0656 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	57.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0657 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	58.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0658 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	59.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0659 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	60.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0660 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	61.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0661 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	63.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0663 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	64.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0664 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	65.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0665 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	66.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0666 : protected methods cannot be static; protected methods cannot be static
+protected_subclass	68.0	metadata-deploy	Dependent class is invalid and needs recompilation:  Class VisOwner0668 : protected methods cannot be static; protected methods cannot be static

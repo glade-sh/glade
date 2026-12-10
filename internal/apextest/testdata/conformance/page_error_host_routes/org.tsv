@@ -11,3 +11,105 @@ source_api	route	case_id	observation
 67.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
 67.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
 67.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+50.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+50.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+50.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+50.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+50.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+50.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+51.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+51.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+51.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+51.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+51.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+51.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+52.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+52.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+52.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+52.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+52.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+52.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+53.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+53.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+53.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+53.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+53.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+53.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+54.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+54.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+54.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+54.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+54.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+54.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+55.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+55.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+55.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+55.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+55.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+55.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+56.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+56.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+56.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+56.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+56.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+56.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+57.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+57.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+57.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+57.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+57.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+57.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+58.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+58.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+58.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+58.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+58.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+58.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+59.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+59.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+59.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+59.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+59.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+59.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+60.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+60.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+60.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+60.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+60.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+60.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+61.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+61.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+61.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+61.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+61.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+61.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+63.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+63.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+63.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+63.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+63.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+63.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+64.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+64.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+64.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+64.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+64.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+64.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+65.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+65.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+65.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+65.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+65.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+65.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+66.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+66.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+66.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+66.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+66.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+66.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+68.0	anonymous	html	{"outcome":"returned","value":"caught|System.VisualforceException|Page MissingHostPage does not exist"}
+68.0	rest	html	{"body":"caught|System.VisualforceException|Page MissingHostPage does not exist","http":200}
+68.0	anonymous	pdf	{"message":"Page MissingHostPage does not exist","outcome":"uncaught"}
+68.0	rest	pdf	{"body":[{"errorCode":"UNKNOWN_EXCEPTION","message":"Page MissingHostPage does not exist"}],"http":500}
+68.0	isTest	html	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}
+68.0	isTest	pdf	{"outcome":"returned","value":"caught|System.VisualforceException|Methods defined as TestMethod do not support getContent call"}

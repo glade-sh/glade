@@ -5,6 +5,7 @@ import (
 	"compress/gzip"
 	_ "embed"
 	"encoding/json"
+	"reflect"
 	"sort"
 	"strings"
 	"sync"
@@ -231,7 +232,15 @@ func StandardAPI68ConfiguredField(definition ObjectDefinition, field string) (co
 	if !recorded {
 		return false, false
 	}
-	return standardFieldPolicyPreservesConfiguredField(definition, field), true
+	configured = standardFieldPolicyPreservesConfiguredField(definition, field)
+	// The old lean platform seed wrote this bare field before the configured
+	// snapshot. A project field has a label and display type even when its XML
+	// omits a label. Recognize the legacy seed without changing saved schema.
+	if configured && stringsEqualFold(definition.APIName, "PermissionSet") && stringsEqualFold(field, manageProfilesAndPermsField) &&
+		reflect.DeepEqual(definition.Fields[manageProfilesAndPermsField], fixtureManageProfilesAndPermsField) {
+		return false, true
+	}
+	return configured, true
 }
 
 // StandardAPI68DescribeObject returns an owned object shape observed for the

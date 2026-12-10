@@ -497,7 +497,7 @@ func semaIncrementDiagnostics(typ typesys.TypeSymbol, member typesys.MemberSymbo
 		return []diagnostic.Diagnostic{*target.private}
 	case target.final != nil:
 		// C177-C195 odd.
-		d, _ := semaInstanceFinalFieldAssignmentDiagnostic(typ, member, *target.final, false, start, start+1, source)
+		d, _ := semaInstanceFinalFieldAssignmentDiagnostic(typ, member, *target.final, false, "", start, start+1, source)
 		return []diagnostic.Diagnostic{d}
 	case strings.EqualFold(operand, "String"):
 		operator := "postfix increment/decrement"
@@ -520,4 +520,15 @@ func semaIRDeclaredFinal(source string, typeStart int) bool {
 	}
 	begin := end - len("final")
 	return begin >= 0 && strings.EqualFold(source[begin:end], "final") && (begin == 0 || !isSemaIdentifierChar(source[begin-1]))
+}
+
+// Saved test methods can consume an indexed Decimal increment in a Decimal
+// return or list initializer. Validate the indexed operand as an lvalue.
+func (a *Analyzer) savedDecimalPostfixOperand(typ typesys.TypeSymbol, expr ir.Expr, destination string, scope irSemaScope, model *semaTypeMemberView) ir.Expr {
+	if typ.IsTest && !scope.anonymous && expr.Callee == semaPostIncrementOnly && strings.EqualFold(destination, "Decimal") &&
+		expr.Left != nil && expr.Left.Operator == "[]" && expr.Left.Left != nil && expr.Left.Left.Kind == ir.ExprVariable &&
+		strings.EqualFold(a.inferIRExprType(*expr.Left, scope, model, typ.Name), "Decimal") {
+		return *expr.Left
+	}
+	return expr
 }

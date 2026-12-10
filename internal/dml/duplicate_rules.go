@@ -213,6 +213,21 @@ func standardDuplicateMatcher(org *storage.OrgState, ruleObject, candidateObject
 	return nil
 }
 
+// default-contact.tsv observes blank first names and matching nonblank
+// surnames and email addresses on both Contacts in the plain Developer org.
+func defaultContactInsertMatcher(candidate storage.Record) func(storage.Record) (bool, float64) {
+	if _, present := duplicateFieldText(candidate, "FirstName"); present {
+		return nil
+	}
+	if _, present := duplicateFieldText(candidate, "Email"); !present {
+		return nil
+	}
+	return func(existing storage.Record) (bool, float64) {
+		_, hasFirst := duplicateFieldText(existing, "FirstName")
+		return !hasFirst && duplicateFieldsEqual(candidate, existing, "Email") && duplicateFieldsEqual(candidate, existing, "LastName"), 100
+	}
+}
+
 // customDuplicateMatch evaluates a custom matching rule's items. Exact items
 // compare text without letter case (DR10); fuzzy items score the pair with the
 // field-specific method. Blank handling is shared: MatchBlanks pairs two blank
@@ -422,6 +437,8 @@ func findDuplicateMatchesAmong(org *storage.OrgState, rule storage.DuplicateRule
 			standardMatch = standardDuplicateMatcher(org, matching.Object, rule.Object, record)
 			if personStandard {
 				standardMatch = standardPersonAccountMatcher(org, record)
+			} else if rule.Seeded && org.Metadata.DefaultContactInsertRule && !StandardDuplicateRulesEnabled(org) && rule.Object == "Contact" {
+				standardMatch = defaultContactInsertMatcher(record)
 			}
 			scan = standardMatch != nil
 		}
@@ -705,15 +722,15 @@ func ActiveDuplicateRulesForRecord(org *storage.OrgState, object string, record 
 	if !isPersonAccountRecord(record) {
 		return ActiveDuplicateRules(org, object)
 	}
-	return activeDuplicateRules(org, object, "PersonAccount")
+	return activeDuplicateRules(org, object, "PersonAccount", false)
 }
 
 // ActiveDuplicateRules returns the object's active rules in evaluation order.
 func ActiveDuplicateRules(org *storage.OrgState, object string) []storage.DuplicateRule {
-	return activeDuplicateRules(org, object, "")
+	return activeDuplicateRules(org, object, "", false)
 }
 
-func activeDuplicateRules(org *storage.OrgState, object, subtype string) []storage.DuplicateRule {
+func activeDuplicateRules(org *storage.OrgState, object, subtype string, defaultContact bool) []storage.DuplicateRule {
 	if org == nil {
 		return nil
 	}
@@ -723,7 +740,8 @@ func activeDuplicateRules(org *storage.OrgState, object, subtype string) []stora
 	}
 	var rules []storage.DuplicateRule
 	for _, rule := range org.Objects[name].Definition.DuplicateRules {
-		if rule.Active && strings.EqualFold(rule.Subtype, subtype) && (!rule.Seeded || StandardDuplicateRulesEnabled(org)) {
+		enabled := !rule.Seeded || StandardDuplicateRulesEnabled(org) || (defaultContact && strings.EqualFold(rule.Name, "Standard_Contact_Duplicate_Rule"))
+		if rule.Active && strings.EqualFold(rule.Subtype, subtype) && enabled {
 			rules = append(rules, rule)
 		}
 	}
@@ -744,7 +762,19 @@ func (e *Engine) checkDuplicateRules(record storage.Record, update bool, stamp *
 	}
 	exclude := func(id storage.ID) bool { return !update && e.duplicates.stamp == stamp && e.duplicates.batch[id] }
 	var report *DuplicateReport
-	rules := ActiveDuplicateRulesForRecord(e.Org, record.Object, record)
+	var rules []storage.DuplicateRule
+	// The default Developer capture covers scalar Contact inserts in isolated
+	// Apex tests. Other routes use the explicit standard setting.
+	if !update && e.Org.Metadata.DefaultContactInsertRule && e.Options.IsolatedApexTest &&
+		!e.Options.ApexMultirowInput && record.Object == "Contact" {
+		rules = activeDuplicateRules(e.Org, record.Object, "", true)
+	} else {
+		rules = ActiveDuplicateRulesForRecord(e.Org, record.Object, record)
+	}
+	if len(rules) != 0 && e.BeginDuplicateDetector != nil {
+		finish := e.BeginDuplicateDetector()
+		defer finish()
+	}
 	gateBase := prior
 	if update && len(rules) > 0 {
 		gateBase = e.updateGateBaseline(record, prior)

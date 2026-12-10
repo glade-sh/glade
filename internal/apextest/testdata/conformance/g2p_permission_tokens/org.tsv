@@ -1,0 +1,153 @@
+id	api	route	stage	observation
+TokenPermissionSetIntroduced.observe	50.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenPermissionSetKnown.observe	50.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	50.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenPermissionSetUnknown	50.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	50.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenProfileKnown.observe	50.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|false|true
+TokenProfileRetired.observe	50.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenProfileUnknown	50.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	51.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenPermissionSetKnown.observe	51.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	51.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenPermissionSetUnknown	51.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	51.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenProfileKnown.observe	51.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|false|true
+TokenProfileRetired.observe	51.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenProfileUnknown	51.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	52.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenPermissionSetKnown.observe	52.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	52.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenPermissionSetUnknown	52.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	52.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenProfileKnown.observe	52.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|false|true
+TokenProfileRetired.observe	52.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenProfileUnknown	52.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	53.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenPermissionSetKnown.observe	53.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	53.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenPermissionSetUnknown	53.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	53.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenProfileKnown.observe	53.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired.observe	53.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenProfileUnknown	53.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	54.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenPermissionSetKnown.observe	54.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	54.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenPermissionSetUnknown	54.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	54.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenProfileKnown.observe	54.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired.observe	54.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenProfileUnknown	54.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	55.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenPermissionSetKnown.observe	55.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	55.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenPermissionSetUnknown	55.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	55.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|false|false|false
+TokenProfileKnown.observe	55.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired.observe	55.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|false|false|false
+TokenProfileUnknown	55.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	56.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	56.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	56.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	56.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	56.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	56.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	56.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	56.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	57.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	57.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	57.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	57.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	57.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	57.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	57.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	57.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	58.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	58.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	58.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	58.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	58.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	58.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	58.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	58.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	59.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	59.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	59.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	59.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	59.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	59.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	59.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	59.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	60.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	60.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	60.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	60.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	60.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	60.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	60.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	60.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	61.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	61.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	61.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	61.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	61.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	61.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	61.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	61.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	62.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	62.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	62.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	62.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	62.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	62.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	62.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	62.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	63.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	63.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	63.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	63.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	63.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	63.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	63.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	63.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	64.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	64.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	64.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	64.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	64.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	64.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	64.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	64.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	65.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	65.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	65.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	65.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	65.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	65.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	65.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	65.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced	66.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsAcceptInboundBundling
+TokenPermissionSetKnown.observe	66.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	66.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	66.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced	66.0	istest	deploy	Variable does not exist: Profile.PermissionsAcceptInboundBundling
+TokenProfileKnown.observe	66.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	66.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	66.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	67.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|true|true|true
+TokenPermissionSetKnown.observe	67.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired	67.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsHeadlessPlatformInteractions
+TokenPermissionSetUnknown	67.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	67.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|true|true|true
+TokenProfileKnown.observe	67.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired	67.0	istest	deploy	Variable does not exist: Profile.PermissionsHeadlessPlatformInteractions
+TokenProfileUnknown	67.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe
+TokenPermissionSetIntroduced.observe	68.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|true|true|true
+TokenPermissionSetKnown.observe	68.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenPermissionSetRetired.observe	68.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|true|true|true
+TokenPermissionSetUnknown	68.0	istest	deploy	Variable does not exist: PermissionSet.PermissionsUnknownProbe
+TokenProfileIntroduced.observe	68.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsAcceptInboundBundling|BOOLEAN|false|true|true|true
+TokenProfileKnown.observe	68.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsApiEnabled|BOOLEAN|false|true|true|true
+TokenProfileRetired.observe	68.0	istest	Fail	System.AssertException: Assertion Failed: OBS|PermissionsHeadlessPlatformInteractions|BOOLEAN|false|true|true|true
+TokenProfileUnknown	68.0	istest	deploy	Variable does not exist: Profile.PermissionsUnknownProbe

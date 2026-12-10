@@ -15,7 +15,11 @@ const standardProfileObjectCRUDFamily = "standard_profile_object_crud"
 
 // Replay the recorded object and field describe flags of the built-in profiles.
 func TestStandardProfileObjectCRUDNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, standardProfileObjectCRUDFamily, "ProfileCrudProbeTest", "62.0", "67.0")
+	versions := make([]string, 0, 19)
+	for version := 50; version <= 68; version++ {
+		versions = append(versions, fmt.Sprintf("%d.0", version))
+	}
+	runInnerTypeNativeConformance(t, standardProfileObjectCRUDFamily, "ProfileCrudProbeTest", versions...)
 }
 
 // The tier-2 composite records the default administrator's field and object

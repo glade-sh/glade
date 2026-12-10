@@ -77,6 +77,36 @@ func (e *Engine) flowEmailRelatedRecordFault() *flowElementFault {
 	return &flowElementFault{err: dmlErrorf(code, nil, "%s", detail), verb: flowEmailActionVerb, code: code, text: detail, inTest: e.flowFaultInTest()}
 }
 
+// TriggerException is an exception an Apex trigger left unhandled. The caller
+// reports it so that a nested save can fail one row instead of the statement.
+type TriggerException struct {
+	Detail string
+	Cause  error
+}
+
+func (e *TriggerException) Error() string { return e.Detail }
+func (e *TriggerException) Unwrap() error { return e.Cause }
+
+// flowEmailTriggerFatal carries an error the EmailMessage after-insert hook
+// returned that is not a trigger exception, such as a LimitException. It is not
+// a DML failure of the send: the Send Email action returns the cause unchanged
+// so the Apex runtime reports it with its own type and text.
+type flowEmailTriggerFatal struct{ cause error }
+
+func (e *flowEmailTriggerFatal) Error() string { return e.cause.Error() }
+func (e *flowEmailTriggerFatal) Unwrap() error { return e.cause }
+
+// An EmailMessage after-insert trigger that throws fails the logged send like
+// the action's other faults: the interview faults, the activity rolls back and
+// an unhandled fault fails only the triggering row, for every DML operation
+// and batch size, like the captured addError rejection of the same send. The
+// native status and text of this case are not captured; the code is the one
+// the action's captured faults report.
+func (e *Engine) flowEmailTriggerExceptionFault(thrown *TriggerException, row storage.ID) *flowElementFault {
+	const code = "CANNOT_EXECUTE_FLOW_TRIGGER"
+	return &flowElementFault{err: dmlErrorf(code, nil, "%s", thrown.Detail), verb: flowEmailActionVerb, code: code, text: thrown.Detail, inTest: e.flowFaultInTest(), row: row}
+}
+
 // The same external-address Send Email action succeeds with available daily
 // capacity and rejects an after-create save with a depleted SingleEmail balance.
 // The org-wide sender diagnostic is evaluated first.

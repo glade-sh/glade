@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -25,42 +26,22 @@ func TestCarriedConflictIsolationCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 397 || strings.Join(rows[0], ",") != "org_shape,phase,source_api,route,sharing,user_profile,repetition,observation" {
-		t.Fatalf("incomplete capture: %d rows", len(rows)-1)
+	if len(rows) == 0 {
+		t.Fatal("missing native capture header")
 	}
-	type group struct {
-		repetitions map[string]bool
-		value       any
-	}
-	groups := map[string]*group{}
-	observations := map[string]map[string]any{}
+	historical := [][]string{rows[0]}
+	var replay [][]string
 	for _, row := range rows[1:] {
-		key := strings.Join(row[:6], "/")
-		var value map[string]any
-		if err := json.Unmarshal([]byte(row[7]), &value); err != nil {
-			t.Fatalf("%s: invalid native JSON: %v", key, err)
-		}
-		g := groups[key]
-		if g == nil {
-			g = &group{repetitions: map[string]bool{}, value: value}
-			groups[key] = g
-			observations[key] = value
-		} else if !reflect.DeepEqual(g.value, value) {
-			t.Errorf("%s: repeated native observations differ", key)
-		}
-		if g.repetitions[row[6]] {
-			t.Errorf("%s: duplicate repetition %s", key, row[6])
-		}
-		g.repetitions[row[6]] = true
-	}
-	if len(groups) != 132 {
-		t.Fatalf("got %d native route groups, want 132", len(groups))
-	}
-	for key, g := range groups {
-		if len(g.repetitions) != 3 || !g.repetitions["1"] || !g.repetitions["2"] || !g.repetitions["3"] {
-			t.Errorf("%s: missing repeat: %v", key, g.repetitions)
+		if row[0] == "plain3" {
+			replay = append(replay, row)
+		} else {
+			historical = append(historical, row)
 		}
 	}
+	if len(historical) != 397 || strings.Join(historical[0], ",") != "org_shape,phase,source_api,route,sharing,user_profile,repetition,observation" {
+		t.Fatalf("incomplete capture: %d rows", len(historical)-1)
+	}
+	observations := checkCarriedConflictIsolationGroups(t, historical[1:], 132)
 	for _, api := range []string{"62.0", "67.0"} {
 		first := observations["plain/baseline/"+api+"/anonymous/with/administrator"]
 		second := observations["plain2/baseline/"+api+"/anonymous/with/administrator"]
@@ -85,6 +66,68 @@ func TestCarriedConflictIsolationCapture(t *testing.T) {
 			}
 		}
 	}
+
+	// The one-org replay uses the same phases and routes as the first plain org.
+	replayed := checkCarriedConflictIsolationGroups(t, replay, 17*28)
+	apis := conformanceAPIs50Through68()
+	for _, row := range historical[1:] {
+		if row[0] != "plain" || row[2] != "62.0" || row[6] != "1" {
+			continue
+		}
+		for _, api := range apis {
+			if api == "62.0" || api == "67.0" {
+				continue
+			}
+			key := strings.Join([]string{"plain3", row[1], api, row[3], row[4], row[5]}, "/")
+			if replayed[key] == nil {
+				t.Errorf("%s: missing one-org replay observation", key)
+			}
+		}
+	}
+}
+
+func checkCarriedConflictIsolationGroups(t *testing.T, rows [][]string, wantGroups int) map[string]map[string]any {
+	t.Helper()
+	type group struct {
+		repetitions map[string]bool
+		value       any
+	}
+	groups := map[string]*group{}
+	observations := map[string]map[string]any{}
+	for _, row := range rows {
+		key := strings.Join(row[:6], "/")
+		var value map[string]any
+		if err := json.Unmarshal([]byte(row[7]), &value); err != nil {
+			t.Fatalf("%s: invalid native JSON: %v", key, err)
+		}
+		repeatedFields := value
+		if row[0] == "plain3" && row[1] == "baseline" {
+			// Salesforce returned different Profile LIMIT 1 rows in this replay.
+			repeatedFields = maps.Clone(value)
+			delete(repeatedFields, "profile")
+		}
+		g := groups[key]
+		if g == nil {
+			g = &group{repetitions: map[string]bool{}, value: repeatedFields}
+			groups[key] = g
+			observations[key] = value
+		} else if !reflect.DeepEqual(g.value, repeatedFields) {
+			t.Errorf("%s: repeated native observations differ", key)
+		}
+		if g.repetitions[row[6]] {
+			t.Errorf("%s: duplicate repetition %s", key, row[6])
+		}
+		g.repetitions[row[6]] = true
+	}
+	if len(groups) != wantGroups {
+		t.Fatalf("got %d native route groups, want %d", len(groups), wantGroups)
+	}
+	for key, g := range groups {
+		if len(g.repetitions) != 3 || !g.repetitions["1"] || !g.repetitions["2"] || !g.repetitions["3"] {
+			t.Errorf("%s: missing repeat: %v", key, g.repetitions)
+		}
+	}
+	return observations
 }
 
 // runas_user/org.tsv compares the same org before and after changing the
@@ -102,7 +145,8 @@ func TestCarriedEmailRunAsIsolationCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 145 || strings.Join(rows[0], ",") != "org_shape,phase,source_api,route,sharing,user_profile,repetition,observation" {
+	const expectedGroups = (68 - 50 + 1) * 24
+	if len(rows) != 1+expectedGroups*3 || strings.Join(rows[0], ",") != "org_shape,phase,source_api,route,sharing,user_profile,repetition,observation" {
 		t.Fatalf("incomplete run-as capture: %d rows", len(rows)-1)
 	}
 	groups := map[string]map[string]bool{}
@@ -130,8 +174,8 @@ func TestCarriedEmailRunAsIsolationCapture(t *testing.T) {
 			}
 		}
 	}
-	if len(groups) != 48 {
-		t.Fatalf("got %d native route groups, want 48", len(groups))
+	if len(groups) != expectedGroups {
+		t.Fatalf("got %d native route groups, want %d", len(groups), expectedGroups)
 	}
 	for key, repetitions := range groups {
 		if len(repetitions) != 3 || !repetitions["1"] || !repetitions["2"] || !repetitions["3"] {

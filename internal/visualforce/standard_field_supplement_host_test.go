@@ -38,7 +38,11 @@ func TestStandardFieldSupplementVisualforceNative(t *testing.T) {
 		t.Run(row[0], func(t *testing.T) {
 			root := t.TempDir()
 			name := "Case251Page" + strings.TrimSuffix(row[0], ".0")
-			source, err := os.ReadFile("../apextest/testdata/conformance/standard_field_supplement_routes/" + name + ".page")
+			sourceName := "Case251Page59"
+			if row[0] == "67.0" {
+				sourceName = "Case251Page67"
+			}
+			source, err := os.ReadFile("../apextest/testdata/conformance/standard_field_supplement_routes/" + sourceName + ".page")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -79,8 +83,8 @@ func TestStandardFieldSupplementVisualforceNative(t *testing.T) {
 			}
 		})
 	}
-	if count != 2 {
-		t.Fatalf("expected two native VF rows, got %d", count)
+	if count != 7 {
+		t.Fatalf("native Visualforce routes = %d, want 7", count)
 	}
 }
 

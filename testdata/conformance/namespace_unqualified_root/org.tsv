@@ -35,3 +35,309 @@ RootParamV035Test	67.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REA
 RootReturnV035Test	67.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
 RootStaticFieldV035Test	67.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
 RootStaticMethodV035Test	67.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+R01_local	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+R01_local	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R01_local.apex
+R02_new	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: RootV035.Inner	anon/R02_new.apex
+R03_static_field	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035.Inner	anon/R03_static_field.apex
+R04_static_method	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: RootV035.Inner	anon/R04_static_method.apex
+R05_static_field_argument	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 14: Variable does not exist: RootV035.Inner	anon/R05_static_field_argument.apex
+R06_three_part_field	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Variable does not exist: RootV035.Inner.Deep	anon/R06_three_part_field.apex
+R07_cast	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: RootV035.Inner	anon/R07_cast.apex
+R08_generic	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035.Inner	anon/R08_generic.apex
+R09_unqualified_root_control	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: RootV035	anon/R09_unqualified_root_control.apex
+R10_root_field_control	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: RootV035	anon/R10_root_field_control.apex
+RootCastV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls
+RootCastV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 65: Invalid type: RootV035.Inner	named/RootCastV035Test.cls
+RootFieldV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 12: Invalid type: RootV035.Inner	named/RootFieldV035Test.cls
+RootLocalV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Invalid type: RootV035.Inner	named/RootLocalV035Test.cls
+RootNewV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Invalid type: RootV035.Inner	named/RootNewV035Test.cls
+RootParamV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 40: Invalid type: RootV035.Inner	named/RootParamV035Test.cls
+RootReturnV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 27: Invalid type: RootV035.Inner	named/RootReturnV035Test.cls
+RootStaticFieldV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 48: Variable does not exist: RootV035.Inner	named/RootStaticFieldV035Test.cls
+RootStaticMethodV035Test	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 3 col 37: Variable does not exist: RootV035.Inner	named/RootStaticMethodV035Test.cls

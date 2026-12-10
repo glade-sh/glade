@@ -103,8 +103,7 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 				return restLocatorRequest(handler, http.MethodGet, more, "200")
 			}
 			page := get()
-			switch {
-			case !tooling && issue == 65 && dst.version == 64:
+			if !tooling && issue == 65 && dst.version == 64 {
 				assertLocatorRouteNotFound(t, page, "query locator not found or expired")
 				return
 			}
@@ -113,6 +112,17 @@ func checkQueryLocatorRouteReplay(t *testing.T, handler *Server, issue, otherVer
 			wantName := "Account 0201"
 			if object == "ApexClass" {
 				wantName = "Class 0201"
+			}
+			if dst.route == "query/" && !tooling {
+				recordVersion := dst.version
+				// These unfiltered Account pages retain the issuer in record URLs.
+				if (issue == 63 && dst.version == 64) || (issue == 64 && dst.version == 62) || (issue == 67 && dst.version == 65) {
+					recordVersion = issue
+				}
+				wantPrefix := fmt.Sprintf("/services/data/v%d.0/sobjects/%s/", recordVersion, object)
+				if !strings.HasPrefix(last.Attributes.URL, wantPrefix) {
+					t.Fatalf("record URL = %q, want prefix %q", last.Attributes.URL, wantPrefix)
+				}
 			}
 			if last.Name != wantName {
 				t.Fatalf("terminal record = %q, want %q", last.Name, wantName)

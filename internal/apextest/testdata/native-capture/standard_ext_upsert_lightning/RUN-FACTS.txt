@@ -1,0 +1,3 @@
+The native cases ran through the checked-in Aura app and controller in one Developer scratch org.
+The Apex controller was deployed at each requested API. Separate keys were used for each
+case and permission state. All ungranted captures ran before LtGrant was assigned.

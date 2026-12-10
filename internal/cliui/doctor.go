@@ -135,11 +135,15 @@ func WriteDoctor(w io.Writer, info DoctorInfo) error {
 		}{ok: info.LocalData.OK, advisory: true, label: "Local data", value: doctorLocalDataValue(info)})
 	}
 	if env := info.TestEnvironment; env != nil {
-		for _, setting := range []struct{ label, value string }{
+		settings := []struct{ label, value string }{
 			{"Test time zone", env.User.TimeZone}, {"Test locale", env.User.Locale},
 			{"Test language", env.User.Language}, {"Test currency", env.User.DefaultCurrencyISOCode},
 			{"Test clock start", env.Clock.Start},
-		} {
+		}
+		if len(env.EventSubscribers) > 0 {
+			settings = append(settings, struct{ label, value string }{"Test event subscribers", strings.Join(env.EventSubscribers, ", ")})
+		}
+		for _, setting := range settings {
 			rows = append(rows, struct {
 				ok       bool
 				advisory bool

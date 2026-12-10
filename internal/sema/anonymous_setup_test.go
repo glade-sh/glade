@@ -134,6 +134,28 @@ func TestAnalyzeAnonymousCachedSetupMatchesFreshSetup(t *testing.T) {
 	}
 }
 
+func TestAnonymousSetupCapturedRelationship(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "Factory.cls")
+	source := func(target string) string {
+		return "public class Factory { public static void hint() { " + target + " link; Snapshot__c row = new Snapshot__c(Link__c = link.Id); } }"
+	}
+	writeSemaFile(t, path, source("Account"))
+	p := project.Project{Root: filepath.Dir(path), SourceAPIVersion: "67.0", ApexFiles: []string{path}}
+	index := typesys.Build(p, schema.Schema{Objects: []schema.Object{{Name: "Snapshot__c", Partial: true}}})
+	const body = "Snapshot__c row = null; if (false) { insert row.Link__r; }"
+	for _, target := range []string{"Account", "AuthProvider"} {
+		captured := index.WithCapturedSource(func(file string) (string, bool) { return source(target), file == path })
+		got := CheckAnonymousAuthProviderInsert(captured, body, "67.0")
+		if target == "Account" && got != nil || target == "AuthProvider" && (got == nil || got.Code != "GLADESEMA034") {
+			t.Errorf("warm %s relationship: %v", target, got)
+		}
+		resetAnonymousSetupCache()
+		if fresh := CheckAnonymousAuthProviderInsert(captured, body, "67.0"); !reflect.DeepEqual(got, fresh) {
+			t.Errorf("%s relationship: warm %v, cold %v", target, got, fresh)
+		}
+	}
+}
+
 func TestAnonymousSetupKeyIsContentIdentity(t *testing.T) {
 	projectIndex, _ := anonymousSetupTestIndex(t)
 	key := func(index typesys.Index, api string) anonymousSetupKey {
@@ -229,7 +251,7 @@ func TestAnalyzeAnonymousConcurrentCallsShareSetup(t *testing.T) {
 // writeMarkerChainProject lays out duplicate Base classes in two trees under
 // one force-app directory. Child inherits Inner through whichever Base shares
 // its source unit, and a nested sfdx-project.json decides those units.
-func writeMarkerChainProject(t *testing.T, root string) typesys.Index {
+func writeMarkerChainProject(t *testing.T, root string) (typesys.Index, typesys.BuildArtifacts) {
 	t.Helper()
 	files := map[string]string{
 		"sfdx-project.json":     `{"sourceApiVersion":"62.0","packageDirectories":[{"path":"force-app","default":true}]}`,
@@ -257,7 +279,7 @@ func writeMarkerChainProject(t *testing.T, root string) typesys.Index {
 	if err != nil {
 		t.Fatal(err)
 	}
-	return typesys.Build(p, s)
+	return typesys.BuildWithArtifacts(p, s)
 }
 
 // Adding or removing a nested sfdx-project.json regroups source units, which
@@ -267,12 +289,24 @@ func TestAnalyzeAnonymousCachedSetupFollowsProjectMarkers(t *testing.T) {
 	const source = `Child c = new Child(); Integer x = c.f.n;`
 	for _, api := range []string{"62.0", "67.0"} {
 		for _, tc := range []struct {
-			name   string
-			before bool
-		}{{"add", false}, {"remove", true}} {
+			name             string
+			before, captured bool
+		}{
+			{"add", false, false}, {"remove", true, false},
+			{"captured/add", false, true}, {"captured/remove", true, true},
+		} {
 			t.Run(api+"/"+tc.name, func(t *testing.T) {
 				root := t.TempDir()
-				index := writeMarkerChainProject(t, root)
+				index, artifacts := writeMarkerChainProject(t, root)
+				lookups := 0
+				if tc.captured {
+					read := index.WithBuildSources(artifacts).CapturedSource()
+					index = index.WithCapturedSource(func(path string) (string, bool) {
+						lookups++
+						return read(path)
+					})
+					index.OrgShapeFeatures = []string{"Communities"}
+				}
 				marker := filepath.Join(root, "force-app", "a", "sfdx-project.json")
 				setMarker := func(present bool) {
 					t.Helper()
@@ -287,12 +321,20 @@ func TestAnalyzeAnonymousCachedSetupFollowsProjectMarkers(t *testing.T) {
 				}
 				resetAnonymousSetupCache()
 				first := AnalyzeAnonymous(index, source, api)
+				if tc.captured {
+					setup := anonymousSetupFor(index, api)
+					index.OrgShapeFeatures = append([]string(nil), index.OrgShapeFeatures...)
+					lookups = 0
+					if again := anonymousSetupFor(index, api); again != setup || lookups != 0 {
+						t.Errorf("reused setup = %v, source lookups = %d", again == setup, lookups)
+					}
+				}
 				setMarker(!tc.before)
 				cached := AnalyzeAnonymous(index, source, api)
 				resetAnonymousSetupCache()
 				fresh := AnalyzeAnonymous(index, source, api)
-				if reflect.DeepEqual(first.Diagnostics, fresh.Diagnostics) {
-					t.Fatalf("marker change did not change fresh diagnostics; the control exercises nothing: %#v", fresh.Diagnostics)
+				if first.HasErrors() == tc.before || fresh.HasErrors() != tc.before {
+					t.Fatalf("expected c.f.n to resolve only with the nested marker: before %#v, after %#v", first.Diagnostics, fresh.Diagnostics)
 				}
 				if !reflect.DeepEqual(cached, fresh) {
 					t.Fatalf("cached setup ignored the marker change\ncached: %#v\nfresh:  %#v", cached.Diagnostics, fresh.Diagnostics)
@@ -305,7 +347,7 @@ func TestAnalyzeAnonymousCachedSetupFollowsProjectMarkers(t *testing.T) {
 // Concurrent misses on one key share one build.
 func TestAnonymousSetupConcurrentMissesBuildOnce(t *testing.T) {
 	root := t.TempDir()
-	index := writeMarkerChainProject(t, root)
+	index, _ := writeMarkerChainProject(t, root)
 	for _, api := range []string{"62.0", "67.0"} {
 		resetAnonymousSetupCache()
 		setups := make(chan *anonymousSetup, 16)

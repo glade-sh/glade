@@ -48,3 +48,394 @@ api	route	case	dotted_or_status	dynamic
 67.0	linked-constructor	false	false	false
 67.0	linked-constructor	true	true	true
 67.0	reject	System.SObjectException
+50.0	before	omitted	false	null
+50.0	before	null	false	null
+50.0	before	false	false	false
+50.0	before	true	true	true
+50.0	insert	omitted	success
+50.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+50.0	insert	false	success
+50.0	insert	true	success
+50.0	after	omitted	false	null
+50.0	after	null	false	null
+50.0	after	false	false	false
+50.0	after	true	true	true
+50.0	soql	false	false	false
+50.0	soql	omitted	true	true
+50.0	soql	true	true	true
+50.0	linked-put	null	false	null
+50.0	linked-put	false	false	false
+50.0	linked-put	true	true	true
+50.0	linked-constructor	omitted	false	null
+50.0	linked-constructor	null	false	null
+50.0	linked-constructor	false	false	false
+50.0	linked-constructor	true	true	true
+50.0	reject	System.SObjectException
+51.0	before	omitted	false	null
+51.0	before	null	false	null
+51.0	before	false	false	false
+51.0	before	true	true	true
+51.0	insert	omitted	success
+51.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+51.0	insert	false	success
+51.0	insert	true	success
+51.0	after	omitted	false	null
+51.0	after	null	false	null
+51.0	after	false	false	false
+51.0	after	true	true	true
+51.0	soql	false	false	false
+51.0	soql	omitted	true	true
+51.0	soql	true	true	true
+51.0	linked-put	null	false	null
+51.0	linked-put	false	false	false
+51.0	linked-put	true	true	true
+51.0	linked-constructor	omitted	false	null
+51.0	linked-constructor	null	false	null
+51.0	linked-constructor	false	false	false
+51.0	linked-constructor	true	true	true
+51.0	reject	System.SObjectException
+52.0	before	omitted	false	null
+52.0	before	null	false	null
+52.0	before	false	false	false
+52.0	before	true	true	true
+52.0	insert	omitted	success
+52.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+52.0	insert	false	success
+52.0	insert	true	success
+52.0	after	omitted	false	null
+52.0	after	null	false	null
+52.0	after	false	false	false
+52.0	after	true	true	true
+52.0	soql	false	false	false
+52.0	soql	omitted	true	true
+52.0	soql	true	true	true
+52.0	linked-put	null	false	null
+52.0	linked-put	false	false	false
+52.0	linked-put	true	true	true
+52.0	linked-constructor	omitted	false	null
+52.0	linked-constructor	null	false	null
+52.0	linked-constructor	false	false	false
+52.0	linked-constructor	true	true	true
+52.0	reject	System.SObjectException
+53.0	before	omitted	false	null
+53.0	before	null	false	null
+53.0	before	false	false	false
+53.0	before	true	true	true
+53.0	insert	omitted	success
+53.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+53.0	insert	false	success
+53.0	insert	true	success
+53.0	after	omitted	false	null
+53.0	after	null	false	null
+53.0	after	false	false	false
+53.0	after	true	true	true
+53.0	soql	false	false	false
+53.0	soql	omitted	true	true
+53.0	soql	true	true	true
+53.0	linked-put	null	false	null
+53.0	linked-put	false	false	false
+53.0	linked-put	true	true	true
+53.0	linked-constructor	omitted	false	null
+53.0	linked-constructor	null	false	null
+53.0	linked-constructor	false	false	false
+53.0	linked-constructor	true	true	true
+53.0	reject	System.SObjectException
+54.0	before	omitted	false	null
+54.0	before	null	false	null
+54.0	before	false	false	false
+54.0	before	true	true	true
+54.0	insert	omitted	success
+54.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+54.0	insert	false	success
+54.0	insert	true	success
+54.0	after	omitted	false	null
+54.0	after	null	false	null
+54.0	after	false	false	false
+54.0	after	true	true	true
+54.0	soql	false	false	false
+54.0	soql	omitted	true	true
+54.0	soql	true	true	true
+54.0	linked-put	null	false	null
+54.0	linked-put	false	false	false
+54.0	linked-put	true	true	true
+54.0	linked-constructor	omitted	false	null
+54.0	linked-constructor	null	false	null
+54.0	linked-constructor	false	false	false
+54.0	linked-constructor	true	true	true
+54.0	reject	System.SObjectException
+55.0	before	omitted	false	null
+55.0	before	null	false	null
+55.0	before	false	false	false
+55.0	before	true	true	true
+55.0	insert	omitted	success
+55.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+55.0	insert	false	success
+55.0	insert	true	success
+55.0	after	omitted	false	null
+55.0	after	null	false	null
+55.0	after	false	false	false
+55.0	after	true	true	true
+55.0	soql	false	false	false
+55.0	soql	omitted	true	true
+55.0	soql	true	true	true
+55.0	linked-put	null	false	null
+55.0	linked-put	false	false	false
+55.0	linked-put	true	true	true
+55.0	linked-constructor	omitted	false	null
+55.0	linked-constructor	null	false	null
+55.0	linked-constructor	false	false	false
+55.0	linked-constructor	true	true	true
+55.0	reject	System.SObjectException
+56.0	before	omitted	false	null
+56.0	before	null	false	null
+56.0	before	false	false	false
+56.0	before	true	true	true
+56.0	insert	omitted	success
+56.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+56.0	insert	false	success
+56.0	insert	true	success
+56.0	after	omitted	false	null
+56.0	after	null	false	null
+56.0	after	false	false	false
+56.0	after	true	true	true
+56.0	soql	false	false	false
+56.0	soql	omitted	true	true
+56.0	soql	true	true	true
+56.0	linked-put	null	false	null
+56.0	linked-put	false	false	false
+56.0	linked-put	true	true	true
+56.0	linked-constructor	omitted	false	null
+56.0	linked-constructor	null	false	null
+56.0	linked-constructor	false	false	false
+56.0	linked-constructor	true	true	true
+56.0	reject	System.SObjectException
+57.0	before	omitted	false	null
+57.0	before	null	false	null
+57.0	before	false	false	false
+57.0	before	true	true	true
+57.0	insert	omitted	success
+57.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+57.0	insert	false	success
+57.0	insert	true	success
+57.0	after	omitted	false	null
+57.0	after	null	false	null
+57.0	after	false	false	false
+57.0	after	true	true	true
+57.0	soql	false	false	false
+57.0	soql	omitted	true	true
+57.0	soql	true	true	true
+57.0	linked-put	null	false	null
+57.0	linked-put	false	false	false
+57.0	linked-put	true	true	true
+57.0	linked-constructor	omitted	false	null
+57.0	linked-constructor	null	false	null
+57.0	linked-constructor	false	false	false
+57.0	linked-constructor	true	true	true
+57.0	reject	System.SObjectException
+58.0	before	omitted	false	null
+58.0	before	null	false	null
+58.0	before	false	false	false
+58.0	before	true	true	true
+58.0	insert	omitted	success
+58.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+58.0	insert	false	success
+58.0	insert	true	success
+58.0	after	omitted	false	null
+58.0	after	null	false	null
+58.0	after	false	false	false
+58.0	after	true	true	true
+58.0	soql	false	false	false
+58.0	soql	omitted	true	true
+58.0	soql	true	true	true
+58.0	linked-put	null	false	null
+58.0	linked-put	false	false	false
+58.0	linked-put	true	true	true
+58.0	linked-constructor	omitted	false	null
+58.0	linked-constructor	null	false	null
+58.0	linked-constructor	false	false	false
+58.0	linked-constructor	true	true	true
+58.0	reject	System.SObjectException
+59.0	before	omitted	false	null
+59.0	before	null	false	null
+59.0	before	false	false	false
+59.0	before	true	true	true
+59.0	insert	omitted	success
+59.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+59.0	insert	false	success
+59.0	insert	true	success
+59.0	after	omitted	false	null
+59.0	after	null	false	null
+59.0	after	false	false	false
+59.0	after	true	true	true
+59.0	soql	false	false	false
+59.0	soql	omitted	true	true
+59.0	soql	true	true	true
+59.0	linked-put	null	false	null
+59.0	linked-put	false	false	false
+59.0	linked-put	true	true	true
+59.0	linked-constructor	omitted	false	null
+59.0	linked-constructor	null	false	null
+59.0	linked-constructor	false	false	false
+59.0	linked-constructor	true	true	true
+59.0	reject	System.SObjectException
+60.0	before	omitted	false	null
+60.0	before	null	false	null
+60.0	before	false	false	false
+60.0	before	true	true	true
+60.0	insert	omitted	success
+60.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+60.0	insert	false	success
+60.0	insert	true	success
+60.0	after	omitted	false	null
+60.0	after	null	false	null
+60.0	after	false	false	false
+60.0	after	true	true	true
+60.0	soql	false	false	false
+60.0	soql	omitted	true	true
+60.0	soql	true	true	true
+60.0	linked-put	null	false	null
+60.0	linked-put	false	false	false
+60.0	linked-put	true	true	true
+60.0	linked-constructor	omitted	false	null
+60.0	linked-constructor	null	false	null
+60.0	linked-constructor	false	false	false
+60.0	linked-constructor	true	true	true
+60.0	reject	System.SObjectException
+61.0	before	omitted	false	null
+61.0	before	null	false	null
+61.0	before	false	false	false
+61.0	before	true	true	true
+61.0	insert	omitted	success
+61.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+61.0	insert	false	success
+61.0	insert	true	success
+61.0	after	omitted	false	null
+61.0	after	null	false	null
+61.0	after	false	false	false
+61.0	after	true	true	true
+61.0	soql	false	false	false
+61.0	soql	omitted	true	true
+61.0	soql	true	true	true
+61.0	linked-put	null	false	null
+61.0	linked-put	false	false	false
+61.0	linked-put	true	true	true
+61.0	linked-constructor	omitted	false	null
+61.0	linked-constructor	null	false	null
+61.0	linked-constructor	false	false	false
+61.0	linked-constructor	true	true	true
+61.0	reject	System.SObjectException
+63.0	before	omitted	false	null
+63.0	before	null	false	null
+63.0	before	false	false	false
+63.0	before	true	true	true
+63.0	insert	omitted	success
+63.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+63.0	insert	false	success
+63.0	insert	true	success
+63.0	after	omitted	false	null
+63.0	after	null	false	null
+63.0	after	false	false	false
+63.0	after	true	true	true
+63.0	soql	false	false	false
+63.0	soql	omitted	true	true
+63.0	soql	true	true	true
+63.0	linked-put	null	false	null
+63.0	linked-put	false	false	false
+63.0	linked-put	true	true	true
+63.0	linked-constructor	omitted	false	null
+63.0	linked-constructor	null	false	null
+63.0	linked-constructor	false	false	false
+63.0	linked-constructor	true	true	true
+63.0	reject	System.SObjectException
+64.0	before	omitted	false	null
+64.0	before	null	false	null
+64.0	before	false	false	false
+64.0	before	true	true	true
+64.0	insert	omitted	success
+64.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+64.0	insert	false	success
+64.0	insert	true	success
+64.0	after	omitted	false	null
+64.0	after	null	false	null
+64.0	after	false	false	false
+64.0	after	true	true	true
+64.0	soql	false	false	false
+64.0	soql	omitted	true	true
+64.0	soql	true	true	true
+64.0	linked-put	null	false	null
+64.0	linked-put	false	false	false
+64.0	linked-put	true	true	true
+64.0	linked-constructor	omitted	false	null
+64.0	linked-constructor	null	false	null
+64.0	linked-constructor	false	false	false
+64.0	linked-constructor	true	true	true
+64.0	reject	System.SObjectException
+65.0	before	omitted	false	null
+65.0	before	null	false	null
+65.0	before	false	false	false
+65.0	before	true	true	true
+65.0	insert	omitted	success
+65.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+65.0	insert	false	success
+65.0	insert	true	success
+65.0	after	omitted	false	null
+65.0	after	null	false	null
+65.0	after	false	false	false
+65.0	after	true	true	true
+65.0	soql	false	false	false
+65.0	soql	omitted	true	true
+65.0	soql	true	true	true
+65.0	linked-put	null	false	null
+65.0	linked-put	false	false	false
+65.0	linked-put	true	true	true
+65.0	linked-constructor	omitted	false	null
+65.0	linked-constructor	null	false	null
+65.0	linked-constructor	false	false	false
+65.0	linked-constructor	true	true	true
+65.0	reject	System.SObjectException
+66.0	before	omitted	false	null
+66.0	before	null	false	null
+66.0	before	false	false	false
+66.0	before	true	true	true
+66.0	insert	omitted	success
+66.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+66.0	insert	false	success
+66.0	insert	true	success
+66.0	after	omitted	false	null
+66.0	after	null	false	null
+66.0	after	false	false	false
+66.0	after	true	true	true
+66.0	soql	false	false	false
+66.0	soql	omitted	true	true
+66.0	soql	true	true	true
+66.0	linked-put	null	false	null
+66.0	linked-put	false	false	false
+66.0	linked-put	true	true	true
+66.0	linked-constructor	omitted	false	null
+66.0	linked-constructor	null	false	null
+66.0	linked-constructor	false	false	false
+66.0	linked-constructor	true	true	true
+66.0	reject	System.SObjectException
+68.0	before	omitted	false	null
+68.0	before	null	false	null
+68.0	before	false	false	false
+68.0	before	true	true	true
+68.0	insert	omitted	success
+68.0	insert	null	INVALID_TYPE_ON_FIELD_IN_RECORD
+68.0	insert	false	success
+68.0	insert	true	success
+68.0	after	omitted	false	null
+68.0	after	null	false	null
+68.0	after	false	false	false
+68.0	after	true	true	true
+68.0	soql	false	false	false
+68.0	soql	omitted	true	true
+68.0	soql	true	true	true
+68.0	linked-put	null	false	null
+68.0	linked-put	false	false	false
+68.0	linked-put	true	true	true
+68.0	linked-constructor	omitted	false	null
+68.0	linked-constructor	null	false	null
+68.0	linked-constructor	false	false	false
+68.0	linked-constructor	true	true	true
+68.0	reject	System.SObjectException

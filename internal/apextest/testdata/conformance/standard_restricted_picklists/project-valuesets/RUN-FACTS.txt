@@ -9,3 +9,5 @@ project/force-app/main/default/standardValueSets/OrderStatus.standardValueSet-me
 project/force-app/main/default/standardValueSets/TaskStatus.standardValueSet-meta.xml sha256=d43c44914354211af501bcd74191b5a52828144749144698a5d98e93a9e67587
 project/sfdx-project.json sha256=ceec3022dd411c24f0395156e59970b102de1277358f2c5740c9b0e676b6a44c
 native_complete=true
+
+Recaptured APIs 50.0–61.0, 63.0–66.0, and 68.0 using the fixture anonymous and isTest probes on versioned Apex classes in the batch Developer scratch org.

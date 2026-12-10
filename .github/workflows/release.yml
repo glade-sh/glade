@@ -302,6 +302,7 @@ jobs:
           name: glade-release-platform-${{ matrix.artifact }}
           path: |
             dist/glade_*
+            dist/glade-dataweave_*
             dist/release-manifest-${{ matrix.artifact }}.json
           if-no-files-found: error
           retention-days: 7
@@ -381,6 +382,7 @@ jobs:
             dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sha256 \
             dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sbom.json \
             dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sigstore.json \
+            dist/glade-dataweave_${{ github.ref_name }}_${{ matrix.archive }} \
             dist/release-manifest-${{ matrix.artifact }}.json
 
   publish:
@@ -408,6 +410,7 @@ jobs:
             --pattern 'glade_*.tar.gz.sha256' \
             --pattern 'glade_*.tar.gz.sbom.json' \
             --pattern 'glade_*.tar.gz.sigstore.json' \
+            --pattern 'glade-dataweave_*' \
             --pattern 'release-manifest-*.json' \
             --clobber
       - name: Download Required CI approval
@@ -524,6 +527,10 @@ jobs:
           expected_assets="$(printf '%s\n' \
             "SHA256SUMS.txt" \
             "glade-release-artifacts-$GITHUB_REF_NAME.tar.gz" \
+            "glade-dataweave_${GITHUB_REF_NAME}_darwin_amd64" \
+            "glade-dataweave_${GITHUB_REF_NAME}_darwin_arm64" \
+            "glade-dataweave_${GITHUB_REF_NAME}_linux_amd64" \
+            "glade-dataweave_${GITHUB_REF_NAME}_linux_arm64" \
             "glade_${GITHUB_REF_NAME}_darwin_amd64.tar.gz" \
             "glade_${GITHUB_REF_NAME}_darwin_amd64.tar.gz.sbom.json" \
             "glade_${GITHUB_REF_NAME}_darwin_amd64.tar.gz.sha256" \

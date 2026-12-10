@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -45,6 +46,13 @@ func TestExternalUserCaseLeadSharingNativeConformance(t *testing.T) {
 			apis = conformanceAPIs50Through68()
 		}
 		rows := readNativeTSV(t, filepath.Join(base, variant, "org.tsv"))
+		if variant != transfer {
+			for _, row := range rows {
+				if !slices.Contains(apis, row["api"]) {
+					apis = append(apis, row["api"])
+				}
+			}
+		}
 		for _, api := range apis {
 			variant, api := variant, api
 			runConformanceAPIVersion(t, variant+"/"+api, func(t *testing.T) {
@@ -80,7 +88,7 @@ func TestExternalUserCaseLeadSharingNativeConformance(t *testing.T) {
 						t.Fatalf("%s: expected one asserted observation: %+v", class, run.Summary())
 					}
 					_, got, _ := strings.Cut(run.Suites[0].Cases[0].Problem.Message, "Assertion Failed: ")
-					if variant == "public_read" && class == "PclStdTest" {
+					if variant == "public_read" && class == "PclStdTest" && (api == "62.0" || api == "67.0") {
 						// This row was observed before sharing recalculated after the Lead
 						// model change (lead_read_model_recalculation/org.tsv:2-5 shows the
 						// later answer: no Lead edit). Only the read bits and counts are asserted.

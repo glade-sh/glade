@@ -6,3 +6,53 @@ AccessControl	65.0	istest	true	Failed	probe=Fail System.AssertException: Asserti
 PaginationProbe	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	50.0	n/a	n/a
 PaginationProbe	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	60.0	n/a	n/a
 PaginationProbe	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	61.0	n/a	n/a
+AccessControl	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	50.0	n/a	n/a
+AccessControl	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	51.0	n/a	n/a
+AccessControl	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	52.0	n/a	n/a
+AccessControl	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	53.0	n/a	n/a
+AccessControl	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	54.0	n/a	n/a
+AccessControl	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	55.0	n/a	n/a
+AccessControl	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	56.0	n/a	n/a
+AccessControl	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	57.0	n/a	n/a
+AccessControl	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	58.0	n/a	n/a
+AccessControl	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	59.0	n/a	n/a
+AccessControl	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	60.0	n/a	n/a
+AccessControl	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	61.0	n/a	n/a
+AccessControl	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	62.0	n/a	n/a
+AccessControl	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	63.0	n/a	n/a
+AccessControl	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	66.0	n/a	n/a
+AccessControl	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	67.0	n/a	n/a
+AccessControl	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	68.0	n/a	n/a
+PaginationProbe	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	51.0	n/a	n/a
+PaginationProbe	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	52.0	n/a	n/a
+PaginationProbe	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	53.0	n/a	n/a
+PaginationProbe	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	54.0	n/a	n/a
+PaginationProbe	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	55.0	n/a	n/a
+PaginationProbe	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	56.0	n/a	n/a
+PaginationProbe	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	57.0	n/a	n/a
+PaginationProbe	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	58.0	n/a	n/a
+PaginationProbe	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	59.0	n/a	n/a
+PaginationProbe	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	62.0	n/a	n/a
+PaginationProbe	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	63.0	n/a	n/a
+PaginationProbe	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	64.0	n/a	n/a
+PaginationProbe	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	65.0	n/a	n/a
+PaginationProbe	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	66.0	n/a	n/a
+PaginationProbe	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	67.0	n/a	n/a
+PaginationProbe	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: PAG_OBS|nonnull=true	68.0	n/a	n/a
+AccessTest	50.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	50.0	n/a	n/a
+AccessTest	51.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	51.0	n/a	n/a
+AccessTest	52.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	52.0	n/a	n/a
+AccessTest	53.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	53.0	n/a	n/a
+AccessTest	54.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	54.0	n/a	n/a
+AccessTest	55.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	55.0	n/a	n/a
+AccessTest	56.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	56.0	n/a	n/a
+AccessTest	57.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	57.0	n/a	n/a
+AccessTest	58.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	58.0	n/a	n/a
+AccessTest	59.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	59.0	n/a	n/a
+AccessTest	60.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	60.0	n/a	n/a
+AccessTest	61.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	61.0	n/a	n/a
+AccessTest	62.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	62.0	n/a	n/a
+AccessTest	63.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	63.0	n/a	n/a
+AccessTest	66.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	66.0	n/a	n/a
+AccessTest	67.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	67.0	n/a	n/a
+AccessTest	68.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	68.0	n/a	n/a

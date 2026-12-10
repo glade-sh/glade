@@ -171,12 +171,40 @@ See [setup suggestions](/reference/config#setup-suggestions).
 
 Install or inspect the global LWC toolchain used by local Lightning Out routes.
 Release installs populate it for normal use; source checkouts can refresh it
-from the current tree. DataWeave is unsupported in Glade.
+from the current tree.
 
 ```bash
 glade toolchain status
 glade toolchain status --json
 glade toolchain install --from path/to/glade
+```
+
+Install the optional native DataWeave helper to run project `.dwl` resources
+from local Apex. Release builds verify the helper against a checksum embedded
+in Glade. Set `GLADE_HOME` to use a separate toolchain root.
+
+```bash
+glade toolchain install dataweave --json
+glade toolchain status dataweave --json
+```
+
+For an offline or source installation, explicitly select a helper you trust.
+
+```bash
+CGO_ENABLED=0 go build -o ./bin/glade-dataweave ./cmd/glade-dataweave
+glade toolchain install dataweave --engine-from ./bin/glade-dataweave
+```
+
+The local compatibility tests cover JSON, CSV, XML, text, binary, and typed Apex
+record transformations. Glade checks the installed helper before each script
+execution. Projects with DataWeave resources receive a setup warning when the
+helper is unavailable.
+
+From a Glade source checkout, run the sample transform through the Apex test
+runner after installing the toolchain:
+
+```bash
+glade test --project testdata/local-tests/dataweave-typed --class TypedCsvTransformTest --read-only
 ```
 
 ## `glade completion`
@@ -532,7 +560,7 @@ glade test --project . --limit-mode permissive --json
 glade test daemon stop --project .
 ```
 
-The persistent test server uses daemon protocol **4**. Stop a server started by
+The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:
 
 ```bash

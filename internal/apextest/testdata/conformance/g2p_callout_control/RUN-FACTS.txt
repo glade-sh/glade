@@ -1,0 +1,20 @@
+2026-12-02 UTC. Same fresh Developer scratch org as g2p_saved_apex.
+Both classes were deployed at API 50.0. Salesforce ran the single saved test via sf apex run test --synchronous.
+Used the rollbackWithActiveSavepoint helper and assertion unchanged from internal/apextest/assertion_payload_order_callout_test.go, with isolated class names.
+org.tsv records the assertion failure from ApexTestResult.Message. Its unchanged Apex assertion expected the pending-work predicate to be false. Salesforce reported true.
+
+Tooling verified that the test and helper were both saved at API 50.0.
+The historical fold11 W05 manifest has Developer edition, ChangeDataCapture, Lightning Experience, and an after-insert AccountChangeEvent trigger. Its saved class versions are swept together.
+The initial fresh Developer run used a conditional before-insert Account trigger. It had no other active Account trigger.
+The same unchanged saved test ran with the before-insert trigger active, inactive, and active again. Each run returned the same pending-work predicate.
+A synthetic API 50.0 after-insert AccountChangeEvent trigger was deployed while the before-insert Account trigger was inactive. Its sole operation incremented a static counter by Trigger.new.size(). The unchanged saved test returned the same pending-work predicate.
+Tooling verified the CDC listener deployment and verified deletion of the listener and its counter class. The before-insert trigger was restored, and the unchanged assertion was replayed.
+The last row used asynchronous Apex test submission against the restored configuration. The preceding rows used synchronous submission.
+
+The historical saved W05 result at APIs 50 through 59 is recorded at
+grid-retriage-int6/evidence/fold11/d1-assertion-payload/observations.jsonl:11.
+The saved test calls CapturePlatformProbe.emit, which calls observe to
+perform the rollback and inspect the mocked send. The original-named
+single-method class and the historical W05 multi-method class were
+subsequently captured side by side. Their exact outcomes and the
+independent event Flow controls are in ../g2p_callout_original/org.tsv.

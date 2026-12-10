@@ -1,0 +1,8 @@
+case	route	api	outcome
+unchanged_callout_regression	saved-test	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+active_before	saved-test synchronous submission	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+inactive	saved-test synchronous submission	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+active_restored	saved-test synchronous submission	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+before inactive, CDC active	saved-test synchronous submission	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+before active, CDC removed	saved-test synchronous submission	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false
+saved-test async submission	saved-test asynchronous submission	50.0	System.AssertException: Assertion Failed: Expected: System.CalloutException|false|false|false, Actual: System.CalloutException|true|false|false

@@ -1,0 +1,82 @@
+Native capture on 2026-12-06 UTC
+Fresh Developer scratch org with no namespace and default features.
+Apex class API versions 50.0-61.0, 63.0-66.0.
+
+Replayed each distinct case body from cases.json as an Apex test. Each
+probe evaluated the 785 candidates in prefixes.json in groups of at most
+100. Accepted prefixes from the intentional ROW| assertion payloads
+were joined in the original candidate order. All 231 results in the
+62.0 control matched the retained rows.
+
+The Dev Hub reported the scratch signup as Deleted and returned no
+matching ActiveScratchOrg record after deletion.
+
+API	Accepted-prefix rows	Compile errors	Runtime errors
+50.0	196	47	0
+51.0	200	43	0
+52.0	200	43	0
+53.0	205	38	0
+54.0	211	32	0
+55.0	213	30	0
+56.0	214	29	0
+57.0	218	25	0
+58.0	220	23	0
+59.0	222	21	0
+60.0	225	18	0
+61.0	225	18	0
+63.0	236	7	0
+64.0	238	5	0
+65.0	238	5	0
+66.0	240	3	0
+
+Compile outcomes
+API	Case	Native result
+50.0-58.0	all.CdpSegment.deactivateSegmentById(String)	Method not added until version 59.0: deactivateSegmentById
+50.0-55.0	all.CdpSegment.executePublishAdhoc(String)	Method not added until version 56.0: executePublishAdhoc
+50.0-61.0, 63.0	all.CdpSegment.getSegmentById(String)	Method not added until version 64.0: getSegmentById
+50.0-61.0, 63.0-66.0	all.CdpSegment.getSegmentById(String,String)	Method not added until version 67.0: getSegmentById
+50.0-54.0	all.CreditMemoApply.applyCreditMemos(ConnectApi.CreditMemoApplyInputRequest,String)	Method not added until version 55.0: applyCreditMemos
+50.0-54.0	all.CreditMemoApply.unapplyCreditMemos(ConnectApi.CreditMemoUnapplyInputRequest,String)	Method not added until version 55.0: unapplyCreditMemos
+50.0	all.FieldService.createShiftsFromPattern(ConnectApi.ShiftsFromPatternInput,String)	Method not added until version 51.0: createShiftsFromPattern
+50.0	all.FieldService.previewShiftsFromPattern(ConnectApi.ShiftsFromPatternInput,String)	Method not added until version 51.0: previewShiftsFromPattern
+50.0-56.0	all.ManagedContent.createManagedContentVersion(String,ConnectApi.ManagedContentVersionInput)	Method not added until version 57.0: createManagedContentVersion
+50.0-56.0	all.ManagedContent.createManagedContentVersion(String,ConnectApi.ManagedContentVersionInput,ConnectApi.BinaryInput)	Method not added until version 57.0: createManagedContentVersion
+50.0-56.0	all.ManagedContent.deleteManagedContent(String,String)	Method not added until version 57.0: deleteManagedContent
+50.0-61.0, 63.0	all.ManagedContent.deleteManagedContentProviderInstance(String)	Method not added until version 64.0: deleteManagedContentProviderInstance
+50.0-58.0	all.ManagedContent.deleteManagedContentSpace(String)	Method not added until version 59.0: deleteManagedContentSpace
+64.0-66.0	all.ManagedContent.deleteManagedContentSpace(String)	Method was removed after version 63.0: deleteManagedContentSpace
+50.0-59.0	all.ManagedContent.deleteManagedContentVariant(String)	Method not added until version 60.0: deleteManagedContentVariant
+50.0	all.ManagedContent.getContentByContentKeys(String,List<String>,Integer,Integer,String,String,Boolean,String,String,Boolean)	Method not added until version 51.0: getContentByContentKeys
+50.0-61.0	all.ManagedContent.getMCSFolderShareTargets(String)	Method not added until version 63.0: getMCSFolderShareTargets
+50.0-61.0	all.ManagedContent.getMCSFolderShares(String)	Method not added until version 63.0: getMCSFolderShares
+50.0-52.0	all.ManagedContent.getManagedContentSpace(String)	Method not added until version 53.0: getManagedContentSpace
+64.0-66.0	all.ManagedContent.getManagedContentSpace(String)	Method was removed after version 63.0: getManagedContentSpace
+50.0-61.0	all.ManagedContent.patchMCSFolderShares(String,ConnectApi.MCSFolderShareCollectionUpdateInput)	Method not added until version 63.0: patchMCSFolderShares
+50.0-59.0	all.ManagedContent.replaceManagedContentVariant(String,ConnectApi.ManagedContentVariantUpdateInput)	Method not added until version 60.0: replaceManagedContentVariant
+50.0-59.0	all.ManagedContent.replaceManagedContentVariantWithMedia(String,ConnectApi.ManagedContentVariantUpdateInput,ConnectApi.BinaryInput)	Method not added until version 60.0: replaceManagedContentVariantWithMedia
+50.0-56.0	all.ManagedContent.updateManagedContent(String,String,ConnectApi.ManagedContentInput)	Method not added until version 57.0: updateManagedContent
+50.0-61.0, 63.0-65.0	all.ManagedContent.updateManagedContentProviderInstance(String,ConnectApi.ManagedContentProviderInput)	Method not added until version 66.0: updateManagedContentProviderInstance
+50.0-61.0	all.ManagedContentChannels.deleteManagedContentChannel(String)	Method not added until version 62.0: deleteManagedContentChannel
+50.0-61.0	all.ManagedContentChannels.getManagedContentChannel(String)	Method not added until version 62.0: getManagedContentChannel
+50.0-61.0	all.ManagedContentChannels.patchManagedContentChannel(String,ConnectApi.ManagedContentChannelUpdateRepresentation)	Method not added until version 62.0: patchManagedContentChannel
+50.0-53.0	all.ManagedContentDelivery.getCollectionItemsForChannel(String,String,String)	Method not added until version 54.0: getCollectionItemsForChannel
+50.0-61.0	all.ManagedContentDelivery.getCollectionItemsForChannel(String,String,String,Integer,Integer)	Method not added until version 63.0: getCollectionItemsForChannel
+50.0-53.0	all.ManagedContentDelivery.getCollectionItemsForSite(String,String,String)	Method not added until version 54.0: getCollectionItemsForSite
+50.0-61.0	all.ManagedContentDelivery.getCollectionItemsForSite(String,String,String,Integer,Integer)	Method not added until version 63.0: getCollectionItemsForSite
+50.0-53.0	all.ManagedContentDelivery.getCollectionMetadataForChannel(String,String,Boolean,String)	Method not added until version 54.0: getCollectionMetadataForChannel
+50.0-53.0	all.ManagedContentDelivery.getCollectionMetadataForSite(String,String,Boolean,String)	Method not added until version 54.0: getCollectionMetadataForSite
+50.0-61.0	all.ManagedContentDelivery.getManagedContentDeliveryChannel(String)	Method not added until version 62.0: getManagedContentDeliveryChannel
+50.0-52.0	all.ManagedContentDelivery.getManagedContentForChannel(String,String,Boolean)	Method not added until version 53.0: getManagedContentForChannel
+50.0-52.0	all.ManagedContentDelivery.getManagedContentForChannel(String,String,String,Boolean)	Method not added until version 53.0: getManagedContentForChannel
+50.0-53.0	all.ManagedContentDelivery.getManagedContentForChannel(String,String,String,Boolean,Integer,Boolean,Boolean)	Method not added until version 54.0: getManagedContentForChannel
+50.0-52.0	all.ManagedContentDelivery.getManagedContentForSite(String,String,Boolean)	Method not added until version 53.0: getManagedContentForSite
+50.0-52.0	all.ManagedContentDelivery.getManagedContentForSite(String,String,String,Boolean)	Method not added until version 53.0: getManagedContentForSite
+50.0-53.0	all.ManagedContentDelivery.getManagedContentForSite(String,String,String,Boolean,Integer,Boolean,Boolean)	Method not added until version 54.0: getManagedContentForSite
+50.0-57.0	all.ManagedContentDelivery.getManagedContentsForChannel(String,List<String>,List<String>,String,String,String,String,Boolean,Integer,Boolean,Boolean,Integer,Integer,Boolean)	Method not added until version 58.0: getManagedContentsForChannel
+50.0-57.0	all.ManagedContentDelivery.getManagedContentsForSite(String,List<String>,List<String>,String,String,String,String,Boolean,Integer,Boolean,Boolean,Integer,Integer,Boolean)	Method not added until version 58.0: getManagedContentsForSite
+50.0-61.0, 63.0	all.ManagedContentSpaces.getManagedContentSpace(String)	Method not added until version 64.0: getManagedContentSpace
+50.0-61.0	all.ManagedContentSpaces.getManagedContentSpaceChannels(String,Integer,Integer)	Method not added until version 62.0: getManagedContentSpaceChannels
+50.0-61.0, 63.0	all.ManagedContentSpaces.patchManagedContentSpace(String,ConnectApi.ManagedContentSpaceUpdateInput)	Method not added until version 64.0: patchManagedContentSpace
+50.0-61.0	all.ManagedContentSpaces.patchManagedContentSpaceChannels(String,ConnectApi.ManagedContentSpaceChannelsInputRepresentation)	Method not added until version 62.0: patchManagedContentSpaceChannels
+50.0	all.Payments.reverseAuthorization(ConnectApi.AuthorizationReversalRequest,String)	Method not added until version 51.0: void ConnectApi.AuthorizationReversalRequest.<init>()
+50.0-61.0, 63.0-65.0	all.RecordUi.getPicklistValuesByRecordType(String,String)	Method not added until version 66.0: getPicklistValuesByRecordType

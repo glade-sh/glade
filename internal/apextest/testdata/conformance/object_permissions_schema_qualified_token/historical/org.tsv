@@ -29,3 +29,38 @@ api	operation	observation
 61.0	field-map token put	System.NullPointerException: Argument cannot be null.
 61.0	StaticGet	Variable does not exist: PermissionsViewAllFields
 61.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+62.0	string put	System.SObjectException: Invalid field PermissionsViewAllFields for ObjectPermissions
+62.0	field-map token get	System.NullPointerException: Argument cannot be null.
+62.0	field-map token put	System.NullPointerException: Argument cannot be null.
+62.0	StaticGet	Variable does not exist: PermissionsViewAllFields
+62.0	StaticPut	Variable does not exist: PermissionsViewAllFields
+63.0	string put	ok
+63.0	field-map token get	""
+63.0	field-map token put	ok
+63.0	StaticGet	""
+63.0	StaticPut	ok
+64.0	string put	ok
+64.0	field-map token get	""
+64.0	field-map token put	ok
+64.0	StaticGet	""
+64.0	StaticPut	ok
+65.0	string put	ok
+65.0	field-map token get	""
+65.0	field-map token put	ok
+65.0	StaticGet	""
+65.0	StaticPut	ok
+66.0	string put	ok
+66.0	field-map token get	""
+66.0	field-map token put	ok
+66.0	StaticGet	""
+66.0	StaticPut	ok
+67.0	string put	ok
+67.0	field-map token get	""
+67.0	field-map token put	ok
+67.0	StaticGet	""
+67.0	StaticPut	ok
+68.0	string put	ok
+68.0	field-map token get	""
+68.0	field-map token put	ok
+68.0	StaticGet	""
+68.0	StaticPut	ok

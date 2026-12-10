@@ -1,0 +1,13 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Run API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+Route: synchronous @IsTest run of A30NativeOracle in a Developer Edition scratch org.
+Source: test_runner.json declarations, A30NativeOracle test head and NativeCases,
+static resources, and A30TextName__c metadata. The class uses the one-line-per-method
+layout from TestTestRunnerNamedStackTraceConformance. Deployed class versions were
+verified through Tooling API before each run. All 196 test failures per API are the
+observations. Message and StackTrace are recorded with TSV escapes.

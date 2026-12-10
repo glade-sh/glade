@@ -1,6 +1,7 @@
 package gladecli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -21,6 +22,7 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/redact"
 	"github.com/glade-sh/glade/internal/server"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -400,13 +402,106 @@ func runOrgAuth(ctx context.Context, args []string, w, stderr io.Writer) error {
 		return err
 	}
 	cmd := exec.CommandContext(ctx, commandArgs[0], commandArgs[1:]...)
-	cmd.Stdout = w
-	cmd.Stderr = stderr
-	cmd.Env = append(os.Environ(), "SF_ACCESS_TOKEN="+sfAccessToken(cfg, token))
+	accessToken := sfAccessToken(cfg, token)
+	cmd.Env = append(os.Environ(), "SF_ACCESS_TOKEN="+accessToken)
 	if sfConfigDir != "" {
 		cmd.Env = append(cmd.Env, "SF_CONFIG_DIR="+sfConfigDir)
 	}
-	return cmd.Run()
+	// Login can write a new auth file after printing the account identity.
+	// Hold this non-interactive command's result until both the old
+	// and newly persisted credentials can be removed.
+	before := redact.WithAuthDir(sfConfigDir, accessToken, token, orgIDOrDefault(cfg))
+	var output, diagnostic loginOutput
+	err = runCapturedHelperWith(ctx, cmd, w, stderr, &output, &diagnostic)
+	credentials := before.WithCredentials(redact.WithAuthDir(sfConfigDir, accessToken, token, orgIDOrDefault(cfg)))
+	return errors.Join(credentials.DiagnosticError(err), output.flush(w, credentials), diagnostic.flush(stderr, credentials))
+}
+
+// Login may save credentials after printing them. Spill large results privately
+// until the final credential set is available, then replay them as a stream.
+const maxLoginOutput = 1 << 20
+
+type loginOutput struct {
+	text           bytes.Buffer
+	file           *os.File
+	size, complete int64
+	truncated      bool
+}
+
+func (o *loginOutput) Write(p []byte) (int, error) {
+	if o.file == nil && len(p) > maxLoginOutput-o.text.Len() {
+		file, err := openLoginSpill()
+		if err != nil {
+			return 0, err
+		}
+		o.file = file
+	}
+	var dst io.Writer = &o.text
+	if o.file != nil {
+		dst = o.file
+	}
+	n, err := dst.Write(p)
+	if end := bytes.LastIndexByte(p[:n], '\n'); end >= 0 {
+		o.complete = o.size + int64(end) + 1
+	}
+	o.size += int64(n)
+	return n, err
+}
+
+func (o *loginOutput) Close() error { return nil }
+
+func (o *loginOutput) CloseTruncated() error {
+	o.truncated = true
+	return nil
+}
+
+func (o *loginOutput) flush(w io.Writer, credentials redact.Redactor) error {
+	var source io.Reader = &o.text
+	if o.file != nil {
+		defer o.file.Close()
+		source = io.MultiReader(&o.text, io.NewSectionReader(o.file, 0, o.size-int64(o.text.Len())))
+	} else if !o.truncated {
+		if o.text.Len() == 0 {
+			return nil
+		}
+		_, err := io.WriteString(w, credentials.DiagnosticText(o.text.String()))
+		return err
+	}
+	length := o.size
+	if o.truncated {
+		length = o.complete
+	}
+	dest := &loginDiagnosticWriter{Writer: w, last: '\n'}
+	stream := credentials.DiagnosticStream(dest)
+	if _, err := io.Copy(stream, io.LimitReader(source, length)); err != nil {
+		return err
+	}
+	if !o.truncated || o.size == 0 {
+		return stream.Close()
+	}
+	if err := stream.CloseTruncated(); err != nil {
+		return err
+	}
+	omission := "sf login output was truncated\n"
+	if dest.last != '\n' {
+		omission = "\n" + omission
+	}
+	_, err := io.WriteString(w, omission)
+	return err
+}
+
+// Masking a multiline credential can consume the newline before a truncation notice.
+type loginDiagnosticWriter struct {
+	io.Writer
+	last byte
+}
+
+func (w *loginDiagnosticWriter) Write(p []byte) (int, error) {
+	n, err := w.Writer.Write(p)
+	if n > 0 {
+		w.last = p[n-1]
+	}
+	return n, err
 }
 
 // sfAccessToken adds the "<org id>!" prefix that sf org login access-token
@@ -543,6 +638,9 @@ func (e orgEndpoint) client(timeout time.Duration) http.Client {
 	client := http.Client{
 		Timeout:       timeout,
 		CheckRedirect: orgCheckRedirect,
+	}
+	if e.capability != "" || e.managementOrigin != "" {
+		client.CheckRedirect = func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }
 	}
 	if e.transport != nil {
 		client.Transport = e.transport

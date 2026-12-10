@@ -7,6 +7,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -15,7 +16,7 @@ import (
 // body. The synthetic method keeps diagnostics in the caller's original source
 // offsets, so consumers do not need to compensate for a wrapper class.
 func AnalyzeAnonymous(index typesys.Index, source, apiVersion string) Result {
-	return analyzeAnonymous(index, source, apiVersion, false, nil)
+	return analyzeAnonymous(index, source, apiVersion, false, nil, nil, nil)
 }
 
 // AnalyzeAnonymousWithCommunityCaseDeletePolicy applies the request's captured
@@ -28,14 +29,14 @@ func AnalyzeAnonymousWithCommunityCaseDeletePolicy(index typesys.Index, source, 
 // this request. Saved source and cached semantic models remain independent
 // of the executing principal.
 func AnalyzeAnonymousWithAccess(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool) Result {
-	baseline := analyzeAnonymous(index, source, apiVersion, false, hiddenConstructorField)
+	baseline := analyzeAnonymous(index, source, apiVersion, false, hiddenConstructorField, nil, nil)
 	if !denied || len(baseline.Diagnostics) != 0 {
 		return baseline
 	}
-	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField)
+	return analyzeAnonymous(index, source, apiVersion, true, hiddenConstructorField, nil, nil)
 }
 
-func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool) Result {
+func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied bool, hiddenConstructorField func(string, string) bool, hiddenFields map[string][]string, org *storage.OrgState) Result {
 	requestedAPIVersion, _ := apexversion.NormalizeSource(apiVersion)
 	rng := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 1, Offset: 0}, End: diagnostic.Position{Line: 1, Column: 1 + len(source), Offset: len(source)}}
 	apiVersion, err := apexversion.PreserveSource(apiVersion)
@@ -48,14 +49,14 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	}
 	major, _ := apexversion.Major(apiVersion)
 	var receiverTrivia []receiverTrivia
-	if major >= 62 && major <= 67 {
+	if receiverTriviaAPISupported(major) {
 		receiverTrivia = scanReceiverTrivia(source)
 	}
 	program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: apiVersion, PrefixStatementCandidates: true})
 	if err != nil {
 		return anonymousCompileFailure(index, source, rng, err)
 	}
-	if major >= 62 && major <= 67 {
+	if len(receiverTrivia) != 0 {
 		var receiverModel *semaTypeMemberView
 		followupModel := func() *semaTypeMemberView {
 			if receiverModel == nil {
@@ -89,7 +90,8 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	setup := anonymousSetupFor(index, apiVersion)
 	analyzer := setup.analyzer()
 	analyzer.anonymousConstructorFieldHidden = hiddenConstructorField
-	analyzer.anonymousCommunityCaseDeleteDenied = denied && (major == 62 || major == 67) && len(program.LocalMethods) == 0
+	analyzer.anonymousPolicyHiddenFields = hiddenFields
+	analyzer.anonymousCommunityCaseDeleteDenied = denied && (apexversion.Range{Since: 50, Until: 69}).Allows(requestedAPIVersion) && len(program.LocalMethods) == 0
 	index = setup.index
 	model := setup.typeMembers.anonymousView()
 	typ, member := anonymousExecuteSymbols(apiVersion, rng)
@@ -115,6 +117,15 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 	queryChecker := setup.newQueryChecker()
 	queryChecker.apiVersion, _ = apexversion.Major(apiVersion)
 	queryChecker.anonymousRoute = true
+	if major >= apexversion.MinSourceMajor && major <= 68 {
+		queryChecker.unavailablePolicyField = func(object, field string) bool {
+			// A project-bound request can target a database with Person Accounts.
+			if strings.EqualFold(object, "RecordType") && strings.EqualFold(field, "IsPersonType") && org.HasFeatureReadOnly("PersonAccounts") {
+				return false
+			}
+			return analyzer.semaUnavailablePolicyField(object, field, model)
+		}
+	}
 	diagnostics := queryChecker.checkFile(typ.File, source)
 	bodyDiagnostics, compiled := analyzer.checkBodyIRWithScopeOptions(typ, member, source, 0, source, map[string]string{}, model, buildConstructability(index), true, nil)
 	if compiled && len(program.LocalMethods) > 0 {
@@ -144,10 +155,19 @@ func analyzeAnonymous(index typesys.Index, source, apiVersion string, denied boo
 		}
 	}
 	// Anonymous requests expose one compiler error. A historical field
-	// reference before a rejected static query is the first native failure.
-	if len(diagnostics) > 0 && diagnostics[0].HistoricalQueryField && diagnostics[0].Range != nil {
+	// reference or a constructor rejected by field permissions can fail
+	// before a later static query (ordinary_controls C168RP_077).
+	if len(diagnostics) > 0 && diagnostics[0].Range != nil {
+		query := diagnostics[0]
 		for i, item := range bodyDiagnostics {
-			if item.Code == historicalApexFieldDiagnostic && item.Range != nil && item.Range.Start.Offset < diagnostics[0].Range.Start.Offset {
+			if item.Range == nil || item.Range.Start.Offset >= query.Range.Start.Offset {
+				continue
+			}
+			historicalField := query.HistoricalQueryField && item.Code == historicalApexFieldDiagnostic
+			hiddenConstructorField := len(hiddenFields) != 0 && query.Code == "GLADESEMA_QUERY_FIELD" &&
+				(item.Code == "GLADESEMA019" || item.Code == "GLADESEMA027") &&
+				item.HasNativeTokenRange && strings.HasPrefix(item.NativeMessage, "Field does not exist: ")
+			if historicalField || hiddenConstructorField {
 				diagnostics = append([]diagnostic.Diagnostic{item}, diagnostics...)
 				bodyDiagnostics = append(bodyDiagnostics[:i], bodyDiagnostics[i+1:]...)
 				break
@@ -177,6 +197,20 @@ func AnonymousStringJoinDiagnostics(index typesys.Index, source, apiVersion stri
 		}
 	}
 	return diagnostics
+}
+
+// CheckAnonymousAuthProviderInsert returns the static insert diagnostic for
+// interactive runners that otherwise defer semantic validation to runtime.
+func CheckAnonymousAuthProviderInsert(index typesys.Index, source, apiVersion string) *diagnostic.Diagnostic {
+	if !strings.Contains(strings.ToLower(source), "insert") {
+		return nil
+	}
+	for _, item := range AnalyzeAnonymous(index, source, apiVersion).Diagnostics {
+		if item.Code == "GLADESEMA034" && item.NativeMessage == authProviderInsertDeniedMessage {
+			return &item
+		}
+	}
+	return nil
 }
 
 func anonymousExecuteSymbols(apiVersion string, rng diagnostic.Range) (typesys.TypeSymbol, typesys.MemberSymbol) {

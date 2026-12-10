@@ -1,0 +1,5 @@
+Existing Salesforce observations from a74366f386db7a00073b4750facafe53df382a09
+Source: advisor/oracle/NEIGHBOR-PROBES-RESULTS-r3-G5.tsv
+Source lines 28. Each explicitly reported API range is expanded by route and case; observations are unchanged.
+On 2026-12-04, all eight Dev Hubs returned zero NamespaceRegistry rows and a null Organization.NamespacePrefix. On 2026-12-07, all 28 connected Dev Hubs also returned zero NamespaceRegistry rows and a null Organization.NamespacePrefix. Namespaced executions: 0.
+Ledger 474 is not capturable with the available Dev Hubs. A namespaced scratch org requires a linked namespace. None was available for saved tests at APIs 51–57 and 59–61 or for ordinary saved Apex and anonymous Apex at APIs 50–61.

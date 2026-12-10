@@ -147,7 +147,11 @@ func TestListSettingPrefixedAPINative(t *testing.T) {
 					if rec.Code != http.StatusOK {
 						t.Fatalf("Apex SOAP HTTP %d: %s", rec.Code, rec.Body.String())
 					}
-					result := decodeSOAPResult(t, rec.Body.String())
+					wantNamespace := partnerSOAPNamespace
+					if major >= 50 {
+						wantNamespace = apexSOAPNamespace
+					}
+					result := decodeSOAPResult(t, rec.Body.String(), wantNamespace)
 					if result["compiled"] != "true" || result["success"] != "true" {
 						t.Fatalf("Apex SOAP: %v", result)
 					}

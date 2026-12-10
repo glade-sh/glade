@@ -23,7 +23,8 @@ const fuzzyPanelsTwinDir = "testdata/conformance/duplicate_fuzzy_panels/"
 // Every API, route and repeat of a panel agrees.
 func fuzzyPanelsLastName(t *testing.T, groups ...string) (map[string][]string, map[string]string) {
 	t.Helper()
-	return fuzzyPanelsLastNameFrom(t, fuzzyPanelsKeyboardDir, 8, groups...)
+	// The capture runs two repeats on each Apex route at APIs 50.0 through 68.0.
+	return fuzzyPanelsLastNameFrom(t, fuzzyPanelsKeyboardDir, 4*(68-50+1), groups...)
 }
 
 // fuzzyPanelsLastNameFrom is fuzzyPanelsLastName for another fixture

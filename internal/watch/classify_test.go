@@ -21,6 +21,8 @@ func TestClassifyPath(t *testing.T) {
 			symbol:    "InvoiceService",
 			watchable: true,
 		},
+		{name: "class companion", path: "InvoiceService.cls-meta.xml", kind: FileKindApexMetadata, symbol: "InvoiceService.cls", watchable: true},
+		{name: "trigger companion", path: "InvoiceTrigger.trigger-meta.xml", kind: FileKindApexMetadata, symbol: "InvoiceTrigger.trigger", watchable: true},
 		{
 			name:       "trigger",
 			path:       filepath.Join("force-app", "main", "default", "triggers", "InvoiceTrigger.trigger"),
@@ -35,6 +37,14 @@ func TestClassifyPath(t *testing.T) {
 			kind:       FileKindObjectMeta,
 			symbol:     "Invoice__c",
 			objectName: "Invoice__c",
+			watchable:  true,
+		},
+		{
+			name:       "legacy object metadata",
+			path:       filepath.Join("force-app", "main", "default", "objects", "Account.object"),
+			kind:       FileKindObjectMeta,
+			symbol:     "Account",
+			objectName: "Account",
 			watchable:  true,
 		},
 		{
@@ -85,6 +95,25 @@ func TestClassifyPath(t *testing.T) {
 			path:      filepath.Join("force-app", "main", "default", "staticresources", "previewStyles.resource"),
 			kind:      FileKindStaticResource,
 			symbol:    "previewStyles",
+			watchable: true,
+		},
+		{
+			name:      "legacy object suffix inside a static resource",
+			path:      filepath.Join("force-app", "main", "default", "staticresources", "previewStyles", "objects", "payload.object"),
+			kind:      FileKindStaticResource,
+			symbol:    "previewStyles",
+			watchable: true,
+		},
+		{
+			name:      "Slack view metadata",
+			path:      filepath.Join("force-app", "main", "default", "viewdefinitions", "example.view-meta.xml"),
+			kind:      FileKindSlackMeta,
+			watchable: true,
+		},
+		{
+			name:      "Slack app source",
+			path:      filepath.Join("force-app", "main", "default", "slackapps", "Example.slackapp"),
+			kind:      FileKindSlackMeta,
 			watchable: true,
 		},
 		{

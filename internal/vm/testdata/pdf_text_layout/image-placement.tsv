@@ -1,0 +1,13 @@
+api	case	html_body	page_content_sha256	pdf_objects
+50.0	missing	"<p>before</p><img src=""/img/missingOwnedFixture.png""/><p>after</p>"	bbe75659f6b3cf81b94c7f8cd3aac65bbf0f611e8c477b6cd98c3cd7b5b1f96c	7
+50.0	only	"<img src=""/img/missingOwnedFixture.png""/>"	40eab43596f370b1be1a67d50d6f8cdd8a555a24d2163221f4aba6e06b35bc38	6
+50.0	inline	"<p>X<img src=""/img/missingOwnedFixture.png""/>Y</p>"	803ec9e85e8ce62b83c8a972dfc1341ed1417c085f5ff90e0d03146b2ba39d75	7
+50.0	twice	"<img src=""/img/a.png""/><img src=""/img/a.png""/>"	64403133f2feac4cd09ddc0be523ed0343bf8062332fc3e893e7a15cd2ad1c7d	6
+50.0	size	"<img src=""/img/missingOwnedFixture.png"" width=""20"" height=""15""/>"	1a73603d3ead1b769431215dd4d7ede4a906d6149ed4c618b408177c7379c5e2	6
+50.0	empty	<img/>	40eab43596f370b1be1a67d50d6f8cdd8a555a24d2163221f4aba6e06b35bc38	6
+68.0	missing	"<p>before</p><img src=""/img/missingOwnedFixture.png""/><p>after</p>"	bbe75659f6b3cf81b94c7f8cd3aac65bbf0f611e8c477b6cd98c3cd7b5b1f96c	7
+68.0	only	"<img src=""/img/missingOwnedFixture.png""/>"	40eab43596f370b1be1a67d50d6f8cdd8a555a24d2163221f4aba6e06b35bc38	6
+68.0	inline	"<p>X<img src=""/img/missingOwnedFixture.png""/>Y</p>"	803ec9e85e8ce62b83c8a972dfc1341ed1417c085f5ff90e0d03146b2ba39d75	7
+68.0	twice	"<img src=""/img/a.png""/><img src=""/img/a.png""/>"	64403133f2feac4cd09ddc0be523ed0343bf8062332fc3e893e7a15cd2ad1c7d	6
+68.0	size	"<img src=""/img/missingOwnedFixture.png"" width=""20"" height=""15""/>"	1a73603d3ead1b769431215dd4d7ede4a906d6149ed4c618b408177c7379c5e2	6
+68.0	empty	<img/>	40eab43596f370b1be1a67d50d6f8cdd8a555a24d2163221f4aba6e06b35bc38	6

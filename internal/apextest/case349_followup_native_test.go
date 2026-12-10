@@ -27,7 +27,8 @@ func TestCase349BusinessFollowupRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			var source strings.Builder
 			source.WriteString("Id businessType = Account.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('Business_Default').getRecordTypeId();\n")
@@ -45,7 +46,8 @@ func TestCase349BusinessFollowupRoutes(t *testing.T) {
 				}
 				var obs struct {
 					Result struct {
-						Success bool `json:"success"`
+						Success bool    `json:"success"`
+						ID      *string `json:"id"`
 						Errors  struct {
 							Items []struct {
 								Status string `json:"statusCode"`
@@ -94,6 +96,10 @@ func TestCase349BusinessFollowupRoutes(t *testing.T) {
 				fmt.Fprintf(&source, "%s r%d=Database.%s(a%d, false); System.assertEquals(%t,r%d.isSuccess(),'%s success');\n", kind, n, row[3], n, obs.Result.Success, n, row[0])
 				if !obs.Result.Success {
 					fmt.Fprintf(&source, "System.assertEquals('%s',String.valueOf(r%d.getErrors()[0].getStatusCode()),'%s status');\n", obs.Result.Errors.Items[0].Status, n, row[0])
+				}
+				fmt.Fprintf(&source, "System.assertEquals(%t,r%d.getId() != null,'%s result Id presence');\n", obs.Result.ID != nil, n, row[0])
+				if obs.Result.ID != nil {
+					fmt.Fprintf(&source, "System.assertEquals(a%d.Id,r%d.getId(),'%s result Id');\n", n, n, row[0])
 				}
 				fmt.Fprintf(&source, "System.assertEquals(%d,Case349Events.values.size(),'%s candidate events');\n", events, row[0])
 				if events != 0 {

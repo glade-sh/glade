@@ -1,0 +1,11 @@
+Follow-up capture 2026-12-06
+
+Ran the two saved permission inventory probes at source APIs 51.0–57.0, 59.0–61.0, and 63.0–67.0 in the Developer scratch org. Deployed the three fixture permission sets. Both original probes passed. Companion tests recorded the existing field counts and named membership projections.
+
+API 50.0 through 68.0 recapture
+One disposable Developer scratch org with Person Accounts and active flow deployment enabled.
+Scratch org ready 2026-12-02 00:15 UTC. Last observation saved 2026-12-02 00:22 UTC.
+APIs recaptured: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0
+New rows: 30
+Both selected saved methods ran at each listed source API. Their test logs supplied the inventory projections. The full C27FIELDS lists from all 15 new saved-test APIs matched the corresponding plain Developer permission field catalogs.
+Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.

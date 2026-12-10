@@ -17,6 +17,8 @@ func TestR6FlowPermissionAssignmentState(t *testing.T) {
 		{"past", "2029-12-31T12:00:00Z", false, false, false, true},
 		{"revoked", "", true, false, false, true},
 		{"unrelatedFuture", "2030-01-04T12:00:00Z", false, true, false, true},
+		{"revokedBoundary", "2030-01-02T12:00:00Z", true, false, false, false},
+		{"revokedMalformed", "bad", true, false, false, false},
 		{"exactBoundary", "2030-01-02T12:00:00Z", false, false, false, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

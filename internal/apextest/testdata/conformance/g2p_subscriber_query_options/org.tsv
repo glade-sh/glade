@@ -1,0 +1,172 @@
+api	route	case	outcome
+50.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+50.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+50.0	saved-test	plain	size=1,seededId=true
+50.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+50.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+50.0	subscriber-helper	plain	size=1,seededId=true
+50.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+50.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+50.0	subscriber-trigger	plain	size=1,seededId=true
+51.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+51.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+51.0	saved-test	plain	size=1,seededId=true
+51.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+51.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+51.0	subscriber-helper	plain	size=1,seededId=true
+51.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+51.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+51.0	subscriber-trigger	plain	size=1,seededId=true
+52.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+52.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+52.0	saved-test	plain	size=1,seededId=true
+52.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+52.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+52.0	subscriber-helper	plain	size=1,seededId=true
+52.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+52.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+52.0	subscriber-trigger	plain	size=1,seededId=true
+53.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+53.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+53.0	saved-test	plain	size=1,seededId=true
+53.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+53.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+53.0	subscriber-helper	plain	size=1,seededId=true
+53.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+53.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+53.0	subscriber-trigger	plain	size=1,seededId=true
+54.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+54.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+54.0	saved-test	plain	size=1,seededId=true
+54.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+54.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+54.0	subscriber-helper	plain	size=1,seededId=true
+54.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+54.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+54.0	subscriber-trigger	plain	size=1,seededId=true
+55.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+55.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+55.0	saved-test	plain	size=1,seededId=true
+55.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+55.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+55.0	subscriber-helper	plain	size=1,seededId=true
+55.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+55.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+55.0	subscriber-trigger	plain	size=1,seededId=true
+56.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+56.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+56.0	saved-test	plain	size=1,seededId=true
+56.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+56.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+56.0	subscriber-helper	plain	size=1,seededId=true
+56.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+56.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+56.0	subscriber-trigger	plain	size=1,seededId=true
+57.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+57.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+57.0	saved-test	plain	size=1,seededId=true
+57.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+57.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+57.0	subscriber-helper	plain	size=1,seededId=true
+57.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+57.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+57.0	subscriber-trigger	plain	size=1,seededId=true
+58.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+58.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+58.0	saved-test	plain	size=1,seededId=true
+58.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+58.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+58.0	subscriber-helper	plain	size=1,seededId=true
+58.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+58.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+58.0	subscriber-trigger	plain	size=1,seededId=true
+59.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+59.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+59.0	saved-test	plain	size=1,seededId=true
+59.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+59.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+59.0	subscriber-helper	plain	size=1,seededId=true
+59.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+59.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+59.0	subscriber-trigger	plain	size=1,seededId=true
+60.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+60.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+60.0	saved-test	plain	size=1,seededId=true
+60.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+60.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+60.0	subscriber-helper	plain	size=1,seededId=true
+60.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+60.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+60.0	subscriber-trigger	plain	size=1,seededId=true
+61.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+61.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+61.0	saved-test	plain	size=1,seededId=true
+61.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+61.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+61.0	subscriber-helper	plain	size=1,seededId=true
+61.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+61.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+61.0	subscriber-trigger	plain	size=1,seededId=true
+62.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+62.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+62.0	saved-test	plain	size=1,seededId=true
+62.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+62.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+62.0	subscriber-helper	plain	size=1,seededId=true
+62.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+62.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+62.0	subscriber-trigger	plain	size=1,seededId=true
+63.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+63.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+63.0	saved-test	plain	size=1,seededId=true
+63.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+63.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+63.0	subscriber-helper	plain	size=1,seededId=true
+63.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+63.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+63.0	subscriber-trigger	plain	size=1,seededId=true
+64.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+64.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+64.0	saved-test	plain	size=1,seededId=true
+64.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+64.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+64.0	subscriber-helper	plain	size=1,seededId=true
+64.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+64.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+64.0	subscriber-trigger	plain	size=1,seededId=true
+65.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+65.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+65.0	saved-test	plain	size=1,seededId=true
+65.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+65.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+65.0	subscriber-helper	plain	size=1,seededId=true
+65.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+65.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+65.0	subscriber-trigger	plain	size=1,seededId=true
+66.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+66.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+66.0	saved-test	plain	size=1,seededId=true
+66.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+66.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+66.0	subscriber-helper	plain	size=1,seededId=true
+66.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+66.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+66.0	subscriber-trigger	plain	size=1,seededId=true
+67.0	saved-test	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+67.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+67.0	saved-test	plain	size=1,seededId=true
+67.0	subscriber-helper	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+67.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+67.0	subscriber-helper	plain	size=1,seededId=true
+67.0	subscriber-trigger	explicitTrue	System.QueryException|SET OPTIONS key EXPLICITNAMESPACE requires version [intV=264.0,extV=68.0,Winter '27]
+67.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+67.0	subscriber-trigger	plain	size=1,seededId=true
+68.0	saved-test	explicitTrue	size=1,seededId=true
+68.0	saved-test	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+68.0	saved-test	plain	size=1,seededId=true
+68.0	subscriber-helper	explicitTrue	size=1,seededId=true
+68.0	subscriber-helper	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+68.0	subscriber-helper	plain	size=1,seededId=true
+68.0	subscriber-trigger	explicitTrue	size=1,seededId=true
+68.0	subscriber-trigger	nullOption	System.QueryException|SET OPTIONS bind value cannot be null
+68.0	subscriber-trigger	plain	size=1,seededId=true

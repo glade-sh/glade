@@ -59,3 +59,45 @@ func TestFlowActionAutomaticOutputNullAndUnsupportedTypes(t *testing.T) {
 		t.Fatalf("missing positional output was not stored as null: %+v, %t", got, found)
 	}
 }
+
+func TestFlowActionNullOutputUsesFlowAPIVersion(t *testing.T) {
+	for _, tc := range []struct {
+		api   string
+		clear bool
+	}{
+		{"56.0", false},
+		{"57.0", true},
+	} {
+		t.Run(tc.api, func(t *testing.T) {
+			engine := Engine{Org: &storage.OrgState{}}
+			frame := newFlowFrame()
+			frame.apiVersion = tc.api
+			frame.actionOutputReceiver("Result")(storage.NullValue())
+			for _, field := range []struct {
+				kind  storage.FieldType
+				value storage.Value
+			}{
+				{storage.FieldDate, storage.DateValue("2020-01-02")},
+				{storage.FieldDateTime, storage.DateTimeValue("2020-01-02T03:04:05Z")},
+			} {
+				definition := storage.ObjectDefinition{Fields: map[string]storage.Field{"Due__c": {Type: field.kind}}}
+				record := storage.Record{
+					Fields:        map[string]storage.Value{"Due__c": field.value},
+					ExplicitNulls: map[string]bool{},
+				}
+				changed, err := engine.applyFlowFieldUpdate("Probe", "Record__c", &record, definition,
+					storage.WorkflowFieldUpdate{Field: "Due__c", ActionOutput: "Result"}, frame)
+				if err != nil {
+					t.Fatal(err)
+				}
+				got, present := record.Fields["Due__c"]
+				if changed != tc.clear || record.ExplicitNulls["Due__c"] != tc.clear || present == tc.clear {
+					t.Fatalf("%s: changed=%t present=%t explicit null=%t, want clear=%t", field.kind, changed, present, record.ExplicitNulls["Due__c"], tc.clear)
+				}
+				if present && workflowValueString(got) != workflowValueString(field.value) {
+					t.Fatalf("%s: got %+v, want %+v", field.kind, got, field.value)
+				}
+			}
+		})
+	}
+}

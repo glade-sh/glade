@@ -27,3 +27,17 @@ func TestObjectTypeFormulaAnswerOnlyInValidationRules(t *testing.T) {
 		t.Fatalf("FormulaEval message = %q; want %q", got, want)
 	}
 }
+
+func TestFormulaQualifiedFieldPrefersItsStoredValue(t *testing.T) {
+	record := storage.Record{Fields: map[string]storage.Value{
+		"Count__c":        storage.IntegerValue(1),
+		"alpha__Count__c": storage.IntegerValue(2),
+	}}
+	if value, ok := formulaRecordField(record, "ALPHA__Count__c"); !ok || value.Integer != 2 {
+		t.Fatalf("qualified formula field=%v, exists=%t; want the packaged value", value, ok)
+	}
+	delete(record.Fields, "alpha__Count__c")
+	if value, ok := formulaRecordField(record, "ALPHA__Count__c"); !ok || value.Integer != 1 {
+		t.Fatalf("legacy storage alias=%v, exists=%t; want the unqualified stored value", value, ok)
+	}
+}

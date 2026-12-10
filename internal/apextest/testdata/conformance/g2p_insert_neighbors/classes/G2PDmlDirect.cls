@@ -1,0 +1,1 @@
+@IsTest private class __CLASS_NAME__ { @IsTest static void directConstructor() { String value;try {insert new AuthProvider(ExecutionUserId=UserInfo.getUserId());value='inserted';}catch(Exception issue){value=issue.getTypeName()+':'+issue.getMessage();}System.assert(false,'G2P|'+value); } }

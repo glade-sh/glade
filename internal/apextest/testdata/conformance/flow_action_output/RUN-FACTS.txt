@@ -35,3 +35,10 @@ source_sha256:67.0:force-app/main/default/objects/FlowCoreAORecord__c/fields/Uni
 source_sha256:67.0:force-app/main/default/permissionsets/FlowCoreAOCaptureAccess.permissionset-meta.xml=466fce5cbce4f4dbb21e02f5245b218aa04812c13b4f39484f913fe7879d499c
 source_sha256:67.0:sfdx-project.json=3c6a78ac0412a18cd5d7040a888ff0123ab24d7ca38b52b11c14f2af1bbab37c
 naming=Apex class, trigger and assertion-marker names were renamed after capture to behavior names; logic is unchanged. Any source_sha256 line refers to the original names.
+
+Batch cap50-096 reran the existing cases in one Developer scratch org.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Synthetic names distinguish versioned metadata. Apex classes use the captured API.
+Mixed-version cases used Flow 56.0 with Apex 57.0 and Flow 57.0 with Apex
+56.0. The former preserved existing Date and Datetime values for a null
+action result. The latter cleared both destinations.

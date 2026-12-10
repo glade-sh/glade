@@ -5,6 +5,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -51,6 +52,26 @@ global class AsyncSignalResource {
 const apexCallAsyncRemoting = `public class AsyncRemote {
     @RemoteAction public static String publish(String tag) { return AsyncCtrl.pubEvent(tag); }
     @RemoteAction public static String enqueue(String tag) { return AsyncCtrl.enqQueueable(tag); }
+    @RemoteAction public static String write(String tag) { return AsyncCtrl.noAsync(tag); }
+    @RemoteAction public static String enqueueFuture(String tag) { return AsyncCtrl.enqFuture(tag); }
+    @RemoteAction public static Receipt receipt() { return new Receipt(); }
+    @RemoteAction public static List<AsyncApexJob> jobAtSubmission() {
+        Id jobId = System.enqueueJob(new AsyncCtrl.Q('snapshot', false, false));
+        return [SELECT Status FROM AsyncApexJob WHERE Id = :jobId];
+    }
+    public class Receipt {
+        public String value {
+            get {
+                insert new Account(Name='Receipt', Description='getter');
+                return 'saved';
+            }
+        }
+    }
+    @RemoteAction public static String siblings() {
+        AsyncCtrl.enqQueueable('first');
+        AsyncCtrl.enqQueueable('rejected');
+        return AsyncCtrl.enqQueueable('last');
+    }
 }`
 
 func newApexCallAsyncHost(t *testing.T, api string) asyncDrainHost {
@@ -131,6 +152,176 @@ type asyncSaveFunc func(storage.OrgState) error
 
 func (save asyncSaveFunc) Save(org storage.OrgState) error { return save(org) }
 
+func TestApexRestAsyncWritesSurviveRestart(t *testing.T) {
+	const q = "Queueable:Completed"
+	const f = "Future:Completed"
+	const failed = "Queueable:Failed"
+	const siblings = "F-later:seesAction=0 Q-chain:seesAction=0 Q-chainc:seesAction=0 Q-ok:seesAction=0"
+	for _, tc := range []struct {
+		name, method, response, accounts, jobs, rejectAccount string
+	}{
+		{"after-commit subscriber", http.MethodPost, `"ret"`, "D-r:action E-r:seesAction=1", "", ""},
+		{"queueable", http.MethodPut, `"ret"`, "D-r:action Q-r:seesAction=1", q, ""},
+		{"future", http.MethodPatch, "0", "D-r:action F-r:seesAction=1", f, ""},
+		{"future finalizer failure", http.MethodGet, `"ret"`, "Q-finalizer:body", f + " " + q, ""},
+		{"failed queueable", http.MethodDelete, `"ret"`, "D-r:action", failed, ""},
+		{"siblings", http.MethodGet, `"ret"`, siblings, strings.Join([]string{failed, q, q, f, q}, " "), ""},
+		{"uncommittable queueable", http.MethodGet, `"ret"`, "F-later:seesAction=0 Q-ok:seesAction=0", strings.Join([]string{failed, q, failed, f}, " "), "Q-chain"},
+		{"uncommittable future", http.MethodGet, `"ret"`, "Q-chain:seesAction=0 Q-chainc:seesAction=0 Q-ok:seesAction=0", strings.Join([]string{failed, q, q, "Future:Failed", q}, " "), "F-later"},
+	} {
+		run := func(t *testing.T, rejectSecond bool) {
+			t.Helper()
+			host := newApexCallAsyncHost(t, "67.0")
+			host.checkAsyncRestart(t, strings.Fields(tc.accounts), tc.jobs, func(store *storage.SQLiteStore) string {
+				if rejectSecond || tc.rejectAccount != "" {
+					saves := 0
+					host.handler.Store = asyncSaveFunc(func(org storage.OrgState) error {
+						saves++
+						if rejectSecond && saves == 2 {
+							return fmt.Errorf("transient save failure")
+						}
+						for _, record := range org.Objects["Account"].Records {
+							if record.Fields["Name"].String == tc.rejectAccount && tc.rejectAccount != "" {
+								return fmt.Errorf("rejected Account %s", tc.rejectAccount)
+							}
+						}
+						return store.Save(org)
+					})
+				}
+				rec := httptest.NewRecorder()
+				host.handler.ServeHTTP(rec, httptest.NewRequest(tc.method, "/services/apexrest/asyncsignals/"+strings.ReplaceAll(tc.name, " ", "-"), nil))
+				if rec.Code != http.StatusOK {
+					t.Fatalf("submit status = %d body = %s", rec.Code, rec.Body.String())
+				}
+				if got := strings.TrimSpace(rec.Body.String()); got != tc.response {
+					t.Errorf("submit response = %s, want %s", got, tc.response)
+				}
+				return ""
+			})
+		}
+		t.Run(tc.name, func(t *testing.T) { run(t, false) })
+		if tc.rejectAccount == "" {
+			t.Run(tc.name+"/second save rejected", func(t *testing.T) { run(t, true) })
+		}
+	}
+}
+
+// The Queueable action/callback split is captured in
+// testdata/visualforce_remoting_async_drain/org.tsv (success rows).
+// Losing a SQLite save acknowledgement is a local store fault.
+func TestApexRestLostCallbackAcknowledgementAfterRemoting(t *testing.T) {
+	host := newApexCallAsyncHost(t, "68.0")
+	const jobs = "Queueable:Completed Queueable:Completed"
+	want := []string{"D-before:action", "D-r:action", "Q-before:seesAction=1", "Q-r:seesAction=1"}
+	host.checkAsyncRestart(t, want, jobs, func(store *storage.SQLiteStore) string {
+		responses := postVisualforceRemotingWithViewState(t, host.handler,
+			`[{"action":"AsyncRemote","method":"enqueue","data":["before"],"type":"rpc","tid":1}]`)
+		if len(responses) != 1 || !responses[0].Status || responses[0].Result != "ret" {
+			t.Fatalf("remoting response = %#v", responses)
+		}
+		saved, err := store.Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		var accounts, jobStates []string
+		for _, account := range saved.Objects["Account"].Records {
+			accounts = append(accounts, account.Fields["Name"].String+":"+account.Fields["Description"].String)
+		}
+		for _, job := range saved.Objects["AsyncApexJob"].Records {
+			jobStates = append(jobStates, job.Fields["JobType"].String+":"+job.Fields["Status"].String)
+		}
+		slices.Sort(accounts)
+		if !equalRows(accounts, "D-before:action", "Q-before:seesAction=1") || !equalRows(jobStates, "Queueable:Completed") {
+			t.Errorf("SQLite before Apex REST has accounts %v and jobs %v, want D-before:action Q-before:seesAction=1 and Queueable:Completed", accounts, jobStates)
+		}
+
+		var lostReply bool
+		host.handler.Store = asyncSaveFunc(func(org storage.OrgState) error {
+			if err := store.Save(org); err != nil {
+				return err
+			}
+			for _, account := range org.Objects["Account"].Records {
+				if !lostReply && account.Fields["Name"].String == "Q-r" {
+					lostReply = true
+					return fmt.Errorf("reply lost after Apex REST callback commit")
+				}
+			}
+			return nil
+		})
+		rec := httptest.NewRecorder()
+		host.handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPut, "/services/apexrest/asyncsignals/1", nil))
+		if rec.Code != http.StatusOK || strings.TrimSpace(rec.Body.String()) != `"ret"` {
+			t.Fatalf("Apex REST response = %d %s", rec.Code, rec.Body.String())
+		}
+		if !lostReply {
+			t.Error("Apex REST callback commit acknowledgement was never lost")
+		}
+		return ""
+	})
+}
+
+func (host asyncDrainHost) checkAsyncRestart(t *testing.T, wantAccounts []string, wantJobs string, submit func(*storage.SQLiteStore) string) {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "glade.db")
+	openStore := func(t *testing.T) *storage.SQLiteStore {
+		t.Helper()
+		store, err := storage.OpenSQLite(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = store.Close() })
+		return store
+	}
+	store := openStore(t)
+	storage.EnsureStandardObject(host.org, "AsyncApexJob")
+	if err := store.Save(*host.org); err != nil {
+		t.Fatal(err)
+	}
+	host.handler.Store = store
+	jobID := submit(store)
+	check := func(t *testing.T, handler *Server) {
+		t.Helper()
+		queryPairs := func(first, second, object, order string) []string {
+			rows := neighborRESTQueryRows(t, handler, serverTestDataPath, "query", "SELECT "+first+", "+second+" FROM "+object+" ORDER BY "+order)
+			var pairs []string
+			for _, row := range rows {
+				pairs = append(pairs, fmt.Sprintf("%s:%s", row[first], row[second]))
+			}
+			return pairs
+		}
+		if got := queryPairs("Name", "Description", "Account", "Name"); !slices.Equal(got, wantAccounts) {
+			t.Errorf("accounts = %v, want %v", got, wantAccounts)
+		}
+		if got := queryPairs("JobType", "Status", "AsyncApexJob", "Id"); !slices.Equal(got, strings.Fields(wantJobs)) {
+			t.Errorf("jobs = %v, want %s", got, wantJobs)
+		}
+		if jobID != "" {
+			rows := neighborRESTQueryRows(t, handler, serverTestDataPath, "query",
+				fmt.Sprintf("SELECT JobType, Status FROM AsyncApexJob WHERE Id = '%s'", jobID))
+			jobType, status, _ := strings.Cut(wantJobs, ":")
+			if len(rows) != 1 || rows[0]["JobType"] != jobType || rows[0]["Status"] != status {
+				t.Errorf("returned job = %v, want %s", rows, wantJobs)
+			}
+		}
+	}
+	checkStored := func(t *testing.T, db *storage.SQLiteStore) {
+		t.Helper()
+		org, err := db.Load()
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(t, NewWithStore(&org, db))
+	}
+	t.Run("later request", func(t *testing.T) {
+		check(t, host.handler)
+		checkStored(t, store)
+	})
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	t.Run("after restart", func(t *testing.T) { checkStored(t, openStore(t)) })
+}
+
 func newApexRestAsyncStore(t *testing.T, host asyncDrainHost, rejectAccount string, rejectSecond bool) (*storage.SQLiteStore, func(*testing.T) *storage.SQLiteStore) {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "glade.db")
@@ -165,76 +356,6 @@ func newApexRestAsyncStore(t *testing.T, host asyncDrainHost, rejectAccount stri
 		})
 	}
 	return store, openStore
-}
-
-func TestApexRestAsyncWritesSurviveRestart(t *testing.T) {
-	const q = "Queueable:Completed"
-	const f = "Future:Completed"
-	const failed = "Queueable:Failed"
-	const siblings = "F-later:seesAction=0 Q-chain:seesAction=0 Q-chainc:seesAction=0 Q-ok:seesAction=0"
-	for _, tc := range []struct {
-		name, method, response, accounts, jobs, rejectAccount string
-	}{
-		{"queueable", http.MethodPut, `"ret"`, "D-r:action Q-r:seesAction=1", q, ""},
-		{"future", http.MethodPatch, "0", "D-r:action F-r:seesAction=1", f, ""},
-		{"future finalizer failure", http.MethodGet, `"ret"`, "Q-finalizer:body", f + " " + q, ""},
-		{"failed queueable", http.MethodDelete, `"ret"`, "D-r:action", failed, ""},
-		{"siblings", http.MethodGet, `"ret"`, siblings, strings.Join([]string{failed, q, q, f, q}, " "), ""},
-		{"uncommittable queueable", http.MethodGet, `"ret"`, "F-later:seesAction=0 Q-ok:seesAction=0", strings.Join([]string{failed, q, failed, f}, " "), "Q-chain"},
-		{"uncommittable future", http.MethodGet, `"ret"`, "Q-chain:seesAction=0 Q-chainc:seesAction=0 Q-ok:seesAction=0", strings.Join([]string{failed, q, q, "Future:Failed", q}, " "), "F-later"},
-	} {
-		run := func(t *testing.T, rejectSecond bool) {
-			t.Helper()
-			host := newApexCallAsyncHost(t, "67.0")
-			store, openStore := newApexRestAsyncStore(t, host, tc.rejectAccount, rejectSecond)
-			rec := httptest.NewRecorder()
-			host.handler.ServeHTTP(rec, httptest.NewRequest(tc.method, "/services/apexrest/asyncsignals/"+strings.ReplaceAll(tc.name, " ", "-"), nil))
-			if rec.Code != http.StatusOK {
-				t.Fatalf("submit status = %d body = %s", rec.Code, rec.Body.String())
-			}
-			if got := strings.TrimSpace(rec.Body.String()); got != tc.response {
-				t.Errorf("submit response = %s, want %s", got, tc.response)
-			}
-			check := func(t *testing.T, handler *Server) {
-				t.Helper()
-				queryPairs := func(first, second, object, order string) string {
-					rows := neighborRESTQueryRows(t, handler, serverTestDataPath, "query", "SELECT "+first+", "+second+" FROM "+object+" ORDER BY "+order)
-					var pairs []string
-					for _, row := range rows {
-						pairs = append(pairs, fmt.Sprintf("%s:%s", row[first], row[second]))
-					}
-					return strings.Join(pairs, " ")
-				}
-				if got := queryPairs("Name", "Description", "Account", "Name"); got != tc.accounts {
-					t.Errorf("accounts = %s, want %s", got, tc.accounts)
-				}
-				if got := queryPairs("JobType", "Status", "AsyncApexJob", "Id"); got != tc.jobs {
-					t.Errorf("jobs = %s, want %s", got, tc.jobs)
-				}
-			}
-			checkDisk := func(t *testing.T) {
-				t.Helper()
-				reopened := openStore(t)
-				org, err := reopened.Load()
-				if err != nil {
-					t.Fatal(err)
-				}
-				check(t, NewWithStore(&org, reopened))
-			}
-			t.Run("later request", func(t *testing.T) {
-				check(t, host.handler)
-				checkDisk(t)
-			})
-			if err := store.Close(); err != nil {
-				t.Fatal(err)
-			}
-			t.Run("after restart", checkDisk)
-		}
-		t.Run(tc.name, func(t *testing.T) { run(t, false) })
-		if tc.rejectAccount == "" {
-			t.Run(tc.name+"/second save rejected", func(t *testing.T) { run(t, true) })
-		}
-	}
 }
 
 func TestApexRestImmediateEventWritesSurviveRestart(t *testing.T) {

@@ -24,7 +24,8 @@ func TestReportZeroDimensionNative(t *testing.T) {
 			rows[r[0]+"/"+r[1]+"/"+r[2]] = r[3]
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, route := range []string{"anonymous", "seealldata"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				root := t.TempDir()

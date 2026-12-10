@@ -27,3 +27,241 @@ api	automation	case	values
 67.0	on	update_progress	In Progress	In Progress
 67.0	on	confirmation_control	1
 67.0	on	external_control	true	In Progress	In Progress	true
+50.0	off	exact_pre	In Progress	In Progress	true
+50.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+50.0	off	before_positive	New	Additional Information Required
+50.0	off	update_additional	In Progress	Additional Information Required
+50.0	off	update_progress	In Progress	In Progress
+50.0	off	confirmation_control	0
+50.0	off	external_control	false	In Progress	New	false
+50.0	on	exact_pre	In Progress	In Progress	true
+50.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+50.0	on	before_positive	Additional Information Required	Additional Information Required
+50.0	on	update_additional	Additional Information Required	Additional Information Required
+50.0	on	update_progress	In Progress	In Progress
+50.0	on	confirmation_control	1
+50.0	on	external_control	true	In Progress	In Progress	true
+51.0	off	exact_pre	In Progress	In Progress	true
+51.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+51.0	off	before_positive	New	Additional Information Required
+51.0	off	update_additional	In Progress	Additional Information Required
+51.0	off	update_progress	In Progress	In Progress
+51.0	off	confirmation_control	0
+51.0	off	external_control	false	In Progress	New	false
+51.0	on	exact_pre	In Progress	In Progress	true
+51.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+51.0	on	before_positive	Additional Information Required	Additional Information Required
+51.0	on	update_additional	Additional Information Required	Additional Information Required
+51.0	on	update_progress	In Progress	In Progress
+51.0	on	confirmation_control	1
+51.0	on	external_control	true	In Progress	In Progress	true
+52.0	off	exact_pre	In Progress	In Progress	true
+52.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+52.0	off	before_positive	New	Additional Information Required
+52.0	off	update_additional	In Progress	Additional Information Required
+52.0	off	update_progress	In Progress	In Progress
+52.0	off	confirmation_control	0
+52.0	off	external_control	false	In Progress	New	false
+52.0	on	exact_pre	In Progress	In Progress	true
+52.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+52.0	on	before_positive	Additional Information Required	Additional Information Required
+52.0	on	update_additional	Additional Information Required	Additional Information Required
+52.0	on	update_progress	In Progress	In Progress
+52.0	on	confirmation_control	1
+52.0	on	external_control	true	In Progress	In Progress	true
+53.0	off	exact_pre	In Progress	In Progress	true
+53.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+53.0	off	before_positive	New	Additional Information Required
+53.0	off	update_additional	In Progress	Additional Information Required
+53.0	off	update_progress	In Progress	In Progress
+53.0	off	confirmation_control	0
+53.0	off	external_control	false	In Progress	New	false
+53.0	on	exact_pre	In Progress	In Progress	true
+53.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+53.0	on	before_positive	Additional Information Required	Additional Information Required
+53.0	on	update_additional	Additional Information Required	Additional Information Required
+53.0	on	update_progress	In Progress	In Progress
+53.0	on	confirmation_control	1
+53.0	on	external_control	true	In Progress	In Progress	true
+54.0	off	exact_pre	In Progress	In Progress	true
+54.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+54.0	off	before_positive	New	Additional Information Required
+54.0	off	update_additional	In Progress	Additional Information Required
+54.0	off	update_progress	In Progress	In Progress
+54.0	off	confirmation_control	0
+54.0	off	external_control	false	In Progress	New	false
+54.0	on	exact_pre	In Progress	In Progress	true
+54.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+54.0	on	before_positive	Additional Information Required	Additional Information Required
+54.0	on	update_additional	Additional Information Required	Additional Information Required
+54.0	on	update_progress	In Progress	In Progress
+54.0	on	confirmation_control	1
+54.0	on	external_control	true	In Progress	In Progress	true
+55.0	off	exact_pre	In Progress	In Progress	true
+55.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+55.0	off	before_positive	New	Additional Information Required
+55.0	off	update_additional	In Progress	Additional Information Required
+55.0	off	update_progress	In Progress	In Progress
+55.0	off	confirmation_control	0
+55.0	off	external_control	false	In Progress	New	false
+55.0	on	exact_pre	In Progress	In Progress	true
+55.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+55.0	on	before_positive	Additional Information Required	Additional Information Required
+55.0	on	update_additional	Additional Information Required	Additional Information Required
+55.0	on	update_progress	In Progress	In Progress
+55.0	on	confirmation_control	1
+55.0	on	external_control	true	In Progress	In Progress	true
+56.0	off	exact_pre	In Progress	In Progress	true
+56.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+56.0	off	before_positive	New	Additional Information Required
+56.0	off	update_additional	In Progress	Additional Information Required
+56.0	off	update_progress	In Progress	In Progress
+56.0	off	confirmation_control	0
+56.0	off	external_control	false	In Progress	New	false
+56.0	on	exact_pre	In Progress	In Progress	true
+56.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+56.0	on	before_positive	Additional Information Required	Additional Information Required
+56.0	on	update_additional	Additional Information Required	Additional Information Required
+56.0	on	update_progress	In Progress	In Progress
+56.0	on	confirmation_control	1
+56.0	on	external_control	true	In Progress	In Progress	true
+57.0	off	exact_pre	In Progress	In Progress	true
+57.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+57.0	off	before_positive	New	Additional Information Required
+57.0	off	update_additional	In Progress	Additional Information Required
+57.0	off	update_progress	In Progress	In Progress
+57.0	off	confirmation_control	0
+57.0	off	external_control	false	In Progress	New	false
+57.0	on	exact_pre	In Progress	In Progress	true
+57.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+57.0	on	before_positive	Additional Information Required	Additional Information Required
+57.0	on	update_additional	Additional Information Required	Additional Information Required
+57.0	on	update_progress	In Progress	In Progress
+57.0	on	confirmation_control	1
+57.0	on	external_control	true	In Progress	In Progress	true
+58.0	off	exact_pre	In Progress	In Progress	true
+58.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+58.0	off	before_positive	New	Additional Information Required
+58.0	off	update_additional	In Progress	Additional Information Required
+58.0	off	update_progress	In Progress	In Progress
+58.0	off	confirmation_control	0
+58.0	off	external_control	false	In Progress	New	false
+58.0	on	exact_pre	In Progress	In Progress	true
+58.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+58.0	on	before_positive	Additional Information Required	Additional Information Required
+58.0	on	update_additional	Additional Information Required	Additional Information Required
+58.0	on	update_progress	In Progress	In Progress
+58.0	on	confirmation_control	1
+58.0	on	external_control	true	In Progress	In Progress	true
+59.0	off	exact_pre	In Progress	In Progress	true
+59.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+59.0	off	before_positive	New	Additional Information Required
+59.0	off	update_additional	In Progress	Additional Information Required
+59.0	off	update_progress	In Progress	In Progress
+59.0	off	confirmation_control	0
+59.0	off	external_control	false	In Progress	New	false
+59.0	on	exact_pre	In Progress	In Progress	true
+59.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+59.0	on	before_positive	Additional Information Required	Additional Information Required
+59.0	on	update_additional	Additional Information Required	Additional Information Required
+59.0	on	update_progress	In Progress	In Progress
+59.0	on	confirmation_control	1
+59.0	on	external_control	true	In Progress	In Progress	true
+60.0	off	exact_pre	In Progress	In Progress	true
+60.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+60.0	off	before_positive	New	Additional Information Required
+60.0	off	update_additional	In Progress	Additional Information Required
+60.0	off	update_progress	In Progress	In Progress
+60.0	off	confirmation_control	0
+60.0	off	external_control	false	In Progress	New	false
+60.0	on	exact_pre	In Progress	In Progress	true
+60.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+60.0	on	before_positive	Additional Information Required	Additional Information Required
+60.0	on	update_additional	Additional Information Required	Additional Information Required
+60.0	on	update_progress	In Progress	In Progress
+60.0	on	confirmation_control	1
+60.0	on	external_control	true	In Progress	In Progress	true
+61.0	off	exact_pre	In Progress	In Progress	true
+61.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+61.0	off	before_positive	New	Additional Information Required
+61.0	off	update_additional	In Progress	Additional Information Required
+61.0	off	update_progress	In Progress	In Progress
+61.0	off	confirmation_control	0
+61.0	off	external_control	false	In Progress	New	false
+61.0	on	exact_pre	In Progress	In Progress	true
+61.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+61.0	on	before_positive	Additional Information Required	Additional Information Required
+61.0	on	update_additional	Additional Information Required	Additional Information Required
+61.0	on	update_progress	In Progress	In Progress
+61.0	on	confirmation_control	1
+61.0	on	external_control	true	In Progress	In Progress	true
+63.0	off	exact_pre	In Progress	In Progress	true
+63.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+63.0	off	before_positive	New	Additional Information Required
+63.0	off	update_additional	In Progress	Additional Information Required
+63.0	off	update_progress	In Progress	In Progress
+63.0	off	confirmation_control	0
+63.0	off	external_control	false	In Progress	New	false
+63.0	on	exact_pre	In Progress	In Progress	true
+63.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+63.0	on	before_positive	Additional Information Required	Additional Information Required
+63.0	on	update_additional	Additional Information Required	Additional Information Required
+63.0	on	update_progress	In Progress	In Progress
+63.0	on	confirmation_control	1
+63.0	on	external_control	true	In Progress	In Progress	true
+64.0	off	exact_pre	In Progress	In Progress	true
+64.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+64.0	off	before_positive	New	Additional Information Required
+64.0	off	update_additional	In Progress	Additional Information Required
+64.0	off	update_progress	In Progress	In Progress
+64.0	off	confirmation_control	0
+64.0	off	external_control	false	In Progress	New	false
+64.0	on	exact_pre	In Progress	In Progress	true
+64.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+64.0	on	before_positive	Additional Information Required	Additional Information Required
+64.0	on	update_additional	Additional Information Required	Additional Information Required
+64.0	on	update_progress	In Progress	In Progress
+64.0	on	confirmation_control	1
+64.0	on	external_control	true	In Progress	In Progress	true
+65.0	off	exact_pre	In Progress	In Progress	true
+65.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+65.0	off	before_positive	New	Additional Information Required
+65.0	off	update_additional	In Progress	Additional Information Required
+65.0	off	update_progress	In Progress	In Progress
+65.0	off	confirmation_control	0
+65.0	off	external_control	false	In Progress	New	false
+65.0	on	exact_pre	In Progress	In Progress	true
+65.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+65.0	on	before_positive	Additional Information Required	Additional Information Required
+65.0	on	update_additional	Additional Information Required	Additional Information Required
+65.0	on	update_progress	In Progress	In Progress
+65.0	on	confirmation_control	1
+65.0	on	external_control	true	In Progress	In Progress	true
+66.0	off	exact_pre	In Progress	In Progress	true
+66.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+66.0	off	before_positive	New	Additional Information Required
+66.0	off	update_additional	In Progress	Additional Information Required
+66.0	off	update_progress	In Progress	In Progress
+66.0	off	confirmation_control	0
+66.0	off	external_control	false	In Progress	New	false
+66.0	on	exact_pre	In Progress	In Progress	true
+66.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+66.0	on	before_positive	Additional Information Required	Additional Information Required
+66.0	on	update_additional	Additional Information Required	Additional Information Required
+66.0	on	update_progress	In Progress	In Progress
+66.0	on	confirmation_control	1
+66.0	on	external_control	true	In Progress	In Progress	true
+68.0	off	exact_pre	In Progress	In Progress	true
+68.0	off	exact_insert	In Progress	In Progress	null	null	true	false	false	0
+68.0	off	before_positive	New	Additional Information Required
+68.0	off	update_additional	In Progress	Additional Information Required
+68.0	off	update_progress	In Progress	In Progress
+68.0	off	confirmation_control	0
+68.0	off	external_control	false	In Progress	New	false
+68.0	on	exact_pre	In Progress	In Progress	true
+68.0	on	exact_insert	In Progress	In Progress	updated	updated	true	false	false	0
+68.0	on	before_positive	Additional Information Required	Additional Information Required
+68.0	on	update_additional	Additional Information Required	Additional Information Required
+68.0	on	update_progress	In Progress	In Progress
+68.0	on	confirmation_control	1
+68.0	on	external_control	true	In Progress	In Progress	true

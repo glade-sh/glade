@@ -20,10 +20,16 @@ func EstimateResultRetainedBytes(result Result) int64 {
 		if result.Diagnostics[i].Range != nil {
 			size += int64(unsafe.Sizeof(diagnostic.Range{}))
 		}
+		if result.Diagnostics[i].SavedCallRange != nil {
+			size += int64(unsafe.Sizeof(diagnostic.Range{}))
+		}
 		if result.Diagnostics[i].NativeLine != nil {
 			size += int64(unsafe.Sizeof(int(0)))
 		}
 		if result.Diagnostics[i].NativePosition != nil {
+			size += int64(unsafe.Sizeof(diagnostic.Position{}))
+		}
+		if result.Diagnostics[i].RecoveryAnchor != nil {
 			size += int64(unsafe.Sizeof(diagnostic.Position{}))
 		}
 	}
@@ -47,7 +53,11 @@ type ResultSnapshot struct {
 
 type snapshotDiagnostic struct {
 	diagnostic.Diagnostic
-	IncompatibleMethodOwner string `json:"incompatibleMethodOwner,omitempty"`
+	SavedCallRange          *diagnostic.Range    `json:"savedCallRange,omitempty"`
+	IncompatibleMethodOwner string               `json:"incompatibleMethodOwner,omitempty"`
+	HistoricalQueryField    bool                 `json:"historicalQueryField,omitempty"`
+	NativeLineAbsolute      bool                 `json:"nativeLineAbsolute,omitempty"`
+	RecoveryAnchor          *diagnostic.Position `json:"recoveryAnchor,omitempty"`
 }
 
 type resultSnapshotJSON struct {
@@ -75,7 +85,14 @@ func (snapshot ResultSnapshot) MarshalJSON() ([]byte, error) {
 	if result.Diagnostics != nil {
 		diagnostics = make([]snapshotDiagnostic, len(result.Diagnostics))
 		for i, d := range result.Diagnostics {
-			diagnostics[i] = snapshotDiagnostic{Diagnostic: d, IncompatibleMethodOwner: d.IncompatibleMethodOwner}
+			diagnostics[i] = snapshotDiagnostic{
+				Diagnostic:              d,
+				SavedCallRange:          d.SavedCallRange,
+				IncompatibleMethodOwner: d.IncompatibleMethodOwner,
+				HistoricalQueryField:    d.HistoricalQueryField,
+				NativeLineAbsolute:      d.NativeLineAbsolute,
+				RecoveryAnchor:          d.RecoveryAnchor,
+			}
 		}
 	}
 	return json.Marshal(resultSnapshotJSON{
@@ -97,7 +114,11 @@ func (snapshot *ResultSnapshot) UnmarshalJSON(data []byte) error {
 		diagnostics = make([]diagnostic.Diagnostic, len(decoded.Diagnostics))
 		for i, d := range decoded.Diagnostics {
 			diagnostics[i] = d.Diagnostic
+			diagnostics[i].SavedCallRange = d.SavedCallRange
 			diagnostics[i].IncompatibleMethodOwner = d.IncompatibleMethodOwner
+			diagnostics[i].HistoricalQueryField = d.HistoricalQueryField
+			diagnostics[i].NativeLineAbsolute = d.NativeLineAbsolute
+			diagnostics[i].RecoveryAnchor = d.RecoveryAnchor
 		}
 	}
 	snapshot.result = Result{
@@ -127,6 +148,13 @@ func cloneResult(result Result) Result {
 			if result.Diagnostics[i].NativePosition != nil {
 				copiedPosition := *result.Diagnostics[i].NativePosition
 				cloned.Diagnostics[i].NativePosition = &copiedPosition
+			}
+			if result.Diagnostics[i].RecoveryAnchor != nil {
+				copiedAnchor := *result.Diagnostics[i].RecoveryAnchor
+				cloned.Diagnostics[i].RecoveryAnchor = &copiedAnchor
+			}
+			if result.Diagnostics[i].SavedCallRange != nil {
+				cloned.Diagnostics[i].SavedCallRange = new(*result.Diagnostics[i].SavedCallRange)
 			}
 			if result.Diagnostics[i].Range == nil {
 				continue

@@ -112,7 +112,8 @@ func TestFlowDirectProfileCapturedHostRoutes(t *testing.T) {
 					if !strings.Contains(rec.Body.String(), "INVALID_VERSION") {
 						t.Fatalf("SOAP floor: %d %s", rec.Code, rec.Body.String())
 					}
-					return
+					rec = httptest.NewRecorder()
+					srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, strings.Replace(soapApexTestPath, "65.0", api, 1), strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+escaped.String()+"</apex:String></apex:executeAnonymous>"))))
 				}
 				if rec.Code != http.StatusOK {
 					t.Fatalf("SOAP status=%d", rec.Code)

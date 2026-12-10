@@ -2,6 +2,7 @@ package storage
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"strings"
 	"testing"
@@ -37,13 +38,13 @@ func TestPlatformChildUnsetFlagStorageRepairRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	rows := 0
+	rows := make(map[string]int)
 	for _, record := range records[1:] {
 		if record[1] != "anonymous" {
 			continue
 		}
 		row := strings.Split(record[2], "|")
-		rows++
+		rows[record[0]]++
 		for flag, column := range map[string]int{"nillable": 6, "createable": 7, "updateable": 8, "defaultedOnCreate": 9, "accessible": 11} {
 			t.Run(record[0]+"/"+row[0]+"/"+row[1]+"/"+flag, func(t *testing.T) {
 				original := enrichedStandardOverlayDefinition(row[2], nil)
@@ -92,7 +93,19 @@ func TestPlatformChildUnsetFlagStorageRepairRoutes(t *testing.T) {
 			})
 		}
 	}
-	if rows != 23 {
-		t.Fatalf("got %d native rows, want 23", rows)
+	if len(rows) != 19 {
+		t.Fatalf("got %d native API versions, want 19", len(rows))
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		want := 7
+		if major >= 67 {
+			want = 15
+		} else if major >= 61 {
+			want = 8
+		}
+		if rows[api] != want {
+			t.Errorf("API %s has %d native rows, want %d", api, rows[api], want)
+		}
 	}
 }

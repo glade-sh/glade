@@ -1,0 +1,1 @@
+public without sharing class G2P585QueryVVersion { public static String read() { return QuillFixture.labels(Database.query('SELECT Name,(SELECT Name FROM QuillChildren__r ORDER BY Name) FROM QuillParent__c WITH USER_MODE ORDER BY Name'), new List<String>{'QuillChildren__r'}); } }

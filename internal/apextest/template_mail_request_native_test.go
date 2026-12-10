@@ -11,11 +11,12 @@ func TestTemplateMailRequestNativeConformance(t *testing.T) {
 	fixture := filepath.Join("testdata", "conformance", "template_mail_request")
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
 	cases := readNativeTSV(t, filepath.Join(fixture, "cases.tsv"))
-	if len(cases) != 9 || len(rows) != 3*len(cases) {
+	apis := conformanceAPIs50Through68()
+	if len(cases) != 9 || len(rows) != len(apis)*len(cases) {
 		t.Fatalf("incomplete fixture: %d cases, %d native observations", len(cases), len(rows))
 	}
 	anonymous := readSavedApexFixture(t, filepath.Join(fixture, "anonymous.apex"))
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			want := make(map[string]string)
 			for _, row := range rows {

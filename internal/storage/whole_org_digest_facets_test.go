@@ -15,7 +15,7 @@ import (
 )
 
 // NATIVE testdata/whole_org_digest_facets/org.tsv records REST global describe,
-// object describe, and Tooling FieldDefinition at APIs 62.0, 67.0 and 68.0.
+// object describe, and Tooling FieldDefinition at APIs 50.0–68.0.
 func TestWholeOrgDigestNativeFields(t *testing.T) {
 	const path = "testdata/whole_org_digest_facets/org.tsv"
 	file, err := os.Open(path)
@@ -93,8 +93,41 @@ func TestWholeOrgDigestNativeFields(t *testing.T) {
 					t.Errorf("%s:%d %s.%s describe facets differ (API %s): want nillable=%s createable=%s updateable=%s picklist_count=%s", path, i+2, row[2], row[3], row[0], row[6], row[7], row[8], row[9])
 				}
 			}
-			if checked != 27 {
-				t.Fatalf("%d native field rows, want 9 at each of 3 API versions", checked)
+			if checked != 19*9 {
+				t.Fatalf("%d native field rows, want 9 at each of 19 API versions", checked)
+			}
+		})
+	}
+}
+
+// The MultiCurrency describe marks each field createable at APIs 62, 67 and 68
+// (testdata/whole_org_digest_facets/org.tsv:32-37, 41-46, 50-55). Changing
+// that one stored facet must change the bytes used for the complete digest.
+func TestWholeOrgDigestTracksFinanceFieldEdits(t *testing.T) {
+	for _, name := range []string{"CurrencyIsoCode", "TotalAmountWithTax", "TransactionDate", "EffectiveDate"} {
+		t.Run(name, func(t *testing.T) {
+			org := NewOrgState()
+			EnsureStandardObject(&org, "FinanceTransaction")
+			ApplyProjectOrgShape(&org, []string{"MultiCurrency"})
+			before, err := marshalSpreadBaseline(t, org)
+			if err != nil {
+				t.Fatal(err)
+			}
+			finance := org.Objects["FinanceTransaction"]
+			field := finance.Definition.Fields[name]
+			if field.Createable == nil || !*field.Createable {
+				t.Fatalf("expected captured createable facet for FinanceTransaction.%s", name)
+			}
+			field.Createable = BoolFlag(false)
+			finance.Definition.Fields = maps.Clone(finance.Definition.Fields)
+			finance.Definition.Fields[name] = field
+			org.Objects["FinanceTransaction"] = finance
+			after, err := marshalSpreadBaseline(t, org)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if bytes.Equal(before, after) {
+				t.Fatalf("whole-org digest missed the change to FinanceTransaction.%s", name)
 			}
 		})
 	}

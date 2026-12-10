@@ -1,0 +1,15 @@
+@IsTest private class H060EOneAPI {
+    private static void exercise(Integer payload, Boolean initialize) {
+        List<String> held = new List<String>();
+        Integer whole = payload / 100000;
+        String base = 'h'.repeat(100000);
+        for (Integer i = 0; i < whole; i++) {
+            held.add(base + String.valueOf(i));
+        }
+        String tail = 't'.repeat(Math.mod(payload, 100000));
+        if (initialize && H060COneAPI.marker != null) {
+            System.assert(false, 'Non-null marker');
+        }
+    }
+METHODS
+}

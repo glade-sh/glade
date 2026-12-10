@@ -11,8 +11,8 @@ import (
 func TestExternalIDUpsertTriggerLengthNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/external_id_upsert_length/neighbor-g5-21"
 	rows := readReleaseGateTSV(t, filepath.Join(fixture, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api,residue")
-	if len(rows) != 2 {
-		t.Fatalf("expected two native observations, got %d", len(rows))
+	if len(rows) != 19 {
+		t.Fatalf("expected 19 native observations, got %d", len(rows))
 	}
 	source, err := os.ReadFile(filepath.Join(fixture, "probe.apex"))
 	if err != nil {

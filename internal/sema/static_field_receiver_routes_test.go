@@ -14,7 +14,7 @@ import (
 func TestStaticFieldReceiverNativeAndNamespacedAnonymousNamedTestTriggerRoutes(t *testing.T) {
 	const fixture = "../../testdata/conformance/static_field_receiver_routes"
 	rows, err := readTypeNamePinRows(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != 9 {
+	if err != nil || len(rows) != 1+19*4 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	files := map[string]string{"anonymous": "anonymous.apex", "named": "StaticFieldReceiverProbe.cls", "istest": "StaticFieldReceiverProbeTest.cls", "trigger": "StaticFieldReceiverProbeTrigger.trigger"}

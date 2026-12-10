@@ -1,0 +1,4 @@
+Capture: 2026-12-06 UTC
+APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+Route: Tooling REST executeAnonymous at each listed API, using the existing Apex files.
+Setup: One non-namespaced Developer scratch org shared by the batch. These cases require no deployed metadata.

@@ -84,11 +84,15 @@ func bareIDListValues(values []storage.Value, spellings map[string][]storage.Val
 // resolveBareIDList records the list's ID reading once, when the condition is
 // parsed, so neither the index path nor a per-row scan rebuilds it.
 func (condition *Condition) resolveBareIDList(tokens []string) {
+	if len(condition.Values) == 0 {
+		return
+	}
 	condition.bareIDSpellings = bareIDLiteralSpellings(tokens)
 	if condition.bareIDSpellings == nil {
 		return
 	}
 	condition.bareIDValues = bareIDListValues(condition.Values, condition.bareIDSpellings)
+	condition.bareIDSource = &condition.Values[0]
 	condition.bareIDSourceLen = len(condition.Values)
 }
 
@@ -132,7 +136,7 @@ func (class literalClass) bindCondition(condition *Condition) *Condition {
 			break
 		}
 		guarded := *condition
-		if condition.bareIDValues != nil && condition.bareIDSourceLen == len(condition.Values) {
+		if condition.hasOriginalBareIDOperands() {
 			// Shared and read-only: every consumer only reads Values.
 			guarded.Values = condition.bareIDValues
 		} else {
@@ -141,4 +145,11 @@ func (class literalClass) bindCondition(condition *Condition) *Condition {
 		return &guarded
 	}
 	return condition
+}
+
+// hasOriginalBareIDOperands distinguishes the parsed list from a replacement
+// with the same number of operands.
+func (condition *Condition) hasOriginalBareIDOperands() bool {
+	return len(condition.Values) != 0 && len(condition.Values) == condition.bareIDSourceLen &&
+		&condition.Values[0] == condition.bareIDSource
 }

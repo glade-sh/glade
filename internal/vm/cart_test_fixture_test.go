@@ -1,17 +1,38 @@
 package vm
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func cartFixtureStorage(t *testing.T) storage.OrgState {
 	t.Helper()
 	org := storage.NewOrgState()
-	// WebStore and WebCart exist only in the captured Order Management shape
-	// (org_commerce_family/org.tsv); a plain org rejects them.
+	const api = "67.0"
+	native := testutil.VersionedTSV(t, "../apextest/testdata/conformance/org_commerce_family/versioned-org.tsv", api)
+	plain := storage.NewOrgState()
+	org.APIVersion, plain.APIVersion = api, api
+	storage.ApplyProjectOrgShape(&plain, nil)
 	storage.ApplyOrgShape(&org, []string{"OrderManagement"})
+	checked := 0
+	for line := range strings.SplitSeq(native, "\n") {
+		row := strings.Split(line, "\t")
+		name := row[0]
+		if name != "WebStore" && name != "WebCart" {
+			continue
+		}
+		if len(row) != 5 || row[2] != "00Q" || row[4] != "111" ||
+			plain.AllowsStandardObject(name) != (row[2][0] == '1') || org.AllowsStandardObject(name) != (row[4][0] == '1') {
+			t.Fatalf("%s API %s isTest availability differs from native %v", name, api, row)
+		}
+		checked++
+	}
+	if checked != 2 {
+		t.Fatalf("read %d native WebStore/WebCart rows, want 2", checked)
+	}
 	for _, name := range []string{"Account", "WebStore", "WebCart"} {
 		storage.EnsureStandardObject(&org, name)
 		object := org.Objects[name]
@@ -277,5 +298,62 @@ func TestCartTestUtilLoadsChildrenWithLowercaseStoredKeys(t *testing.T) {
 		if group, ok := items[0].Fields["cartDeliveryGroup"]; !ok || group.Kind == ValueNull {
 			t.Error("stored cartdeliverygroupid did not resolve the item's delivery group")
 		}
+	}
+}
+
+func TestCartTestUtilKeepsImportedDeliveryGroupLinks(t *testing.T) {
+	const cartID storage.ID = "0a6000000000001"
+	const short storage.ID = "0a5000000000001"
+	long := storage.ID(storage.ID18(string(short)))
+	other := short + "555"
+	for _, tc := range []struct {
+		name   string
+		groups []storage.ID
+		want   storage.ID
+	}{
+		{"exact short", []storage.ID{short, long}, short},
+		{"different suffix", []storage.ID{short, other}, short},
+		{"equivalent width", []storage.ID{long, other}, long},
+		{"different suffix only", []storage.ID{other}, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := cartFixtureStorage(t)
+			groups := storage.FixtureObject{Name: "CartDeliveryGroup"}
+			for _, id := range tc.groups {
+				groups.Records = append(groups.Records, storage.FixtureRecord{
+					ID: id, Fields: map[string]storage.Value{"CartId": storage.IDValue(cartID)},
+				})
+			}
+			fixture := storage.NewFixture()
+			fixture.Objects = []storage.FixtureObject{
+				{Name: "WebCart", Records: []storage.FixtureRecord{{ID: cartID}}},
+				groups,
+				{Name: "CartItem", Records: []storage.FixtureRecord{{
+					ID: "001000000000001",
+					Fields: map[string]storage.Value{
+						"CartId":              storage.IDValue(cartID),
+						"CartDeliveryGroupId": storage.IDValue(short),
+					},
+				}}},
+			}
+			if err := storage.ApplyFixture(&org, fixture); err != nil {
+				t.Fatal(err)
+			}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			cart, ok := machine.cartTestFixture("getCart", []Value{String(string(cartID))})
+			if !ok {
+				t.Fatal("cart fixture was not loaded")
+			}
+			items := cart.Fields["__cartList_getcartitems"].Fields[cartListItemsField].List
+			if len(items) != 1 {
+				t.Fatalf("loaded %d items, want 1", len(items))
+			}
+			group := items[0].Fields["cartDeliveryGroup"]
+			if got := group.Fields["id"].Text; got != string(tc.want) {
+				t.Fatalf("loaded delivery group %q, want %q", got, tc.want)
+			}
+		})
 	}
 }

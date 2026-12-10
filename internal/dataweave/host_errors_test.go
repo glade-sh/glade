@@ -1,6 +1,7 @@
 package dataweave
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"os"
@@ -8,30 +9,8 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
-
-func TestIdentityIsDeterministicAndComplete(t *testing.T) {
-	a, b := Identity(), Identity()
-	if a != b {
-		t.Fatal("identity must be deterministic")
-	}
-	if a.EngineVersion != EngineVersion {
-		t.Fatalf("engine version = %q", a.EngineVersion)
-	}
-	seen := map[string]string{}
-	for name, value := range map[string]string{
-		"manifest": a.ArtifactManifestSHA256, "adapter": a.AdapterSourceSHA256,
-		"format": a.ApexFormatSourceSHA256, "service": a.ApexFormatServiceSHA256, "key": a.AdapterBuildKey,
-	} {
-		if len(value) != 64 || strings.Trim(value, "0123456789abcdef") != "" {
-			t.Errorf("%s digest %q is not a SHA-256 hex string", name, value)
-		}
-		if other, dup := seen[value]; dup {
-			t.Errorf("%s and %s share a digest", name, other)
-		}
-		seen[value] = name
-	}
-}
 
 func TestEngineAndHostErrorMessages(t *testing.T) {
 	if got := (&EngineError{Type: "Parse", Message: "bad"}).Error(); got != "Parse: bad" {
@@ -47,66 +26,152 @@ func TestEngineAndHostErrorMessages(t *testing.T) {
 	}
 }
 
-func TestRuntimeExecuteRejectsUnconfiguredAndUnverifiedToolchains(t *testing.T) {
-	for name, r := range map[string]Runtime{
-		"no java":      {AdapterDirectory: "a", ClassPath: []string{"x.jar"}},
-		"no adapter":   {JavaPath: "java", ClassPath: []string{"x.jar"}},
-		"no classpath": {JavaPath: "java", AdapterDirectory: "a"},
-	} {
-		_, err := r.Execute(context.Background(), Request{})
-		var host *HostError
-		if !errors.As(err, &host) || host.Kind != "toolchain" || !strings.Contains(host.Detail, "not configured") {
-			t.Errorf("%s: error = %v", name, err)
-		}
-	}
-	r := Runtime{JavaPath: "java", AdapterDirectory: "a", ClassPath: []string{filepath.Join(t.TempDir(), "unlocked.jar")}}
-	_, err := r.Execute(context.Background(), Request{})
+func requireHostError(t *testing.T, err error, kind string) *HostError {
+	t.Helper()
 	var host *HostError
-	if !errors.As(err, &host) || host.Kind != "toolchain" || !strings.Contains(host.Detail, "verification failed") {
-		t.Fatalf("unverified classpath error = %v", err)
+	if !errors.As(err, &host) || host.Kind != kind {
+		t.Fatalf("error = %T %v, want HostError of kind %q", err, err, kind)
+	}
+	return host
+}
+
+func TestRuntimeExecuteRejectsUnconfiguredAndUnverifiedToolchains(t *testing.T) {
+	executable := filepath.Join(t.TempDir(), "missing-helper")
+	digest := digestBytes([]byte("owned fixture"))
+	for name, rt := range map[string]Runtime{
+		"zero value":        {},
+		"no executable":     {SHA256: digest},
+		"no digest":         {Executable: executable},
+		"missing file":      {Executable: executable, SHA256: digest},
+		"invalid digest":    {Executable: executable, SHA256: "invalid"},
+		"directory as file": {Executable: filepath.Dir(executable), SHA256: digest},
+	} {
+		t.Run(name, func(t *testing.T) {
+			_, err := rt.Execute(t.Context(), Request{})
+			requireHostError(t, err, "toolchain")
+		})
 	}
 }
 
-func TestCompileAdapterWithStubCompiler(t *testing.T) {
+func writeEngineFixture(t *testing.T, body string) Runtime {
+	t.Helper()
 	if runtime.GOOS == "windows" {
-		t.Skip("requires a POSIX shell")
+		t.Skip("owned subprocess fixture requires a POSIX shell")
 	}
-	if err := CompileAdapter(context.Background(), "", []string{"x"}, t.TempDir()); err == nil {
-		t.Fatal("a missing compiler must fail")
-	}
-	if err := CompileAdapter(context.Background(), "javac", nil, t.TempDir()); err == nil {
-		t.Fatal("a missing classpath must fail")
-	}
-	bin := t.TempDir()
-	ok := filepath.Join(bin, "javac-ok")
-	bad := filepath.Join(bin, "javac-bad")
-	if err := os.WriteFile(ok, []byte("#!/bin/sh\nexit 0\n"), 0o700); err != nil {
+	executable := filepath.Join(t.TempDir(), "owned-helper")
+	data := []byte("#!/bin/sh\n" + body + "\n")
+	if err := os.WriteFile(executable, data, 0o700); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(bad, []byte("#!/bin/sh\necho compile problem\nexit 1\n"), 0o700); err != nil {
-		t.Fatal(err)
-	}
-	out := filepath.Join(t.TempDir(), "adapter")
-	if err := CompileAdapter(context.Background(), ok, []string{"engine.jar"}, out); err != nil {
-		t.Fatal(err)
-	}
-	for _, name := range []string{"Adapter.java", "OwnedApexFormat.java", filepath.FromSlash(apexFormatServicePath)} {
-		if info, err := os.Stat(filepath.Join(out, name)); err != nil || info.Size() == 0 {
-			t.Errorf("%s was not written: %v", name, err)
+	return Runtime{Executable: executable, SHA256: digestBytes(data)}
+}
+
+func engineFixtureResponse(t *testing.T, status byte, fields ...string) []byte {
+	t.Helper()
+	var response bytes.Buffer
+	response.WriteByte(status)
+	for _, field := range fields {
+		if err := writeField(&response, []byte(field)); err != nil {
+			t.Fatal(err)
 		}
 	}
-	err := CompileAdapter(context.Background(), bad, []string{"engine.jar"}, filepath.Join(t.TempDir(), "adapter"))
-	if err == nil || !strings.Contains(err.Error(), "compile problem") {
-		t.Fatalf("failing compiler error = %v", err)
-	}
-	// An output path below a regular file cannot be created.
-	file := filepath.Join(t.TempDir(), "file")
-	if err := os.WriteFile(file, nil, 0o600); err != nil {
+	return response.Bytes()
+}
+
+func TestRuntimeSubprocessProtocol(t *testing.T) {
+	rt := writeEngineFixture(t, `
+/bin/cat > "$0.request"
+printf '%s' "${GLADE_OWNED_TEST_SECRET-unset}" > "$0.environment"
+exec /bin/cat "$0.response"`)
+	t.Setenv("GLADE_OWNED_TEST_SECRET", "private-fixture")
+	req := Request{Name: "owned", APIVersion: "67.0", Source: "%dw 2.0\noutput application/json\n---\n7"}
+	payload, err := encodeRequest(req)
+	if err != nil {
 		t.Fatal(err)
 	}
-	if err := CompileAdapter(context.Background(), ok, []string{"engine.jar"}, filepath.Join(file, "sub")); err == nil {
-		t.Fatal("an uncreatable output directory must fail")
+	reply := func(data []byte) (Result, error) {
+		t.Helper()
+		if err := os.WriteFile(rt.Executable+".response", data, 0o600); err != nil {
+			t.Fatal(err)
+		}
+		return rt.Execute(t.Context(), req)
 	}
+	result, err := reply(engineFixtureResponse(t, 0, "application/json", "UTF-8", "7"))
+	if err != nil || result.MIMEType != "application/json" || result.Charset != "UTF-8" ||
+		string(result.Data) != "7" || result.Typed != nil || result.RequestSHA256 != digestBytes(payload) {
+		t.Fatalf("response = %+v, %v", result, err)
+	}
+	actual, err := os.ReadFile(rt.Executable + ".request")
+	if err != nil || !bytes.Equal(actual, payload) {
+		t.Fatalf("request changed in transit: %x, %v", actual, err)
+	}
+	environment, err := os.ReadFile(rt.Executable + ".environment")
+	if err != nil || string(environment) != "unset" {
+		t.Fatalf("engine inherited the caller's environment: %q, %v", environment, err)
+	}
+
+	_, err = reply(engineFixtureResponse(t, 1, "compile", "Parse", "owned diagnostic"))
+	var engine *EngineError
+	if !errors.As(err, &engine) || engine.Phase != "compile" || engine.Type != "Parse" || engine.Message != "owned diagnostic" {
+		t.Fatalf("engine diagnostic = %v", err)
+	}
+	_, err = reply(engineFixtureResponse(t, 2, "unsupported-output-format", "owned diagnostic"))
+	if host := requireHostError(t, err, "unsupported-output-format"); host.Detail != "owned diagnostic" {
+		t.Fatalf("host diagnostic = %v", host)
+	}
+	_, err = reply(append(engineFixtureResponse(t, 0, "application/json", "UTF-8", "7"), 'x'))
+	requireHostError(t, err, "protocol")
+}
+
+func TestRuntimeSubprocessFailures(t *testing.T) {
+	req := Request{Name: "owned", APIVersion: "67.0", Source: "%dw 2.0\n---\n7"}
+	t.Run("exit", func(t *testing.T) {
+		rt := writeEngineFixture(t, "printf 'owned diagnostic' >&2\nexit 1")
+		_, err := rt.Execute(t.Context(), req)
+		if host := requireHostError(t, err, "process"); !strings.Contains(host.Error(), "owned diagnostic") {
+			t.Fatalf("process diagnostic = %v", host)
+		}
+	})
+	for _, stream := range []struct {
+		name, command string
+		excess        int64
+	}{
+		{"stdout", "exec /bin/cat \"$0.excess\"", 18 << 20},
+		{"stderr", "exec /bin/cat \"$0.excess\" >&2", (64 << 10) + 1},
+	} {
+		t.Run(stream.name, func(t *testing.T) {
+			rt := writeEngineFixture(t, stream.command)
+			f, err := os.Create(rt.Executable + ".excess")
+			if err != nil {
+				t.Fatal(err)
+			}
+			truncateErr := f.Truncate(stream.excess)
+			if err := errors.Join(truncateErr, f.Close()); err != nil {
+				t.Fatal(err)
+			}
+			_, err = rt.Execute(t.Context(), req)
+			requireHostError(t, err, "output-limit")
+		})
+	}
+	t.Run("timeout", func(t *testing.T) {
+		rt := writeEngineFixture(t, "exec /bin/sleep 10")
+		rt.Timeout = 25 * time.Millisecond
+		_, err := rt.Execute(t.Context(), req)
+		requireHostError(t, err, "timeout")
+		if !errors.Is(err, context.DeadlineExceeded) {
+			t.Fatalf("deadline cause = %v", err)
+		}
+	})
+	t.Run("cancelled", func(t *testing.T) {
+		rt := writeEngineFixture(t, "exec /bin/sleep 10")
+		ctx, cancel := context.WithCancel(t.Context())
+		cancel()
+		_, err := rt.Execute(ctx, req)
+		requireHostError(t, err, "cancelled")
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("cancellation cause = %v", err)
+		}
+	})
 }
 
 func TestIsolatedEnvironment(t *testing.T) {

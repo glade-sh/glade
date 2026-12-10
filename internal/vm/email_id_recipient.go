@@ -35,9 +35,11 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePar
 		return Null, false
 	}
 	// G1-38 records the ordinary anonymous and named Account-ID outcomes
-	// before API 62 for one message and the explicit false overload.
+	// before API 62 for one message and the explicit false overload; the
+	// g2p_email_recipients rows record the same shape for the current User
+	// and owned Contact and Lead IDs (API 50-61, anonymous and named).
 	if major < 62 && vm.testContext == nil &&
-		(objectName != "Account" || !singlePartialSend || vm.currentTrigger || vm.currentAsyncKind != "" ||
+		(!singlePartialSend || vm.currentTrigger || vm.currentAsyncKind != "" ||
 			emailFieldString(message, "subject") == "" || emailFieldString(message, "plainTextBody") == "" ||
 			!emailFieldBool(message, "saveAsActivity")) {
 		return Null, false
@@ -70,7 +72,9 @@ func (vm *VM) singleEmailIDRecipientValidation(message, address Value, singlePar
 			}
 			return Null, false
 		}
-		if objectName != "Contact" || present && email.Kind != storage.ValueNull {
+		// NATIVE a Contact or Lead without an email returns INVALID_ID_FIELD
+		// g2p_email_masked_ids/org.tsv:38 anonymous 50.0
+		if (objectName != "Contact" && objectName != "Lead") || present && email.Kind != storage.ValueNull {
 			return Null, false
 		}
 	}
@@ -130,12 +134,13 @@ func (vm *VM) currentUserTargetActivityValidation(message Value, partialSend, si
 	return validation
 }
 
+// The sender, template and activity outcomes in absent_org_wide_email span APIs 50–68.
 func (vm *VM) capturedOrgWideEmailContext() bool {
 	if vm == nil || vm.Org == nil || vm.Org.Namespace != "" || vm.currentMethod.Namespace != "" {
 		return false
 	}
 	major, known := apexversion.Major(vm.emailSourceVersion())
-	return known && major >= 62 && major <= 67
+	return known && major >= 50 && major <= 68
 }
 
 // The sender rows cover a single explicit recipient, with an optional current

@@ -79,7 +79,7 @@ func SynthesizeReplayWithOptions(annotated AnnotatedLog, opts ReplayOptions) (Re
 	if minConfidence <= 0 {
 		minConfidence = 0.5
 	}
-	anonymousSource := strings.TrimSpace(annotated.Log.AnonymousApex)
+	useAnonymous := !opts.UseEntryIndex && strings.TrimSpace(annotated.Log.AnonymousApex) != ""
 	var callable func(reproEntryPoint) bool
 	if sourceIndexHasMethods(opts.SourceIndex) {
 		callable = func(point reproEntryPoint) bool {
@@ -95,8 +95,7 @@ func SynthesizeReplayWithOptions(annotated AnnotatedLog, opts ReplayOptions) (Re
 			return ReplayPlan{}, err
 		}
 		entryPoint = selected
-		anonymousSource = ""
-	} else if anonymousSource == "" {
+	} else if !useAnonymous {
 		if !sourceIndexHasMethods(opts.SourceIndex) {
 			return ReplayPlan{}, errors.New("replay requires a local source index")
 		}
@@ -108,17 +107,19 @@ func SynthesizeReplayWithOptions(annotated AnnotatedLog, opts ReplayOptions) (Re
 	warnings := replayWarnings(annotated, entryPoint, setups)
 
 	var b strings.Builder
+	if useAnonymous {
+		fmt.Fprintln(&b, annotated.Log.AnonymousApex)
+	}
 	fmt.Fprintf(&b, "// Replay source synthesized from an Apex debug log.\n")
 	fmt.Fprintf(&b, "// Source matching threshold: %.2f\n", minConfidence)
 	for _, warning := range warnings {
 		fmt.Fprintf(&b, "// Warning: %s\n", warning)
 	}
-	if anonymousSource != "" {
+	if useAnonymous {
 		fmt.Fprintf(&b, "// Replay uses the Execute Anonymous source captured in the log.\n")
 		if len(setups) > 0 {
 			fmt.Fprintf(&b, "// Setup evidence is reported in JSON but not executed because query-derived rows can be incomplete.\n")
 		}
-		fmt.Fprintf(&b, "\n%s\n", anonymousSource)
 	} else if len(setups) > 0 {
 		fmt.Fprintf(&b, "\n")
 		for _, setup := range setups {
@@ -126,7 +127,7 @@ func SynthesizeReplayWithOptions(annotated AnnotatedLog, opts ReplayOptions) (Re
 		}
 		fmt.Fprintf(&b, "\n")
 	}
-	if anonymousSource != "" {
+	if useAnonymous {
 		// The captured anonymous body is the entry point.
 	} else if entryPoint.ClassName == "" || entryPoint.Method == "" {
 		fmt.Fprintf(&b, "// Fill in the entry point. The log did not include CODE_UNIT_STARTED or stack frames.\n")

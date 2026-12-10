@@ -3,21 +3,12 @@ package dataweave
 import (
 	"context"
 	"errors"
-	"os"
-	"path/filepath"
 	"testing"
 )
 
-func TestOfficialEngineQueryRelationshipWriterBoundary(t *testing.T) {
-	cp, javaHome := os.Getenv("GLADE_DATAWEAVE_TEST_CLASSPATH"), os.Getenv("GLADE_DATAWEAVE_TEST_JAVA_HOME")
-	if cp == "" || javaHome == "" {
-		t.Skip("query relationship contract requires explicit real DataWeave toolchain; configured acceptance must execute this test")
-	}
-	rt := Runtime{JavaPath: filepath.Join(javaHome, "bin", "java"), ClassPath: filepath.SplitList(cp), AdapterDirectory: t.TempDir()}
+func TestNativeEngineQueryRelationshipWriterBoundary(t *testing.T) {
+	rt := requireDataWeaveExecutable(t)
 	ctx := context.Background()
-	if err := CompileAdapter(ctx, filepath.Join(javaHome, "bin", "javac"), rt.ClassPath, rt.AdapterDirectory); err != nil {
-		t.Fatal(err)
-	}
 	records := TypedValue{Kind: "list", Type: "List<Account>", Elements: []TypedValue{{Kind: "object", Type: "Account", Fields: []TypedField{
 		{Name: "Id", Value: TypedValue{Kind: "string", Text: "001000000000001"}},
 		{Name: "Contacts", Value: TypedValue{Kind: "query-list", Type: "List<Contact>", Elements: []TypedValue{{Kind: "object", Type: "Contact", Fields: []TypedField{{Name: "Id", Value: TypedValue{Kind: "string", Text: "003000000000001"}}}}}}},

@@ -1,0 +1,20 @@
+{
+  "FeeDeclControl": "public class {CLASS} {\npublic static void probe() {\nAccount value;\n}\n}\n",
+  "FeeDeclReject": "public class {CLASS} {\npublic static void probe() {\nG244Absent__c value;\n}\n}\n",
+  "FeeDeclTarget": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee value;\n}\n}\n",
+  "FeeDmlControl": "public class {CLASS} {\npublic static void probe() {\nList<Account> values;\nupdate values;\n}\n}\n",
+  "FeeDmlReject": "public class {CLASS} {\npublic static void probe() {\nList<String> values;\nupdate values;\n}\n}\n",
+  "FeeListDelete": "public class {CLASS} {\npublic static void probe() {\nList<RegulatoryTrxnFee> values;\ndelete values;\n}\n}\n",
+  "FeeListInsert": "public class {CLASS} {\npublic static void probe() {\nList<RegulatoryTrxnFee> values;\ninsert values;\n}\n}\n",
+  "FeeListMerge": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee master;\nList<RegulatoryTrxnFee> duplicates;\nmerge master duplicates;\n}\n}\n",
+  "FeeListUndelete": "public class {CLASS} {\npublic static void probe() {\nList<RegulatoryTrxnFee> values;\nundelete values;\n}\n}\n",
+  "FeeListUpdate": "public class {CLASS} {\npublic static void probe() {\nList<RegulatoryTrxnFee> values;\nupdate values;\n}\n}\n",
+  "FeeListUpsert": "public class {CLASS} {\npublic static void probe() {\nList<RegulatoryTrxnFee> values;\nupsert values;\n}\n}\n",
+  "FeeMergeControl": "public class {CLASS} {\npublic static void probe() {\nAccount master;\nList<Account> duplicates;\nmerge master duplicates;\n}\n}\n",
+  "FeeScalarDelete": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee value;\ndelete value;\n}\n}\n",
+  "FeeScalarInsert": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee value;\ninsert value;\n}\n}\n",
+  "FeeScalarMerge": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee master;\nRegulatoryTrxnFee duplicates;\nmerge master duplicates;\n}\n}\n",
+  "FeeScalarUndelete": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee value;\nundelete value;\n}\n}\n",
+  "FeeScalarUpdate": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee value;\nupdate value;\n}\n}\n",
+  "FeeScalarUpsert": "public class {CLASS} {\npublic static void probe() {\nRegulatoryTrxnFee value;\nupsert value;\n}\n}\n"
+}

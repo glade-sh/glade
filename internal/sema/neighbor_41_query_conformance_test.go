@@ -2,6 +2,11 @@ package sema
 
 import (
 	"fmt"
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/typesys"
+	"path/filepath"
 	"strings"
 	"testing"
 )
@@ -64,5 +69,86 @@ func TestInlineSOQLRelationshipDiagnosticSkipsIgnoredText(t *testing.T) {
 				t.Errorf("expected column %d, got %q", tc.column, got.Message)
 			}
 		})
+	}
+}
+
+func TestInlineSOQLRepeatedAliasedClauseNativeConformance(t *testing.T) {
+	const capture = "../apextest/testdata/conformance/namespaced_standard_field_soql/repeated-aliased-leaves/org.tsv"
+	for _, row := range reviewedCompilerTSV(t, capture, 6) {
+		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+			field := row[2]
+			projection, missing := "a."+field, "a.Account."+field
+			query := map[string]string{
+				"Order":  "SELECT " + projection + " FROM Contact a ORDER BY " + missing,
+				"Group":  "SELECT " + projection + ", COUNT(Id) FROM Contact a GROUP BY " + projection + ", " + missing,
+				"Having": "SELECT " + projection + ", COUNT(Id) FROM Contact a GROUP BY " + projection + " HAVING " + projection + " != null AND " + missing + " != null",
+			}[row[0]]
+			shape := neighborFieldSchema()
+			for i := range shape.Objects {
+				obj := &shape.Objects[i]
+				obj.FieldsComplete, obj.CompleteSnapshot, obj.Partial = true, true, false
+				if obj.Name == "Contact" {
+					obj.Fields = append(obj.Fields, schema.Field{Name: field, Type: "Text"})
+				}
+			}
+			root := t.TempDir()
+			paths := []string{filepath.Join(root, "SavedQuery.cls"), filepath.Join(root, "TestQuery.cls")}
+			prefixes := []string{"public class SavedQuery { public static void run() { System.debug([", "@IsTest private class TestQuery { @IsTest static void run() { System.debug([", "System.debug(["}
+			for i, path := range paths {
+				writeSemaFile(t, path, prefixes[i]+query+"]); } }")
+				writeSemaFile(t, path+"-meta.xml", "<ApexClass><apiVersion>"+row[1]+"</apiVersion></ApexClass>")
+			}
+			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: row[1], ApexFiles: paths}, shape)
+			index.Project.PackageFieldsNarrow = true
+			saved := Analyze(index)
+			for i, prefix := range prefixes {
+				var items []diagnostic.Diagnostic
+				if i == 2 {
+					items = AnalyzeAnonymous(index, prefix+query+"]);", row[1]).Diagnostics
+				} else {
+					for _, d := range saved.Diagnostics {
+						if d.File == paths[i] {
+							items = append(items, d)
+						}
+					}
+				}
+				offset := len(prefix) + strings.Index(query, missing)
+				if len(items) != 1 {
+					t.Errorf("route %d: expected exactly one missing Account field, got %v", i, items)
+					continue
+				}
+				d := items[0]
+				want := "Row:1:Column:" + row[3+i] + " No such column '" + field + "' on entity 'Account'"
+				if d.Code != "GLADESEMA_QUERY_FIELD" || !strings.Contains(d.Message, want) || d.Range == nil || d.Range.Start.Offset != offset || d.Range.End.Offset != offset+len(missing) {
+					t.Errorf("route %d: got %s at %+v, want %s over %s at %d", i, d.Message, d.Range, want, missing, offset)
+				}
+			}
+		})
+	}
+}
+
+func TestInlineSOQLHavingIgnoresUnrelatedCompleteSnapshot(t *testing.T) {
+	const prefix = "System.debug(["
+	const query = "SELECT Name, COUNT(Id) FROM Account a GROUP BY Name HAVING a.Probe__c != null"
+	for _, completeLead := range []bool{false, true} {
+		for _, present := range []bool{false, true} {
+			index := neighborFieldIndex()
+			acc := &index.Objects[0]
+			acc.FieldsComplete, acc.CompleteSnapshot, acc.Partial = true, true, false
+			if present {
+				acc.Fields = append(acc.Fields, schema.Field{Name: "Probe__c", Type: "Text"})
+			}
+			if completeLead {
+				index.Objects = append(index.Objects, schema.Object{Name: "Lead", FieldsComplete: true, CompleteSnapshot: true})
+			}
+			items := AnalyzeAnonymous(index, prefix+query+"]);", "67.0").Diagnostics
+			if present {
+				if len(items) != 0 {
+					t.Errorf("present field, Lead=%t: %v", completeLead, items)
+				}
+			} else if len(items) != 1 || items[0].Code != "GLADESEMA_QUERY_FIELD" || items[0].Range == nil || items[0].Range.Start.Offset != len(prefix)+strings.Index(query, "a.Probe__c") || !strings.Contains(items[0].Message, "No such column 'Probe__c' on entity 'Account'") {
+				t.Errorf("absent field, Lead=%t: expected one missing Account field at HAVING operand, got %v", completeLead, items)
+			}
+		}
 	}
 }

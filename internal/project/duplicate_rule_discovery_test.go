@@ -44,3 +44,80 @@ func TestDuplicateRuleDiscoverySourceAndMetadataAPIRoutes(t *testing.T) {
 		}
 	}
 }
+
+func TestDeveloperScratchDuplicateRuleDefaults(t *testing.T) {
+	for _, tc := range []struct {
+		name, definition, config string
+		enabled, defaultContact  bool
+	}{
+		{"developer", `{"edition":"Developer"}`, "", false, true},
+		{"developer disabled", `{"edition":"Developer"}`, "duplicateRules:\n  standard: off\n", false, false},
+		{"developer enabled", `{"edition":"Developer"}`, "duplicateRules:\n  standard: on\n", true, false},
+		{"unspecified", "", "", false, false},
+		{"unspecified enabled", "", "duplicateRules:\n  standard: on\n", true, false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"62.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+			if tc.definition != "" {
+				writeFile(t, filepath.Join(root, "config", "project-scratch-def.json"), tc.definition)
+			}
+			if tc.config != "" {
+				writeFile(t, filepath.Join(root, "glade.yml"), tc.config)
+			}
+			p, err := Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.DefaultContactInsertRule != tc.defaultContact {
+				t.Errorf("default Contact insert rule = %t, want %t", p.DefaultContactInsertRule, tc.defaultContact)
+			}
+			if explicit := p.StandardDuplicateRules && !p.DefaultContactInsertRule; explicit != tc.enabled {
+				t.Errorf("explicit standard duplicate rules = %t, want %t", explicit, tc.enabled)
+			}
+			if want := tc.enabled || tc.defaultContact; p.StandardDuplicateRules != want {
+				t.Fatalf("effective standard duplicate rules = %t, want %t", p.StandardDuplicateRules, want)
+			}
+		})
+	}
+}
+
+func TestStandardDuplicateRulesRequireOptInAcrossScratchShapes(t *testing.T) {
+	for _, tc := range []struct {
+		name, definition, config string
+		want, defaultContact     bool
+	}{
+		{name: "undeclared"},
+		{name: "developer", definition: `{"edition":"Developer"}`, defaultContact: true},
+		{name: "empty settings", definition: `{"edition":"Developer","settings":{},"features":[]}`, defaultContact: true},
+		{name: "enterprise", definition: `{"edition":"Enterprise"}`},
+		{name: "developer with features", definition: `{"edition":"Developer","features":["MultiCurrency"]}`},
+		{name: "unrelated config", definition: `{"edition":"Developer"}`, config: "test:\n  permissionSets: []\n", defaultContact: true},
+		{name: "explicit off", definition: `{"edition":"Developer"}`, config: "duplicateRules:\n  standard: off\n"},
+		{name: "explicit on", config: "duplicateRules:\n  standard: on\n", want: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{}`)
+			if tc.definition != "" {
+				writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), tc.definition)
+			}
+			if tc.config != "" {
+				writeFile(t, filepath.Join(root, "glade.yml"), tc.config)
+			}
+			p, err := Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if p.DefaultContactInsertRule != tc.defaultContact {
+				t.Errorf("default Contact insert rule = %t, want %t", p.DefaultContactInsertRule, tc.defaultContact)
+			}
+			if explicit := p.StandardDuplicateRules && !p.DefaultContactInsertRule; explicit != tc.want {
+				t.Errorf("explicit standard duplicate rules = %t, want %t", explicit, tc.want)
+			}
+			if want := tc.want || tc.defaultContact; p.StandardDuplicateRules != want {
+				t.Fatalf("effective standard duplicate rules = %t, want %t", p.StandardDuplicateRules, want)
+			}
+		})
+	}
+}

@@ -291,32 +291,54 @@ var recordTypeNullKnownGaps = map[string]bool{
 }
 
 // TestRecordTypeNullRoutesNativeConformance replays the REST and UI rows
-// (record_type_null_routes ORG-RUN.txt). The 62.0 rows equal the 67.0 rows, and
-// the local REST window rejects v62.0 by design (rest_api_version_routes
-// windowExclusions), so the replay runs at 67.0.
+// at versions the local REST window supports. Each native version must match
+// the complete 67.0 capture, which also covers versions outside that window.
 func TestRecordTypeNullRoutesNativeConformance(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(recordTypeNullRoutesFixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(lines) != 69 || lines[0] != "api\tphase\tprobe\tobservation" {
+	if len(lines) != 1+19*34 || lines[0] != "api\tphase\tprobe\tobservation" {
 		t.Fatalf("incomplete rows: %d", len(lines))
 	}
-	byAPI := map[string]map[string]string{"62.0": {}, "67.0": {}}
+	byAPI := make(map[string]map[string]string)
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 4)
-		byAPI[cells[0]][cells[1]+"/"+cells[2]] = strings.ReplaceAll(cells[3], "v"+cells[0], "vAPI")
+		if len(cells) != 4 {
+			t.Fatalf("invalid native row: %q", line)
+		}
+		api, key := cells[0], cells[1]+"/"+cells[2]
+		if byAPI[api] == nil {
+			byAPI[api] = make(map[string]string)
+		}
+		if _, exists := byAPI[api][key]; exists {
+			t.Fatalf("duplicate native row: %s/%s", api, key)
+		}
+		byAPI[api][key] = strings.ReplaceAll(cells[3], "v"+api, "vAPI")
 	}
-	if !reflect.DeepEqual(byAPI["62.0"], byAPI["67.0"]) {
-		t.Fatal("the 62.0 and 67.0 rows differ; replay both")
+	if len(byAPI["67.0"]) != 34 {
+		t.Fatal("incomplete API 67.0 capture")
 	}
-	for key, observation := range byAPI["67.0"] {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		if !reflect.DeepEqual(byAPI[api], byAPI["67.0"]) {
+			t.Fatalf("native API %s rows differ from API 67.0", api)
+		}
+		if storage.IsSupportedRESTAPIVersion(api) {
+			t.Run(api, func(t *testing.T) { replayRecordTypeNullRoutes(t, api, byAPI[api]) })
+		}
+	}
+}
+
+func replayRecordTypeNullRoutes(t *testing.T, api string, observations map[string]string) {
+	t.Helper()
+	for key, observation := range observations {
 		t.Run(key, func(t *testing.T) {
 			phase, probe, _ := strings.Cut(key, "/")
 			want := recordTypeNullNativeOutcome(t, probe, observation)
 			want.Message = strings.ReplaceAll(want.Message, "<ALPHA>", "")
-			got := recordTypeNullRun(t, "67.0", phase, probe)
+			got := recordTypeNullRun(t, api, phase, probe)
 			match := got.Code == want.Code && got.RecordType == want.RecordType && got.Status == want.Status && strings.Contains(got.Message, want.Message)
 			if recordTypeNullKnownGaps[key] {
 				if match {

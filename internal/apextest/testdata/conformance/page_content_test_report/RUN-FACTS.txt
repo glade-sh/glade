@@ -1,0 +1,6 @@
+
+2026-12-06 UTC, disposable Developer scratch org.
+Replayed the same direct PageReference.getContent call via anonymous
+Apex and a saved isTest method at each previously unmeasured API.
+Used API 64.0 for the named test transport and captured the test result
+message with the class sidecars set to the listed source API.

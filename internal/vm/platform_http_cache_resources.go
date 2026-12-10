@@ -87,7 +87,9 @@ func callDataWeaveResultMember(receiver Value, method string, args []Value) (Val
 		if receiver.Fields["__gladeTypedResult"].Bool {
 			value := receiver.Fields["value"]
 			switch value.Kind {
-			case ValueString, ValueInt, ValueDecimal, ValueList:
+			case ValueList:
+				return String(dataWeaveSObjectListText(value, receiver.Fields["__gladeDataWeaveFieldOrder"])), receiver, false, true, nil
+			case ValueString, ValueInt, ValueDecimal:
 				return String(apexCollectionString(value)), receiver, false, true, nil
 			default:
 				return Null, receiver, false, true, unsupportedCallError("DataWeave application/apex getValueAsString " + valueShape(value))

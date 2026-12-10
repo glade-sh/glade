@@ -36,4 +36,5 @@ System.assert(Schema.getGlobalDescribe().containsKey('Account'));
 			})
 		}
 	}
+	runCapturedObjectSettingRows(t, "org_currency_availability", "multicurrency", "multicurrency")
 }

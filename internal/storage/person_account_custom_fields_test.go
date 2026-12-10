@@ -154,7 +154,8 @@ func TestPersonAccountCustomFieldsNativeSchemaRoutes(t *testing.T) {
 			}
 		})
 	}
-	if checked != 40 {
-		t.Fatalf("native describe rows=%d, want 40", checked)
+	const expectedRows = 19 * 2 * 10 // API versions, capture routes, fields
+	if checked != expectedRows {
+		t.Fatalf("native describe rows=%d, want %d", checked, expectedRows)
 	}
 }

@@ -205,8 +205,45 @@ func standardFieldMatchesFromSource(source string) *standardFieldSourceMatches {
 	matches.sobjectFields = apexSObjectTypeFieldReferencePattern.FindAllStringSubmatchIndex(scanSource, -1)
 	// These patterns have identical captures. Replay them separately against the
 	// org and local variables to retain their original precedence.
-	matches.staticFields = apexStaticFieldReferencePattern.FindAllStringSubmatchIndex(scanSource, -1)
+	matches.staticFields = dottedFieldReferenceMatches(scanSource)
 	matches.variableField = matches.staticFields
+	return matches
+}
+
+// dottedFieldReferenceMatches follows the field scanner's ASCII identifier
+// boundaries and returns non-overlapping matches. The offsets share one
+// backing array so scanning source does not allocate per reference.
+func dottedFieldReferenceMatches(source string) [][]int {
+	var offsets [][6]int
+	for start := 0; start < len(source); {
+		if !isApexIdentifierPart(source[start]) {
+			start++
+			continue
+		}
+		leftEnd := start + 1
+		for leftEnd < len(source) && isApexIdentifierPart(source[leftEnd]) {
+			leftEnd++
+		}
+		fieldStart := leftEnd + 1
+		if !isApexIdentifierStart(source[start]) || fieldStart >= len(source) ||
+			source[leftEnd] != '.' || !isApexIdentifierStart(source[fieldStart]) || source[fieldStart] == '_' {
+			start = leftEnd
+			continue
+		}
+		fieldEnd := fieldStart + 1
+		for fieldEnd < len(source) && isApexIdentifierPart(source[fieldEnd]) {
+			fieldEnd++
+		}
+		offsets = append(offsets, [6]int{start, fieldEnd, start, leftEnd, fieldStart, fieldEnd})
+		start = fieldEnd
+	}
+	if len(offsets) == 0 {
+		return nil
+	}
+	matches := make([][]int, len(offsets))
+	for i := range offsets {
+		matches[i] = offsets[i][:]
+	}
 	return matches
 }
 

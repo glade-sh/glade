@@ -3,6 +3,7 @@ package dml
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -12,11 +13,17 @@ func (e *Engine) validateCustomPriceInsert(objectName string, record storage.Rec
 	if !strings.EqualFold(objectName, "PricebookEntry") || e.Org == nil {
 		return nil
 	}
-	active, ok := record.GetField("IsActive")
-	if !ok || active.Kind != storage.ValueBoolean || (!active.Boolean && !(e.recordTriggeredFlow > 0 && e.flowFaultInTest())) {
-		return nil
+	multiCurrency := e.Org.HasFeature("MultiCurrency")
+	// Saved, single-currency Apex requires a standard price for every
+	// combination of product, book and entry activity, including omitted flags.
+	allActivityStates := e.SavedApexTest && !multiCurrency && (apexversion.Range{Since: 50, Until: 69}).Allows(e.ApexSourceVersion)
+	if !allActivityStates {
+		active, ok := record.GetField("IsActive")
+		if !ok || active.Kind != storage.ValueBoolean || (!active.Boolean && !(e.recordTriggeredFlow > 0 && e.flowFaultInTest())) {
+			return nil
+		}
 	}
-	if e.Org.HasFeature("MultiCurrency") {
+	if multiCurrency {
 		entry, ok := record.GetField("CurrencyIsoCode")
 		def := e.Org.Objects["PricebookEntry"].Definition
 		name, found := storage.ResolveFieldName(def, "", "CurrencyIsoCode")
@@ -45,17 +52,17 @@ func (e *Engine) validateCustomPriceInsert(objectName string, record storage.Rec
 	if !ok || standard.Kind != storage.ValueBoolean || standard.Boolean {
 		return nil
 	}
-	bookActive, ok := book.GetField("IsActive")
-	if !ok || bookActive.Kind != storage.ValueBoolean || !bookActive.Boolean {
-		return nil
-	}
 	_, product, ok := storage.LookupRecordByID(products.Records, productID)
 	if !ok {
 		return nil
 	}
-	productActive, ok := product.GetField("IsActive")
-	if !ok || productActive.Kind != storage.ValueBoolean || !productActive.Boolean {
-		return nil
+	if !allActivityStates {
+		bookActive, _ := book.GetField("IsActive")
+		productActive, _ := product.GetField("IsActive")
+		if bookActive.Kind != storage.ValueBoolean || !bookActive.Boolean ||
+			productActive.Kind != storage.ValueBoolean || !productActive.Boolean {
+			return nil
+		}
 	}
 	if e.productHasStandardPrice(books, entries, productID) {
 		return nil

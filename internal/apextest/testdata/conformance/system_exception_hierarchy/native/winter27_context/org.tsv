@@ -35,3 +35,195 @@ api	route	type	exceptionMessage
 68.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
 68.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
 68.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+50.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+50.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+50.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+50.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+50.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+50.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+51.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+51.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+51.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+51.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+51.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+51.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+52.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+52.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+52.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+52.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+52.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+52.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+53.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+53.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+53.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+53.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+53.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+53.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+54.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+54.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+54.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+54.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+54.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+54.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+55.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+55.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+55.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+55.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+55.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+55.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+56.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+56.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+56.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+56.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+56.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+56.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+57.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+57.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+57.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+57.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+57.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+57.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+58.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+58.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+58.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+58.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+58.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+58.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+59.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+59.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+59.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+59.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+59.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+59.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+60.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+60.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+60.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+60.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+60.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+60.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+61.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+61.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+61.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+61.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+61.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+61.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+63.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+63.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+63.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+63.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+63.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+63.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+64.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+64.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+64.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+64.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+64.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+64.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+65.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+65.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+65.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+65.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+65.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+65.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	isTest	AuraHandledException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	isTest	InvalidParameterValueException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	isTest	NoAccessException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	isTest	NoDataFoundException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	isTest	TouchHandledException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	isTest	TypeException	System.AssertException: Assertion Failed: OBS|constructed
+66.0	named	AuraHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+66.0	named	InvalidParameterValueException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+66.0	named	NoAccessException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+66.0	named	NoDataFoundException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+66.0	named	TouchHandledException	System.LimitException: Can only throw this exception type from VisualForce or Aura context
+66.0	named	TypeException	System.AssertException: Assertion Failed: OBS|constructed

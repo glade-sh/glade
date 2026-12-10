@@ -12,7 +12,7 @@ import (
 )
 
 func TestNoRowsSubscriberNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "no_rows_subscriber", "SubscriberNoRowsProbeTest", "62.0", "67.0")
+	runInnerTypeNativeConformance(t, "no_rows_subscriber", "SubscriberNoRowsProbeTest", extendedNativeCaptureAPIs...)
 }
 
 func TestNoRowsSubscriberDeliveryNativeConformance(t *testing.T) {

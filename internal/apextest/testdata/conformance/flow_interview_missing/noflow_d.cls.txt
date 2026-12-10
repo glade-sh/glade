@@ -1,0 +1,8 @@
+@IsTest
+private class FlowForm_d {
+    @IsTest
+    static void run() {
+        Object o = Flow.Interview.createInterview('NoSuchFlow', new Map<String,Object>());
+        System.debug(o);
+    }
+}

@@ -23,8 +23,8 @@ func TestEntitySharingModelNativeRowsAndWarmState(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("native rows=%d, want 4", len(rows)-1)
+	if len(rows) != 39 {
+		t.Fatalf("native rows=%d, want 38", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row

@@ -7,3 +7,5 @@ mode: live, rename mode (per-version class copies), capture-v7 script
 note: the capture process was interrupted by the host before it wrote its own RUN-FACTS.txt; org.tsv was scrubbed by the script and the scratch org was then deleted and verified gone. The sib2_two rows of this run are not used (matrix-b holds the complete run of that case).
 note: records created by each anonymous run were found, deleted and verified (residue column cleaned:6 in every row).
 cases.tsv is shared with matrix-b (one file lists all cases; each run covers its own rows).
+
+Capture 2026-12-06. API versions 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0. Existing synthetic cases replayed in one campaign scratch org. Anonymous DML was rolled back in a finally block before each transaction returned.

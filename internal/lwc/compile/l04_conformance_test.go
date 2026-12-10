@@ -47,6 +47,10 @@ type l04Case struct {
 // Rejection signatures preserve the LWC code and message from diagnostics.json;
 // source positions and local stack traces are outside that signature.
 func TestL04SalesforceConformance(t *testing.T) {
+	t.Run("BrowserRuntime", l04SalesforceConformance)
+}
+
+func l04SalesforceConformance(t *testing.T) {
 	capture := os.Getenv("GLADE_L04_CAPTURE") != ""
 	data, err := os.ReadFile("testdata/l04_salesforce.json")
 	if err != nil {

@@ -57,7 +57,20 @@ func TestObjectPermissionsStaticQueryRoutes(t *testing.T) {
 				if len(result.Diagnostics) != 1 {
 					t.Fatalf("native reports one error: %v", result.Diagnostics)
 				}
-				message := result.Diagnostics[0].Message + result.Diagnostics[0].NativeMessage
+				item := result.Diagnostics[0]
+				if item.NativeMessage != row[5] {
+					t.Errorf("native query excerpt = %q; Glade = %q", row[5], item.NativeMessage)
+				}
+				const field = "PermissionsViewAllFields"
+				token := field
+				if row[2] == "qualified-select" {
+					token = "ObjectPermissions." + field
+				}
+				start := strings.Index(cases[row[2]], token)
+				if item.Range == nil || item.Range.Start.Offset != start || item.Range.End.Offset != start+len(token) {
+					t.Errorf("expected source span for %q at byte %d, got %+v", token, start, item.Range)
+				}
+				message := item.Message + item.NativeMessage
 				column := regexp.MustCompile(`Column:([0-9]+)`).FindString(row[5])
 				if column == "" || !strings.Contains(message, column) {
 					t.Fatalf("native column %q: %v", column, result.Diagnostics)

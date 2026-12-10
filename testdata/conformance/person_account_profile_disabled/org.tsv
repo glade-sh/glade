@@ -1,4 +1,244 @@
 api	route	case	value	detail
+50.0	anonymous	admin_business_explicit	Business_Default	
+50.0	anonymous	admin_business_omitted	Business_Default	
+50.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+50.0	anonymous	admin_person_feature	false	
+50.0	istest	admin_business_explicit	Business_Default	
+50.0	istest	admin_business_omitted	Business_Default	
+50.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+50.0	istest	admin_person_feature	false	
+50.0	istest	false_business_explicit	Business_Default	
+50.0	istest	false_business_omitted	Business_Alternate	
+50.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+50.0	istest	false_person_feature	false	
+50.0	istest	misplaced_business_explicit	Business_Default	
+50.0	istest	misplaced_business_omitted	Business_Alternate	
+50.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+50.0	istest	misplaced_person_feature	false	
+50.0	istest	omitted_business_explicit	Business_Default	
+50.0	istest	omitted_business_omitted	Business_Alternate	
+50.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+50.0	istest	omitted_person_feature	false	
+51.0	anonymous	admin_business_explicit	Business_Default	
+51.0	anonymous	admin_business_omitted	Business_Default	
+51.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+51.0	anonymous	admin_person_feature	false	
+51.0	istest	admin_business_explicit	Business_Default	
+51.0	istest	admin_business_omitted	Business_Default	
+51.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+51.0	istest	admin_person_feature	false	
+51.0	istest	false_business_explicit	Business_Default	
+51.0	istest	false_business_omitted	Business_Alternate	
+51.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+51.0	istest	false_person_feature	false	
+51.0	istest	misplaced_business_explicit	Business_Default	
+51.0	istest	misplaced_business_omitted	Business_Alternate	
+51.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+51.0	istest	misplaced_person_feature	false	
+51.0	istest	omitted_business_explicit	Business_Default	
+51.0	istest	omitted_business_omitted	Business_Alternate	
+51.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+51.0	istest	omitted_person_feature	false	
+52.0	anonymous	admin_business_explicit	Business_Default	
+52.0	anonymous	admin_business_omitted	Business_Default	
+52.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+52.0	anonymous	admin_person_feature	false	
+52.0	istest	admin_business_explicit	Business_Default	
+52.0	istest	admin_business_omitted	Business_Default	
+52.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+52.0	istest	admin_person_feature	false	
+52.0	istest	false_business_explicit	Business_Default	
+52.0	istest	false_business_omitted	Business_Alternate	
+52.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+52.0	istest	false_person_feature	false	
+52.0	istest	misplaced_business_explicit	Business_Default	
+52.0	istest	misplaced_business_omitted	Business_Alternate	
+52.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+52.0	istest	misplaced_person_feature	false	
+52.0	istest	omitted_business_explicit	Business_Default	
+52.0	istest	omitted_business_omitted	Business_Alternate	
+52.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+52.0	istest	omitted_person_feature	false	
+53.0	anonymous	admin_business_explicit	Business_Default	
+53.0	anonymous	admin_business_omitted	Business_Default	
+53.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+53.0	anonymous	admin_person_feature	false	
+53.0	istest	admin_business_explicit	Business_Default	
+53.0	istest	admin_business_omitted	Business_Default	
+53.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+53.0	istest	admin_person_feature	false	
+53.0	istest	false_business_explicit	Business_Default	
+53.0	istest	false_business_omitted	Business_Alternate	
+53.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+53.0	istest	false_person_feature	false	
+53.0	istest	misplaced_business_explicit	Business_Default	
+53.0	istest	misplaced_business_omitted	Business_Alternate	
+53.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+53.0	istest	misplaced_person_feature	false	
+53.0	istest	omitted_business_explicit	Business_Default	
+53.0	istest	omitted_business_omitted	Business_Alternate	
+53.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+53.0	istest	omitted_person_feature	false	
+54.0	anonymous	admin_business_explicit	Business_Default	
+54.0	anonymous	admin_business_omitted	Business_Default	
+54.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+54.0	anonymous	admin_person_feature	false	
+54.0	istest	admin_business_explicit	Business_Default	
+54.0	istest	admin_business_omitted	Business_Default	
+54.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+54.0	istest	admin_person_feature	false	
+54.0	istest	false_business_explicit	Business_Default	
+54.0	istest	false_business_omitted	Business_Alternate	
+54.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+54.0	istest	false_person_feature	false	
+54.0	istest	misplaced_business_explicit	Business_Default	
+54.0	istest	misplaced_business_omitted	Business_Alternate	
+54.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+54.0	istest	misplaced_person_feature	false	
+54.0	istest	omitted_business_explicit	Business_Default	
+54.0	istest	omitted_business_omitted	Business_Alternate	
+54.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+54.0	istest	omitted_person_feature	false	
+55.0	anonymous	admin_business_explicit	Business_Default	
+55.0	anonymous	admin_business_omitted	Business_Default	
+55.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+55.0	anonymous	admin_person_feature	false	
+55.0	istest	admin_business_explicit	Business_Default	
+55.0	istest	admin_business_omitted	Business_Default	
+55.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+55.0	istest	admin_person_feature	false	
+55.0	istest	false_business_explicit	Business_Default	
+55.0	istest	false_business_omitted	Business_Alternate	
+55.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+55.0	istest	false_person_feature	false	
+55.0	istest	misplaced_business_explicit	Business_Default	
+55.0	istest	misplaced_business_omitted	Business_Alternate	
+55.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+55.0	istest	misplaced_person_feature	false	
+55.0	istest	omitted_business_explicit	Business_Default	
+55.0	istest	omitted_business_omitted	Business_Alternate	
+55.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+55.0	istest	omitted_person_feature	false	
+56.0	anonymous	admin_business_explicit	Business_Default	
+56.0	anonymous	admin_business_omitted	Business_Default	
+56.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+56.0	anonymous	admin_person_feature	false	
+56.0	istest	admin_business_explicit	Business_Default	
+56.0	istest	admin_business_omitted	Business_Default	
+56.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+56.0	istest	admin_person_feature	false	
+56.0	istest	false_business_explicit	Business_Default	
+56.0	istest	false_business_omitted	Business_Alternate	
+56.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+56.0	istest	false_person_feature	false	
+56.0	istest	misplaced_business_explicit	Business_Default	
+56.0	istest	misplaced_business_omitted	Business_Alternate	
+56.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+56.0	istest	misplaced_person_feature	false	
+56.0	istest	omitted_business_explicit	Business_Default	
+56.0	istest	omitted_business_omitted	Business_Alternate	
+56.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+56.0	istest	omitted_person_feature	false	
+57.0	anonymous	admin_business_explicit	Business_Default	
+57.0	anonymous	admin_business_omitted	Business_Default	
+57.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+57.0	anonymous	admin_person_feature	false	
+57.0	istest	admin_business_explicit	Business_Default	
+57.0	istest	admin_business_omitted	Business_Default	
+57.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+57.0	istest	admin_person_feature	false	
+57.0	istest	false_business_explicit	Business_Default	
+57.0	istest	false_business_omitted	Business_Alternate	
+57.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+57.0	istest	false_person_feature	false	
+57.0	istest	misplaced_business_explicit	Business_Default	
+57.0	istest	misplaced_business_omitted	Business_Alternate	
+57.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+57.0	istest	misplaced_person_feature	false	
+57.0	istest	omitted_business_explicit	Business_Default	
+57.0	istest	omitted_business_omitted	Business_Alternate	
+57.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+57.0	istest	omitted_person_feature	false	
+58.0	anonymous	admin_business_explicit	Business_Default	
+58.0	anonymous	admin_business_omitted	Business_Default	
+58.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+58.0	anonymous	admin_person_feature	false	
+58.0	istest	admin_business_explicit	Business_Default	
+58.0	istest	admin_business_omitted	Business_Default	
+58.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+58.0	istest	admin_person_feature	false	
+58.0	istest	false_business_explicit	Business_Default	
+58.0	istest	false_business_omitted	Business_Alternate	
+58.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+58.0	istest	false_person_feature	false	
+58.0	istest	misplaced_business_explicit	Business_Default	
+58.0	istest	misplaced_business_omitted	Business_Alternate	
+58.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+58.0	istest	misplaced_person_feature	false	
+58.0	istest	omitted_business_explicit	Business_Default	
+58.0	istest	omitted_business_omitted	Business_Alternate	
+58.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+58.0	istest	omitted_person_feature	false	
+59.0	anonymous	admin_business_explicit	Business_Default	
+59.0	anonymous	admin_business_omitted	Business_Default	
+59.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+59.0	anonymous	admin_person_feature	false	
+59.0	istest	admin_business_explicit	Business_Default	
+59.0	istest	admin_business_omitted	Business_Default	
+59.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+59.0	istest	admin_person_feature	false	
+59.0	istest	false_business_explicit	Business_Default	
+59.0	istest	false_business_omitted	Business_Alternate	
+59.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+59.0	istest	false_person_feature	false	
+59.0	istest	misplaced_business_explicit	Business_Default	
+59.0	istest	misplaced_business_omitted	Business_Alternate	
+59.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+59.0	istest	misplaced_person_feature	false	
+59.0	istest	omitted_business_explicit	Business_Default	
+59.0	istest	omitted_business_omitted	Business_Alternate	
+59.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+59.0	istest	omitted_person_feature	false	
+60.0	anonymous	admin_business_explicit	Business_Default	
+60.0	anonymous	admin_business_omitted	Business_Default	
+60.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+60.0	anonymous	admin_person_feature	false	
+60.0	istest	admin_business_explicit	Business_Default	
+60.0	istest	admin_business_omitted	Business_Default	
+60.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+60.0	istest	admin_person_feature	false	
+60.0	istest	false_business_explicit	Business_Default	
+60.0	istest	false_business_omitted	Business_Alternate	
+60.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+60.0	istest	false_person_feature	false	
+60.0	istest	misplaced_business_explicit	Business_Default	
+60.0	istest	misplaced_business_omitted	Business_Alternate	
+60.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+60.0	istest	misplaced_person_feature	false	
+60.0	istest	omitted_business_explicit	Business_Default	
+60.0	istest	omitted_business_omitted	Business_Alternate	
+60.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+60.0	istest	omitted_person_feature	false	
+61.0	anonymous	admin_business_explicit	Business_Default	
+61.0	anonymous	admin_business_omitted	Business_Default	
+61.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+61.0	anonymous	admin_person_feature	false	
+61.0	istest	admin_business_explicit	Business_Default	
+61.0	istest	admin_business_omitted	Business_Default	
+61.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+61.0	istest	admin_person_feature	false	
+61.0	istest	false_business_explicit	Business_Default	
+61.0	istest	false_business_omitted	Business_Alternate	
+61.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+61.0	istest	false_person_feature	false	
+61.0	istest	misplaced_business_explicit	Business_Default	
+61.0	istest	misplaced_business_omitted	Business_Alternate	
+61.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+61.0	istest	misplaced_person_feature	false	
+61.0	istest	omitted_business_explicit	Business_Default	
+61.0	istest	omitted_business_omitted	Business_Alternate	
+61.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+61.0	istest	omitted_person_feature	false	
 62.0	anonymous	admin_business_explicit	Business_Default	
 62.0	anonymous	admin_business_omitted	Business_Default	
 62.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
@@ -19,6 +259,86 @@ api	route	case	value	detail
 62.0	istest	omitted_business_omitted	Business_Alternate	
 62.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
 62.0	istest	omitted_person_feature	false	
+63.0	anonymous	admin_business_explicit	Business_Default	
+63.0	anonymous	admin_business_omitted	Business_Default	
+63.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+63.0	anonymous	admin_person_feature	false	
+63.0	istest	admin_business_explicit	Business_Default	
+63.0	istest	admin_business_omitted	Business_Default	
+63.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+63.0	istest	admin_person_feature	false	
+63.0	istest	false_business_explicit	Business_Default	
+63.0	istest	false_business_omitted	Business_Alternate	
+63.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+63.0	istest	false_person_feature	false	
+63.0	istest	misplaced_business_explicit	Business_Default	
+63.0	istest	misplaced_business_omitted	Business_Alternate	
+63.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+63.0	istest	misplaced_person_feature	false	
+63.0	istest	omitted_business_explicit	Business_Default	
+63.0	istest	omitted_business_omitted	Business_Alternate	
+63.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+63.0	istest	omitted_person_feature	false	
+64.0	anonymous	admin_business_explicit	Business_Default	
+64.0	anonymous	admin_business_omitted	Business_Default	
+64.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+64.0	anonymous	admin_person_feature	false	
+64.0	istest	admin_business_explicit	Business_Default	
+64.0	istest	admin_business_omitted	Business_Default	
+64.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+64.0	istest	admin_person_feature	false	
+64.0	istest	false_business_explicit	Business_Default	
+64.0	istest	false_business_omitted	Business_Alternate	
+64.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+64.0	istest	false_person_feature	false	
+64.0	istest	misplaced_business_explicit	Business_Default	
+64.0	istest	misplaced_business_omitted	Business_Alternate	
+64.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+64.0	istest	misplaced_person_feature	false	
+64.0	istest	omitted_business_explicit	Business_Default	
+64.0	istest	omitted_business_omitted	Business_Alternate	
+64.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+64.0	istest	omitted_person_feature	false	
+65.0	anonymous	admin_business_explicit	Business_Default	
+65.0	anonymous	admin_business_omitted	Business_Default	
+65.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+65.0	anonymous	admin_person_feature	false	
+65.0	istest	admin_business_explicit	Business_Default	
+65.0	istest	admin_business_omitted	Business_Default	
+65.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+65.0	istest	admin_person_feature	false	
+65.0	istest	false_business_explicit	Business_Default	
+65.0	istest	false_business_omitted	Business_Alternate	
+65.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+65.0	istest	false_person_feature	false	
+65.0	istest	misplaced_business_explicit	Business_Default	
+65.0	istest	misplaced_business_omitted	Business_Alternate	
+65.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+65.0	istest	misplaced_person_feature	false	
+65.0	istest	omitted_business_explicit	Business_Default	
+65.0	istest	omitted_business_omitted	Business_Alternate	
+65.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+65.0	istest	omitted_person_feature	false	
+66.0	anonymous	admin_business_explicit	Business_Default	
+66.0	anonymous	admin_business_omitted	Business_Default	
+66.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+66.0	anonymous	admin_person_feature	false	
+66.0	istest	admin_business_explicit	Business_Default	
+66.0	istest	admin_business_omitted	Business_Default	
+66.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+66.0	istest	admin_person_feature	false	
+66.0	istest	false_business_explicit	Business_Default	
+66.0	istest	false_business_omitted	Business_Alternate	
+66.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+66.0	istest	false_person_feature	false	
+66.0	istest	misplaced_business_explicit	Business_Default	
+66.0	istest	misplaced_business_omitted	Business_Alternate	
+66.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+66.0	istest	misplaced_person_feature	false	
+66.0	istest	omitted_business_explicit	Business_Default	
+66.0	istest	omitted_business_omitted	Business_Alternate	
+66.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+66.0	istest	omitted_person_feature	false	
 67.0	anonymous	admin_business_explicit	Business_Default	
 67.0	anonymous	admin_business_omitted	Business_Default	
 67.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
@@ -39,3 +359,23 @@ api	route	case	value	detail
 67.0	istest	omitted_business_omitted	Business_Alternate	
 67.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
 67.0	istest	omitted_person_feature	false	
+68.0	anonymous	admin_business_explicit	Business_Default	
+68.0	anonymous	admin_business_omitted	Business_Default	
+68.0	anonymous	admin_empty	REQUIRED_FIELD_MISSING	Name
+68.0	anonymous	admin_person_feature	false	
+68.0	istest	admin_business_explicit	Business_Default	
+68.0	istest	admin_business_omitted	Business_Default	
+68.0	istest	admin_empty	REQUIRED_FIELD_MISSING	Name
+68.0	istest	admin_person_feature	false	
+68.0	istest	false_business_explicit	Business_Default	
+68.0	istest	false_business_omitted	Business_Alternate	
+68.0	istest	false_empty	REQUIRED_FIELD_MISSING	Name
+68.0	istest	false_person_feature	false	
+68.0	istest	misplaced_business_explicit	Business_Default	
+68.0	istest	misplaced_business_omitted	Business_Alternate	
+68.0	istest	misplaced_empty	REQUIRED_FIELD_MISSING	Name
+68.0	istest	misplaced_person_feature	false	
+68.0	istest	omitted_business_explicit	Business_Default	
+68.0	istest	omitted_business_omitted	Business_Alternate	
+68.0	istest	omitted_empty	REQUIRED_FIELD_MISSING	Name
+68.0	istest	omitted_person_feature	false	

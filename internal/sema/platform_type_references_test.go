@@ -22,6 +22,28 @@ func TestPlatformTypeCatalogReferencePositions(t *testing.T) {
 	// Some generated DTO entries are explicitly rejected by native Apex.
 	// Keep their negative assertions in the same catalog walk.
 	native := readQualifiedReceiverTSV(t, "../../testdata/conformance/platform_catalog_rejections/org.tsv", 4)
+	for _, row := range native[1:] {
+		api, caseID, name, message := row[0], row[1], row[2], row[3]
+		if api == "62.0" || api == "67.0" {
+			continue // The full catalog walk below checks these rows.
+		}
+		t.Run(api+"/"+caseID, func(t *testing.T) {
+			root := t.TempDir()
+			path := filepath.Join(root, "CatalogReference.cls")
+			writeSemaFile(t, path, fmt.Sprintf("public class CatalogReference { public void observe() { %s value; } }", name))
+			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: api, ApexFiles: []string{path}}, schema.Schema{})
+			if index.HasErrors() {
+				t.Fatal(index.Diagnostics)
+			}
+			result := Analyze(index)
+			for _, diagnostic := range result.Diagnostics {
+				if diagnostic.NativeMessage == message {
+					return
+				}
+			}
+			t.Fatalf("missing native catalog rejection %q: %+v", message, result.Diagnostics)
+		})
+	}
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			t.Parallel()
@@ -167,7 +189,7 @@ func TestPlatformTypeReferenceCatalogBoundary(t *testing.T) {
 }
 
 // Native: ../../testdata/conformance/platform_type_references/org.tsv,
-// platform_types and invalid_system, anonymous/named/@IsTest at APIs 62 and 67.
+// platform_types and invalid_system, anonymous/named/@IsTest at APIs 50 through 68.
 func TestPlatformTypeReferencesNativeRoutes(t *testing.T) {
 	const fixture = "../../testdata/conformance/platform_type_references"
 	f, err := os.Open(filepath.Join(fixture, "org.tsv"))
@@ -181,8 +203,8 @@ func TestPlatformTypeReferencesNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 11 {
-		t.Fatalf("native rows=%d, want header and 10 observations", len(rows))
+	if len(rows) != 1+19*5 {
+		t.Fatalf("native rows=%d, want header and 95 observations", len(rows))
 	}
 	for _, row := range rows[1:] {
 		api, route, caseName := row[0], row[1], row[2]

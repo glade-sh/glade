@@ -119,3 +119,1023 @@ api	route	case	result
 67.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
 67.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
 67.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+50.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+50.0	anon	upsert_scalar_omitted	success
+50.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+50.0	anon	upsert_list_omitted	success
+50.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	anon	upsert_existing_scalar_null	success
+50.0	anon	upsert_existing_scalar_omitted	success
+50.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	anon	upsert_existing_list_null	success
+50.0	anon	upsert_existing_list_omitted	success
+50.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	anon	update_scalar_null	success
+50.0	anon	update_scalar_omitted	success
+50.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	anon	update_list_null	success
+50.0	anon	update_list_omitted	success
+50.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+50.0	anon	user_null_omitted	success
+50.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+50.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+50.0	anon	user_list_new_omitted	success
+50.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+50.0	anon	user_scalar_existing_null	success
+50.0	anon	user_scalar_existing_omitted	success
+50.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+50.0	anon	user_list_existing_null	success
+50.0	anon	user_list_existing_omitted	success
+50.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+50.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+50.0	test	upsert_scalar_omitted	success
+50.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+50.0	test	upsert_list_omitted	success
+50.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	test	upsert_existing_scalar_null	success
+50.0	test	upsert_existing_scalar_omitted	success
+50.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	test	upsert_existing_list_null	success
+50.0	test	upsert_existing_list_omitted	success
+50.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	test	update_scalar_null	success
+50.0	test	update_scalar_omitted	success
+50.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	test	update_list_null	success
+50.0	test	update_list_omitted	success
+50.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+50.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+50.0	test	user_null_omitted	success
+50.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+50.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+50.0	test	user_list_new_omitted	success
+50.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+50.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+50.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+50.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+50.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+50.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+50.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+51.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+51.0	anon	upsert_scalar_omitted	success
+51.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+51.0	anon	upsert_list_omitted	success
+51.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	anon	upsert_existing_scalar_null	success
+51.0	anon	upsert_existing_scalar_omitted	success
+51.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	anon	upsert_existing_list_null	success
+51.0	anon	upsert_existing_list_omitted	success
+51.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	anon	update_scalar_null	success
+51.0	anon	update_scalar_omitted	success
+51.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	anon	update_list_null	success
+51.0	anon	update_list_omitted	success
+51.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+51.0	anon	user_null_omitted	success
+51.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+51.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+51.0	anon	user_list_new_omitted	success
+51.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+51.0	anon	user_scalar_existing_null	success
+51.0	anon	user_scalar_existing_omitted	success
+51.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+51.0	anon	user_list_existing_null	success
+51.0	anon	user_list_existing_omitted	success
+51.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+51.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+51.0	test	upsert_scalar_omitted	success
+51.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+51.0	test	upsert_list_omitted	success
+51.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	test	upsert_existing_scalar_null	success
+51.0	test	upsert_existing_scalar_omitted	success
+51.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	test	upsert_existing_list_null	success
+51.0	test	upsert_existing_list_omitted	success
+51.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	test	update_scalar_null	success
+51.0	test	update_scalar_omitted	success
+51.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	test	update_list_null	success
+51.0	test	update_list_omitted	success
+51.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+51.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+51.0	test	user_null_omitted	success
+51.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+51.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+51.0	test	user_list_new_omitted	success
+51.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+51.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+51.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+51.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+51.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+51.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+51.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+52.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+52.0	anon	upsert_scalar_omitted	success
+52.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+52.0	anon	upsert_list_omitted	success
+52.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	anon	upsert_existing_scalar_null	success
+52.0	anon	upsert_existing_scalar_omitted	success
+52.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	anon	upsert_existing_list_null	success
+52.0	anon	upsert_existing_list_omitted	success
+52.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	anon	update_scalar_null	success
+52.0	anon	update_scalar_omitted	success
+52.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	anon	update_list_null	success
+52.0	anon	update_list_omitted	success
+52.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+52.0	anon	user_null_omitted	success
+52.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+52.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+52.0	anon	user_list_new_omitted	success
+52.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+52.0	anon	user_scalar_existing_null	success
+52.0	anon	user_scalar_existing_omitted	success
+52.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+52.0	anon	user_list_existing_null	success
+52.0	anon	user_list_existing_omitted	success
+52.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+52.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+52.0	test	upsert_scalar_omitted	success
+52.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+52.0	test	upsert_list_omitted	success
+52.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	test	upsert_existing_scalar_null	success
+52.0	test	upsert_existing_scalar_omitted	success
+52.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	test	upsert_existing_list_null	success
+52.0	test	upsert_existing_list_omitted	success
+52.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	test	update_scalar_null	success
+52.0	test	update_scalar_omitted	success
+52.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	test	update_list_null	success
+52.0	test	update_list_omitted	success
+52.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+52.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+52.0	test	user_null_omitted	success
+52.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+52.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+52.0	test	user_list_new_omitted	success
+52.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+52.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+52.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+52.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+52.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+52.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+52.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+53.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+53.0	anon	upsert_scalar_omitted	success
+53.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+53.0	anon	upsert_list_omitted	success
+53.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	anon	upsert_existing_scalar_null	success
+53.0	anon	upsert_existing_scalar_omitted	success
+53.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	anon	upsert_existing_list_null	success
+53.0	anon	upsert_existing_list_omitted	success
+53.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	anon	update_scalar_null	success
+53.0	anon	update_scalar_omitted	success
+53.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	anon	update_list_null	success
+53.0	anon	update_list_omitted	success
+53.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+53.0	anon	user_null_omitted	success
+53.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+53.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+53.0	anon	user_list_new_omitted	success
+53.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+53.0	anon	user_scalar_existing_null	success
+53.0	anon	user_scalar_existing_omitted	success
+53.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+53.0	anon	user_list_existing_null	success
+53.0	anon	user_list_existing_omitted	success
+53.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+53.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+53.0	test	upsert_scalar_omitted	success
+53.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+53.0	test	upsert_list_omitted	success
+53.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	test	upsert_existing_scalar_null	success
+53.0	test	upsert_existing_scalar_omitted	success
+53.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	test	upsert_existing_list_null	success
+53.0	test	upsert_existing_list_omitted	success
+53.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	test	update_scalar_null	success
+53.0	test	update_scalar_omitted	success
+53.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	test	update_list_null	success
+53.0	test	update_list_omitted	success
+53.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+53.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+53.0	test	user_null_omitted	success
+53.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+53.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+53.0	test	user_list_new_omitted	success
+53.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+53.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+53.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+53.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+53.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+53.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+53.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+54.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+54.0	anon	upsert_scalar_omitted	success
+54.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+54.0	anon	upsert_list_omitted	success
+54.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	anon	upsert_existing_scalar_null	success
+54.0	anon	upsert_existing_scalar_omitted	success
+54.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	anon	upsert_existing_list_null	success
+54.0	anon	upsert_existing_list_omitted	success
+54.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	anon	update_scalar_null	success
+54.0	anon	update_scalar_omitted	success
+54.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	anon	update_list_null	success
+54.0	anon	update_list_omitted	success
+54.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+54.0	anon	user_null_omitted	success
+54.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+54.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+54.0	anon	user_list_new_omitted	success
+54.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+54.0	anon	user_scalar_existing_null	success
+54.0	anon	user_scalar_existing_omitted	success
+54.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+54.0	anon	user_list_existing_null	success
+54.0	anon	user_list_existing_omitted	success
+54.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+54.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+54.0	test	upsert_scalar_omitted	success
+54.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+54.0	test	upsert_list_omitted	success
+54.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	test	upsert_existing_scalar_null	success
+54.0	test	upsert_existing_scalar_omitted	success
+54.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	test	upsert_existing_list_null	success
+54.0	test	upsert_existing_list_omitted	success
+54.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	test	update_scalar_null	success
+54.0	test	update_scalar_omitted	success
+54.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	test	update_list_null	success
+54.0	test	update_list_omitted	success
+54.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+54.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+54.0	test	user_null_omitted	success
+54.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+54.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+54.0	test	user_list_new_omitted	success
+54.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+54.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+54.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+54.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+54.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+54.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+54.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+55.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+55.0	anon	upsert_scalar_omitted	success
+55.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+55.0	anon	upsert_list_omitted	success
+55.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	anon	upsert_existing_scalar_null	success
+55.0	anon	upsert_existing_scalar_omitted	success
+55.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	anon	upsert_existing_list_null	success
+55.0	anon	upsert_existing_list_omitted	success
+55.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	anon	update_scalar_null	success
+55.0	anon	update_scalar_omitted	success
+55.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	anon	update_list_null	success
+55.0	anon	update_list_omitted	success
+55.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+55.0	anon	user_null_omitted	success
+55.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+55.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+55.0	anon	user_list_new_omitted	success
+55.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+55.0	anon	user_scalar_existing_null	success
+55.0	anon	user_scalar_existing_omitted	success
+55.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+55.0	anon	user_list_existing_null	success
+55.0	anon	user_list_existing_omitted	success
+55.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+55.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+55.0	test	upsert_scalar_omitted	success
+55.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+55.0	test	upsert_list_omitted	success
+55.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	test	upsert_existing_scalar_null	success
+55.0	test	upsert_existing_scalar_omitted	success
+55.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	test	upsert_existing_list_null	success
+55.0	test	upsert_existing_list_omitted	success
+55.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	test	update_scalar_null	success
+55.0	test	update_scalar_omitted	success
+55.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	test	update_list_null	success
+55.0	test	update_list_omitted	success
+55.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+55.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+55.0	test	user_null_omitted	success
+55.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+55.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+55.0	test	user_list_new_omitted	success
+55.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+55.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+55.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+55.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+55.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+55.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+55.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+56.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+56.0	anon	upsert_scalar_omitted	success
+56.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+56.0	anon	upsert_list_omitted	success
+56.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	anon	upsert_existing_scalar_null	success
+56.0	anon	upsert_existing_scalar_omitted	success
+56.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	anon	upsert_existing_list_null	success
+56.0	anon	upsert_existing_list_omitted	success
+56.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	anon	update_scalar_null	success
+56.0	anon	update_scalar_omitted	success
+56.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	anon	update_list_null	success
+56.0	anon	update_list_omitted	success
+56.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+56.0	anon	user_null_omitted	success
+56.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+56.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+56.0	anon	user_list_new_omitted	success
+56.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+56.0	anon	user_scalar_existing_null	success
+56.0	anon	user_scalar_existing_omitted	success
+56.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+56.0	anon	user_list_existing_null	success
+56.0	anon	user_list_existing_omitted	success
+56.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+56.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+56.0	test	upsert_scalar_omitted	success
+56.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+56.0	test	upsert_list_omitted	success
+56.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	test	upsert_existing_scalar_null	success
+56.0	test	upsert_existing_scalar_omitted	success
+56.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	test	upsert_existing_list_null	success
+56.0	test	upsert_existing_list_omitted	success
+56.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	test	update_scalar_null	success
+56.0	test	update_scalar_omitted	success
+56.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	test	update_list_null	success
+56.0	test	update_list_omitted	success
+56.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+56.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+56.0	test	user_null_omitted	success
+56.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+56.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+56.0	test	user_list_new_omitted	success
+56.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+56.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+56.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+56.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+56.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+56.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+56.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+57.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+57.0	anon	upsert_scalar_omitted	success
+57.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+57.0	anon	upsert_list_omitted	success
+57.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	anon	upsert_existing_scalar_null	success
+57.0	anon	upsert_existing_scalar_omitted	success
+57.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	anon	upsert_existing_list_null	success
+57.0	anon	upsert_existing_list_omitted	success
+57.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	anon	update_scalar_null	success
+57.0	anon	update_scalar_omitted	success
+57.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	anon	update_list_null	success
+57.0	anon	update_list_omitted	success
+57.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	anon	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+57.0	anon	user_null_omitted	success
+57.0	anon	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+57.0	anon	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+57.0	anon	user_list_new_omitted	success
+57.0	anon	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+57.0	anon	user_scalar_existing_null	success
+57.0	anon	user_scalar_existing_omitted	success
+57.0	anon	user_scalar_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+57.0	anon	user_list_existing_null	success
+57.0	anon	user_list_existing_omitted	success
+57.0	anon	user_list_existing_invalid	System.SecurityException:Upsert failed. First exception on row 0 with id [record ID]; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+57.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+57.0	test	upsert_scalar_omitted	success
+57.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+57.0	test	upsert_list_omitted	success
+57.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	test	upsert_existing_scalar_null	success
+57.0	test	upsert_existing_scalar_omitted	success
+57.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	test	upsert_existing_list_null	success
+57.0	test	upsert_existing_list_omitted	success
+57.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	test	update_scalar_null	success
+57.0	test	update_scalar_omitted	success
+57.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	test	update_list_null	success
+57.0	test	update_list_omitted	success
+57.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+57.0	test	user_null_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+57.0	test	user_null_omitted	success
+57.0	test	user_null_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+57.0	test	user_list_new_null	System.SecurityException:Upsert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, Record Type ID: this ID value isn't valid for the user: : [RecordTypeId]
+57.0	test	user_list_new_omitted	success
+57.0	test	user_list_new_invalid	System.SecurityException:Upsert failed. First exception on row 0; first error: REQUIRED_FIELD_MISSING, Required fields are missing: [LastName]: [LastName]
+57.0	test	user_scalar_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+57.0	test	user_scalar_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+57.0	test	user_scalar_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+57.0	test	user_list_existing_null	System.SecurityException:DML operation UPDATE not allowed on Account
+57.0	test	user_list_existing_omitted	System.SecurityException:DML operation UPDATE not allowed on Account
+57.0	test	user_list_existing_invalid	System.SecurityException:DML operation UPDATE not allowed on Account
+58.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	anon	upsert_scalar_omitted	success
+58.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	anon	upsert_list_omitted	success
+58.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	upsert_existing_scalar_null	success
+58.0	anon	upsert_existing_scalar_omitted	success
+58.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	upsert_existing_list_null	success
+58.0	anon	upsert_existing_list_omitted	success
+58.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	update_scalar_null	success
+58.0	anon	update_scalar_omitted	success
+58.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	update_list_null	success
+58.0	anon	update_list_omitted	success
+58.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	anon	user_null_omitted	success
+58.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	anon	user_list_new_omitted	success
+58.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	user_scalar_existing_null	success
+58.0	anon	user_scalar_existing_omitted	success
+58.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	anon	user_list_existing_null	success
+58.0	anon	user_list_existing_omitted	success
+58.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	test	upsert_scalar_omitted	success
+58.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	test	upsert_list_omitted	success
+58.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	upsert_existing_scalar_null	success
+58.0	test	upsert_existing_scalar_omitted	success
+58.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	upsert_existing_list_null	success
+58.0	test	upsert_existing_list_omitted	success
+58.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	update_scalar_null	success
+58.0	test	update_scalar_omitted	success
+58.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	update_list_null	success
+58.0	test	update_list_omitted	success
+58.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	test	user_null_omitted	success
+58.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+58.0	test	user_list_new_omitted	success
+58.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+58.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+58.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+58.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+58.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+58.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+58.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+59.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	anon	upsert_scalar_omitted	success
+59.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	anon	upsert_list_omitted	success
+59.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	upsert_existing_scalar_null	success
+59.0	anon	upsert_existing_scalar_omitted	success
+59.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	upsert_existing_list_null	success
+59.0	anon	upsert_existing_list_omitted	success
+59.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	update_scalar_null	success
+59.0	anon	update_scalar_omitted	success
+59.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	update_list_null	success
+59.0	anon	update_list_omitted	success
+59.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	anon	user_null_omitted	success
+59.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	anon	user_list_new_omitted	success
+59.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	user_scalar_existing_null	success
+59.0	anon	user_scalar_existing_omitted	success
+59.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	anon	user_list_existing_null	success
+59.0	anon	user_list_existing_omitted	success
+59.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	test	upsert_scalar_omitted	success
+59.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	test	upsert_list_omitted	success
+59.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	upsert_existing_scalar_null	success
+59.0	test	upsert_existing_scalar_omitted	success
+59.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	upsert_existing_list_null	success
+59.0	test	upsert_existing_list_omitted	success
+59.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	update_scalar_null	success
+59.0	test	update_scalar_omitted	success
+59.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	update_list_null	success
+59.0	test	update_list_omitted	success
+59.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	test	user_null_omitted	success
+59.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+59.0	test	user_list_new_omitted	success
+59.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+59.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+59.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+59.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+59.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+59.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+59.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+60.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	anon	upsert_scalar_omitted	success
+60.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	anon	upsert_list_omitted	success
+60.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	upsert_existing_scalar_null	success
+60.0	anon	upsert_existing_scalar_omitted	success
+60.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	upsert_existing_list_null	success
+60.0	anon	upsert_existing_list_omitted	success
+60.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	update_scalar_null	success
+60.0	anon	update_scalar_omitted	success
+60.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	update_list_null	success
+60.0	anon	update_list_omitted	success
+60.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	anon	user_null_omitted	success
+60.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	anon	user_list_new_omitted	success
+60.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	user_scalar_existing_null	success
+60.0	anon	user_scalar_existing_omitted	success
+60.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	anon	user_list_existing_null	success
+60.0	anon	user_list_existing_omitted	success
+60.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	test	upsert_scalar_omitted	success
+60.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	test	upsert_list_omitted	success
+60.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	upsert_existing_scalar_null	success
+60.0	test	upsert_existing_scalar_omitted	success
+60.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	upsert_existing_list_null	success
+60.0	test	upsert_existing_list_omitted	success
+60.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	update_scalar_null	success
+60.0	test	update_scalar_omitted	success
+60.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	update_list_null	success
+60.0	test	update_list_omitted	success
+60.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	test	user_null_omitted	success
+60.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+60.0	test	user_list_new_omitted	success
+60.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+60.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+60.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+60.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+60.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+60.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+60.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+61.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	anon	upsert_scalar_omitted	success
+61.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	anon	upsert_list_omitted	success
+61.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	upsert_existing_scalar_null	success
+61.0	anon	upsert_existing_scalar_omitted	success
+61.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	upsert_existing_list_null	success
+61.0	anon	upsert_existing_list_omitted	success
+61.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	update_scalar_null	success
+61.0	anon	update_scalar_omitted	success
+61.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	update_list_null	success
+61.0	anon	update_list_omitted	success
+61.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	anon	user_null_omitted	success
+61.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	anon	user_list_new_omitted	success
+61.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	user_scalar_existing_null	success
+61.0	anon	user_scalar_existing_omitted	success
+61.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	anon	user_list_existing_null	success
+61.0	anon	user_list_existing_omitted	success
+61.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	test	upsert_scalar_omitted	success
+61.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	test	upsert_list_omitted	success
+61.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	upsert_existing_scalar_null	success
+61.0	test	upsert_existing_scalar_omitted	success
+61.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	upsert_existing_list_null	success
+61.0	test	upsert_existing_list_omitted	success
+61.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	update_scalar_null	success
+61.0	test	update_scalar_omitted	success
+61.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	update_list_null	success
+61.0	test	update_list_omitted	success
+61.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	test	user_null_omitted	success
+61.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+61.0	test	user_list_new_omitted	success
+61.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+61.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+61.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+61.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+61.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+61.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+61.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+63.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	anon	upsert_scalar_omitted	success
+63.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	anon	upsert_list_omitted	success
+63.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	upsert_existing_scalar_null	success
+63.0	anon	upsert_existing_scalar_omitted	success
+63.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	upsert_existing_list_null	success
+63.0	anon	upsert_existing_list_omitted	success
+63.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	update_scalar_null	success
+63.0	anon	update_scalar_omitted	success
+63.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	update_list_null	success
+63.0	anon	update_list_omitted	success
+63.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	anon	user_null_omitted	success
+63.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	anon	user_list_new_omitted	success
+63.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	user_scalar_existing_null	success
+63.0	anon	user_scalar_existing_omitted	success
+63.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	anon	user_list_existing_null	success
+63.0	anon	user_list_existing_omitted	success
+63.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	test	upsert_scalar_omitted	success
+63.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	test	upsert_list_omitted	success
+63.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	upsert_existing_scalar_null	success
+63.0	test	upsert_existing_scalar_omitted	success
+63.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	upsert_existing_list_null	success
+63.0	test	upsert_existing_list_omitted	success
+63.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	update_scalar_null	success
+63.0	test	update_scalar_omitted	success
+63.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	update_list_null	success
+63.0	test	update_list_omitted	success
+63.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	test	user_null_omitted	success
+63.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+63.0	test	user_list_new_omitted	success
+63.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+63.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+63.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+63.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+63.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+63.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+63.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+64.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	anon	upsert_scalar_omitted	success
+64.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	anon	upsert_list_omitted	success
+64.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	upsert_existing_scalar_null	success
+64.0	anon	upsert_existing_scalar_omitted	success
+64.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	upsert_existing_list_null	success
+64.0	anon	upsert_existing_list_omitted	success
+64.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	update_scalar_null	success
+64.0	anon	update_scalar_omitted	success
+64.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	update_list_null	success
+64.0	anon	update_list_omitted	success
+64.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	anon	user_null_omitted	success
+64.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	anon	user_list_new_omitted	success
+64.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	user_scalar_existing_null	success
+64.0	anon	user_scalar_existing_omitted	success
+64.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	anon	user_list_existing_null	success
+64.0	anon	user_list_existing_omitted	success
+64.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	test	upsert_scalar_omitted	success
+64.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	test	upsert_list_omitted	success
+64.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	upsert_existing_scalar_null	success
+64.0	test	upsert_existing_scalar_omitted	success
+64.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	upsert_existing_list_null	success
+64.0	test	upsert_existing_list_omitted	success
+64.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	update_scalar_null	success
+64.0	test	update_scalar_omitted	success
+64.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	update_list_null	success
+64.0	test	update_list_omitted	success
+64.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	test	user_null_omitted	success
+64.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+64.0	test	user_list_new_omitted	success
+64.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+64.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+64.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+64.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+64.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+64.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+64.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+65.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	anon	upsert_scalar_omitted	success
+65.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	anon	upsert_list_omitted	success
+65.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	upsert_existing_scalar_null	success
+65.0	anon	upsert_existing_scalar_omitted	success
+65.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	upsert_existing_list_null	success
+65.0	anon	upsert_existing_list_omitted	success
+65.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	update_scalar_null	success
+65.0	anon	update_scalar_omitted	success
+65.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	update_list_null	success
+65.0	anon	update_list_omitted	success
+65.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	anon	user_null_omitted	success
+65.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	anon	user_list_new_omitted	success
+65.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	user_scalar_existing_null	success
+65.0	anon	user_scalar_existing_omitted	success
+65.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	anon	user_list_existing_null	success
+65.0	anon	user_list_existing_omitted	success
+65.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	test	upsert_scalar_omitted	success
+65.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	test	upsert_list_omitted	success
+65.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	upsert_existing_scalar_null	success
+65.0	test	upsert_existing_scalar_omitted	success
+65.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	upsert_existing_list_null	success
+65.0	test	upsert_existing_list_omitted	success
+65.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	update_scalar_null	success
+65.0	test	update_scalar_omitted	success
+65.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	update_list_null	success
+65.0	test	update_list_omitted	success
+65.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	test	user_null_omitted	success
+65.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+65.0	test	user_list_new_omitted	success
+65.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+65.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+65.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+65.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+65.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+65.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+65.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+66.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	anon	upsert_scalar_omitted	success
+66.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	anon	upsert_list_omitted	success
+66.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	upsert_existing_scalar_null	success
+66.0	anon	upsert_existing_scalar_omitted	success
+66.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	upsert_existing_list_null	success
+66.0	anon	upsert_existing_list_omitted	success
+66.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	update_scalar_null	success
+66.0	anon	update_scalar_omitted	success
+66.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	update_list_null	success
+66.0	anon	update_list_omitted	success
+66.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	anon	user_null_omitted	success
+66.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	anon	user_list_new_omitted	success
+66.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	user_scalar_existing_null	success
+66.0	anon	user_scalar_existing_omitted	success
+66.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	anon	user_list_existing_null	success
+66.0	anon	user_list_existing_omitted	success
+66.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	test	upsert_scalar_omitted	success
+66.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	test	upsert_list_omitted	success
+66.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	upsert_existing_scalar_null	success
+66.0	test	upsert_existing_scalar_omitted	success
+66.0	test	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	upsert_existing_list_null	success
+66.0	test	upsert_existing_list_omitted	success
+66.0	test	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	update_scalar_null	success
+66.0	test	update_scalar_omitted	success
+66.0	test	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	update_list_null	success
+66.0	test	update_list_omitted	success
+66.0	test	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	test	user_null_omitted	success
+66.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+66.0	test	user_list_new_omitted	success
+66.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+66.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+66.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+66.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+66.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+66.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+66.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+68.0	anon	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	anon	upsert_scalar_omitted	success
+68.0	anon	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	anon	upsert_list_omitted	success
+68.0	anon	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	upsert_existing_scalar_null	success
+68.0	anon	upsert_existing_scalar_omitted	success
+68.0	anon	upsert_existing_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	upsert_existing_list_null	success
+68.0	anon	upsert_existing_list_omitted	success
+68.0	anon	upsert_existing_list_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	update_scalar_null	success
+68.0	anon	update_scalar_omitted	success
+68.0	anon	update_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	update_list_null	success
+68.0	anon	update_list_omitted	success
+68.0	anon	update_list_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	anon	user_null_omitted	success
+68.0	anon	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	anon	user_list_new_omitted	success
+68.0	anon	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	user_scalar_existing_null	success
+68.0	anon	user_scalar_existing_omitted	success
+68.0	anon	user_scalar_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	anon	user_list_existing_null	success
+68.0	anon	user_list_existing_omitted	success
+68.0	anon	user_list_existing_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	test	upsert_scalar_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	test	upsert_scalar_omitted	success
+68.0	test	upsert_scalar_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	test	upsert_list_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	test	upsert_list_omitted	success
+68.0	test	upsert_list_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	test	upsert_existing_scalar_null	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	upsert_existing_scalar_omitted	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	upsert_existing_scalar_invalid	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	upsert_existing_list_null	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	upsert_existing_list_omitted	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	upsert_existing_list_invalid	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	update_scalar_null	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	update_scalar_omitted	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	update_scalar_invalid	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	update_list_null	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	update_list_omitted	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	update_list_invalid	CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY:
+68.0	test	user_null_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	test	user_null_omitted	success
+68.0	test	user_null_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	test	user_list_new_null	INVALID_CROSS_REFERENCE_KEY:RecordTypeId
+68.0	test	user_list_new_omitted	success
+68.0	test	user_list_new_invalid	REQUIRED_FIELD_MISSING:LastName
+68.0	test	user_scalar_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+68.0	test	user_scalar_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+68.0	test	user_scalar_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account
+68.0	test	user_list_existing_null	System.TypeException:DML operation UPDATE not allowed on Account
+68.0	test	user_list_existing_omitted	System.TypeException:DML operation UPDATE not allowed on Account
+68.0	test	user_list_existing_invalid	System.TypeException:DML operation UPDATE not allowed on Account

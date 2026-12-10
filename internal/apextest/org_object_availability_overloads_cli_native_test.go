@@ -33,7 +33,7 @@ func TestOrgObjectAvailabilityOverloadsNativeProjectRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
+	if len(rows) != 81 {
 		t.Fatal("incomplete native observations")
 	}
 	full, err := os.Open(filepath.Join(fixture, "full-org.tsv"))

@@ -29,3 +29,5 @@ residue rows: n/a=4
   53.0; after a FAILED insert it is null at both (no Id exists), and the
   successful control returns the Id at both (Apex Developer Guide
   p.799, SaveResult/UpsertResult getId versioned statements).
+
+2026-12-06 follow-up: captured both saved-class cases at API 50.0, 51.0, and 54.0 through 68.0 in a temporary Developer Edition scratch org. The existing case bodies ran at the Tooling API-verified saved class versions. Generated Account IDs in the new rows are represented as <ACCOUNT_ID>. Residue was not measured.

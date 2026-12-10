@@ -44,7 +44,7 @@ esac
 `
 	const mockUpload = `#!/usr/bin/env bash
 set -eu
-test "$*" = 'v1.2.3 dist/glade_v1.2.3_linux_arm64.tar.gz dist/glade_v1.2.3_linux_arm64.tar.gz.sha256 dist/glade_v1.2.3_linux_arm64.tar.gz.sbom.json dist/glade_v1.2.3_linux_arm64.tar.gz.sigstore.json dist/release-manifest-linux-arm64.json'
+test "$*" = 'v1.2.3 dist/glade_v1.2.3_linux_arm64.tar.gz dist/glade_v1.2.3_linux_arm64.tar.gz.sha256 dist/glade_v1.2.3_linux_arm64.tar.gz.sbom.json dist/glade_v1.2.3_linux_arm64.tar.gz.sigstore.json dist/glade-dataweave_v1.2.3_linux_arm64 dist/release-manifest-linux-arm64.json'
 test "$(cat "$5")" = "$VERIFIED_BUNDLE"
 echo upload
 `
@@ -107,8 +107,10 @@ func TestReleaseWorkflowAssetGateRequiresEveryArchiveBundle(t *testing.T) {
 		"required-ci-attestation.json", "salesforce-release-authority.json", "release-manifest.json",
 	}
 	for _, platform := range []string{"darwin-amd64", "darwin-arm64", "linux-amd64", "linux-arm64"} {
-		archive := "glade_v1.2.3_" + strings.ReplaceAll(platform, "-", "_") + ".tar.gz"
-		assets = append(assets, archive, archive+".sha256", archive+".sbom.json", archive+".sigstore.json", "release-manifest-"+platform+".json")
+		suffix := strings.ReplaceAll(platform, "-", "_")
+		archive := "glade_v1.2.3_" + suffix + ".tar.gz"
+		helper := "glade-dataweave_v1.2.3_" + suffix
+		assets = append(assets, archive, archive+".sha256", archive+".sbom.json", archive+".sigstore.json", helper, "release-manifest-"+platform+".json")
 	}
 	complete := strings.Join(assets, "\n")
 	for _, tc := range []struct {
@@ -117,6 +119,7 @@ func TestReleaseWorkflowAssetGateRequiresEveryArchiveBundle(t *testing.T) {
 	}{
 		{name: "complete", assets: complete, pass: true},
 		{name: "missing proof", assets: strings.Replace(complete, "glade_v1.2.3_darwin_amd64.tar.gz.sigstore.json\n", "", 1)},
+		{name: "missing helper", assets: strings.Replace(complete, "glade-dataweave_v1.2.3_darwin_amd64\n", "", 1)},
 		{name: "unexpected proof", assets: complete + "\nunexpected.sigstore.json"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -14,7 +14,15 @@ import (
 
 // Replays the separately captured cohort and shared-target cases.
 func TestProcessBuilderReviewAfterAcceptAnonymousNativeConformance(t *testing.T) {
-	const fixture = "testdata/conformance/process_builder_review_afteraccept"
+	runProcessBuilderReviewAfterComplexAnonymous(t, "testdata/conformance/process_builder_review_afteraccept")
+}
+
+func TestProcessBuilderReviewAfterComplexAnonymousNativeConformance(t *testing.T) {
+	runProcessBuilderReviewAfterComplexAnonymous(t, "testdata/conformance/process_builder_review_aftercomplex")
+}
+
+func runProcessBuilderReviewAfterComplexAnonymous(t *testing.T, fixture string) {
+	t.Helper()
 	rows, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -48,7 +56,7 @@ func TestProcessBuilderReviewAfterAcceptAnonymousNativeConformance(t *testing.T)
 			t.Fatal(err)
 		}
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCases", "")
 	loaded, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +74,7 @@ func TestProcessBuilderReviewAfterAcceptAnonymousNativeConformance(t *testing.T)
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index, class := indexForAPI(t, api)
 			org := orgFromIndex(index)
 			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
 				t.Fatal(err)
@@ -80,7 +89,6 @@ func TestProcessBuilderReviewAfterAcceptAnonymousNativeConformance(t *testing.T)
 					t.Fatal(err)
 				}
 			}
-			class := "FernCases" + strings.TrimSuffix(api, ".0")
 			program, err := vm.CompileAnonymousWithOptions("System.debug('FERNROW' + "+class+"."+name+"());", vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
@@ -107,7 +115,15 @@ func TestProcessBuilderReviewAfterAcceptAnonymousNativeConformance(t *testing.T)
 
 // Named tests replay the same source and rows through the project test runner.
 func TestProcessBuilderReviewAfterAcceptNamedNativeConformance(t *testing.T) {
-	const fixture = "testdata/conformance/process_builder_review_afteraccept"
+	runProcessBuilderReviewAfterComplexNamed(t, "testdata/conformance/process_builder_review_afteraccept", 38)
+}
+
+func TestProcessBuilderReviewAfterComplexNamedNativeConformance(t *testing.T) {
+	runProcessBuilderReviewAfterComplexNamed(t, "testdata/conformance/process_builder_review_aftercomplex", 19)
+}
+
+func runProcessBuilderReviewAfterComplexNamed(t *testing.T, fixture string, expectedCount int) {
+	t.Helper()
 	rows, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -141,7 +157,7 @@ func TestProcessBuilderReviewAfterAcceptNamedNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCases", "Test")
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		fields := strings.Split(line, "\t")
@@ -154,7 +170,7 @@ func TestProcessBuilderReviewAfterAcceptNamedNativeConformance(t *testing.T) {
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
-			class := "FernCases" + strings.TrimSuffix(api, ".0") + "Test"
+			index, class := indexForAPI(t, api)
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
 			const marker = "Expected: SENTINEL, Actual: "
@@ -177,7 +193,7 @@ func TestProcessBuilderReviewAfterAcceptNamedNativeConformance(t *testing.T) {
 
 		})
 	}
-	if count != 4 {
+	if count != expectedCount {
 		t.Fatalf("got %d rows", count)
 	}
 }

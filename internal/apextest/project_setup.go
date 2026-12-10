@@ -10,10 +10,12 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/apexcov"
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/namespaceremap"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -31,6 +33,7 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 	knownTypes := knownTypeNames(index.Types)
 	sourceMembers := sourceBackedRuntimeMemberSignatures(index.Types)
 	methodsByClass := projectMethodsByClass(methods)
+	savedClassLines := make(map[string]map[string]int)
 	initializerUnits := make(map[string]string)
 	separateInitializers := make(map[string]bool)
 	for _, typ := range index.Types {
@@ -109,6 +112,9 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 			Fields:          make(map[string]vm.Field),
 			StaticFields:    make(map[string]vm.Field),
 			Methods:         make(map[string]vm.Method),
+		}
+		if typ.Kind == apexast.DeclarationClass {
+			class.SetSavedHeapLineBytes(savedClassHeapLineBytes(typ, source, savedClassLines))
 		}
 		superClass := typ.SuperClass
 		interfaces := append([]string(nil), typ.Interfaces...)
@@ -205,6 +211,28 @@ func compileProjectClassesWhere(index typesys.Index, methods map[string]vm.Metho
 	}
 	return out
 }
+
+// For ordinary single-line signatures the type index already gives the exact
+// name line. Parse the file once for test bodies or multiline declarations.
+func savedClassHeapLineBytes(typ typesys.TypeSymbol, source string, byFile map[string]map[string]int) int {
+	if lines, ok := byFile[typ.File]; ok {
+		return lines[strings.ToLower(typ.Name)]
+	}
+	declarations := make(map[int]struct{})
+	for _, member := range typ.Members {
+		if !member.HasBody || (member.Kind != apexast.DeclarationMethod && member.Kind != apexast.DeclarationConstructor) {
+			continue
+		}
+		if member.IsTest || member.BodyRange == nil || member.Range.Start.Line != member.BodyRange.Start.Line {
+			lines := apexcov.SavedClassLineBytes(typ.File, source)
+			byFile[typ.File] = lines
+			return lines[strings.ToLower(typ.Name)]
+		}
+		declarations[member.Range.Start.Line] = struct{}{}
+	}
+	return apexcov.SavedLineListBytes(declarations)
+}
+
 func compileProjectMethods(index typesys.Index, caches ...*sourceCache) map[string]vm.Method {
 	return compileProjectMethodsWhere(index, nil, caches...)
 }
@@ -705,9 +733,84 @@ func applyProjectDataRelationshipReferences(org *storage.OrgState, p project.Pro
 }
 
 // ApplyProjectProfileMetadata installs the profile records and record type
-// defaults used by project-backed CLI, server and debugger orgs.
-func ApplyProjectProfileMetadata(org *storage.OrgState, p project.Project) error {
-	return applyProjectProfileMetadata(org, p, make(map[string]permissionSetMetadataCacheEntry), p.ReadFile)
+// defaults used by project-backed CLI, server and debugger orgs, after
+// checking PersonAccount references in both profiles and permission sets.
+func ApplyProjectProfileMetadata(org *storage.OrgState, p project.Project, objects []schema.Object) error {
+	cache := make(map[string]permissionSetMetadataCacheEntry)
+	if org != nil {
+		if err := validateProjectPersonRecordTypes(org, p, objects, org.HasFeature("PersonAccounts"), p.ReadFile, cache); err != nil {
+			return err
+		}
+	}
+	return applyProjectProfileMetadata(org, p, cache, p.ReadFile)
+}
+
+// Check the declared identities before profiles, permission sets or Apex source
+// references can synthesize record types in the runtime schema.
+func validateProjectPersonRecordTypes(org *storage.OrgState, p project.Project, objects []schema.Object, personAccountsEnabled bool, readFile func(string) ([]byte, error), cache map[string]permissionSetMetadataCacheEntry) error {
+	if len(p.ProfileFiles) == 0 && len(p.PermissionSetFiles) == 0 {
+		return nil
+	}
+	identities := make(map[string]bool)
+	addIdentity := func(developer, namespace string) {
+		developer = strings.ToLower(strings.TrimSpace(developer))
+		if namespace == "" || strings.Contains(developer, "__") {
+			identities[developer] = true
+			return
+		}
+		identities[strings.ToLower(namespace)+"__"+developer] = true
+		if strings.EqualFold(namespace, p.Namespace) {
+			identities[developer] = true
+		}
+	}
+	if personAccountsEnabled {
+		identities["personaccount"] = true
+	}
+	// The declarations retain the namespaces that describe merges can collapse.
+	for _, object := range objects {
+		if !strings.EqualFold(object.Name, "PersonAccount") {
+			continue
+		}
+		for _, rt := range object.RecordTypes {
+			namespace := ""
+			if rt.Namespace != nil {
+				namespace = *rt.Namespace
+			}
+			addIdentity(rt.DeveloperName, namespace)
+		}
+	}
+	for _, rt := range org.Objects["Account"].Definition.RecordTypes {
+		if rt.PersonAccount {
+			addIdentity(rt.DeveloperName, rt.Namespace)
+		}
+	}
+	for _, file := range slices.Concat(p.ProfileFiles, p.PermissionSetFiles) {
+		metadata, ok := readPermissionSetMetadata(readFile, file, cache)
+		if !ok {
+			continue
+		}
+		for _, visibility := range metadata.RecordTypeVisibilities {
+			reference := strings.TrimSpace(visibility.RecordType)
+			object, developer, ok := strings.Cut(reference, ".")
+			if !ok || !visibility.Visible || !strings.EqualFold(object, "PersonAccount") {
+				continue
+			}
+			name := namespaceremap.ApplyMetadataName(p.NamespaceRemaps, strings.TrimSpace(developer))
+			if !identities[strings.ToLower(name)] {
+				return &PersonRecordTypeReferenceError{reference: reference}
+			}
+		}
+	}
+	return nil
+}
+
+// PersonRecordTypeReferenceError reports a rejected PersonAccount metadata reference.
+type PersonRecordTypeReferenceError struct {
+	reference string
+}
+
+func (e *PersonRecordTypeReferenceError) Error() string {
+	return fmt.Sprintf("In field: recordType - no RecordType named %s found", e.reference)
 }
 
 func applyProjectProfileMetadata(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry, readFile func(string) ([]byte, error)) error {
@@ -1274,7 +1377,9 @@ func projectProfileLicenseID(org *storage.OrgState, name string) (storage.ID, bo
 // ApplyProjectPermissionSets seeds explicitly declared permission metadata
 // without creating users or assigning permissions based on metadata names.
 func ApplyProjectPermissionSets(org *storage.OrgState, p project.Project) {
-	seedProjectPermissionSetRecords(org, p, make(map[string]permissionSetMetadataCacheEntry), false, p.ReadFile)
+	cache := make(map[string]permissionSetMetadataCacheEntry)
+	seedProjectPermissionSetRecords(org, p, cache, false, p.ReadFile)
+	applyManagedDependencyPermissionSetRecords(org, p, cache, p.ReadFile)
 }
 
 func applyProjectPermissionSetRecords(org *storage.OrgState, p project.Project, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry, readers ...func(string) ([]byte, error)) {
@@ -1312,7 +1417,7 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 		if name == "" {
 			continue
 		}
-		id, exists := recordFieldID(state, "Name", name)
+		id, exists := permissionSetID(state, name, "")
 		if !exists {
 			nextID, err := generator.Next("PermissionSet")
 			if err != nil {
@@ -1351,25 +1456,7 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 		state.PutRecord(id, record)
 		metadata, metadataOK := readPermissionSetMetadata(readMetadata, file, permissionSetMetadataCache)
 		if metadataOK {
-			var visible []string
-			for _, visibility := range metadata.RecordTypeVisibilities {
-				object, index, ok := projectPermissionSetRecordType(org, p, visibility)
-				if ok && index >= 0 {
-					id := org.Objects[object].Definition.RecordTypes[index].ID
-					if id != "" {
-						visible = append(visible, string(storage.IDIdentityKey(id)))
-					}
-				}
-			}
-			key := storage.PermissionSetRecordTypeGrantKey(id)
-			if len(visible) > 0 {
-				if setMetadata == nil {
-					setMetadata = make(map[string]string)
-				}
-				setMetadata[key] = strings.Join(visible, " ")
-			} else {
-				delete(setMetadata, key)
-			}
+			setMetadata = seedPermissionSetRecordTypeGrants(setMetadata, org, p, "", id, metadata.RecordTypeVisibilities)
 			if p.Namespace == "" {
 				applyProjectSecurityEntityGrants(org, p, id, metadata, &generator)
 			}
@@ -1407,9 +1494,9 @@ func seedProjectPermissionSetRecords(org *storage.OrgState, p project.Project, p
 // metadata: Name stays unprefixed and NamespacePrefix carries the namespace
 // (native rows, api62/api67, permission_set_dependency fixture). Each set also
 // grants its package's custom permissions (SetupEntityAccess), resolved within
-// the package's own namespace. Object, field and user permissions are not
-// applied: the dependency's metadata names are package-local.
-func applyManagedDependencyPermissionSetRecords(org *storage.OrgState, p project.Project, cache map[string]permissionSetMetadataCacheEntry) {
+// the package's own namespace. Object, field and record type grants use the
+// installed identities of package-local metadata names.
+func applyManagedDependencyPermissionSetRecords(org *storage.OrgState, p project.Project, cache map[string]permissionSetMetadataCacheEntry, readMetadata func(string) ([]byte, error)) {
 	if org == nil {
 		return
 	}
@@ -1426,7 +1513,7 @@ func applyManagedDependencyPermissionSetRecords(org *storage.OrgState, p project
 				namespace = strings.TrimSpace(dep.Project.Namespace)
 			}
 			if namespace != "" {
-				seedDependencyPermissionSets(org, *dep.Project, namespace, cache)
+				seedDependencyPermissionSets(org, *dep.Project, namespace, cache, readMetadata)
 			}
 			walk(dep.Project.ManagedPackageDependencies)
 		}
@@ -1434,7 +1521,7 @@ func applyManagedDependencyPermissionSetRecords(org *storage.OrgState, p project
 	walk(p.ManagedPackageDependencies)
 }
 
-func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, namespace string, cache map[string]permissionSetMetadataCacheEntry) {
+func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, namespace string, cache map[string]permissionSetMetadataCacheEntry, readMetadata func(string) ([]byte, error)) {
 	if len(dep.PermissionSetFiles) == 0 {
 		return
 	}
@@ -1452,6 +1539,12 @@ func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, na
 	}
 	generator := storage.NewStandardIDGenerator()
 	generator.Sequences = org.IDSequences
+	setMetadata := maps.Clone(state.Definition.Metadata)
+	objectPermissionKeys := objectPermissionRecordKeys(org.Objects["ObjectPermissions"])
+	fieldPermissionKeys := fieldPermissionRecordKeys(org.Objects["FieldPermissions"])
+	installedName := func(name string) string {
+		return storage.NamespaceTokenName(namespace, namespaceremap.ApplyMetadataName(dep.NamespaceRemaps, strings.TrimSpace(name)))
+	}
 	type pendingGrant struct {
 		id     storage.ID
 		grants []storage.Value
@@ -1462,22 +1555,16 @@ func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, na
 		if name == "" {
 			continue
 		}
-		exists := false
-		for _, record := range state.Records {
-			if strings.EqualFold(record.Fields["Name"].String, name) && strings.EqualFold(record.Fields["NamespacePrefix"].String, namespace) {
-				exists = true
-				break
-			}
-		}
-		if exists {
+		if _, exists := permissionSetID(state, name, namespace); exists {
 			continue
 		}
 		id, err := generator.Next("PermissionSet")
 		if err != nil {
 			continue
 		}
+		metadata, ok := readPermissionSetMetadata(readMetadata, file, cache)
 		label := strings.ReplaceAll(name, "_", " ")
-		if metadata, ok := readPermissionSetMetadata(dep.ReadFile, file, cache); ok && strings.TrimSpace(metadata.Label) != "" {
+		if ok && strings.TrimSpace(metadata.Label) != "" {
 			label = strings.TrimSpace(metadata.Label)
 		}
 		fields := map[string]storage.Value{
@@ -1487,7 +1574,9 @@ func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, na
 			"Type":             storage.StringValue("Regular"),
 			"IsOwnedByProfile": storage.BooleanValue(false),
 		}
-		if metadata, ok := readPermissionSetMetadata(dep.ReadFile, file, cache); ok {
+		if ok {
+			setMetadata = seedPermissionSetRecordTypeGrants(setMetadata, org, dep, namespace, id, metadata.RecordTypeVisibilities)
+			applyPermissionSetObjectFieldGrants(org, metadata, string(id), &generator, objectPermissionKeys, fieldPermissionKeys, installedName)
 			if grants := permissionSetCustomPermissionValues(metadata); len(grants) > 0 {
 				fields["CustomPermissions"] = storage.ListValue(grants...)
 				pendingGrants = append(pendingGrants, pendingGrant{id, grants})
@@ -1495,6 +1584,7 @@ func seedDependencyPermissionSets(org *storage.OrgState, dep project.Project, na
 		}
 		state.PutRecord(id, storage.Record{ID: id, Object: "PermissionSet", Fields: fields})
 	}
+	state.Definition.Metadata = setMetadata
 	org.Objects["PermissionSet"] = state
 	for _, grant := range pendingGrants {
 		applyCustomPermissionGrantsInNamespace(org, grant.id, grant.grants, namespace, &generator)
@@ -1597,14 +1687,7 @@ func ensureProjectGuestUser(org *storage.OrgState) (storage.ID, bool) {
 	return id, true
 }
 
-func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, error), org *storage.OrgState, file, parentID string, generator *storage.IDGenerator, objectPermissionKeys map[string]bool, fieldPermissionKeys map[string]bool, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry) {
-	if org == nil || strings.TrimSpace(parentID) == "" || generator == nil {
-		return
-	}
-	metadata, ok := readPermissionSetMetadata(read, file, permissionSetMetadataCache)
-	if !ok {
-		return
-	}
+func applyPermissionSetObjectFieldGrants(org *storage.OrgState, metadata permissionSetMetadata, parentID string, generator *storage.IDGenerator, objectPermissionKeys, fieldPermissionKeys map[string]bool, metadataName func(string) string) {
 	storage.EnsureStandardObject(org, "ObjectPermissions")
 	storage.EnsureStandardObject(org, "FieldPermissions")
 	objectState := org.Objects["ObjectPermissions"]
@@ -1617,6 +1700,9 @@ func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, err
 	}
 	for _, permission := range metadata.ObjectPermission {
 		objectName := strings.TrimSpace(permission.Object)
+		if metadataName != nil {
+			objectName = metadataName(objectName)
+		}
 		key := objectPermissionRecordKey(parentID, objectName)
 		if key == "" || objectPermissionKeys[key] {
 			continue
@@ -1644,12 +1730,17 @@ func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, err
 	}
 	for _, permission := range metadata.FieldPermissions {
 		fieldName := strings.TrimSpace(permission.Field)
-		if fieldName == "" {
+		objectName := fieldPermissionObjectName(fieldName)
+		if objectName == "" {
 			continue
 		}
-		objectName := fieldPermissionObjectName(fieldName)
+		if metadataName != nil {
+			field := fieldName[len(objectName)+1:]
+			objectName = metadataName(objectName)
+			fieldName = objectName + "." + metadataName(field)
+		}
 		key := fieldPermissionRecordKey(parentID, objectName, fieldName)
-		if objectName == "" || fieldPermissionKeys[key] {
+		if fieldPermissionKeys[key] {
 			continue
 		}
 		ensurePermissionReferencedObjectField(org, objectName, fieldName)
@@ -1670,6 +1761,19 @@ func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, err
 		})
 		fieldPermissionKeys[key] = true
 	}
+	org.Objects["ObjectPermissions"] = objectState
+	org.Objects["FieldPermissions"] = fieldState
+}
+
+func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, error), org *storage.OrgState, file, parentID string, generator *storage.IDGenerator, objectPermissionKeys map[string]bool, fieldPermissionKeys map[string]bool, permissionSetMetadataCache map[string]permissionSetMetadataCacheEntry) {
+	if org == nil || strings.TrimSpace(parentID) == "" || generator == nil {
+		return
+	}
+	metadata, ok := readPermissionSetMetadata(read, file, permissionSetMetadataCache)
+	if !ok {
+		return
+	}
+	applyPermissionSetObjectFieldGrants(org, metadata, parentID, generator, objectPermissionKeys, fieldPermissionKeys, nil)
 	for _, visibility := range metadata.RecordTypeVisibilities {
 		if !visibility.Visible {
 			continue
@@ -1708,9 +1812,8 @@ func applyProjectPermissionSetMetadataPermissions(read func(string) ([]byte, err
 		})
 		org.Objects[canonicalObject] = state
 	}
-	org.Objects["ObjectPermissions"] = objectState
-	org.Objects["FieldPermissions"] = fieldState
 }
+
 func applyProjectPermissionSetGroupRecords(org *storage.OrgState, p project.Project, readFile func(string) ([]byte, error)) {
 	if org == nil || len(p.PermissionSetGroupFiles) == 0 {
 		return
@@ -1918,7 +2021,7 @@ func PermissionSetsWithRecordTypeGrants(org *storage.OrgState, p project.Project
 	var setsByObject map[string]map[string]bool
 	for _, file := range p.PermissionSetFiles {
 		name := metadataNameFromPath(file, ".permissionset-meta.xml", ".permissionset")
-		id, ok := recordFieldID(org.Objects["PermissionSet"], "Name", name)
+		id, ok := permissionSetID(org.Objects["PermissionSet"], name, "")
 		if !ok {
 			continue
 		}
@@ -1973,7 +2076,7 @@ func ApplyExecPermissionSetRecordTypes(org, projectOrg *storage.OrgState, p proj
 	var files []string
 	for _, file := range p.PermissionSetFiles {
 		name := metadataNameFromPath(file, ".permissionset-meta.xml", ".permissionset")
-		if id, ok := recordFieldID(sets, "Name", name); ok && assigned[id] {
+		if id, ok := permissionSetID(sets, name, ""); ok && assigned[id] {
 			files = append(files, file)
 		}
 	}
@@ -2038,7 +2141,7 @@ func applyPermissionSetRecordTypes(org *storage.OrgState, p project.Project, fil
 			continue
 		}
 		for _, visibility := range set.RecordTypeVisibilities {
-			canonical, i, ok := projectPermissionSetRecordType(org, p, visibility)
+			canonical, i, ok := projectPermissionSetRecordType(org, p, "", visibility)
 			if !ok {
 				continue
 			}
@@ -2083,16 +2186,42 @@ func applyPermissionSetRecordTypes(org *storage.OrgState, p project.Project, fil
 	return original
 }
 
-func projectPermissionSetRecordType(org *storage.OrgState, p project.Project, visibility profileRecordTypeVisibilityXML) (string, int, bool) {
+func seedPermissionSetRecordTypeGrants(metadata map[string]string, org *storage.OrgState, p project.Project, namespace string, setID storage.ID, visibilities []profileRecordTypeVisibilityXML) map[string]string {
+	var visible []string
+	for _, visibility := range visibilities {
+		object, index, ok := projectPermissionSetRecordType(org, p, namespace, visibility)
+		if ok && index >= 0 {
+			if id := org.Objects[object].Definition.RecordTypes[index].ID; id != "" {
+				visible = append(visible, string(storage.IDIdentityKey(id)))
+			}
+		}
+	}
+	key := storage.PermissionSetRecordTypeGrantKey(setID)
+	if len(visible) == 0 {
+		delete(metadata, key)
+		return metadata
+	}
+	if metadata == nil {
+		metadata = make(map[string]string)
+	}
+	metadata[key] = strings.Join(visible, " ")
+	return metadata
+}
+
+func projectPermissionSetRecordType(org *storage.OrgState, p project.Project, namespace string, visibility profileRecordTypeVisibilityXML) (string, int, bool) {
 	object, developer, ok := strings.Cut(strings.TrimSpace(visibility.RecordType), ".")
 	if !ok || !visibility.Visible {
 		return "", -1, false
 	}
-	canonical, ok := profileRecordTypeObjectName(*org, namespaceremap.ApplyMetadataName(p.NamespaceRemaps, object))
+	object = namespaceremap.ApplyMetadataName(p.NamespaceRemaps, object)
+	canonical, ok := profileRecordTypeObjectName(*org, storage.NamespaceTokenName(namespace, object))
 	if !ok {
 		return "", -1, false
 	}
 	developer = namespaceremap.ApplyMetadataName(p.NamespaceRemaps, strings.TrimSpace(developer))
+	if namespace != "" && stripRecordTypeNamespaceToken(developer) == developer {
+		developer = namespace + "__" + developer
+	}
 	return canonical, permissionSetRecordTypeIndex(org.Objects[canonical].Definition.RecordTypes, developer), true
 }
 

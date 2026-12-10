@@ -20,7 +20,7 @@ func TestPrivateCrossScopeNeighborsNativeConformance(t *testing.T) {
 	r := csv.NewReader(f)
 	r.Comma = '\t'
 	rows, err := r.ReadAll()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 1+19*4 {
 		t.Fatalf("invalid native matrix: %v", err)
 	}
 	for _, row := range rows[1:] {

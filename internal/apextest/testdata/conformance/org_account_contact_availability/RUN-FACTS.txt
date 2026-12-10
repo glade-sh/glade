@@ -1,0 +1,10 @@
+Salesforce Developer scratch org in the plain phase. The retained
+ObjectAvailabilityProbe and ObjectAvailabilityProbeTest source was deployed
+under distinct names at each source API. The anonymous probe called the
+corresponding class through the matching Apex SOAP API version. The capture
+test method ran through @IsTest with matching ApexClass API metadata. The
+OBSERVED debug and assertion payloads supply the observation column.
+
+This sweep captured plain anonymous and isTest at 50.0 through 61.0, 63.0 through
+66.0, and 68.0. The contacts_on phase requires the ContactsToMultipleAccounts
+scratch feature.

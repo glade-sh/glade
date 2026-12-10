@@ -12,3 +12,7 @@ units records the returned string as decimal UTF-16 code units. exception
 records the caught Apex exception type. Each operation used a new Matcher.
 Both scratch deletions succeeded. After each deletion, sf org list confirmed
 the created org was absent. The final list was checked against both orgs.
+
+A December 7, 2026 Developer scratch org supplied APIs 50.0–59.0,
+61.0–63.0, and 65.0–67.0 by the same anonymous route and observe.apex source.
+Each execution logged all 116 cases in case-table order.

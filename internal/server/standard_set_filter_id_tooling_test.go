@@ -8,8 +8,6 @@ import (
 	"os"
 	"strings"
 	"testing"
-
-	"github.com/glade-sh/glade/internal/storage"
 )
 
 // Native Tooling executeAnonymous reports the caller-list constructor fault by
@@ -22,6 +20,7 @@ func TestToolingStandardSetCallerListPlatformFault(t *testing.T) {
 	}
 	handler := newEmptyCompileResultsServer(t)
 	count := 0
+	baseCount := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[1:] {
 		cols := strings.Split(line, "\t")
 		id, api, route, outcome := cols[0], cols[1], cols[2], cols[5]
@@ -29,11 +28,13 @@ func TestToolingStandardSetCallerListPlatformFault(t *testing.T) {
 		if !ok || route != "anonymous" {
 			continue
 		}
-		// The local REST surface serves a narrower API range than Apex compilation.
-		if _, err := storage.ResolveRESTAPIVersion(api); err != nil {
-			continue
+		if !nativeExecuteAnonymousVersion(api) {
+			t.Fatalf("native platform fault row %s requires Tooling executeAnonymous API %s", id, api)
 		}
 		count++
+		if api == "67.0" || api == "68.0" {
+			baseCount++
+		}
 		t.Run(id, func(t *testing.T) {
 			source, err := os.ReadFile(dir + strings.Split(id, "_")[1] + ".apex")
 			if err != nil {
@@ -51,7 +52,7 @@ func TestToolingStandardSetCallerListPlatformFault(t *testing.T) {
 			}
 		})
 	}
-	if count != 6 {
-		t.Fatalf("replayed %d platform fault rows, want 6", count)
+	if baseCount != 6 || count != 70 {
+		t.Fatalf("replayed %d original and %d total platform fault rows, want 6 and 70", baseCount, count)
 	}
 }

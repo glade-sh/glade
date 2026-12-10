@@ -138,7 +138,7 @@ func TestAbsentOrgWideEmailExtraNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range absentOrgWideEmailAPIs {
 		for _, pair := range [][2]string{{"template", "anonymous"}, {"template", "istest"}, {"queue", "queue_anonymous"}, {"queue", "queue_istest"}} {
 			key := pair[0] + "/" + api + "/" + pair[1]
 			if !seen[key] {

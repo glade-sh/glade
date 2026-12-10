@@ -21,6 +21,22 @@ func TestSQLiteRecordDigestCoversPersistedFields(t *testing.T) {
 	checkSQLiteDigestFields(t, ClearedReference{}, func(reference ClearedReference) Record {
 		return Record{ClearedReferences: map[string]ClearedReference{"Field": reference}}
 	})
+	checkSQLiteDigestFields(t, FeedItemBodySegment{}, func(segment FeedItemBodySegment) Record {
+		return Record{FeedItemBodySegments: []FeedItemBodySegment{segment}}
+	})
+}
+
+func TestSQLiteRecordDigestPreservesFeedItemBodySegmentOrder(t *testing.T) {
+	record := Record{FeedItemBodySegments: []FeedItemBodySegment{
+		{Text: "Hello "},
+		{UserID: "005000000000001AAA"},
+	}}
+	hasher := sqliteRecordHasher{seed: sqliteRecordDigestSeeds[0]}
+	before := hasher.record(record, 0)
+	record.FeedItemBodySegments[0], record.FeedItemBodySegments[1] = record.FeedItemBodySegments[1], record.FeedItemBodySegments[0]
+	if hasher.record(record, 0) == before {
+		t.Fatal("reordering body segments did not invalidate the digest")
+	}
 }
 
 func checkSQLiteDigestFields[V any](t *testing.T, original V, record func(V) Record) {

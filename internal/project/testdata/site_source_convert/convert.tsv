@@ -1,0 +1,111 @@
+case	api	package_root	files	conversion	custom_sites	forceignore
+doc_direct	62.0	force-app	force-app/main/default/documents/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+doc_direct	67.0	force-app	force-app/main/default/documents/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+doc_under_sites_deep	62.0	force-app	force-app/main/default/documents/sites/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+doc_under_sites_deep	67.0	force-app	force-app/main/default/documents/sites/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+legacy_site_in_sites_sr	62.0	force-app	force-app/main/default/sites/staticresources/Demo.site	converted	-	-
+legacy_site_in_sites_sr	67.0	force-app	force-app/main/default/sites/staticresources/Demo.site	converted	-	-
+old_Documents_feature	62.0	force-app	force-app/Documents/main/default/sites/Demo.site-meta.xml	converted	Demo	-
+old_Documents_feature	67.0	force-app	force-app/Documents/main/default/sites/Demo.site-meta.xml	converted	Demo	-
+old_StaticResources_feature	62.0	force-app	force-app/StaticResources/main/default/sites/Demo.site-meta.xml	converted	Demo	-
+old_StaticResources_feature	67.0	force-app	force-app/StaticResources/main/default/sites/Demo.site-meta.xml	converted	Demo	-
+old_doc_payload	62.0	force-app	force-app/documents/Maps/Campus.site	converted	-	-
+old_doc_payload	67.0	force-app	force-app/documents/Maps/Campus.site	converted	-	-
+old_doc_payload_meta	62.0	force-app	force-app/documents/Maps/Campus.site-meta.xml	error:ExpectedSourceFilesError	-	-
+old_doc_payload_meta	67.0	force-app	force-app/documents/Maps/Campus.site-meta.xml	error:ExpectedSourceFilesError	-	-
+old_sr_payload	62.0	force-app	force-app/staticresources/ReviewBundle/sites/Demo.site-meta.xml	error:Error_parsing_xmlError	-	-
+old_sr_payload	67.0	force-app	force-app/staticresources/ReviewBundle/sites/Demo.site-meta.xml	error:Error_parsing_xmlError	-	-
+p1_sites_staticresources	62.0	force-app	force-app/main/default/sites/staticresources/SyntheticRoot.site-meta.xml	converted	SyntheticRoot	-
+p1_sites_staticresources	67.0	force-app	force-app/main/default/sites/staticresources/SyntheticRoot.site-meta.xml	converted	SyntheticRoot	-
+p2_sites_documents	62.0	force-app	force-app/main/default/sites/documents/SyntheticRoot.site-meta.xml	converted	SyntheticRoot	-
+p2_sites_documents	67.0	force-app	force-app/main/default/sites/documents/SyntheticRoot.site-meta.xml	converted	SyntheticRoot	-
+p3_root_assets_documents	62.0	assets/documents	assets/documents/Maps/Campus.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_documents	67.0	assets/documents	assets/documents/Maps/Campus.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_documents_direct	62.0	assets/documents	assets/documents/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_documents_direct	67.0	assets/documents	assets/documents/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_documents_sites	62.0	assets/documents	assets/documents/sites/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_documents_sites	67.0	assets/documents	assets/documents/sites/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_staticresources	62.0	assets/staticresources	assets/staticresources/ReviewBundle/sites/Demo.site-meta.xml	error:Error_parsing_xmlError	-	-
+p3_root_assets_staticresources	67.0	assets/staticresources	assets/staticresources/ReviewBundle/sites/Demo.site-meta.xml	error:Error_parsing_xmlError	-	-
+p3_root_assets_staticresources_direct	62.0	assets/staticresources	assets/staticresources/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+p3_root_assets_staticresources_direct	67.0	assets/staticresources	assets/staticresources/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+plain_sites	62.0	force-app	force-app/main/default/sites/Demo.site-meta.xml	converted	Demo	-
+plain_sites	67.0	force-app	force-app/main/default/sites/Demo.site-meta.xml	converted	Demo	-
+reports_site	62.0	force-app	force-app/main/default/sites/reports/Demo.site-meta.xml	converted	Demo	-
+reports_site	67.0	force-app	force-app/main/default/sites/reports/Demo.site-meta.xml	converted	Demo	-
+sr_direct	62.0	force-app	force-app/main/default/staticresources/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sr_direct	67.0	force-app	force-app/main/default/staticresources/Demo.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sr_under_sites_deep	62.0	force-app	force-app/main/default/staticresources/sites/Demo.site-meta.xml	error:Error_parsing_xmlError	-	-
+sr_under_sites_deep	67.0	force-app	force-app/main/default/staticresources/sites/Demo.site-meta.xml	error:Error_parsing_xmlError	-	-
+lwc_sites	62.0	force-app	force-app/main/default/lwc/sites/A.site-meta.xml	converted	-	-
+lwc_sites	67.0	force-app	force-app/main/default/lwc/sites/A.site-meta.xml	converted	-	-
+no_sites_dir	62.0	force-app	force-app/main/default/other/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+no_sites_dir	67.0	force-app	force-app/main/default/other/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+root_sites_documents	62.0	sites/documents	sites/documents/A.site-meta.xml	converted	A	-
+root_sites_documents	67.0	sites/documents	sites/documents/A.site-meta.xml	converted	A	-
+sdc_sites	62.0	force-app	force-app/main/default/siteDotComSites/sites/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sdc_sites	67.0	force-app	force-app/main/default/siteDotComSites/sites/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sites_aura	62.0	force-app	force-app/main/default/sites/aura/A.site-meta.xml	converted	-	-
+sites_aura	67.0	force-app	force-app/main/default/sites/aura/A.site-meta.xml	converted	-	-
+sites_documents_folder	62.0	force-app	force-app/main/default/sites/documents/Maps/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sites_documents_folder	67.0	force-app	force-app/main/default/sites/documents/Maps/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sites_lwc	62.0	force-app	force-app/main/default/sites/lwc/A.site-meta.xml	converted	-	-
+sites_lwc	67.0	force-app	force-app/main/default/sites/lwc/A.site-meta.xml	converted	-	-
+sites_objects	62.0	force-app	force-app/main/default/sites/objects/A.site-meta.xml	converted	A	-
+sites_objects	67.0	force-app	force-app/main/default/sites/objects/A.site-meta.xml	converted	A	-
+sites_sdc	62.0	force-app	force-app/main/default/sites/siteDotComSites/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sites_sdc	67.0	force-app	force-app/main/default/sites/siteDotComSites/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sites_sr_plus_sibling	62.0	force-app	force-app/main/default/sites/C.site-meta.xml force-app/main/default/sites/staticresources/A.site-meta.xml	converted	A,C	-
+sites_sr_plus_sibling	67.0	force-app	force-app/main/default/sites/C.site-meta.xml force-app/main/default/sites/staticresources/A.site-meta.xml	converted	A,C	-
+sites_sub	62.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml	converted	A	-
+sites_sub	67.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml	converted	A	-
+sites_sub_two	62.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml force-app/main/default/sites/sub/B.site-meta.xml force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	A	-
+sites_sub_two	67.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml force-app/main/default/sites/sub/B.site-meta.xml force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	A	-
+sr_sites_file	62.0	force-app	force-app/main/default/sites/B.site-meta.xml force-app/main/default/staticresources/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+sr_sites_file	67.0	force-app	force-app/main/default/sites/B.site-meta.xml force-app/main/default/staticresources/A.site-meta.xml	error:ExpectedSourceFilesError	-	-
+two_in_sites_sr	62.0	force-app	force-app/main/default/sites/staticresources/A.site-meta.xml force-app/main/default/sites/staticresources/B.site-meta.xml	converted	A	-
+two_in_sites_sr	67.0	force-app	force-app/main/default/sites/staticresources/A.site-meta.xml force-app/main/default/sites/staticresources/B.site-meta.xml	converted	A	-
+two_plain	62.0	force-app	force-app/main/default/sites/A.site-meta.xml force-app/main/default/sites/B.site-meta.xml	converted	A,B	-
+two_plain	67.0	force-app	force-app/main/default/sites/A.site-meta.xml force-app/main/default/sites/B.site-meta.xml	converted	A,B	-
+legacy_plain	62.0	force-app	force-app/main/default/sites/Demo.site	converted	Demo	-
+legacy_plain	67.0	force-app	force-app/main/default/sites/Demo.site	converted	Demo	-
+many	62.0	force-app	force-app/main/default/sites/sub/9nine.site-meta.xml force-app/main/default/sites/sub/Alpha.site-meta.xml force-app/main/default/sites/sub/Bravo.site-meta.xml force-app/main/default/sites/sub/Echo.site-meta.xml force-app/main/default/sites/sub/Kilo.site-meta.xml force-app/main/default/sites/sub/Mid.site-meta.xml force-app/main/default/sites/sub/Qux.site-meta.xml force-app/main/default/sites/sub/Zed.site-meta.xml force-app/main/default/sites/sub/beta.site-meta.xml force-app/main/default/sites/sub/delta.site-meta.xml	converted	9nine	-
+many	67.0	force-app	force-app/main/default/sites/sub/9nine.site-meta.xml force-app/main/default/sites/sub/Alpha.site-meta.xml force-app/main/default/sites/sub/Bravo.site-meta.xml force-app/main/default/sites/sub/Echo.site-meta.xml force-app/main/default/sites/sub/Kilo.site-meta.xml force-app/main/default/sites/sub/Mid.site-meta.xml force-app/main/default/sites/sub/Qux.site-meta.xml force-app/main/default/sites/sub/Zed.site-meta.xml force-app/main/default/sites/sub/beta.site-meta.xml force-app/main/default/sites/sub/delta.site-meta.xml	converted	9nine	-
+sites_emailservices	62.0	force-app	force-app/main/default/sites/emailservices/A.site-meta.xml	error:TypeInferenceError	-	-
+sites_emailservices	67.0	force-app	force-app/main/default/sites/emailservices/A.site-meta.xml	error:TypeInferenceError	-	-
+sites_sub_sites	62.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml force-app/main/default/sites/sub/sites/B.site-meta.xml	converted	A	-
+sites_sub_sites	67.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml force-app/main/default/sites/sub/sites/B.site-meta.xml	converted	A	-
+sites_then_sub_sibling	62.0	force-app	force-app/main/default/sites/A.site-meta.xml force-app/main/default/sites/sub/B.site-meta.xml	converted	A,B	-
+sites_then_sub_sibling	67.0	force-app	force-app/main/default/sites/A.site-meta.xml force-app/main/default/sites/sub/B.site-meta.xml	converted	A,B	-
+sr_nested_sr	62.0	force-app	force-app/main/default/staticresources/Bundle/staticresources/sites/A.site-meta.xml	error:Error_parsing_xmlError	-	-
+sr_nested_sr	67.0	force-app	force-app/main/default/staticresources/Bundle/staticresources/sites/A.site-meta.xml	error:Error_parsing_xmlError	-	-
+sub_then_deeper	62.0	force-app	force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	C	-
+sub_then_deeper	67.0	force-app	force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	C	-
+website_dir	62.0	force-app	force-app/main/default/sites/website/A.site-meta.xml	converted	-	-
+website_dir	67.0	force-app	force-app/main/default/sites/website/A.site-meta.xml	converted	-	-
+hidden_sub_comment	62.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	Real	# local notes\n
+hidden_sub_comment	67.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	Real	# local notes\n
+hidden_sub_none	62.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	.Draft	-
+hidden_sub_none	67.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	.Draft	-
+hidden_sites_none	62.0	force-app	force-app/main/default/sites/.Draft.site-meta.xml force-app/main/default/sites/Real.site-meta.xml	converted	.Draft,Real	-
+hidden_sites_none	67.0	force-app	force-app/main/default/sites/.Draft.site-meta.xml force-app/main/default/sites/Real.site-meta.xml	converted	.Draft,Real	-
+hidden_sites_comment	62.0	force-app	force-app/main/default/sites/.Draft.site-meta.xml force-app/main/default/sites/Real.site-meta.xml	converted	Real	# local notes\n
+hidden_sites_comment	67.0	force-app	force-app/main/default/sites/.Draft.site-meta.xml force-app/main/default/sites/Real.site-meta.xml	converted	Real	# local notes\n
+hidden_bare_none	62.0	force-app	force-app/main/default/sites/.Old.site	converted	.Old	-
+hidden_bare_none	67.0	force-app	force-app/main/default/sites/.Old.site	converted	.Old	-
+hidden_sub_negated	62.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	.Draft	!**/.*\n
+hidden_sub_negated	67.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	.Draft	!**/.*\n
+hidden_sub_named	62.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	.Draft	!.Draft.site-meta.xml\n
+hidden_sub_named	67.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/Real.site-meta.xml	converted	.Draft	!.Draft.site-meta.xml\n
+hidden_dir_none	62.0	force-app	force-app/main/default/sites/.stash/A.site-meta.xml	converted	A	-
+hidden_dir_none	67.0	force-app	force-app/main/default/sites/.stash/A.site-meta.xml	converted	A	-
+hidden_dir_comment	62.0	force-app	force-app/main/default/sites/.stash/A.site-meta.xml	converted	-	# local notes\n
+hidden_dir_comment	67.0	force-app	force-app/main/default/sites/.stash/A.site-meta.xml	converted	-	# local notes\n
+hidden_parent_none	62.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	.Draft	-
+hidden_parent_none	67.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	.Draft	-
+hidden_parent_comment	62.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	C	# local notes\n
+hidden_parent_comment	67.0	force-app	force-app/main/default/sites/sub/.Draft.site-meta.xml force-app/main/default/sites/sub/deeper/C.site-meta.xml	converted	C	# local notes\n
+hidden_only_none	62.0	force-app	force-app/main/default/sites/.Draft.site-meta.xml	converted	.Draft	-
+hidden_only_none	67.0	force-app	force-app/main/default/sites/.Draft.site-meta.xml	converted	.Draft	-
+dup_comment	62.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml.dup force-app/main/default/sites/sub/Real.site-meta.xml	converted	Real	# local notes\n
+dup_comment	67.0	force-app	force-app/main/default/sites/sub/A.site-meta.xml.dup force-app/main/default/sites/sub/Real.site-meta.xml	converted	Real	# local notes\n

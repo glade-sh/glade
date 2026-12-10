@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestHierarchyQueryOverloadsDirectVMNativeRoutes(t *testing.T) {
@@ -25,7 +26,7 @@ func TestHierarchyQueryOverloadsDirectVMNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 {
+	if len(rows) != 1+3*len(testutil.ApexCaptureAPIs()) {
 		t.Fatal("incomplete native overload matrix")
 	}
 	routes := []struct{ name, source string }{

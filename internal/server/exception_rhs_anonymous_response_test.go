@@ -103,18 +103,20 @@ func TestExceptionRHSAnonymousResponse(t *testing.T) {
 					if err := xml.EscapeText(&escaped, []byte(strings.ReplaceAll(string(code), "FrameProbe", name))); err != nil {
 						t.Fatal(err)
 					}
-					soapBody := soapEnvelope("<apex:executeAnonymous><apex:String>" + escaped.String() + "</apex:String></apex:executeAnonymous>")
+					operation := "<apex:executeAnonymous><apex:String>" + escaped.String() + "</apex:String></apex:executeAnonymous>"
+					path := "/services/Soap/s/" + api + "/example"
 					soap := httptest.NewRecorder()
-					srv.ServeHTTP(soap, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/example", strings.NewReader(soapBody)))
+					srv.ServeHTTP(soap, httptest.NewRequest(http.MethodPost, path, strings.NewReader(soapEnvelope(operation))))
 					if api == "62.0" {
 						if soap.Code != http.StatusInternalServerError || !strings.Contains(soap.Body.String(), "<faultcode>sf:INVALID_VERSION</faultcode>") || !strings.Contains(soap.Body.String(), "<faultstring>unsupported API version 62.0</faultstring>") {
 							t.Errorf("unsupported SOAP endpoint: %d %s", soap.Code, soap.Body.String())
 						}
-					} else {
-						soapResult := decodeSOAPResult(t, soap.Body.String())
-						if soap.Code != http.StatusOK || soapResult["compiled"] != "true" || soapResult["success"] != "false" || soapResult["compileProblem"] != "" || soapResult["exceptionMessage"] != wantMessage || soapResult["exceptionStackTrace"] != want || soapResult["line"] != "1" || soapResult["column"] != "1" {
-							t.Errorf("SOAP response: %s, want stack %q", soap.Body.String(), want)
-						}
+						soap = httptest.NewRecorder()
+						srv.ServeHTTP(soap, httptest.NewRequest(http.MethodPost, path, strings.NewReader(nativeApexSOAPEnvelope(operation))))
+					}
+					soapResult := decodeSOAPResult(t, soap.Body.String())
+					if soap.Code != http.StatusOK || soapResult["compiled"] != "true" || soapResult["success"] != "false" || soapResult["compileProblem"] != "" || soapResult["exceptionMessage"] != wantMessage || soapResult["exceptionStackTrace"] != want || soapResult["line"] != "1" || soapResult["column"] != "1" {
+						t.Errorf("SOAP response: %s, want stack %q", soap.Body.String(), want)
 					}
 				})
 			}

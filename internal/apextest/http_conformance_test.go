@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/apexast"
@@ -195,6 +196,8 @@ func TestHTTPOrgConformance(t *testing.T) {
 			}
 			org := orgFromIndex(base)
 			runner := newConformanceRunner(t, base, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			namedOrg := sync.OnceValue(runner.initializedTestOrg)
+			var namedGeneration uint64
 			var namedSource strings.Builder
 			namedSource.WriteString("@IsTest private class HTTPProbe {\n")
 			grouped := make(map[string]bool)
@@ -215,6 +218,11 @@ func TestHTTPOrgConformance(t *testing.T) {
 					t.Fatalf("named compilation: parser=%v semantics=%v", index.Diagnostics, sema.Analyze(index).Diagnostics)
 				}
 				namedRunner := newConformanceRunner(t, index, conformanceRunnerOptions{Base: runner, LinkProject: true, Org: &org})
+				seedTemplate := namedOrg()
+				if namedGeneration == 0 {
+					namedGeneration = seedTemplate.Org.RuntimeGenerationID()
+				}
+				namedRunner.base.PrimeMetadataSchema(&seedTemplate.Org)
 				cases := Discover(index, Options{SelectedClasses: []string{"HTTPProbe"}})
 				methods, methodErrors := compileTestMethods(cases)
 				programs, programErrors := compileTestInvokePrograms(cases)
@@ -227,8 +235,10 @@ func TestHTTPOrgConformance(t *testing.T) {
 							continue
 						}
 						key := testCaseKey(tc)
-						seed := namedRunner.org.CloneRuntimeOrg()
-						initializeTestOrg(&seed)
+						seed := seedTemplate.CloneRuntimeOrg()
+						if got := seed.RuntimeGenerationID(); got != namedGeneration {
+							t.Fatalf("named row org generation = %d, want shared generation %d", got, namedGeneration)
+						}
 						result := runCase(context.Background(), tc, methods[key], runtimeMethods[testMethodSourceKey(tc.ClassName, tc.File)], methodErrors[key], programs[key], programErrors[key], namedRunner.base, nil, nil, nil, seed, 0, Options{NoDiskCache: true, Parallelism: 1}, false, nil, counters)
 						if result.Status != testreport.StatusPass {
 							t.Fatalf("named row: status=%s problem=%v", result.Status, result.Problem)

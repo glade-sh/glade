@@ -20,6 +20,11 @@ func TestPaginationFactoryVersionedComponents(t *testing.T) {
 			Database.getPaginationCursorWithBinds(query, binds, AccessLevel.SYSTEM_MODE);
 		}
 	}`
+	const initializer = `public class Probe {
+			static {
+				Database.getPaginationCursorWithBinds('SELECT Id FROM Account', new Map<String,Object>(), AccessLevel.USER_MODE);
+			}
+		}`
 	for _, tc := range []struct {
 		name, api, source string
 		wantGate          bool
@@ -37,12 +42,8 @@ func TestPaginationFactoryVersionedComponents(t *testing.T) {
 		{"bound at 58", "58.0", helper, false},
 		{"bound at 59", "59.0", helper, false},
 		{"bound at 60", "60.0", helper, false},
-		// The saved helper capture covers method bodies. Keep the baseline gate for initializers.
-		{"bound in static initializer", "60.0", `public class Probe {
-			static {
-				Database.getPaginationCursorWithBinds('SELECT Id FROM Account', new Map<String,Object>(), AccessLevel.USER_MODE);
-			}
-		}`, true},
+		// NATIVE compiled internal/apextest/testdata/conformance/g2p_pagination/g2p-074.tsv:333 deploy/static-initializer 60.0
+		{"bound in static initializer", "60.0", initializer, false},
 		{"ordinary access overload", "60.0", "public class Probe { public static void run() { Object c = Database.getPaginationCursor('SELECT Id FROM Account', AccessLevel.USER_MODE); } }", true},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -60,4 +61,13 @@ func TestPaginationFactoryVersionedComponents(t *testing.T) {
 			}
 		})
 	}
+	t.Run("bound in initializer without companion metadata", func(t *testing.T) {
+		root := t.TempDir()
+		path := filepath.Join(root, "Probe.cls")
+		writeSemaFile(t, path, initializer)
+		result := Analyze(typesys.Build(project.Project{Root: root, SourceAPIVersion: "60.0", ApexFiles: []string{path}}, schema.Schema{}))
+		if !hasDiagnosticCode(result.Diagnostics, "GLADESEMA028") {
+			t.Fatalf("missing pagination factory diagnostic at 60.0: %v", result.Diagnostics)
+		}
+	})
 }

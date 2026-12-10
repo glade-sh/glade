@@ -1,0 +1,17 @@
+        Integer a = 0, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0;
+        Limits.getHeapSize();
+        a = Limits.getHeapSize();
+        List<Integer> items = new List<Integer>();
+        b = Limits.getHeapSize();
+        items.add(123);
+        c = Limits.getHeapSize();
+        Set<Integer> uniqueItems = new Set<Integer>();
+        d = Limits.getHeapSize();
+        uniqueItems.add(456);
+        e = Limits.getHeapSize();
+        Map<String, Integer> keyed = new Map<String, Integer>();
+        f = Limits.getHeapSize();
+        keyed.put('ab', 789);
+        g = Limits.getHeapSize();
+        System.assertEquals(3, items.size() + uniqueItems.size() + keyed.size());
+        System.assert(false, 'HEAP|' + (b - a) + '|' + (c - b) + '|' + (d - c) + '|' + (e - d) + '|' + (f - e) + '|' + (g - f));

@@ -2,17 +2,18 @@ package storage
 
 import (
 	"encoding/json"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestChangeEventObjectNativeSchemaAnonymousAndIsTestAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62", "67"} {
+	for _, version := range testutil.NativeCaptureAPIs() {
+		api := strings.TrimSuffix(version, ".0")
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
-				raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/change_event_objects/native", "api"+api, route, "org.tsv"))
+				raw, err := testutil.ReadVersionedNativeTable("../apextest/testdata/conformance/change_event_objects/native", version, route, "id\troute\tobservation", "istest")
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -59,40 +60,33 @@ func TestChangeEventObjectNativeSchemaAnonymousAndIsTestAPIRoutes(t *testing.T) 
 	}
 }
 
-type changeEventDescribeRow struct {
-	Name   string   `json:"name"`
-	Fields []string `json:"fields"`
-}
-
-func readChangeEventDescribeRows(t *testing.T, api string) map[string]map[string]bool {
-	t.Helper()
-	raw, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/change_event_describe/native", "api"+api, "anonymous", "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	rows := map[string]map[string]bool{}
-	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
-		cells := strings.SplitN(line, "\t", 3)
-		var row changeEventDescribeRow
-		if len(cells) != 3 || json.Unmarshal([]byte(cells[2]), &row) != nil || len(row.Fields) == 0 {
-			t.Fatal("invalid native row")
-		}
-		fields := map[string]bool{}
-		for _, field := range row.Fields {
-			fields[field] = true
-		}
-		rows[row.Name] = fields
-	}
-	return rows
-}
-
 // The native describe rows pin the event field rule: the event carries the
 // base fields minus those its row lacks, plus those only its row has. The
 // custom event matches its row exactly.
 func TestChangeEventObjectFieldSetFollowsNativeDescribeAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62", "67"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
-			native := readChangeEventDescribeRows(t, api)
+			native := map[string]map[string]bool{}
+			for name, observation := range testutil.ChangeEventDescribeRows(t, api) {
+				fields := map[string]bool{}
+				for _, field := range observation.Fields {
+					fields[field] = true
+				}
+				native[name] = fields
+			}
+			features := testutil.VersionedTSV(t, "../apextest/testdata/conformance/change_event_describe/native/features-versioned.tsv", api)
+			presence := map[string]map[string]bool{}
+			for _, line := range strings.Split(strings.TrimSpace(features), "\n")[1:] {
+				row := strings.SplitN(line, "\t", 2)
+				var fields map[string]bool
+				if len(row) != 2 || json.Unmarshal([]byte(row[1]), &fields) != nil || len(fields) == 0 || presence[row[0]] != nil {
+					t.Fatal("invalid feature-enabled native field row")
+				}
+				presence[row[0]] = fields
+			}
+			if presence["Account"] == nil || presence["AccountChangeEvent"] == nil {
+				t.Fatal("missing feature-enabled native field pair")
+			}
 			custom := ObjectDefinition{APIName: "Parcel__c", Fields: map[string]Field{
 				"Name":      {APIName: "Name", Type: FieldString},
 				"Acct__c":   {APIName: "Acct__c", Type: FieldReference, ReferenceTo: []string{"Account"}, RelationshipName: "Acct__r", ChildRelationshipName: "Parcels"},
@@ -103,7 +97,7 @@ func TestChangeEventObjectFieldSetFollowsNativeDescribeAPIRoutes(t *testing.T) {
 				"Note__c":   {APIName: "Note__c", Type: FieldString, Length: 50},
 			}}
 			EnsureStandardObjectFields(&custom)
-			org := OrgState{APIVersion: api + ".0", Objects: map[string]ObjectState{"Parcel__c": {Definition: custom}}}
+			org := OrgState{APIVersion: api, Objects: map[string]ObjectState{"Parcel__c": {Definition: custom}}}
 			for _, pair := range [][2]string{{"Account", "AccountChangeEvent"}, {"Parcel__c", "Parcel__ChangeEvent"}} {
 				base, event := pair[0], pair[1]
 				if !EnsureChangeEventObject(&org, event) {
@@ -133,7 +127,14 @@ func TestChangeEventObjectFieldSetFollowsNativeDescribeAPIRoutes(t *testing.T) {
 				if base == "Parcel__c" {
 					want = native[event]
 				} else {
-					applyChangeEventFollowupNativeExclusions(t, api+".0", want)
+					for field, present := range presence["Account"] {
+						if present && !presence["AccountChangeEvent"][field] {
+							delete(want, strings.ToLower(field))
+						}
+					}
+					if api == "62.0" || api == "67.0" {
+						applyChangeEventFollowupNativeExclusions(t, api, want)
+					}
 				}
 				got := map[string]bool{}
 				for key, field := range org.Objects[event].Definition.Fields {

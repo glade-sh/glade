@@ -23,3 +23,207 @@ NULL_UPCAST	67.0	istest	PASS	assertions passed
 REVERSE_ASSIGN	67.0	istest	REJECT	Illegal assignment from System.Location to System.Address
 REVERSE_CAST	67.0	istest	PASS	assertions passed
 STANDARD	67.0	istest	PASS	assertions passed
+CUSTOM	50.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	50.0	anonymous	PASS	assertions passed
+NULL_UPCAST	50.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	50.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	50.0	anonymous	PASS	assertions passed
+STANDARD	50.0	anonymous	PASS	assertions passed
+CUSTOM	50.0	istest	PASS	assertions passed
+NULL_INSTANCE	50.0	istest	PASS	assertions passed
+NULL_UPCAST	50.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	50.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	50.0	istest	PASS	assertions passed
+STANDARD	50.0	istest	PASS	assertions passed
+CUSTOM	51.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	51.0	anonymous	PASS	assertions passed
+NULL_UPCAST	51.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	51.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	51.0	anonymous	PASS	assertions passed
+STANDARD	51.0	anonymous	PASS	assertions passed
+CUSTOM	51.0	istest	PASS	assertions passed
+NULL_INSTANCE	51.0	istest	PASS	assertions passed
+NULL_UPCAST	51.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	51.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	51.0	istest	PASS	assertions passed
+STANDARD	51.0	istest	PASS	assertions passed
+CUSTOM	52.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	52.0	anonymous	PASS	assertions passed
+NULL_UPCAST	52.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	52.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	52.0	anonymous	PASS	assertions passed
+STANDARD	52.0	anonymous	PASS	assertions passed
+CUSTOM	52.0	istest	PASS	assertions passed
+NULL_INSTANCE	52.0	istest	PASS	assertions passed
+NULL_UPCAST	52.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	52.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	52.0	istest	PASS	assertions passed
+STANDARD	52.0	istest	PASS	assertions passed
+CUSTOM	53.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	53.0	anonymous	PASS	assertions passed
+NULL_UPCAST	53.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	53.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	53.0	anonymous	PASS	assertions passed
+STANDARD	53.0	anonymous	PASS	assertions passed
+CUSTOM	53.0	istest	PASS	assertions passed
+NULL_INSTANCE	53.0	istest	PASS	assertions passed
+NULL_UPCAST	53.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	53.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	53.0	istest	PASS	assertions passed
+STANDARD	53.0	istest	PASS	assertions passed
+CUSTOM	54.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	54.0	anonymous	PASS	assertions passed
+NULL_UPCAST	54.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	54.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	54.0	anonymous	PASS	assertions passed
+STANDARD	54.0	anonymous	PASS	assertions passed
+CUSTOM	54.0	istest	PASS	assertions passed
+NULL_INSTANCE	54.0	istest	PASS	assertions passed
+NULL_UPCAST	54.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	54.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	54.0	istest	PASS	assertions passed
+STANDARD	54.0	istest	PASS	assertions passed
+CUSTOM	55.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	55.0	anonymous	PASS	assertions passed
+NULL_UPCAST	55.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	55.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	55.0	anonymous	PASS	assertions passed
+STANDARD	55.0	anonymous	PASS	assertions passed
+CUSTOM	55.0	istest	PASS	assertions passed
+NULL_INSTANCE	55.0	istest	PASS	assertions passed
+NULL_UPCAST	55.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	55.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	55.0	istest	PASS	assertions passed
+STANDARD	55.0	istest	PASS	assertions passed
+CUSTOM	56.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	56.0	anonymous	PASS	assertions passed
+NULL_UPCAST	56.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	56.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	56.0	anonymous	PASS	assertions passed
+STANDARD	56.0	anonymous	PASS	assertions passed
+CUSTOM	56.0	istest	PASS	assertions passed
+NULL_INSTANCE	56.0	istest	PASS	assertions passed
+NULL_UPCAST	56.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	56.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	56.0	istest	PASS	assertions passed
+STANDARD	56.0	istest	PASS	assertions passed
+CUSTOM	57.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	57.0	anonymous	PASS	assertions passed
+NULL_UPCAST	57.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	57.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	57.0	anonymous	PASS	assertions passed
+STANDARD	57.0	anonymous	PASS	assertions passed
+CUSTOM	57.0	istest	PASS	assertions passed
+NULL_INSTANCE	57.0	istest	PASS	assertions passed
+NULL_UPCAST	57.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	57.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	57.0	istest	PASS	assertions passed
+STANDARD	57.0	istest	PASS	assertions passed
+CUSTOM	58.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	58.0	anonymous	PASS	assertions passed
+NULL_UPCAST	58.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	58.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	58.0	anonymous	PASS	assertions passed
+STANDARD	58.0	anonymous	PASS	assertions passed
+CUSTOM	58.0	istest	PASS	assertions passed
+NULL_INSTANCE	58.0	istest	PASS	assertions passed
+NULL_UPCAST	58.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	58.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	58.0	istest	PASS	assertions passed
+STANDARD	58.0	istest	PASS	assertions passed
+CUSTOM	59.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	59.0	anonymous	PASS	assertions passed
+NULL_UPCAST	59.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	59.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	59.0	anonymous	PASS	assertions passed
+STANDARD	59.0	anonymous	PASS	assertions passed
+CUSTOM	59.0	istest	PASS	assertions passed
+NULL_INSTANCE	59.0	istest	PASS	assertions passed
+NULL_UPCAST	59.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	59.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	59.0	istest	PASS	assertions passed
+STANDARD	59.0	istest	PASS	assertions passed
+CUSTOM	60.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	60.0	anonymous	PASS	assertions passed
+NULL_UPCAST	60.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	60.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	60.0	anonymous	PASS	assertions passed
+STANDARD	60.0	anonymous	PASS	assertions passed
+CUSTOM	60.0	istest	PASS	assertions passed
+NULL_INSTANCE	60.0	istest	PASS	assertions passed
+NULL_UPCAST	60.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	60.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	60.0	istest	PASS	assertions passed
+STANDARD	60.0	istest	PASS	assertions passed
+CUSTOM	61.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	61.0	anonymous	PASS	assertions passed
+NULL_UPCAST	61.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	61.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	61.0	anonymous	PASS	assertions passed
+STANDARD	61.0	anonymous	PASS	assertions passed
+CUSTOM	61.0	istest	PASS	assertions passed
+NULL_INSTANCE	61.0	istest	PASS	assertions passed
+NULL_UPCAST	61.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	61.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	61.0	istest	PASS	assertions passed
+STANDARD	61.0	istest	PASS	assertions passed
+CUSTOM	63.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	63.0	anonymous	PASS	assertions passed
+NULL_UPCAST	63.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	63.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	63.0	anonymous	PASS	assertions passed
+STANDARD	63.0	anonymous	PASS	assertions passed
+CUSTOM	63.0	istest	PASS	assertions passed
+NULL_INSTANCE	63.0	istest	PASS	assertions passed
+NULL_UPCAST	63.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	63.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	63.0	istest	PASS	assertions passed
+STANDARD	63.0	istest	PASS	assertions passed
+CUSTOM	64.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	64.0	anonymous	PASS	assertions passed
+NULL_UPCAST	64.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	64.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	64.0	anonymous	PASS	assertions passed
+STANDARD	64.0	anonymous	PASS	assertions passed
+CUSTOM	64.0	istest	PASS	assertions passed
+NULL_INSTANCE	64.0	istest	PASS	assertions passed
+NULL_UPCAST	64.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	64.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	64.0	istest	PASS	assertions passed
+STANDARD	64.0	istest	PASS	assertions passed
+CUSTOM	65.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	65.0	anonymous	PASS	assertions passed
+NULL_UPCAST	65.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	65.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	65.0	anonymous	PASS	assertions passed
+STANDARD	65.0	anonymous	PASS	assertions passed
+CUSTOM	65.0	istest	PASS	assertions passed
+NULL_INSTANCE	65.0	istest	PASS	assertions passed
+NULL_UPCAST	65.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	65.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	65.0	istest	PASS	assertions passed
+STANDARD	65.0	istest	PASS	assertions passed
+CUSTOM	66.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	66.0	anonymous	PASS	assertions passed
+NULL_UPCAST	66.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	66.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	66.0	anonymous	PASS	assertions passed
+STANDARD	66.0	anonymous	PASS	assertions passed
+CUSTOM	66.0	istest	PASS	assertions passed
+NULL_INSTANCE	66.0	istest	PASS	assertions passed
+NULL_UPCAST	66.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	66.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	66.0	istest	PASS	assertions passed
+STANDARD	66.0	istest	PASS	assertions passed
+CUSTOM	68.0	anonymous	PASS	assertions passed
+NULL_INSTANCE	68.0	anonymous	PASS	assertions passed
+NULL_UPCAST	68.0	anonymous	PASS	assertions passed
+REVERSE_ASSIGN	68.0	anonymous	REJECT	Compilation failed at Line 1 column 68 with the error: Illegal assignment from System.Location to System.Address
+REVERSE_CAST	68.0	anonymous	PASS	assertions passed
+STANDARD	68.0	anonymous	PASS	assertions passed
+CUSTOM	68.0	istest	PASS	assertions passed
+NULL_INSTANCE	68.0	istest	PASS	assertions passed
+NULL_UPCAST	68.0	istest	PASS	assertions passed
+REVERSE_ASSIGN	68.0	istest	REJECT	Illegal assignment from System.Location to System.Address
+REVERSE_CAST	68.0	istest	PASS	assertions passed
+STANDARD	68.0	istest	PASS	assertions passed

@@ -24,14 +24,19 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Version 19 rebuilds snapshots from earlier Flow and custom Email loaders.
-const Version = 19
+// Version 24 invalidates snapshots from both version 23 branches. Rebuilt
+// snapshots exclude rejected custom metadata batches and include administrator
+// grants and Process Builder registration order.
+const Version = 24
 
 const manifestSchemaVersion = 1
 
 // DAPCacheVersion tracks shared invalidations and changes to debugger snapshots.
 // Generation 32 rebuilds the seeded Organization for scratch country and language.
-const DAPCacheVersion = Version + 15
+// Generation 40 requires PersonAccount record type validation and retains
+// the source line heap sizes added in generation 39.
+// Generation 41 rebuilds snapshots with custom object deployment ordinals.
+const DAPCacheVersion = Version + 18
 
 // SubdirTest is the on-disk cache directory used by glade test.
 const SubdirTest = ".glade/test"
@@ -582,7 +587,7 @@ func freshManifestWithValidatedInput(version int, entryProjectRoot, entryPlatfor
 	}
 	// A supplied source-digest snapshot can predate a timestamp change.
 	// Validate against live bytes before relaxing cross-generation timestamps.
-	return sameManifestContent(manifest, input.manifest) &&
+	return input.MatchesManifest(manifest) &&
 		freshManifestWithSourceDigests(version, entryProjectRoot, entryPlatformABI, manifest, root, expectedVersion, nil, nil, input.current)
 }
 
@@ -610,9 +615,13 @@ func (input *ValidatedInput) unprovenMatch(root string, saved Manifest) bool {
 	return true
 }
 
-// sameManifestContent compares fully validated generations without changing
+// MatchesManifest compares fully validated generations without changing
 // their timestamp-sensitive publication digests.
-func sameManifestContent(saved, current Manifest) bool {
+func (input *ValidatedInput) MatchesManifest(saved Manifest) bool {
+	if input == nil {
+		return false
+	}
+	current := input.manifest
 	if !saved.Complete || !current.Complete || saved.SchemaVersion != manifestSchemaVersion ||
 		saved.SchemaVersion != current.SchemaVersion || saved.ProjectRoot != current.ProjectRoot ||
 		saved.SourceAPIVersion != current.SourceAPIVersion || saved.Namespace != current.Namespace ||

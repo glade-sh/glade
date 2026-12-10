@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,9 +30,10 @@ func TestInnerFluentArgumentNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(read("org.tsv")))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 17 || strings.Join(rows[0], ",") != "case,api,route,compiled,success,outcome" {
+	if err != nil || len(rows) != 153 || strings.Join(rows[0], ",") != "case,api,route,compiled,success,outcome" {
 		t.Fatalf("native table: %d rows: %v", len(rows), err)
 	}
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	seen := map[string]bool{}
 	for line, row := range rows[1:] {
 		if len(row) != 6 {
@@ -43,7 +45,7 @@ func TestInnerFluentArgumentNativeConformance(t *testing.T) {
 			t.Fatalf("duplicate row %s", key)
 		}
 		seen[key] = true
-		if (api != "62.0" && api != "67.0") || (route != "anonymous" && route != "isTest") {
+		if !slices.Contains(apis, api) || (route != "anonymous" && route != "isTest") {
 			t.Fatalf("unexpected row %s", key)
 		}
 		t.Run(key, func(t *testing.T) {

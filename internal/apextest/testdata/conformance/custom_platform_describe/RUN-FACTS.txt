@@ -1,0 +1,17 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06T22:53:26Z
+Observed outcomes: org.tsv
+
+Captured in one Developer scratch org with the fixture's LinkProbe__c metadata.
+The anonymous route ran describeRows.apex and queryRows.apex directly at each
+listed API. The named route invoked the matching saved helper through Execute
+Anonymous at the same API. Both routes used the parent inserted by setup.apex
+in a separate transaction. The Apex log headers confirmed each invocation API.
+
+The istest route used the fixture's two test methods and their assertion payloads.
+The helper and test class used the same source API, verified after deploying
+through API 68.0. The test runner used API 68.0 transport and each test used the
+fixture's test setup. All three routes agreed at every captured API. The owning
+Dev Hub confirmed deletion of the scratch org.

@@ -42,25 +42,14 @@ func flowRecordsFaultText(verb string, ids []storage.ID, code, text string) stri
 	return "The flow tried to " + verb + " these records: " + strings.Join(parts, ", ") + ". This error occurred: " + code + ": " + text + ". " + flowFaultReferenceLink
 }
 
-// flowCreateError reports a Create Records element that the save rejected.
 // flowFaultCurrentAPI reports API 67.0 or later for the running flow.
 func (e *Engine) flowFaultCurrentAPI() bool {
 	if e == nil || e.Org == nil {
 		return false
 	}
-	raw := e.Org.APIVersion
-	for _, rule := range e.Org.Metadata.Flows {
-		if strings.EqualFold(rule.Name, e.activeFlowName) && strings.TrimSpace(rule.APIVersion) != "" {
-			raw = rule.APIVersion
-			break
-		}
-	}
-	for _, object := range e.Org.Objects {
-		for _, rule := range object.Definition.FlowRules {
-			if strings.EqualFold(rule.Name, e.activeFlowName) && strings.TrimSpace(rule.APIVersion) != "" {
-				raw = rule.APIVersion
-			}
-		}
+	raw := strings.TrimSpace(e.activeFlowAPIVersion)
+	if raw == "" {
+		raw = e.Org.APIVersion
 	}
 	version, err := strconv.ParseFloat(strings.TrimSpace(raw), 64)
 	return err == nil && version >= 67
@@ -70,6 +59,7 @@ func (e *Engine) flowFaultInTest() bool {
 	return e != nil && e.FlowFaultInTest != nil && e.FlowFaultInTest()
 }
 
+// flowCreateError reports a Create Records element that the save rejected.
 func (e *Engine) flowCreateError(failure, cause error) error {
 	var rejected dmlError
 	if !errors.As(cause, &rejected) || !flowFaultCreateCodes[rejected.code] {
@@ -135,12 +125,12 @@ func (e *Engine) restrictedDeleteText(objectName string, id storage.ID) (string,
 	label := ""
 	for _, relation := range e.restrictedDeleteRelations(objectName, nil) {
 		childObject := e.Org.Objects[relation.childObject]
-		for _, childID := range e.referenceIndexForRelation(relation, nil)[id] {
+		for _, childID := range e.referenceIndexForRelation(relation, nil)[deleteRelationIndexKey(relation, id)] {
 			child, found := childObject.Records[childID]
 			if !found || child.System.IsDeleted {
 				continue
 			}
-			if value, set := child.Fields[relation.field]; !set || idFromStorageValue(value) != id {
+			if !e.ownsDeleteReference(objectName, id, child, relation.field) {
 				continue
 			}
 			item := ""
@@ -244,11 +234,17 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 			errorID = " Error ID: 0-0 (0)"
 		}
 		detail := fault.text
-		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" || fault.verb != flowEmailActionVerb {
+		if fault.code != "CANNOT_EXECUTE_FLOW_TRIGGER" || (fault.verb != flowEmailActionVerb && fault.verb != flowApexActionVerb) {
 			detail = "CANNOT_EXECUTE_FLOW_TRIGGER: " + detail
 		}
 		message := processFailureMessage(rule, detail+"\n"+errorID)
-		return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: true}, true
+		cause := dmlErrorf(fault.code, nil, "%s", message)
+		if fault.row != "" {
+			// The fault names its triggering row: fail that row of an insert,
+			// update or upsert of any size, as a process failure does.
+			return &ProcessFailure{Result: resultFromError("", cause), Failed: map[storage.ID]bool{fault.row: true}}, true
+		}
+		return &flowCoreRecordCreateFailure{cause: cause, saved: true}, true
 	}
 	if fault.verb == "look up" || unavailableCreateField {
 		message := processFailureMessage(rule, "<b>An unhandled fault has occurred in this flow</b><br>"+flowUnhandledGeneric+errorID)

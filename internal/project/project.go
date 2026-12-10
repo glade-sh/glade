@@ -11,8 +11,10 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
+	"time"
 	"unicode"
 
 	"github.com/glade-sh/glade/internal/apexversion"
@@ -59,11 +61,27 @@ func (p Project) SFDXManifestDigest() (digest [sha256.Size]byte, exists, capture
 	return p.sfdxManifestDigest, p.sfdxManifestExists, p.sfdxManifestCaptured
 }
 
+// ObjectFileDeploymentOrdinal returns the one-based discovery order of the
+// object file at index. Discovery follows the configured package directory
+// order and uses a deterministic file walk within each directory.
+func (p Project) ObjectFileDeploymentOrdinal(index int) int {
+	if ordinal := p.objectFileDeploymentOrdinals[p.ObjectFiles[index]]; ordinal != 0 {
+		return ordinal
+	}
+	return index + 1
+}
+
 type Project struct {
-	sfdxManifestDigest   [sha256.Size]byte
-	sfdxManifestExists   bool
-	sfdxManifestCaptured bool
-	missingPackageDir    error
+	sfdxManifestDigest           [sha256.Size]byte
+	sfdxManifestExists           bool
+	sfdxManifestCaptured         bool
+	objectFileDeploymentOrdinals map[string]int
+	missingPackageDir            error
+	packageDirsOverride          bool
+
+	processBuilderConfigDigest   [sha256.Size]byte
+	processBuilderConfigPresent  bool
+	processBuilderConfigCaptured bool
 
 	inputs                          *inputview.View
 	PlatformEventChannelMemberFiles []string `json:"platformEventChannelMemberFiles,omitempty"`
@@ -86,6 +104,7 @@ type Project struct {
 
 	ProfilePermissionSetLabelsByName bool `json:"profilePermissionSetLabelsByName,omitempty"`
 
+	DefaultContactInsertRule    bool                       `json:"-"`
 	StandardDuplicateRules      bool                       `json:"standardDuplicateRules,omitempty"`
 	HierarchyAccessObjects      []string                   `json:"hierarchyAccessObjects,omitempty"`
 	SchemaSnapshot              string                     `json:"schemaSnapshot,omitempty"`
@@ -106,6 +125,10 @@ type Project struct {
 	CachePartitionFiles         []string                   `json:"cachePartitionFiles,omitempty"`
 	DataWeaveFiles              []string                   `json:"dataWeaveFiles,omitempty"`
 	DataWeaveMetas              []string                   `json:"dataWeaveMetas,omitempty"`
+	SlackAppFiles               []string                   `json:"slackAppFiles,omitempty"`
+	SlackAppMetas               []string                   `json:"slackAppMetas,omitempty"`
+	SlackViewFiles              []string                   `json:"slackViewFiles,omitempty"`
+	SlackViewMetas              []string                   `json:"slackViewMetas,omitempty"`
 	ContentAssetFiles           []string                   `json:"contentAssetFiles,omitempty"`
 	ContentAssetMetas           []string                   `json:"contentAssetMetas,omitempty"`
 	EmailTemplateFiles          []string                   `json:"emailTemplateFiles,omitempty"`
@@ -233,6 +256,7 @@ type scratchOrgDefinition struct {
 }
 
 type scratchObjectSettingsInfo struct {
+	SharingModel      string `json:"sharingModel"`
 	DefaultRecordType string `json:"defaultRecordType"`
 }
 
@@ -251,9 +275,17 @@ func ObjectDefaultRecordTypeFeatureFor(object string) string {
 // Scratch creation makes the record type; the running administrator does not
 // see it (record_type_visibility Opportunity rows).
 func scratchObjectDefaultRecordTypes(v *inputview.View, root string) map[string]string {
+	recordTypes, _ := ScratchObjectDefaults(v, root)
+	return recordTypes
+}
+
+// ScratchObjectDefaults reads the default record types and internal Case sharing
+// model from the project's named scratch definitions, in precedence order.
+func ScratchObjectDefaults(v *inputview.View, root string) (map[string]string, string) {
 	out := map[string]string{}
+	var caseSharingModel string
 	if strings.TrimSpace(root) == "" {
-		return out
+		return out, caseSharingModel
 	}
 	for _, path := range scratchOrgConfigFiles(v, root) {
 		data, err := v.ReadFile(path)
@@ -263,6 +295,9 @@ func scratchObjectDefaultRecordTypes(v *inputview.View, root string) map[string]
 		var def scratchOrgDefinition
 		if json.Unmarshal(data, &def) != nil {
 			continue
+		}
+		if caseSharingModel == "" {
+			caseSharingModel = strings.TrimSpace(def.ObjectSettings["case"].SharingModel)
 		}
 		for object, settings := range def.ObjectSettings {
 			object, developerName := strings.TrimSpace(object), strings.TrimSpace(settings.DefaultRecordType)
@@ -274,7 +309,7 @@ func scratchObjectDefaultRecordTypes(v *inputview.View, root string) map[string]
 			}
 		}
 	}
-	return out
+	return out, caseSharingModel
 }
 
 // Scratch definitions may express one feature as a string or use an array.
@@ -541,10 +576,17 @@ func visualforcePageKey(path string) string {
 // group. ApexFiles retains the complete inventory for warnings and cache inputs.
 // Copies within one package remain visible so duplicate declarations still fail.
 func (p Project) SelectedApexFiles() []string {
+	if len(p.ApexFiles) == 0 || p.DependencyView || len(p.SourceNamespaceRoots) == 0 {
+		return p.selectedApexFiles(apexClassBaseName)
+	}
+	resolveNamespace := p.indexSourceNamespaces(runtime.GOOS == "windows", true)
+	return p.selectedApexFiles(p.apexClassSourceKeyer(resolveNamespace))
+}
+
+func (p Project) selectedApexFiles(classKey func(string) string) []string {
 	if len(p.ApexFiles) == 0 {
 		return []string{}
 	}
-	classKey := p.apexClassSourceKeyer()
 	winners := make(map[string]string)
 	for _, path := range p.ApexFiles {
 		if strings.EqualFold(filepath.Ext(path), ".cls") {
@@ -567,26 +609,24 @@ func (p Project) SelectedApexFiles() []string {
 	return selected
 }
 
+func apexClassBaseName(path string) string {
+	return strings.ToLower(filepath.Base(path))
+}
+
 // Keep the unpackaged declaration available alongside a packaged declaration
 // of the same name. Package source copies retain their existing precedence.
-func (p Project) apexClassSourceKeyer() func(string) string {
+func (p Project) apexClassSourceKeyer(resolveNamespace func(string, string, bool) string) func(string) string {
 	if p.DependencyView || len(p.SourceNamespaceRoots) == 0 {
-		return func(path string) string { return strings.ToLower(filepath.Base(path)) }
+		return apexClassBaseName
 	}
-	resolveNamespace := p.apexClassNamespaceResolver()
 	namespace := p.Namespace
 	return func(path string) string {
-		name := strings.ToLower(filepath.Base(path))
-		if resolveNamespace(path, namespace) != "" {
+		name := apexClassBaseName(path)
+		if resolveNamespace(path, namespace, true) != "" {
 			return "packaged/" + name
 		}
 		return name
 	}
-}
-
-func (p *Project) apexClassNamespaceResolver() func(string, string) string {
-	// Selection historically chose among tied spellings separately for each file.
-	return p.indexSourceNamespaces(runtime.GOOS == "windows", true)
 }
 
 func (p Project) PackagePathForFile(file string) string {
@@ -612,6 +652,24 @@ func (p Project) PackagePathForFile(file string) string {
 		}
 	}
 	return bestPath
+}
+
+// ProcessBuilderPackageOrder returns the package directories in deployment order.
+func (p Project) ProcessBuilderPackageOrder() []string {
+	if !p.sfdxManifestExists || p.packageDirsOverride || len(p.PackageDirectories) < 2 || len(p.FlowFiles) < 2 {
+		return nil
+	}
+	paths := make([]string, len(p.PackageDirectories))
+	for i, pkg := range p.PackageDirectories {
+		paths[i] = filepath.ToSlash(filepath.Clean(pkg.Path))
+	}
+	return paths
+}
+
+// ProcessBuilderConfigDigest records the glade.yml that can override
+// deployment order in a multi-package project, including its absence.
+func (p Project) ProcessBuilderConfigDigest() (digest [sha256.Size]byte, present, captured bool) {
+	return p.processBuilderConfigDigest, p.processBuilderConfigPresent, p.processBuilderConfigCaptured && len(p.FlowFiles) >= 2
 }
 
 type sfdxProject struct {
@@ -699,7 +757,9 @@ type projectDescriptorFiles struct {
 	requestedSourceAPIVersion string
 	// manifestExists records whether sfdx-project.json existed, before glade.yml
 	// package directories mark the manifest as present.
-	manifestExists bool
+	manifestExists               bool
+	processBuilderConfigDigest   [sha256.Size]byte
+	processBuilderConfigCaptured bool
 }
 
 func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescriptorFiles, error) {
@@ -715,14 +775,26 @@ func readProjectDescriptorFiles(root string, v *inputview.View) (projectDescript
 	}
 
 	localPath := filepath.Join(root, "glade.yml")
-	local, err := config.LoadFileWithInputs(localPath, v)
+	captureProcessBuilderConfig := manifestExists && len(sfdx.PackageDirectories) >= 2
+	configView := v
+	if captureProcessBuilderConfig && configView == nil {
+		configView = inputview.New()
+	}
+	local, err := config.LoadFileWithInputs(localPath, configView)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		return projectDescriptorFiles{}, err
 	}
-	files := projectDescriptorFiles{sfdx: sfdx, requestedSourceAPIVersion: requestedSourceAPIVersion, manifestExists: manifestExists}
+	files := projectDescriptorFiles{sfdx: sfdx, requestedSourceAPIVersion: requestedSourceAPIVersion, manifestExists: manifestExists, processBuilderConfigCaptured: captureProcessBuilderConfig}
 	if err == nil {
 		files.local = local
 		files.localPath = localPath
+		if captureProcessBuilderConfig {
+			fingerprint, err := configView.Fingerprint(localPath)
+			if err != nil {
+				return projectDescriptorFiles{}, err
+			}
+			files.processBuilderConfigDigest = fingerprint.SHA256
+		}
 		if configuredRoot := local.Project.Root; configuredRoot != "" {
 			if !filepath.IsAbs(configuredRoot) {
 				configuredRoot = filepath.Join(root, filepath.FromSlash(configuredRoot))
@@ -823,16 +895,20 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	defer delete(stack, viewKey)
 
 	p := Project{
-		inputs:                    v,
-		sfdxManifestDigest:        cfg.manifestDigest,
-		sfdxManifestExists:        sfdxManifestExists,
-		sfdxManifestCaptured:      true,
-		Root:                      absRoot,
-		DependencyView:            dependency,
-		Namespace:                 cfg.Namespace,
-		SourceAPIVersion:          cfg.SourceAPIVersion,
-		RequestedSourceAPIVersion: requestedSourceAPIVersion,
-		PackageDirectories:        cfg.PackageDirectories,
+		inputs:                       v,
+		sfdxManifestDigest:           cfg.manifestDigest,
+		sfdxManifestExists:           sfdxManifestExists,
+		sfdxManifestCaptured:         true,
+		packageDirsOverride:          hasLocalConfig && len(gladeCfg.Project.PackageDirs) > 0,
+		processBuilderConfigDigest:   files.processBuilderConfigDigest,
+		processBuilderConfigPresent:  files.processBuilderConfigCaptured && hasLocalConfig,
+		processBuilderConfigCaptured: files.processBuilderConfigCaptured,
+		Root:                         absRoot,
+		DependencyView:               dependency,
+		Namespace:                    cfg.Namespace,
+		SourceAPIVersion:             cfg.SourceAPIVersion,
+		RequestedSourceAPIVersion:    requestedSourceAPIVersion,
+		PackageDirectories:           cfg.PackageDirectories,
 	}
 	if hasLocalConfig {
 		if !dependency {
@@ -907,16 +983,16 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 		}
 	}
 
-	for _, dir := range p.ExtraMetadataDirs {
+	for i, dir := range p.ExtraMetadataDirs {
 		info, err := p.Stat(dir)
+		if err == nil && !info.IsDir() {
+			err = &os.PathError{Op: "stat", Path: dir, Err: errors.New("not a directory")}
+		}
+		if err == nil {
+			err = collectBoundedExtraDir(dir, &p)
+		}
 		if err != nil {
-			return Project{}, fmt.Errorf("project.extraMetadataDirs: %w", err)
-		}
-		if !info.IsDir() {
-			return Project{}, fmt.Errorf("project.extraMetadataDirs: %q is not a directory", dir)
-		}
-		if err := collectBoundedExtraDir(dir, &p); err != nil {
-			return Project{}, err
+			return Project{}, fmt.Errorf("project.extraMetadataDirs: entry %d: %w", i+1, err)
 		}
 	}
 	for dir, file := range ignore.loaded {
@@ -940,17 +1016,26 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	dedupeProjectFiles(&p)
 	// Configs affect ownership even when no selected source belongs to them.
 	// Only advertise namespaces that actually own selected Apex files.
-	resolveNamespace := p.SourceNamespaceResolver()
-	for _, path := range p.SelectedApexFiles() {
-		p.SourceNamespaces = appendSourceNamespace(p.SourceNamespaces, p.Namespace, resolveNamespace(path, p.Namespace))
+	resolveNamespace := p.indexSourceNamespaces(runtime.GOOS == "windows", !p.DependencyView)
+	classKey := p.apexClassSourceKeyer(resolveNamespace)
+	for _, path := range p.selectedApexFiles(classKey) {
+		p.SourceNamespaces = appendSourceNamespace(p.SourceNamespaces, p.Namespace, resolveNamespace(path, p.Namespace, false))
 	}
 
 	sort.Strings(p.ApexFiles)
-	p.SourceWarnings = p.duplicateApexClassSourceWarnings()
+	p.SourceWarnings = p.duplicateApexClassSourceWarnings(classKey)
 	if sourceFloorNotice != "" {
 		p.SourceWarnings = append(p.SourceWarnings, sourceFloorNotice)
 	}
-	sort.Strings(p.ObjectFiles)
+	// Some consumers use this sorted list for stable source metadata IDs.
+	// Preserve the order in which the configured roots supplied the files.
+	if !sort.StringsAreSorted(p.ObjectFiles) {
+		p.objectFileDeploymentOrdinals = make(map[string]int, len(p.ObjectFiles))
+		for i, path := range p.ObjectFiles {
+			p.objectFileDeploymentOrdinals[path] = i + 1
+		}
+		sort.Strings(p.ObjectFiles)
+	}
 	sort.Strings(p.FieldFiles)
 	sort.Strings(p.FieldSetFiles)
 	sort.Strings(p.RecordTypeFiles)
@@ -964,6 +1049,10 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	sort.Strings(p.CachePartitionFiles)
 	sort.Strings(p.DataWeaveFiles)
 	sort.Strings(p.DataWeaveMetas)
+	sort.Strings(p.SlackAppFiles)
+	sort.Strings(p.SlackAppMetas)
+	sort.Strings(p.SlackViewFiles)
+	sort.Strings(p.SlackViewMetas)
 	sort.Strings(p.ContentAssetFiles)
 	sort.Strings(p.ContentAssetMetas)
 	sort.Strings(p.EmailTemplateFiles)
@@ -1018,6 +1107,10 @@ func load(root string, v *inputview.View, stack map[string]bool, dependency bool
 	sort.Strings(p.LWCCSSFiles)
 	sort.Strings(p.LWCMetaFiles)
 	sort.Strings(p.MessageChannelFiles)
+	if !dependency && !dependencyCfg.DuplicateRules.StandardSet &&
+		len(p.ManagedPackageDependencies) == 0 && len(p.PackageShims) == 0 && capturedDeveloperObjectShape(p) == PlainDeveloperObjectShape {
+		p.DefaultContactInsertRule = len(EffectiveOrgShapeFeatures(p)) == 0
+	}
 	if err := validateTestPermissions(p); err != nil {
 		return Project{}, err
 	}
@@ -1041,6 +1134,10 @@ func dedupeProjectFiles(p *Project) {
 	p.CachePartitionFiles = dedupeFilePaths(keys, p.CachePartitionFiles)
 	p.DataWeaveFiles = dedupeFilePaths(keys, p.DataWeaveFiles)
 	p.DataWeaveMetas = dedupeFilePaths(keys, p.DataWeaveMetas)
+	p.SlackAppFiles = dedupeFilePaths(keys, p.SlackAppFiles)
+	p.SlackAppMetas = dedupeFilePaths(keys, p.SlackAppMetas)
+	p.SlackViewFiles = dedupeFilePaths(keys, p.SlackViewFiles)
+	p.SlackViewMetas = dedupeFilePaths(keys, p.SlackViewMetas)
 	p.ContentAssetFiles = dedupeFilePaths(keys, p.ContentAssetFiles)
 	p.ContentAssetMetas = dedupeFilePaths(keys, p.ContentAssetMetas)
 	p.EmailTemplateFiles = dedupeFilePaths(keys, p.EmailTemplateFiles)
@@ -1096,7 +1193,7 @@ func dedupeProjectFiles(p *Project) {
 	p.MessageChannelFiles = dedupeFilePaths(keys, p.MessageChannelFiles)
 }
 
-func (p *Project) duplicateApexClassSourceWarnings() []string {
+func (p *Project) duplicateApexClassSourceWarnings(classKey func(string) string) []string {
 	classCount := 0
 	for _, path := range p.ApexFiles {
 		if strings.EqualFold(filepath.Ext(path), ".cls") {
@@ -1109,7 +1206,6 @@ func (p *Project) duplicateApexClassSourceWarnings() []string {
 	if classCount < 2 {
 		return nil
 	}
-	classKey := p.apexClassSourceKeyer()
 	pathsByClass := make(map[string][]string)
 	nameByClass := make(map[string]string)
 	for _, path := range p.ApexFiles {
@@ -2475,37 +2571,48 @@ func recordSourceNamespace(dir string, p *Project) {
 	}
 }
 
-// hasNonCustomSiteRoot reports whether a .site-meta.xml file has a readable
-// root element other than CustomSite, such as ExperienceBundle. A file that
-// cannot be read or parsed stays a site file, so site seeding still reports it.
-func (p *Project) hasNonCustomSiteRoot(path string) bool {
-	data, err := p.ReadFile(path)
-	if err != nil {
-		return false
-	}
-	decoder := xml.NewDecoder(bytes.NewReader(data))
-	for {
-		token, err := decoder.Token()
-		if err != nil {
-			return false
-		}
-		if root, ok := token.(xml.StartElement); ok {
-			return root.Name.Local != "CustomSite"
-		}
-	}
-}
-
 // collectFiles walks one source root. ignore, when set, applies the
 // deploy-time .forceignore rules; package directories pass it, while
 // glade-only extra metadata dirs and setup stages do not.
 func collectFiles(root string, p *Project, ignore *forceIgnoreSet) error {
-	return collectFilesWalk(root, p, ignore, nil)
+	return collectFilesWalk(root, p, ignore, nil, nil)
 }
 
-func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit func(string, os.DirEntry) error) error {
-	return p.inputs.WalkDirNonHidden(root, func(path string, d os.DirEntry, err error) error {
+func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, checkTime func() error, visit func(string, os.DirEntry) error) error {
+	siteStart := len(p.SiteFiles)
+	rejectedSites := false
+	collectSite := func(path string) bool {
+		if isProjectSiteFile(p, ignore, root, path) {
+			p.SiteFiles = append(p.SiteFiles, path)
+			return true
+		}
+		// A stray Site sidecar in the staticresources directory is treated
+		// as resource metadata, so conversion cannot produce a package.
+		if ignore != nil && filepath.Base(filepath.Dir(path)) == "staticresources" &&
+			strings.HasSuffix(strings.ToLower(path), ".site-meta.xml") {
+			if folder := sourceStrictFolderFor(path); folder != nil && folder.dir == "staticresources" {
+				rejectedSites = true
+			}
+		}
+		return false
+	}
+	err := p.inputs.WalkDirProjectRoot(root, func(path string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
+		}
+		if checkTime != nil {
+			if err := checkTime(); err != nil {
+				return err
+			}
+		}
+		if path != root && strings.HasPrefix(d.Name(), ".") {
+			if err := collectHiddenSiteFiles(p, ignore, path, d, collectSite, checkTime); err != nil {
+				return err
+			}
+			if d.IsDir() {
+				return filepath.SkipDir
+			}
+			return nil
 		}
 		if path != root && d.IsDir() && shouldSkipDir(d.Name()) {
 			return filepath.SkipDir
@@ -2515,7 +2622,7 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 				return vErr
 			}
 		}
-		if d.IsDir() || (path != root && strings.HasPrefix(d.Name(), ".")) {
+		if d.IsDir() {
 			return nil
 		}
 		if ignore != nil && ignore.Ignored(path) {
@@ -2566,6 +2673,14 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 			p.DataWeaveMetas = append(p.DataWeaveMetas, path)
 		case strings.HasSuffix(lower, ".dwl"):
 			p.DataWeaveFiles = append(p.DataWeaveFiles, path)
+		case isFolderItemMetadataPath(lower, "slackapps", ".slackapp-meta.xml"):
+			p.SlackAppMetas = append(p.SlackAppMetas, path)
+		case isFolderItemMetadataPath(lower, "slackapps", ".slackapp"):
+			p.SlackAppFiles = append(p.SlackAppFiles, path)
+		case isFolderItemMetadataPath(lower, "viewdefinitions", ".view-meta.xml"):
+			p.SlackViewMetas = append(p.SlackViewMetas, path)
+		case isFolderItemMetadataPath(lower, "viewdefinitions", ".view"):
+			p.SlackViewFiles = append(p.SlackViewFiles, path)
 		case strings.HasSuffix(lower, ".resource"):
 			p.StaticResourceFiles = append(p.StaticResourceFiles, path)
 		case strings.HasSuffix(lower, ".asset-meta.xml"):
@@ -2580,6 +2695,13 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 			p.ReportFiles = append(p.ReportFiles, path)
 		case isFolderItemMetadataPath(lower, "dashboards", ".dashboard"):
 			p.DashboardFiles = append(p.DashboardFiles, path)
+		// A Site name has a dot before -meta.xml, so it is never the metadata of a Document, report or dashboard folder.
+		case strings.HasSuffix(lower, ".site"), strings.HasSuffix(lower, ".site-meta.xml"):
+			// SiteDotCom exports and ExperienceBundle metadata share these
+			// suffixes. They are not sites, but they stay project inputs.
+			if !collectSite(path) {
+				p.ExperienceBundleMetaFiles = append(p.ExperienceBundleMetaFiles, path)
+			}
 		case isFolderMetadataPath(lower):
 			p.FolderFiles = append(p.FolderFiles, path)
 		case strings.HasSuffix(lower, ".paymentgatewayprovider"), strings.HasSuffix(lower, ".paymentgatewayprovider-meta.xml"):
@@ -2612,23 +2734,6 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 			p.RoleFiles = append(p.RoleFiles, path)
 		case strings.HasSuffix(lower, ".network"), strings.HasSuffix(lower, ".network-meta.xml"):
 			p.NetworkFiles = append(p.NetworkFiles, path)
-		case strings.HasSuffix(lower, ".site"):
-			// SiteDotCom shares the suffix but lives in siteDotComSites. Its
-			// content is a binary export, not CustomSite XML: a project
-			// input, never a site to seed.
-			if strings.EqualFold(filepath.Base(filepath.Dir(path)), "siteDotComSites") {
-				p.ExperienceBundleMetaFiles = append(p.ExperienceBundleMetaFiles, path)
-			} else {
-				p.SiteFiles = append(p.SiteFiles, path)
-			}
-		case strings.HasSuffix(lower, ".site-meta.xml"):
-			// ExperienceBundle metadata also uses this suffix. It is not a
-			// site, but it is still a project input.
-			if p.hasNonCustomSiteRoot(path) {
-				p.ExperienceBundleMetaFiles = append(p.ExperienceBundleMetaFiles, path)
-			} else {
-				p.SiteFiles = append(p.SiteFiles, path)
-			}
 		case strings.HasSuffix(lower, ".profile"), strings.HasSuffix(lower, ".profile-meta.xml"):
 			p.ProfileFiles = append(p.ProfileFiles, path)
 		case strings.HasSuffix(lower, ".custompermission"), strings.HasSuffix(lower, ".custompermission-meta.xml"):
@@ -2693,6 +2798,10 @@ func collectFilesWalk(root string, p *Project, ignore *forceIgnoreSet, visit fun
 		}
 		return nil
 	})
+	if rejectedSites {
+		p.SiteFiles = p.SiteFiles[:siteStart]
+	}
+	return err
 }
 
 // SourceNamespaceForFile returns the namespace declared by the nested project
@@ -2708,12 +2817,17 @@ func (p Project) SourceNamespaceResolver() func(path, fallback string) string {
 }
 
 func (p Project) sourceNamespaceResolver(foldCase bool) func(path, fallback string) string {
-	return p.indexSourceNamespaces(foldCase, false)
+	resolve := p.indexSourceNamespaces(foldCase, false)
+	return func(path, fallback string) string {
+		return resolve(path, fallback, false)
+	}
 }
 
-func (p Project) indexSourceNamespaces(foldCase, perFileTies bool) func(path, fallback string) string {
+// Inventory uses one namespace per indexed root. Class selection can choose
+// among equally long spellings per file using the same index.
+func (p Project) indexSourceNamespaces(foldCase, trackTies bool) func(path, fallback string, perFileTies bool) string {
 	if len(p.SourceNamespaceRoots) == 0 {
-		return func(_, fallback string) string { return fallback }
+		return func(_, fallback string, _ bool) string { return fallback }
 	}
 	type sourceRoot struct {
 		namespace string
@@ -2729,7 +2843,7 @@ func (p Project) indexSourceNamespaces(foldCase, perFileTies bool) func(path, fa
 		switch {
 		case len(dir) > root.pathLen:
 			roots[key] = sourceRoot{namespace: namespace, pathLen: len(dir)}
-		case perFileTies && len(dir) == root.pathLen && namespace != root.namespace:
+		case trackTies && len(dir) == root.pathLen && namespace != root.namespace:
 			if root.ties == nil {
 				root.ties = map[string]struct{}{root.namespace: {}}
 				roots[key] = root
@@ -2737,7 +2851,7 @@ func (p Project) indexSourceNamespaces(foldCase, perFileTies bool) func(path, fa
 			root.ties[namespace] = struct{}{}
 		}
 	}
-	return func(path, fallback string) string {
+	return func(path, fallback string, perFileTies bool) string {
 		dir := filepath.Clean(path)
 		best := sourceRoot{namespace: fallback}
 		for {
@@ -2756,7 +2870,7 @@ func (p Project) indexSourceNamespaces(foldCase, perFileTies bool) func(path, fa
 		}
 		// As in the original map scan, any equally long winning spelling
 		// can supply the namespace. Only ambiguous per-file lookups have ties.
-		if best.ties != nil {
+		if perFileTies && best.ties != nil {
 			for namespace := range best.ties {
 				return namespace
 			}
@@ -2839,15 +2953,233 @@ func (p *Project) IncludesSourcePath(root, rel string) bool {
 }
 
 func shouldSkipDir(name string) bool {
-	if strings.HasPrefix(name, ".") {
-		return true
-	}
+	return strings.HasPrefix(name, ".") || isToolStateDir(name) || name == "__tests__"
+}
+
+// isToolStateDir reports directories that hold version control, editor, CLI
+// or dependency state rather than project source. The Salesforce CLI writes
+// below .sf and .sfdx on every command, so reading them would make project
+// inputs stale without any source change.
+func isToolStateDir(name string) bool {
 	switch name {
-	case ".git", ".sfdx", ".sf", ".claude", "node_modules", ".idea", ".vscode", ".DS_Store", "__tests__":
+	case ".git", ".glade", ".sf", ".sfdx", ".claude", ".idea", ".vscode", "node_modules":
 		return true
 	default:
 		return false
 	}
+}
+
+// sourceStrictFolder is one strictDirectoryName entry of the Salesforce source
+// converter's registry. The converter tests them in this order against every
+// directory name of the absolute path, and the first claim decides the type.
+type sourceStrictFolder struct {
+	dir      string
+	suffixes []string // the type suffix, then child type suffixes
+	content  bool     // mixed-content or bundle type: claims any path below dir
+	inFolder bool
+	children bool
+}
+
+var sourceStrictFolders = []sourceStrictFolder{
+	{dir: "ActionableEventOrchDefSettings", suffixes: []string{"settings"}},
+	{dir: "ActionableEventTypeDefSettings", suffixes: []string{"settings"}},
+	{dir: "aiAgentDefinitionVersions", content: true},
+	{dir: "aiAuthoringBundles", content: true},
+	{dir: "IndustriesManufacturingSettings", suffixes: []string{"settings"}},
+	{dir: "ObjectHierarchyRelationship", suffixes: []string{"settings"}},
+	{dir: "accessControlPolicies", suffixes: []string{"policy"}},
+	{dir: "appointmentAssignmentPolicies", suffixes: []string{"policy"}},
+	{dir: "appointmentSchedulingPolicies", suffixes: []string{"policy"}},
+	{dir: "aura", content: true},
+	{dir: "botBlocks", suffixes: []string{"botBlock"}},
+	{dir: "botTemplates", suffixes: []string{"botTemplate"}},
+	{dir: "bots", suffixes: []string{"bot", "botVersion"}, children: true},
+	{dir: "contentTypes", content: true},
+	{dir: "documents", suffixes: []string{"document"}, content: true, inFolder: true},
+	{dir: "emailservices", suffixes: []string{"xml"}},
+	{dir: "experiencePropertyTypeBundles", content: true},
+	{dir: "experiences", content: true},
+	{dir: "fieldRestrictionRules", suffixes: []string{"rule"}},
+	{dir: "genAiFunctions", content: true},
+	{dir: "genAiPlannerBundles", content: true},
+	{dir: "integArtifactDefs", content: true},
+	{dir: "integrationHub", suffixes: []string{"settings"}},
+	{dir: "lwc", content: true},
+	{dir: "mktDataSources", suffixes: []string{"dataSource"}},
+	{dir: "objectTranslations", suffixes: []string{"objectTranslation", "fieldTranslation"}, children: true},
+	{dir: "objects", suffixes: []string{"object", "businessProcess", "compactLayout", "field", "fieldSet", "index", "listView", "recordType", "sharingReason", "validationRule", "webLink"}, children: true},
+	{dir: "restrictionRules", suffixes: []string{"rule"}},
+	{dir: "siteDotComSites", suffixes: []string{"site"}},
+	{dir: sourceSiteDir, suffixes: []string{"site"}},
+	{dir: "staticresources", suffixes: []string{"resource"}, content: true},
+	{dir: "waveTemplates", content: true},
+	{dir: "appTemplates", content: true},
+	{dir: "lightningTypes", content: true},
+	{dir: "uiBundles", suffixes: []string{"uibundle"}, content: true},
+	{dir: "uiWidgets", content: true},
+}
+
+const sourceSiteDir = "sites"
+
+// sourceStrictFolderFor returns the strict directory type that claims path,
+// as the source converter resolves it before it considers the file suffix.
+func sourceStrictFolderFor(path string) *sourceStrictFolder {
+	parts := strings.Split(filepath.ToSlash(path), "/")
+	parent := ""
+	if len(parts) > 1 {
+		parent = parts[len(parts)-2]
+	}
+	for i := range sourceStrictFolders {
+		folder := &sourceStrictFolders[i]
+		// A folder type leaves the entries directly under its directory to the folder metadata.
+		if !slices.Contains(parts, folder.dir) || folder.inFolder && parent == folder.dir {
+			continue
+		}
+		if folder.content {
+			return folder
+		}
+		for _, suffix := range folder.suffixes {
+			if strings.HasSuffix(path, suffix) || strings.HasSuffix(path, suffix+"-meta.xml") {
+				return folder
+			}
+		}
+	}
+	return nil
+}
+
+// sourceDirIsComponent reports whether the source converter packages dir as
+// one component instead of walking into it.
+func sourceDirIsComponent(p *Project, dir string) bool {
+	folder := sourceStrictFolderFor(dir)
+	if folder == nil || folder.children {
+		return false
+	}
+	parts := strings.Split(filepath.ToSlash(dir), "/")
+	offset := 1
+	if folder.inFolder {
+		offset = 2
+	}
+	last := len(parts) - 1
+	for last >= 0 && parts[last] != folder.dir {
+		last--
+	}
+	if len(parts)-offset <= last {
+		return false
+	}
+	entries, _ := p.ReadDir(dir)
+	return !slices.ContainsFunc(entries, func(entry os.DirEntry) bool { return entry.Name() == folder.dir })
+}
+
+// isSourceSiteComponent reports whether the converter resolves path, by its
+// name and location alone, to a CustomSite.
+func isSourceSiteComponent(path string) bool {
+	if !strings.HasSuffix(strings.ToLower(path), ".site-meta.xml") {
+		return false
+	}
+	folder := sourceStrictFolderFor(path)
+	return folder != nil && folder.dir == sourceSiteDir
+}
+
+// firstSourceSiteComponent returns the first CustomSite the converter
+// resolves directly in dir, or "".
+func firstSourceSiteComponent(p *Project, ignore *forceIgnoreSet, dir string) string {
+	if !inSourceSiteDir(dir) {
+		return ""
+	}
+	entries, _ := p.ReadDir(dir)
+	for _, entry := range entries {
+		path := filepath.Join(dir, entry.Name())
+		if !entry.IsDir() && isSourceSiteComponent(path) && !ignore.SourceIgnored(path) {
+			return path
+		}
+	}
+	return ""
+}
+
+// collectHiddenSiteFiles searches dot-prefixed source subtrees only for Sites
+// and their metadata sidecars. Other project inputs still skip those subtrees,
+// and tool state directories are never read. A hidden directory is read only
+// at or below sites, or where a .forceignore explicitly re-includes it, so
+// dependency caches and tool folders elsewhere never become project inputs.
+func collectHiddenSiteFiles(p *Project, ignore *forceIgnoreSet, path string, entry os.DirEntry, collectSite func(string) bool, checkTime func() error) error {
+	if entry.IsDir() {
+		if isToolStateDir(entry.Name()) || ignore.SourceIgnored(path) {
+			return nil
+		}
+		if !inSourceSiteDir(path) && !ignore.IncludesHidden(path) {
+			return nil
+		}
+		entries, _ := p.ReadDir(path)
+		for _, child := range entries {
+			if checkTime != nil {
+				if err := checkTime(); err != nil {
+					return err
+				}
+			}
+			if err := collectHiddenSiteFiles(p, ignore, filepath.Join(path, child.Name()), child, collectSite, checkTime); err != nil {
+				return err
+			}
+		}
+		return nil
+	}
+	lower := strings.ToLower(entry.Name())
+	if (strings.HasSuffix(lower, ".site") || strings.HasSuffix(lower, ".site-meta.xml")) &&
+		!ignore.SourceIgnored(path) {
+		collectSite(path)
+	}
+	return nil
+}
+
+func inSourceSiteDir(dir string) bool {
+	return slices.Contains(strings.Split(filepath.ToSlash(dir), "/"), sourceSiteDir)
+}
+
+// isProjectSiteFile reports whether the Salesforce source converter deploys
+// path as a CustomSite. It follows the converter's resolution of the absolute
+// path: the first strict directory type that claims the path wins, a
+// directory packaged as a component hides its contents, and a CustomSite
+// resolved outside a directory named sites ends the walk of that directory.
+func isProjectSiteFile(p *Project, ignore *forceIgnoreSet, root, path string) bool {
+	if abs, err := filepath.Abs(path); err == nil {
+		path = abs
+	}
+	if abs, err := filepath.Abs(root); err == nil {
+		root = abs
+	}
+	folder := sourceStrictFolderFor(path)
+	if folder == nil || folder.dir != sourceSiteDir {
+		return false
+	}
+	dir := filepath.Dir(path)
+	if filepath.Base(dir) != sourceSiteDir {
+		// A metadata-format .site is a component only directly under sites.
+		// A source-format Site elsewhere is the last component of its directory.
+		if !isSourceSiteComponent(path) || firstSourceSiteComponent(p, ignore, dir) != path {
+			return false
+		}
+	}
+	for ancestor := dir; ; ancestor = filepath.Dir(ancestor) {
+		if sourceDirIsComponent(p, ancestor) {
+			return false
+		}
+		if ancestor != dir && filepath.Base(ancestor) != sourceSiteDir && firstSourceSiteComponent(p, ignore, ancestor) != "" {
+			return false
+		}
+		if ancestor == root || ancestor == filepath.Dir(ancestor) || !strings.HasPrefix(ancestor, root) {
+			break
+		}
+	}
+	data, err := p.ReadFile(path)
+	if err != nil {
+		return true // Let the metadata loader report the read error.
+	}
+	var name xml.Name
+	if err := xml.Unmarshal(data, &name); err == nil || name.Local != "" {
+		return name.Local == "CustomSite"
+	}
+	// Preserve parse errors for malformed metadata. A legacy .site can also be plain text.
+	content := bytes.Trim(data, "\ufeff \t\r\n")
+	return strings.EqualFold(filepath.Ext(path), ".xml") || len(content) == 0 || content[0] == '<'
 }
 
 func isStaticResourceContentFile(path string) bool {
@@ -2947,18 +3279,30 @@ func isAuraSourceFile(path string) bool {
 // clear diagnostic instead of scanning without limit. Symlinks are never
 // followed (the walk uses Lstat semantics).
 var (
-	maxExtraMetadataFiles = 200000
-	maxExtraMetadataDepth = 64
+	maxExtraMetadataFiles    = 200000
+	maxExtraMetadataDepth    = 64
+	maxExtraMetadataWalkTime = 5 * time.Second
 )
 
 func collectBoundedExtraDir(dir string, p *Project) error {
+	budget := maxExtraMetadataWalkTime
+	deadline := time.Now().Add(budget)
+	checkTime := func() error {
+		if !time.Now().Before(deadline) {
+			return fmt.Errorf("project.extraMetadataDirs: %q exceeds the maximum walk time of %s; narrow the directory", dir, budget)
+		}
+		return nil
+	}
 	files := 0
-	err := collectFilesWalk(dir, p, nil, func(path string, d os.DirEntry) error {
+	err := collectFilesWalk(dir, p, nil, checkTime, func(path string, d os.DirEntry) error {
 		if d.IsDir() {
 			rel, relErr := filepath.Rel(dir, path)
 			if relErr == nil && rel != "." && strings.Count(rel, string(filepath.Separator))+1 > maxExtraMetadataDepth {
 				return fmt.Errorf("project.extraMetadataDirs: %q exceeds the maximum directory depth of %d; narrow the directory", dir, maxExtraMetadataDepth)
 			}
+			return nil
+		}
+		if strings.HasPrefix(d.Name(), ".") {
 			return nil
 		}
 		files++
@@ -2967,5 +3311,8 @@ func collectBoundedExtraDir(dir string, p *Project) error {
 		}
 		return nil
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	return checkTime()
 }

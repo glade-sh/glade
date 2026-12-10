@@ -1,0 +1,3 @@
+Captured on 2026-12-07 in a Developer scratch org.
+Replayed the existing anonymous sources, and the API 62.0 test class saved at each missing API under its versioned class name.
+Recorded forced assertion observations and fatal outcomes separately. Source digests refer to the exact probe text.

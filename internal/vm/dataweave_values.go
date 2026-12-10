@@ -248,3 +248,81 @@ func (vm *VM) dataWeaveOutputValue(value dataweave.TypedValue, depth int) (Value
 		return Null, unsupportedCallError("DataWeave typed output " + value.Kind)
 	}
 }
+
+// The result keeps the field names once per consecutive run of records with
+// the same order. Each run starts with its exclusive end index in the list.
+func dataWeaveSObjectListFieldOrder(value Value, source dataweave.TypedValue) Value {
+	if value.Kind != ValueList || len(value.List) == 0 || len(value.List) != len(source.Elements) {
+		return Null
+	}
+	order := List()
+	var run []Value
+	var previousType string
+	for i := range value.List {
+		row := &value.List[i]
+		if row.Kind != ValueObject || ((i == 0 || row.Type != previousType) && !sObjectValueType(row.Type)) {
+			return Null
+		}
+		previousType = row.Type
+		fields := source.Elements[i].Fields
+		if len(run) == 0 || !dataWeaveFieldOrderMatches(run[1:], fields) {
+			run = make([]Value, 1+len(fields))
+			for j := range fields {
+				run[j+1] = String(fields[j].Name)
+			}
+			order.List = append(order.List, List(run...))
+		}
+		run[0] = Int(int64(i + 1))
+	}
+	return order
+}
+
+func dataWeaveFieldOrderMatches(names []Value, fields []dataweave.TypedField) bool {
+	if len(names) != len(fields) {
+		return false
+	}
+	for i := range fields {
+		if names[i].Text != fields[i].Name {
+			return false
+		}
+	}
+	return true
+}
+
+func dataWeaveSObjectListText(value, order Value) string {
+	if order.Kind != ValueList || len(order.List) == 0 {
+		return apexCollectionString(value)
+	}
+	last := order.List[len(order.List)-1].List
+	if len(last) == 0 || last[0].Int != int64(len(value.List)) {
+		return apexCollectionString(value)
+	}
+	var w textWriter
+	w.WriteString("(")
+	runIndex := 0
+	for i, record := range value.List {
+		if int64(i) == order.List[runIndex].List[0].Int {
+			runIndex++
+		}
+		if i != 0 {
+			w.WriteString(", ")
+		}
+		w.WriteString(record.Type)
+		w.WriteString(":{")
+		for j, field := range order.List[runIndex].List[1:] {
+			if j != 0 {
+				w.WriteString(", ")
+			}
+			w.WriteString(field.Text)
+			w.WriteString("=")
+			_, value, ok := objectFieldValue(record, field.Text)
+			if !ok {
+				value = Null
+			}
+			value.writeText(&w)
+		}
+		w.WriteString("}")
+	}
+	w.WriteString(")")
+	return w.String()
+}

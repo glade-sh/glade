@@ -5,33 +5,51 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/ir"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
-// The existing native exhaustion captures report the message on both API floors.
+// Compare the limit exception at every captured API, including the original evidence at 62 and 67.
 func TestCPUFollowupExhaustionMessage(t *testing.T) {
-	for _, api := range []string{"62", "67"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
-			f, err := os.Open("testdata/conformance/cpu_time/native/api" + api + "/org.tsv")
-			if err != nil {
-				t.Fatal(err)
+			dir := "api" + strings.TrimSuffix(api, ".0")
+			read := func(path string) [][]string {
+				t.Helper()
+				f, err := os.Open(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				defer f.Close()
+				r := csv.NewReader(f)
+				r.Comma = '\t'
+				rows, err := r.ReadAll()
+				if err != nil || len(rows) != 7 {
+					t.Fatalf("invalid CPU observations: %s", path)
+				}
+				return rows
 			}
-			defer f.Close()
-			r := csv.NewReader(f)
-			r.Comma = '\t'
-			rows, err := r.ReadAll()
-			if err != nil {
-				t.Fatal(err)
+			const root = "testdata/conformance/cpu_time/native"
+			rows := read(filepath.Join(root, "versioned", dir, "org.tsv"))
+			if strings.Join(rows[0], "\t") != "api\tid\troute\tresult\tvalue1\tvalue2\tvalue3" || rows[6][0] != api || rows[6][1] != "exhaustion" || rows[6][2] != "anonymous" {
+				t.Fatalf("missing CPU exhaustion at %s", api)
 			}
-			expected := rows[6][3]
+			expected := rows[6][4]
+			if api == "62.0" || api == "67.0" {
+				original := read(filepath.Join(root, dir, "org.tsv"))
+				if original[6][3] != expected {
+					t.Fatalf("native exhaustion message changed: %s", api)
+				}
+			}
 			machine := New(nil)
 			machine.SetLimitMode(LimitModeStrict)
 			machine.cpuBudgetUsed = machine.limitCaps.CPUTimeMS * cpuBudgetUnitsPerMillisecond
-			err = machine.incrementCPUBudget(cpuBudgetUnitsPerMillisecond)
+			err := machine.incrementCPUBudget(cpuBudgetUnitsPerMillisecond)
 			var limitErr *RuntimeError
 			if !errors.As(err, &limitErr) || limitErr.Message != expected {
 				t.Fatalf("CPU exhaustion = %v, want message %q", err, expected)

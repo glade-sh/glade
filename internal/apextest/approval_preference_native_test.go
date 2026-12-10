@@ -2,8 +2,10 @@ package apextest
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/testreport"
@@ -17,14 +19,33 @@ func TestApprovalLockPreferenceNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	type outcome struct {
+		status, message string
+	}
+	native := map[string]map[string]outcome{}
+	for _, row := range readNativeTSV(t, "testdata/conformance/g2p_approval_lock_enabled/org.tsv") {
+		api, method := row["api"], row["method"]
+		if row["route"] != "@IsTest" {
+			t.Fatalf("unexpected capture route %q", row["route"])
+		}
+		if native[api] == nil {
+			native[api] = map[string]outcome{}
+		}
+		if _, duplicate := native[api][method]; duplicate {
+			t.Fatalf("duplicate native row for API %s method %s", api, method)
+		}
+		native[api][method] = outcome{strings.ToLower(row["outcome"]), row["message"]}
+	}
 	// INT6 03/2995f8ba captured the disabled preference for Approval.lock(Account)
 	// in the intervening source versions, including API 51.0.
 	for minor := 50; minor <= 68; minor++ {
 		api := fmt.Sprintf("%d.0", minor)
 		baselineVersion := minor == 50 || minor == 62 || minor == 67 || minor == 68
 		for _, enabled := range []bool{false, true} {
-			if enabled && !baselineVersion {
-				continue
+			// Track scheduled replays outside t.Run so subtest filters still work.
+			want := native[api]
+			if enabled {
+				delete(native, api)
 			}
 			t.Run(fmt.Sprintf("%s/enabled=%t", api, enabled), func(t *testing.T) {
 				root := t.TempDir()
@@ -85,10 +106,18 @@ func TestApprovalLockPreferenceNativeConformance(t *testing.T) {
 					}
 				}
 				report := Run(loadTestIndex(t, root), opts)
+				observed := map[string]outcome{}
 				count := 0
 				for _, suite := range report.Suites {
 					for _, row := range suite.Cases {
 						count++
+						if enabled {
+							message := ""
+							if row.Problem != nil {
+								message = row.Problem.Type + ": " + row.Problem.NativeResultMessage()
+							}
+							observed[row.MethodName] = outcome{string(row.Status), message}
+						}
 						if enabled && row.MethodName != "captureAdmin" {
 							if row.Status != testreport.StatusPass || row.Problem != nil {
 								t.Errorf("%s: status %s, problem %+v", row.MethodName, row.Status, row.Problem)
@@ -106,6 +135,9 @@ func TestApprovalLockPreferenceNativeConformance(t *testing.T) {
 						}
 					}
 				}
+				if enabled && !maps.Equal(observed, want) {
+					t.Errorf("enabled method outcomes = %v, want native %v", observed, want)
+				}
 				if count != 5 {
 					t.Fatalf("observed %d methods, want 5", count)
 				}
@@ -114,5 +146,8 @@ func TestApprovalLockPreferenceNativeConformance(t *testing.T) {
 				}
 			})
 		}
+	}
+	for api := range native {
+		t.Errorf("enabled Approval.lock native rows at API %s have no replay", api)
 	}
 }

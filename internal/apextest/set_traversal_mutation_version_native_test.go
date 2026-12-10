@@ -1,11 +1,13 @@
 package apextest
 
 import (
+	"errors"
 	"fmt"
 	"path/filepath"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 func TestSetTraversalMutationSourceVersionNativeConformance(t *testing.T) {
@@ -69,5 +71,34 @@ func TestSetTraversalMutationSourceVersionNativeConformance(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestLegacySetLoopWithExplicitIterator(t *testing.T) {
+	const api = "61.0"
+	index := flowRefsIndex(t, api, map[string]string{"SetProbe": `public class SetProbe {
+		public static void recordVisits() {
+			Set<String> values = new Set<String>{'seed'};
+			List<String> visited = new List<String>();
+			for (String value : values) { visited.add(value); values.add('other'); }
+			System.assertEquals(new List<String>{'seed'}, visited);
+			System.assertEquals(new Set<String>{'seed', 'other'}, values);
+		}
+		public static Iterator<String> visit() {
+			Set<String> values = new Set<String>{'seed'};
+			Iterator<String> pending = values.iterator();
+			for (String value : values) { values.add('other'); }
+			System.assertEquals(new Set<String>{'seed', 'other'}, values);
+			return pending;
+		}
+	}`}, nil)
+	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true})
+	if _, err := runSOSLAnonymous(t, runner.newMachine(), index, api, "SetProbe.recordVisits(); SetProbe.visit();"); err != nil {
+		t.Fatal(err)
+	}
+	_, err := runSOSLAnonymous(t, runner.newMachine(), index, api, "SetProbe.visit().next();")
+	var failure *vm.RuntimeError
+	if !errors.As(err, &failure) || failure.Type != "System.FinalException" || failure.ExceptionMessage() != "Cannot modify a collection while it is being iterated." {
+		t.Fatalf("resuming the iterator returned %v", err)
 	}
 }

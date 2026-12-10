@@ -12,9 +12,8 @@ import (
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
-// Diagnose authored Apex actions that refer to a package namespace absent
-// from the project and its dependencies. Declared packages may have no
-// source available locally, so their individual actions cannot be checked.
+// Local Apex actions need an invocable method. Installed packages can supply
+// namespaced actions even when their Apex source is unavailable locally.
 func withFlowActionNamespaceDiagnostics(result sema.Result, p project.Project, index typesys.Index) sema.Result {
 	if len(p.FlowFiles) == 0 {
 		return result
@@ -29,17 +28,32 @@ func withFlowActionNamespaceDiagnostics(result sema.Result, p project.Project, i
 	for _, dependency := range index.Dependencies {
 		namespaces[strings.ToLower(dependency.Namespace)] = true
 	}
-	localNames := make(map[string]bool)
+	// Presence records a local class, and the value records whether Flow can invoke it.
+	localActions := make(map[string]bool)
 	for _, typ := range index.Types {
 		namespaces[strings.ToLower(typ.Namespace)] = true
-		if typ.Namespace == "" || strings.EqualFold(typ.Namespace, index.Project.Namespace) {
-			localNames[strings.ToLower(typ.Name)] = true
-			localNames[strings.ToLower(typ.LocalName)] = true
+		if typ.Namespace != "" && !strings.EqualFold(typ.Namespace, index.Project.Namespace) {
+			continue
+		}
+		invocable := hasFlowInvocableMethod(typ)
+		for _, name := range []string{typ.Name, typ.LocalName} {
+			key := strings.ToLower(name)
+			localActions[key] = localActions[key] || invocable
 		}
 	}
 
+	// A property rejected by the deployment schema prevents action resolution.
+	rejected := make(map[string]bool)
+	for _, item := range result.Diagnostics {
+		if item.Code == "GLADEFLOWPROPERTY001" {
+			rejected[item.File] = true
+		}
+	}
 	var diagnostics []diagnostic.Diagnostic
 	for _, file := range p.FlowFiles {
+		if rejected[file] {
+			continue
+		}
 		body, err := p.ReadFile(file)
 		if err != nil {
 			continue
@@ -59,7 +73,14 @@ func withFlowActionNamespaceDiagnostics(result sema.Result, p project.Project, i
 			actionName := strings.TrimSpace(action.ActionName)
 			key := strings.ToLower(actionName)
 			namespace, className, qualified := strings.Cut(key, "__")
-			if !qualified || className == "" || !strings.EqualFold(strings.TrimSpace(action.ActionType), "apex") || namespaces[namespace] || localNames[key] {
+			if key == "" || !strings.EqualFold(strings.TrimSpace(action.ActionType), "apex") {
+				continue
+			}
+			if qualified {
+				if _, local := localActions[key]; className == "" || namespaces[namespace] || local {
+					continue
+				}
+			} else if localActions[key] {
 				continue
 			}
 			diagnostics = append(diagnostics, diagnostic.Diagnostic{
@@ -75,4 +96,15 @@ func withFlowActionNamespaceDiagnostics(result sema.Result, p project.Project, i
 		result.Summary.Diagnostics += len(diagnostics)
 	}
 	return result
+}
+
+func hasFlowInvocableMethod(typ typesys.TypeSymbol) bool {
+	for _, member := range typ.Members {
+		for _, annotation := range member.Annotations {
+			if strings.EqualFold(annotation.Name, "InvocableMethod") && slices.ContainsFunc(member.Modifiers, func(m string) bool { return strings.EqualFold(m, "static") }) {
+				return true
+			}
+		}
+	}
+	return false
 }

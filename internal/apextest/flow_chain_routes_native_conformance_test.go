@@ -50,12 +50,16 @@ func TestFlowChainFactoryTypedActionAndTriggerSubflowNativeRoutes(t *testing.T) 
 		}
 		want[key][parts[2]] = value
 	}
-	if len(want) != 4 {
+	if len(want) != 38 {
 		t.Fatal("native API/context matrix is incomplete")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
-			project := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := api
+			if api != "62.0" && api != "67.0" {
+				sourceAPI = "62.0"
+			}
+			project := filepath.Join(fixture, "api"+strings.TrimSuffix(sourceAPI, ".0"))
 			root := t.TempDir()
 			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil {
@@ -79,7 +83,7 @@ func TestFlowChainFactoryTypedActionAndTriggerSubflowNativeRoutes(t *testing.T) 
 				if err != nil {
 					return err
 				}
-				writeFile(t, filepath.Join(root, name), string(body))
+				writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), sourceAPI, api))
 				return nil
 			})
 			if err != nil {

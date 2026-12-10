@@ -24,19 +24,7 @@ func TestSpreadFingerprintTracksDefinitionInputs(t *testing.T) {
 		t.Run(field.Name, func(t *testing.T) {
 			original := ObjectDefinition{}
 			changed := ObjectDefinition{}
-			value := reflect.ValueOf(&changed).Elem().FieldByIndex(field.Index)
-			switch value.Kind() {
-			case reflect.String:
-				value.SetString("changed")
-			case reflect.Bool:
-				value.SetBool(true)
-			case reflect.Map:
-				value.Set(reflect.MakeMap(value.Type()))
-			case reflect.Slice:
-				value.Set(reflect.MakeSlice(value.Type(), 0, 0))
-			default:
-				t.Fatalf("add a fingerprint input case for %s", value.Kind())
-			}
+			setFingerprintTestValue(t, reflect.ValueOf(&changed).Elem().FieldByIndex(field.Index))
 			if spreadDefinitionFingerprint(original) == spreadDefinitionFingerprint(changed) {
 				t.Fatal("definition change did not invalidate fingerprint")
 			}

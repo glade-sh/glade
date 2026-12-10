@@ -1,0 +1,4 @@
+follow-up capture (2026-12-07 UTC): APIs 62.0 67.0
+routes: anonymous, istest, saved class
+org: shared Developer edition scratch org for the batch
+replay: the checked-in Apex body ran anonymously and in API-versioned saved and test classes

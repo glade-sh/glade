@@ -4,8 +4,8 @@ Start with the [Quickstart](https://glade.sh/guide/quickstart) and check the
 [known limitations](https://glade.sh/guide/known-limitations) for your project.
 
 The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
-Apex source API below 62.0 is unsupported. DataWeave and Slack are excluded and
-unsupported. ConnectApi types are passive shapes without the hosted services. See [RELEASE_POLICY.md](RELEASE_POLICY.md#salesforce-api-versions)
+Glade supports local DataWeave scripts, Apex Slack SDK tests and previews,
+and selected ConnectApi workflows. See [RELEASE_POLICY.md](RELEASE_POLICY.md#salesforce-api-versions)
 for endpoint versions and Execute Anonymous eligibility.
 
 The generated capability reports are incomplete snapshots: their Flow limits

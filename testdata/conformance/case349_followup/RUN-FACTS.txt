@@ -1,0 +1,24 @@
+Native Salesforce capture, 2026-12-07
+
+This run adds the missing source APIs 50.0–61.0, 63.0–66.0, and 68.0.
+The matrix has 46 cases per API for each of two routes, anonymous-inline
+and named-IsTest-project. The existing 62.0 and 67.0 rows are retained.
+
+One Developer scratch org enabled PersonAccounts. The probe deployed the
+Business_Default Account record type, a permission set granting access to
+that type, and an observer trigger for before insert and before update.
+The observer and named Apex test metadata used each captured source API.
+The anonymous route executed the DML inline through that same API version.
+
+Both routes used the fixture's existing fields, values, and operations.
+Updates and Id-keyed upserts seeded and queried an explicitly typed business
+Account before DML. Each case recorded the input, result, seed and candidate
+trigger events, and stored records before rolling back. The 62.0 control
+matched the existing observations on both routes after ID normalization.
+
+For rejected updates and Id-based upserts in these cases, the result ID is
+null through API 52.0 and equals the seed ID from API 53.0. The success
+flags, error codes, and trigger observations agree across the matrix.
+Identifiers are normalized to ID_nnn tokens. Source and metadata digests
+identify the probe inputs. The evidence token hashes those digests and the
+normalized observation.

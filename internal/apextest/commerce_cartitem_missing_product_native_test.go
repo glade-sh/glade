@@ -23,8 +23,13 @@ func TestCommerceCartItemMissingProductNativeConformance(t *testing.T) {
 		return string(body)
 	}
 	want := "R5|fakeProduct|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_CROSS_REFERENCE_KEY, invalid cross reference id: []"
-	for _, row := range strings.Split(strings.TrimSpace(read("org.tsv")), "\n")[1:] {
+	rows := strings.Split(strings.TrimSpace(read("org.tsv")), "\n")[1:]
+	anonymousRows := append(strings.Split(strings.TrimSpace(read("org-anonymous.tsv")), "\n")[1:], rows...)
+	for _, row := range rows {
 		cols := strings.Split(row, "\t")
+		if len(cols) >= 9 && cols[0] == "fake" && cols[2] == "anonymous" {
+			continue
+		}
 		if len(cols) < 9 || cols[2] != "istest" || !strings.Contains(strings.ReplaceAll(cols[5], "&#124;", "|"), want) {
 			t.Fatalf("invalid native row: %s", row)
 		}
@@ -62,9 +67,12 @@ func TestCommerceCartItemMissingProductNativeConformance(t *testing.T) {
 			}
 			// Anonymous route (org-anonymous.tsv): the same error.
 			anonymousWant := ""
-			for _, row := range strings.Split(strings.TrimSpace(read("org-anonymous.tsv")), "\n")[1:] {
+			for _, row := range anonymousRows {
 				cols := strings.Split(row, "\t")
 				if len(cols) >= 9 && cols[0] == "fake" && cols[1] == api && cols[2] == "anonymous" && cols[3] == "True" {
+					if anonymousWant != "" {
+						t.Fatalf("duplicate native anonymous row for %s", api)
+					}
 					anonymousWant = strings.ReplaceAll(cols[5], "&#124;", "|")
 				}
 			}
@@ -72,7 +80,7 @@ func TestCommerceCartItemMissingProductNativeConformance(t *testing.T) {
 				t.Fatalf("no native anonymous row for %s", api)
 			}
 			if got := runAnonymousRouteProbe(t, index, api, read("fake.apex")); !strings.Contains(got, anonymousWant) {
-				t.Fatalf("NATIVE commerce_cartitem_missing_product/org-anonymous.tsv %s anonymous: want %q; Glade %q", api, anonymousWant, got)
+				t.Fatalf("NATIVE commerce_cartitem_missing_product %s anonymous: want %q; Glade %q", api, anonymousWant, got)
 			}
 		})
 	}

@@ -17,6 +17,11 @@ npm ci --prefix third_party/lwc
 GLADE_TOOLS_DIR=/path/to/glade-tools scripts/release-check.sh
 ```
 
+Each platform build emits a separate native DataWeave helper. The base
+release embeds the exact helper URL and SHA-256 in the verified CLI. The
+GitHub Release includes the helper as an optional asset. Glade downloads it
+when the user runs `glade toolchain install dataweave`.
+
 The distribution build rejects tracked or untracked changes so that embedded Go
 VCS metadata identifies a clean candidate. Commit intended release changes
 before this gate; use a separate checkout when other work is in progress.

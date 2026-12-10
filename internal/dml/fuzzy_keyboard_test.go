@@ -473,19 +473,18 @@ func keyboardMarginPanels(t *testing.T) []keyboardNativePanel {
 	return append(out, keyboardTwinPanels(t, "tkeyboard", "bkeyboard", "ckeyboard", "dkeyboard", "rkeyboard", "skeyboard")...)
 }
 
-// keyboardTwinPanels reads the blind panels of
-// internal/dml/testdata/conformance/duplicate_fuzzy_panels (four native
-// observations each for the anonymous-only twin; eight for bk, both routes) without their ctl_ and rep_ controls.
+// keyboardTwinPanels reads the blind panels at API 50.0 through 68.0
+// without their ctl_ and rep_ controls. Each route has two repeats per API.
 func keyboardTwinPanels(t *testing.T, groups ...string) []keyboardNativePanel {
 	t.Helper()
+	const apiCount = 68 - 50 + 1
 	var out []keyboardNativePanel
 	for _, group := range groups {
-		// tkeyboard and ckeyboard are anonymous only (4 rows a panel); bkeyboard and dkeyboard have both routes (8).
-		per := 4
+		rowsPerAPI := 2
 		if group == "bkeyboard" || group == "dkeyboard" {
-			per = 8
+			rowsPerAPI = 4 // Anonymous Apex and named Apex tests.
 		}
-		values, observations := fuzzyPanelsLastNameFrom(t, fuzzyPanelsTwinDir, per, group)
+		values, observations := fuzzyPanelsLastNameFrom(t, fuzzyPanelsTwinDir, apiCount*rowsPerAPI, group)
 		for _, name := range slices.Sorted(maps.Keys(values)) {
 			if strings.HasPrefix(name, "ctl_") || strings.HasPrefix(name, "rep_") {
 				continue

@@ -1,0 +1,19 @@
+Captured on 2026-12-02 in one fresh Developer Edition scratch org.
+The templates directory contains the owned Apex sources. For each version,
+append its integer number to the two class declarations and their filenames.
+Set each ApexClass metadata apiVersion to that version. The Account trigger
+uses API 50.0 throughout. Deploy the versioned classes and trigger together.
+
+Run each class separately with sf apex run test --class-names <class>
+--synchronous --api-version <version> --result-format json --json.
+The version sweep also invoked the installed Salesforce CLI's TestRunService
+and JSON reporter in a persistent process. Both API 50 classes gave identical
+TSV rows through the command and service entry points.
+The TSV records tests[].MethodName, Outcome, and the original Message as a
+JSON value. A passing result has an empty message. JSON quoting preserves
+tabs and spaces and makes the end of the native value visible.
+
+Salesforce supplies the completed named-test result. Glade's watch.stopped
+event is a local transport. The conformance test renders the same completed
+cases through both paths. Named JSON uses the recorded native messages.
+The interrupted watch retains the full length of the long failure.

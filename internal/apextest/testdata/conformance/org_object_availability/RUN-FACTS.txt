@@ -1,0 +1,1 @@
+2026-12-06: Developer scratch org, using the existing helper and saved-test source with their class API versions set to the source API. Captured anonymous Apex and saved tests at APIs 50.0-61.0, 63.0-66.0 and 68.0 before enabling Quotes and after deploying QuoteSettings.enableQuote=true. The OrderManagement scratch-org feature was unavailable in this org.

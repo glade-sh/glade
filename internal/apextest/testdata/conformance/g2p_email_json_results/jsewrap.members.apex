@@ -1,0 +1,1 @@
+public class Wrap { public Messaging.SendEmailResult r; public Messaging.SendEmailError e; }

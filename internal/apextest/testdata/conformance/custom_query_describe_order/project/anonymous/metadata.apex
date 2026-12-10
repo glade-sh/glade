@@ -1,0 +1,15 @@
+List<String> observed = new List<String>();
+for (Cfg__mdt r : [SELECT DeveloperName FROM Cfg__mdt]) observed.add(r.DeveloperName);
+System.debug('OBS|mdt_query|' + String.join(observed, ','));
+observed.clear();
+for (Cfg__mdt r : [SELECT DeveloperName FROM Cfg__mdt ORDER BY Id]) observed.add(r.DeveloperName);
+System.debug('OBS|mdt_id_control|' + String.join(observed, ','));
+observed.clear();
+for (Cfg__mdt r : [SELECT DeveloperName FROM Cfg__mdt ORDER BY DeveloperName]) observed.add(r.DeveloperName);
+System.debug('OBS|mdt_name_control|' + String.join(observed, ','));
+observed.clear();
+for (Cfg__mdt r : [SELECT DeveloperName FROM Cfg__mdt ORDER BY DeveloperName DESC]) observed.add(r.DeveloperName);
+System.debug('OBS|mdt_desc_control|' + String.join(observed, ','));
+observed.clear();
+for (String k : Cfg__mdt.getAll().keySet()) observed.add(k);
+System.debug('OBS|mdt_keys|' + String.join(observed, ','));

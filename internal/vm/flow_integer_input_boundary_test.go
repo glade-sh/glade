@@ -3,24 +3,19 @@ package vm
 import (
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestFlowIntegerInputBoundaryNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range testutil.FlowCaptureAPIs {
 		t.Run(api, func(t *testing.T) {
-			path := filepath.Join("../dml/testdata/conformance/flow_value_boundaries", "api"+strings.TrimSuffix(api, ".0"), "org.tsv")
-			body, err := os.ReadFile(path)
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, line := range strings.Split(strings.TrimSpace(string(body)), "\n")[1:] {
+			body := testutil.FlowRuntimeRows(t, "../dml/testdata/conformance/flow_value_boundaries", api)
+			for _, line := range strings.Split(strings.TrimSpace(body), "\n")[1:] {
 				cells := strings.SplitN(line, "\t", 3)
 				if len(cells) != 3 {
 					t.Fatal("invalid native row")
@@ -58,6 +53,9 @@ func TestFlowIntegerInputBoundaryNativeRoutes(t *testing.T) {
 						value = storage.NullValue()
 					}
 					machine := New(nil)
+					org := storage.NewOrgState()
+					org.APIVersion = api
+					machine.SetOrg(&org)
 					if err := machine.RegisterClass(Class{Name: "BoundaryInput", Fields: map[string]Field{"amount": {Name: "amount", Type: "Integer"}}}); err != nil {
 						t.Fatal(err)
 					}

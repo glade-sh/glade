@@ -1,0 +1,22 @@
+Original capture
+
+# Native run
+
+Owned synthetic Account external ID probe, fresh 30-day Developer scratch org, 2026-11-09 UTC. Deployed sources at API 62.0 and 67.0; sf apex run test ran ExtProbeTest with a freshly created Standard User inside System.runAs. An ExtKey permission set granting read and edit on the key field was deployed, but assigned only in the granted rows. Text__c remained ungranted. For granted rows, the test source inserts a PermissionSetAssignment for the test user immediately before runAs; the included project is the ungranted source. Each method deliberately asserts to transport the complete 36 observations per set/API. Ungranted USER_MODE external key throws SObjectException at 62 and 67; default mode is system at 62 and user mode at 67. With the key granted and no optional text, all controls succeed; with ungranted optional text, user-mode writes fail at the field check instead. The org was deleted; ScratchOrgInfo Status Deleted.
+
+## Recorded facts
+
+```text
+source_api=62.0,67.0
+route=istest
+native_rows=144
+```
+
+2026-12-02 recapture
+Added 1224 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Developer scratch org. The retained test class ran synchronously with a newly created Standard User. The granted variant assigned ExtKey to that user before runAs. Each variant was deployed with matching source and Metadata API versions. Native exception and SaveResult messages retain their trailing spaces.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Standard User external-ID upsert. Deployed the retained ExtProbe and ExtProbeTest bodies with Account.Ext__c, Account.Text__c and ExtKey. For runs using version-specific class names, only the declarations and the test reference to its helper were renamed. The Metadata and synchronous Tooling test requests used the specified API. The source version of the test class was checked through Tooling. The granted run inserted the permission-set assignment before System.runAs. The assertion transported the result and post-DML state. Deployment failures apply to every dependent case.
+The independent run matched all 1224 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

@@ -1,29 +1,34 @@
 package vm
 
 import (
+	"maps"
+	"slices"
 	"sort"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/soql"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
 // Anonymous Apex that runs as the default administrator without a field grant
-// cannot see an ordinary custom field the API 62+ field policy denies: the
+// cannot see an ordinary custom field the field policy denies: the
 // describe field map omits it, SObject.put rejects it as an invalid field, and
 // dynamic SOQL reports no such column (SObject.get has no captured row and is
 // unchanged). Static references to it do
 // not compile (sema receives AnonymousPolicyHiddenFields). Native rows:
-// admin_optional_field_api_matrix anonymous cells at 62.0, 66.0, 67.0 and 68.0.
+// admin_optional_field_api_matrix and admin_field_grant_sources anonymous cells.
+// At APIs 50–61 the policy covers optional Text fields.
 // Named classes, tests and triggers keep the describe-flag behavior.
 
 // anonymousFieldPolicyScope reports an anonymous frame at a policy API whose
 // principal is the System Administrator.
 func (vm *VM) anonymousFieldPolicyScope() bool {
-	if vm == nil || vm.Org == nil || vm.testContext != nil || vm.currentClass != "" || vm.currentMethod.ClassName != "" || vm.currentTrigger {
+	if !vm.inTopLevelAnonymousSource() || vm.Org == nil {
 		return false
 	}
-	return adminOptionalFieldPolicyAPI(vm.currentMethod.APIVersion) && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator"
+	return (apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) && vm.currentUserProfileName(vm.fieldPermissionPrincipal()) == "System Administrator"
 }
 
 // adminFLSStandardFields are the standard fields the default administrator
@@ -43,6 +48,36 @@ var adminFLSStandardFields = map[string]map[string]bool{
 // adminFLSStandardField reports a standard field that needs an explicit grant.
 func adminFLSStandardField(objectName, fieldName string) bool {
 	return adminFLSStandardFields[strings.ToLower(strings.TrimSpace(objectName))][strings.ToLower(strings.TrimSpace(fieldName))]
+}
+
+// developerContactPreferenceFields are the Contact communication preference
+// fields the administrator of a Developer edition org owes to a field grant
+// (native contact_preference_fields_ungranted and _granted rows, API 62.0 and
+// 67.0; standard_describe_profiles fls-delta of every Developer profile):
+// anonymous Apex does not see them and the describe flags of a named test
+// report them inaccessible until a permission set grants them. Unlike
+// adminFLSStandardFields no row denies them to a named query.
+var developerContactPreferenceFields = map[string]bool{"hasoptedoutofemail": true, "donotcall": true}
+
+// developerContactPreferenceField reports one of developerContactPreferenceFields
+// in an org whose project declares the Developer edition.
+func (vm *VM) developerContactPreferenceField(objectName, fieldName string) bool {
+	if vm == nil || vm.Org == nil || !strings.EqualFold(strings.TrimSpace(objectName), "Contact") ||
+		!developerContactPreferenceFields[strings.ToLower(strings.TrimSpace(fieldName))] {
+		return false
+	}
+	return slices.Contains(vm.Org.Features, project.StandardFieldEditionDeveloper)
+}
+
+// anonymousGrantStandardField reports a standard field anonymous Apex sees
+// only through an explicit field grant.
+func (vm *VM) anonymousGrantStandardField(objectName, fieldName string) bool {
+	return adminFLSStandardField(objectName, fieldName) || vm.developerContactPreferenceField(objectName, fieldName)
+}
+
+func (vm *VM) hasAnonymousGrantStandardFields(objectName string) bool {
+	return hasAdminFLSStandardFields(objectName) ||
+		strings.EqualFold(strings.TrimSpace(objectName), "Contact") && vm.developerContactPreferenceField("Contact", "DoNotCall")
 }
 
 func hasAdminFLSStandardFields(objectName string) bool {
@@ -165,17 +200,15 @@ func (vm *VM) assignedCaseFieldGrants(user Value) bool {
 	return false
 }
 
-// testCaseTextDescribeNeedsGrant applies the g2p_case_grants describe rows
-// (named tests at 50.0, 62.0, 67.0 and 68.0): all three flags of an optional
-// custom Text field follow read access, so a read-only grant is enough.
+// testCaseTextDescribeNeedsGrant applies the g2p_case_grants describe rows at
+// APIs 50.0 through 68.0. All three flags of an optional custom Text field
+// follow read access, so a read-only grant is enough.
 func (vm *VM) testCaseTextDescribeNeedsGrant(objectName, fieldName string) bool {
 	if vm.testContext == nil || vm.testContext.RunAsDepth != 0 || vm.Org == nil ||
 		!strings.EqualFold(objectName, "Case") || !isCustomSchemaName(fieldName) {
 		return false
 	}
-	switch vm.currentSourceExecutionPolicy().APIVersion {
-	case "50.0", "62.0", "67.0", "68.0":
-	default:
+	if !(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentSourceExecutionPolicy().APIVersion) {
 		return false
 	}
 	_, field, ok := vm.sObjectFieldDefinition("Case", fieldName)
@@ -209,7 +242,8 @@ func (vm *VM) installedManagedPackageObject(objectName string) bool {
 // policy: an existing optional custom field of an ordinary custom object or a
 // standard field in adminFLSStandardFields.
 func (vm *VM) policyHiddenField(objectName, fieldName string) bool {
-	if adminFLSStandardField(objectName, fieldName) {
+	legacy := apexversion.Before(vm.currentMethod.APIVersion, 62)
+	if !legacy && vm.anonymousGrantStandardField(objectName, fieldName) {
 		saved := vm.adminStandardFLSRoute
 		vm.adminStandardFLSRoute = true
 		defer func() { vm.adminStandardFLSRoute = saved }()
@@ -222,6 +256,13 @@ func (vm *VM) policyHiddenField(objectName, fieldName string) bool {
 	if !ok || !isCustomSchemaName(field.APIName) || vm.customFieldHasIntrinsicAccess(objectName, field.APIName) {
 		return false
 	}
+	if legacy {
+		if !isLegacyOptionalTextField(field) {
+			return false
+		}
+		user := vm.fieldPermissionPrincipal()
+		return !vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), objectName, field.APIName, "isAccessible")
+	}
 	return !vm.currentUserFieldPermission(objectName, field.APIName, "isAccessible")
 }
 
@@ -232,7 +273,7 @@ func (vm *VM) anonymousPolicyHiddenField(objectName, fieldName string) bool {
 // anonymousPolicyHiddenQueryField returns the first direct field of query
 // that anonymous Apex cannot see.
 func (vm *VM) anonymousPolicyHiddenQueryField(query soql.Query) (string, bool) {
-	if !vm.anonymousFieldPolicyScope() || !(vm.ordinaryCustomPermissionObject(query.Object) || hasAdminFLSStandardFields(query.Object)) {
+	if !vm.anonymousFieldPolicyScope() || !(vm.ordinaryCustomPermissionObject(query.Object) || vm.hasAnonymousGrantStandardFields(query.Object)) {
 		return "", false
 	}
 	fields := append([]string(nil), query.Fields...)
@@ -258,7 +299,7 @@ func (vm *VM) anonymousPolicyHiddenQueryField(query soql.Query) (string, bool) {
 // namespace. A field whose name does not occur in source cannot be referenced
 // statically, so it is not checked.
 func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string][]string {
-	if vm == nil || vm.Org == nil || vm.testContext != nil || !adminOptionalFieldPolicyAPI(apiVersion) {
+	if vm == nil || vm.Org == nil || vm.testContext != nil {
 		return nil
 	}
 	saved := vm.currentMethod.APIVersion
@@ -267,6 +308,7 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 	if !vm.anonymousFieldPolicyScope() {
 		return nil
 	}
+	legacyRecordTypes := (apexversion.Range{Since: 50, Until: 62}).Allows(apiVersion) && len(vm.deployedFieldGrantExclusions) != 0
 	defer vm.beginPermissionCheckMemo()()
 	lower := strings.ToLower(source)
 	prefix := ""
@@ -284,6 +326,7 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 		if !isCustomSchemaName(objectName) || !vm.ordinaryCustomPermissionObject(objectName) {
 			continue
 		}
+		pairedSets := vm.deployedFieldGrantExclusions[objectName]
 		for fieldName, field := range state.Definition.Fields {
 			name := field.APIName
 			if name == "" {
@@ -292,7 +335,19 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 			if !isCustomSchemaName(name) || !strings.Contains(lower, strings.ToLower(local(name))) {
 				continue
 			}
-			if vm.policyHiddenField(objectName, name) {
+			denied := vm.policyHiddenField(objectName, name)
+			if !denied && legacyRecordTypes && len(pairedSets) != 0 && !vm.customFieldHasIntrinsicAccess(objectName, name) {
+				// The deployed field and record-type grant used the same
+				// assignment in developer_saved_query at APIs 50–61.
+				for id := range pairedSets {
+					if allowed, _ := vm.explicitFieldPermission(id, objectName, name, "isAccessible"); allowed {
+						user := vm.fieldPermissionPrincipal()
+						denied = !vm.adminExplicitFieldGrant(user, stringField(user, "ProfileId"), objectName, name, "isAccessible")
+						break
+					}
+				}
+			}
+			if denied {
 				if hidden == nil {
 					hidden = make(map[string][]string)
 				}
@@ -300,7 +355,12 @@ func (vm *VM) AnonymousPolicyHiddenFields(apiVersion, source string) map[string]
 			}
 		}
 	}
-	for objectName, fieldNames := range adminFLSStandardFields {
+	standardFields := adminFLSStandardFields
+	if vm.developerContactPreferenceField("Contact", "DoNotCall") {
+		standardFields = maps.Clone(adminFLSStandardFields)
+		standardFields["contact"] = developerContactPreferenceFields
+	}
+	for objectName, fieldNames := range standardFields {
 		for fieldName := range fieldNames {
 			if !strings.Contains(lower, fieldName) {
 				continue

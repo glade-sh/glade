@@ -2,7 +2,9 @@ package vm
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
+	"strings"
 	"testing"
 )
 
@@ -76,7 +78,7 @@ System.assertEquals(0, second.getNextIndex());
 	}
 }
 
-// API 51–53 scalar and list updates were captured in disposable Developer
+// API 50–68 scalar and list updates were captured in disposable Developer
 // scratch orgs on both anonymous and saved @IsTest routes.
 func TestFailedUpdateGetIDNativeConformance(t *testing.T) {
 	f, err := os.Open("testdata/conformance/failed_update_id/org.tsv")
@@ -90,8 +92,26 @@ func TestFailedUpdateGetIDNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
-		t.Fatalf("expected twelve native rows, got %d", len(rows)-1)
+	if len(rows) != 1+19*4 {
+		t.Fatalf("expected four native rows per API, got %d", len(rows)-1)
+	}
+	seen := make(map[string]bool)
+	for _, row := range rows[1:] {
+		key := strings.Join(row[:3], "/")
+		if seen[key] {
+			t.Fatalf("duplicate native row %s", key)
+		}
+		seen[key] = true
+	}
+	for version := 50; version <= 68; version++ {
+		for _, route := range []string{"anonymous", "istest"} {
+			for _, shape := range []string{"scalar", "list"} {
+				key := fmt.Sprintf("%d.0/%s/%s", version, route, shape)
+				if !seen[key] {
+					t.Fatalf("missing native row %s", key)
+				}
+			}
+		}
 	}
 	expectedGetID := map[string]string{"null": "null", "recordId": "a.Id"}
 	for _, row := range rows[1:] {

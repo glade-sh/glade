@@ -41,7 +41,7 @@ func TestPersonAccountLabelProjectionBoundaries(t *testing.T) {
 				org.Objects["Probe__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Probe__c", Fields: map[string]storage.Field{"Account__c": {APIName: "Account__c", Type: storage.FieldReference, ReferenceTo: []string{"Account"}, FilteredLookupInfo: storage.FilteredLookupInfo{Active: tc.active, OptionalFilter: tc.optional, FilterItems: []storage.LookupFilterItem{{Field: "Account.RecordTypeId", Operation: "equals", Value: value}}}}}}}
 				if route == "fold" {
 					foldPersonAccountObjectIntoAccount(&org)
-				} else if err := ApplyProjectProfileMetadata(&org, project.Project{}); err != nil {
+				} else if err := ApplyProjectProfileMetadata(&org, project.Project{}, nil); err != nil {
 					t.Fatal(err)
 				}
 				for _, rt := range org.Objects["Account"].Definition.RecordTypes {

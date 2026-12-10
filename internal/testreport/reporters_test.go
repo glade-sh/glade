@@ -3,6 +3,7 @@ package testreport
 import (
 	"bytes"
 	"encoding/json"
+	"encoding/xml"
 	"fmt"
 	"reflect"
 	"strings"
@@ -470,5 +471,72 @@ func passingRun() Run {
 				DurationMS: 12,
 			}},
 		}},
+	}
+}
+
+func TestCompileExclusionReportsNativeColumn(t *testing.T) {
+	// DiagnosticProbe1 in compile_diagnostics/deploy-67.0.json.
+	run := Run{ExcludedClasses: []CompileExclusion{{
+		ClassName: "DiagnosticProbe1", File: "classes/DiagnosticProbe1.cls",
+		Line: 3, Column: 10, Message: "Illegal assignment from String to Integer",
+	}}}
+	for _, tc := range []struct {
+		name  string
+		write func(*bytes.Buffer) error
+		want  string
+	}{
+		{"console", func(out *bytes.Buffer) error { return WriteConsole(out, run) }, "(DiagnosticProbe1.cls:3:10)"},
+		{"GitHub", func(out *bytes.Buffer) error { return WriteGitHubAnnotations(out, run) }, "file=classes/DiagnosticProbe1.cls,line=3,col=10,"},
+		{"JUnit", func(out *bytes.Buffer) error { return WriteJUnitXML(out, run) }, "classes/DiagnosticProbe1.cls:3:10: Illegal assignment from String to Integer"},
+		{"HTML", func(out *bytes.Buffer) error { return WriteHTML(out, run, HTMLReportOptions{}) }, "classes/DiagnosticProbe1.cls:3:10: Illegal assignment from String to Integer"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var out bytes.Buffer
+			if err := tc.write(&out); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(out.String(), tc.want) {
+				t.Errorf("report missing %q", tc.want)
+			}
+		})
+	}
+}
+
+func TestJUnitPreservesNativeApexStack(t *testing.T) {
+	// test_runner_stacks/org.tsv, T060 at APIs 62 and 67.
+	const stack = "External entry point\nClass.A30NativeOracle.T060: line 73, column 1"
+	c := Case{Status: StatusFail, Problem: &Problem{
+		Message: "System.AssertException: Assertion Failed: native message",
+		Detail:  "assertion detail", ApexStackTrace: stack,
+		Stack: []StackFrame{{Symbol: "A30NativeOracle.T060", Line: 73, Column: 1}},
+	}}
+	got := makeJUnitCase("A30NativeOracle", c).Failure
+	if got == nil || got.Text != c.Problem.Detail+"\n"+stack {
+		t.Fatalf("JUnit failure = %+v", got)
+	}
+}
+
+func TestJUnitHeapFailureIncludesSourceLocation(t *testing.T) {
+	testCase := Case{
+		ClassName: "HeapTest", MethodName: "overLimit", Status: StatusFail,
+		Problem: &Problem{
+			Type: "System.LimitException", Message: "Apex heap size too large: 6000025",
+			ApexStackTrace: "External entry point",
+			Stack:          []StackFrame{{Symbol: "HeapTest.overLimit", File: "classes/HeapTest.cls", Line: 6, Column: 9}},
+		},
+	}
+	run := Run{Suites: []Suite{{Name: "HeapTest", Cases: []Case{testCase}}}}
+	var out bytes.Buffer
+	if err := WriteJUnitXML(&out, run); err != nil {
+		t.Fatal(err)
+	}
+	var result junitTestSuites
+	if err := xml.Unmarshal(out.Bytes(), &result); err != nil {
+		t.Fatal(err)
+	}
+	failure := result.Suites[0].Cases[0].Failure
+	const want = "External entry point\nat HeapTest.overLimit (classes/HeapTest.cls:6:9)"
+	if failure == nil || failure.Text != want {
+		t.Fatalf("JUnit failure = %+v, want text %q", failure, want)
 	}
 }

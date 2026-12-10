@@ -1,0 +1,4 @@
+API 51.0 through 57.0, 59.0 through 61.0, and 63.0 through 67.0
+Salesforce Developer Edition scratch org with default features and no field overlays.
+Deployed each version of the existing inventory test with a unique class name, ran it through the Salesforce Apex test runner, and collected its CASE251_JSON debug output.
+Compared the same counts and field projections as the existing capture.

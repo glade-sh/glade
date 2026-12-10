@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -38,15 +39,22 @@ func TestProcessBuilderReviewForceIgnoreNativeConformance(t *testing.T) {
 			if err := os.WriteFile(triggerMeta, content, 0644); err != nil {
 				t.Fatal(err)
 			}
+			writeProcessBuilderCaptureClasses(t, root, "FernMetadata", api)
 			index := loadTestIndex(t, root)
 			class := "FernMetadata" + strings.TrimSuffix(api, ".0")
+			exceptionType, exceptionMessage, isException := strings.Cut(want, ": ")
+			isException = isException && strings.HasPrefix(exceptionType, "System.")
 			if route == "istest" {
 				run := Run(index, Options{SelectedClasses: []string{class + "Test"}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 				n := 0
 				for _, suite := range run.Suites {
 					for _, c := range suite.Cases {
 						n++
-						if c.Problem == nil || !strings.Contains(c.Problem.Message, "Expected: SENTINEL, Actual: "+want) {
+						if isException {
+							if c.Problem == nil || c.Problem.Type != exceptionType || c.Problem.Message != exceptionMessage {
+								t.Errorf("named exception differs from native %q: %+v", want, c.Problem)
+							}
+						} else if c.Problem == nil || !strings.Contains(c.Problem.Message, "Expected: SENTINEL, Actual: "+want) {
 							t.Errorf("named result differs from native: %+v", c.Problem)
 						}
 					}
@@ -82,6 +90,13 @@ func TestProcessBuilderReviewForceIgnoreNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			result, err := runner.execute(program)
+			if isException {
+				var cause *vm.RuntimeError
+				if !errors.As(err, &cause) || cause.TestExceptionType() != exceptionType || cause.ExceptionMessage() != exceptionMessage {
+					t.Errorf("anonymous exception differs from native %q: %v", want, err)
+				}
+				return
+			}
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -96,7 +111,7 @@ func TestProcessBuilderReviewForceIgnoreNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if seen != 4 {
-		t.Fatalf("expected 4 native rows; got %d", seen)
+	if seen != 38 {
+		t.Fatalf("expected 38 native rows; got %d", seen)
 	}
 }

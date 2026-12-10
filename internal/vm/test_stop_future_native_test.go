@@ -17,7 +17,7 @@ func TestStopAndFutureLimitsNative(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 7 || lines[0] != "api\troute\tcase\tobservation" {
+	if len(lines) != 1+19*3 || lines[0] != "api\troute\tcase\tobservation" {
 		t.Fatal("invalid native table")
 	}
 	for _, line := range lines[1:] {

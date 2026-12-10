@@ -10,11 +10,11 @@ import (
 )
 
 func TestAppAnalyticsNativeAnonymousAndIsTestRoutes(t *testing.T) {
-	runHostedBoundaryNativeVM(t, "analytics_", 44)
+	runHostedBoundaryNativeVM(t, "analytics_", 418)
 }
 
 func TestCustomNotificationNativeAnonymousAndIsTestRoutes(t *testing.T) {
-	runHostedBoundaryNativeVM(t, "notice_", 32)
+	runHostedBoundaryNativeVM(t, "notice_", 304)
 }
 
 func runHostedBoundaryNativeVM(t *testing.T, prefix string, expected int) {

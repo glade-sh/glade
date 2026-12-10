@@ -1,0 +1,1 @@
+Matching API 50.0–61.0, 63.0–66.0, and 68.0 anonymous and saved Apex runs used the retained probes with B2BCommerce and Communities enabled. The synthetic permission set was assigned and Contact.DoNotCall was granted explicitly. Ten anonymous results and one passing named test were recorded per API.

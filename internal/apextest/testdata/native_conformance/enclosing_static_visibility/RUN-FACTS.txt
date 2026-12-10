@@ -1,0 +1,16 @@
+Original capture
+
+Fresh Developer edition scratch org, 2026-11-09. Each synthetic source group
+was deployed separately at its listed class API version. Accepted groups were
+then invoked by anonymous Apex at the listed API version; debug observations
+were extracted only from the USER_DEBUG event. Rejected groups were not run.
+The scratch org was deleted successfully and a subsequent lookup failed.
+
+2026-12-02 recapture
+Added 255 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Plain Developer scratch org. Each of the twelve source bundles was deployed independently at matching Metadata and Apex source APIs. The retained endpoint source pairs differ only by versioned class identifiers. New versions use that same substitution. Each accepted deployment ran its anonymous caller at the same API. Rejected deployments retain their compiler messages.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Deployed each source group separately at its class API, substituting the source-version suffix in the retained class names and anonymous caller. Accepted groups were invoked by anonymous Apex. The value is from the USER_DEBUG event. Rejected groups retain the Metadata API diagnostics.
+The independent run matched all 255 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

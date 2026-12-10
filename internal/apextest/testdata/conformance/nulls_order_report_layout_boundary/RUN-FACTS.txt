@@ -1,0 +1,14 @@
+Salesforce native run
+
+Captured 2026-12-06 in a Developer scratch org provisioned with the nulls_order_remaining_lookup scratch definition.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Metadata API describeMetadata filtered for service report, privacy policy, and CustomSite types, and the data API query SELECT Id FROM ServiceReportLayout LIMIT 3. Only type names, statuses, and counts are retained. The API 62.0 and 67.0 controls matched the retained rows.
+API 68.0 was captured twice. Repeat observations agreed.
+
+2026-12-02 UTC capture in one fresh Developer scratch org (remaining lookup definition, LiveAgent and LiveMessage). Captured 50–61, 63–66 and 68. Retained 62 and 67.
+Metadata SOAP describeMetadata filtered for ServiceReport, PrivacyPolicy and CustomSite. Native OK [CustomSite]. Before the fix, Glade returned INVALID_VERSION at 50–59 and 61–64, UNKNOWN_SOAP_ENDPOINT at 60 and 65–68.
+REST SELECT Id FROM ServiceReportLayout LIMIT 3. Native OK, one row. The December 2 local run returned 404 at 50–59 and 61, and 200 with zero rows elsewhere in 50–68. Apex SeeAllData found zero at 62 and 67.
+2026-12-02 UTC deletion verified via Dev Hub ScratchOrgInfo status Deleted.
+OPEN REST stock ServiceReportLayout. A fresh local Developer org returns HTTP 404 at APIs 50–59 and 61, and 400 at 60 and 62–68. After a layout schema read, API 50 still returns 404 and APIs 62, 67 and 68 return 200 with zero rows. The native query returns one layout. Its ID must resolve from ServiceReportTemplateId on WorkOrder, WorkOrderLineItem and WorkType after SQLite reload.
+
+The 2026-12-02 API 68.0 SOAP result is retained in native-2026-12-02-api68.tsv. The two 2026-12-06 API 68.0 runs also returned PrivacyPolicyDefinition. Both captures returned one layout. The December 2 replay selected ServiceReport, PrivacyPolicy, and CustomSite. The December 6 replay also selects PrivacyPolicyDefinition. TestReportLayoutMetadataSOAPNativeConformance replays all 20 SOAP observations with their captured selections.

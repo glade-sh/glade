@@ -36,6 +36,7 @@ RUN apt-get update \
     && groupadd -r glade && useradd -r -g glade glade \
     && install -d -o glade -g glade /var/lib/glade
 COPY --from=build /out/glade /usr/local/bin/glade
+COPY THIRD_PARTY_NOTICES.md internal/vm/pdfassets/LICENSE-OFL.txt internal/vm/pdfassets/NOTICE.md /usr/share/doc/glade/
 WORKDIR /var/lib/glade
 USER glade
 ENV PORT=8080 \

@@ -27,3 +27,224 @@ api	case	compiled	success	outcome
 67.0	custom_object_inventory	true	true	[probe__c]
 62.0	probe_fieldset_inventory	true	true	[main,mainlist]
 67.0	probe_fieldset_inventory	true	true	[main,mainlist]
+50.0	account_field	true	true	-
+50.0	account_id	true	true	-
+50.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+50.0	custom_field	true	true	-
+50.0	fieldset_full	true	true	-
+50.0	fieldset_short	true	true	-
+50.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+50.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+50.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+50.0	typing	true	true	-
+50.0	istest_typing	true	true	-
+50.0	custom_object_inventory	true	true	[probe__c]
+50.0	probe_fieldset_inventory	true	true	[main,mainlist]
+51.0	account_field	true	true	-
+51.0	account_id	true	true	-
+51.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+51.0	custom_field	true	true	-
+51.0	fieldset_full	true	true	-
+51.0	fieldset_short	true	true	-
+51.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+51.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+51.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+51.0	typing	true	true	-
+51.0	istest_typing	true	true	-
+51.0	custom_object_inventory	true	true	[probe__c]
+51.0	probe_fieldset_inventory	true	true	[main,mainlist]
+52.0	account_field	true	true	-
+52.0	account_id	true	true	-
+52.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+52.0	custom_field	true	true	-
+52.0	fieldset_full	true	true	-
+52.0	fieldset_short	true	true	-
+52.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+52.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+52.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+52.0	typing	true	true	-
+52.0	istest_typing	true	true	-
+52.0	custom_object_inventory	true	true	[probe__c]
+52.0	probe_fieldset_inventory	true	true	[main,mainlist]
+53.0	account_field	true	true	-
+53.0	account_id	true	true	-
+53.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+53.0	custom_field	true	true	-
+53.0	fieldset_full	true	true	-
+53.0	fieldset_short	true	true	-
+53.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+53.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+53.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+53.0	typing	true	true	-
+53.0	istest_typing	true	true	-
+53.0	custom_object_inventory	true	true	[probe__c]
+53.0	probe_fieldset_inventory	true	true	[main,mainlist]
+54.0	account_field	true	true	-
+54.0	account_id	true	true	-
+54.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+54.0	custom_field	true	true	-
+54.0	fieldset_full	true	true	-
+54.0	fieldset_short	true	true	-
+54.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+54.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+54.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+54.0	typing	true	true	-
+54.0	istest_typing	true	true	-
+54.0	custom_object_inventory	true	true	[probe__c]
+54.0	probe_fieldset_inventory	true	true	[main,mainlist]
+55.0	account_field	true	true	-
+55.0	account_id	true	true	-
+55.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+55.0	custom_field	true	true	-
+55.0	fieldset_full	true	true	-
+55.0	fieldset_short	true	true	-
+55.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+55.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+55.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+55.0	typing	true	true	-
+55.0	istest_typing	true	true	-
+55.0	custom_object_inventory	true	true	[probe__c]
+55.0	probe_fieldset_inventory	true	true	[main,mainlist]
+56.0	account_field	true	true	-
+56.0	account_id	true	true	-
+56.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+56.0	custom_field	true	true	-
+56.0	fieldset_full	true	true	-
+56.0	fieldset_short	true	true	-
+56.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+56.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+56.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+56.0	typing	true	true	-
+56.0	istest_typing	true	true	-
+56.0	custom_object_inventory	true	true	[probe__c]
+56.0	probe_fieldset_inventory	true	true	[main,mainlist]
+57.0	account_field	true	true	-
+57.0	account_id	true	true	-
+57.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+57.0	custom_field	true	true	-
+57.0	fieldset_full	true	true	-
+57.0	fieldset_short	true	true	-
+57.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+57.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+57.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+57.0	typing	true	true	-
+57.0	istest_typing	true	true	-
+57.0	custom_object_inventory	true	true	[probe__c]
+57.0	probe_fieldset_inventory	true	true	[main,mainlist]
+58.0	account_field	true	true	-
+58.0	account_id	true	true	-
+58.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+58.0	custom_field	true	true	-
+58.0	fieldset_full	true	true	-
+58.0	fieldset_short	true	true	-
+58.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+58.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+58.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+58.0	typing	true	true	-
+58.0	istest_typing	true	true	-
+58.0	custom_object_inventory	true	true	[probe__c]
+58.0	probe_fieldset_inventory	true	true	[main,mainlist]
+59.0	account_field	true	true	-
+59.0	account_id	true	true	-
+59.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+59.0	custom_field	true	true	-
+59.0	fieldset_full	true	true	-
+59.0	fieldset_short	true	true	-
+59.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+59.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+59.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+59.0	typing	true	true	-
+59.0	istest_typing	true	true	-
+59.0	custom_object_inventory	true	true	[probe__c]
+59.0	probe_fieldset_inventory	true	true	[main,mainlist]
+60.0	account_field	true	true	-
+60.0	account_id	true	true	-
+60.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+60.0	custom_field	true	true	-
+60.0	fieldset_full	true	true	-
+60.0	fieldset_short	true	true	-
+60.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+60.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+60.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+60.0	typing	true	true	-
+60.0	istest_typing	true	true	-
+60.0	custom_object_inventory	true	true	[probe__c]
+60.0	probe_fieldset_inventory	true	true	[main,mainlist]
+61.0	account_field	true	true	-
+61.0	account_id	true	true	-
+61.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+61.0	custom_field	true	true	-
+61.0	fieldset_full	true	true	-
+61.0	fieldset_short	true	true	-
+61.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+61.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+61.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+61.0	typing	true	true	-
+61.0	istest_typing	true	true	-
+61.0	custom_object_inventory	true	true	[probe__c]
+61.0	probe_fieldset_inventory	true	true	[main,mainlist]
+63.0	account_field	true	true	-
+63.0	account_id	true	true	-
+63.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+63.0	custom_field	true	true	-
+63.0	fieldset_full	true	true	-
+63.0	fieldset_short	true	true	-
+63.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+63.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+63.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+63.0	typing	true	true	-
+63.0	istest_typing	true	true	-
+63.0	custom_object_inventory	true	true	[probe__c]
+63.0	probe_fieldset_inventory	true	true	[main,mainlist]
+64.0	account_field	true	true	-
+64.0	account_id	true	true	-
+64.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+64.0	custom_field	true	true	-
+64.0	fieldset_full	true	true	-
+64.0	fieldset_short	true	true	-
+64.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+64.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+64.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+64.0	typing	true	true	-
+64.0	istest_typing	true	true	-
+64.0	custom_object_inventory	true	true	[probe__c]
+64.0	probe_fieldset_inventory	true	true	[main,mainlist]
+65.0	account_field	true	true	-
+65.0	account_id	true	true	-
+65.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+65.0	custom_field	true	true	-
+65.0	fieldset_full	true	true	-
+65.0	fieldset_short	true	true	-
+65.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+65.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+65.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+65.0	typing	true	true	-
+65.0	istest_typing	true	true	-
+65.0	custom_object_inventory	true	true	[probe__c]
+65.0	probe_fieldset_inventory	true	true	[main,mainlist]
+66.0	account_field	true	true	-
+66.0	account_id	true	true	-
+66.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+66.0	custom_field	true	true	-
+66.0	fieldset_full	true	true	-
+66.0	fieldset_short	true	true	-
+66.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+66.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+66.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+66.0	typing	true	true	-
+66.0	istest_typing	true	true	-
+66.0	custom_object_inventory	true	true	[probe__c]
+66.0	probe_fieldset_inventory	true	true	[main,mainlist]
+68.0	account_field	true	true	-
+68.0	account_id	true	true	-
+68.0	account_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.NoSuchField
+68.0	custom_field	true	true	-
+68.0	fieldset_full	true	true	-
+68.0	fieldset_short	true	true	-
+68.0	fieldset_missing	false	false	Compilation failed at Ln 1, Col 32 with the error: |  | Variable does not exist: Missing
+68.0	object_missing	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: SObjectType.Missing__c.FieldSets.Main
+68.0	account_fieldset	false	false	Compilation failed at Ln 1, Col 1 with the error: |  | Variable does not exist: Account.SObjectType.FieldSets.Main
+68.0	typing	true	true	-
+68.0	istest_typing	true	true	-
+68.0	custom_object_inventory	true	true	[probe__c]
+68.0	probe_fieldset_inventory	true	true	[main,mainlist]

@@ -24,10 +24,10 @@ func runRuntimeSchemaIsolationNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(rows) != 7 || rows[0] != "source_api\troute\tobservation" {
+	if len(rows) != 58 || rows[0] != "source_api\troute\tobservation" {
 		t.Fatal("incomplete native matrix")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(filepath.Join(fixture, "fixture"), func(path string, entry os.DirEntry, walkErr error) error {

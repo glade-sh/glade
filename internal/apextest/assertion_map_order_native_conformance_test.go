@@ -4,6 +4,8 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -32,7 +34,18 @@ func TestAssertionMapOrderNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	apis := []string{"62.0", "67.0"}
+	for _, row := range rows[1:] {
+		v, err := strconv.Atoi(strings.TrimSuffix(row[0], ".0"))
+		if err != nil || v < 50 || v > 68 || row[0] != strconv.Itoa(v)+".0" {
+			t.Fatalf("invalid native API %q", row[0])
+		}
+		if !slices.Contains(apis, row[0]) {
+			apis = append(apis, row[0])
+		}
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			expected := map[string]string{}
 			named := false

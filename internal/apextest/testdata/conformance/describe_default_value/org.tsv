@@ -7,3 +7,71 @@ api	route	case	result
 67.0	istest	default overloads and rejection	pass
 62.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
 67.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+50.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+50.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+50.0	istest	default overloads and rejection	pass
+50.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+51.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+51.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+51.0	istest	default overloads and rejection	pass
+51.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+52.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+52.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+52.0	istest	default overloads and rejection	pass
+52.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+53.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+53.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+53.0	istest	default overloads and rejection	pass
+53.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+54.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+54.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+54.0	istest	default overloads and rejection	pass
+54.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+55.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+55.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+55.0	istest	default overloads and rejection	pass
+55.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+56.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+56.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+56.0	istest	default overloads and rejection	pass
+56.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+57.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+57.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+57.0	istest	default overloads and rejection	pass
+57.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+58.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+58.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+58.0	istest	default overloads and rejection	pass
+58.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+59.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+59.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+59.0	istest	default overloads and rejection	pass
+59.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+60.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+60.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+60.0	istest	default overloads and rejection	pass
+60.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+61.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+61.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+61.0	istest	default overloads and rejection	pass
+61.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+63.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+63.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+63.0	istest	default overloads and rejection	pass
+63.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+64.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+64.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+64.0	istest	default overloads and rejection	pass
+64.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+65.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+65.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+65.0	istest	default overloads and rejection	pass
+65.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+66.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+66.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+66.0	istest	default overloads and rejection	pass
+66.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}
+68.0	anonymous	null and non-null default overloads	object:null|object:null|object:true|null
+68.0	anonymous	invalid integer conversion	System.TypeException: Invalid integer
+68.0	istest	default overloads and rejection	pass
+68.0	anonymous	default metadata matrix	{"FlagFalse":false,"Flag":true,"Amount":null,"Fraction":null,"Zero":null,"TextSeed":null,"Number":null,"Blank":null}

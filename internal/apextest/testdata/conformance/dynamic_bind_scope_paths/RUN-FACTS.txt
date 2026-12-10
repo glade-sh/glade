@@ -35,3 +35,17 @@ mode: live
 project67/ holds the deployed test classes with apiVersion 67.0; the 62.0 capture used the same sources with apiVersion 62.0.
 
 Reassignment capture: 2026-11-13 14:30-14:32 UTC, fresh 30-day Developer scratch org, deleted and verified. APIs 62.0, 67.0 and 68.0; anonymous and @IsTest; Salesforce CLI 2.157.8. Anonymous cases ran in sequence in one org: the 67.0 and 68.0 cases inherited respectively one and two earlier Account records named before and after. Test methods ran in isolated data contexts.
+
+--
+capture: cap50-094
+started: 2026-12-06T23:14:31Z
+finished: 2026-12-06T23:27:52Z
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0
+routes: anonymous istest
+cases per API: 106
+hub: campaign Dev Hub (one-day Developer scratch org)
+cases.tsv sha256: 558832ad2a0a58d3
+cases_supplementary.tsv sha256: e808274e5a4892e3
+mode: live
+The capture set the API version on each deployed Apex class, including temporary sidecars for the six BindOrder classes. The three BindOrder anonymous cases ran in their original sequence at each API. The capture deleted the two synthetic Account names before moving to the next API. Named test methods ran in isolated data contexts. The named tests were submitted at the capture API and their results were read at API 67.0.
+Anonymous APIs 65.0 66.0 used Tooling API trace logs. The remaining anonymous runs used SOAP debug logs. Tooling runs appended a debug marker to match each log to its case.

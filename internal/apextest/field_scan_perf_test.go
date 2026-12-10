@@ -4,6 +4,8 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"reflect"
+	"regexp"
 	"strings"
 	"testing"
 
@@ -48,6 +50,21 @@ func BenchmarkFieldScanLargeClass(b *testing.B) {
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
 		scanProjectReferencedStandardFieldsFromSource(org, source, nil)
+	}
+}
+
+func TestDottedFieldReferenceMatchesPreservesPatternBoundaries(t *testing.T) {
+	pattern := regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)\b`)
+	for _, source := range []string{
+		"",
+		"a.b.c.d; a._hidden.last; 0zero.Field; _receiver.Field; a.7skip; a.7skip.Field;",
+		"a .b; a. b; a..b; a.A1_b; éclair.Field; a.Fîeld; _x.Field();",
+		strings.Repeat("SomeType.first__c; someVar.Second__C;", 150),
+	} {
+		want := pattern.FindAllStringSubmatchIndex(source, -1)
+		if got := dottedFieldReferenceMatches(source); !reflect.DeepEqual(got, want) {
+			t.Fatalf("match offsets for %.70q = %v, want %v", source, got, want)
+		}
 	}
 }
 

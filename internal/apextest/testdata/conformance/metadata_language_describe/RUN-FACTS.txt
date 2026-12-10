@@ -1,0 +1,4 @@
+Capture: 2026-12-06 UTC
+APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+Route: The named Apex tests ran with the existing LocaleRule metadata and per-API copies of LocaleRuleProbe and LocaleRuleProbeTest. Deployed class versions were verified through Tooling API. Value rows carry the assertion payload. At API 50.0 the instanceLanguage and allLanguage methods exited with a TypeException before reaching the assertion.
+Setup: One non-namespaced Developer scratch org shared by the batch.

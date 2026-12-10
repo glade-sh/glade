@@ -37,8 +37,8 @@ func case174TwoRecords(machine *VM) {
 	machine.Org.Objects["Order"] = obj
 }
 
-// The native scripts and results are preserved together. Each script runs in
-// one execution, preserving the order of queries and intervening changes.
+// case174_record_controls/org.tsv records two independent Salesforce replays
+// at APIs 50.0–68.0. RUN-FACTS.txt records their setup and row ranges.
 func TestCase174RecordStateControls(t *testing.T) {
 	for _, row := range case174RecordRows(t) {
 		row := row

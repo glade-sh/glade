@@ -18,7 +18,7 @@ func TestSetupFormulaOrgDefaultAnonymous(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			index := loadTestIndex(t, filepath.Join(dir, "project"))
 			org := orgFromIndex(index)
@@ -106,7 +106,7 @@ func TestSetupFormulaOrgDefaultProjectIsTest(t *testing.T) {
 // precedence observations from setup_formula_org/org.tsv:6-11.
 func TestSetupFormulaOrgHierarchyAnonymous(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "setup_formula_org")
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, name := range []string{"user_over_org", "profile_over_org", "user_over_profile"} {
 			t.Run(api+"/"+name, func(t *testing.T) {
 				body, err := os.ReadFile(filepath.Join(dir, "precedence", name+".apex"))
@@ -189,7 +189,7 @@ func TestSetupFormulaOrgHierarchyProjectIsTest(t *testing.T) {
 // Replay the retained native runAs class with its captured metadata.
 func TestSetupFormulaRunAsProjectIsTest(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "setup_formula_org")
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			source := filepath.Join(dir, "project")
@@ -231,9 +231,13 @@ func TestSetupFormulaRunAsProjectIsTest(t *testing.T) {
 // Replay field-level inheritance captured in separate native transactions.
 func TestSetupFormulaFieldInheritanceNativeReplay(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "setup_formula_org")
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
+		routes := []string{"anonymous"}
+		if api == "62.0" || api == "67.0" {
+			routes = append(routes, "istest")
+		}
 		for _, tc := range []struct{ name, want string }{{"field_inheritance", "profile"}, {"field_org", "org"}, {"field_user", "user"}} {
-			for _, route := range []string{"anonymous", "istest"} {
+			for _, route := range routes {
 				t.Run(api+"/"+tc.name+"/"+route, func(t *testing.T) {
 					body, err := os.ReadFile(filepath.Join(dir, "precedence", tc.name+".apex"))
 					if err != nil {

@@ -75,7 +75,7 @@ func runKnowledgeQueryRejection(t *testing.T, caseName, anonymous, named, classN
 			t.Fatalf("native rejection %q absent: %v", row[3], result.Diagnostics)
 		})
 	}
-	if count != 4 {
-		t.Fatalf("expected four native rows, got %d", count)
+	if count != 38 {
+		t.Fatalf("native observations=%d, want 38", count)
 	}
 }

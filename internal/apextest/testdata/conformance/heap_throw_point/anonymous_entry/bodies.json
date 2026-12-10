@@ -1,0 +1,10 @@
+{
+  "simple": "Integer h=Limits.getHeapSize(); System.assert(false,h);",
+  "two": "Integer h=Limits.getHeapSize();\nSystem.assert(false,h);",
+  "offset": "\n\n\n\n\n\n\n\n\n\nInteger h=Limits.getHeapSize();\nSystem.assert(false,h);",
+  "classic": "Integer h=Limits.getHeapSize();\nfor(Integer i=0;i<2;i++){i++;}\nSystem.assert(false,h);",
+  "classicInline": "Integer h=Limits.getHeapSize();for(Integer i=0;i<2;i++){i++;}System.assert(false,h);",
+  "repeat1k": "String v='x'.repeat(1000);\nInteger h=Limits.getHeapSize();\nSystem.assert(false,h);",
+  "repeat100k": "String v='x'.repeat(100000);\nInteger h=Limits.getHeapSize();\nSystem.assert(false,h);",
+  "four": "Integer h=Limits.getHeapSize();\nInteger i=0;\ni++;\nSystem.assert(false,h);"
+}

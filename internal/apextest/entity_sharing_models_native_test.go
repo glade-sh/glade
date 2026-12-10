@@ -28,8 +28,8 @@ func TestEntitySharingModelsNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("native rows=%d, want 4", len(rows)-1)
+	if len(rows) != 39 {
+		t.Fatalf("native rows=%d, want 38", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row
@@ -37,14 +37,23 @@ func TestEntitySharingModelsNativeRoutes(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, row[0]))
 			version := strings.TrimSuffix(row[0], ".0")
-			for _, class := range []string{"EntitySharingProbe" + version, "EntitySharingProbe" + version + "Test"} {
+			template := version
+			if version != "62" && version != "67" {
+				template = "62"
+			}
+			for _, class := range []string{"EntitySharingProbe" + template, "EntitySharingProbe" + template + "Test"} {
 				for _, suffix := range []string{".cls", ".cls-meta.xml"} {
 					path := filepath.Join("classes", class+suffix)
 					b, err := os.ReadFile(filepath.Join(dir, "force-app/main/default", path))
 					if err != nil {
 						t.Fatal(err)
 					}
-					writeFile(t, filepath.Join(root, "force-app/main/default", path), string(b))
+					dst := strings.ReplaceAll(path, "EntitySharingProbe"+template, "EntitySharingProbe"+version)
+					body := strings.ReplaceAll(string(b), "EntitySharingProbe"+template, "EntitySharingProbe"+version)
+					if suffix == ".cls-meta.xml" {
+						body = strings.ReplaceAll(body, template+".0", row[0])
+					}
+					writeFile(t, filepath.Join(root, "force-app/main/default", dst), body)
 				}
 			}
 			for _, name := range []string{"OwnedRead__c", "OwnedPublic__c", "OwnedPrivate__c"} {
@@ -70,14 +79,14 @@ func TestEntitySharingModelsNativeRoutes(t *testing.T) {
 				}
 				message = run.Suites[0].Cases[0].Problem.Message
 			} else {
-				source, err := os.ReadFile(filepath.Join(dir, "anonymous-"+version+".apex"))
+				source, err := os.ReadFile(filepath.Join(dir, "anonymous-"+template+".apex"))
 				if err != nil {
 					t.Fatal(err)
 				}
 				org := orgFromIndex(index)
 				org.APIVersion = row[0]
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-				program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: row[0]})
+				program, err := vm.CompileAnonymousWithOptions(strings.ReplaceAll(string(source), "EntitySharingProbe"+template, "EntitySharingProbe"+version), vm.CompileOptions{APIVersion: row[0]})
 				if err != nil {
 					t.Fatal(err)
 				}

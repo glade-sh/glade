@@ -1,0 +1,16 @@
+Request API versions: 50.0-68.0
+Campaign: one fresh Developer scratch org; two independent passes.
+Cleanup: scratch deletion verified by Dev Hub.
+Captured at UTC: 2026-12-07T18:50:58+00:00 through 2026-12-07T18:57:53+00:00
+Cases per API: absent GET body, empty GET parameter, valid assignment GET, assertion GET, JSON POST.
+Observations: 76 GET compiler diagnostics, 76 successful GET controls, 38 POST rejections.
+Transport: authenticated Salesforce CLI REST client with Accept application/json.
+Scrubbing: request-specific headers omitted. Retained bodies needed no substitutions.
+
+Independent rerun (repeats 3 and 4)
+Campaign: one fresh Developer scratch org; two independent passes.
+Cleanup: scratch deletion verified by Dev Hub.
+Captured at UTC: 2026-12-07T22:13:22+00:00 through 2026-12-07T22:17:59+00:00
+Cases: all 95 authenticated requests in cases.tsv, repeated without changes.
+Observations: 76 GET compiler diagnostics, 76 successful GET controls, 38 POST rejections.
+Transport and scrubbing: same as the preceding capture. All retained responses agreed across both campaigns.

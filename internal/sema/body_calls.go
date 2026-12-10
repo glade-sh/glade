@@ -535,8 +535,9 @@ func semaClassLiteralMethod(callee string) (string, bool) {
 }
 
 type resolvedMember struct {
-	owner  string
-	member typesys.MemberSymbol
+	enclosingBlock bool
+	owner          string
+	member         typesys.MemberSymbol
 }
 
 func semaResolvedMembersAllPlatformBacked(model *semaTypeMemberView, candidates []resolvedMember) bool {
@@ -621,12 +622,20 @@ func resolveImplicitMemberMethods(model *semaTypeMemberView, typeName, method st
 			out = append(out, candidate)
 		}
 	}
-	if len(out) == 0 && model != nil && model.state != nil && len(model.state.anonymousEnclosingMethods) != 0 {
+	return append(out, anonymousBlockMethods(model, typeName, method)...)
+}
+
+func anonymousBlockMethods(model *semaTypeMemberView, typeName, method string) []resolvedMember {
+	if model == nil || model.state == nil || len(model.state.anonymousEnclosingMethods) == 0 {
+		return nil
+	}
+	methods := model.state.anonymousEnclosingMethods[normalizeName(method)]
+	if len(methods) != 0 {
 		if owner, ok := model.lookupName(typeName); ok && hasModifier(owner.modifiers, vm.AnonymousClassModifier) {
-			return model.state.anonymousEnclosingMethods[normalizeName(method)]
+			return methods
 		}
 	}
-	return out
+	return nil
 }
 
 func resolveMemberMethodsSeen(model *semaTypeMemberView, typeName, method string, seen map[string]bool) []resolvedMember {
@@ -1717,6 +1726,11 @@ func applicableResolvedMembers(candidates []resolvedMember, argTypes []string, m
 // Keep the captured static preference shared with visibility fallback checks.
 func appendApplicableResolvedMembers(applicable, candidates []resolvedMember, argTypes []string, model *semaTypeMemberView, memo ...*semaRelationMemo) []resolvedMember {
 	for _, candidate := range candidates {
+		// A transient class searches its block only when no lexical overload
+		// applies. The block family follows the class and enclosing types.
+		if candidate.enclosingBlock && len(applicable) != 0 && !applicable[0].enclosingBlock {
+			break
+		}
 		if memberApplicable(candidate.member, argTypes, model, memo...) {
 			applicable = append(applicable, candidate)
 		}
@@ -1746,6 +1760,19 @@ func appendApplicableResolvedMembers(applicable, candidates []resolvedMember, ar
 }
 
 func bestResolvedMemberByArgTypes(candidates []resolvedMember, argTypes []string, model *semaTypeMemberView) (resolvedMember, bool, bool) {
+	// Implicit lookup appends block methods after the lexical family. Apply
+	// overload rules to each scope independently, in lookup order.
+	if len(candidates) > 1 && candidates[len(candidates)-1].enclosingBlock && !candidates[0].enclosingBlock {
+		for i := 1; i < len(candidates); i++ {
+			if candidates[i].enclosingBlock {
+				if selected, ok, ambiguous := bestResolvedMemberByArgTypes(candidates[:i], argTypes, model); ok || ambiguous {
+					return selected, ok, ambiguous
+				}
+				candidates = candidates[i:]
+				break
+			}
+		}
+	}
 	if capturedUserClassSetOverloadRejection(candidates, argTypes, model) {
 		return resolvedMember{}, false, false
 	}

@@ -331,6 +331,9 @@ func standardPlatformSymbolSpecList(connectAPI bool) []StandardSymbolSpec {
 	specs = append(specs, commerceServiceOverlays()...)
 	specs = append(specs, paymentPlatformSymbolOverlays...)
 	specs = append(specs, api68PlatformSymbolOverlays...)
+	specs = append(specs, slackTestHarnessSymbolOverlays()...)
+	specs = append(specs, slackSDKSymbolOverlays...)
+	specs = append(specs, slackClientMockSymbolOverlays()...)
 	// The org-captured ConnectApi shape is authoritative over the stub corpus.
 	var captured *connectAPIShape
 	if connectAPI {

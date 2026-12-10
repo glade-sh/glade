@@ -1,0 +1,14 @@
+id	route	api	http_status	compiled	success	snippet
+anon-int-1	soap-anon	49.0	200	true	true	
+anon-int-1	soap-anon	50.0	200	true	true	
+anon-int-1	soap-anon	59.0	200	true	true	
+anon-int-1	soap-anon	60.0	200	true	true	
+anon-int-1	soap-anon	61.0	200	true	true	
+anon-int-1	soap-anon	64.0	200	true	true	
+anon-int-1	soap-anon	65.0	200	true	true	
+anon-int-1	soap-anon	66.0	200	true	true	
+anon-int-1	soap-anon	67.0	200	true	true	
+anon-int-1	soap-anon	68.0	200	true	true	
+anon-int-1	soap-anon	69.0	500	n/a	n/a	FAULT sf:UNSUPPORTED_API_VERSION: UNSUPPORTED_API_VERSION: Invalid Api version specified on URL
+anon-int-1	rest-anon	60.0	200	true	true	
+anon-int-1	rest-anon	66.0	200	true	true	

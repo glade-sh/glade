@@ -1,0 +1,9 @@
+API coverage extension: 68.0. Both fixture classes were deployed at 68.0
+in a fresh Developer Edition scratch org. The anonymous route ran the
+fixture probe with rollback. The saved-test route ran the seven intentional
+assertions using synchronous Apex testing. Both invocation APIs were 68.0.
+APIs 50.0 through 61.0 and 63.0 through 66.0 were captured again in the
+Developer scratch org provisioned with LiveAgent and with its setting off.
+Deployed each class at the row API with distinct class names and updated
+references. Both route requests used the deployed source version. The
+API 68.0 repeat matched the feature-free org on both routes.

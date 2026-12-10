@@ -15,11 +15,11 @@ func TestListPartialSetupDMLNativeConformance(t *testing.T) {
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("native=%v; Glade=%v", want, got)
 			}
-		}, "62.0", "66.0", "67.0", "68.0")
+		}, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 func TestProfileLicenseCreateDescribeNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "profile_license_create_describe", "ProfileLicenseProbeTest", "62.0", "65.0", "67.0")
+	runInnerTypeNativeConformance(t, "profile_license_create_describe", "ProfileLicenseProbeTest", "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 func TestStandardUserDefaultLoadDMLNativeConformance(t *testing.T) {
@@ -29,7 +29,7 @@ func TestStandardUserDefaultLoadDMLNativeConformance(t *testing.T) {
 // Every standard profile without an Account or Contact object permission row
 // has no access to either object, whatever its user type.
 func TestNoAccountReadProfileUserNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "no_account_read_profile_user", "NoAccountReadProbeTest", "62.0", "67.0")
+	runInnerTypeNativeConformance(t, "no_account_read_profile_user", "NoAccountReadProbeTest", "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 // A deployed profile owns the ObjectPermissions rows of its user license.

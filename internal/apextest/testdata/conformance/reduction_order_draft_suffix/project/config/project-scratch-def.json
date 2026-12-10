@@ -1,0 +1,10 @@
+{
+  "orgName": "capture",
+  "edition": "Developer",
+  "settings": {
+    "orderSettings": {
+      "enableOrders": true,
+      "enableReductionOrders": true
+    }
+  }
+}

@@ -27,7 +27,7 @@ func TestDescribeDefaultValueMatrixNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, filepath.Join(fixture, "project"))
+	index := loadDescribeNativeIndex(t, fixture, "DefaultProbe", "DefaultMatrix", "DefaultProbeTest")
 	count := 0
 	for _, row := range rows[1:] {
 		if len(row) != 4 || row[1] != "anonymous" || row[2] != "default metadata matrix" {
@@ -66,7 +66,7 @@ func TestDescribeDefaultValueMatrixNative(t *testing.T) {
 			}
 		})
 	}
-	if count != 2 {
-		t.Fatalf("expected two native rows, got %d", count)
+	if want := len(nativeAPIs50Through68()); count != want {
+		t.Fatalf("got %d native rows, want %d", count, want)
 	}
 }

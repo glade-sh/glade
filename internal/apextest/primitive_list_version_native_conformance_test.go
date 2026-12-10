@@ -23,7 +23,8 @@ func TestPrimitiveListVersionBoundariesNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(rows) != 136 || rows[0] != "caller_api\thelper_api\tmethod\tobservation" {
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	if len(rows) != 1+45*len(apis) || rows[0] != "caller_api\thelper_api\tmethod\tobservation" {
 		t.Fatal("incomplete native observations")
 	}
 	provenance, err := os.ReadFile(filepath.Join(directory, "RUN-FACTS.txt"))
@@ -52,12 +53,27 @@ func TestPrimitiveListVersionBoundariesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	classes := filepath.Join(root, "force-app/main/default/classes")
+	for _, api := range apis {
+		if api == "62.0" || api == "67.0" || api == "68.0" {
+			continue
+		}
+		class := "ScalarListTest" + strings.TrimSuffix(api, ".0")
+		for _, suffix := range []string{".cls", ".cls-meta.xml"} {
+			body, err := os.ReadFile(filepath.Join(classes, "ScalarListTest62"+suffix))
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := strings.NewReplacer("ScalarListTest62", class, "62.0", api).Replace(string(body))
+			writeFile(t, filepath.Join(classes, class+suffix), source)
+		}
+	}
 	index := loadTestIndex(t, root)
 	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 		t.Fatalf("native source compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			class := "ScalarListTest" + strings.TrimSuffix(api, ".0")
 			org := orgFromIndex(index)
@@ -114,7 +130,7 @@ func TestPrimitiveListVersionBoundariesNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 135 {
+	if len(seen) != 45*len(apis) {
 		t.Fatal("missing caller/helper observations")
 	}
 }

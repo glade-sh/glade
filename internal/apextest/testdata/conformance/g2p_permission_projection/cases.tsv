@@ -1,0 +1,79 @@
+group	behavior	mode	read	soql
+projection	Profile-control	default	present	SELECT Id FROM Profile WHERE Id = :pid LIMIT 1
+projection	Profile-reject	default	present	SELECT G2MissingField FROM Profile WHERE Id = :pid LIMIT 1
+projection	Profile-explicit	default	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+projection	Profile-mixed	default	PermissionsAccessSubscriber	SELECT Name, PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+projection	Profile-wildcard	default	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM Profile WHERE Id = :pid LIMIT 1
+projection	Profile-wildcard-explicit	default	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+projection	PermissionSet-control	default	present	SELECT Id FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+projection	PermissionSet-reject	default	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+projection	PermissionSet-explicit	default	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+projection	PermissionSet-mixed	default	PermissionsAccessSubscriber	SELECT Name, PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+projection	PermissionSet-wildcard	default	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+projection	PermissionSet-wildcard-explicit	default	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+ownership	standalone-control	default	present	SELECT Id FROM PermissionSet WHERE Name = 'G2Standalone097' LIMIT 1
+ownership	standalone-explicit	default	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE Name = 'G2Standalone097' LIMIT 1
+ownership	standalone-reject	default	present	SELECT G2MissingField FROM PermissionSet WHERE Name = 'G2Standalone097' LIMIT 1
+ownership	other-profile-control	default	present	SELECT Id FROM PermissionSet WHERE ProfileId != :pid AND IsOwnedByProfile = true LIMIT 1
+ownership	other-profile-explicit	default	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId != :pid AND IsOwnedByProfile = true LIMIT 1
+ownership	other-profile-reject	default	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId != :pid AND IsOwnedByProfile = true LIMIT 1
+expr0	filter-true	default	size	SELECT Id FROM PermissionSet WHERE ProfileId = :pid AND PermissionsAccessSubscriber = true
+expr1	filter-false	default	size	SELECT Id FROM PermissionSet WHERE ProfileId = :pid AND PermissionsAccessSubscriber = false
+expr2	sort	default	size	SELECT Id FROM PermissionSet WHERE ProfileId = :pid ORDER BY PermissionsAccessSubscriber
+expr3	group	default	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber, COUNT(Id) n FROM PermissionSet WHERE ProfileId = :pid GROUP BY PermissionsAccessSubscriber
+expr4	group-count	default	n	SELECT PermissionsAccessSubscriber, COUNT(Id) n FROM PermissionSet WHERE ProfileId = :pid GROUP BY PermissionsAccessSubscriber
+expr5	aggregate	default	n	SELECT COUNT(PermissionsAccessSubscriber) n FROM PermissionSet WHERE ProfileId = :pid
+expr6	qualified-select	default	PermissionsAccessSubscriber	SELECT PermissionSet.PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid
+expr7	qualified-filter	default	size	SELECT Id FROM PermissionSet WHERE ProfileId = :pid AND PermissionSet.PermissionsAccessSubscriber = false
+expr8	aggregate-control	default	n	SELECT COUNT(Id) n FROM PermissionSet WHERE ProfileId = :pid
+expr9	aggregate-reject	default	n	SELECT COUNT(G2MissingField) n FROM PermissionSet WHERE ProfileId = :pid
+security	security-enforced-Profile-control	security-enforced	present	SELECT Id FROM Profile WHERE Id = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-Profile-explicit	security-enforced	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM Profile WHERE Id = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-Profile-wildcard	security-enforced	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM Profile WHERE Id = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-Profile-wildcard-explicit	security-enforced	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM Profile WHERE Id = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-Profile-reject	security-enforced	present	SELECT G2MissingField FROM Profile WHERE Id = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-PermissionSet-control	security-enforced	present	SELECT Id FROM PermissionSet WHERE ProfileId = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-PermissionSet-explicit	security-enforced	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-PermissionSet-wildcard	security-enforced	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM PermissionSet WHERE ProfileId = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-PermissionSet-wildcard-explicit	security-enforced	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	security-enforced-PermissionSet-reject	security-enforced	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId = :pid WITH SECURITY_ENFORCED LIMIT 1
+security	with-user-Profile-control	with-user	present	SELECT Id FROM Profile WHERE Id = :pid WITH USER_MODE LIMIT 1
+security	with-user-Profile-explicit	with-user	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM Profile WHERE Id = :pid WITH USER_MODE LIMIT 1
+security	with-user-Profile-wildcard	with-user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM Profile WHERE Id = :pid WITH USER_MODE LIMIT 1
+security	with-user-Profile-wildcard-explicit	with-user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM Profile WHERE Id = :pid WITH USER_MODE LIMIT 1
+security	with-user-Profile-reject	with-user	present	SELECT G2MissingField FROM Profile WHERE Id = :pid WITH USER_MODE LIMIT 1
+security	with-user-PermissionSet-control	with-user	present	SELECT Id FROM PermissionSet WHERE ProfileId = :pid WITH USER_MODE LIMIT 1
+security	with-user-PermissionSet-explicit	with-user	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid WITH USER_MODE LIMIT 1
+security	with-user-PermissionSet-wildcard	with-user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM PermissionSet WHERE ProfileId = :pid WITH USER_MODE LIMIT 1
+security	with-user-PermissionSet-wildcard-explicit	with-user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid WITH USER_MODE LIMIT 1
+security	with-user-PermissionSet-reject	with-user	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId = :pid WITH USER_MODE LIMIT 1
+security	with-system-Profile-control	with-system	present	SELECT Id FROM Profile WHERE Id = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-Profile-explicit	with-system	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM Profile WHERE Id = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-Profile-wildcard	with-system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM Profile WHERE Id = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-Profile-wildcard-explicit	with-system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM Profile WHERE Id = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-Profile-reject	with-system	present	SELECT G2MissingField FROM Profile WHERE Id = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-PermissionSet-control	with-system	present	SELECT Id FROM PermissionSet WHERE ProfileId = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-PermissionSet-explicit	with-system	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-PermissionSet-wildcard	with-system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM PermissionSet WHERE ProfileId = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-PermissionSet-wildcard-explicit	with-system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid WITH SYSTEM_MODE LIMIT 1
+security	with-system-PermissionSet-reject	with-system	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId = :pid WITH SYSTEM_MODE LIMIT 1
+access	user-Profile-control	user	present	SELECT Id FROM Profile WHERE Id = :pid LIMIT 1
+access	user-Profile-explicit	user	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+access	user-Profile-wildcard	user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM Profile WHERE Id = :pid LIMIT 1
+access	user-Profile-wildcard-explicit	user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+access	user-Profile-reject	user	present	SELECT G2MissingField FROM Profile WHERE Id = :pid LIMIT 1
+access	user-PermissionSet-control	user	present	SELECT Id FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	user-PermissionSet-explicit	user	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	user-PermissionSet-wildcard	user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	user-PermissionSet-wildcard-explicit	user	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	user-PermissionSet-reject	user	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	system-Profile-control	system	present	SELECT Id FROM Profile WHERE Id = :pid LIMIT 1
+access	system-Profile-explicit	system	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+access	system-Profile-wildcard	system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM Profile WHERE Id = :pid LIMIT 1
+access	system-Profile-wildcard-explicit	system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM Profile WHERE Id = :pid LIMIT 1
+access	system-Profile-reject	system	present	SELECT G2MissingField FROM Profile WHERE Id = :pid LIMIT 1
+access	system-PermissionSet-control	system	present	SELECT Id FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	system-PermissionSet-explicit	system	PermissionsAccessSubscriber	SELECT PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	system-PermissionSet-wildcard	system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD) FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	system-PermissionSet-wildcard-explicit	system	PermissionsAccessSubscriber	SELECT FIELDS(STANDARD), PermissionsAccessSubscriber FROM PermissionSet WHERE ProfileId = :pid LIMIT 1
+access	system-PermissionSet-reject	system	present	SELECT G2MissingField FROM PermissionSet WHERE ProfileId = :pid LIMIT 1

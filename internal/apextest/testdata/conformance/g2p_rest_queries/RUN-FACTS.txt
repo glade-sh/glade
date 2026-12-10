@@ -1,0 +1,8 @@
+Salesforce REST API 50.0 through 68.0, captured 2026-12-02 UTC.
+One fresh Enterprise scratch org. Authenticated requests used the installed Salesforce CLI connection with the REST API. Each version received 31 observations.
+At 67.0, create 201 Accounts named G2Rest Page 000 through G2Rest Page 200. Query Name ordered by Name, filtered by the prefix, with Sforce-Query-Options batchSize=200. Verify 201 total and 200 returned, then use its issued locator for query and queryAll continuation requests.
+For the query and queryAll collections pass q=SELECT Id FROM Account WHERE Name='G2Rest Absent'. Send HEAD, OPTIONS, POST, PATCH, PUT and DELETE with no body to each collection and continuation. The invalid HEAD controls use q=foo or the locator not-a-locator.
+Create one Lead with LastName G2Rest Lead and Company G2Rest. GET the real ID and an absent Lead ID with fields=Id,LastName,Company. GET an absent Account ID and the ID of a separate synthetic Account after deleting it.
+The table retains status, Allow and full JSON response for each request. A blank Allow means absent, null body denotes zero bytes. Replace the returned Lead ID in Id and attributes.url with <id>. No native locator or host is stored.
+
+The Enterprise scratch org was deleted after capture. A Dev Hub query verified that its active scratch-org record was gone.

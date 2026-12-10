@@ -30,8 +30,9 @@ func TestQueryTemporalRouteNativeConformance(t *testing.T) {
 	}
 	table := csv.NewReader(strings.NewReader(read("org.tsv")))
 	table.Comma, table.LazyQuotes = '\t', true
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	rows, err := table.ReadAll()
-	if err != nil || len(rows) != 17 || strings.Join(rows[0], "|") != "source_api|entry_route|execution_route|observation" {
+	if err != nil || len(rows) != 1+8*len(apis) || strings.Join(rows[0], "|") != "source_api|entry_route|execution_route|observation" {
 		t.Fatalf("incomplete native matrix: %v", err)
 	}
 	cases := csv.NewReader(strings.NewReader(read("cases.tsv")))
@@ -55,7 +56,7 @@ func TestQueryTemporalRouteNativeConformance(t *testing.T) {
 		t.Fatal("missing native outside-query rejection controls")
 	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -69,7 +70,13 @@ func TestQueryTemporalRouteNativeConformance(t *testing.T) {
 				}
 				name, err := filepath.Rel(project, path)
 				if err == nil {
-					writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", api))
+					version := api
+					if name == "sfdx-project.json" && api != "62.0" && api != "67.0" {
+						// The follow-up used Metadata API 68.0 to deploy flows
+						// with their own requested runtime versions.
+						version = "68.0"
+					}
+					writeFile(t, filepath.Join(root, name), strings.ReplaceAll(string(body), "62.0", version))
 				}
 				return err
 			}); err != nil {
@@ -178,7 +185,7 @@ func TestQueryTemporalRouteNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 16 {
+	if len(seen) != 8*len(apis) {
 		t.Fatalf("missing entry/execution/API route: %d", len(seen))
 	}
 }

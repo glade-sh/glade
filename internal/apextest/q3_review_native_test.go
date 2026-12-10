@@ -13,21 +13,15 @@ import (
 
 func TestQ3SharingShadowedRootsNative(t *testing.T) {
 	const fixture = "testdata/conformance/q3share/shadow"
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range q3SharingAPIs(t) {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
-				version := strings.TrimSuffix(api, ".0")
+				version := strings.TrimSuffix(q3SharingSourceAPI(api), ".0")
 				root := t.TempDir()
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-				for _, name := range []string{"Q3Shadow" + version, "Q3ShadowTest" + version} {
-					for _, ext := range []string{".cls", ".cls-meta.xml"} {
-						b, err := os.ReadFile(filepath.Join(fixture, "classes", name+ext))
-						if err != nil {
-							t.Fatal(err)
-						}
-						writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+ext), string(b))
-					}
-				}
+				classes := filepath.Join(fixture, "classes")
+				stageQ3SharingClass(t, root, classes, "Q3Shadow", api)
+				stageQ3SharingClass(t, root, classes, "Q3ShadowTest", api)
 				index := loadTestIndex(t, root)
 				if route == "istest" {
 					run := Run(index, Options{SelectedClasses: []string{"Q3ShadowTest" + version}, SelectedMethod: "observed", NoDiskCache: true, Parallelism: 1})
@@ -70,13 +64,13 @@ func TestQ3SharingCatalogNative(t *testing.T) {
 	if len(rows) != 105 {
 		t.Fatalf("captured rows=%d", len(rows)-1)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range q3SharingAPIs(t) {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				var source strings.Builder
 				count := 0
 				for _, row := range rows[1:] {
-					if row[0] != api {
+					if row[0] != q3SharingSourceAPI(api) {
 						continue
 					}
 					if row[3] != row[2] || row[4] != row[2] {
@@ -117,20 +111,12 @@ func TestQ3SharingCatalogNative(t *testing.T) {
 }
 
 func TestQ3SharingRejectedNamedClasses(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range q3SharingAPIs(t) {
 		for _, prefix := range []string{"Q3ShareReject", "Q3VariableReject"} {
 			t.Run(api+"/"+prefix, func(t *testing.T) {
-				version := strings.TrimSuffix(api, ".0")
-				name := prefix + version
 				root := t.TempDir()
 				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-				for _, ext := range []string{".cls", ".cls-meta.xml"} {
-					b, err := os.ReadFile(filepath.Join("testdata/conformance/q3share/rejectclasses", name+ext))
-					if err != nil {
-						t.Fatal(err)
-					}
-					writeFile(t, filepath.Join(root, "force-app/main/default/classes", name+ext), string(b))
-				}
+				name := stageQ3SharingClass(t, root, "testdata/conformance/q3share/rejectclasses", prefix, api)
 				run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{name}, NoDiskCache: true, Parallelism: 1})
 				s := run.Summary()
 				if s.CompileErrors != 1 || !strings.Contains(firstRunProblem(run), "Variable does not exist") {

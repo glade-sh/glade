@@ -1,11 +1,66 @@
 package sema
 
 import (
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
+
+// WithAnonymousOrgSchema adds the live org's fields and capabilities to an
+// anonymous index. Complete source snapshots keep their field inventory.
+// When includeStoredRecordType is set, the stored RecordTypeId is authoritative.
+func WithAnonymousOrgSchema(index typesys.Index, org *storage.OrgState, includeStoredRecordType bool) typesys.Index {
+	if org == nil {
+		return index
+	}
+	if index.Project.Namespace == "" {
+		index.Project.Namespace = org.Namespace
+	}
+	if features := org.ResolvedFeaturesReadOnly(); len(features) != 0 {
+		index.OrgShapeFeatures = slices.Concat(index.OrgShapeFeatures, features)
+		slices.Sort(index.OrgShapeFeatures)
+		index.OrgShapeFeatures = slices.Compact(index.OrgShapeFeatures)
+	}
+	key := func(name string) string {
+		return strings.ToLower(storage.StripNamespaceToken(index.Project.Namespace, name))
+	}
+	positions := make(map[string]int, len(index.Objects))
+	index.Objects = slices.Clone(index.Objects)
+	for i, object := range index.Objects {
+		positions[key(object.Name)] = i
+	}
+	for _, name := range slices.Sorted(maps.Keys(org.Objects)) {
+		definition := org.Objects[name].Definition
+		i, declared := positions[key(name)]
+		if declared && index.Objects[i].HasCompleteFieldSnapshot() {
+			continue
+		}
+		object := schemaObjectFromStorageDefinition(definition)
+		if declared || (!definition.CompleteFieldSnapshot && storage.IsKnownStandardObject(name)) {
+			// The catalog and org feature policy supply standard fields.
+			object.Fields = slices.DeleteFunc(object.Fields, func(field schema.Field) bool {
+				return !semaIsCustomAPIName(field.Name) && !(includeStoredRecordType && strings.EqualFold(field.Name, "RecordTypeId"))
+			})
+			if len(object.Fields) == 0 {
+				continue
+			}
+		}
+		if declared {
+			index.Objects[i].Fields = semaMergeSchemaObjectFields(index.Objects[i].Fields, object.Fields)
+			continue
+		}
+		object.FieldsComplete = definition.CompleteFieldSnapshot
+		object.CompleteSnapshot = definition.CompleteFieldSnapshot
+		object.CustomSettingsType = definition.Metadata["customSettingsType"]
+		positions[key(name)] = len(index.Objects)
+		index.Objects = append(index.Objects, object)
+	}
+	return index
+}
 
 // WithoutAnonymousHiddenFields returns index without the object fields that
 // anonymous Apex cannot see (vm.AnonymousPolicyHiddenFields), so static SOQL
@@ -51,6 +106,30 @@ func WithoutAnonymousHiddenFields(index typesys.Index, hidden map[string][]strin
 		}
 		if len(fields) != len(object.Fields) {
 			objects[i].Fields = fields
+			objects[i].FieldsWithheld = len(fields) == 0
+			changed = true
+		}
+	}
+	// Mask platform fields even when retrieved metadata also declared them.
+	// The standard catalog could otherwise supply the removed declarations.
+	seen := make(map[string]bool, len(objects))
+	for i, object := range index.Objects {
+		key := local(object.Name)
+		seen[key] = true
+		if withheld := withheldPlatformFields(hidden, key, local); len(withheld) > 0 {
+			objects[i].WithheldFields = withheld
+			changed = true
+		}
+	}
+	for name := range hidden {
+		key := local(name)
+		if seen[key] || strings.HasSuffix(key, "__c") {
+			continue
+		}
+		object := schema.Object{Name: name, WithheldFieldsOnly: true}
+		if withheld := withheldPlatformFields(hidden, key, local); len(withheld) > 0 {
+			object.WithheldFields = withheld
+			objects = append(objects, object)
 			changed = true
 		}
 	}
@@ -59,4 +138,41 @@ func WithoutAnonymousHiddenFields(index typesys.Index, hidden map[string][]strin
 	}
 	index.Objects = objects
 	return index
+}
+
+// AnalyzeAnonymousWithFieldVisibility applies the request's field policy to
+// schema lookup and preserves visibility information for native diagnostics.
+func AnalyzeAnonymousWithFieldVisibility(index typesys.Index, source, apiVersion string, hidden map[string][]string, constructorHidden func(string, string) bool, org *storage.OrgState) (typesys.Index, Result) {
+	index = WithoutAnonymousHiddenFields(index, hidden)
+	return index, analyzeAnonymous(index, source, apiVersion, false, constructorHidden, hidden, org)
+}
+
+func (a *Analyzer) anonymousPolicyFieldHidden(object, field string) bool {
+	object = storage.StripNamespaceToken(a.namespace, object)
+	field = storage.StripNamespaceToken(a.namespace, field)
+	for name, fields := range a.anonymousPolicyHiddenFields {
+		if strings.EqualFold(name, object) && slices.ContainsFunc(fields, func(name string) bool {
+			return strings.EqualFold(name, field)
+		}) {
+			return true
+		}
+	}
+	return false
+}
+
+// withheldPlatformFields lists the hidden fields backed by the platform catalog.
+func withheldPlatformFields(hidden map[string][]string, key string, local func(string) string) []string {
+	var out []string
+	for name, fields := range hidden {
+		if local(name) != key {
+			continue
+		}
+		for _, field := range fields {
+			if strings.HasSuffix(strings.ToLower(field), "__c") {
+				continue
+			}
+			out = append(out, field)
+		}
+	}
+	return out
 }

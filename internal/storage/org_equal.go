@@ -16,6 +16,7 @@ func (o OrgState) PersistedFieldsIdentical(other OrgState) bool {
 // added to OrgState later and missed here keeps its value, which can only make
 // the comparison report false.
 func (o OrgState) persistedView() OrgState {
+	o.testToolingAPIVersion = ""
 	o.TestProjectHasNoPackages = false
 	o.ChangeDataCaptureTestSetup = nil
 	o.orgQueryContext = orgQueryContext{}

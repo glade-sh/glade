@@ -1,0 +1,58 @@
+Permission set inventory recapture
+
+One Developer scratch org ran the existing IspInventory67 queries through
+execute-anonymous and IspInventoryTest67.capture_matrix at every API from
+50.0 through 68.0. Each helper and test class was saved at the requested
+API. Class names, references and the helper's source API label were adjusted
+per version. The request API matched the class API on both routes.
+
+The anonymous entry point completed successfully. The saved test reached
+its intentional assertion. Its terminal carrier matched the debug log.
+All captures had contiguous row ordinals and a valid SHA-256 payload
+checksum. Query headers, rows and footers agreed on completeness and size.
+
+Salesforce query counts
+API     Anonymous (all/nonProfile/adminAssignments)   Test (same queries)
+50.0    91 / 53 / 1                                    91 / 53 / 1
+51.0    91 / 53 / 1                                    91 / 53 / 1
+52.0    91 / 53 / 1                                    91 / 53 / 1
+53.0    91 / 53 / 1                                    91 / 53 / 1
+54.0    91 / 53 / 1                                    91 / 53 / 1
+55.0    91 / 53 / 1                                    91 / 53 / 1
+56.0    91 / 53 / 1                                    91 / 53 / 1
+57.0    91 / 53 / 1                                    91 / 53 / 1
+58.0    91 / 53 / 1                                    91 / 53 / 1
+59.0    91 / 53 / 1                                    91 / 53 / 1
+60.0    91 / 53 / 1                                    91 / 53 / 1
+61.0    91 / 53 / 1                                    91 / 53 / 1
+62.0    91 / 53 / 1                                    91 / 53 / 1
+63.0    91 / 53 / 1                                    91 / 53 / 1
+64.0    91 / 53 / 1                                    91 / 53 / 1
+65.0    91 / 53 / 1                                    91 / 53 / 1
+66.0    91 / 53 / 1                                    91 / 53 / 1
+67.0    91 / 53 / 1                                    91 / 53 / 1
+68.0    91 / 53 / 1                                    91 / 53 / 1
+
+The query observations agreed across APIs and routes, including independent
+repeats of both routes at 50.0 and 68.0. The comparison covers the query
+rows represented by org.tsv. The carrier also includes transaction CPU
+and heap measurements. The first and repeat samples are recorded below.
+
+API     Route       CPU ms           Heap bytes
+50.0    anonymous   89 / 68          60697 / 60697
+50.0    test        100 / 100        60724 / 60724
+68.0    anonymous   79 / 75          60697 / 60697
+68.0    test        92 / 90          60729 / 60729
+
+Glade's stock inventory returns 88, 50 and 1. Salesforce includes three
+additional non-profile sets: AxlServiceC2CPermSet, C2CScsPermSet and
+IdentityWasmRefAppC2CPermSet. PagesCreator and PagesViewer also lost the
+(Beta) suffix in their labels. All 38 native profile-owned sets had a
+Name equal to X followed by Label. The original 62.0 anonymous capture
+has seven such pairs.
+
+The 62.0 and 67.0 controls reproduce the larger catalog at APIs already
+represented by the smaller catalog in org.tsv. The catalog difference
+is therefore independent of API version. All requested missing versions
+were withheld from org.tsv under the native-difference rule.
+The Dev Hub confirmed deletion of the scratch org created for this run.

@@ -1,0 +1,5 @@
+Salesforce scratch org, 2026-12-03. Page metadata and anonymous Apex used the indicated API. The PDF page declared renderAs="pdf"; the HTML page was forced via getContentAsPDF.
+
+The invoice markup begins immediately inside apex:page with <style>@page{margin:Npt}</style>, followed by <p>Invoice Total</p> and a paragraph with the indicated inline font-family. Its two words are 26 and 30 lowercase m characters separated by a space. The twins markup adds a leading paragraph "one", then a forced break, "two", and a select with "United States" and "Canada" after the invoice.
+
+Each page painted the untyped style element's text, including the 400pt declaration, with the default 36pt clip. Font names came from the resource selected for the words. The pipe separates distinct Tj operations. The twins painted the option labels with two draws at the same baseline.

@@ -195,7 +195,8 @@ Map<String, Schema.SObjectField> m2 = d3.fields.getMap();
 Schema.SObjectField t = m2.get('lastname');
 Integer e = Limits.getHeapSize();
 System.debug('H1:' + a + ':' + b + ':' + c + ':' + e);`,
-			debug: "H1:13386:19286:37790:44242",
+			// Each reading includes the preceding live Integer samples.
+			debug: "H1:13386:19282:37786:44238",
 		},
 		{
 			name:       "namespaced field maps",

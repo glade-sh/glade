@@ -10,10 +10,11 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestChangeDataCaptureDeliveryAnonymousAndIsTestAPIRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
 			rows := readChangeDataCaptureDeliveryNative(t, api, route)
 			for _, row := range []struct{ id, name string }{
@@ -92,21 +93,25 @@ func TestChangeDataCaptureDeliveryAnonymousAndIsTestAPIRoutes(t *testing.T) {
 
 func readChangeDataCaptureDeliveryNative(t *testing.T, api, route string) map[string]map[string]any {
 	t.Helper()
-	dir := filepath.Join("..", "apextest", "testdata", "conformance", "platform_transaction_paths", "cdc", "api"+strings.TrimSuffix(api, ".0"), "native", route)
-	receipt, err := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, required := range []string{"api=" + api + "\n", "context=" + route + "\n", "rows=4\n", "native_complete=true\n", "deployment_success=true\n"} {
-		if !strings.Contains(string(receipt), required) {
-			t.Fatalf("incomplete native capture: %s", required)
+	const fixture = "../apextest/testdata/conformance/platform_transaction_paths/cdc"
+	if api == "62.0" || api == "67.0" {
+		dir := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"), "native", route)
+		receipt, err := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, required := range []string{"api=" + api + "\n", "context=" + route + "\n", "rows=4\n", "native_complete=true\n", "deployment_success=true\n"} {
+			if !strings.Contains(string(receipt), required) {
+				t.Fatalf("incomplete native capture: %s", required)
+			}
 		}
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
+	facts := testutil.VersionedTSV(t, filepath.Join(fixture, "versioned-run-facts.tsv"), api)
+	if !strings.Contains(facts, "\n"+route+"\t4\t") {
+		t.Fatalf("incomplete native capture: API %s, %s", api, route)
 	}
-	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
+	raw := testutil.VersionedTSV(t, filepath.Join(fixture, route+"-versioned.tsv"), api)
+	lines := strings.Split(strings.TrimSpace(raw), "\n")
 	if len(lines) != 5 || lines[0] != "id\tgroup\troute\tstatus\tvalue" {
 		t.Fatal("incomplete native CDC rows")
 	}

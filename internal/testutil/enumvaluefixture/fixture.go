@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -51,11 +52,23 @@ func Load(t *testing.T) (Fixture, []Row) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(records) != 187 {
-		t.Fatalf("native rows = %d, want 186", len(records)-1)
+	const apiCount = 68 - 50 + 1
+	const casesPerAPI = 93
+	if len(f.Cases) != casesPerAPI {
+		t.Fatalf("source cases = %d, want %d", len(f.Cases), casesPerAPI)
 	}
+	if want := apiCount * casesPerAPI; len(records)-1 != want {
+		t.Fatalf("native rows = %d, want %d", len(records)-1, want)
+	}
+	seen := make(map[[2]string]bool, len(records)-1)
 	var rows []Row
 	for i, fields := range records[1:] {
+		api, err := strconv.Atoi(strings.TrimSuffix(fields[0], ".0"))
+		key := [2]string{fields[0], fields[1]}
+		if err != nil || api < 50 || api > 68 || fields[0] != strconv.Itoa(api)+".0" || seen[key] {
+			t.Fatalf("invalid or duplicate native row: %v", fields)
+		}
+		seen[key] = true
 		c, ok := byID[fields[1]]
 		if !ok {
 			t.Fatalf("missing source: %s", fields[1])

@@ -14,10 +14,12 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 func TestFlowTextEmailNativeConformance(t *testing.T) {
+	runVersionedFlowCaptures(t, "flow_text_email", "FlowTextEmailProbeTest", 32)
 	runFlowTextEmailConformance(t, false)
 }
 
@@ -39,10 +41,10 @@ func runFlowTextEmailConformance(t *testing.T, invocable bool) {
 		}
 		return string(body)
 	}
-	parse := func(t *testing.T, path string) [][]string {
+	parse := func(t *testing.T, path, contents string) [][]string {
 		t.Helper()
 		var rows [][]string
-		for _, line := range strings.Split(strings.TrimSuffix(read(t, path), "\n"), "\n") {
+		for _, line := range strings.Split(strings.TrimSuffix(contents, "\n"), "\n") {
 			row := strings.Split(line, "\t")
 			if len(rows) > 0 && len(row) != len(rows[0]) {
 				t.Fatalf("invalid TSV row in %s: %s", path, line)
@@ -51,20 +53,19 @@ func runFlowTextEmailConformance(t *testing.T, invocable bool) {
 		}
 		return rows
 	}
-	cases := parse(t, "cases.tsv")
+	cases := parse(t, "cases.tsv", read(t, "cases.tsv"))
 	if len(cases) != 33 || strings.Join(cases[0], "\t") != "id\tfamily\troute\toperator\tinput\tcomparison\tlogEmailOnSend\tresource" {
 		t.Fatal("incomplete Flow text/email case table")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range testutil.FlowCaptureAPIs {
 		t.Run("api"+api, func(t *testing.T) {
-			directory := "api" + strings.TrimSuffix(api, ".0")
-			capture := read(t, filepath.Join(directory, "RUN-FACTS.txt"))
+			capture := flowVersionedFacts(t, fixture, api)
 			for _, fact := range []string{"api=" + api, "native_complete=true", "deployment_success=true", "anonymous_rows=32", "istest_rows=32"} {
 				if !strings.Contains("\n"+capture, "\n"+fact+"\n") {
 					t.Fatalf("missing native capture fact: %s", fact)
 				}
 			}
-			observations := parse(t, filepath.Join(directory, "org.tsv"))
+			observations := parse(t, "versioned-org.tsv", testutil.FlowRuntimeRows(t, fixture, api))
 			if len(observations) != 65 || strings.Join(observations[0], "\t") != "context\tid\tobservation" {
 				t.Fatal("incomplete native context matrix")
 			}

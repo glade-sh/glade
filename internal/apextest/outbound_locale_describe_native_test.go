@@ -97,7 +97,7 @@ func TestOutboundLocaleDescribeNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 29 {
+	if err != nil || len(rows) != 39 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	source, err := os.ReadFile(filepath.Join(dir, "probe.cls"))

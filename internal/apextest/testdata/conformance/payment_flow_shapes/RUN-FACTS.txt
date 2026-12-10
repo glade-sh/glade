@@ -20,3 +20,13 @@ after response capture org.tsv sha256: ce1045a15f839165af3212027590fc20169693ebd
 
 Same scratch org, APIs 62.0 and 67.0, 24 literal request and context rows. Decimal literals were rejected at compile time on both routes. Integer literals and explicit Double casts raised the request constructor exception in anonymous Apex. Direct @IsTest methods constructed the context and retrieved the original request by identity.
 current org.tsv sha256: bf46dbb5b2c4918ddd337492bcae14a9808baf2ab49fe66333c770118a27beeb
+
+API 50.0–68.0 follow-up\nDeployed versioned copies of the retained Apex classes and verified saved
+class APIs with Tooling. Replayed the retained anonymous sources via
+sf apex run and compiled or ran the saved tests at the matching API.
+Source names identify the retained input files.
+Salesforce rejected the reversal overload at API 50.0 with a method
+availability diagnostic. For saved classes with several deployment errors,
+org.tsv records the first diagnostic Salesforce reported for the class.
+At API 50.0–60.0 the CLI could submit the tests, but its report requested an
+unavailable field. Tooling ApexTestResult supplied the recorded outcomes.

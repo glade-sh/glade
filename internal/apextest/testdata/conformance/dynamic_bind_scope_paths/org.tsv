@@ -205,3 +205,1699 @@ order67	67.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
 order67test	67.0	istest	true	true	run=Pass
 order68	68.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
 order68test	68.0	istest	true	true	run=Pass
+D01_undeclared_query	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	50.0	anonymous	true	true	R|ok
+D02_declared_query_t	50.0	istest	true	true	run=Pass
+D03_ended_if_query	50.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	50.0	istest	true	true	run=Pass
+D04_ended_for_query	50.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	50.0	istest	true	true	run=Pass
+D05_ended_block_query	50.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	50.0	istest	true	true	run=Pass
+D06_undeclared_count	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	50.0	anonymous	true	true	R|ok
+D07_declared_count_t	50.0	istest	true	true	run=Pass
+D08_ended_if_count	50.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	50.0	istest	true	true	run=Pass
+D09_ended_for_count	50.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	50.0	istest	true	true	run=Pass
+D10_undeclared_locator	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	50.0	anonymous	true	true	R|ok
+D11_declared_locator_t	50.0	istest	true	true	run=Pass
+D12_ended_if_locator	50.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	50.0	istest	true	true	run=Pass
+D13_ended_for_locator	50.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	50.0	istest	true	true	run=Pass
+D14_dotted_declared	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	50.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	50.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	50.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	50.0	istest	true	true	run=Pass
+D25_declared_after	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	50.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	50.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	50.0	anonymous	true	true	R|ok
+D30_helper_param_t	50.0	istest	true	true	run=Pass
+D31_instance_field	50.0	anonymous	true	true	R|ok
+D31_instance_field_t	50.0	istest	true	true	run=Pass
+D32_static_field	50.0	anonymous	true	true	R|ok
+D32_static_field_t	50.0	istest	true	true	run=Pass
+D33_with_binds_control	50.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	50.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	50.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	50.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	50.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	50.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	50.0	istest	true	true	run=Pass
+D37_catch_var	50.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	50.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	50.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	50.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	50.0	istest	true	true	run=Pass
+D40_case_insensitive	50.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	50.0	istest	true	true	run=Pass
+E01_static_class_field	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	50.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	50.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	50.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	50.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	50.0	anonymous	true	true	R|ok
+E14_catch_var_count	50.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	50.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	50.0	anonymous	true	true	R|ok
+E17_catch_locator	50.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	50.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	50.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	50.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	50.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	50.0	istest	true	true	run=Pass
+order67	50.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	50.0	istest	true	true	run=Pass
+order68	50.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	50.0	istest	true	true	run=Pass
+D01_undeclared_query	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	51.0	anonymous	true	true	R|ok
+D02_declared_query_t	51.0	istest	true	true	run=Pass
+D03_ended_if_query	51.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	51.0	istest	true	true	run=Pass
+D04_ended_for_query	51.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	51.0	istest	true	true	run=Pass
+D05_ended_block_query	51.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	51.0	istest	true	true	run=Pass
+D06_undeclared_count	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	51.0	anonymous	true	true	R|ok
+D07_declared_count_t	51.0	istest	true	true	run=Pass
+D08_ended_if_count	51.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	51.0	istest	true	true	run=Pass
+D09_ended_for_count	51.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	51.0	istest	true	true	run=Pass
+D10_undeclared_locator	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	51.0	anonymous	true	true	R|ok
+D11_declared_locator_t	51.0	istest	true	true	run=Pass
+D12_ended_if_locator	51.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	51.0	istest	true	true	run=Pass
+D13_ended_for_locator	51.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	51.0	istest	true	true	run=Pass
+D14_dotted_declared	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	51.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	51.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	51.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	51.0	istest	true	true	run=Pass
+D25_declared_after	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	51.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	51.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	51.0	anonymous	true	true	R|ok
+D30_helper_param_t	51.0	istest	true	true	run=Pass
+D31_instance_field	51.0	anonymous	true	true	R|ok
+D31_instance_field_t	51.0	istest	true	true	run=Pass
+D32_static_field	51.0	anonymous	true	true	R|ok
+D32_static_field_t	51.0	istest	true	true	run=Pass
+D33_with_binds_control	51.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	51.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	51.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	51.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	51.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	51.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	51.0	istest	true	true	run=Pass
+D37_catch_var	51.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	51.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	51.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	51.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	51.0	istest	true	true	run=Pass
+D40_case_insensitive	51.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	51.0	istest	true	true	run=Pass
+E01_static_class_field	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	51.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	51.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	51.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	51.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	51.0	anonymous	true	true	R|ok
+E14_catch_var_count	51.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	51.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	51.0	anonymous	true	true	R|ok
+E17_catch_locator	51.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	51.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	51.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	51.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	51.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	51.0	istest	true	true	run=Pass
+order67	51.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	51.0	istest	true	true	run=Pass
+order68	51.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	51.0	istest	true	true	run=Pass
+D01_undeclared_query	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	52.0	anonymous	true	true	R|ok
+D02_declared_query_t	52.0	istest	true	true	run=Pass
+D03_ended_if_query	52.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	52.0	istest	true	true	run=Pass
+D04_ended_for_query	52.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	52.0	istest	true	true	run=Pass
+D05_ended_block_query	52.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	52.0	istest	true	true	run=Pass
+D06_undeclared_count	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	52.0	anonymous	true	true	R|ok
+D07_declared_count_t	52.0	istest	true	true	run=Pass
+D08_ended_if_count	52.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	52.0	istest	true	true	run=Pass
+D09_ended_for_count	52.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	52.0	istest	true	true	run=Pass
+D10_undeclared_locator	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	52.0	anonymous	true	true	R|ok
+D11_declared_locator_t	52.0	istest	true	true	run=Pass
+D12_ended_if_locator	52.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	52.0	istest	true	true	run=Pass
+D13_ended_for_locator	52.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	52.0	istest	true	true	run=Pass
+D14_dotted_declared	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	52.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	52.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	52.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	52.0	istest	true	true	run=Pass
+D25_declared_after	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	52.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	52.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	52.0	anonymous	true	true	R|ok
+D30_helper_param_t	52.0	istest	true	true	run=Pass
+D31_instance_field	52.0	anonymous	true	true	R|ok
+D31_instance_field_t	52.0	istest	true	true	run=Pass
+D32_static_field	52.0	anonymous	true	true	R|ok
+D32_static_field_t	52.0	istest	true	true	run=Pass
+D33_with_binds_control	52.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	52.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	52.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	52.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	52.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	52.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	52.0	istest	true	true	run=Pass
+D37_catch_var	52.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	52.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	52.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	52.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	52.0	istest	true	true	run=Pass
+D40_case_insensitive	52.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	52.0	istest	true	true	run=Pass
+E01_static_class_field	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	52.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	52.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	52.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	52.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	52.0	anonymous	true	true	R|ok
+E14_catch_var_count	52.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	52.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	52.0	anonymous	true	true	R|ok
+E17_catch_locator	52.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	52.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	52.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	52.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	52.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	52.0	istest	true	true	run=Pass
+order67	52.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	52.0	istest	true	true	run=Pass
+order68	52.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	52.0	istest	true	true	run=Pass
+D01_undeclared_query	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	53.0	anonymous	true	true	R|ok
+D02_declared_query_t	53.0	istest	true	true	run=Pass
+D03_ended_if_query	53.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	53.0	istest	true	true	run=Pass
+D04_ended_for_query	53.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	53.0	istest	true	true	run=Pass
+D05_ended_block_query	53.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	53.0	istest	true	true	run=Pass
+D06_undeclared_count	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	53.0	anonymous	true	true	R|ok
+D07_declared_count_t	53.0	istest	true	true	run=Pass
+D08_ended_if_count	53.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	53.0	istest	true	true	run=Pass
+D09_ended_for_count	53.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	53.0	istest	true	true	run=Pass
+D10_undeclared_locator	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	53.0	anonymous	true	true	R|ok
+D11_declared_locator_t	53.0	istest	true	true	run=Pass
+D12_ended_if_locator	53.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	53.0	istest	true	true	run=Pass
+D13_ended_for_locator	53.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	53.0	istest	true	true	run=Pass
+D14_dotted_declared	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	53.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	53.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	53.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	53.0	istest	true	true	run=Pass
+D25_declared_after	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	53.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	53.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	53.0	anonymous	true	true	R|ok
+D30_helper_param_t	53.0	istest	true	true	run=Pass
+D31_instance_field	53.0	anonymous	true	true	R|ok
+D31_instance_field_t	53.0	istest	true	true	run=Pass
+D32_static_field	53.0	anonymous	true	true	R|ok
+D32_static_field_t	53.0	istest	true	true	run=Pass
+D33_with_binds_control	53.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	53.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	53.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	53.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	53.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	53.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	53.0	istest	true	true	run=Pass
+D37_catch_var	53.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	53.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	53.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	53.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	53.0	istest	true	true	run=Pass
+D40_case_insensitive	53.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	53.0	istest	true	true	run=Pass
+E01_static_class_field	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	53.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	53.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	53.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	53.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	53.0	anonymous	true	true	R|ok
+E14_catch_var_count	53.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	53.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	53.0	anonymous	true	true	R|ok
+E17_catch_locator	53.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	53.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	53.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	53.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	53.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	53.0	istest	true	true	run=Pass
+order67	53.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	53.0	istest	true	true	run=Pass
+order68	53.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	53.0	istest	true	true	run=Pass
+D01_undeclared_query	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	54.0	anonymous	true	true	R|ok
+D02_declared_query_t	54.0	istest	true	true	run=Pass
+D03_ended_if_query	54.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	54.0	istest	true	true	run=Pass
+D04_ended_for_query	54.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	54.0	istest	true	true	run=Pass
+D05_ended_block_query	54.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	54.0	istest	true	true	run=Pass
+D06_undeclared_count	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	54.0	anonymous	true	true	R|ok
+D07_declared_count_t	54.0	istest	true	true	run=Pass
+D08_ended_if_count	54.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	54.0	istest	true	true	run=Pass
+D09_ended_for_count	54.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	54.0	istest	true	true	run=Pass
+D10_undeclared_locator	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	54.0	anonymous	true	true	R|ok
+D11_declared_locator_t	54.0	istest	true	true	run=Pass
+D12_ended_if_locator	54.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	54.0	istest	true	true	run=Pass
+D13_ended_for_locator	54.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	54.0	istest	true	true	run=Pass
+D14_dotted_declared	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	54.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	54.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	54.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	54.0	istest	true	true	run=Pass
+D25_declared_after	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	54.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	54.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	54.0	anonymous	true	true	R|ok
+D30_helper_param_t	54.0	istest	true	true	run=Pass
+D31_instance_field	54.0	anonymous	true	true	R|ok
+D31_instance_field_t	54.0	istest	true	true	run=Pass
+D32_static_field	54.0	anonymous	true	true	R|ok
+D32_static_field_t	54.0	istest	true	true	run=Pass
+D33_with_binds_control	54.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	54.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	54.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	54.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	54.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	54.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	54.0	istest	true	true	run=Pass
+D37_catch_var	54.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	54.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	54.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	54.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	54.0	istest	true	true	run=Pass
+D40_case_insensitive	54.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	54.0	istest	true	true	run=Pass
+E01_static_class_field	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	54.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	54.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	54.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	54.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	54.0	anonymous	true	true	R|ok
+E14_catch_var_count	54.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	54.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	54.0	anonymous	true	true	R|ok
+E17_catch_locator	54.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	54.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	54.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	54.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	54.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	54.0	istest	true	true	run=Pass
+order67	54.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	54.0	istest	true	true	run=Pass
+order68	54.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	54.0	istest	true	true	run=Pass
+D01_undeclared_query	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	55.0	anonymous	true	true	R|ok
+D02_declared_query_t	55.0	istest	true	true	run=Pass
+D03_ended_if_query	55.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	55.0	istest	true	true	run=Pass
+D04_ended_for_query	55.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	55.0	istest	true	true	run=Pass
+D05_ended_block_query	55.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	55.0	istest	true	true	run=Pass
+D06_undeclared_count	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	55.0	anonymous	true	true	R|ok
+D07_declared_count_t	55.0	istest	true	true	run=Pass
+D08_ended_if_count	55.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	55.0	istest	true	true	run=Pass
+D09_ended_for_count	55.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	55.0	istest	true	true	run=Pass
+D10_undeclared_locator	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	55.0	anonymous	true	true	R|ok
+D11_declared_locator_t	55.0	istest	true	true	run=Pass
+D12_ended_if_locator	55.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	55.0	istest	true	true	run=Pass
+D13_ended_for_locator	55.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	55.0	istest	true	true	run=Pass
+D14_dotted_declared	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	55.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	55.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	55.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	55.0	istest	true	true	run=Pass
+D25_declared_after	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	55.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	55.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	55.0	anonymous	true	true	R|ok
+D30_helper_param_t	55.0	istest	true	true	run=Pass
+D31_instance_field	55.0	anonymous	true	true	R|ok
+D31_instance_field_t	55.0	istest	true	true	run=Pass
+D32_static_field	55.0	anonymous	true	true	R|ok
+D32_static_field_t	55.0	istest	true	true	run=Pass
+D33_with_binds_control	55.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	55.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	55.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	55.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	55.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	55.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	55.0	istest	true	true	run=Pass
+D37_catch_var	55.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	55.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	55.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	55.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	55.0	istest	true	true	run=Pass
+D40_case_insensitive	55.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	55.0	istest	true	true	run=Pass
+E01_static_class_field	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	55.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	55.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	55.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	55.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	55.0	anonymous	true	true	R|ok
+E14_catch_var_count	55.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	55.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	55.0	anonymous	true	true	R|ok
+E17_catch_locator	55.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	55.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	55.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	55.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	55.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	55.0	istest	true	true	run=Pass
+order67	55.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	55.0	istest	true	true	run=Pass
+order68	55.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	55.0	istest	true	true	run=Pass
+D01_undeclared_query	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	56.0	anonymous	true	true	R|ok
+D02_declared_query_t	56.0	istest	true	true	run=Pass
+D03_ended_if_query	56.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	56.0	istest	true	true	run=Pass
+D04_ended_for_query	56.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	56.0	istest	true	true	run=Pass
+D05_ended_block_query	56.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	56.0	istest	true	true	run=Pass
+D06_undeclared_count	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	56.0	anonymous	true	true	R|ok
+D07_declared_count_t	56.0	istest	true	true	run=Pass
+D08_ended_if_count	56.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	56.0	istest	true	true	run=Pass
+D09_ended_for_count	56.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	56.0	istest	true	true	run=Pass
+D10_undeclared_locator	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	56.0	anonymous	true	true	R|ok
+D11_declared_locator_t	56.0	istest	true	true	run=Pass
+D12_ended_if_locator	56.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	56.0	istest	true	true	run=Pass
+D13_ended_for_locator	56.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	56.0	istest	true	true	run=Pass
+D14_dotted_declared	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	56.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	56.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	56.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	56.0	istest	true	true	run=Pass
+D25_declared_after	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	56.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	56.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	56.0	anonymous	true	true	R|ok
+D30_helper_param_t	56.0	istest	true	true	run=Pass
+D31_instance_field	56.0	anonymous	true	true	R|ok
+D31_instance_field_t	56.0	istest	true	true	run=Pass
+D32_static_field	56.0	anonymous	true	true	R|ok
+D32_static_field_t	56.0	istest	true	true	run=Pass
+D33_with_binds_control	56.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	56.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	56.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	56.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	56.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	56.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	56.0	istest	true	true	run=Pass
+D37_catch_var	56.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	56.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	56.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	56.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	56.0	istest	true	true	run=Pass
+D40_case_insensitive	56.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	56.0	istest	true	true	run=Pass
+E01_static_class_field	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	56.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	56.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	56.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	56.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	56.0	anonymous	true	true	R|ok
+E14_catch_var_count	56.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	56.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	56.0	anonymous	true	true	R|ok
+E17_catch_locator	56.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	56.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	56.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	56.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	56.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	56.0	istest	true	true	run=Pass
+order67	56.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	56.0	istest	true	true	run=Pass
+order68	56.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	56.0	istest	true	true	run=Pass
+D01_undeclared_query	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	57.0	anonymous	true	true	R|ok
+D02_declared_query_t	57.0	istest	true	true	run=Pass
+D03_ended_if_query	57.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	57.0	istest	true	true	run=Pass
+D04_ended_for_query	57.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	57.0	istest	true	true	run=Pass
+D05_ended_block_query	57.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	57.0	istest	true	true	run=Pass
+D06_undeclared_count	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	57.0	anonymous	true	true	R|ok
+D07_declared_count_t	57.0	istest	true	true	run=Pass
+D08_ended_if_count	57.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	57.0	istest	true	true	run=Pass
+D09_ended_for_count	57.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	57.0	istest	true	true	run=Pass
+D10_undeclared_locator	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	57.0	anonymous	true	true	R|ok
+D11_declared_locator_t	57.0	istest	true	true	run=Pass
+D12_ended_if_locator	57.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	57.0	istest	true	true	run=Pass
+D13_ended_for_locator	57.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	57.0	istest	true	true	run=Pass
+D14_dotted_declared	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	57.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	57.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	57.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	57.0	istest	true	true	run=Pass
+D25_declared_after	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	57.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	57.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	57.0	anonymous	true	true	R|ok
+D30_helper_param_t	57.0	istest	true	true	run=Pass
+D31_instance_field	57.0	anonymous	true	true	R|ok
+D31_instance_field_t	57.0	istest	true	true	run=Pass
+D32_static_field	57.0	anonymous	true	true	R|ok
+D32_static_field_t	57.0	istest	true	true	run=Pass
+D33_with_binds_control	57.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	57.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	57.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	57.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	57.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	57.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	57.0	istest	true	true	run=Pass
+D37_catch_var	57.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	57.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	57.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	57.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	57.0	istest	true	true	run=Pass
+D40_case_insensitive	57.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	57.0	istest	true	true	run=Pass
+E01_static_class_field	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	57.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	57.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	57.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	57.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	57.0	anonymous	true	true	R|ok
+E14_catch_var_count	57.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	57.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	57.0	anonymous	true	true	R|ok
+E17_catch_locator	57.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	57.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	57.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	57.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	57.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	57.0	istest	true	true	run=Pass
+order67	57.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	57.0	istest	true	true	run=Pass
+order68	57.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	57.0	istest	true	true	run=Pass
+D01_undeclared_query	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	58.0	anonymous	true	true	R|ok
+D02_declared_query_t	58.0	istest	true	true	run=Pass
+D03_ended_if_query	58.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	58.0	istest	true	true	run=Pass
+D04_ended_for_query	58.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	58.0	istest	true	true	run=Pass
+D05_ended_block_query	58.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	58.0	istest	true	true	run=Pass
+D06_undeclared_count	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	58.0	anonymous	true	true	R|ok
+D07_declared_count_t	58.0	istest	true	true	run=Pass
+D08_ended_if_count	58.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	58.0	istest	true	true	run=Pass
+D09_ended_for_count	58.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	58.0	istest	true	true	run=Pass
+D10_undeclared_locator	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	58.0	anonymous	true	true	R|ok
+D11_declared_locator_t	58.0	istest	true	true	run=Pass
+D12_ended_if_locator	58.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	58.0	istest	true	true	run=Pass
+D13_ended_for_locator	58.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	58.0	istest	true	true	run=Pass
+D14_dotted_declared	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	58.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	58.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	58.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	58.0	istest	true	true	run=Pass
+D25_declared_after	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	58.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	58.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	58.0	anonymous	true	true	R|ok
+D30_helper_param_t	58.0	istest	true	true	run=Pass
+D31_instance_field	58.0	anonymous	true	true	R|ok
+D31_instance_field_t	58.0	istest	true	true	run=Pass
+D32_static_field	58.0	anonymous	true	true	R|ok
+D32_static_field_t	58.0	istest	true	true	run=Pass
+D33_with_binds_control	58.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	58.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	58.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	58.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	58.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	58.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	58.0	istest	true	true	run=Pass
+D37_catch_var	58.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	58.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	58.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	58.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	58.0	istest	true	true	run=Pass
+D40_case_insensitive	58.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	58.0	istest	true	true	run=Pass
+E01_static_class_field	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	58.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	58.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	58.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	58.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	58.0	anonymous	true	true	R|ok
+E14_catch_var_count	58.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	58.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	58.0	anonymous	true	true	R|ok
+E17_catch_locator	58.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	58.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	58.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	58.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	58.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	58.0	istest	true	true	run=Pass
+order67	58.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	58.0	istest	true	true	run=Pass
+order68	58.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	58.0	istest	true	true	run=Pass
+D01_undeclared_query	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	59.0	anonymous	true	true	R|ok
+D02_declared_query_t	59.0	istest	true	true	run=Pass
+D03_ended_if_query	59.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	59.0	istest	true	true	run=Pass
+D04_ended_for_query	59.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	59.0	istest	true	true	run=Pass
+D05_ended_block_query	59.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	59.0	istest	true	true	run=Pass
+D06_undeclared_count	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	59.0	anonymous	true	true	R|ok
+D07_declared_count_t	59.0	istest	true	true	run=Pass
+D08_ended_if_count	59.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	59.0	istest	true	true	run=Pass
+D09_ended_for_count	59.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	59.0	istest	true	true	run=Pass
+D10_undeclared_locator	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	59.0	anonymous	true	true	R|ok
+D11_declared_locator_t	59.0	istest	true	true	run=Pass
+D12_ended_if_locator	59.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	59.0	istest	true	true	run=Pass
+D13_ended_for_locator	59.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	59.0	istest	true	true	run=Pass
+D14_dotted_declared	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	59.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	59.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	59.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	59.0	istest	true	true	run=Pass
+D25_declared_after	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	59.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	59.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	59.0	anonymous	true	true	R|ok
+D30_helper_param_t	59.0	istest	true	true	run=Pass
+D31_instance_field	59.0	anonymous	true	true	R|ok
+D31_instance_field_t	59.0	istest	true	true	run=Pass
+D32_static_field	59.0	anonymous	true	true	R|ok
+D32_static_field_t	59.0	istest	true	true	run=Pass
+D33_with_binds_control	59.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	59.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	59.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	59.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	59.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	59.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	59.0	istest	true	true	run=Pass
+D37_catch_var	59.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	59.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	59.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	59.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	59.0	istest	true	true	run=Pass
+D40_case_insensitive	59.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	59.0	istest	true	true	run=Pass
+E01_static_class_field	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	59.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	59.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	59.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	59.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	59.0	anonymous	true	true	R|ok
+E14_catch_var_count	59.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	59.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	59.0	anonymous	true	true	R|ok
+E17_catch_locator	59.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	59.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	59.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	59.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	59.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	59.0	istest	true	true	run=Pass
+order67	59.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	59.0	istest	true	true	run=Pass
+order68	59.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	59.0	istest	true	true	run=Pass
+D01_undeclared_query	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	60.0	anonymous	true	true	R|ok
+D02_declared_query_t	60.0	istest	true	true	run=Pass
+D03_ended_if_query	60.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	60.0	istest	true	true	run=Pass
+D04_ended_for_query	60.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	60.0	istest	true	true	run=Pass
+D05_ended_block_query	60.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	60.0	istest	true	true	run=Pass
+D06_undeclared_count	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	60.0	anonymous	true	true	R|ok
+D07_declared_count_t	60.0	istest	true	true	run=Pass
+D08_ended_if_count	60.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	60.0	istest	true	true	run=Pass
+D09_ended_for_count	60.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	60.0	istest	true	true	run=Pass
+D10_undeclared_locator	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	60.0	anonymous	true	true	R|ok
+D11_declared_locator_t	60.0	istest	true	true	run=Pass
+D12_ended_if_locator	60.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	60.0	istest	true	true	run=Pass
+D13_ended_for_locator	60.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	60.0	istest	true	true	run=Pass
+D14_dotted_declared	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	60.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	60.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	60.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	60.0	istest	true	true	run=Pass
+D25_declared_after	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	60.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	60.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	60.0	anonymous	true	true	R|ok
+D30_helper_param_t	60.0	istest	true	true	run=Pass
+D31_instance_field	60.0	anonymous	true	true	R|ok
+D31_instance_field_t	60.0	istest	true	true	run=Pass
+D32_static_field	60.0	anonymous	true	true	R|ok
+D32_static_field_t	60.0	istest	true	true	run=Pass
+D33_with_binds_control	60.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	60.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	60.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	60.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	60.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	60.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	60.0	istest	true	true	run=Pass
+D37_catch_var	60.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	60.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	60.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	60.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	60.0	istest	true	true	run=Pass
+D40_case_insensitive	60.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	60.0	istest	true	true	run=Pass
+E01_static_class_field	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	60.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	60.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	60.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	60.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	60.0	anonymous	true	true	R|ok
+E14_catch_var_count	60.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	60.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	60.0	anonymous	true	true	R|ok
+E17_catch_locator	60.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	60.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	60.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	60.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	60.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	60.0	istest	true	true	run=Pass
+order67	60.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	60.0	istest	true	true	run=Pass
+order68	60.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	60.0	istest	true	true	run=Pass
+D01_undeclared_query	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	61.0	anonymous	true	true	R|ok
+D02_declared_query_t	61.0	istest	true	true	run=Pass
+D03_ended_if_query	61.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	61.0	istest	true	true	run=Pass
+D04_ended_for_query	61.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	61.0	istest	true	true	run=Pass
+D05_ended_block_query	61.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	61.0	istest	true	true	run=Pass
+D06_undeclared_count	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	61.0	anonymous	true	true	R|ok
+D07_declared_count_t	61.0	istest	true	true	run=Pass
+D08_ended_if_count	61.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	61.0	istest	true	true	run=Pass
+D09_ended_for_count	61.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	61.0	istest	true	true	run=Pass
+D10_undeclared_locator	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	61.0	anonymous	true	true	R|ok
+D11_declared_locator_t	61.0	istest	true	true	run=Pass
+D12_ended_if_locator	61.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	61.0	istest	true	true	run=Pass
+D13_ended_for_locator	61.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	61.0	istest	true	true	run=Pass
+D14_dotted_declared	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	61.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	61.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	61.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	61.0	istest	true	true	run=Pass
+D25_declared_after	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	61.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	61.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	61.0	anonymous	true	true	R|ok
+D30_helper_param_t	61.0	istest	true	true	run=Pass
+D31_instance_field	61.0	anonymous	true	true	R|ok
+D31_instance_field_t	61.0	istest	true	true	run=Pass
+D32_static_field	61.0	anonymous	true	true	R|ok
+D32_static_field_t	61.0	istest	true	true	run=Pass
+D33_with_binds_control	61.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	61.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	61.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	61.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	61.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	61.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	61.0	istest	true	true	run=Pass
+D37_catch_var	61.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	61.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	61.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	61.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	61.0	istest	true	true	run=Pass
+D40_case_insensitive	61.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	61.0	istest	true	true	run=Pass
+E01_static_class_field	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	61.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	61.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	61.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	61.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	61.0	anonymous	true	true	R|ok
+E14_catch_var_count	61.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	61.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	61.0	anonymous	true	true	R|ok
+E17_catch_locator	61.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	61.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	61.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	61.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	61.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	61.0	istest	true	true	run=Pass
+order67	61.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	61.0	istest	true	true	run=Pass
+order68	61.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	61.0	istest	true	true	run=Pass
+D01_undeclared_query	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	63.0	anonymous	true	true	R|ok
+D02_declared_query_t	63.0	istest	true	true	run=Pass
+D03_ended_if_query	63.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	63.0	istest	true	true	run=Pass
+D04_ended_for_query	63.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	63.0	istest	true	true	run=Pass
+D05_ended_block_query	63.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	63.0	istest	true	true	run=Pass
+D06_undeclared_count	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	63.0	anonymous	true	true	R|ok
+D07_declared_count_t	63.0	istest	true	true	run=Pass
+D08_ended_if_count	63.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	63.0	istest	true	true	run=Pass
+D09_ended_for_count	63.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	63.0	istest	true	true	run=Pass
+D10_undeclared_locator	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	63.0	anonymous	true	true	R|ok
+D11_declared_locator_t	63.0	istest	true	true	run=Pass
+D12_ended_if_locator	63.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	63.0	istest	true	true	run=Pass
+D13_ended_for_locator	63.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	63.0	istest	true	true	run=Pass
+D14_dotted_declared	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	63.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	63.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	63.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	63.0	istest	true	true	run=Pass
+D25_declared_after	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	63.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	63.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	63.0	anonymous	true	true	R|ok
+D30_helper_param_t	63.0	istest	true	true	run=Pass
+D31_instance_field	63.0	anonymous	true	true	R|ok
+D31_instance_field_t	63.0	istest	true	true	run=Pass
+D32_static_field	63.0	anonymous	true	true	R|ok
+D32_static_field_t	63.0	istest	true	true	run=Pass
+D33_with_binds_control	63.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	63.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	63.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	63.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	63.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	63.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	63.0	istest	true	true	run=Pass
+D37_catch_var	63.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	63.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	63.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	63.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	63.0	istest	true	true	run=Pass
+D40_case_insensitive	63.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	63.0	istest	true	true	run=Pass
+E01_static_class_field	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	63.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	63.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	63.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	63.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	63.0	anonymous	true	true	R|ok
+E14_catch_var_count	63.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	63.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	63.0	anonymous	true	true	R|ok
+E17_catch_locator	63.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	63.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	63.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	63.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	63.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	63.0	istest	true	true	run=Pass
+order67	63.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	63.0	istest	true	true	run=Pass
+order68	63.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	63.0	istest	true	true	run=Pass
+D01_undeclared_query	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	64.0	anonymous	true	true	R|ok
+D02_declared_query_t	64.0	istest	true	true	run=Pass
+D03_ended_if_query	64.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	64.0	istest	true	true	run=Pass
+D04_ended_for_query	64.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	64.0	istest	true	true	run=Pass
+D05_ended_block_query	64.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	64.0	istest	true	true	run=Pass
+D06_undeclared_count	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	64.0	anonymous	true	true	R|ok
+D07_declared_count_t	64.0	istest	true	true	run=Pass
+D08_ended_if_count	64.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	64.0	istest	true	true	run=Pass
+D09_ended_for_count	64.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	64.0	istest	true	true	run=Pass
+D10_undeclared_locator	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	64.0	anonymous	true	true	R|ok
+D11_declared_locator_t	64.0	istest	true	true	run=Pass
+D12_ended_if_locator	64.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	64.0	istest	true	true	run=Pass
+D13_ended_for_locator	64.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	64.0	istest	true	true	run=Pass
+D14_dotted_declared	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	64.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	64.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	64.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	64.0	istest	true	true	run=Pass
+D25_declared_after	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	64.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	64.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	64.0	anonymous	true	true	R|ok
+D30_helper_param_t	64.0	istest	true	true	run=Pass
+D31_instance_field	64.0	anonymous	true	true	R|ok
+D31_instance_field_t	64.0	istest	true	true	run=Pass
+D32_static_field	64.0	anonymous	true	true	R|ok
+D32_static_field_t	64.0	istest	true	true	run=Pass
+D33_with_binds_control	64.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	64.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	64.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	64.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	64.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	64.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	64.0	istest	true	true	run=Pass
+D37_catch_var	64.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	64.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	64.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	64.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	64.0	istest	true	true	run=Pass
+D40_case_insensitive	64.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	64.0	istest	true	true	run=Pass
+E01_static_class_field	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	64.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	64.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	64.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	64.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	64.0	anonymous	true	true	R|ok
+E14_catch_var_count	64.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	64.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	64.0	anonymous	true	true	R|ok
+E17_catch_locator	64.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	64.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	64.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	64.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	64.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	64.0	istest	true	true	run=Pass
+order67	64.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	64.0	istest	true	true	run=Pass
+order68	64.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	64.0	istest	true	true	run=Pass
+D01_undeclared_query	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	65.0	anonymous	true	true	R|ok
+D02_declared_query_t	65.0	istest	true	true	run=Pass
+D03_ended_if_query	65.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	65.0	istest	true	true	run=Pass
+D04_ended_for_query	65.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	65.0	istest	true	true	run=Pass
+D05_ended_block_query	65.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	65.0	istest	true	true	run=Pass
+D06_undeclared_count	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	65.0	anonymous	true	true	R|ok
+D07_declared_count_t	65.0	istest	true	true	run=Pass
+D08_ended_if_count	65.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	65.0	istest	true	true	run=Pass
+D09_ended_for_count	65.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	65.0	istest	true	true	run=Pass
+D10_undeclared_locator	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	65.0	anonymous	true	true	R|ok
+D11_declared_locator_t	65.0	istest	true	true	run=Pass
+D12_ended_if_locator	65.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	65.0	istest	true	true	run=Pass
+D13_ended_for_locator	65.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	65.0	istest	true	true	run=Pass
+D14_dotted_declared	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	65.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	65.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	65.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	65.0	istest	true	true	run=Pass
+D25_declared_after	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	65.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	65.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	65.0	anonymous	true	true	R|ok
+D30_helper_param_t	65.0	istest	true	true	run=Pass
+D31_instance_field	65.0	anonymous	true	true	R|ok
+D31_instance_field_t	65.0	istest	true	true	run=Pass
+D32_static_field	65.0	anonymous	true	true	R|ok
+D32_static_field_t	65.0	istest	true	true	run=Pass
+D33_with_binds_control	65.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	65.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	65.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	65.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	65.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	65.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	65.0	istest	true	true	run=Pass
+D37_catch_var	65.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	65.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	65.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	65.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	65.0	istest	true	true	run=Pass
+D40_case_insensitive	65.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	65.0	istest	true	true	run=Pass
+E01_static_class_field	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	65.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	65.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	65.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	65.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	65.0	anonymous	true	true	R|ok
+E14_catch_var_count	65.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	65.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	65.0	anonymous	true	true	R|ok
+E17_catch_locator	65.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	65.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	65.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	65.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	65.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	65.0	istest	true	true	run=Pass
+order67	65.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	65.0	istest	true	true	run=Pass
+order68	65.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	65.0	istest	true	true	run=Pass
+D01_undeclared_query	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D01_undeclared_query_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D02_declared_query	66.0	anonymous	true	true	R|ok
+D02_declared_query_t	66.0	istest	true	true	run=Pass
+D03_ended_if_query	66.0	anonymous	true	true	R|ok
+D03_ended_if_query_t	66.0	istest	true	true	run=Pass
+D04_ended_for_query	66.0	anonymous	true	true	R|ok
+D04_ended_for_query_t	66.0	istest	true	true	run=Pass
+D05_ended_block_query	66.0	anonymous	true	true	R|ok
+D05_ended_block_query_t	66.0	istest	true	true	run=Pass
+D06_undeclared_count	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D06_undeclared_count_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D07_declared_count	66.0	anonymous	true	true	R|ok
+D07_declared_count_t	66.0	istest	true	true	run=Pass
+D08_ended_if_count	66.0	anonymous	true	true	R|ok
+D08_ended_if_count_t	66.0	istest	true	true	run=Pass
+D09_ended_for_count	66.0	anonymous	true	true	R|ok
+D09_ended_for_count_t	66.0	istest	true	true	run=Pass
+D10_undeclared_locator	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: nope
+D10_undeclared_locator_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: nope
+D11_declared_locator	66.0	anonymous	true	true	R|ok
+D11_declared_locator_t	66.0	istest	true	true	run=Pass
+D12_ended_if_locator	66.0	anonymous	true	true	R|ok
+D12_ended_if_locator_t	66.0	istest	true	true	run=Pass
+D13_ended_for_locator	66.0	anonymous	true	true	R|ok
+D13_ended_for_locator_t	66.0	istest	true	true	run=Pass
+D14_dotted_declared	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D14_dotted_declared_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D15_dotted_undeclared_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D16_dotted_null_root_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D17_dotted_bad_field	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Bogus__c
+D17_dotted_bad_field_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Bogus__c
+D18_dotted_ended_if	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D18_dotted_ended_if_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D19_dotted_count_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D20_dotted_count_undeclared_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D21_dotted_locator_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D22_dotted_locator_undeclared_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D23_zero_iter_foreach_after	66.0	anonymous	true	true	R|ok
+D23_zero_iter_foreach_after_t	66.0	istest	true	true	run=Pass
+D24_foreach_var_in_loop_zero	66.0	anonymous	true	true	R|ok
+D24_foreach_var_in_loop_zero_t	66.0	istest	true	true	run=Pass
+D25_declared_after	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: late
+D25_declared_after_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: late
+D26_list_index	66.0	anonymous	true	true	R|System.QueryException: unexpected token: '['
+D26_list_index_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '['
+D27_map_get	66.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+D27_map_get_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: unexpected token: '('
+D28_dotted_ended_for_count	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+D28_dotted_ended_for_count_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: acc.Name
+D29_helper_caller_local	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: callerLocal
+D29_helper_caller_local_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Variable does not exist: callerLocal
+D30_helper_param	66.0	anonymous	true	true	R|ok
+D30_helper_param_t	66.0	istest	true	true	run=Pass
+D31_instance_field	66.0	anonymous	true	true	R|ok
+D31_instance_field_t	66.0	istest	true	true	run=Pass
+D32_static_field	66.0	anonymous	true	true	R|ok
+D32_static_field_t	66.0	istest	true	true	run=Pass
+D33_with_binds_control	66.0	anonymous	true	true	R|ok
+D33_with_binds_control_t	66.0	istest	true	true	run=Pass
+D34_with_binds_undeclared_key	66.0	anonymous	true	true	R|System.QueryException: Key 'nope' does not exist in the bindMap
+D34_with_binds_undeclared_key_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Key 'nope' does not exist in the bindMap
+D35_count_with_binds_control	66.0	anonymous	true	true	R|ok
+D35_count_with_binds_control_t	66.0	istest	true	true	run=Pass
+D36_locator_with_binds_control	66.0	anonymous	true	true	R|ok
+D36_locator_with_binds_control_t	66.0	istest	true	true	run=Pass
+D37_catch_var	66.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D37_catch_var_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside	66.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D38_catch_var_inside_t	66.0	istest	true	false	run=Fail System.AssertException: Assertion Failed: R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+D39_nested_ended_i1	66.0	anonymous	true	true	R|ok
+D39_nested_ended_i1_t	66.0	istest	true	true	run=Pass
+D40_case_insensitive	66.0	anonymous	true	true	R|ok
+D40_case_insensitive_t	66.0	istest	true	true	run=Pass
+E01_static_class_field	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: H423.s
+E02_this_field	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: this.f
+E03_instance_field_dotted	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: h.f
+E04_nested_dotted	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: c.Account.Name
+E05_dotted_id	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Id
+E06_list_size_dotted	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: xs.size
+E07_dotted_in_set	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E08_dotted_select_loc	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+E09_dotted_with_binds	66.0	anonymous	true	true	R|System.QueryException: Key 'Name' does not exist in the bindMap
+E10_zero_iter_loop_inside_count	66.0	anonymous	true	true	R|ok
+E11_zero_iter_locator	66.0	anonymous	true	true	R|ok
+E12_zero_iter_for_var_typed_int	66.0	anonymous	true	true	R|ok
+E13_nonzero_foreach_after	66.0	anonymous	true	true	R|ok
+E14_catch_var_count	66.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E15_catch_var_string_msg	66.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E16_catch_unthrown	66.0	anonymous	true	true	R|ok
+E17_catch_locator	66.0	anonymous	true	true	R|System.QueryException: Invalid bind expression type of System.DmlException for column of type String
+E18_catch_map_get_count	66.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E19_map_get_locator	66.0	anonymous	true	true	R|System.QueryException: unexpected token: '('
+E20_dotted_no_scope_after_ended	66.0	anonymous	true	true	R|System.QueryException: Variable does not exist: acc.Name
+order62	66.0	anonymous	true	true	R|1,1,1,0,0,0,1,0
+order62test	66.0	istest	true	true	run=Pass
+order67	66.0	anonymous	true	true	R|2,2,1,0,0,0,2,0
+order67test	66.0	istest	true	true	run=Pass
+order68	66.0	anonymous	true	true	R|3,3,1,0,0,0,3,0
+order68test	66.0	istest	true	true	run=Pass

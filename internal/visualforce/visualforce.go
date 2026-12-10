@@ -140,7 +140,7 @@ func PageNamesWithDiagnostics(p project.Project, compilation *ControllerCompilat
 func PageNamesWithDeferredPublication(p project.Project, compilation *ControllerCompilation, publish func(func())) ([]string, []PageRejection) {
 	signature := pageInputsSignature(p)
 	cache := &loadCache{}
-	names, rejected, publication := sequencedPageNames(p, func(p project.Project, projectMetadata bool, only map[string]bool, rejectedIncludes map[string]Page) (Index, error) {
+	names, rejected, publication := cache.sequencedPageNames(p, func(p project.Project, projectMetadata bool, only map[string]bool, rejectedIncludes map[string]Page) (Index, error) {
 		return loadProjectWithControllerCompilation(p, false, true, projectMetadata, compilation, only, cache, nil, rejectedIncludes)
 	}, publish)
 	if signature != "" && publication.registry != nil {
@@ -158,17 +158,17 @@ func PageNamesWithDeferredPublication(p project.Project, compilation *Controller
 type pageLoader func(p project.Project, projectMetadata bool, only map[string]bool, rejectedIncludes map[string]Page) (Index, error)
 
 func pageNames(p project.Project, load pageLoader, publish func(func())) ([]string, []PageRejection) {
-	names, rejected, _ := sequencedPageNames(p, load, publish)
+	names, rejected, _ := (&loadCache{}).sequencedPageNames(p, load, publish)
 	return names, rejected
 }
 
 // sequencedPageNames also returns the publication whose sequence orders this
 // load's results against other loads of the same root.
-func sequencedPageNames(p project.Project, load pageLoader, publish func(func())) ([]string, []PageRejection, pagePublication) {
+func (cache *loadCache) sequencedPageNames(p project.Project, load pageLoader, publish func(func())) ([]string, []PageRejection, pagePublication) {
 	publication := beginPagePublication(p)
 	pages, rejected := func() ([]Page, []PageRejection) {
 		defer publication.finishSnapshot()
-		pages, rejected := loadAcceptedPages(p, load)
+		pages, rejected := cache.loadAcceptedPages(p, load)
 		if publish == nil {
 			publication.publish(pages, &p)
 		}
@@ -189,7 +189,7 @@ func sequencedPageNames(p project.Project, load pageLoader, publish func(func())
 	return names, rejected, publication
 }
 
-func loadAcceptedPages(p project.Project, load pageLoader) ([]Page, []PageRejection) {
+func (cache *loadCache) loadAcceptedPages(p project.Project, load pageLoader) ([]Page, []PageRejection) {
 	if len(p.VisualforcePageFiles) == 0 {
 		return nil, nil
 	}
@@ -198,24 +198,32 @@ func loadAcceptedPages(p project.Project, load pageLoader) ([]Page, []PageReject
 		return nil, nil
 	}
 	var rejected []PageRejection
-	// Parse failures are unconditional in LoadProject. They drop the one page
-	// (all of its files) or component, not the project.
+	// Registration can omit a rejected declaration while keeping a valid namesake.
+	// Other parse failures exclude the entire page or component.
 	badPages := map[string]bool{}
+	badFiles := map[string]bool{}
 	rejectedIncludes := map[string]Page{}
 	for _, path := range p.VisualforcePageFiles {
 		if page, err := parsePageFile(path, fallbackAPIVersion, p); err != nil {
-			_, retained := previouslyAcceptedPage(p, page, err)
+			accepted, retained := previouslyAcceptedPage(p, page, err)
 			rejected = append(rejected, PageRejection{File: path, Message: err.Error(), Retained: retained})
 			if retained {
+				if cache.retained == nil {
+					cache.retained = make(map[string]Page)
+				}
+				cache.retained[path] = accepted
 				continue
 			}
-			key := strings.ToLower(nameFromPath(path, ".page"))
-			badPages[key] = true
 			var featureErr pageAPIFeatureError
-			if errors.As(err, &featureErr) || isProcessingInstructionError(err) {
+			if errors.As(err, &featureErr) || pageSourceCanRetain(err) {
 				rejected[len(rejected)-1].missingAcceptedPage = p.Root != "" && p.Inputs() == nil
-				rejectedIncludes[lookupKey(page.Name)] = page
+				if !isMismatchedEndTag(err) {
+					badFiles[path] = true
+					rejectedIncludes[lookupKey(page.Name)] = page
+					continue
+				}
 			}
+			badPages[strings.ToLower(nameFromPath(path, ".page"))] = true
 		}
 	}
 	badComponents := map[string]bool{}
@@ -229,8 +237,10 @@ func loadAcceptedPages(p project.Project, load pageLoader) ([]Page, []PageReject
 	live.VisualforcePageFiles = nil
 	live.VisualforceComponentFiles = nil
 	for _, path := range p.VisualforcePageFiles {
-		if !badPages[strings.ToLower(nameFromPath(path, ".page"))] {
+		key := strings.ToLower(nameFromPath(path, ".page"))
+		if !badPages[key] && !badFiles[path] {
 			live.VisualforcePageFiles = append(live.VisualforcePageFiles, path)
+			delete(rejectedIncludes, lookupKey(key))
 		}
 	}
 	for _, path := range p.VisualforceComponentFiles {
@@ -710,10 +720,19 @@ func parsePageFileLenient(path, fallbackAPIVersion string, projects ...project.P
 func parsePageFileWithStructureValidation(path, fallbackAPIVersion string, validateStructure bool, projects ...project.Project) (Page, error) {
 	page := Page{Name: nameFromPath(path, ".page"), File: path}
 	metadataOnly := strings.HasSuffix(strings.ToLower(path), ".page-meta.xml")
+	var root *MarkupNode
 	if validateStructure && !metadataOnly {
-		if err := validateVisualforceFileStructure(path, "page", projects...); err != nil {
-			if isProcessingInstructionError(err) {
-				return Page{Name: nameFromPath(path, ".page"), File: path}, err
+		var err error
+		root, err = validatedVisualforceRoot(path, "page", projects...)
+		if err != nil {
+			if isMismatchedEndTag(err) {
+				api, _ := resource.EffectiveVisualforceAPIVersionForProject(inputProject(projects), path, fallbackAPIVersion)
+				if api == "65.0" {
+					return page, rejectedPageUpdate{err}
+				}
+			}
+			if pageSourceCanRetain(err) {
+				return page, err
 			}
 			return Page{}, err
 		}
@@ -756,6 +775,16 @@ func parsePageFileWithStructureValidation(path, fallbackAPIVersion string, valid
 			return page, err
 		}
 	}
+	if root != nil {
+		if err := unboundPageOutput(root, page); err != nil {
+			return page, err
+		}
+	}
+	if root != nil && (apexversion.Range{Since: 65, Until: 69}).Allows(page.APIVersion) {
+		if target := unresolvedRootedLocalInclude(root, inputProject(projects)); target != "" {
+			return page, rejectedPageUpdate{fmt.Errorf("Page %s does not exist", target)}
+		}
+	}
 	return page, nil
 }
 
@@ -773,7 +802,7 @@ func parseComponentFileLenient(path, fallbackAPIVersion string, projects ...proj
 
 func parseComponentFileWithStructureValidation(path, fallbackAPIVersion string, validateStructure bool, projects ...project.Project) (Component, error) {
 	if validateStructure {
-		if err := validateVisualforceFileStructure(path, "component", projects...); err != nil {
+		if _, err := validatedVisualforceRoot(path, "component", projects...); err != nil {
 			return Component{}, err
 		}
 		if err := validateVisualforceMetadata(path, "ApexComponent", nil, projects...); err != nil {

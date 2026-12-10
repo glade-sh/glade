@@ -10,6 +10,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -26,8 +27,8 @@ func TestURADirectAnonymousNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 3 {
-		t.Fatalf("native rows=%d, want 2", len(rows)-1)
+	if len(rows) != 1+19 {
+		t.Fatalf("native rows=%d, want 19", len(rows)-1)
 	}
 	source, err := os.ReadFile(filepath.Join(dir, "anonymous.apex"))
 	if err != nil {
@@ -39,6 +40,9 @@ func TestURADirectAnonymousNativeConformance(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"localprobe","sourceApiVersion":%q}`, row[0]))
 			index := loadTestIndex(t, root)
+			if analysis := sema.AnalyzeAnonymous(index, string(source), row[0]); analysis.HasErrors() {
+				t.Fatalf("native accepted the direct query: %v", analysis.Diagnostics)
+			}
 			org := orgFromIndex(index)
 			org.APIVersion = row[0]
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})

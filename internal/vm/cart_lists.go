@@ -227,15 +227,17 @@ func (vm *VM) seedCartLists(cart *Value, cartID storage.ID) {
 				// A loaded group has no selected delivery method until one is set
 				// (commerce_cart_loaded_shapes/org.tsv loaded, API 62.0 and 67.0).
 				element.Fields["selectedCartDeliveryGroupMethod"] = Null
-				groupsByID[storage.IDIdentityKey(record.ID)] = element
+				groupsByID[record.ID] = element
 			}
 			if elementType == "CartExtension.CartItem" {
 				// getId returns an Apex Id, including when compared directly
 				// with the String from ItemArrange.getCartItemId().
 				element.Fields["id"] = databaseResultIDValue(record.ID)
 				groupID, _ := record.GetField("CartDeliveryGroupId")
-				if group, ok := groupsByID[storage.IDIdentityKey(groupID.ID)]; ok {
-					element.Fields["cartDeliveryGroup"] = group
+				if storedGroup, ok := vm.findOrgRecord("CartDeliveryGroup", groupID.ID); ok {
+					if group, loaded := groupsByID[storedGroup.ID]; loaded {
+						element.Fields["cartDeliveryGroup"] = group
+					}
 				}
 				if quantity, ok := element.Fields["quantity"]; ok && quantity.Kind == ValueDecimal {
 					// The loaded quantity keeps the scale it was written with:

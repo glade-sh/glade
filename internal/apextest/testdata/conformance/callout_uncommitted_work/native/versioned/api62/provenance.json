@@ -1,0 +1,38 @@
+{
+  "anonymous_source_sha256": {
+    "UW01": "bb10831d96a648d4ca938d935f3f2bac3365896f52584f52ba2ad39917344f24",
+    "UW02": "ecb9212109a64ecf87d999ed827baef13f734cc8ba5567e9708d7957d050096b",
+    "UW03": "01ee118300363c9c7ebb0689adcd9da2bbfc43973bb12309e704c9b2f9ba6414",
+    "UW04": "5f320b7297a0dbc49ce5df5ee80c3792cea92a7dc340fc28265e7b379c6611e5",
+    "UW05": "55326b69d7c3b97d60bd05f23ac08eed3d03334c11d5019e2c36bc7ed16c4af1",
+    "UW06": "7690d314bbba99a61cbd72bc240b1158f56d325d19e0bf66f4a15e9bcb67eeaf",
+    "UW07": "c80487aa22355337088b662edfc4abd88ee25d68c808e2ea9185c3eb03101f84",
+    "UW08": "47c2fbf014893cecc369f7b1cc72a702ada2a7f22b6e7ed07b6f4c7fb69a82b6",
+    "UW09": "7f94ed3260c15598d141625db38746270912b60b76b3999d1372860934868eac",
+    "UW10": "cd3d71b4541357f81b0b0b4cc2ab2e89e4b53cd34d0673f0b10ce7135176a42a",
+    "UW11": "272a9a40d2c1c1138a720f8575280ba9067b8f5b2770634ed286e68d4b306851",
+    "UW12": "ffb6876a1e83f6b0da5e4482ba70c1859b298af573fe01ddf5be6b3a74bc3194",
+    "UW13": "9ad2ba0e901938128ef0907208e92294d2259239adce791d3827632783414cf5",
+    "UW14": "f2badbb4500bf3f5deb32e60f173ef0d7bbdf226c89d90b2864e5125a79a73d1",
+    "UW15": "7b962cba0c2aa642c780b0ec117f645b26c1c61e9708b1dd9a369095a21f8167",
+    "UW16": "f94e21a61f4721d30ab8418fcd73df9da8f80d14bcf02bdedc779fe85412816d",
+    "UW17": "09cad784c3351e5bff634a40a46d6e80f2730a09c187fcc617f89ba11989da85"
+  },
+  "anonymous_transport": "Tooling API executeAnonymous",
+  "answer_source": "Salesforce scratch org",
+  "api": "62.0",
+  "captured_utc": "2026-12-02T20:53:39.351641+00:00",
+  "family": "callout_uncommitted_work",
+  "named_source_sha256": "141fc85b59f37690899b8436b0b587290f433be274715488abd419e277cb9957",
+  "named_transport": "Metadata API checkOnly RunSpecifiedTests",
+  "output_sha256": {
+    "anonymous": "a5bae77ecbc89be55cd39c417ac561f655b8c980f7783dbd4beb7023cbbef5b1",
+    "istest": "393b7aa28434a6b5d7dc8c658c17f0c1751e2254f225c9d5161f1517dabadfc5"
+  },
+  "setup_sha256": {
+    "classes/PendingWorkProbe.cls": "1b75675e96ffc6d080241bca2a5c2199a3d0a386071082af28405169c5db7161",
+    "classes/PendingWorkProbe.cls-meta.xml": "5aff0ac805ee45a1c43975d09e14b8c91527eb2f1fc25702c4ba9ec9b5ddae86",
+    "objects/CommittedNotice__e/CommittedNotice__e.object-meta.xml": "be14f4f4b7f84a0e1ff2ae6da230038fbec7db56533299cfd840c1dea5f6f090",
+    "objects/ImmediateNotice__e/ImmediateNotice__e.object-meta.xml": "035b87d219205950062a1ed573ebfd4efc5d402596759d15b77ff073967a7997"
+  }
+}

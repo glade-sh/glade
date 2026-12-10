@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -38,12 +39,23 @@ func TestStandardFieldAccessNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("expected 24 observations, got %d", len(rows)-1)
+	const firstAPI, lastAPI = 50, 68
+	wantRows := (lastAPI - firstAPI + 1) * 2 * len(cases)
+	if len(rows) != wantRows+1 {
+		t.Fatalf("expected %d observations, got %d", wantRows, len(rows)-1)
 	}
+	seen := make(map[string]bool, wantRows)
 	for _, row := range rows[1:] {
 		row := row
-		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
+		key := strings.Join(row[:3], "/")
+		api, ok := strings.CutSuffix(row[0], ".0")
+		major, err := strconv.Atoi(api)
+		if !ok || err != nil || major < firstAPI || major > lastAPI ||
+			(row[1] != "anonymous" && row[1] != "isTest") || seen[key] {
+			t.Fatalf("unexpected native cell %s", key)
+		}
+		seen[key] = true
+		t.Run(key, func(t *testing.T) {
 			body := cases[row[2]]
 			if body == "" {
 				t.Fatal("missing case")

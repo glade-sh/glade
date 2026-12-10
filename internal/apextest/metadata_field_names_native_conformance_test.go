@@ -6,6 +6,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -14,6 +15,7 @@ import (
 )
 
 func TestMetadataFieldNamesNativeConformance(t *testing.T) {
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	const fixture = "testdata/conformance/metadata_field_names"
 	raw, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
@@ -22,12 +24,12 @@ func TestMetadataFieldNamesNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 25 {
+	if err != nil || len(rows) != 1+8*len(apis) {
 		t.Fatalf("native matrix: rows=%d err=%v", len(rows), err)
 	}
 	expected := map[string]string{}
 	for _, row := range rows[1:] {
-		if len(row) != 4 || (row[0] != "62.0" && row[0] != "67.0" && row[0] != "68.0") || (row[1] != "anonymous" && row[1] != "istest") {
+		if len(row) != 4 || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "istest") {
 			t.Fatalf("invalid native row %v", row)
 		}
 		key := strings.Join(row[:3], "/")
@@ -36,7 +38,7 @@ func TestMetadataFieldNamesNativeConformance(t *testing.T) {
 		}
 		expected[key] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(filepath.Join(fixture, "fixture"), func(path string, entry fs.DirEntry, err error) error {

@@ -14,8 +14,39 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
+
+func TestProjectRefreshUpdatesOrganizationSeedEdition(t *testing.T) {
+	current := storage.NewOrgState()
+	storage.EnsureDeterministicPlatformData(&current)
+	projectOrg := current.Clone()
+	storage.ApplyProjectOrgShape(&projectOrg, []string{project.StandardFieldEditionEnterprise})
+	for _, fixture := range []bool{false, true} {
+		want := "Enterprise Edition"
+		if fixture {
+			want = "Developer Edition"
+			// Import the exact generated fields, including the current edition.
+			seed := current.Objects["Organization"].Records[storage.ID(storage.DefaultOrgID)]
+			rows := []storage.FixtureRecord{{ID: seed.ID, Fields: seed.Fields}}
+			org := storage.Fixture{Objects: []storage.FixtureObject{{Name: "Organization", Records: rows}}}
+			if err := storage.ApplyFixture(&current, org); err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, schemaChanged := range []bool{false, true} {
+			refreshed, err := refreshDBProjectBinding("", "", current.Clone(), projectOrg, storage.ProjectBinding{}, nil, 0, schemaChanged)
+			if err != nil {
+				t.Fatal(err)
+			}
+			edition := refreshed.Objects["Organization"].Records[storage.ID(storage.DefaultOrgID)].Fields["OrganizationType"]
+			if edition.String != want {
+				t.Errorf("fixture %t, schema changed %t: got %q, want %q", fixture, schemaChanged, edition.String, want)
+			}
+		}
+	}
+}
 
 func TestDBUpgradeFromV0316PreservesFixtureObject(t *testing.T) {
 	run := restoreV0316UpgradeDB(t)

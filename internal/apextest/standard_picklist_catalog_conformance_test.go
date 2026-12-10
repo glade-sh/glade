@@ -26,21 +26,23 @@ func TestStandardPicklistCatalogDescribeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 33 {
-		t.Fatalf("native rows = %d, want 32", len(rows)-1)
+	const firstAPI, lastAPI = 50, 68
+	const rowsPerAPI = 16
+	apiCount := lastAPI - firstAPI + 1
+	if len(rows) != 1+apiCount*rowsPerAPI {
+		t.Fatalf("native rows = %d, want %d", len(rows)-1, apiCount*rowsPerAPI)
 	}
-	controls := 0
+	controls := make(map[string]int, apiCount)
+	nativeRows := make(map[string]int, apiCount)
 	for _, row := range rows[1:] {
+		nativeRows[row[0]]++
 		if row[3] == "UNAVAILABLE" {
 			continue
 		}
-		controls++
+		controls[row[0]]++
 		if row[1] != "anonymous" || row[2] != "Account.Industry" || row[3] != "0" || row[4] != "32" {
 			t.Fatal("native control contract changed")
 		}
-	}
-	if controls != 2 {
-		t.Fatalf("native controls = %d, want 2", controls)
 	}
 	fieldsRaw, err := os.ReadFile("testdata/conformance/standard_picklist_catalog/policy-fields.txt")
 	if err != nil {
@@ -50,7 +52,12 @@ func TestStandardPicklistCatalogDescribeConformance(t *testing.T) {
 	if len(fields) != 15 {
 		t.Fatalf("policy fields = %d, want 15", len(fields))
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		if nativeRows[api] != rowsPerAPI || controls[api] != 1 {
+			t.Fatalf("API %s native rows = %d, controls = %d, want %d rows and 1 control",
+				api, nativeRows[api], controls[api], rowsPerAPI)
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)

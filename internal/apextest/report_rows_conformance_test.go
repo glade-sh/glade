@@ -11,7 +11,7 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// TestReportRowsOrgConformance consumes independent native 62/67 anonymous,
+// TestReportRowsOrgConformance consumes native API 50.0–68.0 anonymous,
 // isolated, and SeeAllData observations. Metadata and classes are synthetic.
 func TestReportRowsOrgConformance(t *testing.T) {
 	body, err := os.ReadFile("../resource/testdata/report_rows_capture/org.tsv")
@@ -43,7 +43,8 @@ func TestReportRowsOrgConformance(t *testing.T) {
 		}
 		captured[key] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			if len(dashboards[api]) != 2 {
 				t.Fatalf("dashboard captures for %s: %v", api, dashboards[api])

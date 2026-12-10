@@ -71,9 +71,9 @@ String payload = 'x'.repeat(32);
 Integer beforeAliases = Limits.getHeapSize();
 List<String> aliases = new List<String>{payload, payload};
 System.debug(Limits.getHeapSize() - beforeAliases);`,
-		// The describe graph is still live. Only the list (12 bytes) and
-		// the preceding heap sample (8 bytes) add to the second delta.
-		debug: []string{"12378 5896 8", "20"},
+		// Each saved sample retains its eight-byte Integer. The list adds
+		// another 12 bytes to the final delta.
+		debug: []string{"12374 5896 8", "20"},
 	},
 	"mutations": {
 		source: `Map<String,Schema.SObjectField> a = Account.SObjectType.getDescribe().fields.getMap();

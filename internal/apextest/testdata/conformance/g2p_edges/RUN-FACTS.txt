@@ -1,0 +1,8 @@
+Captured 2026-12-02 00:09 through 2026-12-02 00:27 UTC on the release-gate Developer scratch org with Salesforce CLI 2.159.7.
+The source API of every probe class and trigger, the anonymous request API and the named test request API were set to the API in the row. The Metadata API transport used 68.0.
+The source project was ../dml_write_edges/project. The DmlWriteProbeAccess permission set was assigned to the runner.
+The anonymous transaction executed upsert.apex, lookup.apex and text.apex in that order and rolled back a savepoint after collecting the three debug markers. The synchronous DmlWriteProbeTest run executed the three original test methods. Their intentional terminal assertions carried each observation map.
+The exporter decoded JSON and the CLI's &#124; encoding for a literal pipe in the anonymous debug log. The source masks lookup references before it emits each observation.
+Each API has 22 observations on each of the two routes, including successful writes, failed writes, trigger values, diagnostic details and queries of stored state.
+The sibling captures in custom_lookup_missing_insert, insert_trigger_text and external_id_upsert_length replay the original fixture for each family.
+Cleanup verified on 2026-12-03 UTC. The Dev Hub reported Deleted for the task scratch org created on 2026-12-02 at 00:07:25 UTC.

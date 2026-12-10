@@ -20,7 +20,7 @@ func TestRequiredInsertAdjacentNativeException(t *testing.T) {
 	r.Comma = '\t'
 	r.LazyQuotes = true
 	rows, err := r.ReadAll()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 39 {
 		t.Fatalf("rows=%d err=%v", len(rows), err)
 	}
 	for _, row := range rows[1:] {
@@ -39,11 +39,10 @@ func TestRequiredInsertAdjacentNativeException(t *testing.T) {
 				if err := json.Unmarshal(obs[c.id], &want); err != nil {
 					t.Fatal(err)
 				}
-				_, want, ok := strings.Cut(want, "|")
-				if !ok {
+				if _, _, ok := strings.Cut(want, "|"); !ok {
 					t.Fatal("native exception missing")
 				}
-				code := `String message; try { Database.insert(new List<` + c.object + `>{` + c.records + `},true` + c.suffix + `); } catch(DmlException e) { message=e.getMessage(); } System.assertEquals('` + want + `',message);`
+				code := `String observed; try { Database.insert(new List<` + c.object + `>{` + c.records + `},true` + c.suffix + `); } catch(Exception e) { observed=e.getTypeName()+'|'+e.getMessage(); } System.assertEquals('` + want + `',observed);`
 				program, err := CompileAnonymousWithOptions(code, CompileOptions{APIVersion: row[0]})
 				if err != nil {
 					t.Fatal(err)
@@ -53,7 +52,21 @@ func TestRequiredInsertAdjacentNativeException(t *testing.T) {
 				org.APIVersion = row[0]
 				machine := New(nil)
 				machine.SetOrg(&org)
-				if _, err := machine.ExecuteInClass(program, "AdjacentRequiredInsert"); err != nil {
+				if row[1] == "isTest" {
+					const class = "AdjacentRequiredInsert"
+					const method = class + ".observe"
+					machine.EnableTestContext()
+					if err := machine.RegisterMethod(Method{Name: method, ClassName: class, APIVersion: row[0], Program: program, IsStatic: true, Access: "public", Modifiers: []string{"isTest"}}); err != nil {
+						t.Fatal(err)
+					}
+					invoke, err := CompileAnonymousWithOptions(method+"();", CompileOptions{APIVersion: row[0]})
+					if err != nil {
+						t.Fatal(err)
+					}
+					if _, err := machine.ExecuteTestInClass(invoke, class); err != nil {
+						t.Fatal(err)
+					}
+				} else if _, err := machine.Execute(program); err != nil {
 					t.Fatal(err)
 				}
 			})

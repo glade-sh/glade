@@ -4,6 +4,7 @@ const path = require("path");
 const { test } = require("node:test");
 const { runInNewContext } = require("node:vm");
 const ts = require("typescript");
+const { commandFailure } = require("../out/gladeCli");
 
 const source = fs.readFileSync(path.resolve(__dirname, "../src/extension.ts"), "utf8");
 
@@ -64,7 +65,7 @@ for (const step of ["database inspection", "test discovery"]) {
       },
       output: {
         tests: { show: noop, appendLine: (line) => { testOutput.push(line); } },
-        logs: { appendLine: noop },
+        databaseSummary: noop,
       },
       syncPluginViews: () => { homeRun = lastRun; },
       inspectLocalOrg: async () => {
@@ -74,6 +75,7 @@ for (const step of ["database inspection", "test discovery"]) {
         return {};
       },
       summaryFromInspect: () => ({}),
+      commandFailure,
       tests: { discover: async () => { throw error; } },
       startHereView: { refresh: noop },
       localOrgView: { setInspect: noop, refresh: noop },
@@ -86,7 +88,7 @@ for (const step of ["database inspection", "test discovery"]) {
     assert.deepStrictEqual(homeRun, summary);
     assert.deepStrictEqual(runsViewRun, summary);
     assert.deepStrictEqual(statusRun, summary);
-    assert(testOutput.some((line) => line.includes(error.message)));
+    assert.deepStrictEqual(testOutput, ["$ glade test changed", "Glade changed tests failed"]);
     assert.deepStrictEqual(notices, ["Glade post-test refresh failed: " + error.message]);
   });
 }

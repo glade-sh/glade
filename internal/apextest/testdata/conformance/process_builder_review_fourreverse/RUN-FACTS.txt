@@ -1,0 +1,15 @@
+Batch cap50-025 used one Developer scratch org with Person Accounts enabled.
+The synthetic project followed the metadata overlays in the conformance replay.
+The named and anonymous routes used their respective API endpoints. Versioned Apex
+classes used the API 62.0 template for earlier APIs and the API 67.0 template for
+later APIs. The anonymous sentinel rolled back its transaction after recording the
+observation.
+APIs added 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+
+API 50.0 through 68.0 recapture
+One disposable Developer scratch org with Person Accounts and active flow deployment enabled.
+Scratch org ready 2026-12-02 00:15 UTC. Last observation saved 2026-12-02 00:39 UTC.
+APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New rows: 34
+The versioned probe class and test used the recorded source API. Synchronous tests returned their assertion messages. Anonymous Apex ran at each versioned endpoint.
+Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.

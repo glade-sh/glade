@@ -26,3 +26,147 @@ api	route	case	observation
 68.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
 68.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
 68.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+50.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+50.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+50.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+50.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|accepted|cleared=true
+50.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+50.0	isTest	directOwned	guard=null|templateMatches=true
+50.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+50.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+50.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+51.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+51.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+51.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+51.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|accepted|cleared=true
+51.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+51.0	isTest	directOwned	guard=null|templateMatches=true
+51.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+51.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+51.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+52.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+52.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+52.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+52.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|accepted|cleared=true
+52.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+52.0	isTest	directOwned	guard=null|templateMatches=true
+52.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+52.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+52.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+53.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+53.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+53.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+53.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|accepted|cleared=true
+53.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+53.0	isTest	directOwned	guard=null|templateMatches=true
+53.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+53.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+53.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+54.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+54.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+54.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+54.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+54.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+54.0	isTest	directOwned	guard=null|templateMatches=true
+54.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+54.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+54.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+55.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+55.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+55.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+55.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+55.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+55.0	isTest	directOwned	guard=null|templateMatches=true
+55.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+55.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+55.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+56.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+56.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+56.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+56.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+56.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+56.0	isTest	directOwned	guard=null|templateMatches=true
+56.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+56.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+56.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+57.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+57.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+57.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+57.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+57.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+57.0	isTest	directOwned	guard=null|templateMatches=true
+57.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+57.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+57.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+58.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+58.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+58.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+58.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+58.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+58.0	isTest	directOwned	guard=null|templateMatches=true
+58.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+58.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+58.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+59.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+59.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+59.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+59.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+59.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+59.0	isTest	directOwned	guard=null|templateMatches=true
+59.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+59.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+59.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+60.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+60.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+60.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+60.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+60.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+60.0	isTest	directOwned	guard=null|templateMatches=true
+60.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+60.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+60.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+61.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+61.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+61.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+61.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+61.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+61.0	isTest	directOwned	guard=null|templateMatches=true
+61.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+61.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+61.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+63.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+63.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+63.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+63.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+63.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+63.0	isTest	directOwned	guard=null|templateMatches=true
+63.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+63.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+63.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+64.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+64.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+64.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+64.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+64.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+64.0	isTest	directOwned	guard=null|templateMatches=true
+64.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+64.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+64.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+65.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+65.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+65.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+65.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+65.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+65.0	isTest	directOwned	guard=null|templateMatches=true
+65.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+65.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+65.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad
+66.0	isTest	badOnly	guard=false|setTemplateId|System.StringException|Invalid id: bad
+66.0	isTest	bodyOnly	guard=false|templateMatches=true|sent
+66.0	isTest	bothGuard	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+66.0	isTest	conversionControls	shortMatches=true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|System.StringException,true,true|cleared=true
+66.0	isTest	directBoth	guard=null|setTemplateId|System.StringException|Invalid id: bad
+66.0	isTest	directOwned	guard=null|templateMatches=true
+66.0	isTest	ownedBoth	guard=true|validate|TemplateMailRequest.ConflictException|body and template
+66.0	isTest	ownedOnly	guard=false|templateMatches=true|sent
+66.0	anonymous	directBoth	guard=true|setTemplateId|System.StringException|Invalid id: bad

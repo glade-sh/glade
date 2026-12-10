@@ -1,0 +1,26 @@
+2026-12-03 UTC. One fresh Developer scratch org. The test body and class
+names came unchanged from ../soql_filter_order/project/force-app/main/default/classes/
+OrderFilterPrefixWindow.cls and OrderFilterPrefixWindowTest.cls. Only the two
+metadata API versions were set before deployment. All samples used the same
+saved method, OrderFilterPrefixWindowTest.capture, under normal test isolation.
+
+Before inserting the REST seed, SELECT COUNT() against the committed Account
+and Contact tables returned 1 and 0. Deploy both classes at API 62.0, then run
+sf apex run test --tests OrderFilterPrefixWindowTest.capture --synchronous.
+Repeat the deployment and synchronous launch at 67.0. Keeping both deployed
+classes at 67.0, also run the same test with --wait 10 in place of --synchronous
+for the asynchronous launch. Supply the scratch alias on every CLI operation.
+Each test returned 30 sequences in its terminal OUT assertion.
+
+Run ../g2p_rest_prefix/seed.apex in a successful anonymous Apex transaction.
+Verify that the counts become 213 Accounts and 211 Contacts. Repeat the three
+saved-test launches. Each TSV row retains the class API, launch route, committed
+counts outside test isolation, order, window and full sequence of test names.
+
+All six runs returned the same 30 sequences. For the three-character Account
+prefix the default sequence followed the explicit Id control, including its
+LIMIT 5 window. The explicit field-order control distinguished the two orders.
+All sequences agreed with ../g2p_soql_order_repeat/org.tsv. The original
+../soql_filter_order/org.tsv lines 1112, 1115, 1172 and 1175 observed field
+order on the same class bodies and APIs. Changing the committed population
+and switching launch modes on this org did not reproduce that observation.

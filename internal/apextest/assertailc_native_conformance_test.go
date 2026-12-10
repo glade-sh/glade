@@ -33,11 +33,23 @@ func TestSystemNowBackToBackNativeConformance(t *testing.T) {
 				t.Fatalf("%s: native=%v; Glade=%v", key, native, glade)
 			}
 		}
-	}, "62.0", "67.0")
+	},
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0",
+	)
 }
 
-func TestGlobalDescribeSubscriberBareAliasNativeConformance(t *testing.T) {
-	runInnerTypeNativeMatrix(t, runConformanceSubtestParallel, "global_describe_subscriber_bare_alias", "SubscriberDescribeProbeTest", false, []string{"anonymous", "isTest"}, nil, "62.0", "67.0")
+func TestGlobalDescribeSubscriberBareAliasNativeConformanceAPI62(t *testing.T) {
+	runGlobalDescribeSubscriberBareAlias(t, "62.0")
+}
+
+func TestGlobalDescribeSubscriberBareAliasNativeConformanceAPI67(t *testing.T) {
+	runGlobalDescribeSubscriberBareAlias(t, "67.0")
+}
+
+func runGlobalDescribeSubscriberBareAlias(t *testing.T, api string) {
+	t.Helper()
+	runInnerTypeNativeMatrix(t, runConformanceSubtestParallel, "global_describe_subscriber_bare_alias", "SubscriberDescribeProbeTest", false,
+		[]string{"anonymous", "isTest"}, nil, []string{"62.0", "67.0"}, []string{api})
 }
 
 func TestCMDTMetadataRelationshipAssignmentNativeConformance(t *testing.T) {

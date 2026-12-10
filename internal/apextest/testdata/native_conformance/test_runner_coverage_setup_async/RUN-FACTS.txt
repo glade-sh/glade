@@ -20,3 +20,16 @@ notes:
   A Queueable that a batch finish() enqueues in setup runs before the tests.
   Change data capture from setup DML is not delivered (no R3-CDC contact), with or without a Queueable beside it.
   Ids are scrubbed.
+
+2026-12-07 (UTC) capture
+orgs: one newly created 1-day Developer scratch org reused for all added APIs
+  and deleted at the end. The Dev Hub confirmed it was gone.
+sf: @salesforce/cli 2.159.7
+class apis: 50.0-61.0, 63.0-66.0, and 68.0; redeployed the same fixtures for each API
+  and read back ApexClass.ApiVersion and ApexTrigger.ApiVersion for every component.
+steps: both repeats used the same step order, test selection, and coverage collection as above.
+notes:
+  Test messages and per-method coverage matched the original captures at every added API.
+  The stored run summaries for R3EventTest and R3DeliverTest differed between repeats
+  at each added API as coverage accumulated. Both observations are retained.
+  Ids are scrubbed.

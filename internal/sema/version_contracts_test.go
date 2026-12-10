@@ -42,6 +42,20 @@ func TestAnalyzePreservesHistoricalPerFileSourceAPIVersions(t *testing.T) {
 	}
 }
 
+func TestAnalyzeInheritsProjectVersionWithStatusOnlyCompanions(t *testing.T) {
+	root := t.TempDir()
+	classPath := filepath.Join(root, "Legacy.cls")
+	triggerPath := filepath.Join(root, "LegacyTrigger.trigger")
+	writeSemaFile(t, classPath, "public class Legacy {}")
+	writeSemaFile(t, classPath+"-meta.xml", "<ApexClass><status>Active</status></ApexClass>")
+	writeSemaFile(t, triggerPath, "trigger LegacyTrigger on Account (before insert) {}")
+	writeSemaFile(t, triggerPath+"-meta.xml", "<ApexTrigger><status>Active</status></ApexTrigger>")
+	result := Analyze(typesys.Build(project.Project{Root: root, SourceAPIVersion: "8.0", ApexFiles: []string{classPath, triggerPath}}, schema.Schema{}))
+	if result.HasErrors() {
+		t.Fatalf("project API 8.0 was rejected: %+v", result.Diagnostics)
+	}
+}
+
 func TestPreviewAnnotationsRemainDisabledAtLatestAPIVersion(t *testing.T) {
 	for name, source := range map[string]string{
 		"IntegrationTest": `@IntegrationTest public class Probe {}`,
@@ -60,13 +74,21 @@ func TestPreviewAnnotationsRemainDisabledAtLatestAPIVersion(t *testing.T) {
 // at API 29.0 and its Site URL call is rejected at API 30.0.
 func TestLegacySiteURLHelpersUseEffectiveSourceAPIVersion(t *testing.T) {
 	source := `public class Probe { public void run() { String value = Site.getCurrentSiteUrl(); } }`
-	for _, test := range []struct {
+	type siteURLCase struct {
 		apiVersion string
 		wantError  bool
-	}{
+	}
+	cases := []siteURLCase{
 		{apiVersion: "29.0", wantError: false},
 		{apiVersion: "30.0", wantError: true},
-	} {
+	}
+	rows := readQualifiedReceiverTSV(t, filepath.Join("testdata", "site_url_historical", "org.tsv"), 9)
+	for _, row := range rows[1:] {
+		if row[0] == "site" && row[1] != "29.0" && row[1] != "30.0" {
+			cases = append(cases, siteURLCase{apiVersion: row[1], wantError: row[3] == "false"})
+		}
+	}
+	for _, test := range cases {
 		t.Run(test.apiVersion, func(t *testing.T) {
 			result := analyzeDeclarationProjectWithAPIVersion(t, map[string]string{"Probe.cls": source}, test.apiVersion)
 			gotError := hasDiagnosticCode(result.Diagnostics, "GLADESEMA028")

@@ -1,0 +1,11 @@
+Follow-up capture 2026-12-06
+
+In a Developer scratch org, ran all standard sharing reason, schema shadowing, catalog and field-token cases at APIs 50.0–61.0, 63.0–66.0, and 68.0. Anonymous requests and saved test classes each used the API recorded in the row. Rejected saved classes returned compile diagnostics at their declared source APIs. Successful catalog runs checked each of the 52 listed reasons.
+
+API 50.0 through 68.0 recapture
+One disposable Developer scratch org with Person Accounts and active flow deployment enabled.
+Scratch org ready 2026-12-02 00:15 UTC. Last observation saved 2026-12-02 00:24 UTC.
+APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New rows: 221
+Anonymous Apex, synchronous tests and Metadata API class deployments replayed the original assertions and negative compile cases. The catalog probe covered the 52 reference object and reason pairs.
+Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.

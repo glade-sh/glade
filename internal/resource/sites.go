@@ -3,7 +3,6 @@ package resource
 import (
 	"encoding/xml"
 	"fmt"
-	"path/filepath"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -35,13 +34,9 @@ func ApplyProjectSites(org *storage.OrgState, p project.Project, read func(strin
 		if strings.TrimSpace(metadata.SiteType) != "Visualforce" {
 			continue
 		}
-		name := filepath.Base(file)
-		suffix := ".site"
-		if strings.HasSuffix(strings.ToLower(name), ".site-meta.xml") {
-			suffix = ".site-meta.xml"
-		}
-		name = name[:len(name)-len(suffix)]
+		name := metadataNameFromPath(file, ".site-meta.xml", ".site")
 		storage.SeedInitialProjectVisualforceSite(org, name, strings.TrimSpace(metadata.MasterLabel), strings.TrimSpace(metadata.URLPathPrefix), metadata.Active)
 	}
+	storage.RebuildObjectIndexes(org, "Site")
 	return nil
 }

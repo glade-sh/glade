@@ -1,0 +1,13 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Setup: Developer Edition scratch org with the four Account fields and the
+Admin profile metadata from project/force-app/main/default.
+Anonymous route: Tooling API execute anonymous ran anonymous.apex at each
+source API. The OBS debug message supplies the query results and errors.
+IsTest route: one versioned copy of FormulaWhereProbe62 per source API.
+The deployed ApexClass API versions were verified before the test run.
+Each observe test intentionally asserts to return its OBS payload.

@@ -9,8 +9,8 @@ canonicalTask: /guide/workflows/local-data
 
 Checked HTTP endpoint versions are 60.0, 65.0, 66.0, 67.0, and 68.0; the
 default is 65.0. These are independent of the supported window:
-Apex 62.0-68.0, LWC and Visualforce 59.0-67.0. Execute Anonymous accepts
-source API 65.0, 66.0, 67.0, and 68.0.
+Apex 62.0-68.0, LWC and Visualforce 59.0-67.0. Execute Anonymous admits
+Tooling GET at API 50.0–68.0, Tooling POST at 65.0–68.0, and SOAP at 65.0–68.0.
 
 ## Seed, serve, request
 
@@ -136,6 +136,39 @@ glade server --project . --limit-mode strict
 
 The first form serves an ephemeral in-memory org. The second uses strict
 limit behavior for supported execute paths.
+
+## Preview an Apex Slack app
+
+Run these commands from the Salesforce DX project that contains your
+`slackapps/*.slackapp` and `viewdefinitions/*.view` sources.
+
+```bash
+glade test --project .
+glade server --project . --addr 127.0.0.1:8080
+```
+
+Open [the Slack preview](http://127.0.0.1:8080/slack) and select **Continue**
+if prompted. Select an app, choose a registered slash command and enter its
+arguments, or post a test message. The preview lists global shortcuts
+separately and offers message shortcuts on local messages. Select
+**Open App Home** to run the app's registered Home event.
+
+The Apex test harness and preview resolve the same project action and view
+definitions. Apex tests can register client overrides with
+`Slack.TestHarness.State.setBotClientMock`, `setAppClientMock`, or
+`setUserClientMock`. During a dispatched callback, an override receives the
+typed request and supplies the response. Clear one override with the matching
+`clear*ClientMock` method or clear all overrides with `clearAllClientMocks`.
+Each Apex test starts with its own harness state.
+
+The preview supports modal forms, buttons, selection lists, context blocks,
+Apex data providers, and message reactions. A bot can post, update, and
+delete its own local messages, including messages rendered from a view.
+Apex writes use the Glade org
+served by `glade server`. Pass `--db` to keep those records after restarting the
+server. Slack preview messages and views belong to the local browser session.
+Slack OAuth, app installation and packaging, and hosted Slack delivery still
+require the hosted services.
 
 ## Local identity
 

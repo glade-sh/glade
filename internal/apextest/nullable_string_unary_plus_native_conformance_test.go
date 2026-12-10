@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -21,7 +22,11 @@ func TestNullableStringUnaryPlusNativeConformance(t *testing.T) {
 	}
 
 	rows := readVMCoreNativeTSV(t, dir, "org.tsv")
-	cells := []string{"62.0/anonymous", "62.0/istest", "67.0/anonymous", "67.0/istest"}
+	var cells []string
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		cells = append(cells, api+"/anonymous", api+"/istest")
+	}
 	if len(rows) != len(cells)+1 || !slices.Equal(rows[0], []string{"api", "route", "null_compound", "null_standalone", "nonnull_compound"}) {
 		t.Fatal("incomplete native unary-plus observations")
 	}

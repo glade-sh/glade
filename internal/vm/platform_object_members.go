@@ -756,6 +756,15 @@ func sfsqlquerySafeHarnessType(typeName string) bool {
 	}
 }
 
+func sfsqlquerySynchronousMemberType(typeName string) bool {
+	switch typeName {
+	case "sfsqlquery.SqlStatement", "sfsqlquery.SqlRowIterator", "sfsqlquery.Row":
+		return true
+	default:
+		return false
+	}
+}
+
 func (vm *VM) constructSfsqlqueryHarnessValue(generated generatedPlatformType, args []Value, namedArgs map[string]Value) (Value, bool, error) {
 	ctorArgs := args
 	if len(generated.Constructors) != 0 {
@@ -905,9 +914,15 @@ func (vm *VM) callSfsqlqueryHarnessMember(receiver Value, method string, args []
 	case "sfsqlquery.QueryHandle":
 		return callSfsqlqueryQueryHandleMember(receiver, method, args)
 	case "sfsqlquery.SqlStatement":
-		return callSfsqlquerySqlStatementMember(receiver, method, args)
+		return vm.callSfsqlquerySqlStatementMember(receiver, method, args)
 	case "sfsqlquery.SqlRowIterator":
 		return callSfsqlquerySqlRowIteratorMember(receiver, method, args)
+	case "sfsqlquery.Row":
+		if strings.EqualFold(method, "getObject") {
+			value, err := sfsqlqueryRowObject(receiver, args)
+			return value, receiver, false, true, err
+		}
+		return Null, receiver, false, false, nil
 	default:
 		return Null, receiver, false, false, nil
 	}
@@ -940,7 +955,7 @@ func callSfsqlqueryQueryHandleMember(receiver Value, method string, args []Value
 	}
 }
 
-func callSfsqlquerySqlStatementMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
+func (vm *VM) callSfsqlquerySqlStatementMember(receiver Value, method string, args []Value) (Value, Value, bool, bool, error) {
 	switch strings.ToLower(method) {
 	case "withworkloadname":
 		if len(args) != 1 || args[0].Kind != ValueString {
@@ -949,7 +964,16 @@ func callSfsqlquerySqlStatementMember(receiver Value, method string, args []Valu
 		receiver.Fields["workloadName"] = args[0]
 		return receiver, receiver, true, true, nil
 	case "execute":
-		return Null, receiver, false, true, unsupportedCallError("sfsqlquery.SqlStatement.execute local SQL service")
+		// Column metadata also identifies a configured page with zero rows.
+		if len(args) != 0 || vm.testContext == nil || (len(vm.sfsqlqueryRows) == 0 && len(vm.sfsqlqueryMetadata) == 0) {
+			return Null, receiver, false, true, unsupportedCallError("sfsqlquery.SqlStatement.execute local SQL service")
+		}
+		generated, ok := lookupGeneratedPlatformType("sfsqlquery.sqlrowiterator")
+		if !ok {
+			return Null, receiver, false, true, unsupportedCallError("sfsqlquery.SqlStatement.execute local SQL service")
+		}
+		value, _, err := vm.constructSfsqlqueryHarnessValue(generated, []Value{receiver}, nil)
+		return value, receiver, false, true, err
 	case "tostring":
 		if len(args) != 0 {
 			return Null, receiver, false, true, fmt.Errorf("sfsqlquery.SqlStatement.toString expects 0 arguments")
@@ -1062,6 +1086,43 @@ func sfsqlqueryColumnNames(receiver Value) Value {
 		}
 	}
 	return out
+}
+
+func sfsqlqueryRowObject(receiver Value, args []Value) (Value, error) {
+	if len(args) != 1 {
+		return Null, fmt.Errorf("sfsqlquery.Row.getObject expects a column name or index")
+	}
+
+	column := args[0]
+	var index int64
+	switch column.Kind {
+	case ValueInt:
+		index = column.Int
+	case ValueString:
+		_, metadata, _ := objectFieldValue(receiver, "metadata")
+		index = -1
+		for position, item := range metadata.List {
+			if _, name, ok := objectFieldValue(item, "name"); !ok || name.Kind != ValueString || name.Text != column.Text {
+				continue
+			}
+			if index >= 0 {
+				return Null, newExceptionError("System.IllegalArgumentException", "Duplicate column name: "+column.Text)
+			}
+			index = int64(position)
+		}
+		if index < 0 {
+			return Null, newExceptionError("System.IllegalArgumentException", "Unknown column: "+column.Text)
+		}
+	default:
+		return Null, newExceptionError("System.IllegalArgumentException", "Expected a column name or index")
+	}
+
+	_, raw, _ := objectFieldValue(receiver, "rawRow")
+	_, cells, _ := objectFieldValue(raw, "row")
+	if index < 0 || index >= int64(len(cells.List)) {
+		return Null, newExceptionError("System.IllegalArgumentException", fmt.Sprintf("Column index out of bounds: %d", index))
+	}
+	return cells.List[index], nil
 }
 
 func (vm *VM) callGeneratedOptionalWrapperMember(receiver Value, method string, args []Value) (Value, bool, error) {

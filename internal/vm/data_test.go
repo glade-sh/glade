@@ -411,6 +411,9 @@ List<Account> accounts = new List<Account>{
   new Account(Name = 'Two')
 };
 insert accounts;
+accounts[0].Name = 'Changed';
+update accounts;
+System.assertEquals(UserInfo.getUserId(), [SELECT OwnerId FROM Account WHERE Name = 'Changed'].OwnerId);
 Set<Id> ids = new Map<Id, Account>(accounts).keySet();
 List<UserRecordAccess> accessRows = [
   SELECT RecordId, HasReadAccess, HasEditAccess, HasDeleteAccess
@@ -437,6 +440,7 @@ for (Account account : accounts) {
 	machine.EnableTestContext()
 	org := testDataOrg()
 	storage.EnsureStandardObject(&org, "Account")
+	storage.EnsureStandardObject(&org, "User")
 	storage.EnsureStandardObject(&org, "UserRecordAccess")
 	machine.SetOrg(&org)
 	machine.EnableTestContext()

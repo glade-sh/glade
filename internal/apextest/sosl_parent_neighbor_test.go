@@ -22,13 +22,18 @@ func TestIndexedSOSLParentNativeConformance(t *testing.T) {
 		return string(raw)
 	}
 	seed := read("seed.apex")
-	search := read("search.apex") + "\nSystem.debug(observed);"
+	search := read("search.apex")
 	for _, line := range strings.Split(strings.TrimSpace(read("org.tsv")), "\n")[1:] {
 		row := strings.Split(line, "\t")
-		if row[0] != "r3g5_31_search_anonymous" {
+		saved := row[0] == "r3g5_31_search_saved"
+		if !saved && row[0] != "r3g5_31_search_anonymous" {
 			continue
 		}
-		t.Run(row[1], func(t *testing.T) {
+		name := row[1]
+		if saved {
+			name = "saved/" + name
+		}
+		t.Run(name, func(t *testing.T) {
 			index := typesys.Index{}
 			org := orgFromIndex(index)
 			machine := vm.New(nil)
@@ -38,7 +43,19 @@ func TestIndexedSOSLParentNativeConformance(t *testing.T) {
 			}
 			searchMachine := vm.New(nil)
 			searchMachine.SetOrg(machine.Org)
-			result, err := runSOSLAnonymous(t, searchMachine, index, row[1], search)
+			body := search + "\nSystem.debug(observed);"
+			if saved {
+				root := t.TempDir()
+				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, row[6]))
+				class := filepath.Join(root, "force-app/main/default/classes/GladeCapIndexedSearch.cls")
+				writeFile(t, class, "public class GladeCapIndexedSearch { public static String observe() {\n"+search+"\nreturn observed; } }")
+				writeFile(t, class+"-meta.xml", "<ApexClass><apiVersion>"+row[6]+"</apiVersion></ApexClass>")
+				index = loadTestIndex(t, root)
+				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: machine.Org})
+				searchMachine = runner.newMachine()
+				body = "System.debug(GladeCapIndexedSearch.observe());"
+			}
+			result, err := runSOSLAnonymous(t, searchMachine, index, row[1], body)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -122,19 +139,18 @@ func TestIndexedSOSLParentPathsNativeConformance(t *testing.T) {
 		}
 		return got
 	}
-	t.Run("extra_field/explicit_user_mode", func(t *testing.T) {
-		// API 68 defaults to user mode in the extra_field capture. Select
-		// that mode explicitly to exercise readable parent projection.
-		const query = "List<List<SObject>> g = [FIND 'Lornwick*' IN ALL FIELDS RETURNING Contact(Id, LastName, Account.Name) WITH USER_MODE];"
-		// Inspect the returned Contact before Apex reads its relationship.
-		got := runAnonymous(t, query+"Contact hit = (Contact) g[0][0];")
-		name := got.Vars["hit"].Fields["Account"].Fields["Name"]
-		want := nativeParent(t, "extra_field", "anonymous")
-		if name.Kind != vm.ValueString || name.Text != want {
-			t.Fatalf("projected Account.Name = %v, native %q", name, want)
-		}
-	})
 	for _, tc := range indexedSOSLParentSearches {
+		t.Run(tc.name+"/explicit_user_mode", func(t *testing.T) {
+			// API 68 defaults to user mode in these captures. Select it
+			// explicitly and inspect the relationship before Apex reads it.
+			query := strings.TrimSuffix(tc.search, "];") + " WITH USER_MODE];"
+			got := runAnonymous(t, query+"Contact hit = (Contact) g[0][0];")
+			name := got.Vars["hit"].Fields["Account"].Fields["Name"]
+			want := nativeParent(t, tc.name, "anonymous")
+			if name.Kind != vm.ValueString || name.Text != want {
+				t.Fatalf("projected Account.Name = %v, native %q", name, want)
+			}
+		})
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(tc.name+"/"+route, func(t *testing.T) {
 				want := nativeParent(t, tc.name, route)

@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,14 +31,15 @@ func TestRecordLoopAliasNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(lines) != 5 || lines[0] != "source_api\troute\tobservation" {
+	if len(lines) != 1+2*len(apis) || lines[0] != "source_api\troute\tobservation" {
 		t.Fatal("incomplete native loop matrix")
 	}
 	seen := map[string]bool{}
 	for _, line := range lines[1:] {
 		row := strings.SplitN(line, "\t", 3)
-		if len(row) != 3 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") {
+		if len(row) != 3 || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "isTest") {
 			t.Fatalf("invalid native loop cell: %s", line)
 		}
 		key := row[0] + "/" + row[1]

@@ -219,3 +219,1873 @@ api	route	id	observation
 67.0	istest	D16 contract	deleted
 67.0	istest	D17 delete draft contract	ok
 67.0	istest	D17 delete activated contract	ok
+50.0	anonymous	D01 contract status	Draft/Draft
+50.0	anonymous	D01 delete	ok
+50.0	anonymous	D01 contract	deleted
+50.0	anonymous	D01 account	deleted
+50.0	anonymous	D01 undelete	ok
+50.0	anonymous	D01 contract after undelete	live
+50.0	anonymous	D02 contract status	Activated/Activated
+50.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	anonymous	D02 contract	live
+50.0	anonymous	D02 account	live
+50.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	anonymous	D03 contract status	Activated/Activated
+50.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	anonymous	D03 contract	live
+50.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+50.0	anonymous	D04 contract status	Draft/Draft
+50.0	anonymous	D04 delete	ok
+50.0	anonymous	D04 contract	deleted
+50.0	anonymous	D05 contract status	In Approval Process/InApproval
+50.0	anonymous	D05 delete	ok
+50.0	anonymous	D05 contract	deleted
+50.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	anonymous	D06 draft	live
+50.0	anonymous	D06 activated	live
+50.0	anonymous	D07 delete	ok
+50.0	anonymous	D07 opportunity	deleted
+50.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+50.0	anonymous	D08 opportunity	live
+50.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	anonymous	D09 case	live
+50.0	anonymous	D09 account	live
+50.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	anonymous	D10 case	live
+50.0	anonymous	D11 delete	ok
+50.0	anonymous	D11 contact	deleted
+50.0	anonymous	D12 case account	account
+50.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	anonymous	D12 contact	live
+50.0	anonymous	D12 case	live
+50.0	anonymous	D13 delete	ok
+50.0	anonymous	D13 order	deleted
+50.0	anonymous	D14 delete	ok
+50.0	anonymous	D14 contract	deleted
+50.0	anonymous	D14 order	deleted
+50.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	anonymous	D15 opportunity	live
+50.0	anonymous	D15 contact	live
+50.0	anonymous	D15 contract	live
+50.0	anonymous	D16 delete	ok
+50.0	anonymous	D16 opportunity	deleted
+50.0	anonymous	D16 contact	deleted
+50.0	anonymous	D16 contract	deleted
+50.0	anonymous	D17 delete draft contract	ok
+50.0	anonymous	D17 delete activated contract	ok
+50.0	istest	D01 contract status	Draft/Draft
+50.0	istest	D01 delete	ok
+50.0	istest	D01 contract	deleted
+50.0	istest	D01 account	deleted
+50.0	istest	D01 undelete	ok
+50.0	istest	D01 contract after undelete	live
+50.0	istest	D02 contract status	Activated/Activated
+50.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	istest	D02 contract	live
+50.0	istest	D02 account	live
+50.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	istest	D03 contract status	Activated/Activated
+50.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	istest	D03 contract	live
+50.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+50.0	istest	D04 contract status	Draft/Draft
+50.0	istest	D04 delete	ok
+50.0	istest	D04 contract	deleted
+50.0	istest	D05 contract status	In Approval Process/InApproval
+50.0	istest	D05 delete	ok
+50.0	istest	D05 contract	deleted
+50.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	istest	D06 draft	live
+50.0	istest	D06 activated	live
+50.0	istest	D07 delete	ok
+50.0	istest	D07 opportunity	deleted
+50.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+50.0	istest	D08 opportunity	live
+50.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	istest	D09 case	live
+50.0	istest	D09 account	live
+50.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	istest	D10 case	live
+50.0	istest	D11 delete	ok
+50.0	istest	D11 contact	deleted
+50.0	istest	D12 case account	account
+50.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+50.0	istest	D12 contact	live
+50.0	istest	D12 case	live
+50.0	istest	D13 delete	ok
+50.0	istest	D13 order	deleted
+50.0	istest	D14 delete	ok
+50.0	istest	D14 contract	deleted
+50.0	istest	D14 order	deleted
+50.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+50.0	istest	D15 opportunity	live
+50.0	istest	D15 contact	live
+50.0	istest	D15 contract	live
+50.0	istest	D16 delete	ok
+50.0	istest	D16 opportunity	deleted
+50.0	istest	D16 contact	deleted
+50.0	istest	D16 contract	deleted
+50.0	istest	D17 delete draft contract	ok
+50.0	istest	D17 delete activated contract	ok
+51.0	anonymous	D01 contract status	Draft/Draft
+51.0	anonymous	D01 delete	ok
+51.0	anonymous	D01 contract	deleted
+51.0	anonymous	D01 account	deleted
+51.0	anonymous	D01 undelete	ok
+51.0	anonymous	D01 contract after undelete	live
+51.0	anonymous	D02 contract status	Activated/Activated
+51.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	anonymous	D02 contract	live
+51.0	anonymous	D02 account	live
+51.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	anonymous	D03 contract status	Activated/Activated
+51.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	anonymous	D03 contract	live
+51.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+51.0	anonymous	D04 contract status	Draft/Draft
+51.0	anonymous	D04 delete	ok
+51.0	anonymous	D04 contract	deleted
+51.0	anonymous	D05 contract status	In Approval Process/InApproval
+51.0	anonymous	D05 delete	ok
+51.0	anonymous	D05 contract	deleted
+51.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	anonymous	D06 draft	live
+51.0	anonymous	D06 activated	live
+51.0	anonymous	D07 delete	ok
+51.0	anonymous	D07 opportunity	deleted
+51.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+51.0	anonymous	D08 opportunity	live
+51.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	anonymous	D09 case	live
+51.0	anonymous	D09 account	live
+51.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	anonymous	D10 case	live
+51.0	anonymous	D11 delete	ok
+51.0	anonymous	D11 contact	deleted
+51.0	anonymous	D12 case account	account
+51.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	anonymous	D12 contact	live
+51.0	anonymous	D12 case	live
+51.0	anonymous	D13 delete	ok
+51.0	anonymous	D13 order	deleted
+51.0	anonymous	D14 delete	ok
+51.0	anonymous	D14 contract	deleted
+51.0	anonymous	D14 order	deleted
+51.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	anonymous	D15 opportunity	live
+51.0	anonymous	D15 contact	live
+51.0	anonymous	D15 contract	live
+51.0	anonymous	D16 delete	ok
+51.0	anonymous	D16 opportunity	deleted
+51.0	anonymous	D16 contact	deleted
+51.0	anonymous	D16 contract	deleted
+51.0	anonymous	D17 delete draft contract	ok
+51.0	anonymous	D17 delete activated contract	ok
+51.0	istest	D01 contract status	Draft/Draft
+51.0	istest	D01 delete	ok
+51.0	istest	D01 contract	deleted
+51.0	istest	D01 account	deleted
+51.0	istest	D01 undelete	ok
+51.0	istest	D01 contract after undelete	live
+51.0	istest	D02 contract status	Activated/Activated
+51.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	istest	D02 contract	live
+51.0	istest	D02 account	live
+51.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	istest	D03 contract status	Activated/Activated
+51.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	istest	D03 contract	live
+51.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+51.0	istest	D04 contract status	Draft/Draft
+51.0	istest	D04 delete	ok
+51.0	istest	D04 contract	deleted
+51.0	istest	D05 contract status	In Approval Process/InApproval
+51.0	istest	D05 delete	ok
+51.0	istest	D05 contract	deleted
+51.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	istest	D06 draft	live
+51.0	istest	D06 activated	live
+51.0	istest	D07 delete	ok
+51.0	istest	D07 opportunity	deleted
+51.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+51.0	istest	D08 opportunity	live
+51.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	istest	D09 case	live
+51.0	istest	D09 account	live
+51.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	istest	D10 case	live
+51.0	istest	D11 delete	ok
+51.0	istest	D11 contact	deleted
+51.0	istest	D12 case account	account
+51.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+51.0	istest	D12 contact	live
+51.0	istest	D12 case	live
+51.0	istest	D13 delete	ok
+51.0	istest	D13 order	deleted
+51.0	istest	D14 delete	ok
+51.0	istest	D14 contract	deleted
+51.0	istest	D14 order	deleted
+51.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+51.0	istest	D15 opportunity	live
+51.0	istest	D15 contact	live
+51.0	istest	D15 contract	live
+51.0	istest	D16 delete	ok
+51.0	istest	D16 opportunity	deleted
+51.0	istest	D16 contact	deleted
+51.0	istest	D16 contract	deleted
+51.0	istest	D17 delete draft contract	ok
+51.0	istest	D17 delete activated contract	ok
+52.0	anonymous	D01 contract status	Draft/Draft
+52.0	anonymous	D01 delete	ok
+52.0	anonymous	D01 contract	deleted
+52.0	anonymous	D01 account	deleted
+52.0	anonymous	D01 undelete	ok
+52.0	anonymous	D01 contract after undelete	live
+52.0	anonymous	D02 contract status	Activated/Activated
+52.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	anonymous	D02 contract	live
+52.0	anonymous	D02 account	live
+52.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	anonymous	D03 contract status	Activated/Activated
+52.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	anonymous	D03 contract	live
+52.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+52.0	anonymous	D04 contract status	Draft/Draft
+52.0	anonymous	D04 delete	ok
+52.0	anonymous	D04 contract	deleted
+52.0	anonymous	D05 contract status	In Approval Process/InApproval
+52.0	anonymous	D05 delete	ok
+52.0	anonymous	D05 contract	deleted
+52.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	anonymous	D06 draft	live
+52.0	anonymous	D06 activated	live
+52.0	anonymous	D07 delete	ok
+52.0	anonymous	D07 opportunity	deleted
+52.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+52.0	anonymous	D08 opportunity	live
+52.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	anonymous	D09 case	live
+52.0	anonymous	D09 account	live
+52.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	anonymous	D10 case	live
+52.0	anonymous	D11 delete	ok
+52.0	anonymous	D11 contact	deleted
+52.0	anonymous	D12 case account	account
+52.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	anonymous	D12 contact	live
+52.0	anonymous	D12 case	live
+52.0	anonymous	D13 delete	ok
+52.0	anonymous	D13 order	deleted
+52.0	anonymous	D14 delete	ok
+52.0	anonymous	D14 contract	deleted
+52.0	anonymous	D14 order	deleted
+52.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	anonymous	D15 opportunity	live
+52.0	anonymous	D15 contact	live
+52.0	anonymous	D15 contract	live
+52.0	anonymous	D16 delete	ok
+52.0	anonymous	D16 opportunity	deleted
+52.0	anonymous	D16 contact	deleted
+52.0	anonymous	D16 contract	deleted
+52.0	anonymous	D17 delete draft contract	ok
+52.0	anonymous	D17 delete activated contract	ok
+52.0	istest	D01 contract status	Draft/Draft
+52.0	istest	D01 delete	ok
+52.0	istest	D01 contract	deleted
+52.0	istest	D01 account	deleted
+52.0	istest	D01 undelete	ok
+52.0	istest	D01 contract after undelete	live
+52.0	istest	D02 contract status	Activated/Activated
+52.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	istest	D02 contract	live
+52.0	istest	D02 account	live
+52.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	istest	D03 contract status	Activated/Activated
+52.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	istest	D03 contract	live
+52.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+52.0	istest	D04 contract status	Draft/Draft
+52.0	istest	D04 delete	ok
+52.0	istest	D04 contract	deleted
+52.0	istest	D05 contract status	In Approval Process/InApproval
+52.0	istest	D05 delete	ok
+52.0	istest	D05 contract	deleted
+52.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	istest	D06 draft	live
+52.0	istest	D06 activated	live
+52.0	istest	D07 delete	ok
+52.0	istest	D07 opportunity	deleted
+52.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+52.0	istest	D08 opportunity	live
+52.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	istest	D09 case	live
+52.0	istest	D09 account	live
+52.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	istest	D10 case	live
+52.0	istest	D11 delete	ok
+52.0	istest	D11 contact	deleted
+52.0	istest	D12 case account	account
+52.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+52.0	istest	D12 contact	live
+52.0	istest	D12 case	live
+52.0	istest	D13 delete	ok
+52.0	istest	D13 order	deleted
+52.0	istest	D14 delete	ok
+52.0	istest	D14 contract	deleted
+52.0	istest	D14 order	deleted
+52.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+52.0	istest	D15 opportunity	live
+52.0	istest	D15 contact	live
+52.0	istest	D15 contract	live
+52.0	istest	D16 delete	ok
+52.0	istest	D16 opportunity	deleted
+52.0	istest	D16 contact	deleted
+52.0	istest	D16 contract	deleted
+52.0	istest	D17 delete draft contract	ok
+52.0	istest	D17 delete activated contract	ok
+53.0	anonymous	D01 contract status	Draft/Draft
+53.0	anonymous	D01 delete	ok
+53.0	anonymous	D01 contract	deleted
+53.0	anonymous	D01 account	deleted
+53.0	anonymous	D01 undelete	ok
+53.0	anonymous	D01 contract after undelete	live
+53.0	anonymous	D02 contract status	Activated/Activated
+53.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	anonymous	D02 contract	live
+53.0	anonymous	D02 account	live
+53.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	anonymous	D03 contract status	Activated/Activated
+53.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	anonymous	D03 contract	live
+53.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+53.0	anonymous	D04 contract status	Draft/Draft
+53.0	anonymous	D04 delete	ok
+53.0	anonymous	D04 contract	deleted
+53.0	anonymous	D05 contract status	In Approval Process/InApproval
+53.0	anonymous	D05 delete	ok
+53.0	anonymous	D05 contract	deleted
+53.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	anonymous	D06 draft	live
+53.0	anonymous	D06 activated	live
+53.0	anonymous	D07 delete	ok
+53.0	anonymous	D07 opportunity	deleted
+53.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+53.0	anonymous	D08 opportunity	live
+53.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	anonymous	D09 case	live
+53.0	anonymous	D09 account	live
+53.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	anonymous	D10 case	live
+53.0	anonymous	D11 delete	ok
+53.0	anonymous	D11 contact	deleted
+53.0	anonymous	D12 case account	account
+53.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	anonymous	D12 contact	live
+53.0	anonymous	D12 case	live
+53.0	anonymous	D13 delete	ok
+53.0	anonymous	D13 order	deleted
+53.0	anonymous	D14 delete	ok
+53.0	anonymous	D14 contract	deleted
+53.0	anonymous	D14 order	deleted
+53.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	anonymous	D15 opportunity	live
+53.0	anonymous	D15 contact	live
+53.0	anonymous	D15 contract	live
+53.0	anonymous	D16 delete	ok
+53.0	anonymous	D16 opportunity	deleted
+53.0	anonymous	D16 contact	deleted
+53.0	anonymous	D16 contract	deleted
+53.0	anonymous	D17 delete draft contract	ok
+53.0	anonymous	D17 delete activated contract	ok
+53.0	istest	D01 contract status	Draft/Draft
+53.0	istest	D01 delete	ok
+53.0	istest	D01 contract	deleted
+53.0	istest	D01 account	deleted
+53.0	istest	D01 undelete	ok
+53.0	istest	D01 contract after undelete	live
+53.0	istest	D02 contract status	Activated/Activated
+53.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	istest	D02 contract	live
+53.0	istest	D02 account	live
+53.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	istest	D03 contract status	Activated/Activated
+53.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	istest	D03 contract	live
+53.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+53.0	istest	D04 contract status	Draft/Draft
+53.0	istest	D04 delete	ok
+53.0	istest	D04 contract	deleted
+53.0	istest	D05 contract status	In Approval Process/InApproval
+53.0	istest	D05 delete	ok
+53.0	istest	D05 contract	deleted
+53.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	istest	D06 draft	live
+53.0	istest	D06 activated	live
+53.0	istest	D07 delete	ok
+53.0	istest	D07 opportunity	deleted
+53.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+53.0	istest	D08 opportunity	live
+53.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	istest	D09 case	live
+53.0	istest	D09 account	live
+53.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	istest	D10 case	live
+53.0	istest	D11 delete	ok
+53.0	istest	D11 contact	deleted
+53.0	istest	D12 case account	account
+53.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+53.0	istest	D12 contact	live
+53.0	istest	D12 case	live
+53.0	istest	D13 delete	ok
+53.0	istest	D13 order	deleted
+53.0	istest	D14 delete	ok
+53.0	istest	D14 contract	deleted
+53.0	istest	D14 order	deleted
+53.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+53.0	istest	D15 opportunity	live
+53.0	istest	D15 contact	live
+53.0	istest	D15 contract	live
+53.0	istest	D16 delete	ok
+53.0	istest	D16 opportunity	deleted
+53.0	istest	D16 contact	deleted
+53.0	istest	D16 contract	deleted
+53.0	istest	D17 delete draft contract	ok
+53.0	istest	D17 delete activated contract	ok
+54.0	anonymous	D01 contract status	Draft/Draft
+54.0	anonymous	D01 delete	ok
+54.0	anonymous	D01 contract	deleted
+54.0	anonymous	D01 account	deleted
+54.0	anonymous	D01 undelete	ok
+54.0	anonymous	D01 contract after undelete	live
+54.0	anonymous	D02 contract status	Activated/Activated
+54.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	anonymous	D02 contract	live
+54.0	anonymous	D02 account	live
+54.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	anonymous	D03 contract status	Activated/Activated
+54.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	anonymous	D03 contract	live
+54.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+54.0	anonymous	D04 contract status	Draft/Draft
+54.0	anonymous	D04 delete	ok
+54.0	anonymous	D04 contract	deleted
+54.0	anonymous	D05 contract status	In Approval Process/InApproval
+54.0	anonymous	D05 delete	ok
+54.0	anonymous	D05 contract	deleted
+54.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	anonymous	D06 draft	live
+54.0	anonymous	D06 activated	live
+54.0	anonymous	D07 delete	ok
+54.0	anonymous	D07 opportunity	deleted
+54.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+54.0	anonymous	D08 opportunity	live
+54.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	anonymous	D09 case	live
+54.0	anonymous	D09 account	live
+54.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	anonymous	D10 case	live
+54.0	anonymous	D11 delete	ok
+54.0	anonymous	D11 contact	deleted
+54.0	anonymous	D12 case account	account
+54.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	anonymous	D12 contact	live
+54.0	anonymous	D12 case	live
+54.0	anonymous	D13 delete	ok
+54.0	anonymous	D13 order	deleted
+54.0	anonymous	D14 delete	ok
+54.0	anonymous	D14 contract	deleted
+54.0	anonymous	D14 order	deleted
+54.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	anonymous	D15 opportunity	live
+54.0	anonymous	D15 contact	live
+54.0	anonymous	D15 contract	live
+54.0	anonymous	D16 delete	ok
+54.0	anonymous	D16 opportunity	deleted
+54.0	anonymous	D16 contact	deleted
+54.0	anonymous	D16 contract	deleted
+54.0	anonymous	D17 delete draft contract	ok
+54.0	anonymous	D17 delete activated contract	ok
+54.0	istest	D01 contract status	Draft/Draft
+54.0	istest	D01 delete	ok
+54.0	istest	D01 contract	deleted
+54.0	istest	D01 account	deleted
+54.0	istest	D01 undelete	ok
+54.0	istest	D01 contract after undelete	live
+54.0	istest	D02 contract status	Activated/Activated
+54.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	istest	D02 contract	live
+54.0	istest	D02 account	live
+54.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	istest	D03 contract status	Activated/Activated
+54.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	istest	D03 contract	live
+54.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+54.0	istest	D04 contract status	Draft/Draft
+54.0	istest	D04 delete	ok
+54.0	istest	D04 contract	deleted
+54.0	istest	D05 contract status	In Approval Process/InApproval
+54.0	istest	D05 delete	ok
+54.0	istest	D05 contract	deleted
+54.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	istest	D06 draft	live
+54.0	istest	D06 activated	live
+54.0	istest	D07 delete	ok
+54.0	istest	D07 opportunity	deleted
+54.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+54.0	istest	D08 opportunity	live
+54.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	istest	D09 case	live
+54.0	istest	D09 account	live
+54.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	istest	D10 case	live
+54.0	istest	D11 delete	ok
+54.0	istest	D11 contact	deleted
+54.0	istest	D12 case account	account
+54.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+54.0	istest	D12 contact	live
+54.0	istest	D12 case	live
+54.0	istest	D13 delete	ok
+54.0	istest	D13 order	deleted
+54.0	istest	D14 delete	ok
+54.0	istest	D14 contract	deleted
+54.0	istest	D14 order	deleted
+54.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+54.0	istest	D15 opportunity	live
+54.0	istest	D15 contact	live
+54.0	istest	D15 contract	live
+54.0	istest	D16 delete	ok
+54.0	istest	D16 opportunity	deleted
+54.0	istest	D16 contact	deleted
+54.0	istest	D16 contract	deleted
+54.0	istest	D17 delete draft contract	ok
+54.0	istest	D17 delete activated contract	ok
+55.0	anonymous	D01 contract status	Draft/Draft
+55.0	anonymous	D01 delete	ok
+55.0	anonymous	D01 contract	deleted
+55.0	anonymous	D01 account	deleted
+55.0	anonymous	D01 undelete	ok
+55.0	anonymous	D01 contract after undelete	live
+55.0	anonymous	D02 contract status	Activated/Activated
+55.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	anonymous	D02 contract	live
+55.0	anonymous	D02 account	live
+55.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	anonymous	D03 contract status	Activated/Activated
+55.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	anonymous	D03 contract	live
+55.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+55.0	anonymous	D04 contract status	Draft/Draft
+55.0	anonymous	D04 delete	ok
+55.0	anonymous	D04 contract	deleted
+55.0	anonymous	D05 contract status	In Approval Process/InApproval
+55.0	anonymous	D05 delete	ok
+55.0	anonymous	D05 contract	deleted
+55.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	anonymous	D06 draft	live
+55.0	anonymous	D06 activated	live
+55.0	anonymous	D07 delete	ok
+55.0	anonymous	D07 opportunity	deleted
+55.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+55.0	anonymous	D08 opportunity	live
+55.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	anonymous	D09 case	live
+55.0	anonymous	D09 account	live
+55.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	anonymous	D10 case	live
+55.0	anonymous	D11 delete	ok
+55.0	anonymous	D11 contact	deleted
+55.0	anonymous	D12 case account	account
+55.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	anonymous	D12 contact	live
+55.0	anonymous	D12 case	live
+55.0	anonymous	D13 delete	ok
+55.0	anonymous	D13 order	deleted
+55.0	anonymous	D14 delete	ok
+55.0	anonymous	D14 contract	deleted
+55.0	anonymous	D14 order	deleted
+55.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	anonymous	D15 opportunity	live
+55.0	anonymous	D15 contact	live
+55.0	anonymous	D15 contract	live
+55.0	anonymous	D16 delete	ok
+55.0	anonymous	D16 opportunity	deleted
+55.0	anonymous	D16 contact	deleted
+55.0	anonymous	D16 contract	deleted
+55.0	anonymous	D17 delete draft contract	ok
+55.0	anonymous	D17 delete activated contract	ok
+55.0	istest	D01 contract status	Draft/Draft
+55.0	istest	D01 delete	ok
+55.0	istest	D01 contract	deleted
+55.0	istest	D01 account	deleted
+55.0	istest	D01 undelete	ok
+55.0	istest	D01 contract after undelete	live
+55.0	istest	D02 contract status	Activated/Activated
+55.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	istest	D02 contract	live
+55.0	istest	D02 account	live
+55.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	istest	D03 contract status	Activated/Activated
+55.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	istest	D03 contract	live
+55.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+55.0	istest	D04 contract status	Draft/Draft
+55.0	istest	D04 delete	ok
+55.0	istest	D04 contract	deleted
+55.0	istest	D05 contract status	In Approval Process/InApproval
+55.0	istest	D05 delete	ok
+55.0	istest	D05 contract	deleted
+55.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	istest	D06 draft	live
+55.0	istest	D06 activated	live
+55.0	istest	D07 delete	ok
+55.0	istest	D07 opportunity	deleted
+55.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+55.0	istest	D08 opportunity	live
+55.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	istest	D09 case	live
+55.0	istest	D09 account	live
+55.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	istest	D10 case	live
+55.0	istest	D11 delete	ok
+55.0	istest	D11 contact	deleted
+55.0	istest	D12 case account	account
+55.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+55.0	istest	D12 contact	live
+55.0	istest	D12 case	live
+55.0	istest	D13 delete	ok
+55.0	istest	D13 order	deleted
+55.0	istest	D14 delete	ok
+55.0	istest	D14 contract	deleted
+55.0	istest	D14 order	deleted
+55.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+55.0	istest	D15 opportunity	live
+55.0	istest	D15 contact	live
+55.0	istest	D15 contract	live
+55.0	istest	D16 delete	ok
+55.0	istest	D16 opportunity	deleted
+55.0	istest	D16 contact	deleted
+55.0	istest	D16 contract	deleted
+55.0	istest	D17 delete draft contract	ok
+55.0	istest	D17 delete activated contract	ok
+56.0	anonymous	D01 contract status	Draft/Draft
+56.0	anonymous	D01 delete	ok
+56.0	anonymous	D01 contract	deleted
+56.0	anonymous	D01 account	deleted
+56.0	anonymous	D01 undelete	ok
+56.0	anonymous	D01 contract after undelete	live
+56.0	anonymous	D02 contract status	Activated/Activated
+56.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	anonymous	D02 contract	live
+56.0	anonymous	D02 account	live
+56.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	anonymous	D03 contract status	Activated/Activated
+56.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	anonymous	D03 contract	live
+56.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+56.0	anonymous	D04 contract status	Draft/Draft
+56.0	anonymous	D04 delete	ok
+56.0	anonymous	D04 contract	deleted
+56.0	anonymous	D05 contract status	In Approval Process/InApproval
+56.0	anonymous	D05 delete	ok
+56.0	anonymous	D05 contract	deleted
+56.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	anonymous	D06 draft	live
+56.0	anonymous	D06 activated	live
+56.0	anonymous	D07 delete	ok
+56.0	anonymous	D07 opportunity	deleted
+56.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+56.0	anonymous	D08 opportunity	live
+56.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	anonymous	D09 case	live
+56.0	anonymous	D09 account	live
+56.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	anonymous	D10 case	live
+56.0	anonymous	D11 delete	ok
+56.0	anonymous	D11 contact	deleted
+56.0	anonymous	D12 case account	account
+56.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	anonymous	D12 contact	live
+56.0	anonymous	D12 case	live
+56.0	anonymous	D13 delete	ok
+56.0	anonymous	D13 order	deleted
+56.0	anonymous	D14 delete	ok
+56.0	anonymous	D14 contract	deleted
+56.0	anonymous	D14 order	deleted
+56.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	anonymous	D15 opportunity	live
+56.0	anonymous	D15 contact	live
+56.0	anonymous	D15 contract	live
+56.0	anonymous	D16 delete	ok
+56.0	anonymous	D16 opportunity	deleted
+56.0	anonymous	D16 contact	deleted
+56.0	anonymous	D16 contract	deleted
+56.0	anonymous	D17 delete draft contract	ok
+56.0	anonymous	D17 delete activated contract	ok
+56.0	istest	D01 contract status	Draft/Draft
+56.0	istest	D01 delete	ok
+56.0	istest	D01 contract	deleted
+56.0	istest	D01 account	deleted
+56.0	istest	D01 undelete	ok
+56.0	istest	D01 contract after undelete	live
+56.0	istest	D02 contract status	Activated/Activated
+56.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	istest	D02 contract	live
+56.0	istest	D02 account	live
+56.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	istest	D03 contract status	Activated/Activated
+56.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	istest	D03 contract	live
+56.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+56.0	istest	D04 contract status	Draft/Draft
+56.0	istest	D04 delete	ok
+56.0	istest	D04 contract	deleted
+56.0	istest	D05 contract status	In Approval Process/InApproval
+56.0	istest	D05 delete	ok
+56.0	istest	D05 contract	deleted
+56.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	istest	D06 draft	live
+56.0	istest	D06 activated	live
+56.0	istest	D07 delete	ok
+56.0	istest	D07 opportunity	deleted
+56.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+56.0	istest	D08 opportunity	live
+56.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	istest	D09 case	live
+56.0	istest	D09 account	live
+56.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	istest	D10 case	live
+56.0	istest	D11 delete	ok
+56.0	istest	D11 contact	deleted
+56.0	istest	D12 case account	account
+56.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+56.0	istest	D12 contact	live
+56.0	istest	D12 case	live
+56.0	istest	D13 delete	ok
+56.0	istest	D13 order	deleted
+56.0	istest	D14 delete	ok
+56.0	istest	D14 contract	deleted
+56.0	istest	D14 order	deleted
+56.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+56.0	istest	D15 opportunity	live
+56.0	istest	D15 contact	live
+56.0	istest	D15 contract	live
+56.0	istest	D16 delete	ok
+56.0	istest	D16 opportunity	deleted
+56.0	istest	D16 contact	deleted
+56.0	istest	D16 contract	deleted
+56.0	istest	D17 delete draft contract	ok
+56.0	istest	D17 delete activated contract	ok
+57.0	anonymous	D01 contract status	Draft/Draft
+57.0	anonymous	D01 delete	ok
+57.0	anonymous	D01 contract	deleted
+57.0	anonymous	D01 account	deleted
+57.0	anonymous	D01 undelete	ok
+57.0	anonymous	D01 contract after undelete	live
+57.0	anonymous	D02 contract status	Activated/Activated
+57.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	anonymous	D02 contract	live
+57.0	anonymous	D02 account	live
+57.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	anonymous	D03 contract status	Activated/Activated
+57.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	anonymous	D03 contract	live
+57.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+57.0	anonymous	D04 contract status	Draft/Draft
+57.0	anonymous	D04 delete	ok
+57.0	anonymous	D04 contract	deleted
+57.0	anonymous	D05 contract status	In Approval Process/InApproval
+57.0	anonymous	D05 delete	ok
+57.0	anonymous	D05 contract	deleted
+57.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	anonymous	D06 draft	live
+57.0	anonymous	D06 activated	live
+57.0	anonymous	D07 delete	ok
+57.0	anonymous	D07 opportunity	deleted
+57.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+57.0	anonymous	D08 opportunity	live
+57.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	anonymous	D09 case	live
+57.0	anonymous	D09 account	live
+57.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	anonymous	D10 case	live
+57.0	anonymous	D11 delete	ok
+57.0	anonymous	D11 contact	deleted
+57.0	anonymous	D12 case account	account
+57.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	anonymous	D12 contact	live
+57.0	anonymous	D12 case	live
+57.0	anonymous	D13 delete	ok
+57.0	anonymous	D13 order	deleted
+57.0	anonymous	D14 delete	ok
+57.0	anonymous	D14 contract	deleted
+57.0	anonymous	D14 order	deleted
+57.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	anonymous	D15 opportunity	live
+57.0	anonymous	D15 contact	live
+57.0	anonymous	D15 contract	live
+57.0	anonymous	D16 delete	ok
+57.0	anonymous	D16 opportunity	deleted
+57.0	anonymous	D16 contact	deleted
+57.0	anonymous	D16 contract	deleted
+57.0	anonymous	D17 delete draft contract	ok
+57.0	anonymous	D17 delete activated contract	ok
+57.0	istest	D01 contract status	Draft/Draft
+57.0	istest	D01 delete	ok
+57.0	istest	D01 contract	deleted
+57.0	istest	D01 account	deleted
+57.0	istest	D01 undelete	ok
+57.0	istest	D01 contract after undelete	live
+57.0	istest	D02 contract status	Activated/Activated
+57.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	istest	D02 contract	live
+57.0	istest	D02 account	live
+57.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	istest	D03 contract status	Activated/Activated
+57.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	istest	D03 contract	live
+57.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+57.0	istest	D04 contract status	Draft/Draft
+57.0	istest	D04 delete	ok
+57.0	istest	D04 contract	deleted
+57.0	istest	D05 contract status	In Approval Process/InApproval
+57.0	istest	D05 delete	ok
+57.0	istest	D05 contract	deleted
+57.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	istest	D06 draft	live
+57.0	istest	D06 activated	live
+57.0	istest	D07 delete	ok
+57.0	istest	D07 opportunity	deleted
+57.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+57.0	istest	D08 opportunity	live
+57.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	istest	D09 case	live
+57.0	istest	D09 account	live
+57.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	istest	D10 case	live
+57.0	istest	D11 delete	ok
+57.0	istest	D11 contact	deleted
+57.0	istest	D12 case account	account
+57.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+57.0	istest	D12 contact	live
+57.0	istest	D12 case	live
+57.0	istest	D13 delete	ok
+57.0	istest	D13 order	deleted
+57.0	istest	D14 delete	ok
+57.0	istest	D14 contract	deleted
+57.0	istest	D14 order	deleted
+57.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+57.0	istest	D15 opportunity	live
+57.0	istest	D15 contact	live
+57.0	istest	D15 contract	live
+57.0	istest	D16 delete	ok
+57.0	istest	D16 opportunity	deleted
+57.0	istest	D16 contact	deleted
+57.0	istest	D16 contract	deleted
+57.0	istest	D17 delete draft contract	ok
+57.0	istest	D17 delete activated contract	ok
+58.0	anonymous	D01 contract status	Draft/Draft
+58.0	anonymous	D01 delete	ok
+58.0	anonymous	D01 contract	deleted
+58.0	anonymous	D01 account	deleted
+58.0	anonymous	D01 undelete	ok
+58.0	anonymous	D01 contract after undelete	live
+58.0	anonymous	D02 contract status	Activated/Activated
+58.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	anonymous	D02 contract	live
+58.0	anonymous	D02 account	live
+58.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	anonymous	D03 contract status	Activated/Activated
+58.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	anonymous	D03 contract	live
+58.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+58.0	anonymous	D04 contract status	Draft/Draft
+58.0	anonymous	D04 delete	ok
+58.0	anonymous	D04 contract	deleted
+58.0	anonymous	D05 contract status	In Approval Process/InApproval
+58.0	anonymous	D05 delete	ok
+58.0	anonymous	D05 contract	deleted
+58.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	anonymous	D06 draft	live
+58.0	anonymous	D06 activated	live
+58.0	anonymous	D07 delete	ok
+58.0	anonymous	D07 opportunity	deleted
+58.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+58.0	anonymous	D08 opportunity	live
+58.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	anonymous	D09 case	live
+58.0	anonymous	D09 account	live
+58.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	anonymous	D10 case	live
+58.0	anonymous	D11 delete	ok
+58.0	anonymous	D11 contact	deleted
+58.0	anonymous	D12 case account	account
+58.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	anonymous	D12 contact	live
+58.0	anonymous	D12 case	live
+58.0	anonymous	D13 delete	ok
+58.0	anonymous	D13 order	deleted
+58.0	anonymous	D14 delete	ok
+58.0	anonymous	D14 contract	deleted
+58.0	anonymous	D14 order	deleted
+58.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	anonymous	D15 opportunity	live
+58.0	anonymous	D15 contact	live
+58.0	anonymous	D15 contract	live
+58.0	anonymous	D16 delete	ok
+58.0	anonymous	D16 opportunity	deleted
+58.0	anonymous	D16 contact	deleted
+58.0	anonymous	D16 contract	deleted
+58.0	anonymous	D17 delete draft contract	ok
+58.0	anonymous	D17 delete activated contract	ok
+58.0	istest	D01 contract status	Draft/Draft
+58.0	istest	D01 delete	ok
+58.0	istest	D01 contract	deleted
+58.0	istest	D01 account	deleted
+58.0	istest	D01 undelete	ok
+58.0	istest	D01 contract after undelete	live
+58.0	istest	D02 contract status	Activated/Activated
+58.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	istest	D02 contract	live
+58.0	istest	D02 account	live
+58.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	istest	D03 contract status	Activated/Activated
+58.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	istest	D03 contract	live
+58.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+58.0	istest	D04 contract status	Draft/Draft
+58.0	istest	D04 delete	ok
+58.0	istest	D04 contract	deleted
+58.0	istest	D05 contract status	In Approval Process/InApproval
+58.0	istest	D05 delete	ok
+58.0	istest	D05 contract	deleted
+58.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	istest	D06 draft	live
+58.0	istest	D06 activated	live
+58.0	istest	D07 delete	ok
+58.0	istest	D07 opportunity	deleted
+58.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+58.0	istest	D08 opportunity	live
+58.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	istest	D09 case	live
+58.0	istest	D09 account	live
+58.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	istest	D10 case	live
+58.0	istest	D11 delete	ok
+58.0	istest	D11 contact	deleted
+58.0	istest	D12 case account	account
+58.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+58.0	istest	D12 contact	live
+58.0	istest	D12 case	live
+58.0	istest	D13 delete	ok
+58.0	istest	D13 order	deleted
+58.0	istest	D14 delete	ok
+58.0	istest	D14 contract	deleted
+58.0	istest	D14 order	deleted
+58.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+58.0	istest	D15 opportunity	live
+58.0	istest	D15 contact	live
+58.0	istest	D15 contract	live
+58.0	istest	D16 delete	ok
+58.0	istest	D16 opportunity	deleted
+58.0	istest	D16 contact	deleted
+58.0	istest	D16 contract	deleted
+58.0	istest	D17 delete draft contract	ok
+58.0	istest	D17 delete activated contract	ok
+59.0	anonymous	D01 contract status	Draft/Draft
+59.0	anonymous	D01 delete	ok
+59.0	anonymous	D01 contract	deleted
+59.0	anonymous	D01 account	deleted
+59.0	anonymous	D01 undelete	ok
+59.0	anonymous	D01 contract after undelete	live
+59.0	anonymous	D02 contract status	Activated/Activated
+59.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	anonymous	D02 contract	live
+59.0	anonymous	D02 account	live
+59.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	anonymous	D03 contract status	Activated/Activated
+59.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	anonymous	D03 contract	live
+59.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+59.0	anonymous	D04 contract status	Draft/Draft
+59.0	anonymous	D04 delete	ok
+59.0	anonymous	D04 contract	deleted
+59.0	anonymous	D05 contract status	In Approval Process/InApproval
+59.0	anonymous	D05 delete	ok
+59.0	anonymous	D05 contract	deleted
+59.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	anonymous	D06 draft	live
+59.0	anonymous	D06 activated	live
+59.0	anonymous	D07 delete	ok
+59.0	anonymous	D07 opportunity	deleted
+59.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+59.0	anonymous	D08 opportunity	live
+59.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	anonymous	D09 case	live
+59.0	anonymous	D09 account	live
+59.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	anonymous	D10 case	live
+59.0	anonymous	D11 delete	ok
+59.0	anonymous	D11 contact	deleted
+59.0	anonymous	D12 case account	account
+59.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	anonymous	D12 contact	live
+59.0	anonymous	D12 case	live
+59.0	anonymous	D13 delete	ok
+59.0	anonymous	D13 order	deleted
+59.0	anonymous	D14 delete	ok
+59.0	anonymous	D14 contract	deleted
+59.0	anonymous	D14 order	deleted
+59.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	anonymous	D15 opportunity	live
+59.0	anonymous	D15 contact	live
+59.0	anonymous	D15 contract	live
+59.0	anonymous	D16 delete	ok
+59.0	anonymous	D16 opportunity	deleted
+59.0	anonymous	D16 contact	deleted
+59.0	anonymous	D16 contract	deleted
+59.0	anonymous	D17 delete draft contract	ok
+59.0	anonymous	D17 delete activated contract	ok
+59.0	istest	D01 contract status	Draft/Draft
+59.0	istest	D01 delete	ok
+59.0	istest	D01 contract	deleted
+59.0	istest	D01 account	deleted
+59.0	istest	D01 undelete	ok
+59.0	istest	D01 contract after undelete	live
+59.0	istest	D02 contract status	Activated/Activated
+59.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	istest	D02 contract	live
+59.0	istest	D02 account	live
+59.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	istest	D03 contract status	Activated/Activated
+59.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	istest	D03 contract	live
+59.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+59.0	istest	D04 contract status	Draft/Draft
+59.0	istest	D04 delete	ok
+59.0	istest	D04 contract	deleted
+59.0	istest	D05 contract status	In Approval Process/InApproval
+59.0	istest	D05 delete	ok
+59.0	istest	D05 contract	deleted
+59.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	istest	D06 draft	live
+59.0	istest	D06 activated	live
+59.0	istest	D07 delete	ok
+59.0	istest	D07 opportunity	deleted
+59.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+59.0	istest	D08 opportunity	live
+59.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	istest	D09 case	live
+59.0	istest	D09 account	live
+59.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	istest	D10 case	live
+59.0	istest	D11 delete	ok
+59.0	istest	D11 contact	deleted
+59.0	istest	D12 case account	account
+59.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+59.0	istest	D12 contact	live
+59.0	istest	D12 case	live
+59.0	istest	D13 delete	ok
+59.0	istest	D13 order	deleted
+59.0	istest	D14 delete	ok
+59.0	istest	D14 contract	deleted
+59.0	istest	D14 order	deleted
+59.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+59.0	istest	D15 opportunity	live
+59.0	istest	D15 contact	live
+59.0	istest	D15 contract	live
+59.0	istest	D16 delete	ok
+59.0	istest	D16 opportunity	deleted
+59.0	istest	D16 contact	deleted
+59.0	istest	D16 contract	deleted
+59.0	istest	D17 delete draft contract	ok
+59.0	istest	D17 delete activated contract	ok
+60.0	anonymous	D01 contract status	Draft/Draft
+60.0	anonymous	D01 delete	ok
+60.0	anonymous	D01 contract	deleted
+60.0	anonymous	D01 account	deleted
+60.0	anonymous	D01 undelete	ok
+60.0	anonymous	D01 contract after undelete	live
+60.0	anonymous	D02 contract status	Activated/Activated
+60.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	anonymous	D02 contract	live
+60.0	anonymous	D02 account	live
+60.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	anonymous	D03 contract status	Activated/Activated
+60.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	anonymous	D03 contract	live
+60.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+60.0	anonymous	D04 contract status	Draft/Draft
+60.0	anonymous	D04 delete	ok
+60.0	anonymous	D04 contract	deleted
+60.0	anonymous	D05 contract status	In Approval Process/InApproval
+60.0	anonymous	D05 delete	ok
+60.0	anonymous	D05 contract	deleted
+60.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	anonymous	D06 draft	live
+60.0	anonymous	D06 activated	live
+60.0	anonymous	D07 delete	ok
+60.0	anonymous	D07 opportunity	deleted
+60.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+60.0	anonymous	D08 opportunity	live
+60.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	anonymous	D09 case	live
+60.0	anonymous	D09 account	live
+60.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	anonymous	D10 case	live
+60.0	anonymous	D11 delete	ok
+60.0	anonymous	D11 contact	deleted
+60.0	anonymous	D12 case account	account
+60.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	anonymous	D12 contact	live
+60.0	anonymous	D12 case	live
+60.0	anonymous	D13 delete	ok
+60.0	anonymous	D13 order	deleted
+60.0	anonymous	D14 delete	ok
+60.0	anonymous	D14 contract	deleted
+60.0	anonymous	D14 order	deleted
+60.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	anonymous	D15 opportunity	live
+60.0	anonymous	D15 contact	live
+60.0	anonymous	D15 contract	live
+60.0	anonymous	D16 delete	ok
+60.0	anonymous	D16 opportunity	deleted
+60.0	anonymous	D16 contact	deleted
+60.0	anonymous	D16 contract	deleted
+60.0	anonymous	D17 delete draft contract	ok
+60.0	anonymous	D17 delete activated contract	ok
+60.0	istest	D01 contract status	Draft/Draft
+60.0	istest	D01 delete	ok
+60.0	istest	D01 contract	deleted
+60.0	istest	D01 account	deleted
+60.0	istest	D01 undelete	ok
+60.0	istest	D01 contract after undelete	live
+60.0	istest	D02 contract status	Activated/Activated
+60.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	istest	D02 contract	live
+60.0	istest	D02 account	live
+60.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	istest	D03 contract status	Activated/Activated
+60.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	istest	D03 contract	live
+60.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+60.0	istest	D04 contract status	Draft/Draft
+60.0	istest	D04 delete	ok
+60.0	istest	D04 contract	deleted
+60.0	istest	D05 contract status	In Approval Process/InApproval
+60.0	istest	D05 delete	ok
+60.0	istest	D05 contract	deleted
+60.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	istest	D06 draft	live
+60.0	istest	D06 activated	live
+60.0	istest	D07 delete	ok
+60.0	istest	D07 opportunity	deleted
+60.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+60.0	istest	D08 opportunity	live
+60.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	istest	D09 case	live
+60.0	istest	D09 account	live
+60.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	istest	D10 case	live
+60.0	istest	D11 delete	ok
+60.0	istest	D11 contact	deleted
+60.0	istest	D12 case account	account
+60.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+60.0	istest	D12 contact	live
+60.0	istest	D12 case	live
+60.0	istest	D13 delete	ok
+60.0	istest	D13 order	deleted
+60.0	istest	D14 delete	ok
+60.0	istest	D14 contract	deleted
+60.0	istest	D14 order	deleted
+60.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+60.0	istest	D15 opportunity	live
+60.0	istest	D15 contact	live
+60.0	istest	D15 contract	live
+60.0	istest	D16 delete	ok
+60.0	istest	D16 opportunity	deleted
+60.0	istest	D16 contact	deleted
+60.0	istest	D16 contract	deleted
+60.0	istest	D17 delete draft contract	ok
+60.0	istest	D17 delete activated contract	ok
+61.0	anonymous	D01 contract status	Draft/Draft
+61.0	anonymous	D01 delete	ok
+61.0	anonymous	D01 contract	deleted
+61.0	anonymous	D01 account	deleted
+61.0	anonymous	D01 undelete	ok
+61.0	anonymous	D01 contract after undelete	live
+61.0	anonymous	D02 contract status	Activated/Activated
+61.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	anonymous	D02 contract	live
+61.0	anonymous	D02 account	live
+61.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	anonymous	D03 contract status	Activated/Activated
+61.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	anonymous	D03 contract	live
+61.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+61.0	anonymous	D04 contract status	Draft/Draft
+61.0	anonymous	D04 delete	ok
+61.0	anonymous	D04 contract	deleted
+61.0	anonymous	D05 contract status	In Approval Process/InApproval
+61.0	anonymous	D05 delete	ok
+61.0	anonymous	D05 contract	deleted
+61.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	anonymous	D06 draft	live
+61.0	anonymous	D06 activated	live
+61.0	anonymous	D07 delete	ok
+61.0	anonymous	D07 opportunity	deleted
+61.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+61.0	anonymous	D08 opportunity	live
+61.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	anonymous	D09 case	live
+61.0	anonymous	D09 account	live
+61.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	anonymous	D10 case	live
+61.0	anonymous	D11 delete	ok
+61.0	anonymous	D11 contact	deleted
+61.0	anonymous	D12 case account	account
+61.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	anonymous	D12 contact	live
+61.0	anonymous	D12 case	live
+61.0	anonymous	D13 delete	ok
+61.0	anonymous	D13 order	deleted
+61.0	anonymous	D14 delete	ok
+61.0	anonymous	D14 contract	deleted
+61.0	anonymous	D14 order	deleted
+61.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	anonymous	D15 opportunity	live
+61.0	anonymous	D15 contact	live
+61.0	anonymous	D15 contract	live
+61.0	anonymous	D16 delete	ok
+61.0	anonymous	D16 opportunity	deleted
+61.0	anonymous	D16 contact	deleted
+61.0	anonymous	D16 contract	deleted
+61.0	anonymous	D17 delete draft contract	ok
+61.0	anonymous	D17 delete activated contract	ok
+61.0	istest	D01 contract status	Draft/Draft
+61.0	istest	D01 delete	ok
+61.0	istest	D01 contract	deleted
+61.0	istest	D01 account	deleted
+61.0	istest	D01 undelete	ok
+61.0	istest	D01 contract after undelete	live
+61.0	istest	D02 contract status	Activated/Activated
+61.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	istest	D02 contract	live
+61.0	istest	D02 account	live
+61.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	istest	D03 contract status	Activated/Activated
+61.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	istest	D03 contract	live
+61.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+61.0	istest	D04 contract status	Draft/Draft
+61.0	istest	D04 delete	ok
+61.0	istest	D04 contract	deleted
+61.0	istest	D05 contract status	In Approval Process/InApproval
+61.0	istest	D05 delete	ok
+61.0	istest	D05 contract	deleted
+61.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	istest	D06 draft	live
+61.0	istest	D06 activated	live
+61.0	istest	D07 delete	ok
+61.0	istest	D07 opportunity	deleted
+61.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+61.0	istest	D08 opportunity	live
+61.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	istest	D09 case	live
+61.0	istest	D09 account	live
+61.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	istest	D10 case	live
+61.0	istest	D11 delete	ok
+61.0	istest	D11 contact	deleted
+61.0	istest	D12 case account	account
+61.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+61.0	istest	D12 contact	live
+61.0	istest	D12 case	live
+61.0	istest	D13 delete	ok
+61.0	istest	D13 order	deleted
+61.0	istest	D14 delete	ok
+61.0	istest	D14 contract	deleted
+61.0	istest	D14 order	deleted
+61.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+61.0	istest	D15 opportunity	live
+61.0	istest	D15 contact	live
+61.0	istest	D15 contract	live
+61.0	istest	D16 delete	ok
+61.0	istest	D16 opportunity	deleted
+61.0	istest	D16 contact	deleted
+61.0	istest	D16 contract	deleted
+61.0	istest	D17 delete draft contract	ok
+61.0	istest	D17 delete activated contract	ok
+63.0	anonymous	D01 contract status	Draft/Draft
+63.0	anonymous	D01 delete	ok
+63.0	anonymous	D01 contract	deleted
+63.0	anonymous	D01 account	deleted
+63.0	anonymous	D01 undelete	ok
+63.0	anonymous	D01 contract after undelete	live
+63.0	anonymous	D02 contract status	Activated/Activated
+63.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	anonymous	D02 contract	live
+63.0	anonymous	D02 account	live
+63.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	anonymous	D03 contract status	Activated/Activated
+63.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	anonymous	D03 contract	live
+63.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+63.0	anonymous	D04 contract status	Draft/Draft
+63.0	anonymous	D04 delete	ok
+63.0	anonymous	D04 contract	deleted
+63.0	anonymous	D05 contract status	In Approval Process/InApproval
+63.0	anonymous	D05 delete	ok
+63.0	anonymous	D05 contract	deleted
+63.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	anonymous	D06 draft	live
+63.0	anonymous	D06 activated	live
+63.0	anonymous	D07 delete	ok
+63.0	anonymous	D07 opportunity	deleted
+63.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+63.0	anonymous	D08 opportunity	live
+63.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	anonymous	D09 case	live
+63.0	anonymous	D09 account	live
+63.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	anonymous	D10 case	live
+63.0	anonymous	D11 delete	ok
+63.0	anonymous	D11 contact	deleted
+63.0	anonymous	D12 case account	account
+63.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	anonymous	D12 contact	live
+63.0	anonymous	D12 case	live
+63.0	anonymous	D13 delete	ok
+63.0	anonymous	D13 order	deleted
+63.0	anonymous	D14 delete	ok
+63.0	anonymous	D14 contract	deleted
+63.0	anonymous	D14 order	deleted
+63.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	anonymous	D15 opportunity	live
+63.0	anonymous	D15 contact	live
+63.0	anonymous	D15 contract	live
+63.0	anonymous	D16 delete	ok
+63.0	anonymous	D16 opportunity	deleted
+63.0	anonymous	D16 contact	deleted
+63.0	anonymous	D16 contract	deleted
+63.0	anonymous	D17 delete draft contract	ok
+63.0	anonymous	D17 delete activated contract	ok
+63.0	istest	D01 contract status	Draft/Draft
+63.0	istest	D01 delete	ok
+63.0	istest	D01 contract	deleted
+63.0	istest	D01 account	deleted
+63.0	istest	D01 undelete	ok
+63.0	istest	D01 contract after undelete	live
+63.0	istest	D02 contract status	Activated/Activated
+63.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	istest	D02 contract	live
+63.0	istest	D02 account	live
+63.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	istest	D03 contract status	Activated/Activated
+63.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	istest	D03 contract	live
+63.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+63.0	istest	D04 contract status	Draft/Draft
+63.0	istest	D04 delete	ok
+63.0	istest	D04 contract	deleted
+63.0	istest	D05 contract status	In Approval Process/InApproval
+63.0	istest	D05 delete	ok
+63.0	istest	D05 contract	deleted
+63.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	istest	D06 draft	live
+63.0	istest	D06 activated	live
+63.0	istest	D07 delete	ok
+63.0	istest	D07 opportunity	deleted
+63.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+63.0	istest	D08 opportunity	live
+63.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	istest	D09 case	live
+63.0	istest	D09 account	live
+63.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	istest	D10 case	live
+63.0	istest	D11 delete	ok
+63.0	istest	D11 contact	deleted
+63.0	istest	D12 case account	account
+63.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+63.0	istest	D12 contact	live
+63.0	istest	D12 case	live
+63.0	istest	D13 delete	ok
+63.0	istest	D13 order	deleted
+63.0	istest	D14 delete	ok
+63.0	istest	D14 contract	deleted
+63.0	istest	D14 order	deleted
+63.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+63.0	istest	D15 opportunity	live
+63.0	istest	D15 contact	live
+63.0	istest	D15 contract	live
+63.0	istest	D16 delete	ok
+63.0	istest	D16 opportunity	deleted
+63.0	istest	D16 contact	deleted
+63.0	istest	D16 contract	deleted
+63.0	istest	D17 delete draft contract	ok
+63.0	istest	D17 delete activated contract	ok
+64.0	anonymous	D01 contract status	Draft/Draft
+64.0	anonymous	D01 delete	ok
+64.0	anonymous	D01 contract	deleted
+64.0	anonymous	D01 account	deleted
+64.0	anonymous	D01 undelete	ok
+64.0	anonymous	D01 contract after undelete	live
+64.0	anonymous	D02 contract status	Activated/Activated
+64.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	anonymous	D02 contract	live
+64.0	anonymous	D02 account	live
+64.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	anonymous	D03 contract status	Activated/Activated
+64.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	anonymous	D03 contract	live
+64.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+64.0	anonymous	D04 contract status	Draft/Draft
+64.0	anonymous	D04 delete	ok
+64.0	anonymous	D04 contract	deleted
+64.0	anonymous	D05 contract status	In Approval Process/InApproval
+64.0	anonymous	D05 delete	ok
+64.0	anonymous	D05 contract	deleted
+64.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	anonymous	D06 draft	live
+64.0	anonymous	D06 activated	live
+64.0	anonymous	D07 delete	ok
+64.0	anonymous	D07 opportunity	deleted
+64.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+64.0	anonymous	D08 opportunity	live
+64.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	anonymous	D09 case	live
+64.0	anonymous	D09 account	live
+64.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	anonymous	D10 case	live
+64.0	anonymous	D11 delete	ok
+64.0	anonymous	D11 contact	deleted
+64.0	anonymous	D12 case account	account
+64.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	anonymous	D12 contact	live
+64.0	anonymous	D12 case	live
+64.0	anonymous	D13 delete	ok
+64.0	anonymous	D13 order	deleted
+64.0	anonymous	D14 delete	ok
+64.0	anonymous	D14 contract	deleted
+64.0	anonymous	D14 order	deleted
+64.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	anonymous	D15 opportunity	live
+64.0	anonymous	D15 contact	live
+64.0	anonymous	D15 contract	live
+64.0	anonymous	D16 delete	ok
+64.0	anonymous	D16 opportunity	deleted
+64.0	anonymous	D16 contact	deleted
+64.0	anonymous	D16 contract	deleted
+64.0	anonymous	D17 delete draft contract	ok
+64.0	anonymous	D17 delete activated contract	ok
+64.0	istest	D01 contract status	Draft/Draft
+64.0	istest	D01 delete	ok
+64.0	istest	D01 contract	deleted
+64.0	istest	D01 account	deleted
+64.0	istest	D01 undelete	ok
+64.0	istest	D01 contract after undelete	live
+64.0	istest	D02 contract status	Activated/Activated
+64.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	istest	D02 contract	live
+64.0	istest	D02 account	live
+64.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	istest	D03 contract status	Activated/Activated
+64.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	istest	D03 contract	live
+64.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+64.0	istest	D04 contract status	Draft/Draft
+64.0	istest	D04 delete	ok
+64.0	istest	D04 contract	deleted
+64.0	istest	D05 contract status	In Approval Process/InApproval
+64.0	istest	D05 delete	ok
+64.0	istest	D05 contract	deleted
+64.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	istest	D06 draft	live
+64.0	istest	D06 activated	live
+64.0	istest	D07 delete	ok
+64.0	istest	D07 opportunity	deleted
+64.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+64.0	istest	D08 opportunity	live
+64.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	istest	D09 case	live
+64.0	istest	D09 account	live
+64.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	istest	D10 case	live
+64.0	istest	D11 delete	ok
+64.0	istest	D11 contact	deleted
+64.0	istest	D12 case account	account
+64.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+64.0	istest	D12 contact	live
+64.0	istest	D12 case	live
+64.0	istest	D13 delete	ok
+64.0	istest	D13 order	deleted
+64.0	istest	D14 delete	ok
+64.0	istest	D14 contract	deleted
+64.0	istest	D14 order	deleted
+64.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+64.0	istest	D15 opportunity	live
+64.0	istest	D15 contact	live
+64.0	istest	D15 contract	live
+64.0	istest	D16 delete	ok
+64.0	istest	D16 opportunity	deleted
+64.0	istest	D16 contact	deleted
+64.0	istest	D16 contract	deleted
+64.0	istest	D17 delete draft contract	ok
+64.0	istest	D17 delete activated contract	ok
+65.0	anonymous	D01 contract status	Draft/Draft
+65.0	anonymous	D01 delete	ok
+65.0	anonymous	D01 contract	deleted
+65.0	anonymous	D01 account	deleted
+65.0	anonymous	D01 undelete	ok
+65.0	anonymous	D01 contract after undelete	live
+65.0	anonymous	D02 contract status	Activated/Activated
+65.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	anonymous	D02 contract	live
+65.0	anonymous	D02 account	live
+65.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	anonymous	D03 contract status	Activated/Activated
+65.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	anonymous	D03 contract	live
+65.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+65.0	anonymous	D04 contract status	Draft/Draft
+65.0	anonymous	D04 delete	ok
+65.0	anonymous	D04 contract	deleted
+65.0	anonymous	D05 contract status	In Approval Process/InApproval
+65.0	anonymous	D05 delete	ok
+65.0	anonymous	D05 contract	deleted
+65.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	anonymous	D06 draft	live
+65.0	anonymous	D06 activated	live
+65.0	anonymous	D07 delete	ok
+65.0	anonymous	D07 opportunity	deleted
+65.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+65.0	anonymous	D08 opportunity	live
+65.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	anonymous	D09 case	live
+65.0	anonymous	D09 account	live
+65.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	anonymous	D10 case	live
+65.0	anonymous	D11 delete	ok
+65.0	anonymous	D11 contact	deleted
+65.0	anonymous	D12 case account	account
+65.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	anonymous	D12 contact	live
+65.0	anonymous	D12 case	live
+65.0	anonymous	D13 delete	ok
+65.0	anonymous	D13 order	deleted
+65.0	anonymous	D14 delete	ok
+65.0	anonymous	D14 contract	deleted
+65.0	anonymous	D14 order	deleted
+65.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	anonymous	D15 opportunity	live
+65.0	anonymous	D15 contact	live
+65.0	anonymous	D15 contract	live
+65.0	anonymous	D16 delete	ok
+65.0	anonymous	D16 opportunity	deleted
+65.0	anonymous	D16 contact	deleted
+65.0	anonymous	D16 contract	deleted
+65.0	anonymous	D17 delete draft contract	ok
+65.0	anonymous	D17 delete activated contract	ok
+65.0	istest	D01 contract status	Draft/Draft
+65.0	istest	D01 delete	ok
+65.0	istest	D01 contract	deleted
+65.0	istest	D01 account	deleted
+65.0	istest	D01 undelete	ok
+65.0	istest	D01 contract after undelete	live
+65.0	istest	D02 contract status	Activated/Activated
+65.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	istest	D02 contract	live
+65.0	istest	D02 account	live
+65.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	istest	D03 contract status	Activated/Activated
+65.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	istest	D03 contract	live
+65.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+65.0	istest	D04 contract status	Draft/Draft
+65.0	istest	D04 delete	ok
+65.0	istest	D04 contract	deleted
+65.0	istest	D05 contract status	In Approval Process/InApproval
+65.0	istest	D05 delete	ok
+65.0	istest	D05 contract	deleted
+65.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	istest	D06 draft	live
+65.0	istest	D06 activated	live
+65.0	istest	D07 delete	ok
+65.0	istest	D07 opportunity	deleted
+65.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+65.0	istest	D08 opportunity	live
+65.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	istest	D09 case	live
+65.0	istest	D09 account	live
+65.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	istest	D10 case	live
+65.0	istest	D11 delete	ok
+65.0	istest	D11 contact	deleted
+65.0	istest	D12 case account	account
+65.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+65.0	istest	D12 contact	live
+65.0	istest	D12 case	live
+65.0	istest	D13 delete	ok
+65.0	istest	D13 order	deleted
+65.0	istest	D14 delete	ok
+65.0	istest	D14 contract	deleted
+65.0	istest	D14 order	deleted
+65.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+65.0	istest	D15 opportunity	live
+65.0	istest	D15 contact	live
+65.0	istest	D15 contract	live
+65.0	istest	D16 delete	ok
+65.0	istest	D16 opportunity	deleted
+65.0	istest	D16 contact	deleted
+65.0	istest	D16 contract	deleted
+65.0	istest	D17 delete draft contract	ok
+65.0	istest	D17 delete activated contract	ok
+66.0	anonymous	D01 contract status	Draft/Draft
+66.0	anonymous	D01 delete	ok
+66.0	anonymous	D01 contract	deleted
+66.0	anonymous	D01 account	deleted
+66.0	anonymous	D01 undelete	ok
+66.0	anonymous	D01 contract after undelete	live
+66.0	anonymous	D02 contract status	Activated/Activated
+66.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	anonymous	D02 contract	live
+66.0	anonymous	D02 account	live
+66.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	anonymous	D03 contract status	Activated/Activated
+66.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	anonymous	D03 contract	live
+66.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+66.0	anonymous	D04 contract status	Draft/Draft
+66.0	anonymous	D04 delete	ok
+66.0	anonymous	D04 contract	deleted
+66.0	anonymous	D05 contract status	In Approval Process/InApproval
+66.0	anonymous	D05 delete	ok
+66.0	anonymous	D05 contract	deleted
+66.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	anonymous	D06 draft	live
+66.0	anonymous	D06 activated	live
+66.0	anonymous	D07 delete	ok
+66.0	anonymous	D07 opportunity	deleted
+66.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+66.0	anonymous	D08 opportunity	live
+66.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	anonymous	D09 case	live
+66.0	anonymous	D09 account	live
+66.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	anonymous	D10 case	live
+66.0	anonymous	D11 delete	ok
+66.0	anonymous	D11 contact	deleted
+66.0	anonymous	D12 case account	account
+66.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	anonymous	D12 contact	live
+66.0	anonymous	D12 case	live
+66.0	anonymous	D13 delete	ok
+66.0	anonymous	D13 order	deleted
+66.0	anonymous	D14 delete	ok
+66.0	anonymous	D14 contract	deleted
+66.0	anonymous	D14 order	deleted
+66.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	anonymous	D15 opportunity	live
+66.0	anonymous	D15 contact	live
+66.0	anonymous	D15 contract	live
+66.0	anonymous	D16 delete	ok
+66.0	anonymous	D16 opportunity	deleted
+66.0	anonymous	D16 contact	deleted
+66.0	anonymous	D16 contract	deleted
+66.0	anonymous	D17 delete draft contract	ok
+66.0	anonymous	D17 delete activated contract	ok
+66.0	istest	D01 contract status	Draft/Draft
+66.0	istest	D01 delete	ok
+66.0	istest	D01 contract	deleted
+66.0	istest	D01 account	deleted
+66.0	istest	D01 undelete	ok
+66.0	istest	D01 contract after undelete	live
+66.0	istest	D02 contract status	Activated/Activated
+66.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	istest	D02 contract	live
+66.0	istest	D02 account	live
+66.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	istest	D03 contract status	Activated/Activated
+66.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	istest	D03 contract	live
+66.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+66.0	istest	D04 contract status	Draft/Draft
+66.0	istest	D04 delete	ok
+66.0	istest	D04 contract	deleted
+66.0	istest	D05 contract status	In Approval Process/InApproval
+66.0	istest	D05 delete	ok
+66.0	istest	D05 contract	deleted
+66.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	istest	D06 draft	live
+66.0	istest	D06 activated	live
+66.0	istest	D07 delete	ok
+66.0	istest	D07 opportunity	deleted
+66.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+66.0	istest	D08 opportunity	live
+66.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	istest	D09 case	live
+66.0	istest	D09 account	live
+66.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	istest	D10 case	live
+66.0	istest	D11 delete	ok
+66.0	istest	D11 contact	deleted
+66.0	istest	D12 case account	account
+66.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+66.0	istest	D12 contact	live
+66.0	istest	D12 case	live
+66.0	istest	D13 delete	ok
+66.0	istest	D13 order	deleted
+66.0	istest	D14 delete	ok
+66.0	istest	D14 contract	deleted
+66.0	istest	D14 order	deleted
+66.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+66.0	istest	D15 opportunity	live
+66.0	istest	D15 contact	live
+66.0	istest	D15 contract	live
+66.0	istest	D16 delete	ok
+66.0	istest	D16 opportunity	deleted
+66.0	istest	D16 contact	deleted
+66.0	istest	D16 contract	deleted
+66.0	istest	D17 delete draft contract	ok
+66.0	istest	D17 delete activated contract	ok
+68.0	anonymous	D01 contract status	Draft/Draft
+68.0	anonymous	D01 delete	ok
+68.0	anonymous	D01 contract	deleted
+68.0	anonymous	D01 account	deleted
+68.0	anonymous	D01 undelete	ok
+68.0	anonymous	D01 contract after undelete	live
+68.0	anonymous	D02 contract status	Activated/Activated
+68.0	anonymous	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	anonymous	D02 contract	live
+68.0	anonymous	D02 account	live
+68.0	anonymous	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	anonymous	D03 contract status	Activated/Activated
+68.0	anonymous	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	anonymous	D03 contract	live
+68.0	anonymous	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+68.0	anonymous	D04 contract status	Draft/Draft
+68.0	anonymous	D04 delete	ok
+68.0	anonymous	D04 contract	deleted
+68.0	anonymous	D05 contract status	In Approval Process/InApproval
+68.0	anonymous	D05 delete	ok
+68.0	anonymous	D05 contract	deleted
+68.0	anonymous	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	anonymous	D06 draft	live
+68.0	anonymous	D06 activated	live
+68.0	anonymous	D07 delete	ok
+68.0	anonymous	D07 opportunity	deleted
+68.0	anonymous	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+68.0	anonymous	D08 opportunity	live
+68.0	anonymous	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	anonymous	D09 case	live
+68.0	anonymous	D09 account	live
+68.0	anonymous	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	anonymous	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	anonymous	D10 case	live
+68.0	anonymous	D11 delete	ok
+68.0	anonymous	D11 contact	deleted
+68.0	anonymous	D12 case account	account
+68.0	anonymous	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	anonymous	D12 contact	live
+68.0	anonymous	D12 case	live
+68.0	anonymous	D13 delete	ok
+68.0	anonymous	D13 order	deleted
+68.0	anonymous	D14 delete	ok
+68.0	anonymous	D14 contract	deleted
+68.0	anonymous	D14 order	deleted
+68.0	anonymous	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	anonymous	D15 opportunity	live
+68.0	anonymous	D15 contact	live
+68.0	anonymous	D15 contract	live
+68.0	anonymous	D16 delete	ok
+68.0	anonymous	D16 opportunity	deleted
+68.0	anonymous	D16 contact	deleted
+68.0	anonymous	D16 contract	deleted
+68.0	anonymous	D17 delete draft contract	ok
+68.0	anonymous	D17 delete activated contract	ok
+68.0	istest	D01 contract status	Draft/Draft
+68.0	istest	D01 delete	ok
+68.0	istest	D01 contract	deleted
+68.0	istest	D01 account	deleted
+68.0	istest	D01 undelete	ok
+68.0	istest	D01 contract after undelete	live
+68.0	istest	D02 contract status	Activated/Activated
+68.0	istest	D02 delete	DmlException DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	istest	D02 contract	live
+68.0	istest	D02 account	live
+68.0	istest	D02 partial	result DELETE_FAILED () Your attempt to delete LP D02 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	istest	D03 contract status	Activated/Activated
+68.0	istest	D03 delete	DmlException DELETE_FAILED () Your attempt to delete LP D03 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	istest	D03 contract	live
+68.0	istest	D04 set Expired	DmlException INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST (Status) Status: bad value for restricted picklist field: Expired
+68.0	istest	D04 contract status	Draft/Draft
+68.0	istest	D04 delete	ok
+68.0	istest	D04 contract	deleted
+68.0	istest	D05 contract status	In Approval Process/InApproval
+68.0	istest	D05 delete	ok
+68.0	istest	D05 contract	deleted
+68.0	istest	D06 delete	DmlException DELETE_FAILED () Your attempt to delete LP D06 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	istest	D06 draft	live
+68.0	istest	D06 activated	live
+68.0	istest	D07 delete	ok
+68.0	istest	D07 opportunity	deleted
+68.0	istest	D08 delete	DmlException DELETE_FAILED () Your attempt to delete LP D08 could not be completed because some opportunities in that account were closed won. The opportunities that could not be deleted are shown below.: LP W
+68.0	istest	D08 opportunity	live
+68.0	istest	D09 delete	DmlException DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	istest	D09 case	live
+68.0	istest	D09 account	live
+68.0	istest	D09 partial	result DELETE_FAILED () Your attempt to delete LP D09 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	istest	D10 delete	DmlException DELETE_FAILED () Your attempt to delete LP D10 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	istest	D10 case	live
+68.0	istest	D11 delete	ok
+68.0	istest	D11 contact	deleted
+68.0	istest	D12 case account	account
+68.0	istest	D12 delete	DmlException DELETE_FAILED () Your attempt to delete LP D12 could not be completed because it is associated with the following cases.: <caseNumber>
+68.0	istest	D12 contact	live
+68.0	istest	D12 case	live
+68.0	istest	D13 delete	ok
+68.0	istest	D13 order	deleted
+68.0	istest	D14 delete	ok
+68.0	istest	D14 contract	deleted
+68.0	istest	D14 order	deleted
+68.0	istest	D15 delete	DmlException DELETE_FAILED () Your attempt to delete LP D15 could not be completed because it is associated with the following active contracts.: <contractNumber>
+68.0	istest	D15 opportunity	live
+68.0	istest	D15 contact	live
+68.0	istest	D15 contract	live
+68.0	istest	D16 delete	ok
+68.0	istest	D16 opportunity	deleted
+68.0	istest	D16 contact	deleted
+68.0	istest	D16 contract	deleted
+68.0	istest	D17 delete draft contract	ok
+68.0	istest	D17 delete activated contract	ok

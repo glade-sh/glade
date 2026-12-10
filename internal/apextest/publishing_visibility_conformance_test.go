@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"strconv"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -48,14 +49,22 @@ func TestPublishingVisibilityOrgConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 19 || fmt.Sprint(rows[0]) != "[api route id terminal line message]" {
+	if len(rows) != 1+19*6 || fmt.Sprint(rows[0]) != "[api route id terminal line message]" {
 		t.Fatalf("unexpected native table: %d rows", len(rows))
 	}
 	seen := make(map[string]bool)
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
+		for _, id := range []string{"null", "missing", "caught-null"} {
+			for _, route := range []string{"anonymous", "isTest"} {
+				seen[api+"/"+id+"/"+route] = false
+			}
+		}
+	}
 	for _, row := range rows[1:] {
 		api, route, id := row[0], row[1], row[2]
 		key := api + "/" + id + "/" + route
-		if seen[key] || row[3] != "COMPILE_ERROR" || row[4] != "12" || row[5] != "Type is not visible: KbManagement.PublishingService" {
+		if used, ok := seen[key]; !ok || used || row[3] != "COMPILE_ERROR" || row[4] != "12" || row[5] != "Type is not visible: KbManagement.PublishingService" {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[key] = true
@@ -69,6 +78,20 @@ func TestPublishingVisibilityOrgConformance(t *testing.T) {
 						source = candidate.Anonymous
 					case "isTest":
 						source = candidate.Named
+					}
+				}
+			}
+			if source == "" {
+				for _, candidate := range sources {
+					if candidate.API != "62.0" || candidate.ID != id {
+						continue
+					}
+					className = strings.TrimSuffix(candidate.ClassName, "62") + strings.TrimSuffix(api, ".0")
+					switch route {
+					case "anonymous":
+						source = candidate.Anonymous
+					case "isTest":
+						source = strings.ReplaceAll(candidate.Named, candidate.ClassName, className)
 					}
 				}
 			}

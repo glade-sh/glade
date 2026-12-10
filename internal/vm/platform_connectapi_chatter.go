@@ -45,6 +45,19 @@ func (vm *VM) connectAPIChatterPostFeedElement(args []Value) (Value, error) {
 	if len(args) < 2 || len(args) > 4 {
 		return Null, fmt.Errorf("ConnectApi.ChatterFeeds.postFeedElement expects 2-4 arguments")
 	}
+	if len(args) == 2 {
+		if value, handled, err := vm.postConnectAPIChatterFile(args[0], args[1]); handled {
+			return value, err
+		}
+		if value, handled, err := vm.postConnectAPIRecordFeed(args[0], args[1]); handled {
+			return value, err
+		}
+	}
+	if len(args) == 4 {
+		if value, handled, err := vm.postConnectAPIRecordFeedText(args[0], args[1], args[2], args[3]); handled {
+			return value, err
+		}
+	}
 	if feedItem, ok, err := vm.insertConnectAPIChatterFeedItem(args[1]); err != nil {
 		return Null, err
 	} else if ok {
@@ -64,12 +77,170 @@ func (vm *VM) connectAPIChatterPostFeedElement(args []Value) (Value, error) {
 	return result, nil
 }
 
+func (vm *VM) postConnectAPIChatterFile(community, input Value) (Value, bool, error) {
+	if !connectAPIInternalFeedCommunity(community) || !strings.EqualFold(input.Type, "ConnectApi.FeedItemInput") {
+		return Null, false, nil
+	}
+	capabilities, _ := objectFieldFold(input, "capabilities")
+	files, found := objectFieldFold(capabilities, "files")
+	if !found || files.Kind == ValueNull {
+		return Null, false, nil
+	}
+	subject, _ := objectFieldFold(input, "subjectId")
+	parentID := storage.ID(scalarText(subject))
+	if vm.connectAPIRecordFeedObject(string(parentID)) != "Account" {
+		return Null, false, nil
+	}
+	unsupported := newExceptionError("UnsupportedOperationException", "Local Chatter file posts require plain text and a single existing ContentDocument")
+	for name, capability := range capabilities.Fields {
+		if !strings.EqualFold(name, "files") && capability.Kind != ValueNull {
+			return Null, true, unsupported
+		}
+	}
+	for _, name := range []string{"attachment", "isBookmarkedByCurrentUser", "originalFeedElementId", "originalFeedItemId", "visibility"} {
+		if value, found := objectFieldFold(input, name); found && value.Kind != ValueNull {
+			return Null, true, unsupported
+		}
+	}
+	feedType, _ := objectFieldFold(input, "feedElementType")
+	if feedType.Kind != ValueNull && !enumValuesEqual(feedType, Value{Kind: ValueObject, Type: "ConnectApi.FeedElementType", Text: "FeedItem"}) {
+		return Null, true, unsupported
+	}
+	body, _ := objectFieldFold(input, "body")
+	segments, _ := objectFieldFold(body, "messageSegments")
+	for _, segment := range segments.List {
+		if !strings.EqualFold(segment.Type, "ConnectApi.TextSegmentInput") {
+			return Null, true, unsupported
+		}
+	}
+	bodyText := connectAPIChatterMessageBody(body)
+	items, _ := objectFieldFold(files, "items")
+	if strings.TrimSpace(bodyText) == "" || len(items.List) != 1 || !strings.EqualFold(items.List[0].Type, "ConnectApi.FileIdInput") {
+		return Null, true, unsupported
+	}
+	item := items.List[0]
+	operation, _ := objectFieldFold(item, "operationType")
+	if operation.Kind != ValueNull && !enumValuesEqual(operation, Value{Kind: ValueObject, Type: "ConnectApi.OperationType", Text: "Add"}) {
+		return Null, true, unsupported
+	}
+	id, _ := objectFieldFold(item, "id")
+	documentID := scalarText(id)
+	if !connectAPIWellFormedID(documentID) {
+		return Null, true, unsupported
+	}
+	if strings.HasPrefix(documentID, storage.StandardKeyPrefix("ContentVersion")) {
+		return Null, true, newExceptionError("ConnectApi.ConnectApiException", documentID+" value(s) does not refer to a content document.")
+	}
+	parentID, err := vm.connectAPIRecordFeedPostParent("Account", parentID)
+	if err != nil {
+		return Null, true, err
+	}
+	document, found := vm.findOrgRecord("ContentDocument", storage.ID(documentID))
+	if !found || !vm.ownsConnectAPIChatterDocument(document) {
+		return Null, true, newExceptionError("ConnectApi.NotFoundException", "Resource not found.")
+	}
+	version, found := vm.findOrgRecord("ContentVersion", storageIDFromValueOrString(document, "LatestPublishedVersionId"))
+	if !found || version.System.IsDeleted || version.System.HiddenFromSOQL ||
+		!storage.IDsEqual(document.ID, storageIDFromValueOrString(version, "ContentDocumentId")) {
+		return Null, true, newExceptionError("ConnectApi.NotFoundException", "Resource not found.")
+	}
+	post, err := vm.insertConnectAPIChatterFilePost(parentID, bodyText, version.ID)
+	if err != nil {
+		return Null, true, err
+	}
+	result := vm.connectAPIRecordFeedElement(parentID, post)
+	result.Fields["capabilities"] = connectAPIChatterFileCapabilities(document.ID, version)
+	return result, true, nil
+}
+
+func (vm *VM) ownsConnectAPIChatterDocument(document storage.Record) bool {
+	userID := vm.currentUserID()
+	if userID == "" {
+		userID = storage.DefaultUserID
+	}
+	return !document.System.IsDeleted && !document.System.HiddenFromSOQL &&
+		storage.IDsEqual(document.System.OwnerID, storage.ID(userID))
+}
+
+func (vm *VM) insertConnectAPIChatterFilePost(parentID storage.ID, body string, versionID storage.ID) (storage.Record, error) {
+	storage.EnsureStandardObject(vm.Org, "FeedItem")
+	storage.EnsureStandardObject(vm.Org, "FeedAttachment")
+	rollback := vm.beginDMLRollbackPoint(true, false)
+	defer vm.finishDMLRollbackPoint(rollback)
+	engine := vm.newDMLEngine(&Result{})
+	post := engine.Insert([]storage.Record{{Object: "FeedItem", Fields: map[string]storage.Value{
+		"ParentId":   storage.IDValue(parentID),
+		"Body":       storage.StringValue(body),
+		"Type":       storage.StringValue("ContentPost"),
+		"IsRichText": storage.BooleanValue(false),
+	}}})[0]
+	failure := post
+	if post.Success {
+		failure = engine.Insert([]storage.Record{{Object: "FeedAttachment", Fields: map[string]storage.Value{
+			"FeedEntityId": storage.IDValue(post.ID),
+			"Type":         storage.StringValue("Content"),
+			"RecordId":     storage.IDValue(versionID),
+		}}})[0]
+		if failure.Success {
+			return vm.Org.Objects["FeedItem"].Records[post.ID], nil
+		}
+	}
+	if err := vm.restoreDMLRollbackPoint(rollback); err != nil {
+		return storage.Record{}, err
+	}
+	return storage.Record{}, newExceptionError("DmlException", failure.Error)
+}
+
+func (vm *VM) connectAPIChatterStoredFileCapabilities(feedID storage.ID) (Value, bool) {
+	var versionID storage.ID
+	for _, attachment := range vm.Org.Objects["FeedAttachment"].Records {
+		if attachment.System.IsDeleted || attachment.System.HiddenFromSOQL ||
+			!storage.IDsEqual(feedID, storageIDFromValueOrString(attachment, "FeedEntityId")) {
+			continue
+		}
+		if versionID != "" || !storageStringValueEquals(attachment.Fields["Type"], "Content") {
+			return Null, false
+		}
+		versionID = storageIDFromValueOrString(attachment, "RecordId")
+		if versionID == "" {
+			return Null, false
+		}
+	}
+	version, found := vm.findOrgRecord("ContentVersion", versionID)
+	if !found || version.System.IsDeleted || version.System.HiddenFromSOQL {
+		return Null, false
+	}
+	document, found := vm.findOrgRecord("ContentDocument", storageIDFromValueOrString(version, "ContentDocumentId"))
+	if !found || !vm.ownsConnectAPIChatterDocument(document) {
+		return Null, false
+	}
+	return connectAPIChatterFileCapabilities(document.ID, version), true
+}
+
+func connectAPIChatterFileCapabilities(documentID storage.ID, version storage.Record) Value {
+	content := Object("ConnectApi.Content")
+	content.Fields["id"] = String(storage.ID18(string(documentID)))
+	content.Fields["versionId"] = String(storage.ID18(string(version.ID)))
+	content.Fields["title"] = String(recordFieldString(version, "Title"))
+	content.Fields["fileExtension"] = String(recordFieldString(version, "FileExtension"))
+	items := typedList("List<ConnectApi.Content>")
+	items.List = append(items.List, content)
+	files := Object("ConnectApi.FilesCapability")
+	files.Fields["items"] = items
+	capabilities := Object("ConnectApi.FeedElementCapabilities")
+	capabilities.Fields["files"] = files
+	return capabilities
+}
+
 func (vm *VM) connectAPIChatterPostCommentToFeedElement(args []Value) (Value, error) {
 	if len(args) != 3 && len(args) != 4 {
 		return Null, fmt.Errorf("ConnectApi.ChatterFeeds.postCommentToFeedElement expects 3-4 arguments")
 	}
 	feedElementID := strings.TrimSpace(scalarText(args[1]))
 	if feedElementID == "" {
+		if len(args) == 3 && args[2].Kind == ValueString && connectAPIInternalFeedCommunity(args[0]) {
+			return Null, newExceptionError("ConnectApi.ConnectApiException", "Parameter required: feedElementId")
+		}
 		return Null, newExceptionError("ConnectApi.ConnectApiException", "The feedElementId parameter must be non-empty.")
 	}
 	body, ok := connectAPIChatterCommentBodyInput(args[2])
@@ -88,13 +259,35 @@ func (vm *VM) connectAPIChatterPostCommentToFeedElement(args []Value) (Value, er
 		// A mention-only comment has no plain text but is still a valid Chatter body.
 		bodyText = " "
 	}
+	var recordFeed storage.Record
+	if len(args) == 3 && args[2].Kind == ValueString && connectAPIInternalFeedCommunity(args[0]) {
+		feed, handled, err := vm.connectAPIRecordFeedRecord(args[1])
+		if err != nil {
+			return Null, err
+		}
+		if handled {
+			recordFeed = feed
+			feedElementID = string(feed.ID)
+		}
+	}
 	if vm == nil || vm.Org == nil {
 		comment := Object("ConnectApi.Comment")
 		comment.Fields["id"] = String("0D7000000000001")
 		comment.Fields["body"] = connectAPIChatterOutputMessageBody(body)
 		return comment, nil
 	}
-	vm.ensureConnectAPIChatterParent(feedElementID)
+	if recordFeed.ID == "" {
+		if feed, known := vm.findOrgRecord("FeedItem", storage.ID(feedElementID)); known {
+			parentID := storage.ID(storageValueIDText(feed.Fields["ParentId"]))
+			if object := vm.connectAPIRecordFeedObject(string(parentID)); object != "" {
+				if err := vm.requireVisibleConnectAPIRecordFeedItem(object, parentID, feed); err != nil {
+					return Null, err
+				}
+			}
+		} else {
+			vm.ensureConnectAPIChatterParent(feedElementID)
+		}
+	}
 	storage.EnsureStandardObject(vm.Org, "FeedComment")
 	engine := vm.newDMLEngine(&Result{})
 	results := engine.Insert([]storage.Record{{
@@ -111,6 +304,9 @@ func (vm *VM) connectAPIChatterPostCommentToFeedElement(args []Value) (Value, er
 			message = results[0].Error
 		}
 		return Null, newExceptionError("DmlException", message)
+	}
+	if recordFeed.ID != "" {
+		return vm.connectAPIRecordFeedComment(results[0].ID, bodyText), nil
 	}
 	comment := Object("ConnectApi.Comment")
 	comment.Fields["id"] = String(string(results[0].ID))
@@ -170,31 +366,45 @@ func (vm *VM) insertConnectAPIChatterFeedItem(input Value) (storage.Record, bool
 		// A mention-only post has no plain text but is still a valid Chatter body.
 		bodyText = " "
 	}
-	vm.ensureConnectAPIChatterParent(parentID)
+	if object := vm.connectAPIRecordFeedObject(parentID); object != "" {
+		id, err := vm.connectAPIRecordFeedPostParent(object, storage.ID(parentID))
+		if err != nil {
+			return storage.Record{}, false, err
+		}
+		parentID = string(id)
+	} else {
+		vm.ensureConnectAPIChatterParent(parentID)
+	}
+	stored, err := vm.insertConnectAPIChatterTextPost(storage.ID(parentID), bodyText, nil)
+	return stored, err == nil, err
+}
+
+func (vm *VM) insertConnectAPIChatterTextPost(parentID storage.ID, bodyText string, segments []storage.FeedItemBodySegment) (storage.Record, error) {
 	storage.EnsureStandardObject(vm.Org, "FeedItem")
 	engine := vm.newDMLEngine(&Result{})
 	results := engine.Insert([]storage.Record{{
-		Object: "FeedItem",
+		Object:               "FeedItem",
+		FeedItemBodySegments: segments,
 		Fields: map[string]storage.Value{
-			"ParentId": storage.IDValue(storage.ID(parentID)),
+			"ParentId": storage.IDValue(parentID),
 			"Body":     storage.StringValue(bodyText),
 			"Type":     storage.StringValue("TextPost"),
 		},
 	}})
 	if len(results) != 1 {
-		return storage.Record{}, false, fmt.Errorf("ConnectApi.ChatterFeeds.postFeedElement failed to create FeedItem")
+		return storage.Record{}, fmt.Errorf("ConnectApi.ChatterFeeds.postFeedElement failed to create FeedItem")
 	}
 	if !results[0].Success {
 		if results[0].Error != "" {
-			return storage.Record{}, false, newExceptionError("DmlException", results[0].Error)
+			return storage.Record{}, newExceptionError("DmlException", results[0].Error)
 		}
-		return storage.Record{}, false, newExceptionError("DmlException", "ConnectApi.ChatterFeeds.postFeedElement failed to create FeedItem")
+		return storage.Record{}, newExceptionError("DmlException", "ConnectApi.ChatterFeeds.postFeedElement failed to create FeedItem")
 	}
 	stored, ok := vm.Org.Objects["FeedItem"].Records[results[0].ID]
 	if !ok {
 		stored = storage.Record{Object: "FeedItem", ID: results[0].ID}
 	}
-	return stored, true, nil
+	return stored, nil
 }
 
 func connectAPIChatterInvalidMention(body Value) bool {

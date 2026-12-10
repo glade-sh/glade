@@ -1,10 +1,8 @@
 package server
 
 import (
-	"bytes"
 	"encoding/csv"
 	"encoding/json"
-	"encoding/xml"
 	"fmt"
 	"net/http"
 	"net/http/httptest"
@@ -25,7 +23,8 @@ func TestToolingAnonymousDeclarationsNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 25 {
+	const expectedRows = 1 + (68-50+1)*2*3 // Header, APIs, routes, and invalid declarations.
+	if err != nil || len(rows) != expectedRows {
 		t.Fatalf("invalid native matrix (%d rows): %v", len(rows), err)
 	}
 	handler := newEmptyCompileResultsServer(t)
@@ -87,9 +86,9 @@ func TestToolingAnonymousLocalClassCallsBlockMethod(t *testing.T) {
 
 func toolingDeclarationResponse(t *testing.T, handler *Server, route, api string, source []byte) map[string]string {
 	t.Helper()
-	rec := httptest.NewRecorder()
 	switch route {
 	case "tooling-rest":
+		rec := httptest.NewRecorder()
 		query := url.Values{"anonymousBody": {string(source)}}
 		request := httptest.NewRequest(http.MethodGet, "/services/data/v"+api+"/tooling/executeAnonymous?"+query.Encode(), nil)
 		handler.ServeHTTP(rec, request)
@@ -103,16 +102,8 @@ func toolingDeclarationResponse(t *testing.T, handler *Server, route, api string
 		}
 		return fields
 	case "tooling-soap":
-		var escaped bytes.Buffer
-		if err := xml.EscapeText(&escaped, source); err != nil {
-			t.Fatal(err)
-		}
-		body := soapEnvelope("<apex:executeAnonymous><apex:String>" + escaped.String() + "</apex:String></apex:executeAnonymous>")
-		handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/local", strings.NewReader(body)))
-		if rec.Code != http.StatusOK {
-			t.Fatalf("SOAP status %d: %s", rec.Code, rec.Body.String())
-		}
-		return decodeSOAPResult(t, rec.Body.String())
+		rec := postNativeAnonymousSOAPAt(t, handler, "/services/Soap/s/"+api+"/local", string(source))
+		return decodeSOAPResult(t, rec.Body.String(), apexSOAPNamespace)
 	default:
 		t.Fatalf("unexpected native route %q", route)
 		return nil

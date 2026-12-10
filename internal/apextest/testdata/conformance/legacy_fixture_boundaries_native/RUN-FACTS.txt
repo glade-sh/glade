@@ -1,0 +1,1 @@
+2026-12-06. The two custom-setting methods ran at all added class APIs. The original unreachable statement was submitted at each added metadata API and rejected at the recorded line and column.

@@ -11,7 +11,7 @@ import (
 )
 
 func TestDefaultPermissionsV035NativeConformance(t *testing.T) {
-	runNativeObservationProject(t, "default_permissions_v035", "PermissionProbeTest", []string{"62.0", "67.0"}, 3)
+	runNativeObservationProject(t, "default_permissions_v035", "PermissionProbeTest", nativeAPIs50Through68(), 3)
 }
 
 // The chunk 11 replay observes the same administrator runAs payload at

@@ -8,13 +8,12 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// The API version of the DML source controls the ToIds check. Saved Apex
-// rejects lists from API 67 onward, including when called from anonymous
-// Apex. Direct anonymous DML accepts them through API 68.
-func (vm *VM) emailRecipientInsertFailures(records []storage.Record, allowFieldTruncation bool) []dml.Result {
+// Saved Apex checks ToIds in user mode. API 67 makes that mode the default,
+// including for saved async work. Direct anonymous DML accepts the list.
+func (vm *VM) emailRecipientInsertFailures(op, resolvedMode string, records []storage.Record, allowFieldTruncation, validateRecipientIDs bool) ([]dml.Result, error) {
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
-	if !known || (major != 67 && major != 68) || (vm.currentClass == "" && vm.currentMethod.ClassName == "" && !vm.currentTrigger && vm.testContext == nil) {
-		return nil
+	if !known || resolvedMode != "USER_MODE" || vm.inTopLevelAnonymousSource() {
+		return nil, nil
 	}
 	var failures []dml.Result
 	for i, record := range records {
@@ -25,6 +24,17 @@ func (vm *VM) emailRecipientInsertFailures(records []storage.Record, allowFieldT
 		if !present || recipients.Kind != storage.ValueList {
 			continue
 		}
+		// In an API 68 all-or-none insert, malformed recipient IDs surface
+		// before the list of per-row DML validation errors is returned.
+		if major == 68 && validateRecipientIDs {
+			for _, recipient := range recipients.List {
+				if recipient.Kind == storage.ValueString {
+					if _, err := vm.coerceStringToID(String(recipient.String)); err != nil {
+						return nil, err
+					}
+				}
+			}
+		}
 		if failures == nil {
 			failures = make([]dml.Result, len(records))
 			for j := range failures {
@@ -32,8 +42,9 @@ func (vm *VM) emailRecipientInsertFailures(records []storage.Record, allowFieldT
 			}
 		}
 		failures[i] = vm.emailRecipientInsertFailure(record, major, allowFieldTruncation)
+		failures[i].UpsertCreated = op == "upsert"
 	}
-	return failures
+	return failures, nil
 }
 
 func (vm *VM) emailRecipientInsertFailure(record storage.Record, api int, allowFieldTruncation bool) dml.Result {

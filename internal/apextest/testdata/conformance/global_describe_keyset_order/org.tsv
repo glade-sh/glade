@@ -1,0 +1,5 @@
+source_api	route	keyset_before	removed	account_present_after	live_keyset_after	fresh_keyset_after
+62.0	anonymous	zebrareview__c,alphareview__c,cfg__mdt	true	false	zebrareview__c,alphareview__c,cfg__mdt	zebrareview__c,alphareview__c,cfg__mdt
+62.0	isTest	zebrareview__c,alphareview__c,cfg__mdt	true	false	zebrareview__c,alphareview__c,cfg__mdt	zebrareview__c,alphareview__c,cfg__mdt
+67.0	anonymous	zebrareview__c,alphareview__c,cfg__mdt	true	false	zebrareview__c,alphareview__c,cfg__mdt	zebrareview__c,alphareview__c,cfg__mdt
+67.0	isTest	zebrareview__c,alphareview__c,cfg__mdt	true	false	zebrareview__c,alphareview__c,cfg__mdt	zebrareview__c,alphareview__c,cfg__mdt

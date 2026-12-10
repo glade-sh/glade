@@ -1,0 +1,8 @@
+Ledger 1602. Fresh Enterprise edition scratch org using its default administrator.
+Source fixture: project/force-app/main/default/classes/EnterpriseDescribeTest.cls.
+Deployed 19 copies with the API number appended to the class name. The apiVersion in each ApexClass metadata file matched the API column.
+Deployment command: sf project deploy start -d force-app --wait 12 --api-version 68.0
+Test command at each API: sf apex run test --class-names EnterpriseDescribeTest<major> --synchronous --result-format json --wait 10 --api-version <api>
+Both commands targeted the same temporary scratch org. The assertion transports the returned observation.
+The four fields are Schema.getAppDescribe('Sales'), Schema.getModuleDescribe(), Schema.getModuleDescribe('Sales'), and whether global describe contains Account.
+Each of the first three fields is ok or the caught Apex exception type. The final Boolean is the positive control.

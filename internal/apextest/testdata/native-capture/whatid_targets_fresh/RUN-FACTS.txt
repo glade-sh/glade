@@ -1,0 +1,61 @@
+Batch rows came from one fresh Developer scratch org before any metadata deployment.
+Each API ran the existing WhatId Execute Anonymous probe and the Task and Event REST
+Describe requests. The Batch label identifies this capture without retaining the org alias.
+
+Original capture
+
+Owned synthetic capture, 2026-11-08 UTC (v0.3.6): Task.WhatId and Event.WhatId targets, a further tiebreak.
+Three fresh one-day scratch orgs, each from a different campaign Dev Hub. Release: max API 68.0 in all three.
+ P: {"orgName":"gaps16 plain","edition":"Developer"}.
+ E: {"orgName":"gaps16 enterprise","edition":"Enterprise"}.
+ R: Developer, country US, en_US, feature EnableSetPasswordInApi, lightningExperienceSettings.enableS1DesktopEnabled=true.
+Nothing was deployed to P or E. R's rows were taken after the record_type_null_routes objects were deployed to it. Org IDs and instance names are not retained.
+Routes, each at API 62.0 and 67.0:
+ anonymous:    sf apex run --api-version <api> --file whatid_targets_tiebreak/project/anon.apex (sorted lists).
+ restDescribe: sf api request rest /services/data/v<api>/sobjects/<Task|Event>/describe, WhatId referenceTo (as returned).
+Findings:
+ P and R: 85 targets at 62.0 and 93 at 67.0, on both routes, Task and Event alike. The eight objects that differ
+ are absent from the 62.0 global describe. This agrees with whatid_targets_tiebreak orgs A and B and disagrees with
+ the plain_global_describe 62.0 isTest row (93), which stays as captured and stays the minority.
+ E: 27 at 62.0 and 33 at 67.0, a subset of the Developer lists; six of the eight objects at 67.0. Edition changes the list.
+Cleanup: all three orgs deleted (sf org delete scratch); ScratchOrgInfo Status recorded as Deleted.
+
+2026-12-02 recapture
+Added 238 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+P and E were freshly provisioned plain Developer and Enterprise scratch orgs. Each version used the retained anonymous program and the Task and Event REST describes at that version. R required a separate capture using the record-type project definition, recorded below.
+The Dev Hubs confirmed ScratchOrgInfo.Status = Deleted for both scratch orgs created for this recapture.
+Before the key inventories were captured, at API 50.0 the native anonymous counts were 940 in Developer and 621 in Enterprise. The probe names eight specific objects and measures the total. These observations cannot identify all objects responsible for a total-count difference. The replay checks the eight named objects, edition and complete activity target lists.
+
+The native globalCount probe reports the number of global describe keys. Its observation retains no list of names. This historical before-fix comparison shows Glade after applying the confirmed global8 membership for each edition.
+api	Developer_native	Developer_Glade	Enterprise_native	Enterprise_Glade
+50.0	940	1195	621	5507
+51.0	995	1197	623	5509
+52.0	1031	1198	633	5509
+53.0	1060	1199	654	5510
+54.0	1095	1218	667	5510
+55.0	1138	1231	682	5510
+56.0	1142	1231	686	5510
+57.0	1171	1236	692	5510
+58.0	1193	1239	701	5510
+59.0	1208	1244	710	5510
+60.0	1227	1246	717	5510
+61.0	1246	1251	729	5510
+62.0	1309	1291	768	5509
+63.0	1335	1371	784	5512
+64.0	1358	1378	798	5519
+65.0	1385	1388	822	5529
+66.0	1417	1391	836	5530
+67.0	1422	1391	840	5530
+68.0	1439	1408	847	5538
+
+2026-12-02 independent recapture
+Anonymous Apex used conformance/whatid_targets_tiebreak/project/anon.apex. REST rows retain the referenceTo order returned by the Task and Event field describes. P was the fresh Developer shape and E was the fresh Enterprise edition control. R used the same Developer org after deployment of the record-type control objects, the Lightning Experience setting and a successful API 50.0 SecuritySettings deployment requesting enableSetPasswordInApi. SecuritySettings retrieval omitted this deprecated preference, so its effective value could not be verified independently. The organization country was US and language and locale were en_US.
+The repeat matched the 238 existing P and E observations and added 119 R observations. R had six more global describe keys than P at every API. The rows identify the count and eight named objects. They do not identify the complete key set behind the globalCount discrepancy documented above. The scratch definition originally requested the R password feature at org creation. The staged setting is the qualification on this repeat. Both Dev Hubs confirmed deletion of the scratch orgs created for this run.
+Glade replayed all 114 Task and Event REST describe rows for P, E and the staged R control across APIs 50.0 through 68.0. Every ordered WhatId referenceTo list matched the native response.
+
+2026-12-02 R recapture
+A fresh Developer scratch org used the record_type_null_routes definition (US, en_US, EnableSetPasswordInApi and Lightning desktop). Deployed both custom objects, their Alpha and Beta record types, and the Admin profile before running the original anonymous probe and Task/Event REST describes. Added all 119 R observations at the 17 missing source versions.
+At every API 50.0 through 68.0, a separate Apex global-describe key inventory matched the seven-case probe count after deployment. Before deployment all 19 counts and global8 flags matched the earlier plain Developer rows. Each deployment-stage inventory difference consisted of the same six global keys: v35nort__c, v35nort__changeevent, v35nort__share, v35rt__c, v35rt__changeevent, v35rt__share.
+A fresh plain Enterprise scratch org supplied the complete anonymous global-describe key and canonical token inventories at the same 19 APIs. Each inventory matched the retained Enterprise count and all eight named membership checks. The historical full plain Developer key sets at 62.0 and 67.0 matched the pre-deployment Developer inventories exactly. The Dev Hubs confirmed ScratchOrgInfo.Status = Deleted for both scratch orgs used in this follow-up.
+global-keys.apex is the supplemental anonymous inventory probe. It emits numbered key-to-token chunks followed by the chunk count, map size and edition. global-key-digests.tsv records SHA-256 over the sorted lowercase keys, with a newline after each key. The runtime inventory stores the canonical token spelling and the inclusive source API interval for each consecutive run of observations.
+The two R runs had identical values for all 119 added observations. The run using the creation-time feature confirms the earlier staged result.

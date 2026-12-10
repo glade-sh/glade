@@ -3,9 +3,12 @@ package apextest
 import (
 	"encoding/json"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/apexversion"
 )
 
 func TestContractLineFilterEligibilityNativeConformance(t *testing.T) {
@@ -105,9 +108,17 @@ func TestContractLineOutcomeIncompleteParentNativeConformance(t *testing.T) {
 			if err := json.Unmarshal([]byte(raw), &want); err != nil || want.Skip == "" {
 				t.Fatalf("invalid native observation: %s (%v)", raw, err)
 			}
-			suffix := strings.TrimSuffix(api, ".0")
-			capture := runTier2LookupMethod(t, fixture+"/force-app/main/default/classes",
-				api, "NullProbe"+suffix+"_01", "m09", "NullCore"+suffix)
+			const class, core = "NullProbe62_01", "NullCore62"
+			sourceDir := fixture + "/force-app/main/default/classes"
+			if apexversion.Before(api, 57) {
+				sources := readVersionOracleClasses(t, sourceDir, class, core)
+				sourceDir = t.TempDir()
+				for name, source := range sources {
+					source = strings.NewReplacer("insert as system ", "insert ", "update as system ", "update ").Replace(source)
+					writeFile(t, filepath.Join(sourceDir, name+".cls"), source)
+				}
+			}
+			capture := runTier2LookupMethod(t, sourceDir, api, class, "m09", core)
 			_, body, found := strings.Cut(capture, "CAPTURE|"+object+"|")
 			var got map[string]observation
 			if !found || json.Unmarshal([]byte(body), &got) != nil {
@@ -118,8 +129,8 @@ func TestContractLineOutcomeIncompleteParentNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if checked != 2 {
-		t.Fatalf("native observations=%d, want 2", checked)
+	if checked != 19 {
+		t.Fatalf("native observations=%d, want 19", checked)
 	}
 	t.Run("missing asset", replayContractLineOutcomeMissingAsset)
 }

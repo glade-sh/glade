@@ -1,0 +1,5 @@
+capture: 2026-12-03
+input: a linked Visualforce PDF with an h1 Invoice heading and @page landscape margins
+route: PageReference.getContentAsPDF
+The 296 pt native document paints complementary clipped portions of the heading on two pages. The 280 pt control paints the entire heading on one page.
+At API 67.0 a repeat anonymous capture inflated each page content stream and read the Y coordinate of the text matrix preceding (Invoice)Tj.

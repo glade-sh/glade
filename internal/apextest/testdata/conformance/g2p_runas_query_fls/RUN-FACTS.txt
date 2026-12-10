@@ -1,0 +1,12 @@
+started: 2026-12-02T15:12:25Z
+finished: 2026-12-02T15:17:00Z
+apis: 66.0 67.0 68.0
+mode: live
+permission sets assigned: G2pRaRead
+
+Ledger row 2504. Saved Apex @IsTest, disposable campaign scratch org.
+The capture verified the saved class API. Salesforce rolled back the test data.
+Source commit d0e2e7839cca9b492d2871a1234a3f76255e3bdc
+Source table internal/apextest/testdata/conformance/g2p_runas_query_fls/org.tsv, lines 29 through 31.
+Case G2pRaFeedTest.observe. Shared seed and metadata are in g2p_runas_query.
+The test class is identical to g2p_runas_query/G2pRaFeedTest.cls.

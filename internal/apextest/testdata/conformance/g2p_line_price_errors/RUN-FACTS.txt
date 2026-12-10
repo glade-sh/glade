@@ -1,0 +1,2 @@
+Captured 2026-12-02 UTC in the default Developer scratch org. API 68.0 Tooling Execute Anonymous returned Database.Error status, message and fields through a JSON assertion. The versioned REST sObject PATCH and POST responses supplied the same three attributes. The update changed both prices from unit 10 and total 20 to unit 17 and total 32. The insert supplied only Quantity and UnitPrice.
+The Dev Hub confirmed deletion of this task’s default Developer scratch org on 2026-12-02 UTC.

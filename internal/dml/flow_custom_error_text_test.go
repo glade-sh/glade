@@ -32,8 +32,8 @@ func TestFlowMergeFieldTextMatchesNativeRows(t *testing.T) {
 	}
 }
 
-// The record Number/DateTime/Time merge rule is captured only at API 62.0 and
-// 67.0 (flow_record_merge); every other version keeps the generic merge text.
+// The API 60.0 and 62.0 captures round Number values and fault on populated
+// temporal fields. A versionless invocation keeps the generic merge text.
 func TestFlowRecordMergeRuleIsGatedToCapturedAPIVersions(t *testing.T) {
 	org := testOrg()
 	org.Objects["Widget__c"] = storage.ObjectState{
@@ -58,9 +58,9 @@ func TestFlowRecordMergeRuleIsGatedToCapturedAPIVersions(t *testing.T) {
 		fault              bool
 	}{
 		{"62.0", "{!$Record.Amount__c}", "1.235", false},
-		{"60.0", "{!$Record.Amount__c}", "1.23456", false},
+		{"60.0", "{!$Record.Amount__c}", "1.235", false},
 		{"", "{!$Record.Amount__c}", "1.23456", false},
-		{"60.0", "{!$Record.When__c}", "{!$Record.When__c}", false},
+		{"60.0", "{!$Record.When__c}", "{!$Record.When__c}", true},
 		{"62.0", "{!$Record.When__c}", "{!$Record.When__c}", true},
 	} {
 		got, fault := engine.renderFlowCustomErrorMessageForAPI(tc.message, frame, nil, nil, nil, tc.api)

@@ -13,16 +13,23 @@ func TraceDocument(log Log) trace.Document {
 	events := make([]trace.Event, 0, len(log.Entries)+len(log.Limits))
 	soqlByLine := make(map[int]string)
 
-	// Keep query hints for SOQL end events and build the latest SOQL block.
+	// Keep query hints for SOQL end events.
 	lastTimestamp := int64(0)
 	nextTimestamp := func(entry Entry) int64 {
 		if ts, ok := parseSalesforceTimestamp(entry.Timestamp); ok {
+			lastTimestamp = max(lastTimestamp, ts)
 			return ts
 		}
 		lastTimestamp += 1_000_000
 		return lastTimestamp
 	}
 
+	limits := log.Limits
+	emitLimits := func(window []LimitUsage, boundary Entry) {
+		if len(window) > 0 {
+			events = append(events, compileLimitsToTraceEvents(window, nextTimestamp(boundary))...)
+		}
+	}
 	for _, entry := range log.Entries {
 		switch entry.Kind {
 		case EntryUserDebug:
@@ -77,8 +84,14 @@ func TraceDocument(log Log) trace.Document {
 				"status": entry.Data.CalloutStatus,
 			}
 			events = append(events, trace.Instant("apex.callout.http", "apex.callout", nextTimestamp(entry), args))
-		case EntryCumulativeLimitUsageEnd, EntryCumulativeLimitUsage, EntryLimitUsageForNamespace:
-			// Limits are emitted after all logs are scanned.
+		case EntryCumulativeLimitUsageEnd, EntryCumulativeLimitUsage:
+			// A new start also closes an unfinished window in a partial log.
+			end := 0
+			for end < len(limits) && limits[end].line > 0 && limits[end].line < entry.Line {
+				end++
+			}
+			emitLimits(limits[:end], entry)
+			limits = limits[end:]
 		case EntryExceptionThrown, EntryFatalError:
 			args := map[string]any{
 				"type":    entry.Data.ExceptionType,
@@ -92,12 +105,9 @@ func TraceDocument(log Log) trace.Document {
 		}
 	}
 
-	for _, limitEvent := range compileLimitsToTraceEvents(log) {
-		limitEvent.Timestamp = nextTimestamp(Entry{Timestamp: "0", Kind: EntryCumulativeLimitUsageEnd})
-		events = append(events, limitEvent)
-	}
+	emitLimits(limits, Entry{})
 
-	sort.Slice(events, func(i, j int) bool {
+	sort.SliceStable(events, func(i, j int) bool {
 		if events[i].Timestamp != events[j].Timestamp {
 			return events[i].Timestamp < events[j].Timestamp
 		}
@@ -107,12 +117,9 @@ func TraceDocument(log Log) trace.Document {
 	return trace.NewDocument(events)
 }
 
-func compileLimitsToTraceEvents(log Log) []trace.Event {
-	if len(log.Limits) == 0 {
-		return nil
-	}
+func compileLimitsToTraceEvents(limits []LimitUsage, timestamp int64) []trace.Event {
 	byNamespace := make(map[string][]LimitUsage)
-	for _, limit := range log.Limits {
+	for _, limit := range limits {
 		ns := strings.TrimSpace(limit.Namespace)
 		byNamespace[ns] = append(byNamespace[ns], limit)
 	}
@@ -135,7 +142,7 @@ func compileLimitsToTraceEvents(log Log) []trace.Event {
 			}
 			args[key] = value
 		}
-		out = append(out, trace.Instant("apex.limits", "apex.limits", 0, args))
+		out = append(out, trace.Instant("apex.limits", "apex.limits", timestamp, args))
 	}
 	return out
 }

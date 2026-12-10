@@ -27,3 +27,241 @@ api	case	route	outcome
 67.0	jsonDirect	IsTest-assert	Pass
 67.0	jsonFinite	IsTest-assert	Pass
 67.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+50.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+50.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+50.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+50.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+50.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+50.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+50.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+50.0	formulaDirect	IsTest-assert	Pass
+50.0	formulaFinite	IsTest-assert	Pass
+50.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+50.0	formulaReject	IsTest-assert	Pass
+50.0	jsonDirect	IsTest-assert	Pass
+50.0	jsonFinite	IsTest-assert	Pass
+50.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+51.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+51.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+51.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+51.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+51.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+51.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+51.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+51.0	formulaDirect	IsTest-assert	Pass
+51.0	formulaFinite	IsTest-assert	Pass
+51.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+51.0	formulaReject	IsTest-assert	Pass
+51.0	jsonDirect	IsTest-assert	Pass
+51.0	jsonFinite	IsTest-assert	Pass
+51.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+52.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+52.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+52.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+52.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+52.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+52.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+52.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+52.0	formulaDirect	IsTest-assert	Pass
+52.0	formulaFinite	IsTest-assert	Pass
+52.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+52.0	formulaReject	IsTest-assert	Pass
+52.0	jsonDirect	IsTest-assert	Pass
+52.0	jsonFinite	IsTest-assert	Pass
+52.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+53.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+53.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+53.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+53.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+53.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+53.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+53.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+53.0	formulaDirect	IsTest-assert	Pass
+53.0	formulaFinite	IsTest-assert	Pass
+53.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+53.0	formulaReject	IsTest-assert	Pass
+53.0	jsonDirect	IsTest-assert	Pass
+53.0	jsonFinite	IsTest-assert	Pass
+53.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+54.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+54.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+54.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+54.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+54.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+54.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+54.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+54.0	formulaDirect	IsTest-assert	Pass
+54.0	formulaFinite	IsTest-assert	Pass
+54.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+54.0	formulaReject	IsTest-assert	Pass
+54.0	jsonDirect	IsTest-assert	Pass
+54.0	jsonFinite	IsTest-assert	Pass
+54.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+55.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+55.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+55.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+55.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+55.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+55.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+55.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+55.0	formulaDirect	IsTest-assert	Pass
+55.0	formulaFinite	IsTest-assert	Pass
+55.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+55.0	formulaReject	IsTest-assert	Pass
+55.0	jsonDirect	IsTest-assert	Pass
+55.0	jsonFinite	IsTest-assert	Pass
+55.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+56.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+56.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+56.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+56.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+56.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+56.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+56.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+56.0	formulaDirect	IsTest-assert	Pass
+56.0	formulaFinite	IsTest-assert	Pass
+56.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+56.0	formulaReject	IsTest-assert	Pass
+56.0	jsonDirect	IsTest-assert	Pass
+56.0	jsonFinite	IsTest-assert	Pass
+56.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+57.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+57.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+57.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+57.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+57.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+57.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+57.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+57.0	formulaDirect	IsTest-assert	Pass
+57.0	formulaFinite	IsTest-assert	Pass
+57.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+57.0	formulaReject	IsTest-assert	Pass
+57.0	jsonDirect	IsTest-assert	Pass
+57.0	jsonFinite	IsTest-assert	Pass
+57.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+58.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+58.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+58.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+58.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+58.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+58.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+58.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+58.0	formulaDirect	IsTest-assert	Pass
+58.0	formulaFinite	IsTest-assert	Pass
+58.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+58.0	formulaReject	IsTest-assert	Pass
+58.0	jsonDirect	IsTest-assert	Pass
+58.0	jsonFinite	IsTest-assert	Pass
+58.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+59.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+59.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+59.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+59.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+59.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+59.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+59.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+59.0	formulaDirect	IsTest-assert	Pass
+59.0	formulaFinite	IsTest-assert	Pass
+59.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+59.0	formulaReject	IsTest-assert	Pass
+59.0	jsonDirect	IsTest-assert	Pass
+59.0	jsonFinite	IsTest-assert	Pass
+59.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+60.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+60.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+60.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+60.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+60.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+60.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+60.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+60.0	formulaDirect	IsTest-assert	Pass
+60.0	formulaFinite	IsTest-assert	Pass
+60.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+60.0	formulaReject	IsTest-assert	Pass
+60.0	jsonDirect	IsTest-assert	Pass
+60.0	jsonFinite	IsTest-assert	Pass
+60.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+61.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+61.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+61.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+61.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+61.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+61.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+61.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+61.0	formulaDirect	IsTest-assert	Pass
+61.0	formulaFinite	IsTest-assert	Pass
+61.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+61.0	formulaReject	IsTest-assert	Pass
+61.0	jsonDirect	IsTest-assert	Pass
+61.0	jsonFinite	IsTest-assert	Pass
+61.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+63.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+63.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+63.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+63.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+63.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+63.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+63.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+63.0	formulaDirect	IsTest-assert	Pass
+63.0	formulaFinite	IsTest-assert	Pass
+63.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+63.0	formulaReject	IsTest-assert	Pass
+63.0	jsonDirect	IsTest-assert	Pass
+63.0	jsonFinite	IsTest-assert	Pass
+63.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+64.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+64.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+64.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+64.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+64.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+64.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+64.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+64.0	formulaDirect	IsTest-assert	Pass
+64.0	formulaFinite	IsTest-assert	Pass
+64.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+64.0	formulaReject	IsTest-assert	Pass
+64.0	jsonDirect	IsTest-assert	Pass
+64.0	jsonFinite	IsTest-assert	Pass
+64.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+65.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+65.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+65.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+65.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+65.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+65.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+65.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+65.0	formulaDirect	IsTest-assert	Pass
+65.0	formulaFinite	IsTest-assert	Pass
+65.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+65.0	formulaReject	IsTest-assert	Pass
+65.0	jsonDirect	IsTest-assert	Pass
+65.0	jsonFinite	IsTest-assert	Pass
+65.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+66.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+66.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+66.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+66.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+66.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+66.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+66.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+66.0	formulaDirect	IsTest-assert	Pass
+66.0	formulaFinite	IsTest-assert	Pass
+66.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+66.0	formulaReject	IsTest-assert	Pass
+66.0	jsonDirect	IsTest-assert	Pass
+66.0	jsonFinite	IsTest-assert	Pass
+66.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+68.0	formulaDirect	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=direct|visits=1
+68.0	formulaFinite	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: value=value|visits=2
+68.0	formulaRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+68.0	formulaReject	IsTest-observe	Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: error=System.FormulaValidationException|Field missing does not exist. Check spelling.
+68.0	jsonDirect	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":1,""value"":""direct""}|visits=1"
+68.0	jsonFinite	IsTest-observe	"Fail; System.AssertException: Assertion Failed: Expected: OBS, Actual: {""visits"":2,""value"":""value""}|visits=2"
+68.0	jsonRecursive	IsTest-observe	Fail; System.LimitException: Maximum stack depth reached: 1001
+68.0	formulaDirect	IsTest-assert	Pass
+68.0	formulaFinite	IsTest-assert	Pass
+68.0	formulaRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001
+68.0	formulaReject	IsTest-assert	Pass
+68.0	jsonDirect	IsTest-assert	Pass
+68.0	jsonFinite	IsTest-assert	Pass
+68.0	jsonRecursive	IsTest-assert	Fail; System.LimitException: Maximum stack depth reached: 1001

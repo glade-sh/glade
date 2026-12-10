@@ -119,3 +119,1023 @@ source_api	route	case_id	observation
 67.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
 67.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
 67.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+50.0	anonymous	scalar_and_false	[]
+50.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+50.0	anonymous	scalar_empty_scope	[]
+50.0	anonymous	scalar_group	["Cedar"]
+50.0	anonymous	scalar_inline	["Cedar"]
+50.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	anonymous	scalar_lower	["Cedar"]
+50.0	anonymous	scalar_standalone	["Cedar"]
+50.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+50.0	anonymous	semi_and_false	[]
+50.0	anonymous	semi_empty	[]
+50.0	anonymous	semi_empty_scope	[]
+50.0	anonymous	semi_group	[]
+50.0	anonymous	semi_inline	[]
+50.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	anonymous	semi_lower	[]
+50.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+50.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+50.0	isTest_explicit	scalar_and_false	[]
+50.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+50.0	isTest_explicit	scalar_empty_scope	[]
+50.0	isTest_explicit	scalar_group	["Cedar"]
+50.0	isTest_explicit	scalar_inline	["Cedar"]
+50.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_explicit	scalar_lower	["Cedar"]
+50.0	isTest_explicit	scalar_standalone	["Cedar"]
+50.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+50.0	isTest_explicit	semi_and_false	[]
+50.0	isTest_explicit	semi_empty	[]
+50.0	isTest_explicit	semi_empty_scope	[]
+50.0	isTest_explicit	semi_group	[]
+50.0	isTest_explicit	semi_inline	[]
+50.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_explicit	semi_lower	[]
+50.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+50.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+50.0	isTest_default	scalar_and_false	[]
+50.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+50.0	isTest_default	scalar_empty_scope	[]
+50.0	isTest_default	scalar_group	["Cedar"]
+50.0	isTest_default	scalar_inline	["Cedar"]
+50.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_default	scalar_lower	["Cedar"]
+50.0	isTest_default	scalar_standalone	["Cedar"]
+50.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+50.0	isTest_default	semi_and_false	[]
+50.0	isTest_default	semi_empty	[]
+50.0	isTest_default	semi_empty_scope	[]
+50.0	isTest_default	semi_group	[]
+50.0	isTest_default	semi_inline	[]
+50.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_default	semi_lower	[]
+50.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+50.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+50.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+51.0	anonymous	scalar_and_false	[]
+51.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+51.0	anonymous	scalar_empty_scope	[]
+51.0	anonymous	scalar_group	["Cedar"]
+51.0	anonymous	scalar_inline	["Cedar"]
+51.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	anonymous	scalar_lower	["Cedar"]
+51.0	anonymous	scalar_standalone	["Cedar"]
+51.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+51.0	anonymous	semi_and_false	[]
+51.0	anonymous	semi_empty	[]
+51.0	anonymous	semi_empty_scope	[]
+51.0	anonymous	semi_group	[]
+51.0	anonymous	semi_inline	[]
+51.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	anonymous	semi_lower	[]
+51.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+51.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+51.0	isTest_explicit	scalar_and_false	[]
+51.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+51.0	isTest_explicit	scalar_empty_scope	[]
+51.0	isTest_explicit	scalar_group	["Cedar"]
+51.0	isTest_explicit	scalar_inline	["Cedar"]
+51.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_explicit	scalar_lower	["Cedar"]
+51.0	isTest_explicit	scalar_standalone	["Cedar"]
+51.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+51.0	isTest_explicit	semi_and_false	[]
+51.0	isTest_explicit	semi_empty	[]
+51.0	isTest_explicit	semi_empty_scope	[]
+51.0	isTest_explicit	semi_group	[]
+51.0	isTest_explicit	semi_inline	[]
+51.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_explicit	semi_lower	[]
+51.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+51.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+51.0	isTest_default	scalar_and_false	[]
+51.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+51.0	isTest_default	scalar_empty_scope	[]
+51.0	isTest_default	scalar_group	["Cedar"]
+51.0	isTest_default	scalar_inline	["Cedar"]
+51.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_default	scalar_lower	["Cedar"]
+51.0	isTest_default	scalar_standalone	["Cedar"]
+51.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+51.0	isTest_default	semi_and_false	[]
+51.0	isTest_default	semi_empty	[]
+51.0	isTest_default	semi_empty_scope	[]
+51.0	isTest_default	semi_group	[]
+51.0	isTest_default	semi_inline	[]
+51.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_default	semi_lower	[]
+51.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+51.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+51.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+52.0	anonymous	scalar_and_false	[]
+52.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+52.0	anonymous	scalar_empty_scope	[]
+52.0	anonymous	scalar_group	["Cedar"]
+52.0	anonymous	scalar_inline	["Cedar"]
+52.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	anonymous	scalar_lower	["Cedar"]
+52.0	anonymous	scalar_standalone	["Cedar"]
+52.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+52.0	anonymous	semi_and_false	[]
+52.0	anonymous	semi_empty	[]
+52.0	anonymous	semi_empty_scope	[]
+52.0	anonymous	semi_group	[]
+52.0	anonymous	semi_inline	[]
+52.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	anonymous	semi_lower	[]
+52.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+52.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+52.0	isTest_explicit	scalar_and_false	[]
+52.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+52.0	isTest_explicit	scalar_empty_scope	[]
+52.0	isTest_explicit	scalar_group	["Cedar"]
+52.0	isTest_explicit	scalar_inline	["Cedar"]
+52.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_explicit	scalar_lower	["Cedar"]
+52.0	isTest_explicit	scalar_standalone	["Cedar"]
+52.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+52.0	isTest_explicit	semi_and_false	[]
+52.0	isTest_explicit	semi_empty	[]
+52.0	isTest_explicit	semi_empty_scope	[]
+52.0	isTest_explicit	semi_group	[]
+52.0	isTest_explicit	semi_inline	[]
+52.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_explicit	semi_lower	[]
+52.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+52.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+52.0	isTest_default	scalar_and_false	[]
+52.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+52.0	isTest_default	scalar_empty_scope	[]
+52.0	isTest_default	scalar_group	["Cedar"]
+52.0	isTest_default	scalar_inline	["Cedar"]
+52.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_default	scalar_lower	["Cedar"]
+52.0	isTest_default	scalar_standalone	["Cedar"]
+52.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+52.0	isTest_default	semi_and_false	[]
+52.0	isTest_default	semi_empty	[]
+52.0	isTest_default	semi_empty_scope	[]
+52.0	isTest_default	semi_group	[]
+52.0	isTest_default	semi_inline	[]
+52.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_default	semi_lower	[]
+52.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+52.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+52.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+53.0	anonymous	scalar_and_false	[]
+53.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+53.0	anonymous	scalar_empty_scope	[]
+53.0	anonymous	scalar_group	["Cedar"]
+53.0	anonymous	scalar_inline	["Cedar"]
+53.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	anonymous	scalar_lower	["Cedar"]
+53.0	anonymous	scalar_standalone	["Cedar"]
+53.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+53.0	anonymous	semi_and_false	[]
+53.0	anonymous	semi_empty	[]
+53.0	anonymous	semi_empty_scope	[]
+53.0	anonymous	semi_group	[]
+53.0	anonymous	semi_inline	[]
+53.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	anonymous	semi_lower	[]
+53.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+53.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+53.0	isTest_explicit	scalar_and_false	[]
+53.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+53.0	isTest_explicit	scalar_empty_scope	[]
+53.0	isTest_explicit	scalar_group	["Cedar"]
+53.0	isTest_explicit	scalar_inline	["Cedar"]
+53.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_explicit	scalar_lower	["Cedar"]
+53.0	isTest_explicit	scalar_standalone	["Cedar"]
+53.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+53.0	isTest_explicit	semi_and_false	[]
+53.0	isTest_explicit	semi_empty	[]
+53.0	isTest_explicit	semi_empty_scope	[]
+53.0	isTest_explicit	semi_group	[]
+53.0	isTest_explicit	semi_inline	[]
+53.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_explicit	semi_lower	[]
+53.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+53.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+53.0	isTest_default	scalar_and_false	[]
+53.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+53.0	isTest_default	scalar_empty_scope	[]
+53.0	isTest_default	scalar_group	["Cedar"]
+53.0	isTest_default	scalar_inline	["Cedar"]
+53.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_default	scalar_lower	["Cedar"]
+53.0	isTest_default	scalar_standalone	["Cedar"]
+53.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+53.0	isTest_default	semi_and_false	[]
+53.0	isTest_default	semi_empty	[]
+53.0	isTest_default	semi_empty_scope	[]
+53.0	isTest_default	semi_group	[]
+53.0	isTest_default	semi_inline	[]
+53.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_default	semi_lower	[]
+53.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+53.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+53.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+54.0	anonymous	scalar_and_false	[]
+54.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+54.0	anonymous	scalar_empty_scope	[]
+54.0	anonymous	scalar_group	["Cedar"]
+54.0	anonymous	scalar_inline	["Cedar"]
+54.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	anonymous	scalar_lower	["Cedar"]
+54.0	anonymous	scalar_standalone	["Cedar"]
+54.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+54.0	anonymous	semi_and_false	[]
+54.0	anonymous	semi_empty	[]
+54.0	anonymous	semi_empty_scope	[]
+54.0	anonymous	semi_group	[]
+54.0	anonymous	semi_inline	[]
+54.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	anonymous	semi_lower	[]
+54.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+54.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+54.0	isTest_explicit	scalar_and_false	[]
+54.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+54.0	isTest_explicit	scalar_empty_scope	[]
+54.0	isTest_explicit	scalar_group	["Cedar"]
+54.0	isTest_explicit	scalar_inline	["Cedar"]
+54.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_explicit	scalar_lower	["Cedar"]
+54.0	isTest_explicit	scalar_standalone	["Cedar"]
+54.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+54.0	isTest_explicit	semi_and_false	[]
+54.0	isTest_explicit	semi_empty	[]
+54.0	isTest_explicit	semi_empty_scope	[]
+54.0	isTest_explicit	semi_group	[]
+54.0	isTest_explicit	semi_inline	[]
+54.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_explicit	semi_lower	[]
+54.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+54.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+54.0	isTest_default	scalar_and_false	[]
+54.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+54.0	isTest_default	scalar_empty_scope	[]
+54.0	isTest_default	scalar_group	["Cedar"]
+54.0	isTest_default	scalar_inline	["Cedar"]
+54.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_default	scalar_lower	["Cedar"]
+54.0	isTest_default	scalar_standalone	["Cedar"]
+54.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+54.0	isTest_default	semi_and_false	[]
+54.0	isTest_default	semi_empty	[]
+54.0	isTest_default	semi_empty_scope	[]
+54.0	isTest_default	semi_group	[]
+54.0	isTest_default	semi_inline	[]
+54.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_default	semi_lower	[]
+54.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+54.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+54.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+55.0	anonymous	scalar_and_false	[]
+55.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+55.0	anonymous	scalar_empty_scope	[]
+55.0	anonymous	scalar_group	["Cedar"]
+55.0	anonymous	scalar_inline	["Cedar"]
+55.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	anonymous	scalar_lower	["Cedar"]
+55.0	anonymous	scalar_standalone	["Cedar"]
+55.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+55.0	anonymous	semi_and_false	[]
+55.0	anonymous	semi_empty	[]
+55.0	anonymous	semi_empty_scope	[]
+55.0	anonymous	semi_group	[]
+55.0	anonymous	semi_inline	[]
+55.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	anonymous	semi_lower	[]
+55.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+55.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+55.0	isTest_explicit	scalar_and_false	[]
+55.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+55.0	isTest_explicit	scalar_empty_scope	[]
+55.0	isTest_explicit	scalar_group	["Cedar"]
+55.0	isTest_explicit	scalar_inline	["Cedar"]
+55.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_explicit	scalar_lower	["Cedar"]
+55.0	isTest_explicit	scalar_standalone	["Cedar"]
+55.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+55.0	isTest_explicit	semi_and_false	[]
+55.0	isTest_explicit	semi_empty	[]
+55.0	isTest_explicit	semi_empty_scope	[]
+55.0	isTest_explicit	semi_group	[]
+55.0	isTest_explicit	semi_inline	[]
+55.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_explicit	semi_lower	[]
+55.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+55.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+55.0	isTest_default	scalar_and_false	[]
+55.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+55.0	isTest_default	scalar_empty_scope	[]
+55.0	isTest_default	scalar_group	["Cedar"]
+55.0	isTest_default	scalar_inline	["Cedar"]
+55.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_default	scalar_lower	["Cedar"]
+55.0	isTest_default	scalar_standalone	["Cedar"]
+55.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+55.0	isTest_default	semi_and_false	[]
+55.0	isTest_default	semi_empty	[]
+55.0	isTest_default	semi_empty_scope	[]
+55.0	isTest_default	semi_group	[]
+55.0	isTest_default	semi_inline	[]
+55.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_default	semi_lower	[]
+55.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+55.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+55.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+56.0	anonymous	scalar_and_false	[]
+56.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+56.0	anonymous	scalar_empty_scope	[]
+56.0	anonymous	scalar_group	["Cedar"]
+56.0	anonymous	scalar_inline	["Cedar"]
+56.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	anonymous	scalar_lower	["Cedar"]
+56.0	anonymous	scalar_standalone	["Cedar"]
+56.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+56.0	anonymous	semi_and_false	[]
+56.0	anonymous	semi_empty	[]
+56.0	anonymous	semi_empty_scope	[]
+56.0	anonymous	semi_group	[]
+56.0	anonymous	semi_inline	[]
+56.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	anonymous	semi_lower	[]
+56.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+56.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+56.0	isTest_explicit	scalar_and_false	[]
+56.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+56.0	isTest_explicit	scalar_empty_scope	[]
+56.0	isTest_explicit	scalar_group	["Cedar"]
+56.0	isTest_explicit	scalar_inline	["Cedar"]
+56.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_explicit	scalar_lower	["Cedar"]
+56.0	isTest_explicit	scalar_standalone	["Cedar"]
+56.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+56.0	isTest_explicit	semi_and_false	[]
+56.0	isTest_explicit	semi_empty	[]
+56.0	isTest_explicit	semi_empty_scope	[]
+56.0	isTest_explicit	semi_group	[]
+56.0	isTest_explicit	semi_inline	[]
+56.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_explicit	semi_lower	[]
+56.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+56.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+56.0	isTest_default	scalar_and_false	[]
+56.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+56.0	isTest_default	scalar_empty_scope	[]
+56.0	isTest_default	scalar_group	["Cedar"]
+56.0	isTest_default	scalar_inline	["Cedar"]
+56.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_default	scalar_lower	["Cedar"]
+56.0	isTest_default	scalar_standalone	["Cedar"]
+56.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+56.0	isTest_default	semi_and_false	[]
+56.0	isTest_default	semi_empty	[]
+56.0	isTest_default	semi_empty_scope	[]
+56.0	isTest_default	semi_group	[]
+56.0	isTest_default	semi_inline	[]
+56.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_default	semi_lower	[]
+56.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+56.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+56.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+57.0	anonymous	scalar_and_false	[]
+57.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+57.0	anonymous	scalar_empty_scope	[]
+57.0	anonymous	scalar_group	["Cedar"]
+57.0	anonymous	scalar_inline	["Cedar"]
+57.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	anonymous	scalar_lower	["Cedar"]
+57.0	anonymous	scalar_standalone	["Cedar"]
+57.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+57.0	anonymous	semi_and_false	[]
+57.0	anonymous	semi_empty	[]
+57.0	anonymous	semi_empty_scope	[]
+57.0	anonymous	semi_group	[]
+57.0	anonymous	semi_inline	[]
+57.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	anonymous	semi_lower	[]
+57.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+57.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+57.0	isTest_explicit	scalar_and_false	[]
+57.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+57.0	isTest_explicit	scalar_empty_scope	[]
+57.0	isTest_explicit	scalar_group	["Cedar"]
+57.0	isTest_explicit	scalar_inline	["Cedar"]
+57.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_explicit	scalar_lower	["Cedar"]
+57.0	isTest_explicit	scalar_standalone	["Cedar"]
+57.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+57.0	isTest_explicit	semi_and_false	[]
+57.0	isTest_explicit	semi_empty	[]
+57.0	isTest_explicit	semi_empty_scope	[]
+57.0	isTest_explicit	semi_group	[]
+57.0	isTest_explicit	semi_inline	[]
+57.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_explicit	semi_lower	[]
+57.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+57.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+57.0	isTest_default	scalar_and_false	[]
+57.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+57.0	isTest_default	scalar_empty_scope	[]
+57.0	isTest_default	scalar_group	["Cedar"]
+57.0	isTest_default	scalar_inline	["Cedar"]
+57.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_default	scalar_lower	["Cedar"]
+57.0	isTest_default	scalar_standalone	["Cedar"]
+57.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+57.0	isTest_default	semi_and_false	[]
+57.0	isTest_default	semi_empty	[]
+57.0	isTest_default	semi_empty_scope	[]
+57.0	isTest_default	semi_group	[]
+57.0	isTest_default	semi_inline	[]
+57.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_default	semi_lower	[]
+57.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+57.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+57.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+58.0	anonymous	scalar_and_false	[]
+58.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+58.0	anonymous	scalar_empty_scope	[]
+58.0	anonymous	scalar_group	["Cedar"]
+58.0	anonymous	scalar_inline	["Cedar"]
+58.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	anonymous	scalar_lower	["Cedar"]
+58.0	anonymous	scalar_standalone	["Cedar"]
+58.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+58.0	anonymous	semi_and_false	[]
+58.0	anonymous	semi_empty	[]
+58.0	anonymous	semi_empty_scope	[]
+58.0	anonymous	semi_group	[]
+58.0	anonymous	semi_inline	[]
+58.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	anonymous	semi_lower	[]
+58.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+58.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+58.0	isTest_explicit	scalar_and_false	[]
+58.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+58.0	isTest_explicit	scalar_empty_scope	[]
+58.0	isTest_explicit	scalar_group	["Cedar"]
+58.0	isTest_explicit	scalar_inline	["Cedar"]
+58.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_explicit	scalar_lower	["Cedar"]
+58.0	isTest_explicit	scalar_standalone	["Cedar"]
+58.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+58.0	isTest_explicit	semi_and_false	[]
+58.0	isTest_explicit	semi_empty	[]
+58.0	isTest_explicit	semi_empty_scope	[]
+58.0	isTest_explicit	semi_group	[]
+58.0	isTest_explicit	semi_inline	[]
+58.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_explicit	semi_lower	[]
+58.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+58.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+58.0	isTest_default	scalar_and_false	[]
+58.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+58.0	isTest_default	scalar_empty_scope	[]
+58.0	isTest_default	scalar_group	["Cedar"]
+58.0	isTest_default	scalar_inline	["Cedar"]
+58.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_default	scalar_lower	["Cedar"]
+58.0	isTest_default	scalar_standalone	["Cedar"]
+58.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+58.0	isTest_default	semi_and_false	[]
+58.0	isTest_default	semi_empty	[]
+58.0	isTest_default	semi_empty_scope	[]
+58.0	isTest_default	semi_group	[]
+58.0	isTest_default	semi_inline	[]
+58.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_default	semi_lower	[]
+58.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+58.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+58.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+59.0	anonymous	scalar_and_false	[]
+59.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+59.0	anonymous	scalar_empty_scope	[]
+59.0	anonymous	scalar_group	["Cedar"]
+59.0	anonymous	scalar_inline	["Cedar"]
+59.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	anonymous	scalar_lower	["Cedar"]
+59.0	anonymous	scalar_standalone	["Cedar"]
+59.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+59.0	anonymous	semi_and_false	[]
+59.0	anonymous	semi_empty	[]
+59.0	anonymous	semi_empty_scope	[]
+59.0	anonymous	semi_group	[]
+59.0	anonymous	semi_inline	[]
+59.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	anonymous	semi_lower	[]
+59.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+59.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+59.0	isTest_explicit	scalar_and_false	[]
+59.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+59.0	isTest_explicit	scalar_empty_scope	[]
+59.0	isTest_explicit	scalar_group	["Cedar"]
+59.0	isTest_explicit	scalar_inline	["Cedar"]
+59.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_explicit	scalar_lower	["Cedar"]
+59.0	isTest_explicit	scalar_standalone	["Cedar"]
+59.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+59.0	isTest_explicit	semi_and_false	[]
+59.0	isTest_explicit	semi_empty	[]
+59.0	isTest_explicit	semi_empty_scope	[]
+59.0	isTest_explicit	semi_group	[]
+59.0	isTest_explicit	semi_inline	[]
+59.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_explicit	semi_lower	[]
+59.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+59.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+59.0	isTest_default	scalar_and_false	[]
+59.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+59.0	isTest_default	scalar_empty_scope	[]
+59.0	isTest_default	scalar_group	["Cedar"]
+59.0	isTest_default	scalar_inline	["Cedar"]
+59.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_default	scalar_lower	["Cedar"]
+59.0	isTest_default	scalar_standalone	["Cedar"]
+59.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+59.0	isTest_default	semi_and_false	[]
+59.0	isTest_default	semi_empty	[]
+59.0	isTest_default	semi_empty_scope	[]
+59.0	isTest_default	semi_group	[]
+59.0	isTest_default	semi_inline	[]
+59.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_default	semi_lower	[]
+59.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+59.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+59.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+60.0	anonymous	scalar_and_false	[]
+60.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+60.0	anonymous	scalar_empty_scope	[]
+60.0	anonymous	scalar_group	["Cedar"]
+60.0	anonymous	scalar_inline	["Cedar"]
+60.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	anonymous	scalar_lower	["Cedar"]
+60.0	anonymous	scalar_standalone	["Cedar"]
+60.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+60.0	anonymous	semi_and_false	[]
+60.0	anonymous	semi_empty	[]
+60.0	anonymous	semi_empty_scope	[]
+60.0	anonymous	semi_group	[]
+60.0	anonymous	semi_inline	[]
+60.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	anonymous	semi_lower	[]
+60.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+60.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+60.0	isTest_explicit	scalar_and_false	[]
+60.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+60.0	isTest_explicit	scalar_empty_scope	[]
+60.0	isTest_explicit	scalar_group	["Cedar"]
+60.0	isTest_explicit	scalar_inline	["Cedar"]
+60.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_explicit	scalar_lower	["Cedar"]
+60.0	isTest_explicit	scalar_standalone	["Cedar"]
+60.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+60.0	isTest_explicit	semi_and_false	[]
+60.0	isTest_explicit	semi_empty	[]
+60.0	isTest_explicit	semi_empty_scope	[]
+60.0	isTest_explicit	semi_group	[]
+60.0	isTest_explicit	semi_inline	[]
+60.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_explicit	semi_lower	[]
+60.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+60.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+60.0	isTest_default	scalar_and_false	[]
+60.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+60.0	isTest_default	scalar_empty_scope	[]
+60.0	isTest_default	scalar_group	["Cedar"]
+60.0	isTest_default	scalar_inline	["Cedar"]
+60.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_default	scalar_lower	["Cedar"]
+60.0	isTest_default	scalar_standalone	["Cedar"]
+60.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+60.0	isTest_default	semi_and_false	[]
+60.0	isTest_default	semi_empty	[]
+60.0	isTest_default	semi_empty_scope	[]
+60.0	isTest_default	semi_group	[]
+60.0	isTest_default	semi_inline	[]
+60.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_default	semi_lower	[]
+60.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+60.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+60.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+61.0	anonymous	scalar_and_false	[]
+61.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+61.0	anonymous	scalar_empty_scope	[]
+61.0	anonymous	scalar_group	["Cedar"]
+61.0	anonymous	scalar_inline	["Cedar"]
+61.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	anonymous	scalar_lower	["Cedar"]
+61.0	anonymous	scalar_standalone	["Cedar"]
+61.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+61.0	anonymous	semi_and_false	[]
+61.0	anonymous	semi_empty	[]
+61.0	anonymous	semi_empty_scope	[]
+61.0	anonymous	semi_group	[]
+61.0	anonymous	semi_inline	[]
+61.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	anonymous	semi_lower	[]
+61.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+61.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+61.0	isTest_explicit	scalar_and_false	[]
+61.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+61.0	isTest_explicit	scalar_empty_scope	[]
+61.0	isTest_explicit	scalar_group	["Cedar"]
+61.0	isTest_explicit	scalar_inline	["Cedar"]
+61.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_explicit	scalar_lower	["Cedar"]
+61.0	isTest_explicit	scalar_standalone	["Cedar"]
+61.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+61.0	isTest_explicit	semi_and_false	[]
+61.0	isTest_explicit	semi_empty	[]
+61.0	isTest_explicit	semi_empty_scope	[]
+61.0	isTest_explicit	semi_group	[]
+61.0	isTest_explicit	semi_inline	[]
+61.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_explicit	semi_lower	[]
+61.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+61.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+61.0	isTest_default	scalar_and_false	[]
+61.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+61.0	isTest_default	scalar_empty_scope	[]
+61.0	isTest_default	scalar_group	["Cedar"]
+61.0	isTest_default	scalar_inline	["Cedar"]
+61.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_default	scalar_lower	["Cedar"]
+61.0	isTest_default	scalar_standalone	["Cedar"]
+61.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+61.0	isTest_default	semi_and_false	[]
+61.0	isTest_default	semi_empty	[]
+61.0	isTest_default	semi_empty_scope	[]
+61.0	isTest_default	semi_group	[]
+61.0	isTest_default	semi_inline	[]
+61.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_default	semi_lower	[]
+61.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+61.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+61.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+63.0	anonymous	scalar_and_false	[]
+63.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+63.0	anonymous	scalar_empty_scope	[]
+63.0	anonymous	scalar_group	["Cedar"]
+63.0	anonymous	scalar_inline	["Cedar"]
+63.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	anonymous	scalar_lower	["Cedar"]
+63.0	anonymous	scalar_standalone	["Cedar"]
+63.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+63.0	anonymous	semi_and_false	[]
+63.0	anonymous	semi_empty	[]
+63.0	anonymous	semi_empty_scope	[]
+63.0	anonymous	semi_group	[]
+63.0	anonymous	semi_inline	[]
+63.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	anonymous	semi_lower	[]
+63.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+63.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+63.0	isTest_explicit	scalar_and_false	[]
+63.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+63.0	isTest_explicit	scalar_empty_scope	[]
+63.0	isTest_explicit	scalar_group	["Cedar"]
+63.0	isTest_explicit	scalar_inline	["Cedar"]
+63.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_explicit	scalar_lower	["Cedar"]
+63.0	isTest_explicit	scalar_standalone	["Cedar"]
+63.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+63.0	isTest_explicit	semi_and_false	[]
+63.0	isTest_explicit	semi_empty	[]
+63.0	isTest_explicit	semi_empty_scope	[]
+63.0	isTest_explicit	semi_group	[]
+63.0	isTest_explicit	semi_inline	[]
+63.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_explicit	semi_lower	[]
+63.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+63.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+63.0	isTest_default	scalar_and_false	[]
+63.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+63.0	isTest_default	scalar_empty_scope	[]
+63.0	isTest_default	scalar_group	["Cedar"]
+63.0	isTest_default	scalar_inline	["Cedar"]
+63.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_default	scalar_lower	["Cedar"]
+63.0	isTest_default	scalar_standalone	["Cedar"]
+63.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+63.0	isTest_default	semi_and_false	[]
+63.0	isTest_default	semi_empty	[]
+63.0	isTest_default	semi_empty_scope	[]
+63.0	isTest_default	semi_group	[]
+63.0	isTest_default	semi_inline	[]
+63.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_default	semi_lower	[]
+63.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+63.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+63.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+64.0	anonymous	scalar_and_false	[]
+64.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+64.0	anonymous	scalar_empty_scope	[]
+64.0	anonymous	scalar_group	["Cedar"]
+64.0	anonymous	scalar_inline	["Cedar"]
+64.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	anonymous	scalar_lower	["Cedar"]
+64.0	anonymous	scalar_standalone	["Cedar"]
+64.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+64.0	anonymous	semi_and_false	[]
+64.0	anonymous	semi_empty	[]
+64.0	anonymous	semi_empty_scope	[]
+64.0	anonymous	semi_group	[]
+64.0	anonymous	semi_inline	[]
+64.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	anonymous	semi_lower	[]
+64.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+64.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+64.0	isTest_explicit	scalar_and_false	[]
+64.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+64.0	isTest_explicit	scalar_empty_scope	[]
+64.0	isTest_explicit	scalar_group	["Cedar"]
+64.0	isTest_explicit	scalar_inline	["Cedar"]
+64.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_explicit	scalar_lower	["Cedar"]
+64.0	isTest_explicit	scalar_standalone	["Cedar"]
+64.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+64.0	isTest_explicit	semi_and_false	[]
+64.0	isTest_explicit	semi_empty	[]
+64.0	isTest_explicit	semi_empty_scope	[]
+64.0	isTest_explicit	semi_group	[]
+64.0	isTest_explicit	semi_inline	[]
+64.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_explicit	semi_lower	[]
+64.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+64.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+64.0	isTest_default	scalar_and_false	[]
+64.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+64.0	isTest_default	scalar_empty_scope	[]
+64.0	isTest_default	scalar_group	["Cedar"]
+64.0	isTest_default	scalar_inline	["Cedar"]
+64.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_default	scalar_lower	["Cedar"]
+64.0	isTest_default	scalar_standalone	["Cedar"]
+64.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+64.0	isTest_default	semi_and_false	[]
+64.0	isTest_default	semi_empty	[]
+64.0	isTest_default	semi_empty_scope	[]
+64.0	isTest_default	semi_group	[]
+64.0	isTest_default	semi_inline	[]
+64.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_default	semi_lower	[]
+64.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+64.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+64.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+65.0	anonymous	scalar_and_false	[]
+65.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+65.0	anonymous	scalar_empty_scope	[]
+65.0	anonymous	scalar_group	["Cedar"]
+65.0	anonymous	scalar_inline	["Cedar"]
+65.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	anonymous	scalar_lower	["Cedar"]
+65.0	anonymous	scalar_standalone	["Cedar"]
+65.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+65.0	anonymous	semi_and_false	[]
+65.0	anonymous	semi_empty	[]
+65.0	anonymous	semi_empty_scope	[]
+65.0	anonymous	semi_group	[]
+65.0	anonymous	semi_inline	[]
+65.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	anonymous	semi_lower	[]
+65.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+65.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+65.0	isTest_explicit	scalar_and_false	[]
+65.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+65.0	isTest_explicit	scalar_empty_scope	[]
+65.0	isTest_explicit	scalar_group	["Cedar"]
+65.0	isTest_explicit	scalar_inline	["Cedar"]
+65.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_explicit	scalar_lower	["Cedar"]
+65.0	isTest_explicit	scalar_standalone	["Cedar"]
+65.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+65.0	isTest_explicit	semi_and_false	[]
+65.0	isTest_explicit	semi_empty	[]
+65.0	isTest_explicit	semi_empty_scope	[]
+65.0	isTest_explicit	semi_group	[]
+65.0	isTest_explicit	semi_inline	[]
+65.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_explicit	semi_lower	[]
+65.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+65.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+65.0	isTest_default	scalar_and_false	[]
+65.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+65.0	isTest_default	scalar_empty_scope	[]
+65.0	isTest_default	scalar_group	["Cedar"]
+65.0	isTest_default	scalar_inline	["Cedar"]
+65.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_default	scalar_lower	["Cedar"]
+65.0	isTest_default	scalar_standalone	["Cedar"]
+65.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+65.0	isTest_default	semi_and_false	[]
+65.0	isTest_default	semi_empty	[]
+65.0	isTest_default	semi_empty_scope	[]
+65.0	isTest_default	semi_group	[]
+65.0	isTest_default	semi_inline	[]
+65.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_default	semi_lower	[]
+65.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+65.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+65.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+66.0	anonymous	scalar_and_false	[]
+66.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+66.0	anonymous	scalar_empty_scope	[]
+66.0	anonymous	scalar_group	["Cedar"]
+66.0	anonymous	scalar_inline	["Cedar"]
+66.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	anonymous	scalar_lower	["Cedar"]
+66.0	anonymous	scalar_standalone	["Cedar"]
+66.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+66.0	anonymous	semi_and_false	[]
+66.0	anonymous	semi_empty	[]
+66.0	anonymous	semi_empty_scope	[]
+66.0	anonymous	semi_group	[]
+66.0	anonymous	semi_inline	[]
+66.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	anonymous	semi_lower	[]
+66.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+66.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+66.0	isTest_explicit	scalar_and_false	[]
+66.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+66.0	isTest_explicit	scalar_empty_scope	[]
+66.0	isTest_explicit	scalar_group	["Cedar"]
+66.0	isTest_explicit	scalar_inline	["Cedar"]
+66.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_explicit	scalar_lower	["Cedar"]
+66.0	isTest_explicit	scalar_standalone	["Cedar"]
+66.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+66.0	isTest_explicit	semi_and_false	[]
+66.0	isTest_explicit	semi_empty	[]
+66.0	isTest_explicit	semi_empty_scope	[]
+66.0	isTest_explicit	semi_group	[]
+66.0	isTest_explicit	semi_inline	[]
+66.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_explicit	semi_lower	[]
+66.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+66.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+66.0	isTest_default	scalar_and_false	[]
+66.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+66.0	isTest_default	scalar_empty_scope	[]
+66.0	isTest_default	scalar_group	["Cedar"]
+66.0	isTest_default	scalar_inline	["Cedar"]
+66.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_default	scalar_lower	["Cedar"]
+66.0	isTest_default	scalar_standalone	["Cedar"]
+66.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+66.0	isTest_default	semi_and_false	[]
+66.0	isTest_default	semi_empty	[]
+66.0	isTest_default	semi_empty_scope	[]
+66.0	isTest_default	semi_group	[]
+66.0	isTest_default	semi_inline	[]
+66.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_default	semi_lower	[]
+66.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+66.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+66.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+68.0	anonymous	scalar_and_false	[]
+68.0	anonymous	scalar_empty	["Aster","Birch","Cedar"]
+68.0	anonymous	scalar_empty_scope	[]
+68.0	anonymous	scalar_group	["Cedar"]
+68.0	anonymous	scalar_inline	["Cedar"]
+68.0	anonymous	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	anonymous	scalar_lower	["Cedar"]
+68.0	anonymous	scalar_standalone	["Cedar"]
+68.0	anonymous	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	anonymous	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+68.0	anonymous	semi_and_false	[]
+68.0	anonymous	semi_empty	[]
+68.0	anonymous	semi_empty_scope	[]
+68.0	anonymous	semi_group	[]
+68.0	anonymous	semi_inline	[]
+68.0	anonymous	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	anonymous	semi_lower	[]
+68.0	anonymous	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+68.0	anonymous	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	anonymous	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+68.0	isTest_explicit	scalar_and_false	[]
+68.0	isTest_explicit	scalar_empty	["Aster","Birch","Cedar"]
+68.0	isTest_explicit	scalar_empty_scope	[]
+68.0	isTest_explicit	scalar_group	["Cedar"]
+68.0	isTest_explicit	scalar_inline	["Cedar"]
+68.0	isTest_explicit	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_explicit	scalar_lower	["Cedar"]
+68.0	isTest_explicit	scalar_standalone	["Cedar"]
+68.0	isTest_explicit	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_explicit	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+68.0	isTest_explicit	semi_and_false	[]
+68.0	isTest_explicit	semi_empty	[]
+68.0	isTest_explicit	semi_empty_scope	[]
+68.0	isTest_explicit	semi_group	[]
+68.0	isTest_explicit	semi_inline	[]
+68.0	isTest_explicit	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_explicit	semi_lower	[]
+68.0	isTest_explicit	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+68.0	isTest_explicit	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_explicit	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+68.0	isTest_default	scalar_and_false	[]
+68.0	isTest_default	scalar_empty	["Aster","Birch","Cedar"]
+68.0	isTest_default	scalar_empty_scope	[]
+68.0	isTest_default	scalar_group	["Cedar"]
+68.0	isTest_default	scalar_inline	["Cedar"]
+68.0	isTest_default	scalar_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_default	scalar_lower	["Cedar"]
+68.0	isTest_default	scalar_standalone	["Cedar"]
+68.0	isTest_default	scalar_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_default	scalar_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}
+68.0	isTest_default	semi_and_false	[]
+68.0	isTest_default	semi_empty	[]
+68.0	isTest_default	semi_empty_scope	[]
+68.0	isTest_default	semi_group	[]
+68.0	isTest_default	semi_inline	[]
+68.0	isTest_default	semi_inner_group	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_default	semi_lower	[]
+68.0	isTest_default	semi_standalone	{"message":"'NOT' operator cannot be combined with semi/anti join subqueries","type":"System.QueryException"}
+68.0	isTest_default	semi_ungrouped	{"message":"unexpected token: 'AND'","type":"System.QueryException"}
+68.0	isTest_default	semi_ungrouped_lower	{"message":"unexpected token: 'and'","type":"System.QueryException"}

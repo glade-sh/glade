@@ -53,20 +53,44 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 		header += " (newlines escaped)"
 	}
 	apis := []string{"62.0", "67.0"}
-	if table == "org.tsv" && (fixture == "combined" || fixture == "rollup") {
+	fullSweep := table == "org.tsv" && (fixture == "combined" || fixture == "rollup")
+	if fullSweep {
 		apis = nil
 		for version := 50; version <= 68; version++ {
 			apis = append(apis, fmt.Sprintf("%d.0", version))
 		}
 	}
-	if len(lines) != 1+2*len(apis) || lines[0] != header {
-		t.Fatalf("%s: expected two route observations at each of %d APIs", fixture, len(apis))
+	if lines[0] != header {
+		t.Fatalf("%s: unexpected capture header", fixture)
 	}
+	routes := []string{"anonymous", "istest"}
+	expected := make(map[[2]string]int, len(apis)*len(routes))
+	for _, api := range apis {
+		captures := 1
+		// The repeated sweeps cover the versions outside the original 62, 67 and 68 captures.
+		if fullSweep && api != "62.0" && api != "67.0" && api != "68.0" {
+			captures++
+		}
+		for _, route := range routes {
+			expected[[2]string{api, route}] = captures
+		}
+	}
+	rows := make([][]string, 0, len(lines)-1)
+	for _, line := range lines[1:] {
+		row := strings.Split(line, "\t")
+		if len(row) != 6 {
+			t.Fatalf("unexpected capture row %q", row)
+		}
+		rows = append(rows, row)
+	}
+	nativeRows := requireNativeCaptureRows(t, rows, expected, func(row []string) [2]string {
+		return [2]string{row[1], row[2]}
+	})
 	source, err := os.ReadFile(filepath.Join(dir, script))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for i, api := range apis {
+	for _, api := range apis {
 		root := t.TempDir()
 		projectFiles := filepath.Join(root, "force-app")
 		if err := os.CopyFS(projectFiles, os.DirFS(filepath.Join(dir, "force-app"))); err != nil {
@@ -108,30 +132,31 @@ func replaySaveOrder(t *testing.T, fixture, rowID, table, script, classPrefix, m
 			// The scratch org assigned this deployed permission set before running Apex.
 			writeTestFile(t, filepath.Join(root, "glade.yml"), "test:\n  permissionSets: [Probe_Access]\n")
 		}
-		for j, route := range []string{"anonymous", "istest"} {
-			t.Run(fixture+"/"+rowID+"/"+api+"/"+route, func(t *testing.T) {
-				row := strings.Split(lines[1+2*i+j], "\t")
-				if len(row) != 6 || row[0] != rowID || row[1] != api || row[2] != route || row[3] != "true" {
-					t.Fatalf("unexpected capture row %q", row)
-				}
-				var stdout, stderr bytes.Buffer
-				if route == "anonymous" {
-					checkAnonymousSave(t, root, source, exception, row[5])
-					return
-				}
-				class := classPrefix + strings.TrimSuffix(api, ".0")
-				args := []string{"test", "--project", root, "--no-serve", "--class", class, "--method", method, "--json"}
-				code := Run(context.Background(), args, &stdout, &stderr)
-				run, err := decodeTestRunJSON(stdout.Bytes())
-				if err != nil || code != 100 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
-					t.Fatalf("expected one assertion, exit %d: %v %s %s", code, err, stderr.String(), stdout.String())
-				}
-				c := run.Suites[0].Cases[0]
-				want := "Assertion Failed: Expected: EXPECTED, Actual: " + row[5]
-				if c.ClassName != class || c.MethodName != method || c.Problem == nil || c.Problem.Type != "System.AssertException" || saveOrderObservation(t, exception, c.Problem.Message) != saveOrderObservation(t, exception, want) {
-					t.Fatalf("Glade %s.%s: %+v\nnative: %s", c.ClassName, c.MethodName, c.Problem, want)
-				}
-			})
+		class := classPrefix + strings.TrimSuffix(api, ".0")
+		for _, route := range routes {
+			for _, row := range nativeRows[[2]string{api, route}] {
+				t.Run(fixture+"/"+rowID+"/"+api+"/"+route, func(t *testing.T) {
+					if len(row) != 6 || row[0] != rowID || row[1] != api || row[2] != route || row[3] != "true" {
+						t.Fatalf("unexpected capture row %q", row)
+					}
+					var stdout, stderr bytes.Buffer
+					if route == "anonymous" {
+						checkAnonymousSave(t, root, source, exception, row[5])
+						return
+					}
+					args := []string{"test", "--project", root, "--no-serve", "--class", class, "--method", method, "--json"}
+					code := Run(context.Background(), args, &stdout, &stderr)
+					run, err := decodeTestRunJSON(stdout.Bytes())
+					if err != nil || code != 100 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+						t.Fatalf("expected one assertion, exit %d: %v %s %s", code, err, stderr.String(), stdout.String())
+					}
+					c := run.Suites[0].Cases[0]
+					want := "Assertion Failed: Expected: EXPECTED, Actual: " + row[5]
+					if c.ClassName != class || c.MethodName != method || c.Problem == nil || c.Problem.Type != "System.AssertException" || saveOrderObservation(t, exception, c.Problem.Message) != saveOrderObservation(t, exception, want) {
+						t.Fatalf("Glade %s.%s: %+v\nnative: %s", c.ClassName, c.MethodName, c.Problem, want)
+					}
+				})
+			}
 		}
 		if rowID == "rollup" && (api == "62.0" || api == "67.0") {
 			controlAPI := 0

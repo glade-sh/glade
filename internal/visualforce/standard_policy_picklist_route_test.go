@@ -82,7 +82,7 @@ func TestStandardPolicyPicklistVisualforceNativeValues(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, version := range []string{"59.0", "67.0"} {
+	for _, version := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(version, func(t *testing.T) {
 			expected := map[string]string{}
 			for _, row := range rows[1:] {
@@ -109,11 +109,15 @@ func TestStandardPolicyPicklistVisualforceNativeValues(t *testing.T) {
 			}
 			page := "Case251Picklist" + strings.TrimSuffix(version, ".0")
 			for _, ext := range []string{".page", ".page-meta.xml"} {
-				body, err := os.ReadFile(filepath.Join(fixture, page+ext))
+				sourcePage, sourceVersion := page, version
+				if version != "59.0" && version != "67.0" {
+					sourcePage, sourceVersion = "Case251Picklist59", "59.0"
+				}
+				body, err := os.ReadFile(filepath.Join(fixture, sourcePage+ext))
 				if err != nil {
 					t.Fatal(err)
 				}
-				writeDescribeHostFile(t, filepath.Join(base, "pages", page+ext), string(body))
+				writeDescribeHostFile(t, filepath.Join(base, "pages", page+ext), strings.ReplaceAll(string(body), "<apiVersion>"+sourceVersion, "<apiVersion>"+version))
 			}
 			p, err := project.Load(root)
 			if err != nil {

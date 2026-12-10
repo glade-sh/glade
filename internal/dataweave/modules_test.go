@@ -3,22 +3,13 @@ package dataweave
 import (
 	"bytes"
 	"context"
-	"os"
-	"path/filepath"
 	"strings"
 	"testing"
 )
 
-func TestOfficialEngineExplicitProjectModules(t *testing.T) {
-	cp, javaHome := os.Getenv("GLADE_DATAWEAVE_TEST_CLASSPATH"), os.Getenv("GLADE_DATAWEAVE_TEST_JAVA_HOME")
-	if cp == "" || javaHome == "" {
-		t.Skip("explicit DataWeave engine and Java17 test toolchain required")
-	}
-	rt := Runtime{JavaPath: filepath.Join(javaHome, "bin", "java"), ClassPath: filepath.SplitList(cp), AdapterDirectory: t.TempDir()}
+func TestNativeEngineExplicitProjectModules(t *testing.T) {
+	rt := requireDataWeaveExecutable(t)
 	ctx := context.Background()
-	if err := CompileAdapter(ctx, filepath.Join(javaHome, "bin", "javac"), rt.ClassPath, rt.AdapterDirectory); err != nil {
-		t.Fatal(err)
-	}
 	// Exact source/input/API composition from the admitted owned-module proof.
 	request := Request{Name: "gladeC5Custom", APIVersion: "67.0", Source: "%dw 2.0\nimport ownedSum from gladeC5OwnedModule\ninput payload application/json\noutput application/json indent=false\n---\nownedSum(payload.left, payload.right)\n", Inputs: map[string]Input{"payload": {Data: []byte(`{"left":3,"right":4}`)}}, Modules: map[string]Module{"gladeC5OwnedModule": {Name: "gladeC5OwnedModule", APIVersion: "67.0", Source: "%dw 2.0\nfun ownedSum(left, right) = left + right\n"}}}
 	result, err := rt.Execute(ctx, request)

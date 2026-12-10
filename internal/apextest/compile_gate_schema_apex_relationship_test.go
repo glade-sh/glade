@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -47,8 +48,33 @@ func relationshipNativeCases(t *testing.T) ([]relationshipNativeCase, map[string
 		t.Fatal(err)
 	}
 	oracle := map[string]bool{}
+	var recaptured []string
 	for _, row := range rows[1:] {
 		oracle[strings.Join(row[:3], "/")] = row[3] == "true"
+		if row[0] != "62.0" && row[0] != "67.0" && !slices.Contains(recaptured, row[0]) {
+			recaptured = append(recaptured, row[0])
+		}
+	}
+	baseline := append([]relationshipNativeCase(nil), data.Cases...)
+	for _, api := range recaptured {
+		replace := strings.NewReplacer("67.0", api, "67", strings.TrimSuffix(api, ".0")).Replace
+		files := make(map[string]string, len(data.Metadata["67.0"]))
+		for name, contents := range data.Metadata["67.0"] {
+			files[replace(name)] = replace(contents)
+		}
+		data.Metadata[api] = files
+		for _, c := range baseline {
+			if c.API != "67.0" {
+				continue
+			}
+			c.API, c.Name, c.Source, c.Target = api, replace(c.Name), replace(c.Source), replace(c.Target)
+			extra := make(map[string]string, len(c.ExtraFiles))
+			for name, contents := range c.ExtraFiles {
+				extra[replace(name)] = replace(contents)
+			}
+			c.ExtraFiles = extra
+			data.Cases = append(data.Cases, c)
+		}
 	}
 	for _, c := range data.Cases {
 		for route, want := range map[string]bool{"missing_metadata_deploy": false, "loaded_metadata_deploy": c.NativeValid} {

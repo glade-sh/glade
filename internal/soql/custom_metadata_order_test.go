@@ -28,3 +28,39 @@ func TestCustomMetadataOrderDropsOnlyLabelSpecs(t *testing.T) {
 		t.Fatalf("empty order changed: %+v", got)
 	}
 }
+
+func TestCustomMetadataIgnoredLabelsPreserveDeveloperNameOrder(t *testing.T) {
+	org := storage.NewOrgState()
+	org.Objects["Synth__mdt"] = storage.ObjectState{
+		Definition: storage.ObjectDefinition{APIName: "Synth__mdt"},
+		Records: map[storage.ID]storage.Record{
+			"a01000000000001": {ID: "a01000000000001", Fields: map[string]storage.Value{"DeveloperName": storage.StringValue("amber")}},
+			"a01000000000002": {ID: "a01000000000002", Fields: map[string]storage.Value{"DeveloperName": storage.StringValue("Birch")}},
+		},
+	}
+	for _, tc := range []struct {
+		order string
+		want  []string
+	}{
+		{"", []string{"Birch", "amber"}},
+		{" ORDER BY Label ASC", []string{"Birch", "amber"}},
+		{" ORDER BY Label DESC", []string{"Birch", "amber"}},
+		{" ORDER BY MasterLabel ASC", []string{"Birch", "amber"}},
+		{" ORDER BY MasterLabel DESC", []string{"Birch", "amber"}},
+		{" ORDER BY Label, MasterLabel DESC", []string{"Birch", "amber"}},
+		{" ORDER BY MasterLabel DESC, DeveloperName ASC", []string{"amber", "Birch"}},
+	} {
+		query := "SELECT DeveloperName FROM Synth__mdt" + tc.order
+		result, err := ParseAndExecute(org, query)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var got []string
+		for _, record := range result.Records {
+			got = append(got, record.Fields["DeveloperName"].String)
+		}
+		if !reflect.DeepEqual(got, tc.want) {
+			t.Errorf("%s = %v, want %v", query, got, tc.want)
+		}
+	}
+}

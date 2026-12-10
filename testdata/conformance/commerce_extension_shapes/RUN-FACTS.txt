@@ -1,0 +1,2 @@
+Native capture on 2026-12-06 covered deploy, anonymous Apex, saved @IsTest execution, and REST describe in the Commerce-enabled profile.
+This table adds APIs 60.0, 65.0, 66.0, and 68.0. Temporary class prefixes used to distinguish the deployments were restored to the fixture names in the diagnostics.

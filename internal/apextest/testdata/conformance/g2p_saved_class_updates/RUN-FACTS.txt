@@ -1,0 +1,23 @@
+Captured 2026-12-02 UTC in a fresh Developer scratch org.
+Each of the three synthetic class families used a distinct name per API, 50.0 through 68.0.
+Expand VVERSION in the accompanying source templates to V and the integer API.
+The group first deployed the saved bodies with Metadata API deploy, using the
+same version for the endpoint, package and each class. Tooling executeAnonymous
+GET invoked run() on the map class and probe() on each date class.
+A second real deployment attempted the rejected source bodies from the
+G6-23, G6-25 and G6-26 named fixtures. A Tooling ApexClass query after each
+deployment verified the stored bodies against the saved templates and checked
+IsValid. The same anonymous invocations then ran again.
+Rows contain component-level deployment results or anonymous compile and
+execution results. Each route and state has one row per class and API.
+
+The capture finished on 2026-12-02 UTC. The Dev Hub reported Deleted for the owned scratch allocation and returned zero matching ActiveScratchOrg records.
+
+On 2026-12-04 UTC, one additional Developer scratch org named GladeSavedUpdateValidity-454b8331b
+supplied the missing Tooling query flags for these three classes. Five Dev Hubs reported LIMIT_EXCEEDED
+before the next hub allocated the org. At every API 50.0–68.0, Metadata API
+accepted the three saved templates and rejected all three replacement templates.
+After each deployment, Tooling SELECT Name, Body, IsValid returned the saved
+bodies. Rows 230–267 record the returned Name and IsValid pairs by API and state.
+The CLI deleted this allocation. Its individual Dev Hub ScratchOrgInfo reported
+Deleted and the matching ActiveScratchOrg query returned zero records.

@@ -135,3 +135,1159 @@ api	route	case	observation
 67.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
 67.0	compile	C14	COMPILE|Illegal assignment from Integer to String
 67.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+50.0	anonymous	P01	Springfield
+50.0	anonymous	P02	null
+50.0	anonymous	P02b	37.5
+50.0	anonymous	P02c	Springfield
+50.0	anonymous	P03	inserted
+50.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+50.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+50.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+50.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+50.0	anonymous	P07b	(Id, Home__c)
+50.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+50.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+50.0	anonymous	P09	1
+50.0	anonymous	P09b	1
+50.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+50.0	anonymous	P10c	1
+50.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+50.0	anonymous	P10e	1
+50.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	anonymous	P11	Springfield
+50.0	anonymous	P11b	Springfield
+50.0	anonymous	P11c	true
+50.0	anonymous	P11d	true
+50.0	anonymous	P12	Shelbyville
+50.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+50.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+50.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+50.0	anonymous	P13	Shelbyville
+50.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+50.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+50.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+50.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+50.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+50.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+50.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+50.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+50.0	anonymous	P22	inserted
+50.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+50.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+50.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+50.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+50.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+50.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+50.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+50.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+50.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+50.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+50.0	anonymous	D03	Home__City__s
+50.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+50.0	anonymous	A01	inserted
+50.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+50.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+50.0	anonymous	A04	1
+50.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+50.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+50.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	compile	C04	OK|C04|null
+50.0	compile	C05	OK|C05|null
+50.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+50.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+50.0	compile	C08	OK|
+50.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+50.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+50.0	compile	C11	OK|C11|y
+50.0	compile	C12	OK|C12|true
+50.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+50.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+50.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+51.0	anonymous	P01	Springfield
+51.0	anonymous	P02	null
+51.0	anonymous	P02b	37.5
+51.0	anonymous	P02c	Springfield
+51.0	anonymous	P03	inserted
+51.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+51.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+51.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+51.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+51.0	anonymous	P07b	(Id, Home__c)
+51.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+51.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+51.0	anonymous	P09	1
+51.0	anonymous	P09b	1
+51.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+51.0	anonymous	P10c	1
+51.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+51.0	anonymous	P10e	1
+51.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+51.0	anonymous	P11	Springfield
+51.0	anonymous	P11b	Springfield
+51.0	anonymous	P11c	true
+51.0	anonymous	P11d	true
+51.0	anonymous	P12	Shelbyville
+51.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+51.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+51.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+51.0	anonymous	P13	Shelbyville
+51.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+51.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+51.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+51.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+51.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+51.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+51.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+51.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+51.0	anonymous	P22	inserted
+51.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+51.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+51.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+51.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+51.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+51.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+51.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+51.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+51.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+51.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+51.0	anonymous	D03	Home__City__s
+51.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+51.0	anonymous	A01	inserted
+51.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+51.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+51.0	anonymous	A04	1
+51.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+51.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+51.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+51.0	compile	C04	OK|C04|null
+51.0	compile	C05	OK|C05|null
+51.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+51.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+51.0	compile	C08	OK|
+51.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+51.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+51.0	compile	C11	OK|C11|y
+51.0	compile	C12	OK|C12|true
+51.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+51.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+51.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+52.0	anonymous	P01	Springfield
+52.0	anonymous	P02	null
+52.0	anonymous	P02b	37.5
+52.0	anonymous	P02c	Springfield
+52.0	anonymous	P03	inserted
+52.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+52.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+52.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+52.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+52.0	anonymous	P07b	(Id, Home__c)
+52.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+52.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+52.0	anonymous	P09	1
+52.0	anonymous	P09b	1
+52.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+52.0	anonymous	P10c	1
+52.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+52.0	anonymous	P10e	1
+52.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+52.0	anonymous	P11	Springfield
+52.0	anonymous	P11b	Springfield
+52.0	anonymous	P11c	true
+52.0	anonymous	P11d	true
+52.0	anonymous	P12	Shelbyville
+52.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+52.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+52.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+52.0	anonymous	P13	Shelbyville
+52.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+52.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+52.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+52.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+52.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+52.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+52.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+52.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+52.0	anonymous	P22	inserted
+52.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+52.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+52.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+52.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+52.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+52.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+52.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+52.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+52.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+52.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+52.0	anonymous	D03	Home__City__s
+52.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+52.0	anonymous	A01	inserted
+52.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+52.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+52.0	anonymous	A04	1
+52.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+52.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+52.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+52.0	compile	C04	OK|C04|null
+52.0	compile	C05	OK|C05|null
+52.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+52.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+52.0	compile	C08	OK|
+52.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+52.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+52.0	compile	C11	OK|C11|y
+52.0	compile	C12	OK|C12|true
+52.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+52.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+52.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+53.0	anonymous	P01	Springfield
+53.0	anonymous	P02	null
+53.0	anonymous	P02b	37.5
+53.0	anonymous	P02c	Springfield
+53.0	anonymous	P03	inserted
+53.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+53.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+53.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+53.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+53.0	anonymous	P07b	(Id, Home__c)
+53.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+53.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+53.0	anonymous	P09	1
+53.0	anonymous	P09b	1
+53.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+53.0	anonymous	P10c	1
+53.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+53.0	anonymous	P10e	1
+53.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+53.0	anonymous	P11	Springfield
+53.0	anonymous	P11b	Springfield
+53.0	anonymous	P11c	true
+53.0	anonymous	P11d	true
+53.0	anonymous	P12	Shelbyville
+53.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+53.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+53.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+53.0	anonymous	P13	Shelbyville
+53.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+53.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+53.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+53.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+53.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+53.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+53.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+53.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+53.0	anonymous	P22	inserted
+53.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+53.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+53.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+53.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+53.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+53.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+53.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+53.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+53.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+53.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+53.0	anonymous	D03	Home__City__s
+53.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+53.0	anonymous	A01	inserted
+53.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+53.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+53.0	anonymous	A04	1
+53.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+53.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+53.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+53.0	compile	C04	OK|C04|null
+53.0	compile	C05	OK|C05|null
+53.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+53.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+53.0	compile	C08	OK|
+53.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+53.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+53.0	compile	C11	OK|C11|y
+53.0	compile	C12	OK|C12|true
+53.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+53.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+53.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+54.0	anonymous	P01	Springfield
+54.0	anonymous	P02	null
+54.0	anonymous	P02b	37.5
+54.0	anonymous	P02c	Springfield
+54.0	anonymous	P03	inserted
+54.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+54.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+54.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+54.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+54.0	anonymous	P07b	(Id, Home__c)
+54.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+54.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+54.0	anonymous	P09	1
+54.0	anonymous	P09b	1
+54.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+54.0	anonymous	P10c	1
+54.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+54.0	anonymous	P10e	1
+54.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+54.0	anonymous	P11	Springfield
+54.0	anonymous	P11b	Springfield
+54.0	anonymous	P11c	true
+54.0	anonymous	P11d	true
+54.0	anonymous	P12	Shelbyville
+54.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+54.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+54.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+54.0	anonymous	P13	Shelbyville
+54.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+54.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+54.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+54.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+54.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+54.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+54.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+54.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+54.0	anonymous	P22	inserted
+54.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+54.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+54.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+54.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+54.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+54.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+54.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+54.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+54.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+54.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+54.0	anonymous	D03	Home__City__s
+54.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+54.0	anonymous	A01	inserted
+54.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+54.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+54.0	anonymous	A04	1
+54.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+54.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+54.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+54.0	compile	C04	OK|C04|null
+54.0	compile	C05	OK|C05|null
+54.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+54.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+54.0	compile	C08	OK|
+54.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+54.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+54.0	compile	C11	OK|C11|y
+54.0	compile	C12	OK|C12|true
+54.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+54.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+54.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+55.0	anonymous	P01	Springfield
+55.0	anonymous	P02	null
+55.0	anonymous	P02b	37.5
+55.0	anonymous	P02c	Springfield
+55.0	anonymous	P03	inserted
+55.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+55.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+55.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+55.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+55.0	anonymous	P07b	(Id, Home__c)
+55.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+55.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+55.0	anonymous	P09	1
+55.0	anonymous	P09b	1
+55.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+55.0	anonymous	P10c	1
+55.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+55.0	anonymous	P10e	1
+55.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+55.0	anonymous	P11	Springfield
+55.0	anonymous	P11b	Springfield
+55.0	anonymous	P11c	true
+55.0	anonymous	P11d	true
+55.0	anonymous	P12	Shelbyville
+55.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+55.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+55.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+55.0	anonymous	P13	Shelbyville
+55.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+55.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+55.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+55.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+55.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+55.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+55.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+55.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+55.0	anonymous	P22	inserted
+55.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+55.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+55.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+55.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+55.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+55.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+55.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+55.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+55.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+55.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+55.0	anonymous	D03	Home__City__s
+55.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+55.0	anonymous	A01	inserted
+55.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+55.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+55.0	anonymous	A04	1
+55.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+55.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+55.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+55.0	compile	C04	OK|C04|null
+55.0	compile	C05	OK|C05|null
+55.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+55.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+55.0	compile	C08	OK|
+55.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+55.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+55.0	compile	C11	OK|C11|y
+55.0	compile	C12	OK|C12|true
+55.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+55.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+55.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+56.0	anonymous	P01	Springfield
+56.0	anonymous	P02	null
+56.0	anonymous	P02b	37.5
+56.0	anonymous	P02c	Springfield
+56.0	anonymous	P03	inserted
+56.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+56.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+56.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+56.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+56.0	anonymous	P07b	(Id, Home__c)
+56.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+56.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+56.0	anonymous	P09	1
+56.0	anonymous	P09b	1
+56.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+56.0	anonymous	P10c	1
+56.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+56.0	anonymous	P10e	1
+56.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+56.0	anonymous	P11	Springfield
+56.0	anonymous	P11b	Springfield
+56.0	anonymous	P11c	true
+56.0	anonymous	P11d	true
+56.0	anonymous	P12	Shelbyville
+56.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+56.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+56.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+56.0	anonymous	P13	Shelbyville
+56.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+56.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+56.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+56.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+56.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+56.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+56.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+56.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+56.0	anonymous	P22	inserted
+56.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+56.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+56.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+56.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+56.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+56.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+56.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+56.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+56.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+56.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+56.0	anonymous	D03	Home__City__s
+56.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+56.0	anonymous	A01	inserted
+56.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+56.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+56.0	anonymous	A04	1
+56.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+56.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+56.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+56.0	compile	C04	OK|C04|null
+56.0	compile	C05	OK|C05|null
+56.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+56.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+56.0	compile	C08	OK|
+56.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+56.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+56.0	compile	C11	OK|C11|y
+56.0	compile	C12	OK|C12|true
+56.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+56.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+56.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+57.0	anonymous	P01	Springfield
+57.0	anonymous	P02	null
+57.0	anonymous	P02b	37.5
+57.0	anonymous	P02c	Springfield
+57.0	anonymous	P03	inserted
+57.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+57.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+57.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+57.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+57.0	anonymous	P07b	(Id, Home__c)
+57.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+57.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+57.0	anonymous	P09	1
+57.0	anonymous	P09b	1
+57.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+57.0	anonymous	P10c	1
+57.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+57.0	anonymous	P10e	1
+57.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+57.0	anonymous	P11	Springfield
+57.0	anonymous	P11b	Springfield
+57.0	anonymous	P11c	true
+57.0	anonymous	P11d	true
+57.0	anonymous	P12	Shelbyville
+57.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+57.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+57.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+57.0	anonymous	P13	Shelbyville
+57.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+57.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+57.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+57.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+57.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+57.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+57.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+57.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+57.0	anonymous	P22	inserted
+57.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+57.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+57.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+57.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+57.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+57.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+57.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+57.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+57.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+57.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+57.0	anonymous	D03	Home__City__s
+57.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+57.0	anonymous	A01	inserted
+57.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+57.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+57.0	anonymous	A04	1
+57.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+57.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+57.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+57.0	compile	C04	OK|C04|null
+57.0	compile	C05	OK|C05|null
+57.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+57.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+57.0	compile	C08	OK|
+57.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+57.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+57.0	compile	C11	OK|C11|y
+57.0	compile	C12	OK|C12|true
+57.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+57.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+57.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+58.0	anonymous	P01	Springfield
+58.0	anonymous	P02	null
+58.0	anonymous	P02b	37.5
+58.0	anonymous	P02c	Springfield
+58.0	anonymous	P03	inserted
+58.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+58.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+58.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+58.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+58.0	anonymous	P07b	(Id, Home__c)
+58.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+58.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+58.0	anonymous	P09	1
+58.0	anonymous	P09b	1
+58.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+58.0	anonymous	P10c	1
+58.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+58.0	anonymous	P10e	1
+58.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+58.0	anonymous	P11	Springfield
+58.0	anonymous	P11b	Springfield
+58.0	anonymous	P11c	true
+58.0	anonymous	P11d	true
+58.0	anonymous	P12	Shelbyville
+58.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+58.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+58.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+58.0	anonymous	P13	Shelbyville
+58.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+58.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+58.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+58.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+58.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+58.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+58.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+58.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+58.0	anonymous	P22	inserted
+58.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+58.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+58.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+58.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+58.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+58.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+58.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+58.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+58.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+58.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+58.0	anonymous	D03	Home__City__s
+58.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+58.0	anonymous	A01	inserted
+58.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+58.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+58.0	anonymous	A04	1
+58.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+58.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+58.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+58.0	compile	C04	OK|C04|null
+58.0	compile	C05	OK|C05|null
+58.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+58.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+58.0	compile	C08	OK|
+58.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+58.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+58.0	compile	C11	OK|C11|y
+58.0	compile	C12	OK|C12|true
+58.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+58.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+58.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+59.0	anonymous	P01	Springfield
+59.0	anonymous	P02	null
+59.0	anonymous	P02b	37.5
+59.0	anonymous	P02c	Springfield
+59.0	anonymous	P03	inserted
+59.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+59.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+59.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+59.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+59.0	anonymous	P07b	(Id, Home__c)
+59.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+59.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+59.0	anonymous	P09	1
+59.0	anonymous	P09b	1
+59.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+59.0	anonymous	P10c	1
+59.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+59.0	anonymous	P10e	1
+59.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+59.0	anonymous	P11	Springfield
+59.0	anonymous	P11b	Springfield
+59.0	anonymous	P11c	true
+59.0	anonymous	P11d	true
+59.0	anonymous	P12	Shelbyville
+59.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+59.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+59.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+59.0	anonymous	P13	Shelbyville
+59.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+59.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+59.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+59.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+59.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+59.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+59.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+59.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+59.0	anonymous	P22	inserted
+59.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+59.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+59.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+59.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+59.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+59.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+59.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+59.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+59.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+59.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+59.0	anonymous	D03	Home__City__s
+59.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+59.0	anonymous	A01	inserted
+59.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+59.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+59.0	anonymous	A04	1
+59.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+59.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+59.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+59.0	compile	C04	OK|C04|null
+59.0	compile	C05	OK|C05|null
+59.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+59.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+59.0	compile	C08	OK|
+59.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+59.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+59.0	compile	C11	OK|C11|y
+59.0	compile	C12	OK|C12|true
+59.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+59.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+59.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+60.0	anonymous	P01	Springfield
+60.0	anonymous	P02	null
+60.0	anonymous	P02b	37.5
+60.0	anonymous	P02c	Springfield
+60.0	anonymous	P03	inserted
+60.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+60.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+60.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+60.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+60.0	anonymous	P07b	(Id, Home__c)
+60.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+60.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+60.0	anonymous	P09	1
+60.0	anonymous	P09b	1
+60.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+60.0	anonymous	P10c	1
+60.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+60.0	anonymous	P10e	1
+60.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+60.0	anonymous	P11	Springfield
+60.0	anonymous	P11b	Springfield
+60.0	anonymous	P11c	true
+60.0	anonymous	P11d	true
+60.0	anonymous	P12	Shelbyville
+60.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+60.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+60.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+60.0	anonymous	P13	Shelbyville
+60.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+60.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+60.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+60.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+60.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+60.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+60.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+60.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+60.0	anonymous	P22	inserted
+60.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+60.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+60.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+60.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+60.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+60.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+60.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+60.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+60.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+60.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+60.0	anonymous	D03	Home__City__s
+60.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+60.0	anonymous	A01	inserted
+60.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+60.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+60.0	anonymous	A04	1
+60.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+60.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+60.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+60.0	compile	C04	OK|C04|null
+60.0	compile	C05	OK|C05|null
+60.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+60.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+60.0	compile	C08	OK|
+60.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+60.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+60.0	compile	C11	OK|C11|y
+60.0	compile	C12	OK|C12|true
+60.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+60.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+60.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+61.0	anonymous	P01	Springfield
+61.0	anonymous	P02	null
+61.0	anonymous	P02b	37.5
+61.0	anonymous	P02c	Springfield
+61.0	anonymous	P03	inserted
+61.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+61.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+61.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+61.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+61.0	anonymous	P07b	(Id, Home__c)
+61.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+61.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+61.0	anonymous	P09	1
+61.0	anonymous	P09b	1
+61.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+61.0	anonymous	P10c	1
+61.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+61.0	anonymous	P10e	1
+61.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+61.0	anonymous	P11	Springfield
+61.0	anonymous	P11b	Springfield
+61.0	anonymous	P11c	true
+61.0	anonymous	P11d	true
+61.0	anonymous	P12	Shelbyville
+61.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+61.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+61.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+61.0	anonymous	P13	Shelbyville
+61.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+61.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+61.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+61.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+61.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+61.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+61.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+61.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+61.0	anonymous	P22	inserted
+61.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+61.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+61.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+61.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+61.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+61.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+61.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+61.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+61.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+61.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+61.0	anonymous	D03	Home__City__s
+61.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+61.0	anonymous	A01	inserted
+61.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+61.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+61.0	anonymous	A04	1
+61.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+61.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+61.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+61.0	compile	C04	OK|C04|null
+61.0	compile	C05	OK|C05|null
+61.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+61.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+61.0	compile	C08	OK|
+61.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+61.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+61.0	compile	C11	OK|C11|y
+61.0	compile	C12	OK|C12|true
+61.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+61.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+61.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+63.0	anonymous	P01	Springfield
+63.0	anonymous	P02	null
+63.0	anonymous	P02b	37.5
+63.0	anonymous	P02c	Springfield
+63.0	anonymous	P03	inserted
+63.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+63.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+63.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+63.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+63.0	anonymous	P07b	(Id, Home__c)
+63.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+63.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+63.0	anonymous	P09	1
+63.0	anonymous	P09b	1
+63.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+63.0	anonymous	P10c	1
+63.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+63.0	anonymous	P10e	1
+63.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+63.0	anonymous	P11	Springfield
+63.0	anonymous	P11b	Springfield
+63.0	anonymous	P11c	true
+63.0	anonymous	P11d	true
+63.0	anonymous	P12	Shelbyville
+63.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+63.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+63.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+63.0	anonymous	P13	Shelbyville
+63.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+63.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+63.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+63.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+63.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+63.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+63.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+63.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+63.0	anonymous	P22	inserted
+63.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+63.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+63.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+63.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+63.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+63.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+63.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+63.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+63.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+63.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+63.0	anonymous	D03	Home__City__s
+63.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+63.0	anonymous	A01	inserted
+63.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+63.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+63.0	anonymous	A04	1
+63.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+63.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+63.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+63.0	compile	C04	OK|C04|null
+63.0	compile	C05	OK|C05|null
+63.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+63.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+63.0	compile	C08	OK|
+63.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+63.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+63.0	compile	C11	OK|C11|y
+63.0	compile	C12	OK|C12|true
+63.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+63.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+63.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+64.0	anonymous	P01	Springfield
+64.0	anonymous	P02	null
+64.0	anonymous	P02b	37.5
+64.0	anonymous	P02c	Springfield
+64.0	anonymous	P03	inserted
+64.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+64.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+64.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+64.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+64.0	anonymous	P07b	(Id, Home__c)
+64.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+64.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+64.0	anonymous	P09	1
+64.0	anonymous	P09b	1
+64.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+64.0	anonymous	P10c	1
+64.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+64.0	anonymous	P10e	1
+64.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+64.0	anonymous	P11	Springfield
+64.0	anonymous	P11b	Springfield
+64.0	anonymous	P11c	true
+64.0	anonymous	P11d	true
+64.0	anonymous	P12	Shelbyville
+64.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+64.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+64.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+64.0	anonymous	P13	Shelbyville
+64.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+64.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+64.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+64.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+64.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+64.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+64.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+64.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+64.0	anonymous	P22	inserted
+64.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+64.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+64.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+64.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+64.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+64.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+64.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+64.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+64.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+64.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+64.0	anonymous	D03	Home__City__s
+64.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+64.0	anonymous	A01	inserted
+64.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+64.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+64.0	anonymous	A04	1
+64.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+64.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+64.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+64.0	compile	C04	OK|C04|null
+64.0	compile	C05	OK|C05|null
+64.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+64.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+64.0	compile	C08	OK|
+64.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+64.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+64.0	compile	C11	OK|C11|y
+64.0	compile	C12	OK|C12|true
+64.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+64.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+64.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+65.0	anonymous	P01	Springfield
+65.0	anonymous	P02	null
+65.0	anonymous	P02b	37.5
+65.0	anonymous	P02c	Springfield
+65.0	anonymous	P03	inserted
+65.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+65.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+65.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+65.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+65.0	anonymous	P07b	(Id, Home__c)
+65.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+65.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+65.0	anonymous	P09	1
+65.0	anonymous	P09b	1
+65.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+65.0	anonymous	P10c	1
+65.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+65.0	anonymous	P10e	1
+65.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+65.0	anonymous	P11	Springfield
+65.0	anonymous	P11b	Springfield
+65.0	anonymous	P11c	true
+65.0	anonymous	P11d	true
+65.0	anonymous	P12	Shelbyville
+65.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+65.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+65.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+65.0	anonymous	P13	Shelbyville
+65.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+65.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+65.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+65.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+65.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+65.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+65.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+65.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+65.0	anonymous	P22	inserted
+65.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+65.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+65.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+65.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+65.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+65.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+65.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+65.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+65.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+65.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+65.0	anonymous	D03	Home__City__s
+65.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+65.0	anonymous	A01	inserted
+65.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+65.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+65.0	anonymous	A04	1
+65.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+65.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+65.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+65.0	compile	C04	OK|C04|null
+65.0	compile	C05	OK|C05|null
+65.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+65.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+65.0	compile	C08	OK|
+65.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+65.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+65.0	compile	C11	OK|C11|y
+65.0	compile	C12	OK|C12|true
+65.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+65.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+65.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+66.0	anonymous	P01	Springfield
+66.0	anonymous	P02	null
+66.0	anonymous	P02b	37.5
+66.0	anonymous	P02c	Springfield
+66.0	anonymous	P03	inserted
+66.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+66.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+66.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+66.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+66.0	anonymous	P07b	(Id, Home__c)
+66.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+66.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+66.0	anonymous	P09	1
+66.0	anonymous	P09b	1
+66.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+66.0	anonymous	P10c	1
+66.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+66.0	anonymous	P10e	1
+66.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	anonymous	P11	Springfield
+66.0	anonymous	P11b	Springfield
+66.0	anonymous	P11c	true
+66.0	anonymous	P11d	true
+66.0	anonymous	P12	Shelbyville
+66.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+66.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+66.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+66.0	anonymous	P13	Shelbyville
+66.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+66.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+66.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+66.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+66.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+66.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+66.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+66.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+66.0	anonymous	P22	inserted
+66.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+66.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+66.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+66.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+66.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+66.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+66.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+66.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+66.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+66.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+66.0	anonymous	D03	Home__City__s
+66.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+66.0	anonymous	A01	inserted
+66.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+66.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+66.0	anonymous	A04	1
+66.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+66.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+66.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	compile	C04	OK|C04|null
+66.0	compile	C05	OK|C05|null
+66.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+66.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+66.0	compile	C08	OK|
+66.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+66.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+66.0	compile	C11	OK|C11|y
+66.0	compile	C12	OK|C12|true
+66.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+66.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+66.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call
+68.0	anonymous	P01	Springfield
+68.0	anonymous	P02	null
+68.0	anonymous	P02b	37.5
+68.0	anonymous	P02c	Springfield
+68.0	anonymous	P03	inserted
+68.0	anonymous	P04	1 Main St/Springfield/94105/CA/US/37.500000000000000/-122.250000000000000/null
+68.0	anonymous	P05	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+68.0	anonymous	P06	1 Main St/Springfield/94105/California/CA/United States/US/37.5/-122.25/null
+68.0	anonymous	P07	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__City__s
+68.0	anonymous	P07b	(Id, Home__c)
+68.0	anonymous	P08	EXC|System.SObjectException|SObject row was retrieved via SOQL without querying the requested field: Addr_Test__c.Home__c
+68.0	anonymous	P08b	(Id, Home__City__s, Home__CountryCode__s)
+68.0	anonymous	P09	1
+68.0	anonymous	P09b	1
+68.0	anonymous	P10	EXC|System.QueryException|Address fields can only be filtered using Distance expressions
+68.0	anonymous	P10c	1
+68.0	anonymous	P10d	(AggregateResult:{c=Springfield, n=1})
+68.0	anonymous	P10e	1
+68.0	anonymous	P10f	EXC|System.QueryException|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	anonymous	P11	Springfield
+68.0	anonymous	P11b	Springfield
+68.0	anonymous	P11c	true
+68.0	anonymous	P11d	true
+68.0	anonymous	P12	Shelbyville
+68.0	anonymous	P12b	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+68.0	anonymous	P12c	EXC|System.SObjectException|Invalid field Home__c for Addr_Test__c
+68.0	anonymous	P12d	EXC|System.SObjectException|Invalid field Home__Bogus__s for Addr_Test__c
+68.0	anonymous	P13	Shelbyville
+68.0	anonymous	P14	Home__City__s="Shelbyville";Home__CountryCode__s="US";Home__c={"street":"1 Main St","stateCode":"CA","state":"California","postalCode":"94105","longitude":-122.25,"latitude":37.5,"geocodeAccuracy":null,"countryCode":"US","country":"United States","city":"Shelbyville"}
+68.0	anonymous	P15	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Country/Territory): bad value for restricted picklist field: ZZ: [Home__CountryCode__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__CountryCode__s)
+68.0	anonymous	P16	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, A country/territory must be specified before specifying a state value for field: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+68.0	anonymous	P17	EXC|System.DmlException|Insert failed. First exception on row 0; first error: STRING_TOO_LONG, Home (City): data value too large: xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx (max length=40): [Home__City__s]|STRING_TOO_LONG|(Home__City__s)
+68.0	anonymous	P18	EXC|System.DmlException|Insert failed. First exception on row 0; first error: NUMBER_OUTSIDE_VALID_RANGE, Home (Latitude): value outside of valid range on numeric field: 91: [Home__Latitude__s]|NUMBER_OUTSIDE_VALID_RANGE|(Home__Latitude__s)
+68.0	anonymous	P19	EXC|System.DmlException|Insert failed. First exception on row 0; first error: INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST, Home (Geocode Accuracy): bad value for restricted picklist field: Bogus: [Home__GeocodeAccuracy__s]|INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST|(Home__GeocodeAccuracy__s)
+68.0	anonymous	P20	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Home__StateCode__s field contains XX, which isn't an available state. Your administrator can add it for you.: [Home__StateCode__s]|FIELD_INTEGRITY_EXCEPTION|(Home__StateCode__s)
+68.0	anonymous	P21	EXC|System.DmlException|Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, Longitude value is missing : Home (Longitude): [Home__Longitude__s]|FIELD_INTEGRITY_EXCEPTION|(Home__Longitude__s)
+68.0	anonymous	P22	inserted
+68.0	anonymous	D01	(home__c, home__city__s, home__countrycode__s, home__geocodeaccuracy__s, home__latitude__s, home__longitude__s, home__postalcode__s, home__statecode__s, home__street__s)
+68.0	anonymous	D02.home__c	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+68.0	anonymous	D02.home__city__s	Home__City__s,STRING,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (City),null,false,0
+68.0	anonymous	D02.home__countrycode__s	Home__CountryCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (Country/Territory),null,true,235
+68.0	anonymous	D02.home__geocodeaccuracy__s	Home__GeocodeAccuracy__s,PICKLIST,STRING,Home__c,true,true,true,40,0,0,true,true,true,true,Home (Geocode Accuracy),null,true,11
+68.0	anonymous	D02.home__latitude__s	Home__Latitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Latitude),null,false,0
+68.0	anonymous	D02.home__longitude__s	Home__Longitude__s,DOUBLE,DOUBLE,Home__c,true,true,true,0,18,15,true,true,false,true,Home (Longitude),null,false,0
+68.0	anonymous	D02.home__postalcode__s	Home__PostalCode__s,STRING,STRING,Home__c,true,true,true,20,0,0,true,true,true,true,Home (ZIP/Postal Code),null,false,0
+68.0	anonymous	D02.home__statecode__s	Home__StateCode__s,PICKLIST,STRING,Home__c,true,true,true,10,0,0,true,true,true,true,Home (State/Province),Home__CountryCode__s,true,384
+68.0	anonymous	D02.home__street__s	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+68.0	anonymous	D03	Home__City__s
+68.0	anonymous	D04	Home__c,ADDRESS,ADDRESS,null,false,false,true,0,0,0,true,false,false,true,Home,null,false,0
+68.0	anonymous	A01	inserted
+68.0	anonymous	A02	Kelowna/BC/2 Side/Kelowna/null/British Columbia/BC/Canada/CA/null/null/null/null
+68.0	anonymous	A03	Home__Street__s,TEXTAREA,STRING,Home__c,true,true,true,255,0,0,true,true,true,true,Home (Street),null,false,0
+68.0	anonymous	A04	1
+68.0	compile	C01	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+68.0	compile	C02	COMPILE|Field is not writeable: Addr_Test__c.Home__c
+68.0	compile	C03	COMPILE|No such column 'Home__Bogus__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	compile	C04	OK|C04|null
+68.0	compile	C05	OK|C05|null
+68.0	compile	C06	COMPILE|Variable does not exist: Home__State__s
+68.0	compile	C07	COMPILE|Variable does not exist: Home__Country__s
+68.0	compile	C08	OK|
+68.0	compile	C09	COMPILE|Address fields can only be filtered using Distance expressions
+68.0	compile	C10	COMPILE|No such column 'Home__State__s' on entity 'Addr_Test__c'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names.
+68.0	compile	C11	OK|C11|y
+68.0	compile	C12	OK|C12|true
+68.0	compile	C13	COMPILE|Illegal assignment from String to Decimal
+68.0	compile	C14	COMPILE|Illegal assignment from Integer to String
+68.0	compile	U01	UNCAUGHT|System.UnexpectedException: field 'Home__c' can not be sorted in a query call

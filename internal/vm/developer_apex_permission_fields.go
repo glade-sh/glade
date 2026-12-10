@@ -18,23 +18,32 @@ func (vm *VM) developerApexPermissionInventoryAPI(object string) int {
 		version = vm.Org.APIVersion
 	}
 	api, _ := apexversion.Major(version)
-	switch api {
-	case 50, 58, 62:
-		if vm.currentTrigger {
-			return 0
-		}
-	case 51, 52, 53, 54, 55, 56, 57, 59, 60, 61, 63, 64, 65, 66:
-		// The Developer administrator captures cover anonymous Apex, saved
-		// classes, triggers, and tests at these source APIs.
-	case 67:
-		if vm.currentTrigger || vm.testContext == nil || !vm.currentClassIsTest() {
-			return 0
-		}
-	default:
+	if api < 50 || api > 67 {
 		return 0
 	}
 	profile, known := vm.standardAPI68Profile()
-	if !known || profile != "P0" || vm.currentUserProfileName(vm.fieldPermissionPrincipal()) != "System Administrator" {
+	if !known || (profile != "P0" && profile != "P2") || vm.currentUserProfileName(vm.fieldPermissionPrincipal()) != "System Administrator" {
+		return 0
+	}
+	if profile == "P2" {
+		// The recapture used this shape for anonymous Apex at 50–61 and
+		// 63–66, and for saved tests at 51–57, 59–61 and 63–67.
+		if vm.currentTrigger || api == 62 {
+			return 0
+		}
+		if vm.currentClass == "" {
+			if api == 67 {
+				return 0
+			}
+		} else if vm.testContext == nil || !vm.currentClassIsTest() || api == 50 || api == 58 {
+			return 0
+		}
+	} else if api == 67 {
+		// Plain Developer API 67 covers anonymous Apex and saved tests.
+		if !vm.inTopLevelAnonymousSource() && (vm.currentTrigger || vm.testContext == nil || !vm.currentClassIsTest()) {
+			return 0
+		}
+	} else if vm.currentTrigger && (api == 50 || api == 58 || api == 62) {
 		return 0
 	}
 	return api
@@ -42,7 +51,7 @@ func (vm *VM) developerApexPermissionInventoryAPI(object string) int {
 
 // Apply the captured permission field membership while preserving other fields
 // and explicit project metadata.
-func projectDeveloperApexPermissionFields(object string, api int, definition, source storage.ObjectDefinition) storage.ObjectDefinition {
+func projectDeveloperApexPermissionFields(object string, api int, anonymous bool, definition, source storage.ObjectDefinition) storage.ObjectDefinition {
 	definition.Fields = maps.Clone(definition.Fields)
 	captured := storage.DeveloperApexPermissionFields(object, api)
 	present := make(map[string]bool, len(captured))
@@ -60,6 +69,9 @@ func projectDeveloperApexPermissionFields(object string, api int, definition, so
 	}
 	for key, field := range captured {
 		if !present[key] {
+			if api == 67 && anonymous && field.Permissionable == nil {
+				field.Permissionable = storage.BoolFlag(false)
+			}
 			definition.Fields[field.APIName] = field
 		}
 	}

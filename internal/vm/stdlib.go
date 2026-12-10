@@ -27,6 +27,17 @@ func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capt
 	case ValueString:
 		method = canonicalStdlibMemberName(method, stringStdlibMethodNames...)
 		value, handled, err := callStringMemberWithPolicy(receiver, method, args, false, capturedAPI)
+		if err == nil && method == "repeat" && len(args) == 1 && len(value.Text) != 0 &&
+			vm.limitMode == LimitModeStrict && vm.limitCaps.nativeDefaults && vm.inUnsampledSavedHeapHelper() {
+			// The receiver and count are still live while the new string
+			// is being allocated. The cold Math library was loaded by the
+			// time the saved helper allocates the repeated tail.
+			size := len(value.Text) + len(receiver.Text) + heapIntegerSize
+			if vm.limits.heapIntegerMathLoaded {
+				size += heapIntegerMathBytes
+			}
+			err = vm.checkHeapStringAllocation(size)
+		}
 		return value, receiver, false, handled, err
 	case ValueDecimal:
 		method = canonicalStdlibMemberName(method, "abs", "setScale", "round", "intValue", "longValue", "doubleValue", "format", "toPlainString", "divide", "pow", "scale", "precision", "stripTrailingZeros")
@@ -44,6 +55,19 @@ func (vm *VM) callStdlibMember(receiver Value, method string, args []Value, capt
 		if isIteratorValue(receiver) {
 			method = canonicalStdlibMemberName(method, "hasNext", "next")
 			return callIteratorMember(receiver, method, args)
+		}
+		// The Long members reject an object held by a Long-typed local
+		// (final_collection_increment result form).
+		// NATIVE format on the receiver throws a catchable Illegal arguments
+		// g2p_final_collection_increment/org.tsv:162 anonymous 50.0
+		if objectHeldAsLong(receiver) {
+			switch canonicalStdlibMemberName(method, "format", "intValue", "longValue", "decimalValue") {
+			case "format", "intValue", "longValue", "decimalValue":
+				exception := Object("System.UnexpectedException")
+				exception.Fields["message"] = String("Illegal arguments")
+				exception.exceptionFlags |= exceptionCatchableUnexpected
+				return Null, receiver, false, true, &apexThrowError{value: exception}
+			}
 		}
 		return Null, receiver, false, false, nil
 	default:
@@ -4279,7 +4303,7 @@ func valueHashCodeEnv(env hashEnv, value Value) int32 {
 	value = value.currentMapKeySet()
 	// An Id hashes its 18-character text, whether it was written as 15 or 18.
 	if text, ok := typedIDValueText(value); ok {
-		return javaStringHashCode(displayIDText(text))
+		return idTextHashCode(displayIDText(text))
 	}
 	switch value.Kind {
 	case ValueNull:
@@ -4395,6 +4419,13 @@ func valueHashCodeEnv(env hashEnv, value Value) int32 {
 	}
 }
 
+func idTextHashCode(text string) int32 {
+	if canonicalLegacyUnicodeID(text) {
+		text = strings.ToUpper(text)
+	}
+	return javaStringHashCode(text)
+}
+
 func platformScalarValue(value Value) (string, bool) {
 	raw, ok := value.Fields["value"]
 	if !ok || raw.Kind != ValueString {
@@ -4420,7 +4451,7 @@ func (vm *VM) callIdMember(receiver Value, method string, args []Value) (Value, 
 		if !ok {
 			return Bool(false), true, nil
 		}
-		if err := validateApexID(other); err != nil {
+		if _, typed := typedIDValueText(args[0]); (!typed || !canonicalLegacyUnicodeID(other)) && validateApexID(other) != nil {
 			return Null, true, newExceptionError("System.StringException", "Invalid id: "+other)
 		}
 		return Bool(apexIDTextEqual(idText, other)), true, nil
@@ -4437,7 +4468,7 @@ func (vm *VM) callIdMember(receiver Value, method string, args []Value) (Value, 
 		if len(idText) == 15 && validateApexIDShape(idText) == nil {
 			return Int(int64(javaStringHashCode(apexIDTo18(idText)))), true, nil
 		}
-		return Int(int64(javaStringHashCode(idText))), true, nil
+		return Int(int64(idTextHashCode(idText))), true, nil
 	case "to15":
 		if len(args) != 0 {
 			return Null, true, fmt.Errorf("Id.to15 expects 0 arguments")
@@ -4445,6 +4476,9 @@ func (vm *VM) callIdMember(receiver Value, method string, args []Value) (Value, 
 		// Apex accepts shape-valid opaque IDs supplied by mocks and API
 		// responses. to15 only removes the optional checksum suffix; it does
 		// not validate that suffix.
+		if canonicalLegacyUnicodeID(idText) {
+			return String(apexSubstringUnits(idText, 0, 15)), true, nil
+		}
 		if err := validateApexIDShape(idText); err != nil {
 			return Null, true, err
 		}
@@ -4560,49 +4594,90 @@ func validateApexIDConversionShape(text string) error {
 	if err := validateApexIDShape(text); err != nil {
 		return err
 	}
-	return validateApexIDConversionPrefix(text)
+	return validateApexIDConversionPrefix(text, true)
 }
 
 func validateLegacyApexIDConversionShape(text, api string) error {
 	if err := validateApexIDLength(text); err != nil {
 		return err
 	}
-	if apexversion.AtLeast(api, 50) {
-		return validateApexIDConversionPrefix(text)
+	// Keep byte-based conversion for legacy non-ASCII input.
+	ascii := isASCIIString(text)
+	if apexversion.AtLeast(api, 50) || ascii && apexversion.AtLeast(api, 49) {
+		return validateApexIDConversionPrefix(text, ascii || apexIDAlphanumeric(text[4]))
 	}
 	return nil
 }
 
-func validateApexIDConversionPrefix(text string) error {
-	// In the legacy conversion the fifth byte can contain punctuation.
-	// The prefix rule also rejects a nonzero seventh byte after a nonzero
-	// alphanumeric fifth byte, including a punctuation seventh byte.
-	if (text[0] >= 'A' && text[0] <= 'Z') || (apexIDAlphanumeric(text[4]) && text[4] != '0' && text[6] != '0') {
+// A nonempty result is the canonical Id. Inputs outside the Unicode prefix
+// segment in ledger 579 keep the existing legacy conversion.
+func legacyUnicodeID(text string) (string, error) {
+	if len(text) > 3*18 || isASCIIString(text) {
+		return "", nil
+	}
+	units := apexStringUTF16Units(text)
+	for i, unit := range units {
+		if unit > 127 && (i < 4 || i > 6) {
+			return "", nil
+		}
+	}
+	if (len(units) == 15 || len(units) == 18) && !invalidApexIDPrefix(units[0], units[4], units[6], true) {
+		suffix := apexIDChecksum(units)
+		if len(units) == 15 {
+			return text + suffix, nil
+		}
+		if strings.HasSuffix(text, suffix) {
+			return text, nil
+		}
+	}
+	return "", fmt.Errorf("System.StringException: Invalid id: %s", text)
+}
+
+func canonicalLegacyUnicodeID(text string) bool {
+	if len(text) <= 18 {
+		return false
+	}
+	canonical, _ := legacyUnicodeID(text)
+	return canonical == text
+}
+
+func invalidApexIDPrefix[T byte | uint16](first, fifth, seventh T, checkFifth bool) bool {
+	return first >= 'A' && first <= 'Z' || checkFifth && fifth != '0' && seventh != '0'
+}
+
+func validateApexIDConversionPrefix(text string, checkFifth bool) error {
+	if invalidApexIDPrefix(text[0], text[4], text[6], checkFifth) {
 		return fmt.Errorf("System.StringException: Invalid id: %s", text)
 	}
 	return nil
 }
 
 func apexIDTo18(text string) string {
-	checksumChars := "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345"
-	out := text[:15]
-	for chunk := 0; chunk < 3; chunk++ {
+	return text[:15] + apexIDChecksum([]byte(text[:15]))
+}
+
+// The three checksum groups correspond to the first fifteen Apex
+// characters, including any non-ASCII units accepted before API 54.
+func apexIDChecksum[T byte | uint16](units []T) string {
+	const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345"
+	var suffix [3]byte
+	for chunk := range suffix {
 		mask := 0
-		for bit := 0; bit < 5; bit++ {
-			ch := text[chunk*5+bit]
+		for bit := range 5 {
+			ch := units[chunk*5+bit]
 			if ch >= 'A' && ch <= 'Z' {
 				mask |= 1 << bit
 			}
 		}
-		out += string(checksumChars[mask])
+		suffix[chunk] = alphabet[mask]
 	}
-	return out
+	return string(suffix[:])
 }
 
 // idStatic implements Id.valueOf. From API 54 native requires alphanumeric
 // characters and a matching suffix (org capture id_literal_validity, API 51 to
 // 67). The earlier API 50–53 captures also validate the ID prefix.
-func idStatic(callee string, args []Value, api string) (Value, error) {
+func (vm *VM) idStatic(callee string, args []Value) (Value, error) {
 	if callee != "Id.valueOf" {
 		return Null, unsupportedCallError(callee)
 	}
@@ -4638,14 +4713,12 @@ func idStatic(callee string, args []Value, api string) (Value, error) {
 			return platformScalar("Id", restored), nil
 		}
 	}
-	if apexversion.Before(api, 54) {
-		if err := validateLegacyApexIDConversionShape(idText, api); err != nil {
+	if apexversion.Before(vm.currentMethod.APIVersion, 54) {
+		converted, err := vm.convertIDText(idText)
+		if err != nil {
 			return Null, newExceptionError("System.StringException", "Invalid id: "+idText)
 		}
-		if len(idText) == 15 {
-			return platformScalar("Id", apexIDTo18(idText)), nil
-		}
-		return platformScalar("Id", idText), nil
+		return platformScalar("Id", displayIDText(converted)), nil
 	}
 	if err := validateApexID(idText); err != nil {
 		return Null, newExceptionError("System.StringException", "Invalid id: "+idText)

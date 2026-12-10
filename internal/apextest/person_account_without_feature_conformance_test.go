@@ -4,12 +4,14 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/vm"
 )
@@ -52,7 +54,7 @@ func TestPersonAccountWithoutFeatureNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(nativeRows) != 23 || strings.Join(nativeRows[0], ",") != "case_id,api,route,status,observed" {
+	if len(nativeRows) != 1+19*11 || strings.Join(nativeRows[0], ",") != "case_id,api,route,status,observed" {
 		t.Fatal("incomplete Person Account native observations")
 	}
 	observations := make(map[string]struct {
@@ -77,7 +79,8 @@ func TestPersonAccountWithoutFeatureNativeConformance(t *testing.T) {
 		}{row[3], value}
 	}
 
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			for caseID, want := range map[string]struct {
 				status   string
@@ -126,7 +129,10 @@ func TestPersonAccountWithoutFeatureNativeConformance(t *testing.T) {
 				t.Fatalf("native DML field errors = %#v", dynamicDML.value)
 			}
 
-			relativeSource := gladeSources[api]
+			relativeSource, ok := gladeSources[api]
+			if !ok {
+				relativeSource = gladeSources["62.0"]
+			}
 			if relativeSource == "" || relativeSource == "-" {
 				t.Fatal("missing Glade constructor source")
 			}
@@ -224,6 +230,36 @@ func TestPersonAccountWithoutFeatureNativeConformance(t *testing.T) {
 			org := orgFromIndex(index)
 			org.APIVersion = api
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
+			t.Run("RecordType", func(t *testing.T) {
+				source := readTestFile(t, filepath.Join(dir, "native/anonymous/person_recordtype.apex"))
+				row := observations["PERSON_RECORDTYPE/"+api].value
+				want := row["message"].(string)
+				analysis := sema.AnalyzeAnonymous(index, source, api)
+				if !analysis.HasErrors() {
+					t.Fatal("expected RecordType SOQL compile rejection")
+				}
+				item := analysis.Diagnostics[0]
+				position := fmt.Sprintf("%v:%v", row["line"], row["column"])
+				if item.Code != "GLADESEMA_QUERY_FIELD" || item.NativeMessage != want || routeRowsDiagnosticPosition(item) != position {
+					t.Fatalf("RecordType SOQL diagnostic = %+v; want native row %+v", item, row)
+				}
+
+				stored := storage.OrgState{Features: []string{"PersonAccounts"}}
+				if _, accepted := sema.AnalyzeAnonymousWithFieldVisibility(index, source, api, nil, nil, &stored); accepted.HasErrors() {
+					t.Fatalf("stored Person Accounts capability rejected: %v", accepted.Diagnostics)
+				}
+				_, err := runAnonymousObservation(t, runner, index, `
+System.assertEquals(false, Schema.SObjectType.RecordType.fields.getMap().containsKey('IsPersonType'));
+try {
+    Database.query('SELECT IsPersonType FROM RecordType');
+    System.assert(false, 'Expected QueryException');
+} catch (QueryException e) {
+    System.assertEquals('`+strings.ReplaceAll(want, "'", `\'`)+`', e.getMessage());
+}`, api)
+				if err != nil {
+					t.Fatal(err)
+				}
+			})
 			_, execErr := runner.execute(program)
 			var runtimeErr *vm.RuntimeError
 			if !errors.As(execErr, &runtimeErr) {

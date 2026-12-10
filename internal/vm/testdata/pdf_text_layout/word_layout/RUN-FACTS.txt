@@ -1,0 +1,5 @@
+Salesforce scratch org, 2026-12-03. Source and anonymous API versions 62.0 and 67.0.
+
+The HTML was <p style="font-family:Helvetica">WORD</p>. WORD was 55 lowercase m characters, 90 lowercase a characters, or short. Blob.toPdf(HTML) and Blob.valueOf('receiver').toPdf(HTML) were compiled independently. Anonymous Apex and saved tests returned the PDF in base64 or the diagnostic. The instance form failed to compile for both entry points.
+
+Visualforce pages wrapped the paragraph in <html><body> with showHeader, sidebar, standardStylesheets, applyHtmlTag and applyBodyTag all false. getContent rendered a page with renderAs="pdf". getContentAsPDF rendered the HTML page. The font and text_runs columns came from the font dictionary and the inflated PDF content streams. Every successful render painted exactly one text run. Dev Hub ScratchOrgInfo confirmed deletion.

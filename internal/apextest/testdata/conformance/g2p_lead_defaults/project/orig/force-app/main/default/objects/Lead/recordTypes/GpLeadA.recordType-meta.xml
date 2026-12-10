@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RecordType xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GpLeadA</fullName><active>true</active><businessProcess>GpLeadProc</businessProcess><label>GpLeadA</label>
+    <picklistValues><picklist>Status</picklist><values><fullName>Working - Contacted</fullName><default>true</default></values><values><fullName>Open - Not Contacted</fullName><default>false</default></values></picklistValues>
+    <picklistValues><picklist>Rating</picklist><values><fullName>Warm</fullName><default>true</default></values><values><fullName>Hot</fullName><default>false</default></values></picklistValues>
+</RecordType>

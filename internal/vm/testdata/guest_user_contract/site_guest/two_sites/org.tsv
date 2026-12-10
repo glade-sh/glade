@@ -1,3 +1,41 @@
-api	sites	distinct_guest_users	active_guest_users_with_guest_profile_and_license
-62.0	2	2	2
-67.0	2	2	2
+api	sites	distinct_guest_users	active_guest_users_with_guest_profile_and_license	first_site_kept_guest	run
+62.0	2	2	2		historical
+67.0	2	2	2		historical
+50.0	2	2	2	true	1
+50.0	2	2	2	true	2
+51.0	2	2	2	true	1
+51.0	2	2	2	true	2
+52.0	2	2	2	true	1
+52.0	2	2	2	true	2
+53.0	2	2	2	true	1
+53.0	2	2	2	true	2
+54.0	2	2	2	true	1
+54.0	2	2	2	true	2
+55.0	2	2	2	true	1
+55.0	2	2	2	true	2
+56.0	2	2	2	true	1
+56.0	2	2	2	true	2
+57.0	2	2	2	true	1
+57.0	2	2	2	true	2
+58.0	2	2	2	true	1
+58.0	2	2	2	true	2
+59.0	2	2	2	true	1
+59.0	2	2	2	true	2
+60.0	2	2	2	true	1
+60.0	2	2	2	true	2
+61.0	2	2	2	true	1
+61.0	2	2	2	true	2
+62.0	2	2	2	true	1
+62.0	2	2	2	true	2
+63.0	2	2	2	true	1
+63.0	2	2	2	true	2
+64.0	2	2	2	true	1
+64.0	2	2	2	true	2
+65.0	2	2	2	true	1
+65.0	2	2	2	true	2
+66.0	2	2	2	true	1
+66.0	2	2	2	true	2
+67.0	2	2	2	true	1
+67.0	2	2	2	true	2
+68.0	2	2	2	true	1
+68.0	2	2	2	true	2

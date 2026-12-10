@@ -7,3 +7,6 @@ org.tsv contains each GLADE_OBS value in execution order, with the log's pipe en
 looking_at records the input unit, start, width, transparent bounds, anchoring bounds and expression.
 Its result records lookingAt, hitEnd, requireEnd and, on success, start, end and group UTF-16 units.
 replace_all records the input index in replace_all.apex, expression and output UTF-16 units.
+
+Additional anonymous Apex capture on 2026-12-06 covered APIs 51.0–61.0 and 63.0–66.0.
+Both original probe files ran without deployed metadata or DML. All 30 requests returned complete observations.

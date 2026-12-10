@@ -22,7 +22,7 @@ func TestProcessBuilderReviewAfterCaseAnonymousNativeConformance(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCaseCases", "")
 	loaded, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -40,6 +40,7 @@ func TestProcessBuilderReviewAfterCaseAnonymousNativeConformance(t *testing.T) {
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index, class := indexForAPI(t, api)
 			org := orgFromIndex(index)
 			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
 				t.Fatal(err)
@@ -54,7 +55,6 @@ func TestProcessBuilderReviewAfterCaseAnonymousNativeConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			class := "FernCaseCases" + strings.TrimSuffix(api, ".0")
 			program, err := vm.CompileAnonymousWithOptions("System.debug('FERNROW' + "+class+"."+name+"());", vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
@@ -90,7 +90,7 @@ func TestProcessBuilderReviewAfterCaseNamedNativeConformance(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCaseCases", "Test")
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		fields := strings.Split(line, "\t")
@@ -103,7 +103,7 @@ func TestProcessBuilderReviewAfterCaseNamedNativeConformance(t *testing.T) {
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
-			class := "FernCaseCases" + strings.TrimSuffix(api, ".0") + "Test"
+			index, class := indexForAPI(t, api)
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
 			const marker = "Expected: SENTINEL, Actual: "
@@ -126,7 +126,7 @@ func TestProcessBuilderReviewAfterCaseNamedNativeConformance(t *testing.T) {
 
 		})
 	}
-	if count != 8 {
+	if count != 76 {
 		t.Fatalf("got %d rows", count)
 	}
 }

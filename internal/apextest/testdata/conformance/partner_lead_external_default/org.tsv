@@ -1,3 +1,20 @@
 id	api	route	compiled	success	outcome	class_api	trigger_api	residue
 partner_lead_default	62.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	62.0	n/a	n/a
 partner_lead_default	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	67.0	n/a	n/a
+partner_lead_default	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	50.0	n/a	n/a
+partner_lead_default	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	51.0	n/a	n/a
+partner_lead_default	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	52.0	n/a	n/a
+partner_lead_default	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	53.0	n/a	n/a
+partner_lead_default	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	54.0	n/a	n/a
+partner_lead_default	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	55.0	n/a	n/a
+partner_lead_default	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	56.0	n/a	n/a
+partner_lead_default	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	57.0	n/a	n/a
+partner_lead_default	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	58.0	n/a	n/a
+partner_lead_default	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	59.0	n/a	n/a
+partner_lead_default	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	60.0	n/a	n/a
+partner_lead_default	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	61.0	n/a	n/a
+partner_lead_default	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	63.0	n/a	n/a
+partner_lead_default	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	64.0	n/a	n/a
+partner_lead_default	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	65.0	n/a	n/a
+partner_lead_default	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	66.0	n/a	n/a
+partner_lead_default	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: access=false,false|describe=true|count=0	68.0	n/a	n/a

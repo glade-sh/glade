@@ -39,7 +39,8 @@ func TestNetworkConfigurationNativeProjectRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows = append(rows, reflectionRows[1:]...)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, orgSetup := range []string{"minimal", "custom_object"} {
 			for _, shape := range []string{"disabled", "enabled", "package_metadata", "extra_metadata", "external_metadata", "scratch_metadata", "disabled_metadata"} {
 				t.Run(api+"/"+orgSetup+"/"+shape, func(t *testing.T) {
@@ -82,7 +83,8 @@ func TestNetworkConfigurationNativeProjectRoutes(t *testing.T) {
 					}
 					names := []string{"NetworkObservation", "NetworkObservationTest"}
 					observations := []string{"NetworkObservation"}
-					if configuration != "metadata" {
+					// Reflection has its own capture file at APIs 62 and 67.
+					if configuration != "metadata" && (api == "62.0" || api == "67.0") {
 						names = append(names, "NetworkReflectionObservation", "NetworkReflectionObservationTest")
 						observations = append(observations, "NetworkReflectionObservation")
 					}

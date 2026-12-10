@@ -13,7 +13,7 @@ import (
 )
 
 // NATIVE testdata/conformance/test_runner_stacks/org.tsv records the message
-// and stackTrace of every A30NativeOracle method at APIs 62.0 and 67.0. The
+// and stackTrace of every A30NativeOracle method at APIs 50.0 through 68.0. The
 // class is rebuilt from the owned case table in the captured one-line-per-method
 // layout, so each captured line number applies unchanged. Every row's stack
 // text is checked: plain Apex frames, "External entry point" above the frame
@@ -52,7 +52,6 @@ func TestTestRunnerNamedStackTraceConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	unescape := strings.NewReplacer(`\\`, `\`, `\n`, "\n", `\r`, "\r", `\t`, "\t")
-	shapes := map[string]int{}
 	for i, line := range strings.Split(strings.TrimRight(string(rows), "\n"), "\n") {
 		fields := strings.Split(line, "\t")
 		if len(fields) != 4 {
@@ -64,21 +63,32 @@ func TestTestRunnerNamedStackTraceConformance(t *testing.T) {
 		if native[fields[0]] == nil {
 			native[fields[0]] = map[string]nativeRow{}
 		}
-		row := nativeRow{message: unescape.Replace(fields[2]), stack: unescape.Replace(fields[3])}
-		native[fields[0]][fields[1]] = row
-		head, _, more := strings.Cut(row.stack, "\n")
-		if !more {
-			head = ""
+		if _, exists := native[fields[0]][fields[1]]; exists {
+			t.Fatalf("org.tsv line %d: duplicate row for API %s, method %s", i+1, fields[0], fields[1])
 		}
-		shapes[head]++
+		native[fields[0]][fields[1]] = nativeRow{message: unescape.Replace(fields[2]), stack: unescape.Replace(fields[3])}
 	}
-	if len(native) != 2 || len(native["62.0"]) != methods || len(native["67.0"]) != methods ||
-		shapes["(System Code)"] != 8 || shapes["External entry point"] != 60 || shapes[""] != 2*methods-68 {
-		t.Fatalf("captured rows: %d APIs, %d/%d rows for %d methods, shapes %v", len(native), len(native["62.0"]), len(native["67.0"]), methods, shapes)
+	const firstAPI, lastAPI = 50, 68
+	if len(native) != lastAPI-firstAPI+1 {
+		t.Fatalf("captured %d APIs, want %d", len(native), lastAPI-firstAPI+1)
 	}
 
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
+			observed := native[api]
+			shapes := map[string]int{}
+			for _, row := range observed {
+				head, _, more := strings.Cut(row.stack, "\n")
+				if !more {
+					head = ""
+				}
+				shapes[head]++
+			}
+			if len(observed) != methods || shapes["(System Code)"] != 4 ||
+				shapes["External entry point"] != 30 || shapes[""] != methods-34 {
+				t.Fatalf("captured %d rows for %d methods, shapes %v", len(observed), methods, shapes)
+			}
 			t.Setenv("GLADE_HOME", t.TempDir())
 			t.Cleanup(EnableDiskCacheForTesting())
 			t.Cleanup(InvalidateRuntimeCaches)
@@ -118,7 +128,7 @@ func TestTestRunnerNamedStackTraceConformance(t *testing.T) {
 			seen := 0
 			for _, suite := range decoded.Suites {
 				for _, tc := range suite.Cases {
-					want, ok := native[api][tc.MethodName]
+					want, ok := observed[tc.MethodName]
 					if !ok {
 						t.Errorf("%s: no captured row", tc.MethodName)
 						continue

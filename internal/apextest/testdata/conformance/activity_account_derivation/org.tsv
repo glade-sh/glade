@@ -177,3 +177,1516 @@ api	route	id	observation
 67.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
 67.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
 67.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+50.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+50.0	anonymous	F Name	LF F
+50.0	anonymous	V validation rule	inserted
+50.0	anonymous	T01 insert what=Account A1	A1
+50.0	anonymous	T02 update what=Opportunity(A2)	A2
+50.0	anonymous	T03 update what=Case(A3)	null
+50.0	anonymous	T04 update what=Campaign	null
+50.0	anonymous	T05 update what=custom	null
+50.0	anonymous	T06 update what=Account A1	A1
+50.0	anonymous	T07 update what=null	null
+50.0	anonymous	T08 update who=Contact(A3) what=null	A3
+50.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+50.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+50.0	anonymous	T11 update who=Contact(no account) what=null	null
+50.0	anonymous	T12 update subject only	null
+50.0	anonymous	T13 insert what=Opportunity(A2)	A2
+50.0	anonymous	T14 after Opportunity AccountId->A1	A1
+50.0	anonymous	T15 insert who=Contact(A3)	A3
+50.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+50.0	anonymous	T17 insert what=custom	null
+50.0	anonymous	T18 insert what=Case(A3)	null
+50.0	anonymous	T19 insert A1 then what=Campaign	null
+50.0	anonymous	E01 insert what=Account A1	A1
+50.0	anonymous	E02 update what=Opportunity	A1
+50.0	anonymous	E03 update what=Campaign	null
+50.0	anonymous	E04 update who=Contact(A3) what=null	A3
+50.0	anonymous	E05 insert what=Campaign	null
+50.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+50.0	anonymous	U01 insert what=Contract(A2)	A2
+50.0	anonymous	U02 insert what=custom lookup child(A2)	null
+50.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+50.0	anonymous	U04 insert who=Lead	null
+50.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+50.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+50.0	anonymous	U07 Contract AccountId A2->A1	A1
+50.0	anonymous	U08 lookup child Account__c A2->A1	null
+50.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+50.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+50.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+50.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+50.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+50.0	anonymous	U16 update what=Case who=null	null
+50.0	anonymous	U10 after What Account deleted	deleted
+50.0	istest	T01 insert what=Account A1	A1
+50.0	istest	T02 update what=Opportunity(A2)	A2
+50.0	istest	T03 update what=Case(A3)	null
+50.0	istest	T04 update what=Campaign	null
+50.0	istest	T05 update what=custom	null
+50.0	istest	T06 update what=Account A1	A1
+50.0	istest	T07 update what=null	null
+50.0	istest	T08 update who=Contact(A3) what=null	A3
+50.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+50.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+50.0	istest	T11 update who=Contact(no account) what=null	null
+50.0	istest	T12 update subject only	null
+50.0	istest	T13 insert what=Opportunity(A2)	A2
+50.0	istest	T14 after Opportunity AccountId->A1	A1
+50.0	istest	T15 insert who=Contact(A3)	A3
+50.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+50.0	istest	T17 insert what=custom	null
+50.0	istest	T18 insert what=Case(A3)	null
+50.0	istest	T19 insert A1 then what=Campaign	null
+50.0	istest	E01 insert what=Account A1	A1
+50.0	istest	E02 update what=Opportunity	A1
+50.0	istest	E03 update what=Campaign	null
+50.0	istest	E04 update who=Contact(A3) what=null	A3
+50.0	istest	E05 insert what=Campaign	null
+50.0	istest	E06 insert what=Opportunity(A1 now)	A1
+50.0	istest	U01 insert what=Contract(A2)	A2
+50.0	istest	U02 insert what=custom lookup child(A2)	null
+50.0	istest	U03 insert what=custom master-detail child(A2)	A2
+50.0	istest	U04 insert who=Lead	null
+50.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+50.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+50.0	istest	U07 Contract AccountId A2->A1	A1
+50.0	istest	U08 lookup child Account__c A2->A1	null
+50.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+50.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+50.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+50.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+50.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+50.0	istest	U16 update what=Case who=null	null
+50.0	istest	U10 after What Account deleted	deleted
+50.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+50.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+50.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+50.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+50.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+50.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+51.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+51.0	anonymous	F Name	LF F
+51.0	anonymous	V validation rule	inserted
+51.0	anonymous	T01 insert what=Account A1	A1
+51.0	anonymous	T02 update what=Opportunity(A2)	A2
+51.0	anonymous	T03 update what=Case(A3)	null
+51.0	anonymous	T04 update what=Campaign	null
+51.0	anonymous	T05 update what=custom	null
+51.0	anonymous	T06 update what=Account A1	A1
+51.0	anonymous	T07 update what=null	null
+51.0	anonymous	T08 update who=Contact(A3) what=null	A3
+51.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+51.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+51.0	anonymous	T11 update who=Contact(no account) what=null	null
+51.0	anonymous	T12 update subject only	null
+51.0	anonymous	T13 insert what=Opportunity(A2)	A2
+51.0	anonymous	T14 after Opportunity AccountId->A1	A1
+51.0	anonymous	T15 insert who=Contact(A3)	A3
+51.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+51.0	anonymous	T17 insert what=custom	null
+51.0	anonymous	T18 insert what=Case(A3)	null
+51.0	anonymous	T19 insert A1 then what=Campaign	null
+51.0	anonymous	E01 insert what=Account A1	A1
+51.0	anonymous	E02 update what=Opportunity	A1
+51.0	anonymous	E03 update what=Campaign	null
+51.0	anonymous	E04 update who=Contact(A3) what=null	A3
+51.0	anonymous	E05 insert what=Campaign	null
+51.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+51.0	anonymous	U01 insert what=Contract(A2)	A2
+51.0	anonymous	U02 insert what=custom lookup child(A2)	null
+51.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+51.0	anonymous	U04 insert who=Lead	null
+51.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+51.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+51.0	anonymous	U07 Contract AccountId A2->A1	A1
+51.0	anonymous	U08 lookup child Account__c A2->A1	null
+51.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+51.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+51.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+51.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+51.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+51.0	anonymous	U16 update what=Case who=null	null
+51.0	anonymous	U10 after What Account deleted	deleted
+51.0	istest	T01 insert what=Account A1	A1
+51.0	istest	T02 update what=Opportunity(A2)	A2
+51.0	istest	T03 update what=Case(A3)	null
+51.0	istest	T04 update what=Campaign	null
+51.0	istest	T05 update what=custom	null
+51.0	istest	T06 update what=Account A1	A1
+51.0	istest	T07 update what=null	null
+51.0	istest	T08 update who=Contact(A3) what=null	A3
+51.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+51.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+51.0	istest	T11 update who=Contact(no account) what=null	null
+51.0	istest	T12 update subject only	null
+51.0	istest	T13 insert what=Opportunity(A2)	A2
+51.0	istest	T14 after Opportunity AccountId->A1	A1
+51.0	istest	T15 insert who=Contact(A3)	A3
+51.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+51.0	istest	T17 insert what=custom	null
+51.0	istest	T18 insert what=Case(A3)	null
+51.0	istest	T19 insert A1 then what=Campaign	null
+51.0	istest	E01 insert what=Account A1	A1
+51.0	istest	E02 update what=Opportunity	A1
+51.0	istest	E03 update what=Campaign	null
+51.0	istest	E04 update who=Contact(A3) what=null	A3
+51.0	istest	E05 insert what=Campaign	null
+51.0	istest	E06 insert what=Opportunity(A1 now)	A1
+51.0	istest	U01 insert what=Contract(A2)	A2
+51.0	istest	U02 insert what=custom lookup child(A2)	null
+51.0	istest	U03 insert what=custom master-detail child(A2)	A2
+51.0	istest	U04 insert who=Lead	null
+51.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+51.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+51.0	istest	U07 Contract AccountId A2->A1	A1
+51.0	istest	U08 lookup child Account__c A2->A1	null
+51.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+51.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+51.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+51.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+51.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+51.0	istest	U16 update what=Case who=null	null
+51.0	istest	U10 after What Account deleted	deleted
+51.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+51.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+51.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+51.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+51.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+51.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+52.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+52.0	anonymous	F Name	LF F
+52.0	anonymous	V validation rule	inserted
+52.0	anonymous	T01 insert what=Account A1	A1
+52.0	anonymous	T02 update what=Opportunity(A2)	A2
+52.0	anonymous	T03 update what=Case(A3)	null
+52.0	anonymous	T04 update what=Campaign	null
+52.0	anonymous	T05 update what=custom	null
+52.0	anonymous	T06 update what=Account A1	A1
+52.0	anonymous	T07 update what=null	null
+52.0	anonymous	T08 update who=Contact(A3) what=null	A3
+52.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+52.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+52.0	anonymous	T11 update who=Contact(no account) what=null	null
+52.0	anonymous	T12 update subject only	null
+52.0	anonymous	T13 insert what=Opportunity(A2)	A2
+52.0	anonymous	T14 after Opportunity AccountId->A1	A1
+52.0	anonymous	T15 insert who=Contact(A3)	A3
+52.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+52.0	anonymous	T17 insert what=custom	null
+52.0	anonymous	T18 insert what=Case(A3)	null
+52.0	anonymous	T19 insert A1 then what=Campaign	null
+52.0	anonymous	E01 insert what=Account A1	A1
+52.0	anonymous	E02 update what=Opportunity	A1
+52.0	anonymous	E03 update what=Campaign	null
+52.0	anonymous	E04 update who=Contact(A3) what=null	A3
+52.0	anonymous	E05 insert what=Campaign	null
+52.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+52.0	anonymous	U01 insert what=Contract(A2)	A2
+52.0	anonymous	U02 insert what=custom lookup child(A2)	null
+52.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+52.0	anonymous	U04 insert who=Lead	null
+52.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+52.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+52.0	anonymous	U07 Contract AccountId A2->A1	A1
+52.0	anonymous	U08 lookup child Account__c A2->A1	null
+52.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+52.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+52.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+52.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+52.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+52.0	anonymous	U16 update what=Case who=null	null
+52.0	anonymous	U10 after What Account deleted	deleted
+52.0	istest	T01 insert what=Account A1	A1
+52.0	istest	T02 update what=Opportunity(A2)	A2
+52.0	istest	T03 update what=Case(A3)	null
+52.0	istest	T04 update what=Campaign	null
+52.0	istest	T05 update what=custom	null
+52.0	istest	T06 update what=Account A1	A1
+52.0	istest	T07 update what=null	null
+52.0	istest	T08 update who=Contact(A3) what=null	A3
+52.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+52.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+52.0	istest	T11 update who=Contact(no account) what=null	null
+52.0	istest	T12 update subject only	null
+52.0	istest	T13 insert what=Opportunity(A2)	A2
+52.0	istest	T14 after Opportunity AccountId->A1	A1
+52.0	istest	T15 insert who=Contact(A3)	A3
+52.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+52.0	istest	T17 insert what=custom	null
+52.0	istest	T18 insert what=Case(A3)	null
+52.0	istest	T19 insert A1 then what=Campaign	null
+52.0	istest	E01 insert what=Account A1	A1
+52.0	istest	E02 update what=Opportunity	A1
+52.0	istest	E03 update what=Campaign	null
+52.0	istest	E04 update who=Contact(A3) what=null	A3
+52.0	istest	E05 insert what=Campaign	null
+52.0	istest	E06 insert what=Opportunity(A1 now)	A1
+52.0	istest	U01 insert what=Contract(A2)	A2
+52.0	istest	U02 insert what=custom lookup child(A2)	null
+52.0	istest	U03 insert what=custom master-detail child(A2)	A2
+52.0	istest	U04 insert who=Lead	null
+52.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+52.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+52.0	istest	U07 Contract AccountId A2->A1	A1
+52.0	istest	U08 lookup child Account__c A2->A1	null
+52.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+52.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+52.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+52.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+52.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+52.0	istest	U16 update what=Case who=null	null
+52.0	istest	U10 after What Account deleted	deleted
+52.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+52.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+52.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+52.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+52.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+52.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+53.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+53.0	anonymous	F Name	LF F
+53.0	anonymous	V validation rule	inserted
+53.0	anonymous	T01 insert what=Account A1	A1
+53.0	anonymous	T02 update what=Opportunity(A2)	A2
+53.0	anonymous	T03 update what=Case(A3)	null
+53.0	anonymous	T04 update what=Campaign	null
+53.0	anonymous	T05 update what=custom	null
+53.0	anonymous	T06 update what=Account A1	A1
+53.0	anonymous	T07 update what=null	null
+53.0	anonymous	T08 update who=Contact(A3) what=null	A3
+53.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+53.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+53.0	anonymous	T11 update who=Contact(no account) what=null	null
+53.0	anonymous	T12 update subject only	null
+53.0	anonymous	T13 insert what=Opportunity(A2)	A2
+53.0	anonymous	T14 after Opportunity AccountId->A1	A1
+53.0	anonymous	T15 insert who=Contact(A3)	A3
+53.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+53.0	anonymous	T17 insert what=custom	null
+53.0	anonymous	T18 insert what=Case(A3)	null
+53.0	anonymous	T19 insert A1 then what=Campaign	null
+53.0	anonymous	E01 insert what=Account A1	A1
+53.0	anonymous	E02 update what=Opportunity	A1
+53.0	anonymous	E03 update what=Campaign	null
+53.0	anonymous	E04 update who=Contact(A3) what=null	A3
+53.0	anonymous	E05 insert what=Campaign	null
+53.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+53.0	anonymous	U01 insert what=Contract(A2)	A2
+53.0	anonymous	U02 insert what=custom lookup child(A2)	null
+53.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+53.0	anonymous	U04 insert who=Lead	null
+53.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+53.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+53.0	anonymous	U07 Contract AccountId A2->A1	A1
+53.0	anonymous	U08 lookup child Account__c A2->A1	null
+53.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+53.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+53.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+53.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+53.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+53.0	anonymous	U16 update what=Case who=null	null
+53.0	anonymous	U10 after What Account deleted	deleted
+53.0	istest	T01 insert what=Account A1	A1
+53.0	istest	T02 update what=Opportunity(A2)	A2
+53.0	istest	T03 update what=Case(A3)	null
+53.0	istest	T04 update what=Campaign	null
+53.0	istest	T05 update what=custom	null
+53.0	istest	T06 update what=Account A1	A1
+53.0	istest	T07 update what=null	null
+53.0	istest	T08 update who=Contact(A3) what=null	A3
+53.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+53.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+53.0	istest	T11 update who=Contact(no account) what=null	null
+53.0	istest	T12 update subject only	null
+53.0	istest	T13 insert what=Opportunity(A2)	A2
+53.0	istest	T14 after Opportunity AccountId->A1	A1
+53.0	istest	T15 insert who=Contact(A3)	A3
+53.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+53.0	istest	T17 insert what=custom	null
+53.0	istest	T18 insert what=Case(A3)	null
+53.0	istest	T19 insert A1 then what=Campaign	null
+53.0	istest	E01 insert what=Account A1	A1
+53.0	istest	E02 update what=Opportunity	A1
+53.0	istest	E03 update what=Campaign	null
+53.0	istest	E04 update who=Contact(A3) what=null	A3
+53.0	istest	E05 insert what=Campaign	null
+53.0	istest	E06 insert what=Opportunity(A1 now)	A1
+53.0	istest	U01 insert what=Contract(A2)	A2
+53.0	istest	U02 insert what=custom lookup child(A2)	null
+53.0	istest	U03 insert what=custom master-detail child(A2)	A2
+53.0	istest	U04 insert who=Lead	null
+53.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+53.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+53.0	istest	U07 Contract AccountId A2->A1	A1
+53.0	istest	U08 lookup child Account__c A2->A1	null
+53.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+53.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+53.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+53.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+53.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+53.0	istest	U16 update what=Case who=null	null
+53.0	istest	U10 after What Account deleted	deleted
+53.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+53.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+53.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+53.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+53.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+53.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+54.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+54.0	anonymous	F Name	LF F
+54.0	anonymous	V validation rule	inserted
+54.0	anonymous	T01 insert what=Account A1	A1
+54.0	anonymous	T02 update what=Opportunity(A2)	A2
+54.0	anonymous	T03 update what=Case(A3)	null
+54.0	anonymous	T04 update what=Campaign	null
+54.0	anonymous	T05 update what=custom	null
+54.0	anonymous	T06 update what=Account A1	A1
+54.0	anonymous	T07 update what=null	null
+54.0	anonymous	T08 update who=Contact(A3) what=null	A3
+54.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+54.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+54.0	anonymous	T11 update who=Contact(no account) what=null	null
+54.0	anonymous	T12 update subject only	null
+54.0	anonymous	T13 insert what=Opportunity(A2)	A2
+54.0	anonymous	T14 after Opportunity AccountId->A1	A1
+54.0	anonymous	T15 insert who=Contact(A3)	A3
+54.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+54.0	anonymous	T17 insert what=custom	null
+54.0	anonymous	T18 insert what=Case(A3)	null
+54.0	anonymous	T19 insert A1 then what=Campaign	null
+54.0	anonymous	E01 insert what=Account A1	A1
+54.0	anonymous	E02 update what=Opportunity	A1
+54.0	anonymous	E03 update what=Campaign	null
+54.0	anonymous	E04 update who=Contact(A3) what=null	A3
+54.0	anonymous	E05 insert what=Campaign	null
+54.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+54.0	anonymous	U01 insert what=Contract(A2)	A2
+54.0	anonymous	U02 insert what=custom lookup child(A2)	null
+54.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+54.0	anonymous	U04 insert who=Lead	null
+54.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+54.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+54.0	anonymous	U07 Contract AccountId A2->A1	A1
+54.0	anonymous	U08 lookup child Account__c A2->A1	null
+54.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+54.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+54.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+54.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+54.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+54.0	anonymous	U16 update what=Case who=null	null
+54.0	anonymous	U10 after What Account deleted	deleted
+54.0	istest	T01 insert what=Account A1	A1
+54.0	istest	T02 update what=Opportunity(A2)	A2
+54.0	istest	T03 update what=Case(A3)	null
+54.0	istest	T04 update what=Campaign	null
+54.0	istest	T05 update what=custom	null
+54.0	istest	T06 update what=Account A1	A1
+54.0	istest	T07 update what=null	null
+54.0	istest	T08 update who=Contact(A3) what=null	A3
+54.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+54.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+54.0	istest	T11 update who=Contact(no account) what=null	null
+54.0	istest	T12 update subject only	null
+54.0	istest	T13 insert what=Opportunity(A2)	A2
+54.0	istest	T14 after Opportunity AccountId->A1	A1
+54.0	istest	T15 insert who=Contact(A3)	A3
+54.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+54.0	istest	T17 insert what=custom	null
+54.0	istest	T18 insert what=Case(A3)	null
+54.0	istest	T19 insert A1 then what=Campaign	null
+54.0	istest	E01 insert what=Account A1	A1
+54.0	istest	E02 update what=Opportunity	A1
+54.0	istest	E03 update what=Campaign	null
+54.0	istest	E04 update who=Contact(A3) what=null	A3
+54.0	istest	E05 insert what=Campaign	null
+54.0	istest	E06 insert what=Opportunity(A1 now)	A1
+54.0	istest	U01 insert what=Contract(A2)	A2
+54.0	istest	U02 insert what=custom lookup child(A2)	null
+54.0	istest	U03 insert what=custom master-detail child(A2)	A2
+54.0	istest	U04 insert who=Lead	null
+54.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+54.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+54.0	istest	U07 Contract AccountId A2->A1	A1
+54.0	istest	U08 lookup child Account__c A2->A1	null
+54.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+54.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+54.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+54.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+54.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+54.0	istest	U16 update what=Case who=null	null
+54.0	istest	U10 after What Account deleted	deleted
+54.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+54.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+54.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+54.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+54.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+54.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+55.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+55.0	anonymous	F Name	LF F
+55.0	anonymous	V validation rule	inserted
+55.0	anonymous	T01 insert what=Account A1	A1
+55.0	anonymous	T02 update what=Opportunity(A2)	A2
+55.0	anonymous	T03 update what=Case(A3)	null
+55.0	anonymous	T04 update what=Campaign	null
+55.0	anonymous	T05 update what=custom	null
+55.0	anonymous	T06 update what=Account A1	A1
+55.0	anonymous	T07 update what=null	null
+55.0	anonymous	T08 update who=Contact(A3) what=null	A3
+55.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+55.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+55.0	anonymous	T11 update who=Contact(no account) what=null	null
+55.0	anonymous	T12 update subject only	null
+55.0	anonymous	T13 insert what=Opportunity(A2)	A2
+55.0	anonymous	T14 after Opportunity AccountId->A1	A1
+55.0	anonymous	T15 insert who=Contact(A3)	A3
+55.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+55.0	anonymous	T17 insert what=custom	null
+55.0	anonymous	T18 insert what=Case(A3)	null
+55.0	anonymous	T19 insert A1 then what=Campaign	null
+55.0	anonymous	E01 insert what=Account A1	A1
+55.0	anonymous	E02 update what=Opportunity	A1
+55.0	anonymous	E03 update what=Campaign	null
+55.0	anonymous	E04 update who=Contact(A3) what=null	A3
+55.0	anonymous	E05 insert what=Campaign	null
+55.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+55.0	anonymous	U01 insert what=Contract(A2)	A2
+55.0	anonymous	U02 insert what=custom lookup child(A2)	null
+55.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+55.0	anonymous	U04 insert who=Lead	null
+55.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+55.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+55.0	anonymous	U07 Contract AccountId A2->A1	A1
+55.0	anonymous	U08 lookup child Account__c A2->A1	null
+55.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+55.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+55.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+55.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+55.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+55.0	anonymous	U16 update what=Case who=null	null
+55.0	anonymous	U10 after What Account deleted	deleted
+55.0	istest	T01 insert what=Account A1	A1
+55.0	istest	T02 update what=Opportunity(A2)	A2
+55.0	istest	T03 update what=Case(A3)	null
+55.0	istest	T04 update what=Campaign	null
+55.0	istest	T05 update what=custom	null
+55.0	istest	T06 update what=Account A1	A1
+55.0	istest	T07 update what=null	null
+55.0	istest	T08 update who=Contact(A3) what=null	A3
+55.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+55.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+55.0	istest	T11 update who=Contact(no account) what=null	null
+55.0	istest	T12 update subject only	null
+55.0	istest	T13 insert what=Opportunity(A2)	A2
+55.0	istest	T14 after Opportunity AccountId->A1	A1
+55.0	istest	T15 insert who=Contact(A3)	A3
+55.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+55.0	istest	T17 insert what=custom	null
+55.0	istest	T18 insert what=Case(A3)	null
+55.0	istest	T19 insert A1 then what=Campaign	null
+55.0	istest	E01 insert what=Account A1	A1
+55.0	istest	E02 update what=Opportunity	A1
+55.0	istest	E03 update what=Campaign	null
+55.0	istest	E04 update who=Contact(A3) what=null	A3
+55.0	istest	E05 insert what=Campaign	null
+55.0	istest	E06 insert what=Opportunity(A1 now)	A1
+55.0	istest	U01 insert what=Contract(A2)	A2
+55.0	istest	U02 insert what=custom lookup child(A2)	null
+55.0	istest	U03 insert what=custom master-detail child(A2)	A2
+55.0	istest	U04 insert who=Lead	null
+55.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+55.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+55.0	istest	U07 Contract AccountId A2->A1	A1
+55.0	istest	U08 lookup child Account__c A2->A1	null
+55.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+55.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+55.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+55.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+55.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+55.0	istest	U16 update what=Case who=null	null
+55.0	istest	U10 after What Account deleted	deleted
+55.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+55.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+55.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+55.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+55.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+55.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+56.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+56.0	anonymous	F Name	LF F
+56.0	anonymous	V validation rule	inserted
+56.0	anonymous	T01 insert what=Account A1	A1
+56.0	anonymous	T02 update what=Opportunity(A2)	A2
+56.0	anonymous	T03 update what=Case(A3)	null
+56.0	anonymous	T04 update what=Campaign	null
+56.0	anonymous	T05 update what=custom	null
+56.0	anonymous	T06 update what=Account A1	A1
+56.0	anonymous	T07 update what=null	null
+56.0	anonymous	T08 update who=Contact(A3) what=null	A3
+56.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+56.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+56.0	anonymous	T11 update who=Contact(no account) what=null	null
+56.0	anonymous	T12 update subject only	null
+56.0	anonymous	T13 insert what=Opportunity(A2)	A2
+56.0	anonymous	T14 after Opportunity AccountId->A1	A1
+56.0	anonymous	T15 insert who=Contact(A3)	A3
+56.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+56.0	anonymous	T17 insert what=custom	null
+56.0	anonymous	T18 insert what=Case(A3)	null
+56.0	anonymous	T19 insert A1 then what=Campaign	null
+56.0	anonymous	E01 insert what=Account A1	A1
+56.0	anonymous	E02 update what=Opportunity	A1
+56.0	anonymous	E03 update what=Campaign	null
+56.0	anonymous	E04 update who=Contact(A3) what=null	A3
+56.0	anonymous	E05 insert what=Campaign	null
+56.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+56.0	anonymous	U01 insert what=Contract(A2)	A2
+56.0	anonymous	U02 insert what=custom lookup child(A2)	null
+56.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+56.0	anonymous	U04 insert who=Lead	null
+56.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+56.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+56.0	anonymous	U07 Contract AccountId A2->A1	A1
+56.0	anonymous	U08 lookup child Account__c A2->A1	null
+56.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+56.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+56.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+56.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+56.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+56.0	anonymous	U16 update what=Case who=null	null
+56.0	anonymous	U10 after What Account deleted	deleted
+56.0	istest	T01 insert what=Account A1	A1
+56.0	istest	T02 update what=Opportunity(A2)	A2
+56.0	istest	T03 update what=Case(A3)	null
+56.0	istest	T04 update what=Campaign	null
+56.0	istest	T05 update what=custom	null
+56.0	istest	T06 update what=Account A1	A1
+56.0	istest	T07 update what=null	null
+56.0	istest	T08 update who=Contact(A3) what=null	A3
+56.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+56.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+56.0	istest	T11 update who=Contact(no account) what=null	null
+56.0	istest	T12 update subject only	null
+56.0	istest	T13 insert what=Opportunity(A2)	A2
+56.0	istest	T14 after Opportunity AccountId->A1	A1
+56.0	istest	T15 insert who=Contact(A3)	A3
+56.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+56.0	istest	T17 insert what=custom	null
+56.0	istest	T18 insert what=Case(A3)	null
+56.0	istest	T19 insert A1 then what=Campaign	null
+56.0	istest	E01 insert what=Account A1	A1
+56.0	istest	E02 update what=Opportunity	A1
+56.0	istest	E03 update what=Campaign	null
+56.0	istest	E04 update who=Contact(A3) what=null	A3
+56.0	istest	E05 insert what=Campaign	null
+56.0	istest	E06 insert what=Opportunity(A1 now)	A1
+56.0	istest	U01 insert what=Contract(A2)	A2
+56.0	istest	U02 insert what=custom lookup child(A2)	null
+56.0	istest	U03 insert what=custom master-detail child(A2)	A2
+56.0	istest	U04 insert who=Lead	null
+56.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+56.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+56.0	istest	U07 Contract AccountId A2->A1	A1
+56.0	istest	U08 lookup child Account__c A2->A1	null
+56.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+56.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+56.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+56.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+56.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+56.0	istest	U16 update what=Case who=null	null
+56.0	istest	U10 after What Account deleted	deleted
+56.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+56.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+56.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+56.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+56.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+56.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+57.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+57.0	anonymous	F Name	LF F
+57.0	anonymous	V validation rule	inserted
+57.0	anonymous	T01 insert what=Account A1	A1
+57.0	anonymous	T02 update what=Opportunity(A2)	A2
+57.0	anonymous	T03 update what=Case(A3)	null
+57.0	anonymous	T04 update what=Campaign	null
+57.0	anonymous	T05 update what=custom	null
+57.0	anonymous	T06 update what=Account A1	A1
+57.0	anonymous	T07 update what=null	null
+57.0	anonymous	T08 update who=Contact(A3) what=null	A3
+57.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+57.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+57.0	anonymous	T11 update who=Contact(no account) what=null	null
+57.0	anonymous	T12 update subject only	null
+57.0	anonymous	T13 insert what=Opportunity(A2)	A2
+57.0	anonymous	T14 after Opportunity AccountId->A1	A1
+57.0	anonymous	T15 insert who=Contact(A3)	A3
+57.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+57.0	anonymous	T17 insert what=custom	null
+57.0	anonymous	T18 insert what=Case(A3)	null
+57.0	anonymous	T19 insert A1 then what=Campaign	null
+57.0	anonymous	E01 insert what=Account A1	A1
+57.0	anonymous	E02 update what=Opportunity	A1
+57.0	anonymous	E03 update what=Campaign	null
+57.0	anonymous	E04 update who=Contact(A3) what=null	A3
+57.0	anonymous	E05 insert what=Campaign	null
+57.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+57.0	anonymous	U01 insert what=Contract(A2)	A2
+57.0	anonymous	U02 insert what=custom lookup child(A2)	null
+57.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+57.0	anonymous	U04 insert who=Lead	null
+57.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+57.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+57.0	anonymous	U07 Contract AccountId A2->A1	A1
+57.0	anonymous	U08 lookup child Account__c A2->A1	null
+57.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+57.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+57.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+57.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+57.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+57.0	anonymous	U16 update what=Case who=null	null
+57.0	anonymous	U10 after What Account deleted	deleted
+57.0	istest	T01 insert what=Account A1	A1
+57.0	istest	T02 update what=Opportunity(A2)	A2
+57.0	istest	T03 update what=Case(A3)	null
+57.0	istest	T04 update what=Campaign	null
+57.0	istest	T05 update what=custom	null
+57.0	istest	T06 update what=Account A1	A1
+57.0	istest	T07 update what=null	null
+57.0	istest	T08 update who=Contact(A3) what=null	A3
+57.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+57.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+57.0	istest	T11 update who=Contact(no account) what=null	null
+57.0	istest	T12 update subject only	null
+57.0	istest	T13 insert what=Opportunity(A2)	A2
+57.0	istest	T14 after Opportunity AccountId->A1	A1
+57.0	istest	T15 insert who=Contact(A3)	A3
+57.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+57.0	istest	T17 insert what=custom	null
+57.0	istest	T18 insert what=Case(A3)	null
+57.0	istest	T19 insert A1 then what=Campaign	null
+57.0	istest	E01 insert what=Account A1	A1
+57.0	istest	E02 update what=Opportunity	A1
+57.0	istest	E03 update what=Campaign	null
+57.0	istest	E04 update who=Contact(A3) what=null	A3
+57.0	istest	E05 insert what=Campaign	null
+57.0	istest	E06 insert what=Opportunity(A1 now)	A1
+57.0	istest	U01 insert what=Contract(A2)	A2
+57.0	istest	U02 insert what=custom lookup child(A2)	null
+57.0	istest	U03 insert what=custom master-detail child(A2)	A2
+57.0	istest	U04 insert who=Lead	null
+57.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+57.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+57.0	istest	U07 Contract AccountId A2->A1	A1
+57.0	istest	U08 lookup child Account__c A2->A1	null
+57.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+57.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+57.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+57.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+57.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+57.0	istest	U16 update what=Case who=null	null
+57.0	istest	U10 after What Account deleted	deleted
+57.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+57.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+57.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+57.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+57.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+57.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+58.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+58.0	anonymous	F Name	LF F
+58.0	anonymous	V validation rule	inserted
+58.0	anonymous	T01 insert what=Account A1	A1
+58.0	anonymous	T02 update what=Opportunity(A2)	A2
+58.0	anonymous	T03 update what=Case(A3)	null
+58.0	anonymous	T04 update what=Campaign	null
+58.0	anonymous	T05 update what=custom	null
+58.0	anonymous	T06 update what=Account A1	A1
+58.0	anonymous	T07 update what=null	null
+58.0	anonymous	T08 update who=Contact(A3) what=null	A3
+58.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+58.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+58.0	anonymous	T11 update who=Contact(no account) what=null	null
+58.0	anonymous	T12 update subject only	null
+58.0	anonymous	T13 insert what=Opportunity(A2)	A2
+58.0	anonymous	T14 after Opportunity AccountId->A1	A1
+58.0	anonymous	T15 insert who=Contact(A3)	A3
+58.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+58.0	anonymous	T17 insert what=custom	null
+58.0	anonymous	T18 insert what=Case(A3)	null
+58.0	anonymous	T19 insert A1 then what=Campaign	null
+58.0	anonymous	E01 insert what=Account A1	A1
+58.0	anonymous	E02 update what=Opportunity	A1
+58.0	anonymous	E03 update what=Campaign	null
+58.0	anonymous	E04 update who=Contact(A3) what=null	A3
+58.0	anonymous	E05 insert what=Campaign	null
+58.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+58.0	anonymous	U01 insert what=Contract(A2)	A2
+58.0	anonymous	U02 insert what=custom lookup child(A2)	null
+58.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+58.0	anonymous	U04 insert who=Lead	null
+58.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+58.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+58.0	anonymous	U07 Contract AccountId A2->A1	A1
+58.0	anonymous	U08 lookup child Account__c A2->A1	null
+58.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+58.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+58.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+58.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+58.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+58.0	anonymous	U16 update what=Case who=null	null
+58.0	anonymous	U10 after What Account deleted	deleted
+58.0	istest	T01 insert what=Account A1	A1
+58.0	istest	T02 update what=Opportunity(A2)	A2
+58.0	istest	T03 update what=Case(A3)	null
+58.0	istest	T04 update what=Campaign	null
+58.0	istest	T05 update what=custom	null
+58.0	istest	T06 update what=Account A1	A1
+58.0	istest	T07 update what=null	null
+58.0	istest	T08 update who=Contact(A3) what=null	A3
+58.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+58.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+58.0	istest	T11 update who=Contact(no account) what=null	null
+58.0	istest	T12 update subject only	null
+58.0	istest	T13 insert what=Opportunity(A2)	A2
+58.0	istest	T14 after Opportunity AccountId->A1	A1
+58.0	istest	T15 insert who=Contact(A3)	A3
+58.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+58.0	istest	T17 insert what=custom	null
+58.0	istest	T18 insert what=Case(A3)	null
+58.0	istest	T19 insert A1 then what=Campaign	null
+58.0	istest	E01 insert what=Account A1	A1
+58.0	istest	E02 update what=Opportunity	A1
+58.0	istest	E03 update what=Campaign	null
+58.0	istest	E04 update who=Contact(A3) what=null	A3
+58.0	istest	E05 insert what=Campaign	null
+58.0	istest	E06 insert what=Opportunity(A1 now)	A1
+58.0	istest	U01 insert what=Contract(A2)	A2
+58.0	istest	U02 insert what=custom lookup child(A2)	null
+58.0	istest	U03 insert what=custom master-detail child(A2)	A2
+58.0	istest	U04 insert who=Lead	null
+58.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+58.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+58.0	istest	U07 Contract AccountId A2->A1	A1
+58.0	istest	U08 lookup child Account__c A2->A1	null
+58.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+58.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+58.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+58.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+58.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+58.0	istest	U16 update what=Case who=null	null
+58.0	istest	U10 after What Account deleted	deleted
+58.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+58.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+58.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+58.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+58.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+58.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+59.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+59.0	anonymous	F Name	LF F
+59.0	anonymous	V validation rule	inserted
+59.0	anonymous	T01 insert what=Account A1	A1
+59.0	anonymous	T02 update what=Opportunity(A2)	A2
+59.0	anonymous	T03 update what=Case(A3)	null
+59.0	anonymous	T04 update what=Campaign	null
+59.0	anonymous	T05 update what=custom	null
+59.0	anonymous	T06 update what=Account A1	A1
+59.0	anonymous	T07 update what=null	null
+59.0	anonymous	T08 update who=Contact(A3) what=null	A3
+59.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+59.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+59.0	anonymous	T11 update who=Contact(no account) what=null	null
+59.0	anonymous	T12 update subject only	null
+59.0	anonymous	T13 insert what=Opportunity(A2)	A2
+59.0	anonymous	T14 after Opportunity AccountId->A1	A1
+59.0	anonymous	T15 insert who=Contact(A3)	A3
+59.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+59.0	anonymous	T17 insert what=custom	null
+59.0	anonymous	T18 insert what=Case(A3)	null
+59.0	anonymous	T19 insert A1 then what=Campaign	null
+59.0	anonymous	E01 insert what=Account A1	A1
+59.0	anonymous	E02 update what=Opportunity	A1
+59.0	anonymous	E03 update what=Campaign	null
+59.0	anonymous	E04 update who=Contact(A3) what=null	A3
+59.0	anonymous	E05 insert what=Campaign	null
+59.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+59.0	anonymous	U01 insert what=Contract(A2)	A2
+59.0	anonymous	U02 insert what=custom lookup child(A2)	null
+59.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+59.0	anonymous	U04 insert who=Lead	null
+59.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+59.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+59.0	anonymous	U07 Contract AccountId A2->A1	A1
+59.0	anonymous	U08 lookup child Account__c A2->A1	null
+59.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+59.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+59.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+59.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+59.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+59.0	anonymous	U16 update what=Case who=null	null
+59.0	anonymous	U10 after What Account deleted	deleted
+59.0	istest	T01 insert what=Account A1	A1
+59.0	istest	T02 update what=Opportunity(A2)	A2
+59.0	istest	T03 update what=Case(A3)	null
+59.0	istest	T04 update what=Campaign	null
+59.0	istest	T05 update what=custom	null
+59.0	istest	T06 update what=Account A1	A1
+59.0	istest	T07 update what=null	null
+59.0	istest	T08 update who=Contact(A3) what=null	A3
+59.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+59.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+59.0	istest	T11 update who=Contact(no account) what=null	null
+59.0	istest	T12 update subject only	null
+59.0	istest	T13 insert what=Opportunity(A2)	A2
+59.0	istest	T14 after Opportunity AccountId->A1	A1
+59.0	istest	T15 insert who=Contact(A3)	A3
+59.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+59.0	istest	T17 insert what=custom	null
+59.0	istest	T18 insert what=Case(A3)	null
+59.0	istest	T19 insert A1 then what=Campaign	null
+59.0	istest	E01 insert what=Account A1	A1
+59.0	istest	E02 update what=Opportunity	A1
+59.0	istest	E03 update what=Campaign	null
+59.0	istest	E04 update who=Contact(A3) what=null	A3
+59.0	istest	E05 insert what=Campaign	null
+59.0	istest	E06 insert what=Opportunity(A1 now)	A1
+59.0	istest	U01 insert what=Contract(A2)	A2
+59.0	istest	U02 insert what=custom lookup child(A2)	null
+59.0	istest	U03 insert what=custom master-detail child(A2)	A2
+59.0	istest	U04 insert who=Lead	null
+59.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+59.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+59.0	istest	U07 Contract AccountId A2->A1	A1
+59.0	istest	U08 lookup child Account__c A2->A1	null
+59.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+59.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+59.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+59.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+59.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+59.0	istest	U16 update what=Case who=null	null
+59.0	istest	U10 after What Account deleted	deleted
+59.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+59.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+59.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+59.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+59.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+59.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+60.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+60.0	anonymous	F Name	LF F
+60.0	anonymous	V validation rule	inserted
+60.0	anonymous	T01 insert what=Account A1	A1
+60.0	anonymous	T02 update what=Opportunity(A2)	A2
+60.0	anonymous	T03 update what=Case(A3)	null
+60.0	anonymous	T04 update what=Campaign	null
+60.0	anonymous	T05 update what=custom	null
+60.0	anonymous	T06 update what=Account A1	A1
+60.0	anonymous	T07 update what=null	null
+60.0	anonymous	T08 update who=Contact(A3) what=null	A3
+60.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+60.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+60.0	anonymous	T11 update who=Contact(no account) what=null	null
+60.0	anonymous	T12 update subject only	null
+60.0	anonymous	T13 insert what=Opportunity(A2)	A2
+60.0	anonymous	T14 after Opportunity AccountId->A1	A1
+60.0	anonymous	T15 insert who=Contact(A3)	A3
+60.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+60.0	anonymous	T17 insert what=custom	null
+60.0	anonymous	T18 insert what=Case(A3)	null
+60.0	anonymous	T19 insert A1 then what=Campaign	null
+60.0	anonymous	E01 insert what=Account A1	A1
+60.0	anonymous	E02 update what=Opportunity	A1
+60.0	anonymous	E03 update what=Campaign	null
+60.0	anonymous	E04 update who=Contact(A3) what=null	A3
+60.0	anonymous	E05 insert what=Campaign	null
+60.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+60.0	anonymous	U01 insert what=Contract(A2)	A2
+60.0	anonymous	U02 insert what=custom lookup child(A2)	null
+60.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+60.0	anonymous	U04 insert who=Lead	null
+60.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+60.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+60.0	anonymous	U07 Contract AccountId A2->A1	A1
+60.0	anonymous	U08 lookup child Account__c A2->A1	null
+60.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+60.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+60.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+60.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+60.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+60.0	anonymous	U16 update what=Case who=null	null
+60.0	anonymous	U10 after What Account deleted	deleted
+60.0	istest	T01 insert what=Account A1	A1
+60.0	istest	T02 update what=Opportunity(A2)	A2
+60.0	istest	T03 update what=Case(A3)	null
+60.0	istest	T04 update what=Campaign	null
+60.0	istest	T05 update what=custom	null
+60.0	istest	T06 update what=Account A1	A1
+60.0	istest	T07 update what=null	null
+60.0	istest	T08 update who=Contact(A3) what=null	A3
+60.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+60.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+60.0	istest	T11 update who=Contact(no account) what=null	null
+60.0	istest	T12 update subject only	null
+60.0	istest	T13 insert what=Opportunity(A2)	A2
+60.0	istest	T14 after Opportunity AccountId->A1	A1
+60.0	istest	T15 insert who=Contact(A3)	A3
+60.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+60.0	istest	T17 insert what=custom	null
+60.0	istest	T18 insert what=Case(A3)	null
+60.0	istest	T19 insert A1 then what=Campaign	null
+60.0	istest	E01 insert what=Account A1	A1
+60.0	istest	E02 update what=Opportunity	A1
+60.0	istest	E03 update what=Campaign	null
+60.0	istest	E04 update who=Contact(A3) what=null	A3
+60.0	istest	E05 insert what=Campaign	null
+60.0	istest	E06 insert what=Opportunity(A1 now)	A1
+60.0	istest	U01 insert what=Contract(A2)	A2
+60.0	istest	U02 insert what=custom lookup child(A2)	null
+60.0	istest	U03 insert what=custom master-detail child(A2)	A2
+60.0	istest	U04 insert who=Lead	null
+60.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+60.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+60.0	istest	U07 Contract AccountId A2->A1	A1
+60.0	istest	U08 lookup child Account__c A2->A1	null
+60.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+60.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+60.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+60.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+60.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+60.0	istest	U16 update what=Case who=null	null
+60.0	istest	U10 after What Account deleted	deleted
+60.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+60.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+60.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+60.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+60.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+60.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+61.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+61.0	anonymous	F Name	LF F
+61.0	anonymous	V validation rule	inserted
+61.0	anonymous	T01 insert what=Account A1	A1
+61.0	anonymous	T02 update what=Opportunity(A2)	A2
+61.0	anonymous	T03 update what=Case(A3)	null
+61.0	anonymous	T04 update what=Campaign	null
+61.0	anonymous	T05 update what=custom	null
+61.0	anonymous	T06 update what=Account A1	A1
+61.0	anonymous	T07 update what=null	null
+61.0	anonymous	T08 update who=Contact(A3) what=null	A3
+61.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+61.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+61.0	anonymous	T11 update who=Contact(no account) what=null	null
+61.0	anonymous	T12 update subject only	null
+61.0	anonymous	T13 insert what=Opportunity(A2)	A2
+61.0	anonymous	T14 after Opportunity AccountId->A1	A1
+61.0	anonymous	T15 insert who=Contact(A3)	A3
+61.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+61.0	anonymous	T17 insert what=custom	null
+61.0	anonymous	T18 insert what=Case(A3)	null
+61.0	anonymous	T19 insert A1 then what=Campaign	null
+61.0	anonymous	E01 insert what=Account A1	A1
+61.0	anonymous	E02 update what=Opportunity	A1
+61.0	anonymous	E03 update what=Campaign	null
+61.0	anonymous	E04 update who=Contact(A3) what=null	A3
+61.0	anonymous	E05 insert what=Campaign	null
+61.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+61.0	anonymous	U01 insert what=Contract(A2)	A2
+61.0	anonymous	U02 insert what=custom lookup child(A2)	null
+61.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+61.0	anonymous	U04 insert who=Lead	null
+61.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+61.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+61.0	anonymous	U07 Contract AccountId A2->A1	A1
+61.0	anonymous	U08 lookup child Account__c A2->A1	null
+61.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+61.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+61.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+61.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+61.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+61.0	anonymous	U16 update what=Case who=null	null
+61.0	anonymous	U10 after What Account deleted	deleted
+61.0	istest	T01 insert what=Account A1	A1
+61.0	istest	T02 update what=Opportunity(A2)	A2
+61.0	istest	T03 update what=Case(A3)	null
+61.0	istest	T04 update what=Campaign	null
+61.0	istest	T05 update what=custom	null
+61.0	istest	T06 update what=Account A1	A1
+61.0	istest	T07 update what=null	null
+61.0	istest	T08 update who=Contact(A3) what=null	A3
+61.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+61.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+61.0	istest	T11 update who=Contact(no account) what=null	null
+61.0	istest	T12 update subject only	null
+61.0	istest	T13 insert what=Opportunity(A2)	A2
+61.0	istest	T14 after Opportunity AccountId->A1	A1
+61.0	istest	T15 insert who=Contact(A3)	A3
+61.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+61.0	istest	T17 insert what=custom	null
+61.0	istest	T18 insert what=Case(A3)	null
+61.0	istest	T19 insert A1 then what=Campaign	null
+61.0	istest	E01 insert what=Account A1	A1
+61.0	istest	E02 update what=Opportunity	A1
+61.0	istest	E03 update what=Campaign	null
+61.0	istest	E04 update who=Contact(A3) what=null	A3
+61.0	istest	E05 insert what=Campaign	null
+61.0	istest	E06 insert what=Opportunity(A1 now)	A1
+61.0	istest	U01 insert what=Contract(A2)	A2
+61.0	istest	U02 insert what=custom lookup child(A2)	null
+61.0	istest	U03 insert what=custom master-detail child(A2)	A2
+61.0	istest	U04 insert who=Lead	null
+61.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+61.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+61.0	istest	U07 Contract AccountId A2->A1	A1
+61.0	istest	U08 lookup child Account__c A2->A1	null
+61.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+61.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+61.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+61.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+61.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+61.0	istest	U16 update what=Case who=null	null
+61.0	istest	U10 after What Account deleted	deleted
+61.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+61.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+61.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+61.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+61.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+61.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+63.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+63.0	anonymous	F Name	LF F
+63.0	anonymous	V validation rule	inserted
+63.0	anonymous	T01 insert what=Account A1	A1
+63.0	anonymous	T02 update what=Opportunity(A2)	A2
+63.0	anonymous	T03 update what=Case(A3)	null
+63.0	anonymous	T04 update what=Campaign	null
+63.0	anonymous	T05 update what=custom	null
+63.0	anonymous	T06 update what=Account A1	A1
+63.0	anonymous	T07 update what=null	null
+63.0	anonymous	T08 update who=Contact(A3) what=null	A3
+63.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+63.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+63.0	anonymous	T11 update who=Contact(no account) what=null	null
+63.0	anonymous	T12 update subject only	null
+63.0	anonymous	T13 insert what=Opportunity(A2)	A2
+63.0	anonymous	T14 after Opportunity AccountId->A1	A1
+63.0	anonymous	T15 insert who=Contact(A3)	A3
+63.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+63.0	anonymous	T17 insert what=custom	null
+63.0	anonymous	T18 insert what=Case(A3)	null
+63.0	anonymous	T19 insert A1 then what=Campaign	null
+63.0	anonymous	E01 insert what=Account A1	A1
+63.0	anonymous	E02 update what=Opportunity	A1
+63.0	anonymous	E03 update what=Campaign	null
+63.0	anonymous	E04 update who=Contact(A3) what=null	A3
+63.0	anonymous	E05 insert what=Campaign	null
+63.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+63.0	anonymous	U01 insert what=Contract(A2)	A2
+63.0	anonymous	U02 insert what=custom lookup child(A2)	null
+63.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+63.0	anonymous	U04 insert who=Lead	null
+63.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+63.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+63.0	anonymous	U07 Contract AccountId A2->A1	A1
+63.0	anonymous	U08 lookup child Account__c A2->A1	null
+63.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+63.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+63.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+63.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+63.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+63.0	anonymous	U16 update what=Case who=null	null
+63.0	anonymous	U10 after What Account deleted	deleted
+63.0	istest	T01 insert what=Account A1	A1
+63.0	istest	T02 update what=Opportunity(A2)	A2
+63.0	istest	T03 update what=Case(A3)	null
+63.0	istest	T04 update what=Campaign	null
+63.0	istest	T05 update what=custom	null
+63.0	istest	T06 update what=Account A1	A1
+63.0	istest	T07 update what=null	null
+63.0	istest	T08 update who=Contact(A3) what=null	A3
+63.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+63.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+63.0	istest	T11 update who=Contact(no account) what=null	null
+63.0	istest	T12 update subject only	null
+63.0	istest	T13 insert what=Opportunity(A2)	A2
+63.0	istest	T14 after Opportunity AccountId->A1	A1
+63.0	istest	T15 insert who=Contact(A3)	A3
+63.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+63.0	istest	T17 insert what=custom	null
+63.0	istest	T18 insert what=Case(A3)	null
+63.0	istest	T19 insert A1 then what=Campaign	null
+63.0	istest	E01 insert what=Account A1	A1
+63.0	istest	E02 update what=Opportunity	A1
+63.0	istest	E03 update what=Campaign	null
+63.0	istest	E04 update who=Contact(A3) what=null	A3
+63.0	istest	E05 insert what=Campaign	null
+63.0	istest	E06 insert what=Opportunity(A1 now)	A1
+63.0	istest	U01 insert what=Contract(A2)	A2
+63.0	istest	U02 insert what=custom lookup child(A2)	null
+63.0	istest	U03 insert what=custom master-detail child(A2)	A2
+63.0	istest	U04 insert who=Lead	null
+63.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+63.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+63.0	istest	U07 Contract AccountId A2->A1	A1
+63.0	istest	U08 lookup child Account__c A2->A1	null
+63.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+63.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+63.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+63.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+63.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+63.0	istest	U16 update what=Case who=null	null
+63.0	istest	U10 after What Account deleted	deleted
+63.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+63.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+63.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+63.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+63.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+63.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+64.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+64.0	anonymous	F Name	LF F
+64.0	anonymous	V validation rule	inserted
+64.0	anonymous	T01 insert what=Account A1	A1
+64.0	anonymous	T02 update what=Opportunity(A2)	A2
+64.0	anonymous	T03 update what=Case(A3)	null
+64.0	anonymous	T04 update what=Campaign	null
+64.0	anonymous	T05 update what=custom	null
+64.0	anonymous	T06 update what=Account A1	A1
+64.0	anonymous	T07 update what=null	null
+64.0	anonymous	T08 update who=Contact(A3) what=null	A3
+64.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+64.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+64.0	anonymous	T11 update who=Contact(no account) what=null	null
+64.0	anonymous	T12 update subject only	null
+64.0	anonymous	T13 insert what=Opportunity(A2)	A2
+64.0	anonymous	T14 after Opportunity AccountId->A1	A1
+64.0	anonymous	T15 insert who=Contact(A3)	A3
+64.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+64.0	anonymous	T17 insert what=custom	null
+64.0	anonymous	T18 insert what=Case(A3)	null
+64.0	anonymous	T19 insert A1 then what=Campaign	null
+64.0	anonymous	E01 insert what=Account A1	A1
+64.0	anonymous	E02 update what=Opportunity	A1
+64.0	anonymous	E03 update what=Campaign	null
+64.0	anonymous	E04 update who=Contact(A3) what=null	A3
+64.0	anonymous	E05 insert what=Campaign	null
+64.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+64.0	anonymous	U01 insert what=Contract(A2)	A2
+64.0	anonymous	U02 insert what=custom lookup child(A2)	null
+64.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+64.0	anonymous	U04 insert who=Lead	null
+64.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+64.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+64.0	anonymous	U07 Contract AccountId A2->A1	A1
+64.0	anonymous	U08 lookup child Account__c A2->A1	null
+64.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+64.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+64.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+64.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+64.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+64.0	anonymous	U16 update what=Case who=null	null
+64.0	anonymous	U10 after What Account deleted	deleted
+64.0	istest	T01 insert what=Account A1	A1
+64.0	istest	T02 update what=Opportunity(A2)	A2
+64.0	istest	T03 update what=Case(A3)	null
+64.0	istest	T04 update what=Campaign	null
+64.0	istest	T05 update what=custom	null
+64.0	istest	T06 update what=Account A1	A1
+64.0	istest	T07 update what=null	null
+64.0	istest	T08 update who=Contact(A3) what=null	A3
+64.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+64.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+64.0	istest	T11 update who=Contact(no account) what=null	null
+64.0	istest	T12 update subject only	null
+64.0	istest	T13 insert what=Opportunity(A2)	A2
+64.0	istest	T14 after Opportunity AccountId->A1	A1
+64.0	istest	T15 insert who=Contact(A3)	A3
+64.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+64.0	istest	T17 insert what=custom	null
+64.0	istest	T18 insert what=Case(A3)	null
+64.0	istest	T19 insert A1 then what=Campaign	null
+64.0	istest	E01 insert what=Account A1	A1
+64.0	istest	E02 update what=Opportunity	A1
+64.0	istest	E03 update what=Campaign	null
+64.0	istest	E04 update who=Contact(A3) what=null	A3
+64.0	istest	E05 insert what=Campaign	null
+64.0	istest	E06 insert what=Opportunity(A1 now)	A1
+64.0	istest	U01 insert what=Contract(A2)	A2
+64.0	istest	U02 insert what=custom lookup child(A2)	null
+64.0	istest	U03 insert what=custom master-detail child(A2)	A2
+64.0	istest	U04 insert who=Lead	null
+64.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+64.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+64.0	istest	U07 Contract AccountId A2->A1	A1
+64.0	istest	U08 lookup child Account__c A2->A1	null
+64.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+64.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+64.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+64.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+64.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+64.0	istest	U16 update what=Case who=null	null
+64.0	istest	U10 after What Account deleted	deleted
+64.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+64.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+64.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+64.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+64.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+64.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+65.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+65.0	anonymous	F Name	LF F
+65.0	anonymous	V validation rule	inserted
+65.0	anonymous	T01 insert what=Account A1	A1
+65.0	anonymous	T02 update what=Opportunity(A2)	A2
+65.0	anonymous	T03 update what=Case(A3)	null
+65.0	anonymous	T04 update what=Campaign	null
+65.0	anonymous	T05 update what=custom	null
+65.0	anonymous	T06 update what=Account A1	A1
+65.0	anonymous	T07 update what=null	null
+65.0	anonymous	T08 update who=Contact(A3) what=null	A3
+65.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+65.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+65.0	anonymous	T11 update who=Contact(no account) what=null	null
+65.0	anonymous	T12 update subject only	null
+65.0	anonymous	T13 insert what=Opportunity(A2)	A2
+65.0	anonymous	T14 after Opportunity AccountId->A1	A1
+65.0	anonymous	T15 insert who=Contact(A3)	A3
+65.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+65.0	anonymous	T17 insert what=custom	null
+65.0	anonymous	T18 insert what=Case(A3)	null
+65.0	anonymous	T19 insert A1 then what=Campaign	null
+65.0	anonymous	E01 insert what=Account A1	A1
+65.0	anonymous	E02 update what=Opportunity	A1
+65.0	anonymous	E03 update what=Campaign	null
+65.0	anonymous	E04 update who=Contact(A3) what=null	A3
+65.0	anonymous	E05 insert what=Campaign	null
+65.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+65.0	anonymous	U01 insert what=Contract(A2)	A2
+65.0	anonymous	U02 insert what=custom lookup child(A2)	null
+65.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+65.0	anonymous	U04 insert who=Lead	null
+65.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+65.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+65.0	anonymous	U07 Contract AccountId A2->A1	A1
+65.0	anonymous	U08 lookup child Account__c A2->A1	null
+65.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+65.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+65.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+65.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+65.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+65.0	anonymous	U16 update what=Case who=null	null
+65.0	anonymous	U10 after What Account deleted	deleted
+65.0	istest	T01 insert what=Account A1	A1
+65.0	istest	T02 update what=Opportunity(A2)	A2
+65.0	istest	T03 update what=Case(A3)	null
+65.0	istest	T04 update what=Campaign	null
+65.0	istest	T05 update what=custom	null
+65.0	istest	T06 update what=Account A1	A1
+65.0	istest	T07 update what=null	null
+65.0	istest	T08 update who=Contact(A3) what=null	A3
+65.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+65.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+65.0	istest	T11 update who=Contact(no account) what=null	null
+65.0	istest	T12 update subject only	null
+65.0	istest	T13 insert what=Opportunity(A2)	A2
+65.0	istest	T14 after Opportunity AccountId->A1	A1
+65.0	istest	T15 insert who=Contact(A3)	A3
+65.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+65.0	istest	T17 insert what=custom	null
+65.0	istest	T18 insert what=Case(A3)	null
+65.0	istest	T19 insert A1 then what=Campaign	null
+65.0	istest	E01 insert what=Account A1	A1
+65.0	istest	E02 update what=Opportunity	A1
+65.0	istest	E03 update what=Campaign	null
+65.0	istest	E04 update who=Contact(A3) what=null	A3
+65.0	istest	E05 insert what=Campaign	null
+65.0	istest	E06 insert what=Opportunity(A1 now)	A1
+65.0	istest	U01 insert what=Contract(A2)	A2
+65.0	istest	U02 insert what=custom lookup child(A2)	null
+65.0	istest	U03 insert what=custom master-detail child(A2)	A2
+65.0	istest	U04 insert who=Lead	null
+65.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+65.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+65.0	istest	U07 Contract AccountId A2->A1	A1
+65.0	istest	U08 lookup child Account__c A2->A1	null
+65.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+65.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+65.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+65.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+65.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+65.0	istest	U16 update what=Case who=null	null
+65.0	istest	U10 after What Account deleted	deleted
+65.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+65.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+65.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+65.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+65.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+65.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+66.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+66.0	anonymous	F Name	LF F
+66.0	anonymous	V validation rule	inserted
+66.0	anonymous	T01 insert what=Account A1	A1
+66.0	anonymous	T02 update what=Opportunity(A2)	A2
+66.0	anonymous	T03 update what=Case(A3)	null
+66.0	anonymous	T04 update what=Campaign	null
+66.0	anonymous	T05 update what=custom	null
+66.0	anonymous	T06 update what=Account A1	A1
+66.0	anonymous	T07 update what=null	null
+66.0	anonymous	T08 update who=Contact(A3) what=null	A3
+66.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+66.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+66.0	anonymous	T11 update who=Contact(no account) what=null	null
+66.0	anonymous	T12 update subject only	null
+66.0	anonymous	T13 insert what=Opportunity(A2)	A2
+66.0	anonymous	T14 after Opportunity AccountId->A1	A1
+66.0	anonymous	T15 insert who=Contact(A3)	A3
+66.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+66.0	anonymous	T17 insert what=custom	null
+66.0	anonymous	T18 insert what=Case(A3)	null
+66.0	anonymous	T19 insert A1 then what=Campaign	null
+66.0	anonymous	E01 insert what=Account A1	A1
+66.0	anonymous	E02 update what=Opportunity	A1
+66.0	anonymous	E03 update what=Campaign	null
+66.0	anonymous	E04 update who=Contact(A3) what=null	A3
+66.0	anonymous	E05 insert what=Campaign	null
+66.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+66.0	anonymous	U01 insert what=Contract(A2)	A2
+66.0	anonymous	U02 insert what=custom lookup child(A2)	null
+66.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+66.0	anonymous	U04 insert who=Lead	null
+66.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+66.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+66.0	anonymous	U07 Contract AccountId A2->A1	A1
+66.0	anonymous	U08 lookup child Account__c A2->A1	null
+66.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+66.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+66.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+66.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+66.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+66.0	anonymous	U16 update what=Case who=null	null
+66.0	anonymous	U10 after What Account deleted	deleted
+66.0	istest	T01 insert what=Account A1	A1
+66.0	istest	T02 update what=Opportunity(A2)	A2
+66.0	istest	T03 update what=Case(A3)	null
+66.0	istest	T04 update what=Campaign	null
+66.0	istest	T05 update what=custom	null
+66.0	istest	T06 update what=Account A1	A1
+66.0	istest	T07 update what=null	null
+66.0	istest	T08 update who=Contact(A3) what=null	A3
+66.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+66.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+66.0	istest	T11 update who=Contact(no account) what=null	null
+66.0	istest	T12 update subject only	null
+66.0	istest	T13 insert what=Opportunity(A2)	A2
+66.0	istest	T14 after Opportunity AccountId->A1	A1
+66.0	istest	T15 insert who=Contact(A3)	A3
+66.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+66.0	istest	T17 insert what=custom	null
+66.0	istest	T18 insert what=Case(A3)	null
+66.0	istest	T19 insert A1 then what=Campaign	null
+66.0	istest	E01 insert what=Account A1	A1
+66.0	istest	E02 update what=Opportunity	A1
+66.0	istest	E03 update what=Campaign	null
+66.0	istest	E04 update who=Contact(A3) what=null	A3
+66.0	istest	E05 insert what=Campaign	null
+66.0	istest	E06 insert what=Opportunity(A1 now)	A1
+66.0	istest	U01 insert what=Contract(A2)	A2
+66.0	istest	U02 insert what=custom lookup child(A2)	null
+66.0	istest	U03 insert what=custom master-detail child(A2)	A2
+66.0	istest	U04 insert who=Lead	null
+66.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+66.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+66.0	istest	U07 Contract AccountId A2->A1	A1
+66.0	istest	U08 lookup child Account__c A2->A1	null
+66.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+66.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+66.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+66.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+66.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+66.0	istest	U16 update what=Case who=null	null
+66.0	istest	U10 after What Account deleted	deleted
+66.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+66.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+66.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+66.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+66.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+66.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded
+68.0	anonymous	F IF(ISNULL($ObjectType.Account.Fields.Name), 'null', 'set')	EXC System.FormulaValidationException: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+68.0	anonymous	F Name	LF F
+68.0	anonymous	V validation rule	inserted
+68.0	anonymous	T01 insert what=Account A1	A1
+68.0	anonymous	T02 update what=Opportunity(A2)	A2
+68.0	anonymous	T03 update what=Case(A3)	null
+68.0	anonymous	T04 update what=Campaign	null
+68.0	anonymous	T05 update what=custom	null
+68.0	anonymous	T06 update what=Account A1	A1
+68.0	anonymous	T07 update what=null	null
+68.0	anonymous	T08 update who=Contact(A3) what=null	A3
+68.0	anonymous	T09 update who=Contact(A3) what=Campaign	A3
+68.0	anonymous	T10 update who=Contact(A3) what=Account A1	A1
+68.0	anonymous	T11 update who=Contact(no account) what=null	null
+68.0	anonymous	T12 update subject only	null
+68.0	anonymous	T13 insert what=Opportunity(A2)	A2
+68.0	anonymous	T14 after Opportunity AccountId->A1	A1
+68.0	anonymous	T15 insert who=Contact(A3)	A3
+68.0	anonymous	T16 insert who=Contact(A3) what=Campaign	A3
+68.0	anonymous	T17 insert what=custom	null
+68.0	anonymous	T18 insert what=Case(A3)	null
+68.0	anonymous	T19 insert A1 then what=Campaign	null
+68.0	anonymous	E01 insert what=Account A1	A1
+68.0	anonymous	E02 update what=Opportunity	A1
+68.0	anonymous	E03 update what=Campaign	null
+68.0	anonymous	E04 update who=Contact(A3) what=null	A3
+68.0	anonymous	E05 insert what=Campaign	null
+68.0	anonymous	E06 insert what=Opportunity(A1 now)	A1
+68.0	anonymous	U01 insert what=Contract(A2)	A2
+68.0	anonymous	U02 insert what=custom lookup child(A2)	null
+68.0	anonymous	U03 insert what=custom master-detail child(A2)	A2
+68.0	anonymous	U04 insert who=Lead	null
+68.0	anonymous	U05 who=Contact after Contact AccountId A3->A1	A1
+68.0	anonymous	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+68.0	anonymous	U07 Contract AccountId A2->A1	A1
+68.0	anonymous	U08 lookup child Account__c A2->A1	null
+68.0	anonymous	U11 insert what=Case(A2) who=Contact(A1)	A1
+68.0	anonymous	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+68.0	anonymous	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+68.0	anonymous	U14 insert what=Contract(A1) who=Contact(A3)	A1
+68.0	anonymous	U15 insert what=Case(A2) who=Contact(A3)	A3
+68.0	anonymous	U16 update what=Case who=null	null
+68.0	anonymous	U10 after What Account deleted	deleted
+68.0	istest	T01 insert what=Account A1	A1
+68.0	istest	T02 update what=Opportunity(A2)	A2
+68.0	istest	T03 update what=Case(A3)	null
+68.0	istest	T04 update what=Campaign	null
+68.0	istest	T05 update what=custom	null
+68.0	istest	T06 update what=Account A1	A1
+68.0	istest	T07 update what=null	null
+68.0	istest	T08 update who=Contact(A3) what=null	A3
+68.0	istest	T09 update who=Contact(A3) what=Campaign	A3
+68.0	istest	T10 update who=Contact(A3) what=Account A1	A1
+68.0	istest	T11 update who=Contact(no account) what=null	null
+68.0	istest	T12 update subject only	null
+68.0	istest	T13 insert what=Opportunity(A2)	A2
+68.0	istest	T14 after Opportunity AccountId->A1	A1
+68.0	istest	T15 insert who=Contact(A3)	A3
+68.0	istest	T16 insert who=Contact(A3) what=Campaign	A3
+68.0	istest	T17 insert what=custom	null
+68.0	istest	T18 insert what=Case(A3)	null
+68.0	istest	T19 insert A1 then what=Campaign	null
+68.0	istest	E01 insert what=Account A1	A1
+68.0	istest	E02 update what=Opportunity	A1
+68.0	istest	E03 update what=Campaign	null
+68.0	istest	E04 update who=Contact(A3) what=null	A3
+68.0	istest	E05 insert what=Campaign	null
+68.0	istest	E06 insert what=Opportunity(A1 now)	A1
+68.0	istest	U01 insert what=Contract(A2)	A2
+68.0	istest	U02 insert what=custom lookup child(A2)	null
+68.0	istest	U03 insert what=custom master-detail child(A2)	A2
+68.0	istest	U04 insert who=Lead	null
+68.0	istest	U05 who=Contact after Contact AccountId A3->A1	A1
+68.0	istest	U06 insert what=Opportunity(no account) who=Contact(A1)	null
+68.0	istest	U07 Contract AccountId A2->A1	A1
+68.0	istest	U08 lookup child Account__c A2->A1	null
+68.0	istest	U11 insert what=Case(A2) who=Contact(A1)	A1
+68.0	istest	U12 insert what=custom lookup child(A1) who=Contact(A1)	A1
+68.0	istest	U13 insert what=custom master-detail child(A2) who=Contact(A3)	A2
+68.0	istest	U14 insert what=Contract(A1) who=Contact(A3)	A1
+68.0	istest	U15 insert what=Case(A2) who=Contact(A3)	A3
+68.0	istest	U16 update what=Case who=null	null
+68.0	istest	U10 after What Account deleted	deleted
+68.0	deploy	ot-formula LF_Probe__c.OT_Formula__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+68.0	deploy	ot-default LF_Probe__c.OT_Default__c	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+68.0	deploy	ot-wf LF_Probe__c.LF_OT_Update	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+68.0	deploy	ot-wf LF_Probe__c.LF_OT_Rule	Failed: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.
+68.0	deploy	ot-flow LF_OT_Flow	Failed: field integrity exception: unknown (The formula expression is invalid: Field $ObjectType.Account.Fields.Name does not exist. Check spelling.)
+68.0	deploy	validation-rule LF_Probe__c.LF_OT_Rule	Succeeded

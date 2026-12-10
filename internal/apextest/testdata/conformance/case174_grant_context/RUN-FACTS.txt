@@ -1,0 +1,9 @@
+Captured 2026-12-06 in the plain Developer scratch org used for this batch.
+Source APIs: 50.0–61.0, 63.0–66.0, 68.0. API 62.0 was replayed as a control.
+The retained setup scripts created the Standard User grant assignments and the
+two Orders. The synthetic actor ran the retained probe under each of the two
+grants. The administrator ran the corresponding saved runAs tests. The probe
+kept the original query order, ownership, default, USER_MODE, SYSTEM_MODE and
+invalid-field cases.
+The Tooling API verified the saved class versions. Each API returned all 38
+observations. The API 62.0 control matched the existing rows.

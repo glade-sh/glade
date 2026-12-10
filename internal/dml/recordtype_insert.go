@@ -162,6 +162,11 @@ func ApexProfileRecordTypeDefault(org *storage.OrgState, definition storage.Obje
 
 func recordTypeUnavailable(definition storage.ObjectDefinition, id storage.ID) bool {
 	for _, recordType := range definition.RecordTypes {
+		if id != "" && recordType.ID == id {
+			return recordType.Unavailable
+		}
+	}
+	for _, recordType := range definition.RecordTypes {
 		if recordType.ID != "" && storage.IDsEqual(recordType.ID, id) {
 			return recordType.Unavailable
 		}
@@ -191,7 +196,7 @@ func applyUpdateNullRecordTypeDefault(definition storage.ObjectDefinition, recor
 				record.Fields = make(map[string]storage.Value)
 			}
 			record.Fields["RecordTypeId"] = storage.IDValue(recordType.ID)
-			delete(record.ExplicitNulls, "RecordTypeId")
+			deleteExplicitNull(record.ExplicitNulls, "RecordTypeId")
 			return
 		}
 	}

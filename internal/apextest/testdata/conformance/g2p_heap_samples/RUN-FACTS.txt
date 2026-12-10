@@ -1,0 +1,16 @@
+Captured 2026-12-02 in one disposable Developer scratch org.
+Route was synchronous saved Apex test methods, with one transaction per method.
+For each class API from 50.0 through 68.0, replace H060HeapAPI in the included
+source with H060Heap followed by the API major. Deploy the classes and invoke
+sf apex run test --synchronous --class-names with the matching API transport.
+Read each intentional H060 assertion from the corresponding named test result.
+All 19 versioned classes deployed and all 152 observations returned.
+
+For enum and page cases the two values are middle minus start and finish minus
+middle, in bytes. Typed nulls are the controls. Page constructors never fetch.
+For map cases the three values are post-operation growth, the outer first-entry
+sample minus the post-operation sample, and the nested second-entry sample
+minus the outer first-entry sample. Zero, one or two PDF renders or a failed
+getContent happen before constructing the map. Each rendered Blob leaves scope.
+
+Only numeric observations, synthetic case names, route and API are retained.

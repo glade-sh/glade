@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -38,6 +39,20 @@ func TestFlowFollowupsNativeConformance(t *testing.T) {
 			t.Fatalf("missing native capture fact: %s", fact)
 		}
 	}
+	record := readFixtureAssignmentRecord(t, fixture)
+	apis := strings.Split(record.entries["source_apis"], ",")
+	var recapturedAPIs []string
+	var recaptureManifestAPI string
+	if added := record.entries["source_apis_added"]; added != "" {
+		recapturedAPIs = strings.Split(added, ",")
+		apis = append(apis, recapturedAPIs...)
+		_, transport, found := strings.Cut("\n"+capture, "\nrecapture_metadata_transport_api=")
+		recaptureManifestAPI, _, _ = strings.Cut(transport, "\n")
+		if !found || recaptureManifestAPI == "" {
+			t.Fatal("missing recapture metadata transport API")
+		}
+	}
+	sort.Strings(apis)
 	rows := strings.Split(strings.TrimSuffix(read("org.tsv"), "\n"), "\n")
 	if len(rows) < 2 || rows[0] != "source_api\troute\tid\tobservation" {
 		t.Fatal("invalid native observation table")
@@ -45,7 +60,7 @@ func TestFlowFollowupsNativeConformance(t *testing.T) {
 	want := make(map[string]map[string]any)
 	for _, line := range rows[1:] {
 		cells := strings.SplitN(line, "\t", 4)
-		if len(cells) != 4 || (cells[0] != "62.0" && cells[0] != "67.0") || (cells[1] != "anonymous" && cells[1] != "istest") {
+		if len(cells) != 4 || !slices.Contains(apis, cells[0]) || (cells[1] != "anonymous" && cells[1] != "istest") {
 			t.Fatalf("invalid native row: %s", line)
 		}
 		if !strings.HasPrefix(cells[2], "AO") && !strings.HasPrefix(cells[2], "FV_") && !strings.HasPrefix(cells[2], "CE_") && !strings.HasPrefix(cells[2], "AR_") {
@@ -73,7 +88,7 @@ func TestFlowFollowupsNativeConformance(t *testing.T) {
 		{"variables_and_number_text", "FFOtherProbeTest", "other.apex", "FF_OTHER|", []string{"FV_", "CE_"}},
 		{"assignment_context", "FFAssignmentProbeTest", "", "FF_OTHER|", []string{"AR_"}},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			projectRoot := filepath.Join(fixture, "project")
@@ -90,10 +105,15 @@ func TestFlowFollowupsNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				source := strings.ReplaceAll(string(body), "62.0", api)
+				source := flowCapturedProjectSource(rel, body, api, capture)
 				pin := fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(rel), sha256.Sum256([]byte(source)))
 				if !strings.Contains("\n"+capture, "\n"+pin) {
 					return fmt.Errorf("native source changed: %s/%s", api, rel)
+				}
+				// The captured project source is pinned above. Replay its deployment
+				// using the recorded Metadata API while retaining the component APIs.
+				if filepath.ToSlash(rel) == "sfdx-project.json" && slices.Contains(recapturedAPIs, api) {
+					source = strings.ReplaceAll(string(body), "62.0", recaptureManifestAPI)
 				}
 				writeFile(t, filepath.Join(root, rel), source)
 				files++
@@ -327,4 +347,15 @@ func checkFlowFollowupsPayload(t *testing.T, message, marker string, want map[st
 			}
 		})
 	}
+}
+
+// flowCapturedProjectSource keeps the metadata source setting independent of
+// the Apex class and Flow source versions when a capture used newer packaging.
+func flowCapturedProjectSource(path string, body []byte, api string, facts string) string {
+	if filepath.ToSlash(path) == "sfdx-project.json" {
+		if _, setting, ok := strings.Cut("\n"+facts, "\nrecapture_project_api:"+api+"="); ok {
+			api, _, _ = strings.Cut(setting, "\n")
+		}
+	}
+	return strings.ReplaceAll(string(body), "62.0", api)
 }

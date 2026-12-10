@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"maps"
 	"net/http"
 	"net/http/httptest"
@@ -31,6 +32,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/pluginhost"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testdaemon"
 	"github.com/glade-sh/glade/internal/testreport"
 	"github.com/glade-sh/glade/internal/testutil"
@@ -736,6 +738,9 @@ func TestRunDoctorShortFlags(t *testing.T) {
 func TestRunDoctorProjectPathMustExist(t *testing.T) {
 	var stdout, stderr bytes.Buffer
 	missing := filepath.Join(t.TempDir(), "missing")
+	// Human diagnostics abbreviate the current home to ~. Keep the temporary
+	// project outside HOME so hosts whose TMPDIR sits under HOME print it whole.
+	t.Setenv("HOME", filepath.Join(t.TempDir(), "home"))
 	code := Run(context.Background(), []string{"doctor", "--project", missing}, &stdout, &stderr)
 	if code != 1 {
 		t.Fatalf("exit code = %d, want 1", code)
@@ -747,6 +752,8 @@ func TestRunDoctorProjectPathMustExist(t *testing.T) {
 
 func TestRunDoctorMissingProjectPathReturnsStructuredJSON(t *testing.T) {
 	missing := filepath.Join(t.TempDir(), "missing")
+	// Diagnostics abbreviate the current home; keep the project outside HOME.
+	t.Setenv("HOME", filepath.Join(t.TempDir(), "home"))
 	var stdout, stderr bytes.Buffer
 	code := Run(context.Background(), []string{"doctor", "--project", missing, "--json"}, &stdout, &stderr)
 	if code != 1 || stderr.Len() != 0 {
@@ -1525,6 +1532,15 @@ func waitForCLIProcessAbsent(t *testing.T, pid int, timeout time.Duration) {
 		if err := exec.Command("kill", "-0", strconv.Itoa(pid)).Run(); err != nil {
 			return
 		}
+		if runtime.GOOS == "linux" {
+			// An exited child can remain visible to kill -0 until PID 1 reaps it.
+			// The name in parentheses can contain spaces and closing parentheses.
+			stat, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
+			nameEnd := bytes.LastIndex(stat, []byte(") "))
+			if err == nil && nameEnd >= 0 && nameEnd+2 < len(stat) && stat[nameEnd+2] == 'Z' {
+				return
+			}
+		}
 		if time.Now().After(deadline) {
 			t.Fatalf("descendant PID %d remained after %s", pid, timeout)
 		}
@@ -2110,6 +2126,67 @@ echo "called plugin with $*"
 	}
 	if !strings.Contains(stdout.String(), "called plugin with compat local-tests --help") {
 		t.Fatalf("unexpected stdout:\n%s", stdout.String())
+	}
+}
+
+func TestLinkedPluginReceivesConfiguredSettings(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("shell helper uses sh")
+	}
+	t.Setenv("GLADE_PDF_COMMAND", "/tools/render pdf")
+	t.Setenv("GLADE_VISUALFORCE_HTML_USER_ID", "fixture-principal")
+	t.Setenv("GLADE_HOME", "/tools/home")
+	t.Setenv("GLADE_ROOT", "/tools/root")
+	t.Setenv("GLADE_LWC_DEPS_DIR", "/tools/lwc")
+	t.Setenv("GLADE_SIBLING_DEPENDENCIES", "1")
+	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "on")
+	t.Setenv("GLADE_ALLOW_PROJECT_TOOLCHAIN", "1")
+	t.Setenv("GLADE_DATAWEAVE_APEX_TEST_HOME", "/tools/dataweave")
+	t.Setenv("GLADE_CORPUS_PACKAGE_CONFIG", "/project/package config.json")
+	t.Setenv("GLADE_SHARD_COUNT", "3")
+	t.Setenv("GLADE_SHARD_INDEX", "2")
+	home := t.TempDir()
+	config := testPluginsCommandConfig(t)
+	config.storeRoot = home
+	exe := filepath.Join(home, "glade-plugin-compat")
+	script := `#!/bin/sh
+if [ "$1" = "manifest" ] && [ "$2" = "--json" ]; then
+  printf '{"apiVersion":"glade.plugin.v1","name":"compat","version":"0.1.0","commands":[{"path":["compat"],"summary":"Compat commands."},{"path":["local-tests"],"summary":"Run local tests."},{"path":["salesforce","verify"],"summary":"Verify product evidence."}]}'
+  exit 0
+fi
+case "$*" in
+  "compat visualforce capture --local") echo "$* $GLADE_PDF_COMMAND $GLADE_VISUALFORCE_HTML_USER_ID $GLADE_SIBLING_DEPENDENCIES $GLADE_STANDARD_DUPLICATE_RULES" ;;
+  "compat lwc capture --browser-capture") echo "$* $GLADE_HOME $GLADE_ROOT $GLADE_LWC_DEPS_DIR $GLADE_ALLOW_PROJECT_TOOLCHAIN $GLADE_SIBLING_DEPENDENCIES $GLADE_STANDARD_DUPLICATE_RULES" ;;
+  "salesforce verify") echo "$* $GLADE_DATAWEAVE_APEX_TEST_HOME" ;;
+  "compat corpus check") echo "$* $GLADE_CORPUS_PACKAGE_CONFIG" ;;
+  *) echo "$* shard=$GLADE_SHARD_INDEX/$GLADE_SHARD_COUNT" ;;
+esac
+`
+	if err := os.WriteFile(exe, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runPluginsForTest(context.Background(), []string{"link", "--exec", exe}, &stdout, &stderr, config); code != 0 {
+		t.Fatalf("link failed: %s", stderr.String())
+	}
+	for _, tc := range []struct{ command, settings string }{
+		{"compat local-tests --help", "shard=2/3"},
+		{"compat local-tests --shard-count auto --shard-index auto", "shard=2/3"},
+		{"local-tests --shard-count auto --shard-index auto", "shard=2/3"},
+		{"compat visualforce capture --local", "/tools/render pdf fixture-principal 1 on"},
+		{"compat lwc capture --browser-capture", "/tools/home /tools/root /tools/lwc 1 1 on"},
+		{"salesforce verify", "/tools/dataweave"},
+		{"compat corpus check", "/project/package config.json"},
+	} {
+		stdout.Reset()
+		stderr.Reset()
+		code, ok, err := runInstalledPluginCommand(context.Background(), strings.Fields(tc.command), &stdout, &stderr, pluginhost.NewStore(config.storeRoot))
+		if err != nil || !ok || code != 0 {
+			t.Fatalf("%s: dispatched=%t code=%d err=%v stderr=%s", tc.command, ok, code, err, stderr.String())
+		}
+		if got := strings.TrimSpace(stdout.String()); got != tc.command+" "+tc.settings {
+			t.Errorf("%s: unexpected plugin output %q", tc.command, got)
+		}
 	}
 }
 
@@ -3909,6 +3986,28 @@ func TestRunCheckJSONOmitsDuplicateDataDiagnostics(t *testing.T) {
 	}
 }
 
+func TestRunCheckSharedFieldTypeSummary(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
+	const class = "EmFieldsBad.cls"
+	source, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/g2p_inferred_custom_declaration", class))
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFile(t, filepath.Join(root, "force-app/main/default/classes", class), string(source))
+	var stdout, stderr bytes.Buffer
+	if code := Run(context.Background(), []string{"check", "--project", root, "--json", "--no-progress"}, &stdout, &stderr); code != 1 {
+		t.Fatalf("check exit=%d, stderr=%s", code, stderr.String())
+	}
+	var report sema.Result
+	if err := json.Unmarshal(stdout.Bytes(), &report); err != nil {
+		t.Fatal(err)
+	}
+	if len(report.Diagnostics) != 1 || report.Diagnostics[0].Message != "Invalid type: EmAbsent__c" || report.Summary.Diagnostics != 1 {
+		t.Fatalf("check emitted %+v, summary count %d", report.Diagnostics, report.Summary.Diagnostics)
+	}
+}
+
 func TestRunTriggerBodyCheckReportsBodyAndCapabilityDiagnostics(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -4155,7 +4254,7 @@ func TestRunTestDependencyScopedCompileGate(t *testing.T) {
 		t.Fatalf("text exit code = %d, want 1; stderr=%q stdout=%q", code, stderr.String(), stdout.String())
 	}
 	text := stdout.String()
-	for _, want := range []string{"Excluded: 3", "Compile errors excluded 3 classes:", "GateDep      depends on GateBad", "GateDepTest  depends on GateDep (root GateBad)", "(GateBad.cls:1)"} {
+	for _, want := range []string{"Excluded: 3", "Compile errors excluded 3 classes:", "GateDep      depends on GateBad", "GateDepTest  depends on GateDep (root GateBad)", "(GateBad.cls:1:62)"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("console output missing %q:\n%s", want, text)
 		}
@@ -4562,6 +4661,63 @@ func TestRunDAPLaunchAcceptsIDEProjectRootAndAnonymousBody(t *testing.T) {
 	}
 }
 
+func TestRunDAPRejectsTypedAuthProviderInsertBeforeExecution(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+	launch := dap.LaunchRequest{AnonymousBody: `
+AuthProvider provider = new AuthProvider(ExecutionUserId=UserInfo.getUserId());
+try {
+    insert provider;
+} catch (Exception issue) {
+    System.debug(issue.getTypeName());
+}`}
+	db := filepath.Join(root, ".glade", "envs", "authprovider.sqlite")
+	for _, state := range []string{"cold", "warm"} {
+		t.Run(state, func(t *testing.T) {
+			err := handleDAPLaunch(t.Context(), dap.NewHandler(dap.Snapshot{}), launch, root, db, false)
+			const want = "DML operation Insert not allowed on AuthProvider"
+			if err == nil || !strings.Contains(err.Error(), want) {
+				t.Fatalf("launch error = %v, want compile error %q", err, want)
+			}
+			if _, err := os.Stat(db); !errors.Is(err, os.ErrNotExist) {
+				t.Fatalf("database was accessed by rejected launch, stat error = %v", err)
+			}
+		})
+	}
+}
+
+func TestDAPChecksSavedTestSemanticsBeforeLaunch(t *testing.T) {
+	for _, tc := range []struct {
+		name, body, problem string
+	}{
+		{"typed AuthProvider", "AuthProvider row = new AuthProvider(); insert row;", "DML operation Insert not allowed on AuthProvider"},
+		{"UnitOfWork", "Database.UnitOfWork work = new Database.UnitOfWork();", "Type is not visible: Database.UnitOfWork"},
+		{"Account control", "insert new Account(Name='Valid');", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("GLADE_HOME", t.TempDir())
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+			writeTestFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","features":["B2BCommerce","Communities"]}`)
+			writeTestFile(t, filepath.Join(root, "force-app/main/classes/SavedTest.cls"), "@IsTest private class SavedTest { @IsTest static void probe() { "+tc.body+" } }")
+			launch := dap.LaunchRequest{ClassName: "SavedTest", MethodName: "probe", AnonymousBody: "SavedTest.probe();"}
+			for _, state := range []string{"cold", "warm"} {
+				t.Run(state, func(t *testing.T) {
+					err := handleDAPLaunch(t.Context(), dap.NewHandler(dap.Snapshot{}), launch, root, "", true)
+					if tc.problem == "" {
+						if err != nil {
+							t.Fatal(err)
+						}
+					} else if err == nil || !strings.Contains(err.Error(), tc.problem) {
+						t.Fatalf("launch error = %v, want %q", err, tc.problem)
+					}
+				})
+			}
+		})
+	}
+}
+
 func TestRunDAPInvalidApexLeavesDatabaseUntouched(t *testing.T) {
 	t.Setenv("GLADE_HOME", t.TempDir())
 	root := t.TempDir()
@@ -4728,8 +4884,8 @@ func TestDAPAnonymousStringJoinUsesMatchingWarmIndex(t *testing.T) {
 				edited = "Set"
 			}
 			previous := dapStartupLoader
-			dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
-				state := previous(ctx, root, namedTest)
+			dapStartupLoader = func(ctx context.Context, root string, launch *dap.LaunchRequest) dapStartup {
+				state := previous(ctx, root, launch)
 				if state.err == nil {
 					state.err = os.WriteFile(path, []byte(source(edited)), 0o644)
 				}
@@ -4791,6 +4947,149 @@ func TestRunDAPWithDBPersistsOnCleanTermination(t *testing.T) {
 	if got := inspect.ByObject["Account"]; got != 1 {
 		t.Fatalf("Account rows = %d, want 1; inspect=%s", got, stdout.String())
 	}
+}
+
+func TestRunDAPWithDBPreservesEditCommittedWhilePaused(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
+	dbPath := filepath.Join(root, ".glade", "envs", "dev.sqlite")
+	exec := func(source string, flags ...string) {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		args := []string{"exec", "--project", root, "--db", dbPath}
+		args = append(args, flags...)
+		if code := Run(context.Background(), append(args, source), &stdout, &stderr); code != 0 {
+			t.Fatalf("exec failed code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+		}
+	}
+	exec("insert new Account(Name = 'Before');")
+
+	inR, inW := io.Pipe()
+	outR, outW := io.Pipe()
+	t.Cleanup(func() {
+		_ = inW.Close()
+		_ = outR.Close()
+	})
+	done := make(chan error, 1)
+	go func() {
+		defer outW.Close()
+		done <- runDAP(context.Background(), []string{"--project", root, "--db", dbPath}, inR, outW)
+	}()
+
+	messages := make(chan map[string]any, 16)
+	go readDAPMessages(t, outR, messages)
+	writeDAPRequest(t, inW, dap.CommandInitialize, 1, nil)
+	writeDAPRequest(t, inW, dap.CommandSetBreakpoints, 2, map[string]any{
+		"source":      map[string]any{"name": "anonymous.apex"},
+		"breakpoints": []map[string]any{{"line": 2}},
+	})
+	writeDAPRequest(t, inW, dap.CommandLaunch, 3, map[string]any{
+		"source": "insert new Account(Name = 'DAP');\nSystem.debug('pause');",
+	})
+	waitForDAPEvent(t, messages, "stopped")
+
+	exec("Account peer = [SELECT Id FROM Account WHERE Name = 'Before']; peer.Name = 'Independent'; update peer;")
+	writeDAPRequest(t, inW, dap.CommandContinue, 4, map[string]any{"threadId": 1})
+	stderrOutput := waitForDAPTerminatedAndStderr(t, messages)
+	_ = inW.Close()
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(dapTestTimeout):
+		t.Fatal("DAP server did not stop")
+	}
+	if stderrOutput != "" {
+		t.Fatalf("DAP stderr output = %q", stderrOutput)
+	}
+	exec(`System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'Independent'], 'independent edit');
+System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'DAP'], 'DAP insert');`, "--dry-run")
+}
+
+// Project metadata added after the last save is applied on open. A DAP
+// session must still commit DML that references the newly opened rows.
+func TestRunDAPWithDBCommitsAgainstProjectChangesAppliedOnOpen(t *testing.T) {
+	fixture := filepath.Join("..", "apextest", "testdata", "conformance", "no_rows_visibility", "project")
+	root := t.TempDir()
+	deferred := map[string]string{}
+	err := filepath.WalkDir(fixture, func(path string, entry fs.DirEntry, err error) error {
+		if err != nil || entry.IsDir() {
+			return err
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(fixture, path)
+		if err != nil {
+			return err
+		}
+		if dir := filepath.Base(filepath.Dir(rel)); dir == "groups" || dir == "sharingRules" {
+			deferred[rel] = string(data)
+			return nil
+		}
+		writeTestFile(t, filepath.Join(root, rel), string(data))
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(deferred) == 0 {
+		t.Fatal("fixture has no groups or sharing rules")
+	}
+	dbPath := filepath.Join(root, ".glade", "envs", "dev.sqlite")
+	exec := func(source string, flags ...string) {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		args := append([]string{"exec", "--project", root, "--db", dbPath}, flags...)
+		if code := Run(context.Background(), append(args, source), &stdout, &stderr); code != 0 {
+			t.Fatalf("exec failed code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+		}
+	}
+	exec("System.debug('init');")
+	for rel, data := range deferred {
+		writeTestFile(t, filepath.Join(root, rel), data)
+	}
+
+	inR, inW := io.Pipe()
+	outR, outW := io.Pipe()
+	t.Cleanup(func() {
+		_ = inW.Close()
+		_ = outR.Close()
+	})
+	done := make(chan error, 1)
+	go func() {
+		defer outW.Close()
+		done <- runDAP(context.Background(), []string{"--project", root, "--db", dbPath}, inR, outW)
+	}()
+	messages := make(chan map[string]any, 16)
+	go readDAPMessages(t, outR, messages)
+	writeDAPRequest(t, inW, dap.CommandInitialize, 1, nil)
+	writeDAPRequest(t, inW, dap.CommandLaunch, 2, map[string]any{
+		"source": `Group g = [SELECT Id FROM Group WHERE DeveloperName = 'ProbeTarget'];
+PrivateProbe__c p = new PrivateProbe__c(Name = 'DAP');
+insert p;
+insert new PrivateProbe__Share(ParentId = p.Id, UserOrGroupId = g.Id, AccessLevel = 'Read');`,
+	})
+	writeDAPRequest(t, inW, dap.CommandConfigurationDone, 3, nil)
+	stderrOutput := waitForDAPTerminatedAndStderr(t, messages)
+	_ = inW.Close()
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatal(err)
+		}
+	case <-time.After(dapTestTimeout):
+		t.Fatal("DAP server did not stop")
+	}
+	if stderrOutput != "" {
+		t.Fatalf("DAP stderr output = %q", stderrOutput)
+	}
+	exec(`Group g = [SELECT Id FROM Group WHERE DeveloperName = 'ProbeTarget'];
+PrivateProbe__c p = [SELECT Id FROM PrivateProbe__c WHERE Name = 'DAP'];
+System.assertEquals(1, [SELECT COUNT() FROM PrivateProbe__Share WHERE ParentId = :p.Id AND UserOrGroupId = :g.Id AND RowCause = 'Manual'], 'DAP share');`, "--dry-run")
 }
 
 func TestRunDAPLaunchCanExecutePrivateTestMethodInClass(t *testing.T) {
@@ -4878,8 +5177,8 @@ private class SampleTest {
 		}
 	}
 	previous := dapStartupLoader
-	dapStartupLoader = func(ctx context.Context, root string, namedTest bool) dapStartup {
-		state := previous(ctx, root, namedTest)
+	dapStartupLoader = func(ctx context.Context, root string, launch *dap.LaunchRequest) dapStartup {
+		state := previous(ctx, root, launch)
 		if state.err == nil {
 			state.err = os.WriteFile(classPath+"-meta.xml", []byte(strings.Replace(sidecar, "20.0", "22.0", 1)), 0644)
 		}
@@ -5172,6 +5471,53 @@ func TestRunExecWithDBPersistsAnonymousDML(t *testing.T) {
 	decodeCLIEnvelopeData(t, stdout.Bytes(), "db inspect", &inspect)
 	if got := inspect.ByObject["Account"]; got != 1 {
 		t.Fatalf("Account rows = %d, want 1; inspect=%s", got, stdout.String())
+	}
+}
+
+func TestRunExecWithDBRejectsStaleSnapshot(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
+	dbPath := filepath.Join(root, "org.sqlite")
+	fixture := filepath.Join(root, "seed.json")
+	writeTestFile(t, fixture, `{"version":"glade.storage.v1","objects":[{"name":"Account","records":[{"fields":{"Name":{"kind":"string","string":"Committed first"}}}]}]}`)
+	run := func(args ...string) (int, string) {
+		var stdout, stderr bytes.Buffer
+		args = append(args, "--db", dbPath, "--project", root)
+		return Run(t.Context(), args, &stdout, &stderr), stderr.String()
+	}
+	if code, stderr := run("db", "inspect"); code != 0 {
+		t.Fatalf("initialize DB: exit %d, stderr %s", code, stderr)
+	}
+
+	seeded := false
+	restore := setDBOpenAfterLoadHookForTesting(func() {
+		if seeded {
+			return
+		}
+		seeded = true
+		if code, stderr := run("db", "seed", fixture); code != 0 {
+			t.Fatalf("first save: exit %d, stderr %s", code, stderr)
+		}
+	})
+	defer restore()
+	code, stderr := run("exec", "--json", "insert new Account(Name = 'Stale second save');")
+	if !seeded {
+		t.Fatal("competing save did not run")
+	}
+
+	saved, err := storage.LoadSQLite(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var names []string
+	for _, row := range saved.Objects["Account"].Records {
+		names = append(names, row.Fields["Name"].String)
+	}
+	if len(names) != 1 || names[0] != "Committed first" {
+		t.Errorf("saved Account names = %q, want only the first save", names)
+	}
+	if code != 1 || !strings.Contains(stderr, "database changed since it was loaded") {
+		t.Errorf("stale exec: exit %d, stderr %q, want a stale snapshot error", code, stderr)
 	}
 }
 
@@ -7678,4 +8024,73 @@ func TestConfigInitCommaSeparatedFeatures(t *testing.T) {
 	if got := info.OrgFeatures; len(got) != 2 || got[0] != "PersonAccounts" || got[1] != "MultiCurrency" {
 		t.Fatalf("features = %#v", got)
 	}
+}
+
+func TestDoctorMasksErrorsAndPreservesIdentifiers(t *testing.T) {
+	home := t.TempDir()
+	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
+	const registered = "fixture-discovery-name"
+	t.Setenv("SF_SESSION_ID", registered)
+	t.Run("editor", func(t *testing.T) {
+		path := filepath.Join(home, registered, "code")
+		privatePath := filepath.Join(home, registered, "missing")
+		deps, _ := testEditorCommandDeps(t, editorCommandDeps{lookPath: func(name string) (string, error) {
+			if name == "code" {
+				return path, nil
+			}
+			return "", &os.PathError{Op: "open", Path: privatePath, Err: os.ErrNotExist}
+		}})
+		for _, flags := range [][]string{nil, {"--json"}} {
+			var out bytes.Buffer
+			if err := runEditorDoctor(flags, &out, deps); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(out.String(), path) || !strings.Contains(out.String(), "[REDACTED]") || strings.Contains(out.String(), privatePath) {
+				t.Fatal("discovery path or failure detail was mishandled")
+			}
+		}
+	})
+	t.Run("plugins", func(t *testing.T) {
+		var out bytes.Buffer
+		err := writePluginsDoctorJSON(&out, []pluginhost.DoctorResult{{Plugin: pluginhost.InstalledPlugin{Name: registered, Commands: []string{registered}, Executable: registered}, Message: "failure in " + registered}})
+		if err != nil {
+			t.Fatal(err)
+		}
+		var report pluginsDoctorJSON
+		if err := json.Unmarshal(out.Bytes(), &report); err != nil || len(report.Plugins) != 1 {
+			t.Fatal("missing diagnostic")
+		}
+		entry := report.Plugins[0]
+		if entry.Name != registered || entry.Executable != registered || !slices.Equal(entry.CommandRoots, []string{registered}) || entry.Message != "failure in [REDACTED]" {
+			t.Fatal("plugin identifiers or diagnostic changed unexpectedly")
+		}
+	})
+	t.Run("error printer", func(t *testing.T) {
+		err := &os.PathError{Op: "lock", Path: filepath.Join(home, "ordinary", "lock"), Err: os.ErrPermission}
+		var out bytes.Buffer
+		if e := cliui.WriteCLIError(&out, err); e != nil {
+			t.Fatal(e)
+		}
+		for _, message := range []string{out.String(), commandErrorMessage("toolchain", err)} {
+			if strings.Contains(message, home) || !strings.Contains(message, filepath.Join("~", "ordinary", "lock")) {
+				t.Fatal("lock error lost its abbreviated path")
+			}
+		}
+	})
+	t.Run("parse", func(t *testing.T) {
+		path := filepath.Join(home, registered+".cls")
+		if err := os.Symlink("missing-target", path); err != nil {
+			t.Fatal(err)
+		}
+		var out bytes.Buffer
+		result, err := runParse(t.Context(), []string{home, "--json"}, &out, io.Discard)
+		if err != nil || len(result.Diagnostics) != 1 {
+			t.Fatal("missing parse diagnostic")
+		}
+		d := result.Diagnostics[0]
+		if d.Code != "GLADEPARSE000" || d.File != path || !strings.Contains(d.Message, "[REDACTED]") || strings.Contains(d.Message, home) {
+			t.Fatal("parse location or diagnostic was mishandled")
+		}
+	})
 }

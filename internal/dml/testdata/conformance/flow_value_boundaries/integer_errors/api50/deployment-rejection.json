@@ -1,0 +1,50 @@
+{
+  "api": "50.0",
+  "failures": [
+    {
+      "columnNumber": 135,
+      "componentType": "Flow",
+      "fullName": "ValueIntegerFraction",
+      "lineNumber": 1,
+      "problem": "Property 'flowTransactionModel' not valid in version 50.0",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 135,
+      "componentType": "Flow",
+      "fullName": "ValueIntegerFractionTrigger",
+      "lineNumber": 1,
+      "problem": "Property 'flowTransactionModel' not valid in version 50.0",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 135,
+      "componentType": "Flow",
+      "fullName": "ValueIntegerWhole",
+      "lineNumber": 1,
+      "problem": "Property 'flowTransactionModel' not valid in version 50.0",
+      "problemType": "Error"
+    },
+    {
+      "columnNumber": 135,
+      "componentType": "Flow",
+      "fullName": "ValueIntegerWholeTrigger",
+      "lineNumber": 1,
+      "problem": "Property 'flowTransactionModel' not valid in version 50.0",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Flow",
+      "fullName": "ValueIntegerFractionSubflow",
+      "problem": "Child (Subflow) - The flow ValueIntegerFraction doesn't exist.",
+      "problemType": "Error"
+    },
+    {
+      "componentType": "Flow",
+      "fullName": "ValueIntegerWholeSubflow",
+      "problem": "Child (Subflow) - The flow ValueIntegerWhole doesn't exist.",
+      "problemType": "Error"
+    }
+  ],
+  "outcome": "deploy-rejected"
+}

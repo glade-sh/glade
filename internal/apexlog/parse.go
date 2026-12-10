@@ -17,6 +17,7 @@ func Parse(r io.Reader) (Log, error) {
 	var limitNamespace string
 	lastExceptionIndex := -1
 	exceptionBreaks := 0
+	var exceptionText strings.Builder
 	// exceptionBlock holds the raw lines after an exception event in a
 	// Glade-escaped log until the next event line resolves them.
 	var exceptionBlock []string
@@ -77,6 +78,7 @@ func Parse(r io.Reader) (Log, error) {
 				exceptionBlock = nil
 			}
 			lastExceptionIndex = -1
+			exceptionText.Reset()
 			exceptionBreaks = 0
 			switch entry.Kind {
 			case EntryExceptionThrown, EntryFatalError:
@@ -98,13 +100,14 @@ func Parse(r io.Reader) (Log, error) {
 
 		if inLimits {
 			if limit, ok := parseLimitLine(line, limitNamespace); ok {
+				limit.line = lineNum
 				log.Limits = append(log.Limits, limit)
 			}
 			goto consume
 		}
 
 		if lastExceptionIndex >= 0 {
-			entry := log.Entries[lastExceptionIndex]
+			entry := &log.Entries[lastExceptionIndex]
 			if frame, ok := parseStackFrame(line); ok {
 				entry.Data.StackFrames = append(entry.Data.StackFrames, frame)
 			} else if len(entry.Data.StackFrames) == 0 && entry.Data.ExceptionText != "" {
@@ -113,14 +116,10 @@ func Parse(r io.Reader) (Log, error) {
 				if text := strings.TrimRight(line, " \t"); text == "" {
 					exceptionBreaks++
 				} else {
-					if decodeExceptionEscapes {
-						text = unescapeLogPipes(text)
-					}
-					entry.Data.ExceptionText += strings.Repeat("\n", exceptionBreaks+1) + text
+					entry.Data.appendExceptionLine(&exceptionText, exceptionBreaks+1, text)
 					exceptionBreaks = 0
 				}
 			}
-			log.Entries[lastExceptionIndex] = entry
 		}
 
 	consume:
@@ -158,8 +157,9 @@ func resolveEscapedExceptionBlock(entry Entry, block []string) Entry {
 			}
 		}
 	}
+	var text strings.Builder
 	for _, line := range message {
-		entry.Data.ExceptionText += "\n" + unescapeLogPipes(line)
+		entry.Data.appendExceptionLine(&text, 1, unescapeLogPipes(line))
 	}
 	for _, line := range stack {
 		if frame, ok := parseStackFrame(line); ok {
@@ -167,6 +167,17 @@ func resolveEscapedExceptionBlock(entry Entry, block []string) Entry {
 		}
 	}
 	return entry
+}
+
+func (data *EntryData) appendExceptionLine(text *strings.Builder, breaks int, line string) {
+	if text.Len() == 0 {
+		text.WriteString(data.ExceptionText)
+	}
+	for range breaks {
+		text.WriteByte('\n')
+	}
+	text.WriteString(line)
+	data.ExceptionText = text.String()
 }
 
 func isHeaderLine(line string) bool {

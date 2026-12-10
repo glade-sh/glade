@@ -6,8 +6,7 @@ import (
 	"github.com/glade-sh/glade/internal/testreport"
 )
 
-// A test diagnostic shows the native test-result message, which omits the
-// exception message's trailing spaces (apextest test_failure_whitespace).
+// Test diagnostics use the full result message and preserve trailing tabs.
 func TestTestDiagnosticsUseResultMessage(t *testing.T) {
 	diagnostics := TestDiagnostics(testreport.Run{Suites: []testreport.Suite{{
 		Name: "ReportShape",
@@ -16,7 +15,7 @@ func TestTestDiagnosticsUseResultMessage(t *testing.T) {
 			MethodName: "assertion",
 			Status:     testreport.StatusFail,
 			Problem: &testreport.Problem{
-				Message: "Assertion Failed:   assertion  ",
+				Message: "Assertion Failed:   assertion  \t  ",
 				Stack:   []testreport.StackFrame{{Symbol: "ReportShape.assertion", File: "ReportShape.cls", Line: 2, Column: 3}},
 			},
 		}},
@@ -24,7 +23,7 @@ func TestTestDiagnosticsUseResultMessage(t *testing.T) {
 	if len(diagnostics) != 1 {
 		t.Fatalf("diagnostics = %#v", diagnostics)
 	}
-	if got, want := diagnostics[0].Message, "ReportShape.assertion: Assertion Failed:   assertion"; got != want {
+	if got, want := diagnostics[0].Message, "ReportShape.assertion: Assertion Failed:   assertion  \t"; got != want {
 		t.Fatalf("message = %q, want %q", got, want)
 	}
 }

@@ -1,0 +1,15 @@
+Salesforce native run
+
+Source API versions: 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Developer scratch org. Deployed the saved Apex, CDC trigger, channel member
+and Flow at each source API. Committed the CDC enqueue and queried the
+asynchronous Flow result. The Observe permission set only grants read access
+to the result. The Automated Process user could write the custom fields
+with explicit USER_MODE starting at API 65.0.
+
+The same Flow metadata rejected deployment at API 50.0 (flowTransactionModel)
+and at APIs 51.0–52.0 (pathType). These source versions also rejected deployment
+over Metadata API 68.0, so no committed CDC result exists for those versions.

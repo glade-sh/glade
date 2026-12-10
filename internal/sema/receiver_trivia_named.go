@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"cmp"
 	"sort"
 	"strings"
 
@@ -30,10 +31,10 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 	var duplicateTypes map[string]int
 	type sourceUnit struct{ file, source, route, api, namespace, remaps string }
 	seen := map[sourceUnit]bool{}
-	scan := func(file, source, route, api, namespace string, remaps []namespaceremap.Rule, owner typesys.TypeSymbol, trigger *typesys.TriggerSymbol) {
-		major, _ := apexversion.Major(api)
-		historicalReceiverRules := major >= 62 && major <= 67
-		if major < 50 || major > 68 || !historicalReceiverRules && (route != "class" || !strings.Contains(source, "./*")) {
+	scan := func(file, source, route, api, requestedAPI, namespace string, remaps []namespaceremap.Rule, owner typesys.TypeSymbol, trigger *typesys.TriggerSymbol) {
+		// The receiver capture starts at API 50. The runtime floor can hide an older source version.
+		major, _ := apexversion.Major(cmp.Or(requestedAPI, api))
+		if !receiverTriviaAPISupported(major) {
 			return
 		}
 		key := sourceUnit{file: file, source: source, route: route, api: api, namespace: namespace, remaps: namespaceremap.Fingerprint(remaps)}
@@ -140,9 +141,6 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 					continue
 				}
 			}
-			if !historicalReceiverRules {
-				continue
-			}
 			if d, lead := receiverFollowupDiagnostic(source, file, route, item, func() *semaTypeMemberView { return model }); d != nil {
 				start, end := receiverStatementSpan(item.tokens, item.dot, len(source))
 				if lead {
@@ -214,6 +212,30 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 			}
 			start, end := receiverStatementSpan(item.tokens, item.dot, len(source))
 			out = append(out, receiverReplacement{diagnostic: *d, file: file, start: start, end: end, field: member.Kind == apexast.DeclarationField})
+			// Saved Apex parses a standalone call after a bare newline as
+			// an unqualified call and diagnoses the preceding empty member.
+			if route == "class" && member.Kind == apexast.DeclarationMethod && item.kind == receiverBoundBreak &&
+				dot == item.statement+1 && dot+4 < len(tokens) &&
+				tokens[dot+2].text == "(" && tokens[dot+3].text == ")" && tokens[dot+4].text == ";" {
+				method := tokens[dot+1]
+				gap := source[tokens[dot].end:method.start]
+				if gap != "\n" && gap != "\r\n" {
+					continue
+				}
+				loadScopes()
+				root := tokens[dot-1]
+				_, bound := scopes.visibleAt(root.text, root.start-offset)
+				receiver, known := bodyModel.lookupName(resolveNestedTypeName(bodyModel, typ.Name, root.text))
+				if bound || !known || receiver.platform || receiver.kind != apexast.DeclarationClass ||
+					len(resolveMemberMethods(bodyModel, typ.Name, method.text)) != 0 {
+					continue
+				}
+				emptyMember := "Variable does not exist:"
+				missingCall := "Method does not exist or incorrect signature: void " + method.text + "() from the type " + typ.Name
+				out = append(out,
+					receiverReplacement{diagnostic: diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA013", Message: emptyMember, NativeMessage: emptyMember, File: file, HasNativeTokenRange: true, RecoveryAnchor: &d.Range.Start, Range: receiverTriviaRange(source, tokens[dot].end, tokens[dot].end)}, file: file, start: start, end: end},
+					receiverReplacement{diagnostic: diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA008", Message: missingCall, NativeMessage: missingCall, File: file, HasNativeTokenRange: true, Range: receiverTriviaRange(source, method.start, method.end)}, file: file, start: start, end: end})
+			}
 		}
 		// Native class field diagnostics follow method body diagnostics.
 		sort.SliceStable(out[first:], func(i, j int) bool { return !out[first+i].field && out[first+j].field })
@@ -224,7 +246,7 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 		}
 		source, ok := a.sources.normalizedForType(typ)
 		if ok {
-			scan(typ.File, source, "class", typ.EffectiveAPIVersion, typ.Namespace, typ.SourceNamespaceRemaps, typ, nil)
+			scan(typ.File, source, "class", typ.EffectiveAPIVersion, typ.RequestedAPIVersion, typ.Namespace, typ.SourceNamespaceRemaps, typ, nil)
 		}
 	}
 	for _, trigger := range index.Triggers {
@@ -233,7 +255,7 @@ func (a *Analyzer) receiverNamedDiagnostics(index typesys.Index, model *semaType
 		}
 		source, ok := a.sources.normalizedForTrigger(trigger)
 		if ok {
-			scan(trigger.File, source, "trigger", trigger.EffectiveAPIVersion, trigger.Namespace, trigger.SourceNamespaceRemaps, typesys.TypeSymbol{}, &trigger)
+			scan(trigger.File, source, "trigger", trigger.EffectiveAPIVersion, trigger.RequestedAPIVersion, trigger.Namespace, trigger.SourceNamespaceRemaps, typesys.TypeSymbol{}, &trigger)
 		}
 	}
 	return out

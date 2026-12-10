@@ -18,6 +18,11 @@ const jsonObservationMarker = "QUARTZ|"
 
 func runJSONRuntimeNativeRows(t *testing.T, family string, sources ...string) {
 	t.Helper()
+	runJSONRuntimeNativeAPIs(t, family, []string{"62.0", "67.0", "68.0"}, false, sources...)
+}
+
+func runJSONRuntimeNativeAPIs(t *testing.T, family string, apis []string, compareAll bool, sources ...string) {
+	t.Helper()
 	dir := filepath.Join("testdata", "conformance", family)
 	read := func(name string) string {
 		t.Helper()
@@ -43,7 +48,10 @@ func runJSONRuntimeNativeRows(t *testing.T, family string, sources ...string) {
 		t.Fatalf("invalid native case table: %v", err)
 	}
 	body := read("probe.apex")
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	if compareAll && len(rows)-1 != len(apis)*2*(len(cases)-1) {
+		t.Fatalf("expected %d observations, got %d", len(apis)*2*(len(cases)-1), len(rows)-1)
+	}
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(
@@ -67,12 +75,14 @@ func runJSONRuntimeNativeRows(t *testing.T, family string, sources ...string) {
 			for _, route := range []string{"anonymous", "isTest"} {
 				t.Run(route, func(t *testing.T) {
 					expected := map[string]json.RawMessage{}
-					for _, row := range rows[1:] {
+					rowLines := map[string]int{}
+					for i, row := range rows[1:] {
 						if row[0] == api && row[1] == route {
 							if _, duplicate := expected[row[2]]; duplicate {
 								t.Fatalf("duplicate native observation %q", row[2])
 							}
 							expected[row[2]] = json.RawMessage(row[3])
+							rowLines[row[2]] = i + 2
 						}
 					}
 					var observed map[string]json.RawMessage
@@ -104,9 +114,15 @@ func runJSONRuntimeNativeRows(t *testing.T, family string, sources ...string) {
 						}
 						observed = decodeJSONRuntimeRows(t, problem.Message)
 					}
+					if compareAll && (len(expected) != len(cases)-1 || len(expected) != len(observed)) {
+						t.Fatalf("case count: native %d, Glade %d, case table %d", len(expected), len(observed), len(cases)-1)
+					}
 					for _, spec := range cases[1:] {
 						name := spec[0]
 						t.Run(name, func(t *testing.T) {
+							if compareAll {
+								t.Logf("NATIVE %s internal/apextest/%s/org.tsv:%d %s %s", name, dir, rowLines[name], route, api)
+							}
 							var want, got any
 							if err := json.Unmarshal(expected[name], &want); err != nil {
 								t.Fatalf("invalid or missing native observation: %v", err)
@@ -148,4 +164,16 @@ func TestJSONCustomPlatformChildrenNativeConformance(t *testing.T) {
 
 func TestJSONHistoricalDatetimeNativeConformance(t *testing.T) {
 	runJSONRuntimeNativeRows(t, "json_historical_datetime")
+}
+
+func TestJSONNeighborNativeConformance(t *testing.T) {
+	apis := nativeAPIs50Through68()
+	for _, family := range []struct{ name, dto string }{
+		{"g2p_json", "GateJsonDto"},
+		{"g2p_json_supplement", "GateJsonSupplementDto"},
+	} {
+		t.Run(family.name, func(t *testing.T) {
+			runJSONRuntimeNativeAPIs(t, family.name, apis, true, "classes/"+family.dto+".cls", "objects/GateJson__c/GateJson__c.object-meta.xml")
+		})
+	}
 }

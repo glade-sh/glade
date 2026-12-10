@@ -6,3 +6,6 @@ project/force-app/main/default/classes/StandardPicklistSampleTest.cls sha256=83c
 project/force-app/main/default/classes/StandardPicklistSampleTest.cls-meta.xml sha256=51b31c15ddf5991795178fa5135ba357ff8763579b875a9708c066328670eb4d
 project/sfdx-project.json sha256=ceec3022dd411c24f0395156e59970b102de1277358f2c5740c9b0e676b6a44c
 native_complete=true
+
+Recaptured APIs 50.0–61.0, 63.0–66.0, and 68.0 using the fixture anonymous and isTest probes on versioned Apex classes in the batch Developer scratch org.
+Enabled Quotes and Orders before the final sweep.

@@ -1,0 +1,26 @@
+Salesforce native run
+
+Source API versions: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 62.0, 63.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Named BeProbeTest and CdcProbeTest methods ran with the classes and triggers
+saved at the source API. The matching Tooling API returned the OBS assertion
+messages. Both projects shared the Developer scratch org. The CDC project's
+event sources used distinct synthetic names so each project's original
+trigger set received its own events.
+
+Used one fresh Developer Edition scratch org, verified at 2026-12-02 02:35 UTC.
+Last observations for this file were recorded at 2026-12-02 02:59 UTC.
+The Dev Hub verified deletion after capture.
+Recaptured source APIs 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 62.0, 63.0, 66.0, 67.0, 68.0.
+Added 360 native rows.
+Used Salesforce CLI metadata deployment and synchronous named Apex tests.
+
+The case set is the union of the 24 original fixture IDs and named entries.
+BeProbeTest supplied 23 methods, and CdcProbeTest supplied cdcStopEnabled.
+At APIs shared with the parent recapture, both tables use the same BeProbeTest
+observation. Only the tier methods were selected at APIs 62.0 and 67.0.
+The CDC project used its own subscribers with the batch project's subscribers
+inactive. The table retains the exception type, assertion message, method and
+test status for each entry.

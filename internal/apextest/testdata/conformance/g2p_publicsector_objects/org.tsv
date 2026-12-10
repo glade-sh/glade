@@ -1,0 +1,343 @@
+ledger_row	api	route	class	method	observation
+1175	50.0	saved-compile	G244FeeDeclReject50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	51.0	saved-compile	G244FeeDeclReject51		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	52.0	saved-compile	G244FeeDeclReject52		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	53.0	saved-compile	G244FeeDeclReject53		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	54.0	saved-compile	G244FeeDeclReject54		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	55.0	saved-compile	G244FeeDeclReject55		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	56.0	saved-compile	G244FeeDeclReject56		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	57.0	saved-compile	G244FeeDeclReject57		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	58.0	saved-compile	G244FeeDeclReject58		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	59.0	saved-compile	G244FeeDeclReject59		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	60.0	saved-compile	G244FeeDeclReject60		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	61.0	saved-compile	G244FeeDeclReject61		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	62.0	saved-compile	G244FeeDeclReject62		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	50.0	saved-compile	G244FeeDeclControl50		{"diagnostics":[]}
+1175	51.0	saved-compile	G244FeeDeclControl51		{"diagnostics":[]}
+1175	52.0	saved-compile	G244FeeDeclControl52		{"diagnostics":[]}
+1175	53.0	saved-compile	G244FeeDeclControl53		{"diagnostics":[]}
+1175	54.0	saved-compile	G244FeeDeclControl54		{"diagnostics":[]}
+1175	55.0	saved-compile	G244FeeDeclControl55		{"diagnostics":[]}
+1175	56.0	saved-compile	G244FeeDeclControl56		{"diagnostics":[]}
+1175	57.0	saved-compile	G244FeeDeclControl57		{"diagnostics":[]}
+1175	58.0	saved-compile	G244FeeDeclControl58		{"diagnostics":[]}
+1175	59.0	saved-compile	G244FeeDeclControl59		{"diagnostics":[]}
+1175	60.0	saved-compile	G244FeeDeclControl60		{"diagnostics":[]}
+1175	61.0	saved-compile	G244FeeDeclControl61		{"diagnostics":[]}
+1175	62.0	saved-compile	G244FeeDeclControl62		{"diagnostics":[]}
+1175	63.0	saved-compile	G244FeeDeclControl63		{"diagnostics":[]}
+1175	64.0	saved-compile	G244FeeDeclControl64		{"diagnostics":[]}
+1175	65.0	saved-compile	G244FeeDeclControl65		{"diagnostics":[]}
+1175	66.0	saved-compile	G244FeeDeclControl66		{"diagnostics":[]}
+1175	67.0	saved-compile	G244FeeDeclControl67		{"diagnostics":[]}
+1175	68.0	saved-compile	G244FeeDeclControl68		{"diagnostics":[]}
+1175	63.0	saved-compile	G244FeeDeclReject63		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	64.0	saved-compile	G244FeeDeclReject64		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	65.0	saved-compile	G244FeeDeclReject65		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	66.0	saved-compile	G244FeeDeclReject66		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	67.0	saved-compile	G244FeeDeclReject67		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	68.0	saved-compile	G244FeeDeclReject68		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: G244Absent__c"}]}
+1175	50.0	saved-compile	G244FeeDeclTarget50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"}]}
+1175	51.0	saved-compile	G244FeeDeclTarget51		{"diagnostics":[]}
+1175	52.0	saved-compile	G244FeeDeclTarget52		{"diagnostics":[]}
+1175	53.0	saved-compile	G244FeeDeclTarget53		{"diagnostics":[]}
+1175	54.0	saved-compile	G244FeeDeclTarget54		{"diagnostics":[]}
+1175	55.0	saved-compile	G244FeeDeclTarget55		{"diagnostics":[]}
+1175	56.0	saved-compile	G244FeeDeclTarget56		{"diagnostics":[]}
+1175	57.0	saved-compile	G244FeeDeclTarget57		{"diagnostics":[]}
+1175	58.0	saved-compile	G244FeeDeclTarget58		{"diagnostics":[]}
+1175	59.0	saved-compile	G244FeeDeclTarget59		{"diagnostics":[]}
+1175	60.0	saved-compile	G244FeeDeclTarget60		{"diagnostics":[]}
+1175	61.0	saved-compile	G244FeeDeclTarget61		{"diagnostics":[]}
+1175	62.0	saved-compile	G244FeeDeclTarget62		{"diagnostics":[]}
+1175	63.0	saved-compile	G244FeeDeclTarget63		{"diagnostics":[]}
+1175	64.0	saved-compile	G244FeeDeclTarget64		{"diagnostics":[]}
+1175	65.0	saved-compile	G244FeeDeclTarget65		{"diagnostics":[]}
+1175	66.0	saved-compile	G244FeeDeclTarget66		{"diagnostics":[]}
+1175	67.0	saved-compile	G244FeeDeclTarget67		{"diagnostics":[]}
+1175	68.0	saved-compile	G244FeeDeclTarget68		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeDmlControl50		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeDmlControl51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeDmlControl52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeDmlControl53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeDmlControl54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeDmlControl55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeDmlControl56		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeDmlReject50		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	51.0	saved-compile	G244FeeDmlReject51		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	52.0	saved-compile	G244FeeDmlReject52		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	53.0	saved-compile	G244FeeDmlReject53		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	54.0	saved-compile	G244FeeDmlReject54		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	55.0	saved-compile	G244FeeDmlReject55		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	56.0	saved-compile	G244FeeDmlReject56		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	57.0	saved-compile	G244FeeDmlReject57		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	58.0	saved-compile	G244FeeDmlReject58		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	59.0	saved-compile	G244FeeDmlReject59		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	60.0	saved-compile	G244FeeDmlReject60		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	61.0	saved-compile	G244FeeDmlReject61		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	62.0	saved-compile	G244FeeDmlReject62		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	63.0	saved-compile	G244FeeDmlReject63		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	64.0	saved-compile	G244FeeDmlReject64		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	65.0	saved-compile	G244FeeDmlReject65		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	66.0	saved-compile	G244FeeDmlReject66		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	67.0	saved-compile	G244FeeDmlReject67		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	68.0	saved-compile	G244FeeDmlReject68		{"diagnostics":[{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<String>"}]}
+1177	50.0	saved-compile	G244FeeListDelete50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<RegulatoryTrxnFee>"}]}
+1177	57.0	saved-compile	G244FeeDmlControl57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeDmlControl58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeDmlControl59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeDmlControl60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeDmlControl61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeDmlControl62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeDmlControl63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeDmlControl64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeDmlControl65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeDmlControl66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeDmlControl67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeDmlControl68		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeListInsert50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<RegulatoryTrxnFee>"}]}
+1177	51.0	saved-compile	G244FeeListDelete51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeListDelete52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeListDelete53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeListDelete54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeListDelete55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeListDelete56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeListDelete57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeListDelete58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeListDelete59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeListDelete60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeListDelete61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeListDelete62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeListDelete63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeListDelete64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeListDelete65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeListDelete66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeListDelete67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeListDelete68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeListInsert51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeListInsert52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeListInsert53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeListInsert54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeListInsert55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeListInsert56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeListInsert57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeListInsert58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeListInsert59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeListInsert60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeListInsert61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeListInsert62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeListInsert63		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeListUndelete50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<RegulatoryTrxnFee>"}]}
+1177	50.0	saved-compile	G244FeeListUpdate50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<RegulatoryTrxnFee>"}]}
+1177	64.0	saved-compile	G244FeeListInsert64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeListInsert65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeListInsert66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeListInsert67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeListInsert68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeListUndelete51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeListUndelete52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeListUndelete53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeListUndelete54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeListUndelete55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeListUndelete56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeListUndelete57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeListUndelete58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeListUndelete59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeListUndelete60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeListUndelete61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeListUndelete62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeListUndelete63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeListUndelete64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeListUndelete65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeListUndelete66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeListUndelete67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeListUndelete68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeListUpdate51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeListUpdate52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeListUpdate53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeListUpdate54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeListUpdate55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeListUpdate56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeListUpdate57		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeListUpsert50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: List<RegulatoryTrxnFee>"}]}
+1177	50.0	saved-compile	G244FeeScalarDelete50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: RegulatoryTrxnFee"}]}
+1177	58.0	saved-compile	G244FeeListUpdate58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeListUpdate59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeListUpdate60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeListUpdate61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeListUpdate62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeListUpdate63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeListUpdate64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeListUpdate65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeListUpdate66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeListUpdate67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeListUpdate68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeListUpsert51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeListUpsert52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeListUpsert53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeListUpsert54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeListUpsert55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeListUpsert56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeListUpsert57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeListUpsert58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeListUpsert59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeListUpsert60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeListUpsert61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeListUpsert62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeListUpsert63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeListUpsert64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeListUpsert65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeListUpsert66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeListUpsert67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeListUpsert68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeScalarDelete51		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeScalarInsert50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: RegulatoryTrxnFee"}]}
+1177	52.0	saved-compile	G244FeeScalarDelete52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeScalarDelete53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeScalarDelete54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeScalarDelete55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeScalarDelete56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeScalarDelete57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeScalarDelete58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeScalarDelete59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeScalarDelete60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeScalarDelete61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeScalarDelete62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeScalarDelete63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeScalarDelete64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeScalarDelete65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeScalarDelete66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeScalarDelete67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeScalarDelete68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeScalarInsert51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeScalarInsert52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeScalarInsert53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeScalarInsert54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeScalarInsert55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeScalarInsert56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeScalarInsert57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeScalarInsert58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeScalarInsert59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeScalarInsert60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeScalarInsert61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeScalarInsert62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeScalarInsert63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeScalarInsert64		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeScalarUndelete50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: RegulatoryTrxnFee"}]}
+1177	50.0	saved-compile	G244FeeScalarUpdate50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: RegulatoryTrxnFee"}]}
+1177	65.0	saved-compile	G244FeeScalarInsert65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeScalarInsert66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeScalarInsert67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeScalarInsert68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeScalarUndelete51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeScalarUndelete52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeScalarUndelete53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeScalarUndelete54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeScalarUndelete55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeScalarUndelete56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeScalarUndelete57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeScalarUndelete58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeScalarUndelete59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeScalarUndelete60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeScalarUndelete61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeScalarUndelete62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeScalarUndelete63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeScalarUndelete64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeScalarUndelete65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeScalarUndelete66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeScalarUndelete67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeScalarUndelete68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeScalarUpdate51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeScalarUpdate52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeScalarUpdate53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeScalarUpdate54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeScalarUpdate55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeScalarUpdate56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeScalarUpdate57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeScalarUpdate58		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeScalarUpsert50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"DML requires SObject or SObject list type: RegulatoryTrxnFee"}]}
+1177	59.0	saved-compile	G244FeeScalarUpdate59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeScalarUpdate60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeScalarUpdate61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeScalarUpdate62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeScalarUpdate63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeScalarUpdate64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeScalarUpdate65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeScalarUpdate66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeScalarUpdate67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeScalarUpdate68		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeScalarUpsert51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeScalarUpsert52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeScalarUpsert53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeScalarUpsert54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeScalarUpsert55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeScalarUpsert56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeScalarUpsert57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeScalarUpsert58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeScalarUpsert59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeScalarUpsert60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeScalarUpsert61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeScalarUpsert62		{"diagnostics":[]}
+1177	63.0	saved-compile	G244FeeScalarUpsert63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeScalarUpsert64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeScalarUpsert65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeScalarUpsert66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeScalarUpsert67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeScalarUpsert68		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeListMerge50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":5,"problem":"Merge requires a concrete SObject type: RegulatoryTrxnFee"}]}
+1177	51.0	saved-compile	G244FeeListMerge51		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	52.0	saved-compile	G244FeeListMerge52		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	53.0	saved-compile	G244FeeListMerge53		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	54.0	saved-compile	G244FeeListMerge54		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	55.0	saved-compile	G244FeeListMerge55		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	56.0	saved-compile	G244FeeListMerge56		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	57.0	saved-compile	G244FeeListMerge57		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	58.0	saved-compile	G244FeeListMerge58		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	59.0	saved-compile	G244FeeListMerge59		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	60.0	saved-compile	G244FeeListMerge60		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	61.0	saved-compile	G244FeeListMerge61		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	62.0	saved-compile	G244FeeListMerge62		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	63.0	saved-compile	G244FeeListMerge63		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	64.0	saved-compile	G244FeeListMerge64		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	65.0	saved-compile	G244FeeListMerge65		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	66.0	saved-compile	G244FeeListMerge66		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	67.0	saved-compile	G244FeeListMerge67		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	68.0	saved-compile	G244FeeListMerge68		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	50.0	saved-compile	G244FeeMergeControl50		{"diagnostics":[]}
+1177	51.0	saved-compile	G244FeeMergeControl51		{"diagnostics":[]}
+1177	52.0	saved-compile	G244FeeMergeControl52		{"diagnostics":[]}
+1177	53.0	saved-compile	G244FeeMergeControl53		{"diagnostics":[]}
+1177	54.0	saved-compile	G244FeeMergeControl54		{"diagnostics":[]}
+1177	55.0	saved-compile	G244FeeMergeControl55		{"diagnostics":[]}
+1177	56.0	saved-compile	G244FeeMergeControl56		{"diagnostics":[]}
+1177	57.0	saved-compile	G244FeeMergeControl57		{"diagnostics":[]}
+1177	58.0	saved-compile	G244FeeMergeControl58		{"diagnostics":[]}
+1177	59.0	saved-compile	G244FeeMergeControl59		{"diagnostics":[]}
+1177	60.0	saved-compile	G244FeeMergeControl60		{"diagnostics":[]}
+1177	61.0	saved-compile	G244FeeMergeControl61		{"diagnostics":[]}
+1177	62.0	saved-compile	G244FeeMergeControl62		{"diagnostics":[]}
+1177	50.0	saved-compile	G244FeeScalarMerge50		{"diagnostics":[{"column":1,"line":3,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":4,"problem":"Invalid type: RegulatoryTrxnFee"},{"column":1,"line":5,"problem":"Merge requires a concrete SObject type: RegulatoryTrxnFee"}]}
+1177	51.0	saved-compile	G244FeeScalarMerge51		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	52.0	saved-compile	G244FeeScalarMerge52		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	53.0	saved-compile	G244FeeScalarMerge53		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	54.0	saved-compile	G244FeeScalarMerge54		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	55.0	saved-compile	G244FeeScalarMerge55		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	56.0	saved-compile	G244FeeScalarMerge56		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	57.0	saved-compile	G244FeeScalarMerge57		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	58.0	saved-compile	G244FeeScalarMerge58		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	59.0	saved-compile	G244FeeScalarMerge59		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	60.0	saved-compile	G244FeeScalarMerge60		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	61.0	saved-compile	G244FeeScalarMerge61		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	62.0	saved-compile	G244FeeScalarMerge62		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	63.0	saved-compile	G244FeeScalarMerge63		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	64.0	saved-compile	G244FeeScalarMerge64		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	65.0	saved-compile	G244FeeScalarMerge65		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	66.0	saved-compile	G244FeeScalarMerge66		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	67.0	saved-compile	G244FeeScalarMerge67		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	68.0	saved-compile	G244FeeScalarMerge68		{"diagnostics":[{"column":1,"line":5,"problem":"Specified type RegulatoryTrxnFee cannot be merged"}]}
+1177	63.0	saved-compile	G244FeeMergeControl63		{"diagnostics":[]}
+1177	64.0	saved-compile	G244FeeMergeControl64		{"diagnostics":[]}
+1177	65.0	saved-compile	G244FeeMergeControl65		{"diagnostics":[]}
+1177	66.0	saved-compile	G244FeeMergeControl66		{"diagnostics":[]}
+1177	67.0	saved-compile	G244FeeMergeControl67		{"diagnostics":[]}
+1177	68.0	saved-compile	G244FeeMergeControl68		{"diagnostics":[]}

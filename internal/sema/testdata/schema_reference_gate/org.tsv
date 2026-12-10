@@ -21,3 +21,190 @@ api	case	route	success	observation
 67.0	loaded_lookup	anonymous	true	lookup assertion passed
 67.0	loaded_lookup	named	true	lookup assertion passed
 67.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+50.0	missing_lookup	metadata_deploy	false	"Parcel50Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent50Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse50Ref : Variable does not exist: Destination__c; ParcelDependent50RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent50Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse50Ref : Variable does not exist: Destination__c; ParcelUse50Ref: Variable does not exist: Destination__c"
+50.0	missing_lookup	anonymous	true	unrelated assertion passed
+50.0	missing_lookup	named	true	unrelated assertion passed
+50.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+50.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+50.0	loaded_lookup	anonymous	true	lookup assertion passed
+50.0	loaded_lookup	named	true	lookup assertion passed
+50.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+51.0	missing_lookup	metadata_deploy	false	"Parcel51Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent51Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse51Ref : Variable does not exist: Destination__c; ParcelDependent51RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent51Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse51Ref : Variable does not exist: Destination__c; ParcelUse51Ref: Variable does not exist: Destination__c"
+51.0	missing_lookup	anonymous	true	unrelated assertion passed
+51.0	missing_lookup	named	true	unrelated assertion passed
+51.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+51.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+51.0	loaded_lookup	anonymous	true	lookup assertion passed
+51.0	loaded_lookup	named	true	lookup assertion passed
+51.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+52.0	missing_lookup	metadata_deploy	false	"Parcel52Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent52Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse52Ref : Variable does not exist: Destination__c; ParcelDependent52RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent52Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse52Ref : Variable does not exist: Destination__c; ParcelUse52Ref: Variable does not exist: Destination__c"
+52.0	missing_lookup	anonymous	true	unrelated assertion passed
+52.0	missing_lookup	named	true	unrelated assertion passed
+52.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+52.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+52.0	loaded_lookup	anonymous	true	lookup assertion passed
+52.0	loaded_lookup	named	true	lookup assertion passed
+52.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+53.0	missing_lookup	metadata_deploy	false	"Parcel53Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent53Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse53Ref : Variable does not exist: Destination__c; ParcelDependent53RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent53Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse53Ref : Variable does not exist: Destination__c; ParcelUse53Ref: Variable does not exist: Destination__c"
+53.0	missing_lookup	anonymous	true	unrelated assertion passed
+53.0	missing_lookup	named	true	unrelated assertion passed
+53.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+53.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+53.0	loaded_lookup	anonymous	true	lookup assertion passed
+53.0	loaded_lookup	named	true	lookup assertion passed
+53.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+54.0	missing_lookup	metadata_deploy	false	"Parcel54Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent54Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse54Ref : Variable does not exist: Destination__c; ParcelDependent54RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent54Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse54Ref : Variable does not exist: Destination__c; ParcelUse54Ref: Variable does not exist: Destination__c"
+54.0	missing_lookup	anonymous	true	unrelated assertion passed
+54.0	missing_lookup	named	true	unrelated assertion passed
+54.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+54.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+54.0	loaded_lookup	anonymous	true	lookup assertion passed
+54.0	loaded_lookup	named	true	lookup assertion passed
+54.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+55.0	missing_lookup	metadata_deploy	false	"Parcel55Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent55Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse55Ref : Variable does not exist: Destination__c; ParcelDependent55RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent55Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse55Ref : Variable does not exist: Destination__c; ParcelUse55Ref: Variable does not exist: Destination__c"
+55.0	missing_lookup	anonymous	true	unrelated assertion passed
+55.0	missing_lookup	named	true	unrelated assertion passed
+55.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+55.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+55.0	loaded_lookup	anonymous	true	lookup assertion passed
+55.0	loaded_lookup	named	true	lookup assertion passed
+55.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+56.0	missing_lookup	metadata_deploy	false	"Parcel56Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent56Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse56Ref : Variable does not exist: Destination__c; ParcelDependent56RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent56Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse56Ref : Variable does not exist: Destination__c; ParcelUse56Ref: Variable does not exist: Destination__c"
+56.0	missing_lookup	anonymous	true	unrelated assertion passed
+56.0	missing_lookup	named	true	unrelated assertion passed
+56.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+56.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+56.0	loaded_lookup	anonymous	true	lookup assertion passed
+56.0	loaded_lookup	named	true	lookup assertion passed
+56.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+57.0	missing_lookup	metadata_deploy	false	"Parcel57Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent57Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse57Ref : Variable does not exist: Destination__c; ParcelDependent57RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent57Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse57Ref : Variable does not exist: Destination__c; ParcelUse57Ref: Variable does not exist: Destination__c"
+57.0	missing_lookup	anonymous	true	unrelated assertion passed
+57.0	missing_lookup	named	true	unrelated assertion passed
+57.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+57.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+57.0	loaded_lookup	anonymous	true	lookup assertion passed
+57.0	loaded_lookup	named	true	lookup assertion passed
+57.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+58.0	missing_lookup	metadata_deploy	false	"Parcel58Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent58Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse58Ref : Variable does not exist: Destination__c; ParcelDependent58RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent58Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse58Ref : Variable does not exist: Destination__c; ParcelUse58Ref: Variable does not exist: Destination__c"
+58.0	missing_lookup	anonymous	true	unrelated assertion passed
+58.0	missing_lookup	named	true	unrelated assertion passed
+58.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+58.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+58.0	loaded_lookup	anonymous	true	lookup assertion passed
+58.0	loaded_lookup	named	true	lookup assertion passed
+58.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+59.0	missing_lookup	metadata_deploy	false	"Parcel59Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent59Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse59Ref : Variable does not exist: Destination__c; ParcelDependent59RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent59Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse59Ref : Variable does not exist: Destination__c; ParcelUse59Ref: Variable does not exist: Destination__c"
+59.0	missing_lookup	anonymous	true	unrelated assertion passed
+59.0	missing_lookup	named	true	unrelated assertion passed
+59.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+59.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+59.0	loaded_lookup	anonymous	true	lookup assertion passed
+59.0	loaded_lookup	named	true	lookup assertion passed
+59.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+60.0	missing_lookup	metadata_deploy	false	"Parcel60Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent60Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse60Ref : Variable does not exist: Destination__c; ParcelDependent60RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent60Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse60Ref : Variable does not exist: Destination__c; ParcelUse60Ref: Variable does not exist: Destination__c"
+60.0	missing_lookup	anonymous	true	unrelated assertion passed
+60.0	missing_lookup	named	true	unrelated assertion passed
+60.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+60.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+60.0	loaded_lookup	anonymous	true	lookup assertion passed
+60.0	loaded_lookup	named	true	lookup assertion passed
+60.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+61.0	missing_lookup	metadata_deploy	false	"Parcel61Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent61Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse61Ref : Variable does not exist: Destination__c; ParcelDependent61RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent61Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse61Ref : Variable does not exist: Destination__c; ParcelUse61Ref: Variable does not exist: Destination__c"
+61.0	missing_lookup	anonymous	true	unrelated assertion passed
+61.0	missing_lookup	named	true	unrelated assertion passed
+61.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+61.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+61.0	loaded_lookup	anonymous	true	lookup assertion passed
+61.0	loaded_lookup	named	true	lookup assertion passed
+61.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+63.0	missing_lookup	metadata_deploy	false	"Parcel63Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent63Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse63Ref : Variable does not exist: Destination__c; ParcelDependent63RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent63Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse63Ref : Variable does not exist: Destination__c; ParcelUse63Ref: Variable does not exist: Destination__c"
+63.0	missing_lookup	anonymous	true	unrelated assertion passed
+63.0	missing_lookup	named	true	unrelated assertion passed
+63.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+63.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+63.0	loaded_lookup	anonymous	true	lookup assertion passed
+63.0	loaded_lookup	named	true	lookup assertion passed
+63.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+64.0	missing_lookup	metadata_deploy	false	"Parcel64Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent64Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse64Ref : Variable does not exist: Destination__c; ParcelDependent64RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent64Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse64Ref : Variable does not exist: Destination__c; ParcelUse64Ref: Variable does not exist: Destination__c"
+64.0	missing_lookup	anonymous	true	unrelated assertion passed
+64.0	missing_lookup	named	true	unrelated assertion passed
+64.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+64.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+64.0	loaded_lookup	anonymous	true	lookup assertion passed
+64.0	loaded_lookup	named	true	lookup assertion passed
+64.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+65.0	missing_lookup	metadata_deploy	false	"Parcel65Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent65Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse65Ref : Variable does not exist: Destination__c; ParcelDependent65RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent65Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse65Ref : Variable does not exist: Destination__c; ParcelUse65Ref: Variable does not exist: Destination__c"
+65.0	missing_lookup	anonymous	true	unrelated assertion passed
+65.0	missing_lookup	named	true	unrelated assertion passed
+65.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+65.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+65.0	loaded_lookup	anonymous	true	lookup assertion passed
+65.0	loaded_lookup	named	true	lookup assertion passed
+65.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+66.0	missing_lookup	metadata_deploy	false	"Parcel66Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent66Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse66Ref : Variable does not exist: Destination__c; ParcelDependent66RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent66Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse66Ref : Variable does not exist: Destination__c; ParcelUse66Ref: Variable does not exist: Destination__c"
+66.0	missing_lookup	anonymous	true	unrelated assertion passed
+66.0	missing_lookup	named	true	unrelated assertion passed
+66.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+66.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+66.0	loaded_lookup	anonymous	true	lookup assertion passed
+66.0	loaded_lookup	named	true	lookup assertion passed
+66.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+68.0	missing_lookup	metadata_deploy	false	"Parcel68Ref__c.Destination__c: referenceTo value of 'UnavailableDestination' does not resolve to a valid sObject type; ParcelDependent68Ref: Dependent class is invalid and needs recompilation:
+ Class ParcelUse68Ref : Variable does not exist: Destination__c; ParcelDependent68RefTest: Dependent class is invalid and needs recompilation:
+ Class ParcelDependent68Ref : Dependent class is invalid and needs recompilation:
+ Class ParcelUse68Ref : Variable does not exist: Destination__c; ParcelUse68Ref: Variable does not exist: Destination__c"
+68.0	missing_lookup	anonymous	true	unrelated assertion passed
+68.0	missing_lookup	named	true	unrelated assertion passed
+68.0	missing_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped
+68.0	loaded_lookup	metadata_deploy	true	lookup and dependent classes deployed
+68.0	loaded_lookup	anonymous	true	lookup assertion passed
+68.0	loaded_lookup	named	true	lookup assertion passed
+68.0	loaded_lookup	istest	true	Passed: 1 passed, 0 failed, 0 skipped

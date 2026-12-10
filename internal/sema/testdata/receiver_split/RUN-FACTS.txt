@@ -8,3 +8,96 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 30 days, deleted after the run)
 cases.tsv sha256: 972ce566cbf8983c
 mode: live
+
+Additional capture
+Started: 2026-12-07T01:48:09Z
+Finished: 2026-12-07T01:56:02Z
+APIs: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Org: one fresh, non-namespaced Developer scratch org. Deletion verified at 2026-12-07T01:56:30Z.
+Cases: 173 anonymous, 61 class, 16 trigger at each API. At API 62.0 the same methods reproduced all 250 non-namespaced rows.
+Setup: deployed ReceiverProbe and CrProbe at each capture API. Class and trigger compilation used Metadata API validation with the component API in its metadata. Grouped independent components and validated duplicate component names and G0 separately. Recorded all returned component diagnostics.
+Anonymous route: Salesforce CLI SDK's SOAP executeAnonymous. Vertical tabs used REST Tooling executeAnonymous.
+Results: 4,250 native outcomes, 3,281 added rows. The captured outcomes agreed with the corresponding API 62.0 rows at all 17 APIs. Each retained API has 193 new rows.
+API 68.0 regression check: the named analyzer refresh case also reports Missing ';' at 'f'.
+
+NEEDS-NAMESPACE
+custom_namespace_type, custom_namespace_root, custom_control require the custom namespace from the original namespaced run. The existing rows at API 62.0 and 67.0 cover these cases. Resolved by the namespaced capture at the end of this file.
+
+NATIVE-DIFF
+Each entry covers the APIs listed above. Omitted 969 new rows for known diagnostic differences (119 primary, 850 cascade). For cascade differences, the Glade diagnostics are shown in Salesforce order.
+CA | Salesforce: deploy fails: 15:13 Missing ';' at 'helper' | 14:14 Variable does not exist: | Glade: 15:13 Missing ';' at 'helper'
+D1 | Salesforce: deploy fails: 4:1 Expecting ')' but was: 'value' | 4:8 Extra ';', at ')'. | 3:30 Variable does not exist: | 4:1 Method does not exist or incorrect signature: void value() from the type CrRouteD1 | Glade: 4:1 Expecting ')' but was: 'value'
+D2 | Salesforce: deploy fails: 4:1 Missing ';' at 'value' | 3:28 Variable does not exist: | 4:1 Method does not exist or incorrect signature: void value() from the type CrRouteD2 | Glade: 4:1 Missing ';' at 'value'
+D3 | Salesforce: deploy fails: 4:1 Missing ';' at 'value' | 3:31 Variable does not exist: | 4:1 Method does not exist or incorrect signature: void value() from the type CrRouteD3 | Glade: 4:1 Missing ';' at 'value'
+D4 | Salesforce: deploy fails: 4:1 Missing ';' at 'value' | 3:24 Variable does not exist: | 4:1 Method does not exist or incorrect signature: void value() from the type CrRouteD4 | 4:1 Unreachable statement | Glade: 4:1 Missing ';' at 'value'
+D5 | Salesforce: deploy fails: 4:1 Missing ')' at 'value' | 4:16 Expecting ';' but was: ')' | 3:21 Variable does not exist: | Glade: 4:1 Missing ')' at 'value'
+D6 | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 3:1 Invalid constructor name: value | 2:38 Variable does not exist: | Glade: 3:1 Missing ';' at 'value'
+E1 | Salesforce: deploy fails: 2:20 Unexpected token '.'. | 2:20 Unexpected token '.'. | 2:21 Invalid type: Kid | Glade: 2:20 Unexpected token '.'.
+E2 | Salesforce: deploy fails: 2:21 Unexpected token 'Kid'. | 2:21 Unexpected token 'Kid'. | 2:21 Invalid type: Kid | Glade: 2:21 Unexpected token 'Kid'.
+extends | Salesforce: deploy fails: 2:1 Extra '{', at 'Exception'. | 1:37 Invalid type: System. | ?:? @Override specified for non-overriding method: String RouteException.getTypeName() | Glade: 2:1 Extra '{', at 'Exception'.
+free_extends | Salesforce: deploy fails: 2:1 Expecting '{' but was: '.' | 1:41 Invalid type: System | ?:? @Override specified for non-overriding method: String RouteFreeException.getTypeName() | Glade: 2:1 Expecting '{' but was: '.'
+free_implements | Salesforce: deploy fails: 2:1 Expecting '{' but was: '.' | 1:39 Invalid type: System | Glade: 2:1 Expecting '{' but was: '.'
+free_signature | Salesforce: deploy fails: 2:1 Unexpected token '.'. | 2:1 Invalid character in identifier: . | 2:1 Invalid type: System | 1:41 Method must have a body | Glade: 2:1 Unexpected token '.'.
+implements | Salesforce: deploy fails: 2:1 Extra '{', at 'Queueable'. | 1:35 Invalid type: System. | Glade: 2:1 Extra '{', at 'Queueable'.
+inner_body_arg | Salesforce: deploy fails: 3:1 Expecting ')' but was: 'value' | 3:8 Extra ';', at ')'. | 2:63 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void value() from the type RouteInnerBodyArg.Part | Glade: 3:1 Expecting ')' but was: 'value'
+inner_body_if | Salesforce: deploy fails: 3:1 Missing ')' at 'value' | 3:16 Expecting ';' but was: ')' | 2:54 Variable does not exist: | Glade: 3:1 Missing ')' at 'value'
+inner_ctor_bound | Salesforce: deploy fails: 3:8 Extra ')', at 's'. | 3:1 Identifier name is reserved: String | 3:1 Invalid type: System. | Glade: 3:8 Extra ')', at 's'.
+inner_extends_bound | Salesforce: deploy fails: 4:1 Extra '{', at 'Base'. | 3:28 Invalid type: RouteInnerExtends. | Glade: 4:1 Extra '{', at 'Base'.
+inner_field_bound | Salesforce: deploy fails: 3:1 Unexpected token 'String'. | 3:1 Unexpected token 'String'. | Glade: 3:1 Unexpected token 'String'.
+inner_field_free | Salesforce: deploy fails: 3:1 Unexpected token '.'. | 3:1 Unexpected token '.'. | Glade: 3:1 Unexpected token '.'.
+inner_field_init | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 2:48 Variable does not exist: | 3:1 Invalid constructor name: value | Glade: 3:1 Missing ';' at 'value'
+inner_implements_bound | Salesforce: deploy fails: 4:1 Extra '{', at 'Face'. | 3:31 Invalid type: RouteInnerImplements. | Glade: 4:1 Extra '{', at 'Face'.
+inner_instance_init | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 2:32 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void value() from the type RouteInnerInit.Part | Glade: 3:1 Missing ';' at 'value'
+inner_prop_bound | Salesforce: deploy fails: 3:1 Unexpected token 'String'. | 3:1 Unexpected token 'String'. | Glade: 3:1 Unexpected token 'String'.
+inner_return_bound | Salesforce: deploy fails: 3:1 Unexpected token 'String'. | 3:1 Unexpected token 'String'. | Glade: 3:1 Unexpected token 'String'.
+inner_second_in_outer | Salesforce: deploy fails: 4:8 Extra ')', at 's'. | 2:52 Invalid type: System.String | 4:1 Identifier name is reserved: String | 4:1 Invalid type: System. | Glade: 4:8 Extra ')', at 's'.
+inner_sig_bound | Salesforce: deploy fails: 3:8 Extra ')', at 's'. | 3:1 Identifier name is reserved: String | 3:1 Invalid type: System. | Glade: 3:8 Extra ')', at 's'.
+inner_sig_free | Salesforce: deploy fails: 3:1 Unexpected token '.'. | 3:1 Invalid character in identifier: . | 3:1 Invalid type: System | 2:34 Method must have a body | Glade: 3:1 Unexpected token '.'.
+inner_sig_ok | Salesforce: deploy fails: 2:52 Invalid type: System.String | Glade: accepted
+inner_sig_second_param | Salesforce: deploy fails: 3:8 Extra ')', at 's'. | 3:1 Identifier name is reserved: String | 3:1 Invalid type: System. | Glade: 3:8 Extra ')', at 's'.
+inner_static_block | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 2:29 Inner types are not allowed to have static blocks | Glade: 2:22 Inner types are not allowed to have static blocks 3:1 Missing ';' at 'value'
+local_sig_ok | Salesforce: 1:24 Invalid type: System.String | Glade: accepted
+method_dowhile_bound | Salesforce: deploy fails: 3:1 Expecting ')' but was: 'value' | 3:16 Extra ';', at ')'. | 3:1 Method does not exist or incorrect signature: void value() from the type RouteMethodDoWhile | Glade: 3:1 Expecting ')' but was: 'value'
+method_else_if_bound | Salesforce: deploy fails: 3:1 Missing ')' at 'value' | 3:16 Expecting ';' but was: ')' | 2:54 Variable does not exist: | Glade: 3:1 Missing ')' at 'value'
+method_for_init_bound | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 3:15 Extra ')', at ';'. | 2:46 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void value() from the type RouteMethodForInit | Glade: 3:1 Missing ';' at 'value'
+method_foreach_bound | Salesforce: deploy fails: 3:1 Missing ')' at 'value' | 3:19 Expecting ';' but was: ')' | 2:46 Variable does not exist: | Glade: 3:1 Missing ')' at 'value'
+method_local_decl_bound | Salesforce: deploy fails: 3:1 Missing ';' at 'String' | 2:22 Variable does not exist: System | Glade: 3:1 Missing ';' at 'String'
+method_ternary_false_bound | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 2:54 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void value() from the type RouteMethodTernary | Glade: accepted
+method_throw_bound | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 2:36 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void value() from the type RouteMethodThrow | 3:1 Unreachable statement | Glade: 3:1 Missing ';' at 'value'
+method_when_bound | Salesforce: deploy fails: 3:6 Missing '{' at '(' | 3:7 Unexpected token ')'. | 3:9 Missing ';' at '{' | 5:1 Expecting '}' but was: '<EOF>' | 3:1 Invalid type: CrProbe. | 3:1 String cannot be a when type variable block | Glade: 3:6 Missing '{' at '('
+outer_ctor_bound | Salesforce: deploy fails: 3:8 Extra ')', at 's'. | 3:1 Identifier name is reserved: String | 3:1 Invalid type: System. | Glade: 3:8 Extra ')', at 's'.
+outer_instance_init | Salesforce: deploy fails: 3:1 Missing ';' at 'value' | 2:12 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void value() from the type RouteOuterInit | Glade: 3:1 Missing ';' at 'value'
+outer_prop_bound | Salesforce: deploy fails: 3:1 Unexpected token 'String'. | 3:1 Unexpected token 'String'. | Glade: 3:1 Unexpected token 'String'.
+outer_return_bound | Salesforce: deploy fails: 3:1 Unexpected token 'String'. | 3:1 Unexpected token 'String'. | Glade: 3:1 Unexpected token 'String'.
+outer_static_param_bound | Salesforce: deploy fails: 3:8 Extra ')', at 's'. | 3:1 Identifier name is reserved: String | 3:1 Invalid type: System. | Glade: 3:8 Extra ')', at 's'.
+platform_method_dowhile_bound | Salesforce: deploy fails: 3:1 Expecting ')' but was: 'getName' | 3:18 Extra ';', at ')'. | 3:1 Method does not exist or incorrect signature: void getName() from the type RoutePlatMethodDoWhile | Glade: 3:1 Expecting ')' but was: 'getName'
+platform_method_for_init_bound | Salesforce: deploy fails: 3:1 Missing ';' at 'getName' | 3:17 Extra ')', at ';'. | 2:47 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void getName() from the type RoutePlatMethodForInit | Glade: 3:1 Missing ';' at 'getName'
+platform_method_foreach_bound | Salesforce: deploy fails: 3:1 Missing ')' at 'getName' | 3:21 Expecting ';' but was: ')' | 2:47 Variable does not exist: | Glade: 3:1 Missing ')' at 'getName'
+platform_method_throw_bound | Salesforce: deploy fails: 3:1 Missing ';' at 'getName' | 2:37 Variable does not exist: | 3:1 Method does not exist or incorrect signature: void getName() from the type RoutePlatMethodThrow | 3:1 Unreachable statement | Glade: 3:1 Missing ';' at 'getName'
+platform_method_when_bound | Salesforce: deploy fails: 3:8 Missing '{' at '(' | 3:9 Unexpected token ')'. | 3:11 Missing ';' at '{' | 5:1 Expecting '}' but was: '<EOF>' | 3:1 Invalid type: UserInfo. | 3:1 String cannot be a when type variable block | Glade: 3:8 Missing '{' at '('
+property | Salesforce: deploy fails: 2:1 Missing ';' at 'valueOf' | 1:64 Variable does not exist: | 2:1 Method does not exist or incorrect signature: void valueOf(Integer) from the type RouteProp | 2:1 Unreachable statement | Glade: 2:1 Missing ';' at 'valueOf'
+signature | Salesforce: deploy fails: 2:8 Extra ')', at 's'. | 2:1 Identifier name is reserved: String | 2:1 Invalid type: System. | Glade: 2:8 Extra ')', at 's'.
+soql_bind_bound | Salesforce: 2:6 Expecting 'IDENTIFIER' but was: '(' | Glade: accepted
+soql_bind_bound_top | Salesforce: 1:5 Unexpected token '<'. | Glade: accepted
+static_block | Salesforce: deploy fails: 2:1 Missing ';' at 'valueOf' | 1:44 Variable does not exist: | 2:1 Method does not exist or incorrect signature: void valueOf(Integer) from the type RouteStatic | Glade: 2:1 Missing ';' at 'valueOf'
+super_break | Salesforce: deploy fails: 5:13 Missing ';' at 'value' | 4:55 Variable does not exist: | 5:13 Unreachable statement | Glade: 5:13 Missing ';' at 'value'
+ternary_false_bound | Salesforce: 2:1 Missing ';' at 'value' | Glade: accepted
+
+Independent repeat across API 50.0 through 68.0
+Started: 2026-12-07T09:45:46Z
+Finished: 2026-12-07T09:56:37Z
+Org: one fresh Developer scratch org without a namespace. Deletion verified in the Dev Hub at 2026-12-07T09:56:51Z.
+Cases: 173 anonymous, 61 class, 16 trigger from cases.tsv (sha256 e796e019b072751d). Two independent passes at each of the 19 APIs.
+Setup: redeployed ReceiverProbe and CrProbe at the matching component API before each pass.
+Anonymous route: SOAP executeAnonymous through @salesforce/apex-node 9.1.1 in Salesforce CLI 2.159.7. Vertical-tab cases used REST Tooling executeAnonymous.
+Named routes: check-only Metadata API deployments with matching component API versions. Components sharing a name went in separate validations. G0 was validated alone.
+Results: 9,500 native outcomes. The repeats agreed and matched the corresponding API 62.0 outcomes, including the order of deployment diagnostics. Added the 969 previously omitted case/API pairs at org.tsv:3789-4757.
+Namespace coverage: all 28 configured Cloud Dev Hubs had empty namespace registries. The three custom namespace cases retain the original API 62.0 and 67.0 evidence.
+
+Namespaced capture across API 50.0 through 68.0
+Started: 2026-12-07T13:18:17Z
+Finished: 2026-12-07T13:20:37Z
+Org: an existing namespaced Developer Edition test org (not a scratch org, not deleted). Its namespace prefix is replaced with sample in source and outcome.
+Setup: deployed CrProbe.cls at API 67.0, as in the original namespaced run. Before the run an ApexClass query found no CrProbe. Afterward the class was deleted, and an ApexClass query at 2026-12-07T13:21:00Z returned zero rows. The anonymous cases create no records.
+Cases: custom_namespace_type, custom_namespace_root and custom_control, run through Salesforce CLI apex run (SOAP executeAnonymous) with the connection at each API version. Two independent passes at all 19 APIs.
+Results: 114 native outcomes. Both passes agreed, and the 62.0 and 67.0 outcomes match org.tsv:248-253. Added the 51 rows for the other 17 APIs at org.tsv:4758-4808.

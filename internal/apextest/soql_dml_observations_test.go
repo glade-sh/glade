@@ -52,8 +52,21 @@ func TestSOQLDMLNativeObservations(t *testing.T) {
 			checkPrivacyPolicyCaptureCoverage(t, cases)
 		}
 		shapes := []string{"dev"}
+		additionalDevCases := map[string]string{}
 		if family == "unit_measure_insert_fields" {
 			shapes = []string{"dev", "hconly", "psa"}
+			for key, file := range cases {
+				id, api, _ := strings.Cut(key, "/")
+				if api != "62.0" {
+					continue
+				}
+				for _, extraAPI := range conformanceAPIs50Through68() {
+					extraKey := id + "/" + extraAPI
+					if _, base := cases[extraKey]; !base {
+						additionalDevCases[extraKey] = file
+					}
+				}
+			}
 		}
 		seen := map[string]bool{}
 		for i, row := range readObservationTable(t, filepath.Join(dir, "org.tsv")) {
@@ -63,6 +76,9 @@ func TestSOQLDMLNativeObservations(t *testing.T) {
 			id, api, route, shape := row[0], row[1], row[2], row[3]
 			name := shape + "/" + id + "/" + api
 			file, exists := cases[id+"/"+api]
+			if !exists && shape == "dev" {
+				file, exists = additionalDevCases[id+"/"+api]
+			}
 			if !exists || seen[name] || route != "anonymous" || row[4] != "true" || row[5] != "false" {
 				t.Fatalf("invalid capture %s/%s", family, name)
 			}
@@ -102,6 +118,11 @@ func TestSOQLDMLNativeObservations(t *testing.T) {
 					t.Fatalf("native %s: %s\nGlade %s: %s", row[6], row[7], got, e.ExceptionMessage())
 				}
 			})
+		}
+		for key := range additionalDevCases {
+			if !seen["dev/"+key] {
+				t.Errorf("missing native row %s/dev/%s", family, key)
+			}
 		}
 		for k := range cases {
 			for _, shape := range shapes {

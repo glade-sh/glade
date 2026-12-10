@@ -16,3 +16,5 @@ NEIGHBOR PROBES
   uncaptured 1500-02-28 case.
 - Spanish EEE/EEEE/u on the same date is Friday at both endpoint APIs and 66.0.
 - The extended sweep's RUN-FACTS lists the retained forms outside this capture.
+
+The additional API captures used the same GMT formatting case, scratch user settings and saved @IsTest runAs cases, with class metadata set to each API.

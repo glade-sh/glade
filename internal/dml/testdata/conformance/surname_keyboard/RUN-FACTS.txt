@@ -19,3 +19,23 @@ frozen/predicted-stage1b.json sha256: b80deadb1cc3c1859bf8b0df3532922e5438a7eece
 frozen/predicted-stage2.json sha256: 93fddebaa82ae99734f4bc9c1c5b3394803c3e4141430bc58eb9e75d5b07815b
 org.tsv sha256: 249ad246da237d8a84970a70cf2982cc22f2b30b3025357bc436490b189b06dc
 comparison.tsv sha256: e28fd2dd213af7d62e099c0550ab08b2c5c88adb64916c42a40889195c7cad28
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+Follow-up capture used one fresh Developer Edition scratch org with the standard
+Contact and Lead duplicate rules. The three stages used their original helper
+bodies and method names. Stage and API suffixes on the class names let all helper
+and test classes coexist. Tooling API readback confirmed both class API versions
+for each stage. Execute Anonymous and synchronous named Apex tests ran at the
+matching API. Each method ran twice per route, and the typed assertion frame
+validated the method, route flag, and payload length.
+
+All 4,216 follow-up observations match their corresponding historical API 62.0
+observations byte for byte. The original 496 observations are preserved.
+Expanded org.tsv sha256: 57e24a238fff243e84b7fbdf42c6636ade5744a264cd360e53f068b6540c42b6
+Scratch org deletion was verified by the Dev Hub active scratch record count
+changing from one to zero and by the local CLI listing.

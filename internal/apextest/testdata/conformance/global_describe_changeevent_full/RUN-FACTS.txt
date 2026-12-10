@@ -1,0 +1,8 @@
+Native recapture on 2026-12-06 UTC (cap50-012).
+API 50.0–61.0 capture used a Developer scratch org before other custom
+objects were deployed. Deployed the four project objects and versioned copies
+of ChangeEventFullProbe and ChangeEventFullProbeTest. Each anonymous request
+and both saved classes used the row API. The anonymous route records the
+sorted key, name, and label list. The saved test records its digest and
+boundary entries. The API 62.0 control reproduced both existing rows.
+The Tooling API confirmed the deployed Apex component versions.

@@ -1,0 +1,172 @@
+api	observation
+50.0	post|true|true|Public workflow plain post|Public workflow plain post
+50.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+50.0	comments|1|true|Public workflow comment
+50.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+50.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+50.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+50.0	get-error|ConnectApi.NotFoundException|Resource not found.
+50.0	get-error|ConnectApi.NotFoundException|Resource not found.
+50.0	post-error|ConnectApi.NotFoundException|Resource not found.
+51.0	post|true|true|Public workflow plain post|Public workflow plain post
+51.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+51.0	comments|1|true|Public workflow comment
+51.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+51.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+51.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+51.0	get-error|ConnectApi.NotFoundException|Resource not found.
+51.0	get-error|ConnectApi.NotFoundException|Resource not found.
+51.0	post-error|ConnectApi.NotFoundException|Resource not found.
+52.0	post|true|true|Public workflow plain post|Public workflow plain post
+52.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+52.0	comments|1|true|Public workflow comment
+52.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+52.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+52.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+52.0	get-error|ConnectApi.NotFoundException|Resource not found.
+52.0	get-error|ConnectApi.NotFoundException|Resource not found.
+52.0	post-error|ConnectApi.NotFoundException|Resource not found.
+53.0	post|true|true|Public workflow plain post|Public workflow plain post
+53.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+53.0	comments|1|true|Public workflow comment
+53.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+53.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+53.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+53.0	get-error|ConnectApi.NotFoundException|Resource not found.
+53.0	get-error|ConnectApi.NotFoundException|Resource not found.
+53.0	post-error|ConnectApi.NotFoundException|Resource not found.
+54.0	post|true|true|Public workflow plain post|Public workflow plain post
+54.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+54.0	comments|1|true|Public workflow comment
+54.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+54.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+54.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+54.0	get-error|ConnectApi.NotFoundException|Resource not found.
+54.0	get-error|ConnectApi.NotFoundException|Resource not found.
+54.0	post-error|ConnectApi.NotFoundException|Resource not found.
+55.0	post|true|true|Public workflow plain post|Public workflow plain post
+55.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+55.0	comments|1|true|Public workflow comment
+55.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+55.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+55.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+55.0	get-error|ConnectApi.NotFoundException|Resource not found.
+55.0	get-error|ConnectApi.NotFoundException|Resource not found.
+55.0	post-error|ConnectApi.NotFoundException|Resource not found.
+56.0	post|true|true|Public workflow plain post|Public workflow plain post
+56.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+56.0	comments|1|true|Public workflow comment
+56.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+56.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+56.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+56.0	get-error|ConnectApi.NotFoundException|Resource not found.
+56.0	get-error|ConnectApi.NotFoundException|Resource not found.
+56.0	post-error|ConnectApi.NotFoundException|Resource not found.
+57.0	post|true|true|Public workflow plain post|Public workflow plain post
+57.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+57.0	comments|1|true|Public workflow comment
+57.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+57.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+57.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+57.0	get-error|ConnectApi.NotFoundException|Resource not found.
+57.0	get-error|ConnectApi.NotFoundException|Resource not found.
+57.0	post-error|ConnectApi.NotFoundException|Resource not found.
+58.0	post|true|true|Public workflow plain post|Public workflow plain post
+58.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+58.0	comments|1|true|Public workflow comment
+58.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+58.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+58.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+58.0	get-error|ConnectApi.NotFoundException|Resource not found.
+58.0	get-error|ConnectApi.NotFoundException|Resource not found.
+58.0	post-error|ConnectApi.NotFoundException|Resource not found.
+59.0	post|true|true|Public workflow plain post|Public workflow plain post
+59.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+59.0	comments|1|true|Public workflow comment
+59.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+59.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+59.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+59.0	get-error|ConnectApi.NotFoundException|Resource not found.
+59.0	get-error|ConnectApi.NotFoundException|Resource not found.
+59.0	post-error|ConnectApi.NotFoundException|Resource not found.
+60.0	post|true|true|Public workflow plain post|Public workflow plain post
+60.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+60.0	comments|1|true|Public workflow comment
+60.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+60.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+60.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+60.0	get-error|ConnectApi.NotFoundException|Resource not found.
+60.0	get-error|ConnectApi.NotFoundException|Resource not found.
+60.0	post-error|ConnectApi.NotFoundException|Resource not found.
+61.0	post|true|true|Public workflow plain post|Public workflow plain post
+61.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+61.0	comments|1|true|Public workflow comment
+61.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+61.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+61.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+61.0	get-error|ConnectApi.NotFoundException|Resource not found.
+61.0	get-error|ConnectApi.NotFoundException|Resource not found.
+61.0	post-error|ConnectApi.NotFoundException|Resource not found.
+62.0	post|true|true|Public workflow plain post|Public workflow plain post
+62.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+62.0	comments|1|true|Public workflow comment
+62.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+62.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+62.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+62.0	get-error|ConnectApi.NotFoundException|Resource not found.
+62.0	get-error|ConnectApi.NotFoundException|Resource not found.
+62.0	post-error|ConnectApi.NotFoundException|Resource not found.
+63.0	post|true|true|Public workflow plain post|Public workflow plain post
+63.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+63.0	comments|1|true|Public workflow comment
+63.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+63.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+63.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+63.0	get-error|ConnectApi.NotFoundException|Resource not found.
+63.0	get-error|ConnectApi.NotFoundException|Resource not found.
+63.0	post-error|ConnectApi.NotFoundException|Resource not found.
+64.0	post|true|true|Public workflow plain post|Public workflow plain post
+64.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+64.0	comments|1|true|Public workflow comment
+64.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+64.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+64.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+64.0	get-error|ConnectApi.NotFoundException|Resource not found.
+64.0	get-error|ConnectApi.NotFoundException|Resource not found.
+64.0	post-error|ConnectApi.NotFoundException|Resource not found.
+65.0	post|true|true|Public workflow plain post|Public workflow plain post
+65.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+65.0	comments|1|true|Public workflow comment
+65.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+65.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+65.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+65.0	get-error|ConnectApi.NotFoundException|Resource not found.
+65.0	get-error|ConnectApi.NotFoundException|Resource not found.
+65.0	post-error|ConnectApi.NotFoundException|Resource not found.
+66.0	post|true|true|Public workflow plain post|Public workflow plain post
+66.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+66.0	comments|1|true|Public workflow comment
+66.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+66.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+66.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+66.0	get-error|ConnectApi.NotFoundException|Resource not found.
+66.0	get-error|ConnectApi.NotFoundException|Resource not found.
+66.0	post-error|ConnectApi.NotFoundException|Resource not found.
+67.0	post|true|true|Public workflow plain post|Public workflow plain post
+67.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+67.0	comments|1|true|Public workflow comment
+67.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+67.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+67.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+67.0	get-error|ConnectApi.NotFoundException|Resource not found.
+67.0	get-error|ConnectApi.NotFoundException|Resource not found.
+67.0	post-error|ConnectApi.NotFoundException|Resource not found.
+68.0	post|true|true|Public workflow plain post|Public workflow plain post
+68.0	read|true|true|true|Public workflow plain post|Public workflow plain post
+68.0	comments|1|true|Public workflow comment
+68.0	get-error|ConnectApi.ConnectApiException|Parameter required: feedElementId
+68.0	get-error|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+68.0	get-error|ConnectApi.ConnectApiException|Invalid identifier: <account-id>
+68.0	get-error|ConnectApi.NotFoundException|Resource not found.
+68.0	get-error|ConnectApi.NotFoundException|Resource not found.
+68.0	post-error|ConnectApi.NotFoundException|Resource not found.

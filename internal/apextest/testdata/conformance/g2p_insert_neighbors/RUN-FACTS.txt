@@ -1,0 +1,11 @@
+Salesforce capture on 2026-12-02 UTC in a disposable Developer scratch org with B2B Commerce.
+The Glade replay uses org_commerce_b2b/shapes/b2b.json for both saved tests and Execute Anonymous.
+Source APIs 50.0 through 68.0 inclusive. Explicit CRUD, FLS, and trigger validation precedence cases cover 62.0 through 68.0.
+Saved tests used version-specific ApexClass metadata and the Salesforce CLI project deploy and apex run test commands. A class rejected at deployment records its observed compiler message. The G2PDmlTools helper is saved at 50.0. Separate Privacy cases evaluate global describe and DML in the versioned source itself.
+The sweep records 1,792 observations and compiler diagnostics, including 242 successful anonymous compilations, 38 anonymous compilation refusals, 1,284 saved test executions, and 228 saved source diagnostics.
+Anonymous cases submitted their DML in the Execute Anonymous body at the source API in the row.
+The final System.assert(false, 'G2P|' + observation) transported runtime results and rolled back the transaction. Throwable messages and failures are observed in order. Boolean identity fields indicate whether Salesforce returned an Id. No test requires an org identity.
+The classes directory contains the original saved classes with their versioned class names replaced by __CLASS_NAME__. The early Lists variant omits the API 62+ validation cases. The project directory contains the shared helper, Account validation trigger, custom object, and object-only permission grant used by the probes.
+Insert eligibility was tested for the 19 objects in the original denial list. The Write Access permission set intentionally omits the Hidden field. With Minimum Access - Salesforce, the Access tests distinguish absent CRUD permission, an object-only grant with an inaccessible populated field, and an accepted record with the same grant.
+
+The Dev Hub reported the scratch request Deleted and no corresponding active scratch org after cleanup.

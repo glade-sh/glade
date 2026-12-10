@@ -98,8 +98,8 @@ func TestCase174GrantExecutionContexts(t *testing.T) {
 					t.Fatalf("bad row %v %v", want, err)
 				}
 				// The earlier native USER_MODE rows followed prior queries. The
-				// direct clause sequence in case174_record_controls/org.tsv:2
-				// records false first and true on the repeated query.
+				// cold-clauses rows in case174_record_controls/org.tsv record
+				// false first and true on repetition across APIs 50.0–68.0.
 				if row[3] == "user" {
 					fmt.Fprintf(&src, "Database.query('%s');", query)
 				}

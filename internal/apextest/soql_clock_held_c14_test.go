@@ -21,7 +21,7 @@ func TestSOQLClockHeldNativeEvidence(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 13 {
+	if err != nil || len(rows) != 115 {
 		t.Fatalf("invalid clock observations: %v", err)
 	}
 	for _, row := range rows[1:] {

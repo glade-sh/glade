@@ -25,10 +25,10 @@ func TestStaticRecordAliasMoveNativeRoutes(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 17 {
+	if err != nil || len(rows) != 153 {
 		t.Fatalf("incomplete native matrix: %d rows, %v", len(rows), err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")

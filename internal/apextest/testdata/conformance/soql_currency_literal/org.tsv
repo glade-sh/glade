@@ -14,3 +14,273 @@ ccy3_account_eur_pair	62.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500
 ccy3_account_signed_pair	62.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
 ccy3_opportunity_eur_pair	62.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
 ccy3_opportunity_signed_pair	62.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62_active_currencies	50.0	istest	true	ISO=USD
+ccy62_negative_literal	50.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	50.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	50.0	istest	dynamic	ROWS=1
+ccy62_static_inline	50.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	51.0	istest	true	ISO=USD
+ccy62_negative_literal	51.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	51.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	51.0	istest	dynamic	ROWS=1
+ccy62_static_inline	51.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	52.0	istest	true	ISO=USD
+ccy62_negative_literal	52.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	52.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	52.0	istest	dynamic	ROWS=1
+ccy62_static_inline	52.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	53.0	istest	true	ISO=USD
+ccy62_negative_literal	53.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	53.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	53.0	istest	dynamic	ROWS=1
+ccy62_static_inline	53.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	54.0	istest	true	ISO=USD
+ccy62_negative_literal	54.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	54.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	54.0	istest	dynamic	ROWS=1
+ccy62_static_inline	54.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	55.0	istest	true	ISO=USD
+ccy62_negative_literal	55.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	55.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	55.0	istest	dynamic	ROWS=1
+ccy62_static_inline	55.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	56.0	istest	true	ISO=USD
+ccy62_negative_literal	56.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	56.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	56.0	istest	dynamic	ROWS=1
+ccy62_static_inline	56.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	57.0	istest	true	ISO=USD
+ccy62_negative_literal	57.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	57.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	57.0	istest	dynamic	ROWS=1
+ccy62_static_inline	57.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	58.0	istest	true	ISO=USD
+ccy62_negative_literal	58.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	58.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	58.0	istest	dynamic	ROWS=1
+ccy62_static_inline	58.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	59.0	istest	true	ISO=USD
+ccy62_negative_literal	59.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	59.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	59.0	istest	dynamic	ROWS=1
+ccy62_static_inline	59.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	60.0	istest	true	ISO=USD
+ccy62_negative_literal	60.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	60.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	60.0	istest	dynamic	ROWS=1
+ccy62_static_inline	60.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	61.0	istest	true	ISO=USD
+ccy62_negative_literal	61.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	61.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	61.0	istest	dynamic	ROWS=1
+ccy62_static_inline	61.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	63.0	istest	true	ISO=USD
+ccy62_negative_literal	63.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	63.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	63.0	istest	dynamic	ROWS=1
+ccy62_static_inline	63.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	64.0	istest	true	ISO=USD
+ccy62_negative_literal	64.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	64.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	64.0	istest	dynamic	ROWS=1
+ccy62_static_inline	64.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	65.0	istest	true	ISO=USD
+ccy62_negative_literal	65.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	65.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	65.0	istest	dynamic	ROWS=1
+ccy62_static_inline	65.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	66.0	istest	true	ISO=USD
+ccy62_negative_literal	66.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	66.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	66.0	istest	dynamic	ROWS=1
+ccy62_static_inline	66.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	67.0	istest	true	ISO=USD
+ccy62_negative_literal	67.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	67.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	67.0	istest	dynamic	ROWS=1
+ccy62_static_inline	67.0	istest	false	Unexpected token 'USD'.
+ccy62_active_currencies	68.0	istest	true	ISO=USD
+ccy62_negative_literal	68.0	istest	dynamic	ROWS=0
+ccy62_positive_literal	68.0	istest	dynamic	ROWS=1
+ccy62_raw_number_control	68.0	istest	dynamic	ROWS=1
+ccy62_static_inline	68.0	istest	false	Unexpected token 'USD'.
+ccy3_account_eur_pair	50.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	50.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	50.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	50.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	50.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	50.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	50.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	50.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	50.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	50.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	51.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	51.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	51.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	51.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	51.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	51.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	51.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	51.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	51.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	51.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	52.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	52.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	52.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	52.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	52.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	52.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	52.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	52.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	52.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	52.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	53.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	53.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	53.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	53.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	53.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	53.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	53.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	53.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	53.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	53.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	54.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	54.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	54.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	54.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	54.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	54.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	54.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	54.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	54.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	54.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	55.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	55.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	55.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	55.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	55.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	55.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	55.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	55.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	55.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	55.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	56.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	56.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	56.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	56.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	56.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	56.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	56.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	56.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	56.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	56.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	57.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	57.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	57.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	57.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	57.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	57.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	57.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	57.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	57.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	57.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	58.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	58.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	58.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	58.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	58.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	58.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	58.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	58.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	58.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	58.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	59.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	59.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	59.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	59.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	59.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	59.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	59.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	59.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	59.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	59.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	60.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	60.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	60.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	60.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	60.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	60.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	60.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	60.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	60.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	60.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	61.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	61.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	61.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	61.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	61.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	61.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	61.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	61.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	61.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	61.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	63.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	63.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	63.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	63.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	63.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	63.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	63.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	63.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	63.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	63.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	64.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	64.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	64.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	64.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	64.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	64.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	64.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	64.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	64.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	64.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	65.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	65.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	65.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	65.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	65.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	65.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	65.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	65.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	65.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	65.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	66.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	66.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	66.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	66.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	66.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	66.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	66.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	66.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	66.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	66.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	67.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	67.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	67.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	67.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	67.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	67.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	67.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	67.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	67.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	67.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_account_eur_pair	68.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[acct-eur-5500:EUR:5500]
+ccy3_account_signed_pair	68.0	istest	dynamic	ISO_ROWS=2[acct-usd-n90:USD:-90,acct-usd-n110:USD:-110]|BARE_ROWS=1[acct-usd-n110:USD:-110]
+ccy3_convert_direction	68.0	istest	select	USER=USD|EUR_RECORD={AnnualRevenue=1000, Id=<record>}|USD_RECORD={AnnualRevenue=1200, Id=<record>}
+ccy3_opportunity_eur_pair	68.0	istest	dynamic	ISO_ROWS=0[]|BARE_ROWS=1[opp-eur-5500:EUR:5500.00]
+ccy3_opportunity_signed_pair	68.0	istest	dynamic	ISO_ROWS=2[opp-usd-n90:USD:-90.00,opp-usd-n110:USD:-110.00]|BARE_ROWS=1[opp-usd-n110:USD:-110.00]
+ccy62x_bare_numeric	68.0	istest	dynamic	ROWS=0[]
+ccy62x_iso_threshold	68.0	istest	dynamic	ROWS=0[]
+ccy62x_signed_iso	68.0	istest	dynamic	ROWS=1[sign-usd:USD:-115]
+ccy62x_currency_types	68.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true
+ccy3_currency_types	68.0	istest	setup	RATES=EUR:1.200000:false:true,USD:1.000000:true:true

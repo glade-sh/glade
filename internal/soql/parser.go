@@ -45,6 +45,8 @@ type QueryError struct {
 	RESTVersionHidden bool
 	// MissingParentRelationship identifies the unresolved hop of a projected path.
 	MissingParentRelationship string
+	// FieldOffset is the written operand of a schema error with a native excerpt.
+	FieldOffset *int
 	// DateTimeLexerMessage is the source-positioned diagnostic exposed by
 	// versioned Database.countQuery callers for malformed datetime tokens.
 	DateTimeLexerMessage string
@@ -721,7 +723,7 @@ func (p *parser) parseQuery() (Query, error) {
 					return Query{}, unexpectedToken(")", "empty grouping expression")
 				}
 			}
-			groupBy, err := p.parseNameList()
+			groupBy, spans, err := p.parseGroupByList()
 			if err != nil {
 				return Query{}, err
 			}
@@ -732,6 +734,7 @@ func (p *parser) parseQuery() (Query, error) {
 				return Query{}, p.errorf("expected ) after GROUP BY %s", groupMode)
 			}
 			q.GroupBy = groupBy
+			q.groupBySpans = spans
 			q.GroupMode = groupMode
 		case p.matchWord("HAVING"):
 			if err := checkClauseOrder("HAVING", 5); err != nil {
@@ -745,6 +748,9 @@ func (p *parser) parseQuery() (Query, error) {
 				return Query{}, err
 			}
 			condition = rewriteHavingAggregates(condition, &q)
+			if len(relationshipAliases) != 0 {
+				bindHavingFields(&condition, &q, relationshipAliases, moreAliases)
+			}
 			q.Having = &condition
 		case p.matchWord("ORDER"):
 			if err := checkClauseOrder("ORDER BY", 6); err != nil {
@@ -1151,6 +1157,31 @@ func rewriteRelationshipAliasName(name string, aliases map[string]string) string
 	}
 	return name
 }
+
+// HAVING can name the grouped path directly even when its first hop is
+// also the root alias. An explicit relationship alias has its own binding.
+func bindHavingFields(c *Condition, q *Query, aliases, relationshipAliases map[string]string) {
+	if !c.RewrittenAggregate && strings.Contains(c.Field, ".") && rewriteRelationshipAliasName(c.Field, aliases) != c.Field {
+		field := rewriteRelationshipAliasName(c.Field, relationshipAliases)
+		if field == c.Field {
+			field = rewriteRelationshipAliasName(c.Field, aliases)
+			for _, group := range q.GroupBy {
+				if strings.EqualFold(c.Field, group) || strings.EqualFold(c.Field, trimRelationshipAliasRoot(group, q.Object)) {
+					field = group
+					break
+				}
+			}
+		}
+		c.boundHavingField = field
+	}
+	for i := range c.And {
+		bindHavingFields(&c.And[i], q, aliases, relationshipAliases)
+	}
+	for i := range c.Or {
+		bindHavingFields(&c.Or[i], q, aliases, relationshipAliases)
+	}
+}
+
 func rewriteRelationshipAliasCondition(condition *Condition, aliases map[string]string) {
 	if condition == nil || len(aliases) == 0 {
 		return
@@ -1313,18 +1344,26 @@ func (p *parser) parseFields(fieldsFunctionOffset *int, selectFieldOffsets *[]in
 		}
 	}
 }
-func (p *parser) parseNameList() ([]string, error) {
+func (p *parser) parseGroupByList() ([]string, [][2]int, error) {
 	var names []string
+	var spans [][2]int
 	for {
+		start := p.peek().offset
 		name, err := p.parseSelectableName()
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		names = append(names, name)
+		spans = append(spans, p.consumedSpan(start))
 		if !p.match(",") {
-			return names, nil
+			return names, spans, nil
 		}
 	}
+}
+
+func (p *parser) consumedSpan(start int) [2]int {
+	last := p.tokens[p.pos-1]
+	return [2]int{start, last.offset + len(last.text)}
 }
 func (p *parser) parseFunctionArgs() ([]string, error) {
 	var args []string
@@ -1443,6 +1482,7 @@ func (p *parser) parseOrderList() ([]OrderSpec, error) {
 		if strings.HasPrefix(p.peek().text, ":") {
 			return nil, soqlBindSyntaxError(":")
 		}
+		start := p.peek().offset
 		field, err := p.parseSelectableName()
 		if err != nil {
 			return nil, err
@@ -1457,7 +1497,7 @@ func (p *parser) parseOrderList() ([]OrderSpec, error) {
 			}
 			field = strings.ToUpper(field) + "(" + strings.Join(args, ",") + ")"
 		}
-		spec := OrderSpec{Field: field}
+		spec := OrderSpec{Field: field, FieldSpan: p.consumedSpan(start)}
 		if p.matchWord("ASC") {
 			spec.Desc = false
 		} else if p.matchWord("DESC") {
@@ -2590,6 +2630,7 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 	if err != nil {
 		return Condition{}, err
 	}
+	span := p.consumedSpan(fieldOffset)
 	formula, err := parseWhereFormula(field)
 	if err != nil {
 		return Condition{}, err
@@ -2640,7 +2681,7 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 				if op == "NOT IN" {
 					itemOp = "!="
 				}
-				item := Condition{Field: field, Op: itemOp, Value: value, Range: ranges[i], DateLiteralTimeZoneID: p.dateLiteralTimeZoneID}
+				item := Condition{Field: field, FieldSpan: span, Op: itemOp, Value: value, Range: ranges[i], DateLiteralTimeZoneID: p.dateLiteralTimeZoneID}
 				if ranges[i] {
 					item.Value2 = value2s[i]
 				}
@@ -2651,7 +2692,7 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 			}
 			return Condition{Or: conditions}, nil
 		}
-		condition := Condition{Field: field, Op: op, Values: values, Subquery: subquery}
+		condition := Condition{Field: field, FieldSpan: span, Op: op, Values: values, Subquery: subquery}
 		condition.resolveBareIDList(listTokens)
 		return condition, nil
 	}
@@ -2687,12 +2728,12 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 			return Condition{}, p.errorf("expected ) after WHERE value")
 		}
 		if op == "INCLUDES" || op == "EXCLUDES" {
-			return Condition{Field: field, Op: op, Value: value, Values: values}, nil
+			return Condition{Field: field, FieldSpan: span, Op: op, Value: value, Values: values}, nil
 		}
 		if len(values) > 1 && (op == "LIKE" || op == "NOT LIKE") {
 			conditions := make([]Condition, 0, len(values))
 			for i, item := range values {
-				conditions = append(conditions, Condition{Field: field, Op: op, Value: item, Range: ranges[i], DateLiteralTimeZoneID: p.dateLiteralTimeZoneID})
+				conditions = append(conditions, Condition{Field: field, FieldSpan: span, Op: op, Value: item, Range: ranges[i], DateLiteralTimeZoneID: p.dateLiteralTimeZoneID})
 			}
 			if op == "NOT LIKE" {
 				return Condition{And: conditions}, nil
@@ -2707,7 +2748,7 @@ func (p *parser) parsePrimaryCondition(allowNot bool) (Condition, error) {
 			op == "!=" && strings.HasPrefix(literal, "NEXT_N_WEEKS:")
 	}
 	return Condition{
-		Field: field, Formula: formula, Op: op, Value: value, Value2: value2, Range: isRange,
+		Field: field, FieldSpan: span, Formula: formula, Op: op, Value: value, Value2: value2, Range: isRange,
 		CurrencyISO: currencyISO, DateLiteralTimeZoneID: p.dateLiteralTimeZoneID, ZeroWeekComparison: zeroWeekComparison,
 	}, nil
 }

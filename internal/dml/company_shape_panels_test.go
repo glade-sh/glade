@@ -58,8 +58,8 @@ func companyFitPanels(t *testing.T, prefixes ...string) map[string]companyFitPan
 	}
 	out := map[string]companyFitPanel{}
 	for name, observation := range observed {
-		if repeats[name] != 8 {
-			t.Fatalf("%s: %d observations, want 8", name, repeats[name])
+		if repeats[name] != companyFitRowsPerCase {
+			t.Fatalf("%s: %d observations, want %d", name, repeats[name], companyFitRowsPerCase)
 		}
 		src := cases[name]
 		list := src[strings.Index(src, "new List<String>{")+len("new List<String>{"):]

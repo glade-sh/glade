@@ -1,0 +1,11 @@
+Captured on December 2, 2026, in a fresh Developer scratch org using only synthetic metadata and records.
+
+Each source API has its own deployment. The project, Flow, trigger and Apex class use the API in the row. The Salesforce CLI deployed the source with sf project deploy start, assigned G2pTextAccess, and executed anonymous.apex using sf apex run at that same API. An OBS debug message carried the JSON. The exporter decoded the debug marker's pipe and sorted the map keys.
+
+Each Flow result lists the Site value bracketed inside the before-save Flow, the Site read by the before trigger, and a separate text field that the Flow assigned from the padded string formula. The insert uses a plain Site. The updates supply padded and all-space Site values.
+
+Textarea observations use a separate Account outside the Flow's entry condition. Each list contains the before-trigger Description and long-text values followed by the same two fields read back through SOQL. Each update follows an intervening write of a different value. The integer suffix selects the input in G2pTextProbe.observe, in source order. The six inputs cover plain text, a tab alone, LF or CRLF between edge tabs and text, and tabs around an interior LF or CRLF. The missing-name control records the rejected insert's status code.
+
+The anonymous transaction rolls its inserts and updates back to the initial savepoint after recording its observations.
+
+APIs 50.0 through 68.0 each produced all sixteen observations. All nineteen rows agreed. The complete runs finished between 00:10 and 00:19 UTC.

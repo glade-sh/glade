@@ -1,0 +1,5 @@
+case	seed	route	method	path	payload
+agg-group-sum-max-query	A	rest	GET	/services/data/v{api}/query	SELECT Industry, SUM(NumberOfEmployees) s, MAX(Name) m FROM Account GROUP BY Industry ORDER BY Industry
+agg-group-sum-max-qall	A	rest	GET	/services/data/v{api}/queryAll	SELECT Industry, SUM(NumberOfEmployees) s, MAX(Name) m FROM Account GROUP BY Industry ORDER BY Industry
+custom-plain-query	B	rest	GET	/services/data/v{api}/query	SELECT Name, Val__c FROM GpNb__c ORDER BY Name
+custom-plain-qall	B	rest	GET	/services/data/v{api}/queryAll	SELECT Name, Val__c FROM GpNb__c ORDER BY Name

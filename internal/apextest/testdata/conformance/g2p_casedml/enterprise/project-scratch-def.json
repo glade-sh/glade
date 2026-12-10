@@ -1,0 +1,11 @@
+{
+  "edition": "Enterprise",
+  "features": [
+    "Communities"
+  ],
+  "settings": {
+    "communitiesSettings": {
+      "enableNetworksEnabled": true
+    }
+  }
+}

@@ -6,3 +6,8 @@ Native source: an archived campaign branch at 1099bcfca9d55def8d7e7a7607d30c1512
 Exact probe source: archived-advisor/oracle-fast-data at 5e7b784dda71579b7352d8def6bc0c7f79e1c78f.
 Saved Apex test in the default scratch shape at the recorded APIs.
 The retained debug rows decode the native pipe delimiter.
+
+Salesforce Developer scratch org capture, 2026-12-07 UTC.
+APIs added: 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 67.0
+Routes: istest
+Apex classes and triggers used the recorded source API versions. Execute anonymous used the recorded request API.

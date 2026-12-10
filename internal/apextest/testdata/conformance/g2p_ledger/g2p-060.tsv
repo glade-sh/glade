@@ -1,0 +1,31 @@
+ledger_row	status	evidence
+1582	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:386
+1583	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:1132
+1584		internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:2068 internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:1444 internal/apextest/testdata/conformance/soql_filter_order/org.tsv:1112 internal/apextest/testdata/conformance/g2p_soql_order_repeat/org.tsv:26
+1585	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_rest_prefix/org.tsv:890
+1586	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:2776
+1587	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:3580
+1588	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:4354
+1589	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:4972
+1590	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:5499
+1591	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:6096
+1592	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:6642
+1593	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_archive_licenses/RUN-FACTS.txt:11
+1594	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_archive_licenses/RUN-FACTS.txt:13
+1595	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_archive_licenses/RUN-FACTS.txt:15
+1596	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_archive_licenses/RUN-FACTS.txt:17
+1597	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_saved_apex/org.tsv:34
+1598	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_saved_apex/org.tsv:3
+1599	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_apex/org.tsv:4
+1600	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_saved_apex/org.tsv:6
+1601	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_callout_original/org.tsv:48
+1602	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_enterprise_describe/org.tsv:2
+1603	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_soql_prefix/org.tsv:7455
+1604	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_heap_samples/org.tsv:2
+1605	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_heap_samples/org.tsv:8
+1606	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_heap_samples/org.tsv:6
+1607	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_heap_samples/org.tsv:9
+1608	VARIES	internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:18 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:18 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:19 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:19 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:313 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:25 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:315 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:27 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:317 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:29 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:319 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:31 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:324 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:36 internal/apextest/testdata/conformance/g2p_heap_class_boundary/org.tsv:325 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:37 internal/apextest/testdata/conformance/g2p_heap_boundary_repeat/org.tsv:64
+1609	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_ledger/RUN-FACTS.txt:8
+1610	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_ledger/RUN-FACTS.txt:9
+1611	NOT-CAPTURABLE	internal/apextest/testdata/conformance/g2p_ledger/RUN-FACTS.txt:10

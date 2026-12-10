@@ -16,12 +16,13 @@ import (
 )
 
 func TestContentExtensionOrgConformance(t *testing.T) {
+	type captureCell struct {
+		API, Context string
+		Native       []map[string]any
+	}
 	var data struct {
 		Source, FieldMetadata string
-		Cells                 []struct {
-			API, Context string
-			Native       []map[string]any
-		}
+		Cells                 []captureCell
 	}
 	raw, err := os.ReadFile("testdata/conformance/content_extension/observations.json")
 	if err != nil {
@@ -33,10 +34,38 @@ func TestContentExtensionOrgConformance(t *testing.T) {
 	if strings.TrimSpace(data.Source) == "" || strings.TrimSpace(data.FieldMetadata) == "" || len(data.Cells) != 6 {
 		t.Fatalf("native fixture shape: source present=%t, cells=%d", data.Source != "", len(data.Cells))
 	}
+	const table = "testdata/conformance/content_extension/org.tsv"
+	rows, err := readTSV(table)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) < 7 || strings.Join(rows[0], ",") != "case,api,context,status,observed" {
+		t.Fatal("incomplete filed native observations")
+	}
+	baseline := make(map[string]bool)
+	for _, cell := range data.Cells {
+		if cell.API != "62.0" && cell.API != "67.0" && cell.API != "68.0" {
+			t.Fatalf("unexpected baseline native API %s", cell.API)
+		}
+		baseline[cell.API] = true
+	}
+	for _, row := range rows[1:] {
+		if len(row) != 5 || row[0] != "file-extension-update" || row[3] != "OBSERVED" {
+			t.Fatalf("invalid native observation: %q", row)
+		}
+		if baseline[row[1]] {
+			continue
+		}
+		cell := captureCell{API: row[1], Context: row[2]}
+		if err := json.Unmarshal([]byte(row[4]), &cell.Native); err != nil {
+			t.Fatal(err)
+		}
+		data.Cells = append(data.Cells, cell)
+	}
 	seen := make(map[string]bool)
 	for _, cell := range data.Cells {
 		name := cell.API + "/" + cell.Context
-		if seen[name] || (cell.API != "62.0" && cell.API != "67.0" && cell.API != "68.0") || (cell.Context != "anonymous" && cell.Context != "istest") || len(cell.Native) != 2 {
+		if seen[name] || (cell.Context != "anonymous" && cell.Context != "istest") || len(cell.Native) != 2 {
 			t.Fatalf("unexpected or repeated native cell %s: snapshots=%d", name, len(cell.Native))
 		}
 		seen[name] = true
@@ -68,7 +97,7 @@ func TestContentExtensionOrgConformance(t *testing.T) {
 				caller += fmt.Sprintf("System.assert(!snapshot%d.containsKey('explicit'),'explicit readonly assignment must be denied');\n", position)
 				caller += fmt.Sprintf("System.assert(String.valueOf(snapshot%d.get('explicitMessage')).contains('FileExtension'),'denial must identify the readonly extension');\n", position)
 				caller += fmt.Sprintf("System.debug(JSON.serialize(snapshot%d));\n", position)
-				if cell.API == "62.0" {
+				if cell.API == "62.0" || (!baseline[cell.API] && native["queried"] == "accepted") {
 					if native["queried"] != "accepted" {
 						t.Fatalf("native queried update was not accepted: %#v", native)
 					}
@@ -77,10 +106,9 @@ func TestContentExtensionOrgConformance(t *testing.T) {
 					if native["queriedType"] != "System.DmlException" || native["queriedMessage"] == nil || native["queriedMessage"] == "" {
 						t.Fatalf("native queried-update carry lost its rejection evidence: %#v", native)
 					}
-					// The queried snapshot has a separate source-version
-					// access boundary. Retain the captured denial without
-					// asserting parity for that independently owned behavior.
-					t.Logf("Queried snapshot update carry: native %s: %s", native["queriedType"], native["queriedMessage"])
+					for _, key := range []string{"queriedType", "queriedMessage"} {
+						caller += fmt.Sprintf("System.assertEquals(%s,snapshot%d.get(%s),%s);\n", contentExtensionLiteral(t, native[key]), position, conformanceApexString(key), conformanceApexString(key))
+					}
 				}
 			}
 
@@ -169,5 +197,24 @@ func contentExtensionLiteral(t *testing.T, value any) string {
 	default:
 		t.Fatalf("unexpected native extension observation type %T", value)
 		return ""
+	}
+}
+
+func TestContentVersionReplacementUpdateAfterInsert(t *testing.T) {
+	const source = `@IsTest private class ContentVersionReplacement {
+		@IsTest static void updateWithoutRequery() {
+			ContentVersion first = new ContentVersion(Title='Initial', PathOnClient='initial.txt', VersionData=Blob.valueOf('initial'));
+			insert first;
+			Id documentId = [SELECT ContentDocumentId FROM ContentVersion WHERE Id=:first.Id].ContentDocumentId;
+			ContentVersion replacement = new ContentVersion(ContentDocumentId=documentId, Title='Replacement', PathOnClient='replacement.txt', VersionData=Blob.valueOf('replacement'));
+			insert replacement;
+			replacement.Title = 'Updated';
+			update replacement;
+			System.assertEquals('Updated', [SELECT Title FROM ContentVersion WHERE Id=:replacement.Id].Title);
+		}
+	}`
+	_, problem := runTier2SavedProbe(t, "67.0", map[string]string{"ContentVersionReplacement": source}, "ContentVersionReplacement", "updateWithoutRequery")
+	if problem != nil {
+		t.Fatal(problem.ResultMessage())
 	}
 }

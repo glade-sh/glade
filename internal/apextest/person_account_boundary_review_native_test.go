@@ -46,7 +46,8 @@ func TestPersonAccountBoundaryReviewNativeConformance(t *testing.T) {
 	for _, row := range diagnostics[1:] {
 		wantDiagnostics[row[0]] = append(wantDiagnostics[row[0]], row[2]+"|"+row[3])
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(fixture, func(path string, entry os.DirEntry, err error) error {
@@ -73,7 +74,7 @@ func TestPersonAccountBoundaryReviewNativeConformance(t *testing.T) {
 			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 			index := loadTestIndex(t, root)
-			compare := func(route, payload string) {
+			compare := func(t *testing.T, route, payload string) {
 				t.Helper()
 				got := strings.Split(payload, "~")
 				expected := want[api+"/"+route]
@@ -100,13 +101,13 @@ func TestPersonAccountBoundaryReviewNativeConformance(t *testing.T) {
 				}
 				for _, line := range result.Debug {
 					if strings.HasPrefix(line, "BOUNDARY|") {
-						compare("anon", strings.TrimPrefix(line, "BOUNDARY|"))
+						compare(t, "anon", strings.TrimPrefix(line, "BOUNDARY|"))
 						return
 					}
 				}
 				t.Fatal("missing capture")
 			})
-			t.Run("diagnostics", func(t *testing.T) {
+			diagnostics := func(t *testing.T) {
 				org := orgFromIndex(index)
 				org.APIVersion = api
 				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
@@ -133,7 +134,11 @@ func TestPersonAccountBoundaryReviewNativeConformance(t *testing.T) {
 						t.Errorf("diagnostic got %q want %q", got[i], expected[i])
 					}
 				}
-			})
+			}
+			// diagnostics.tsv is a separate capture at APIs 62 and 67.
+			if api == "62.0" || api == "67.0" {
+				t.Run("diagnostics", diagnostics)
+			}
 			for _, route := range []string{"project", "warm", "disk_restore"} {
 				t.Run(route, func(t *testing.T) {
 					if route == "disk_restore" {
@@ -155,7 +160,7 @@ func TestPersonAccountBoundaryReviewNativeConformance(t *testing.T) {
 							if !ok {
 								t.Fatalf("unexpected failure: %s", c.Problem.Message)
 							}
-							compare("test", payload)
+							compare(t, "test", payload)
 							return
 						}
 					}

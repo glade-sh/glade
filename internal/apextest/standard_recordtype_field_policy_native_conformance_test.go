@@ -47,8 +47,38 @@ func TestStandardRecordTypeFieldPolicyNativeProjectRoutes(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	oracle, err := reader.ReadAll()
-	if err != nil || len(rows) != 20 || len(oracle) != 21 {
+	if err != nil || len(rows) != 20 || len(oracle) != 191 {
 		t.Fatalf("incomplete native matrix: %v", err)
+	}
+	templates := make(map[[2]string]int)
+	for i, row := range rows {
+		if row.API == "62.0" {
+			templates[[2]string{row.Profile, row.Route}] = i
+		}
+	}
+	seen := make(map[[3]string]bool)
+	for _, cell := range oracle[len(rows)+1:] {
+		api, profile, route := cell[0], cell[1], cell[2]
+		version, err := strconv.Atoi(strings.TrimSuffix(api, ".0"))
+		key := [3]string{api, profile, route}
+		template, ok := templates[[2]string{profile, route}]
+		if err != nil || api != strconv.Itoa(version)+".0" || version < 50 || version > 68 || version == 62 || version == 67 || !ok || seen[key] {
+			t.Fatalf("invalid capture cell: %v", key)
+		}
+		seen[key] = true
+		row := rows[template]
+		row.API, row.Message, row.SourceSHA = api, cell[4], cell[5]
+		row.Compiled, err = strconv.ParseBool(cell[3])
+		if err != nil {
+			t.Fatal(err)
+		}
+		major := strconv.Itoa(version)
+		rewrite := strings.NewReplacer("RecordTypeFieldPolicy62", "RecordTypeFieldPolicy"+major, "RecordTypeConstructor62", "RecordTypeConstructor"+major)
+		row.ClassName, row.Source = rewrite.Replace(row.ClassName), rewrite.Replace(row.Source)
+		for _, suffix := range []string{"", "Test"} {
+			classes["RecordTypeFieldPolicy"+major+suffix] = rewrite.Replace(classes["RecordTypeFieldPolicy62"+suffix])
+		}
+		rows = append(rows, row)
 	}
 	metadata, err := os.ReadFile(filepath.Join(dir, "recordtype-meta.xml"))
 	if err != nil {

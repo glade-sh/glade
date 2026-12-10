@@ -165,12 +165,16 @@ func TestApexRestDispatchRejectsIndependentlyDeletedParent(t *testing.T) {
 }
 
 func TestApexRestDispatchRecoversFromIndependentSQLiteInsert(t *testing.T) {
-	for _, saveSequence := range []bool{true, false} {
-		name := "with saved sequence"
-		if !saveSequence {
-			name = "without saved sequence"
-		}
-		t.Run(name, func(t *testing.T) {
+	for _, tc := range []struct {
+		name         string
+		saveSequence bool
+		longID       bool
+	}{
+		{name: "with saved sequence", saveSequence: true},
+		{name: "without saved sequence"},
+		{name: "imported 18-character ID", longID: true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
 			_, reader, org, post := setupApexRestPersistence(t, "67.0")
 			before, err := reader.Load()
 			if err != nil {
@@ -182,12 +186,15 @@ func TestApexRestDispatchRecoversFromIndependentSQLiteInsert(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			if tc.longID {
+				id = storage.ID(storage.ID18(string(id)))
+			}
 			accounts := after.Objects["Account"]
 			accounts.PutRecord(id, storage.Record{ID: id, Object: "Account", Fields: map[string]storage.Value{
 				"Name": storage.StringValue("Independent parent"),
 			}})
 			after.Objects["Account"] = accounts
-			if saveSequence {
+			if tc.saveSequence {
 				after.IDSequences["Account"] = generator.Sequences["Account"]
 			}
 			if err := reader.SaveDelta(before, after); err != nil {

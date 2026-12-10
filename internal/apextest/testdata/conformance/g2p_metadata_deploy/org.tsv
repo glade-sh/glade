@@ -1,0 +1,210 @@
+api	route	case	status	diagnostic
+50.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+50.0	metadata-deploy	local_type	accepted	""
+50.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+50.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+50.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+50.0	metadata-deploy	GmTrue	accepted	""
+50.0	metadata-deploy	GmFalse	accepted	""
+50.0	metadata-deploy	GmPresent	accepted	""
+50.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+50.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+50.0	metadata-deploy	installed_present_type	accepted	""
+51.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+51.0	metadata-deploy	local_type	accepted	""
+51.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+51.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+51.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+51.0	metadata-deploy	GmTrue	accepted	""
+51.0	metadata-deploy	GmFalse	accepted	""
+51.0	metadata-deploy	GmPresent	accepted	""
+51.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+51.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+51.0	metadata-deploy	installed_present_type	accepted	""
+52.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+52.0	metadata-deploy	local_type	accepted	""
+52.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+52.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+52.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+52.0	metadata-deploy	GmTrue	accepted	""
+52.0	metadata-deploy	GmFalse	accepted	""
+52.0	metadata-deploy	GmPresent	accepted	""
+52.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+52.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+52.0	metadata-deploy	installed_present_type	accepted	""
+53.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+53.0	metadata-deploy	local_type	accepted	""
+53.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+53.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+53.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+53.0	metadata-deploy	GmTrue	accepted	""
+53.0	metadata-deploy	GmFalse	accepted	""
+53.0	metadata-deploy	GmPresent	accepted	""
+53.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+53.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+53.0	metadata-deploy	installed_present_type	accepted	""
+54.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+54.0	metadata-deploy	local_type	accepted	""
+54.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+54.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+54.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+54.0	metadata-deploy	GmTrue	accepted	""
+54.0	metadata-deploy	GmFalse	accepted	""
+54.0	metadata-deploy	GmPresent	accepted	""
+54.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+54.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+54.0	metadata-deploy	installed_present_type	accepted	""
+55.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+55.0	metadata-deploy	local_type	accepted	""
+55.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+55.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+55.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+55.0	metadata-deploy	GmTrue	accepted	""
+55.0	metadata-deploy	GmFalse	accepted	""
+55.0	metadata-deploy	GmPresent	accepted	""
+55.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+55.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+55.0	metadata-deploy	installed_present_type	accepted	""
+56.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+56.0	metadata-deploy	local_type	accepted	""
+56.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+56.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+56.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+56.0	metadata-deploy	GmTrue	accepted	""
+56.0	metadata-deploy	GmFalse	accepted	""
+56.0	metadata-deploy	GmPresent	accepted	""
+56.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+56.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+56.0	metadata-deploy	installed_present_type	accepted	""
+57.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+57.0	metadata-deploy	local_type	accepted	""
+57.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+57.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+57.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+57.0	metadata-deploy	GmTrue	accepted	""
+57.0	metadata-deploy	GmFalse	accepted	""
+57.0	metadata-deploy	GmPresent	accepted	""
+57.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+57.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+57.0	metadata-deploy	installed_present_type	accepted	""
+58.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+58.0	metadata-deploy	local_type	accepted	""
+58.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+58.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+58.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+58.0	metadata-deploy	GmTrue	accepted	""
+58.0	metadata-deploy	GmFalse	accepted	""
+58.0	metadata-deploy	GmPresent	accepted	""
+58.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+58.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+58.0	metadata-deploy	installed_present_type	accepted	""
+59.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+59.0	metadata-deploy	local_type	accepted	""
+59.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+59.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+59.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+59.0	metadata-deploy	GmTrue	accepted	""
+59.0	metadata-deploy	GmFalse	accepted	""
+59.0	metadata-deploy	GmPresent	accepted	""
+59.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+59.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+59.0	metadata-deploy	installed_present_type	accepted	""
+60.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+60.0	metadata-deploy	local_type	accepted	""
+60.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+60.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+60.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+60.0	metadata-deploy	GmTrue	accepted	""
+60.0	metadata-deploy	GmFalse	accepted	""
+60.0	metadata-deploy	GmPresent	accepted	""
+60.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+60.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+60.0	metadata-deploy	installed_present_type	accepted	""
+61.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+61.0	metadata-deploy	local_type	accepted	""
+61.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+61.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+61.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+61.0	metadata-deploy	GmTrue	accepted	""
+61.0	metadata-deploy	GmFalse	accepted	""
+61.0	metadata-deploy	GmPresent	accepted	""
+61.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+61.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+61.0	metadata-deploy	installed_present_type	accepted	""
+62.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+62.0	metadata-deploy	local_type	accepted	""
+62.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+62.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+62.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+62.0	metadata-deploy	GmTrue	accepted	""
+62.0	metadata-deploy	GmFalse	accepted	""
+62.0	metadata-deploy	GmPresent	accepted	""
+62.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+62.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+62.0	metadata-deploy	installed_present_type	accepted	""
+63.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+63.0	metadata-deploy	local_type	accepted	""
+63.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+63.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+63.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+63.0	metadata-deploy	GmTrue	accepted	""
+63.0	metadata-deploy	GmFalse	accepted	""
+63.0	metadata-deploy	GmPresent	accepted	""
+63.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+63.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+63.0	metadata-deploy	installed_present_type	accepted	""
+64.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+64.0	metadata-deploy	local_type	accepted	""
+64.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+64.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+64.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+64.0	metadata-deploy	GmTrue	accepted	""
+64.0	metadata-deploy	GmFalse	accepted	""
+64.0	metadata-deploy	GmPresent	accepted	""
+64.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+64.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+64.0	metadata-deploy	installed_present_type	accepted	""
+65.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+65.0	metadata-deploy	local_type	accepted	""
+65.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+65.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+65.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+65.0	metadata-deploy	GmTrue	accepted	""
+65.0	metadata-deploy	GmFalse	accepted	""
+65.0	metadata-deploy	GmPresent	accepted	""
+65.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+65.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+65.0	metadata-deploy	installed_present_type	accepted	""
+66.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+66.0	metadata-deploy	local_type	accepted	""
+66.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+66.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+66.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+66.0	metadata-deploy	GmTrue	accepted	""
+66.0	metadata-deploy	GmFalse	accepted	""
+66.0	metadata-deploy	GmPresent	accepted	""
+66.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+66.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+66.0	metadata-deploy	installed_present_type	accepted	""
+67.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+67.0	metadata-deploy	local_type	accepted	""
+67.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+67.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+67.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+67.0	metadata-deploy	GmTrue	accepted	""
+67.0	metadata-deploy	GmFalse	accepted	""
+67.0	metadata-deploy	GmPresent	accepted	""
+67.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+67.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+67.0	metadata-deploy	installed_present_type	accepted	""
+68.0	metadata-deploy	missing_type	rejected	Custom metadata type GmMissing__mdt is not available in this organization.
+68.0	metadata-deploy	local_type	accepted	""
+68.0	metadata-deploy	absent_namespace_same_local	rejected	Custom metadata type gmghost__GmLocal__mdt is not available in this organization.
+68.0	metadata-deploy	GmSetup	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+68.0	metadata-deploy	GmNot	rejected	defaultValue for a Checkbox custom field can only been 'true' or 'false'
+68.0	metadata-deploy	GmTrue	accepted	""
+68.0	metadata-deploy	GmFalse	accepted	""
+68.0	metadata-deploy	GmPresent	accepted	""
+68.0	metadata-deploy	GmOmitted	rejected	Required field is missing: shortDescription
+68.0	metadata-deploy	installed_missing_type	rejected	Custom metadata type fixturepkg__GmMissing__mdt is not available in this organization.
+68.0	metadata-deploy	installed_present_type	accepted	""

@@ -162,6 +162,11 @@ func namespacedPermissionSetID(state storage.ObjectState, name string) (storage.
 		return "", false
 	}
 	namespace, local := name[:idx], name[idx+2:]
+	return permissionSetID(state, local, namespace)
+}
+
+// A local permission-set file belongs to the empty namespace.
+func permissionSetID(state storage.ObjectState, local, namespace string) (storage.ID, bool) {
 	for _, record := range state.Records {
 		if strings.EqualFold(record.Fields["Name"].String, local) && strings.EqualFold(record.Fields["NamespacePrefix"].String, namespace) {
 			return record.ID, true

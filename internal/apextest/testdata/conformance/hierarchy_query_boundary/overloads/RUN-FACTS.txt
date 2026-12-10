@@ -1,0 +1,4 @@
+Native replay on 2026-12-06 UTC in a Developer scratch org. Source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Deployed the existing overload project Apex at each source API. Replayed anonymous administrator and saved HierarchyOverloadTest.observe and observeGrant.
+Version-specific copies of the synthetic Apex classes shared the original custom setting and permission set.
+The anonymous transaction was rolled back after the observation to keep the shared fixture setting unseeded.

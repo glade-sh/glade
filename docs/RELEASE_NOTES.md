@@ -2,6 +2,140 @@
 
 ## Unreleased
 
+<a name="v042"></a>
+
+## v0.4.2 - 2026-12-09
+
+### Behavior changes / upgrading
+
+- Stop local servers and test daemons before upgrading, then upgrade the CLI
+  and test daemon together. The persistent Apex test daemon requires protocol
+  5 and rejects older clients. The first run rebuilds the derived caches: the
+  release uses `sema-v108`, `salesforce-platform-v85` and
+  `apextest-runtime-v67`, up from `sema-v107`, `salesforce-platform-v84` and
+  `apextest-runtime-v66` in v0.4.1.
+- Governor limits, including the heap limit, stay enforced by default in
+  `glade test`, as in v0.4.1. The [v0.4.2 known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
+  cover DataWeave, ConnectApi and Slack, the heap limit, two API response
+  gaps, and Windows.
+
+### DataWeave, ConnectApi, and Slack
+
+- Local Apex runs DataWeave scripts through the optional native Go helper; no
+  JDK is required. Install the helper with
+  `glade toolchain install dataweave`. Script resource metadata selects the
+  DataWeave language level and controls cross-namespace visibility. The
+  runtime supports typed Apex and Blob inputs and results, including typed
+  collection output.
+- The DataWeave core language supports infix function calls, parameter
+  defaults, lookbehind in `find` and `replace`, a single field case in an
+  `update` block, and top-level function overloads with `String`, `Number`,
+  `Date` and `Any` parameters resolved in declaration order. `every` returns
+  true on an empty array, and `contains` uses substring matching for numeric
+  and mixed string/number operands. Engine gaps report an unsupported-feature
+  error.
+- ConnectApi supports local Account, Case, and Opportunity record feeds,
+  including Account mentions and owned files, and configured Einstein, CMS,
+  and Commerce responses in project previews.
+- Local Apex Slack tests and the `/slack` preview run project slash commands,
+  shortcuts, modals, and App Home. The preview supports context blocks and
+  editing or deleting the app's own messages.
+
+### Apex and queries
+
+- Repeated heap checks stay incremental when Apex calls a String method on a
+  stored record field, such as `row.Name = row.Name.trim()` in a loop, instead
+  of walking the full heap for each row. Strict static heap accounting from
+  v0.4.1 is unchanged.
+- Saved-test heap throws follow the captured cutoffs at APIs 50–66 and 67–68
+  for Blob, List, and Map on synchronous, future, and Queueable routes.
+  Absolute heap readings in saved Apex tests can still differ from Salesforce.
+  [Capture and replay details](https://github.com/glade-sh/glade/blob/main/docs/native-captures/heap_throw_point/saved_tests/native-run.md)
+- At APIs 50–61, a public no-argument subclass constructor raises
+  `System.FinalException` when it initializes an inherited private final
+  Integer twice. Apex rejects an inner-class literal qualified by an
+  unavailable namespace, and saved classes and triggers reject metadata API
+  versions below 9.0.
+- Legacy Apex Id conversion checks the fifth and seventh characters across
+  assignment, casts, and method calls. Dynamic SOQL reports version-specific
+  `FIELDS` errors in parent and child projections, and user-mode
+  `Database.query` rejects a second level of child relationships.
+- Payment gateway tests retain `SaleResponse` retry settings, recognize the
+  response through gateway interface reflection, and can initialize a
+  `PaymentGatewayContext` with a `SaleRequest` and
+  `RequestType.AuthorizationReversal` at APIs 51–68.
+- Tests can use `test.eventSubscribers` to replay the observed delivery order
+  of a platform event's Flow and Apex trigger. `glade test
+  --tooling-api-version` runs named tests with the specified Tooling request
+  version.
+- Static `Blob.toPdf` in saved Apex tests at APIs 50.0–68.0 matches the
+  captured single-page layouts and emits distinct document and revision
+  identifiers. The built-in PDF renderer wraps text by glyph width, keeps
+  bold and Helvetica changes within a line, and lays out simple tables.
+- At Apex APIs 50.0–57.0, an atomic `Database.upsert` in explicit user mode
+  raises `SecurityException` for an oversized external ID. From API 58.0 it
+  raises `DmlException`. Before-insert and before-update triggers see textarea
+  and long-text values with edge tabs and LF or CRLF line breaks trimmed.
+- In Person Accounts orgs, explicit user-mode Account upserts raise
+  `SecurityException` through API 57 for denied updates, a missing last name,
+  or an invalid null record type. Partner and Customer Community Lead reads
+  in saved tests follow the captured sharing results.
+
+### Transactions and APIs
+
+- At APIs 50–68, REST `query` and `queryAll` return Number and Currency
+  values and their aggregates in Salesforce's decimal spelling, accept HEAD
+  and OPTIONS, and return the native 405 and 404 responses. Paginated,
+  ordered Account queries with an unusable URL batch size use the
+  query-options header or a default page of 2,000 records.
+- Account record reads return the stored modification timestamp after a REST
+  PATCH. Apex and REST reject an OpportunityLineItem update that changes both
+  prices.
+- A logged Flow email runs EmailMessage after-insert triggers with its linked
+  Task visible. A trigger that throws fails only its parent row, and a partial
+  bulk save retries and saves the other rows.
+- Tooling anonymous Apex points inheritance errors at the missing superclass
+  or the class named as its own interface, and reports the failing call when
+  a saved class is invalidated by a changed method signature. Wildcard Apex
+  REST handlers receive the percent-encoded path in `requestURI`.
+- Captured one-step manual approval submissions validate the selected
+  approver. Owner-assigned steps use the configured owner. AccountShare
+  inserts persist `Manual` when `RowCause` is omitted.
+
+### Local development
+
+- At APIs 62.0 and 67.0, a deployed Visualforce Site exposes one `SiteDetail`
+  row to Apex, queried by an equality or `IN` filter on `DurableId`. Project
+  Sites follow the Salesforce source converter: a `.site-meta.xml` file is a
+  `CustomSite` only below a `sites` directory that no static resource,
+  Document or component bundle directory claims first.
+- Visualforce keeps the last accepted page definition by metadata member and
+  resolves nested component output in the component's binding scope.
+  Visualforce remoting saves writes at the Apex commit boundary.
+- Private local HTTP listeners require an owner credential or a server-issued
+  token. Local org commands send the capability only to a verified loopback
+  listener enrolled through `glade org start`, and `glade org token` and
+  `glade org status` stop at redirect responses.
+- Developer scratch definitions that omit the country set the organization
+  and default user country to US. Named debugger launches check the selected
+  Apex test and its source dependencies before execution.
+
+### Performance
+
+- The Apex test runner allocates fewer objects when registering passive
+  platform classes. The registration benchmark used 38,270 allocations per
+  run, down from 39,874 on Go 1.27.4.
+
+### Known issues
+
+- At API 67, a REST custom lookup insert with reserved characters in a
+  missing parent ID reports `MALFORMED_ID`. Salesforce reports
+  `INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY` for the captured request.
+- At APIs 62–68, a Tooling GET whose Account child query projects
+  `toLabel(...) AccountId` returns HTTP 200 for the Opportunities and Cases
+  user-mode probes and for the default-mode Contacts probes at APIs 62 and
+  67. Salesforce returns HTTP 500 for those captured requests.
+
 <a name="v041"></a>
 
 ## v0.4.1 - 2026-12-08

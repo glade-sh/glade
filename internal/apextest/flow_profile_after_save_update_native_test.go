@@ -13,7 +13,7 @@ import (
 // Six record-triggered after-save Update Flows read $Profile.Name (EqualTo and
 // NotEqualTo, alone and with a $Record criterion that compares to a variable).
 // Salesforce ran exactly the Flows whose decision held for the running System
-// Administrator, at API 62.0 and 67.0.
+// Administrator, at APIs 50.0–68.0.
 func TestFlowProfileAfterSaveUpdateNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/flow_profile_after_save_update"
 	read := func(path string) string {
@@ -35,9 +35,16 @@ func TestFlowProfileAfterSaveUpdateNativeConformance(t *testing.T) {
 		if len(cols) < 9 || cols[0] != "flow" || cols[2] != "anonymous" || cols[3] != "True" || cols[4] != "True" || !strings.HasPrefix(cols[8], "cleaned") {
 			t.Fatalf("invalid native row %d: %s", line+2, row)
 		}
+		if _, exists := wantByAPI[cols[1]]; exists {
+			t.Fatalf("duplicate native row for %s", cols[1])
+		}
 		wantByAPI[cols[1]] = strings.ReplaceAll(cols[5], "&#124;", "|")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	if len(wantByAPI) != 19 {
+		t.Fatalf("native APIs=%d, want 19", len(wantByAPI))
+	}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			want, ok := wantByAPI[api]
 			if !ok {

@@ -54,12 +54,33 @@ func TestProjectReportTypeCatalogNative(t *testing.T) {
 			m := New(nil)
 			m.SetOrg(&org)
 			m.fakeNow = time.Date(2026, 11, 4, 1, 0, 0, 0, time.UTC)
+			hasSnapshot := p[0] == "62.0" || p[0] == "67.0"
+			if !hasSnapshot {
+				fields := strings.Split(p[3], "~")
+				if len(fields) != 7 {
+					t.Fatalf("invalid catalog summary %q", p[3])
+				}
+				today, err := time.Parse(time.DateOnly, fields[6])
+				if err != nil {
+					t.Fatal(err)
+				}
+				m.fakeNow = today.Add(time.Hour)
+			}
 			m.SetCurrentUser(storage.Record{ID: storage.ID(storage.DefaultUserID), Object: "User", Fields: map[string]storage.Value{"Id": storage.IDValue(storage.DefaultUserID), "TimeZoneSidKey": storage.StringValue("Pacific/Kiritimati"), "LocaleSidKey": storage.StringValue(locale), "LanguageLocaleKey": storage.StringValue("en_US")}})
 			if p[1] == "seealldata" {
 				m.EnableTestContext()
 				m.SetTestSeeAllData(true)
 			}
 			code := `Report r=[SELECT Id FROM Report WHERE DeveloperName='B6_` + reportName + `' LIMIT 1];Reports.ReportTypeMetadata m=Reports.ReportManager.describeReport(r.Id).getReportTypeMetadata();System.assertNotEquals(null,m);System.debug('B6CAT|'+JSON.serialize(m));`
+			marker := "B6CAT|"
+			if !hasSnapshot {
+				source, err := os.ReadFile(filepath.Join(dir, reportName+".apex"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				code = strings.ReplaceAll(string(source), "System.debug('B6CATJSON|'+JSON.serialize(m));", "")
+				marker = "B6CATSUM|"
+			}
 			if name == "opportunity" {
 				code += `Reports.StandardFilterInfo f=m.getStandardFilterInfos().get('open');Object x=f;String s=String.valueOf(x instanceof Reports.StandardFilterInfoPicklist);if(x instanceof Reports.StandardFilterInfoPicklist){Reports.StandardFilterInfoPicklist q=(Reports.StandardFilterInfoPicklist)x;s+='~'+q.getDefaultValue()+'~'+q.getFilterValues().size()+'~'+q.getLabel()+'~'+String.valueOf(q.getType());}System.debug('B6PICK|'+s);`
 			}
@@ -71,7 +92,7 @@ func TestProjectReportTypeCatalogNative(t *testing.T) {
 			if e != nil {
 				t.Fatal(e)
 			}
-			if len(out.Debug) == 0 || !strings.HasPrefix(out.Debug[0], "B6CAT|") {
+			if len(out.Debug) == 0 || !strings.HasPrefix(out.Debug[0], marker) {
 				t.Fatal("missing catalog output")
 			}
 			if name == "opportunity" {
@@ -93,6 +114,12 @@ func TestProjectReportTypeCatalogNative(t *testing.T) {
 			} else if len(out.Debug) != 1 {
 				t.Fatalf("unexpected output: %v", out.Debug)
 			}
+			if !hasSnapshot {
+				if got := strings.TrimPrefix(out.Debug[0], marker); got != p[3] {
+					t.Fatalf("catalog summary: Glade=%q native=%q", got, p[3])
+				}
+				return
+			}
 			wantRaw, e := os.ReadFile(filepath.Join(dir, locale+"-"+name+"-"+strings.TrimSuffix(p[0], ".0")+".json"))
 			if e != nil {
 				t.Fatal(e)
@@ -109,7 +136,7 @@ func TestProjectReportTypeCatalogNative(t *testing.T) {
 			}
 		})
 	}
-	if rows != 24 {
+	if rows != 19*2*3*2 {
 		t.Fatalf("got %d native rows", rows)
 	}
 }

@@ -44,7 +44,7 @@ func TestProcessBuilderFollowupAnonymousNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCases", "")
 	loaded, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
@@ -62,6 +62,7 @@ func TestProcessBuilderFollowupAnonymousNativeConformance(t *testing.T) {
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index, class := indexForAPI(t, api)
 			org := orgFromIndex(index)
 			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
 				t.Fatal(err)
@@ -76,7 +77,6 @@ func TestProcessBuilderFollowupAnonymousNativeConformance(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			class := "FernCases" + strings.TrimSuffix(api, ".0")
 			program, err := vm.CompileAnonymousWithOptions("System.debug('FERNROW' + "+class+"."+name+"());", vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)
@@ -133,7 +133,7 @@ func TestProcessBuilderFollowupNamedNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, root)
+	indexForAPI := processBuilderCaseIndex(t, root, "FernCases", "Test")
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		fields := strings.Split(line, "\t")
@@ -146,7 +146,7 @@ func TestProcessBuilderFollowupNamedNativeConformance(t *testing.T) {
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
-			class := "FernCases" + strings.TrimSuffix(api, ".0") + "Test"
+			index, class := indexForAPI(t, api)
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: name, NoDiskCache: true, Parallelism: 1})
 			n := 0
 			const marker = "Expected: SENTINEL, Actual: "
@@ -185,7 +185,7 @@ func TestProcessBuilderFollowupNamedNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if count != 10 {
+	if count != 95 {
 		t.Fatalf("got %d rows", count)
 	}
 }

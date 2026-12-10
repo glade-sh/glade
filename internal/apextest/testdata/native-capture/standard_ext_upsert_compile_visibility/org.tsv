@@ -5,3 +5,54 @@ source_api	grant	case	observation
 62.0	permset	anon_insert	ok
 67.0	permset	anon_upsert	ok created=false
 67.0	permset	anon_insert	ok
+50.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+50.0	permset	anon_upsert	ok created=true
+50.0	permset	anon_insert	ok
+51.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+51.0	permset	anon_upsert	ok created=false
+51.0	permset	anon_insert	ok
+52.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+52.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+52.0	permset	anon_insert	ok
+53.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+53.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+53.0	permset	anon_insert	ok
+54.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+54.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+54.0	permset	anon_insert	ok
+55.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+55.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+55.0	permset	anon_insert	ok
+56.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+56.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+56.0	permset	anon_insert	ok
+57.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+57.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+57.0	permset	anon_insert	ok
+58.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+58.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+58.0	permset	anon_insert	ok
+59.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+59.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+59.0	permset	anon_insert	ok
+60.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+60.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+60.0	permset	anon_insert	ok
+61.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+61.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+61.0	permset	anon_insert	ok
+63.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+63.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+63.0	permset	anon_insert	ok
+64.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+64.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+64.0	permset	anon_insert	ok
+65.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+65.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+65.0	permset	anon_insert	ok
+66.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+66.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+66.0	permset	anon_insert	ok
+68.0	none	anon_upsert	COMPILE_ERROR Ln 2 Col 16 Field does not exist: A36External__c on Account
+68.0	permset	anon_upsert	DML|DUPLICATE_EXTERNAL_ID
+68.0	permset	anon_insert	ok

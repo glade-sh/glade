@@ -1,0 +1,2 @@
+Follow-up capture: 2026-12-07 UTC, Developer scratch org.
+Added APIs 50.0–61.0, 63.0–66.0, and 68.0. Ran the same anonymous script at each endpoint API and the retained admin and standard-user named methods at the corresponding class source API. Captured all routes before applying each next overlay in the original plain, profile, and std order.

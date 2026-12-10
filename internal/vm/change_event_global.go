@@ -199,7 +199,7 @@ var changeEventStandardObjects = []struct {
 	{"WorkType", "Work Type", 0, 0},
 }
 
-type changeEventGlobalExtension struct {
+type versionedGlobalDescribeExtension struct {
 	base     map[string]Value
 	baseLen  int
 	api      int
@@ -294,7 +294,7 @@ func (vm *VM) withChangeEventGlobalEntries(base Value) (Value, bool) {
 	extended.mapBackingShared = true
 	extended.Map = built
 	extended.mapEntriesShared = shared
-	vm.changeEventGlobal = &changeEventGlobalExtension{base: base.Map, baseLen: len(base.Map), api: major, extended: extended.Map, shared: shared}
+	vm.changeEventGlobal = &versionedGlobalDescribeExtension{base: base.Map, baseLen: len(base.Map), api: major, extended: extended.Map, shared: shared}
 	return extended, true
 }
 

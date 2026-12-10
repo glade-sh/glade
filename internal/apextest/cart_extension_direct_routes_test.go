@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -24,7 +25,7 @@ func cartRouteRows(t *testing.T, name string) [][]string {
 }
 
 // This synthetic source project exercises compilation and test execution with
-// direct test/trigger bodies from cart_extension_routes/org.tsv:2-49.
+// direct test/trigger bodies from cart_extension_routes/org.tsv, API 50.0–68.0.
 func TestCartExtensionDirectProjectNamedIsTestTriggerNativeRoutes(t *testing.T) {
 	// Keep the cold and warm runs isolated from other users of the shared runtime cache.
 	bodies := map[string]string{}
@@ -32,13 +33,19 @@ func TestCartExtensionDirectProjectNamedIsTestTriggerNativeRoutes(t *testing.T) 
 		bodies[row[0]] = row[2]
 	}
 	rows := cartRouteRows(t, "org.tsv")
-	if len(rows) != 49 {
-		t.Fatalf("native rows=%d, want 48 plus header", len(rows))
+	const firstAPI, lastAPI = 50, 68
+	wantRows := 1 + (lastAPI-firstAPI+1)*4*len(bodies)
+	if len(rows) != wantRows {
+		t.Fatalf("native rows=%d, want %d including header", len(rows), wantRows)
+	}
+	apis := map[string]bool{}
+	for major := firstAPI; major <= lastAPI; major++ {
+		apis[fmt.Sprintf("%d.0", major)] = true
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
 		key := strings.Join(row[:3], "/")
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") || bodies[row[2]] == "" {
+		if seen[key] || !apis[row[0]] || bodies[row[2]] == "" {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		seen[key] = true

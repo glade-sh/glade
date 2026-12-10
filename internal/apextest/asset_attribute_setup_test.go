@@ -4,8 +4,10 @@ import (
 	"encoding/json"
 	"os"
 	"reflect"
-	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/sema"
 )
 
 // The archived creation ran at API 62. Keep the helper, project, and org
@@ -36,14 +38,37 @@ func TestAssetAttributeSetupDMLObservations(t *testing.T) {
 	rows := readReleaseGateTSV(t, dir+"/org.tsv", "api,object,field,observation")
 	for _, row := range rows {
 		t.Run(row[0], func(t *testing.T) {
-			major := strings.TrimSuffix(row[0], ".0")
-			message := runTier2LookupMethod(t, dir+"/force-app/main/default/classes", row[0],
-				"NullProbe"+major+"_00", "m00", "NullCore"+major, nativeBoundaryMetadata{scratchDefinition: string(shape)})
-			got := tier2DMLCapture(t, message)[row[2]]
 			var want map[string]any
 			if err := json.Unmarshal([]byte(row[3]), &want); err != nil {
 				t.Fatal(err)
 			}
+			const classesDir = dir + "/force-app/main/default/classes"
+			const captureShape = `{"edition":"Developer","settings":{"communitiesSettings":{"enableNetworksEnabled":true}}}`
+			metadata := nativeBoundaryMetadata{scratchDefinition: captureShape}
+			if row[0] == "62.0" || row[0] == "67.0" {
+				metadata.scratchDefinition = string(shape)
+			}
+			if compileErrors, ok := want["compileErrors"]; ok {
+				classes := readVersionOracleClasses(t, classesDir, "NullCore62", "NullProbe62_00")
+				index := nativeBoundaryIndexWithClassAPIs(t, row[0], classes, nil, nil, metadata)
+				var messages []any
+				for _, item := range sema.Analyze(index).Diagnostics {
+					if item.Severity == diagnostic.Error {
+						messages = append(messages, item.NativeMessage)
+					}
+				}
+				if !reflect.DeepEqual(messages, compileErrors) {
+					t.Fatalf("Glade compile errors = %v; native = %v", messages, compileErrors)
+				}
+				return
+			}
+
+			major := "62"
+			if row[0] == "67.0" {
+				major = "67"
+			}
+			message := runTier2LookupMethod(t, classesDir, row[0], "NullProbe"+major+"_00", "m00", "NullCore"+major, metadata)
+			got := tier2DMLCapture(t, message)[row[2]]
 			if !reflect.DeepEqual(got, want) {
 				t.Fatalf("%s.%s: got %v, want %v", row[1], row[2], got, want)
 			}

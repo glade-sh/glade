@@ -21,7 +21,7 @@ func TestLimitsCounterEdgesNativeConformance(t *testing.T) {
 // DML row boundary at 10,000 and 10,001 inserted rows. Strict mode charges heap
 // per allocation, so building the lists dominates; the family runs apart.
 func TestLimitsDMLRowEdgesNativeConformance(t *testing.T) {
-	edgeFamily{dir: "testdata/conformance/limits_dml_row_edges"}.replay(t)
+	edgeFamily{dir: "testdata/conformance/limits_dml_row_edges"}.replay(t, nativeAPIs50Through68()...)
 }
 
 // Row counters over a 60,000-row table: query rows, locator rows and DML rows.
@@ -36,7 +36,7 @@ func TestSOSLIsTestEdgesNativeConformance(t *testing.T) {
 func TestTestBoundaryEdgesNativeConformance(t *testing.T) {
 	// A depth failure unwinds every nested activation: only the DML statement in
 	// the outermost trigger sees it (trm_catch, trm_partial; trigger_depth_unwind).
-	edgeFamily{dir: "testdata/conformance/test_boundary_edges"}.replay(t)
+	edgeFamily{dir: "testdata/conformance/test_boundary_edges"}.replay(t, nativeAPIs50Through68()...)
 }
 
 func TestSOSLSearchMatrixNativeConformance(t *testing.T) {

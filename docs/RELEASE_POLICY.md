@@ -38,6 +38,9 @@ exactly once, then validates the checked Go package inventory through
 memory-safe release lanes. Raw lane events and each validated
 `package-summary.json` are written under `ci-artifacts/local-release/`. The
 lanes run one at a time; `LOCAL_GO_TEST_JOBS` does not make them overlap.
+The local gate then runs both DataWeave qualifications with isolated homes,
+first with the optional toolchain absent and then with the native helper
+installed. These checks write evidence under `ci-artifacts/dataweave/`.
 
 The fast CodeQL profile in Security warns when its analysis budget expires, so
 its success is not proof of a complete scan. The release workflow requires a
@@ -78,9 +81,11 @@ Malformed and future source versions fail explicitly.
 The ordinary REST versions are 60.0, 65.0, 66.0, 67.0, and 68.0. The project
 source and local HTTP server both default to 65.0. Apex tests use REST 68.0
 by default, independently of source API. Individual routes also admit the
-versions covered by their native captures. Tooling Execute Anonymous GET admits
-50.0 through 68.0. Other methods and SOAP have their own routing rules.
+versions covered by their native captures. The native Apex SOAP and Tooling
+Execute Anonymous GET routes admit API 38.0 through 68.0. Other methods and
+legacy SOAP have their own routing rules.
 CLI `glade exec` uses the project source version.
+Admission or preservation alone does not establish supported behavior.
 
 Source version, HTTP endpoint version, org profile, and LWC bundle metadata are
 independent. An endpoint version never changes source semantics. Explicit LWC
@@ -88,19 +93,37 @@ bundle `apiVersion` values must be whole versions from 49.0 through 68.0.
 Bundles at 49.0–57.0 use 58.0 compiler semantics. Unversioned bundles use the
 compiler default of 68.0. Module availability follows the effective version.
 
-DataWeave and Slack are excluded and unsupported. Hosted services remain outside
-the local runtime contract even when a local DTO or mock exists.
+The opt-in DataWeave runtime covers CSV input, typed Apex record output and
+result accessors in local tests with the separately installed Go engine. Native observations
+vary callers and script resources independently at APIs 50.0, 62.0, 63.0 and 68.0.
+The script resource's API version selects DataWeave language level 2.5 through
+API 61.0, 2.8 at API 62.0, and 2.9 from API 63.0. Unversioned local resources use 2.9. The local tests cover the admitted syntax and transform fixtures across that range.
+A loaded package can expose a DataWeave script to another namespace with
+`isGlobal`. The [DataWeave evidence](native-evidence/dataweave_api_window/native-run.md)
+records the tested invocation and visibility rules. Local Slack support covers project Apex
+test harness dispatch and the [loopback Slack preview](https://glade.sh/guide/local-api-server#preview-an-apex-slack-app).
+Hosted services remain outside the local runtime contract.
 
-ConnectApi is a passive surface. Its input and output classes and enums carry the
+ConnectApi supports local Account, Case, and Opportunity feeds with the typed and plain-text
+`ChatterFeeds.postFeedElement` overloads, `getFeedElement`, and the
+three-argument `getFeedElementsFromFeed` call with `FeedType.Record`. Its input and
+output classes and enums carry the
 shape a Salesforce org reports at API 62.0 and 67.0: typed properties, superclasses,
-null defaults, and member version ranges. `ConnectApi.ConnectApiException` is an
+null defaults, and member version ranges. A typed Account post can persist
+text and User mention segments and retrieve them after a reload. The preview
+also supports plain-text
+`postCommentToFeedElement(communityId, feedElementId, text)`, `getComment`, and
+`getCommentsForFeedElement` for these local feed items. The latter accepts
+two arguments or an explicit `threadedCommentsCollapsed=false`. These paths use the existing
+`FeedComment` records and transaction. `ConnectApi.ConnectApiException` is an
 exception type. In an `@IsTest` method without `SeeAllData=true`, a service call
 behaves as the org does: it returns a result registered with the matching `setTest`
 method, fails the test with the native `System.AssertException` when none is
 registered, and otherwise throws the native data-siloed
-`System.UnsupportedOperationException` after the captured argument checks. Glade does
-not implement the Chatter, Einstein, Data Cloud, credential, or other ConnectApi
-services.
+`System.UnsupportedOperationException` after the captured argument checks.
+Project previews can configure [typed Einstein, CMS, and Commerce fixtures](ENTERPRISE_WORKFLOWS.md#connectapi-fixtures-in-local-browser-preview).
+Hosted Chatter, Einstein, Data Cloud, credential, and other ConnectApi services remain
+outside the local runtime contract.
 
 Salesforce release support is generated from the checked Glade Tools release
 contract. Each release snapshot carries a checked source receipt for the exact

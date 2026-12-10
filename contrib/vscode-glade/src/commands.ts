@@ -23,7 +23,7 @@ export function registerGladeCommands(context: vscode.ExtensionContext): void {
       const environment = configuredActiveEnvironment(project);
       output.clear();
       output.show(true);
-      output.appendLine(`> glade exec --debug-log - --project ${project.projectRoot} --db ${environment.dbPath} <anonymous apex>`);
+      output.appendLine("> glade exec --debug-log -");
       let child: ChildProcessWithoutNullStreams;
       try {
         child = spawn(resolveGladeExecutable(), execAnonymousArgs(source, project.projectRoot, environment.dbPath), {

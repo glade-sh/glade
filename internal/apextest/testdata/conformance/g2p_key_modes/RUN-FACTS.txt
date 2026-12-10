@@ -1,0 +1,6 @@
+source=Same disposable scratch org and RidgeKey__c fixtures as g2p_keys.
+versions=API 50.0 through 68.0. Each saved class was deployed with its own API version.
+routes=Tooling executeAnonymous with an exception carrying the observations.
+anonymous=Run ../g2p_keys/access_default.apex and truncation.apex at each endpoint version.
+saved=Deploy RidgeModeThree<major> and RidgeModeFour<major> at their corresponding versions. Their public static void observe() methods contain the unmodified access_default.apex and access.apex bodies respectively. Call observe() from the matching executeAnonymous endpoint.
+controls=Both access levels, a valid key and an oversized key, trigger visits, final record count, and truncation of supplementary characters at and across the field limit.

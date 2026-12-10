@@ -31,8 +31,9 @@ func senderNeighborRows(t *testing.T, prefix string, count int) [][]string {
 			matches = append(matches, row)
 		}
 	}
-	if len(matches) != count {
-		t.Fatalf("found %d native rows for %s, want %d", len(matches), prefix, count)
+	want := count * absentOrgWideEmailNeighborAPICount
+	if len(matches) != want {
+		t.Fatalf("found %d native rows for %s, want %d", len(matches), prefix, want)
 	}
 	return matches
 }
@@ -40,7 +41,7 @@ func senderNeighborRows(t *testing.T, prefix string, count int) [][]string {
 func TestAbsentOrgWideEmailCopyRecipientsNativeConformance(t *testing.T) {
 	for _, row := range senderNeighborRows(t, "neighbor_004_", 2) {
 		id, api, want := row[0], row[1], row[5]
-		t.Run(id, func(t *testing.T) {
+		t.Run(id+"/"+api, func(t *testing.T) {
 			source, err := os.ReadFile(filepath.Join(senderNeighborFixture, id+".apex"))
 			if err != nil {
 				t.Fatal(err)
@@ -66,18 +67,34 @@ func TestAbsentOrgWideEmailCopyRecipientsNativeConformance(t *testing.T) {
 }
 
 func TestAbsentOrgWideEmailFutureNativeConformance(t *testing.T) {
-	row := senderNeighborRows(t, "neighbor_005_future", 1)[0]
-	root := t.TempDir()
-	if err := os.CopyFS(root, os.DirFS(filepath.Join(senderNeighborFixture, "future-sender"))); err != nil {
-		t.Fatal(err)
-	}
-	index := loadTestIndex(t, root)
-	report := Run(index, Options{SelectedClasses: []string{"NeighborFutureTest"}, NoDiskCache: true, Parallelism: 1})
-	if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
-		t.Fatalf("expected one Apex test: %+v", report)
-	}
-	result := report.Suites[0].Cases[0]
-	if result.Status != "pass" {
-		t.Fatalf("Apex test status = %s (%+v), want %s with %s", result.Status, result.Problem, row[4], row[5])
+	for _, row := range senderNeighborRows(t, "neighbor_005_future", 1) {
+		api := row[1]
+		t.Run(api, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(root, os.DirFS(filepath.Join(senderNeighborFixture, "future-sender"))); err != nil {
+				t.Fatal(err)
+			}
+			for _, rel := range []string{
+				"sfdx-project.json",
+				"force-app/main/default/classes/NeighborFuture.cls-meta.xml",
+				"force-app/main/default/classes/NeighborFutureTest.cls-meta.xml",
+			} {
+				path := filepath.Join(root, rel)
+				source, err := os.ReadFile(path)
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeFile(t, path, strings.ReplaceAll(string(source), "67.0", api))
+			}
+			index := loadTestIndex(t, root)
+			report := Run(index, Options{SelectedClasses: []string{"NeighborFutureTest"}, NoDiskCache: true, Parallelism: 1})
+			if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one Apex test: %+v", report)
+			}
+			result := report.Suites[0].Cases[0]
+			if result.Status != "pass" {
+				t.Fatalf("Apex test status = %s (%+v), want %s with %s", result.Status, result.Problem, row[4], row[5])
+			}
+		})
 	}
 }

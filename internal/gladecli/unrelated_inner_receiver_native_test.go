@@ -7,13 +7,14 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/testreport"
 )
 
-// The four rows exercise an unrelated inner type receiver and lexical controls
+// The native rows exercise an unrelated inner type receiver and lexical controls
 // through anonymous Apex and the test runner at the captured source versions.
 // NATIVE anonymous 62.0 and 67.0: testdata/unrelated_inner_receiver/org.tsv:2-3.
 // NATIVE istest 62.0 and 67.0: testdata/unrelated_inner_receiver/org.tsv:4-5.
@@ -21,6 +22,7 @@ func TestUnrelatedInnerReceiverNativeConformance(t *testing.T) {
 	t.Setenv("GLADE_HOME", t.TempDir())
 	t.Setenv("GLADE_ROOT", "")
 	const dir = "testdata/unrelated_inner_receiver"
+	const firstAPI, lastAPI = 50, 68
 	f, err := os.Open(filepath.Join(dir, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
@@ -29,7 +31,7 @@ func TestUnrelatedInnerReceiverNativeConformance(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 || strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome,class_api,trigger_api,residue" {
+	if err != nil || len(rows) != 1+2*(lastAPI-firstAPI+1) || strings.Join(rows[0], ",") != "id,api,route,compiled,success,outcome,class_api,trigger_api,residue" {
 		t.Fatalf("invalid native matrix: %v", err)
 	}
 	seen := map[string]bool{}
@@ -38,7 +40,8 @@ func TestUnrelatedInnerReceiverNativeConformance(t *testing.T) {
 			t.Fatalf("invalid row: %v", row)
 		}
 		key := row[1] + "/" + row[2]
-		if seen[key] || (row[1] != "62.0" && row[1] != "67.0") || row[6] != row[1] {
+		api, err := strconv.Atoi(strings.TrimSuffix(row[1], ".0"))
+		if seen[key] || err != nil || api < firstAPI || api > lastAPI || fmt.Sprintf("%d.0", api) != row[1] || row[6] != row[1] {
 			t.Fatalf("invalid row: %v", row)
 		}
 		seen[key] = true

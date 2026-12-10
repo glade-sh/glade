@@ -275,7 +275,7 @@ func (vm *VM) jsonParserReadValueAs(receiver Value, typeArg Value, strict bool) 
 	// N10/N11 capture nextToken-positioned scalar-null documents only.
 	// Unstarted, nested and quoted-null parser inputs keep their prior path.
 	if index == 0 && raw == nil && jsonParserTokens(receiver).len() == 1 {
-		if err := vm.jsonRootDatetimeNullError(typeName, jsonTypedInput{value: raw, root: true}); err != nil {
+		if err := vm.jsonRootTemporalNullError(typeName, jsonTypedInput{value: raw, root: true}); err != nil {
 			return Null, receiver, err
 		}
 	}

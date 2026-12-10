@@ -1,0 +1,13 @@
+project	fixture_api	class	method	capture_id
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	rel_parent_own_denied	rel_parent_own_denied
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	sub_child_both	sub_child_both
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	rel_deniedlookup_name	rel_deniedlookup_name
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	rel_object_denied	rel_object_denied
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	m_antijoin	m_antijoin
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	typeof_when	typeof_when
+user_mode_inaccessible_shapes/project	62.0	V35IaShapesTest	m_sub_child_parent_field	m_sub_child_parent_field
+c11_q345/project/c11-q5-fresh-api67-restricted-admin-c1	67.0	C11Q5R67C1	typeofDenied	c11.Q5.restricted.api67|Q5.typeofDenied
+c11sharing_typeof_custom/project	68.0	C11Q5R68C1	typeofDenied	c11.Q5.restricted.api68|Q5.typeofDenied
+soql_security_q5_c14/project	62.0	DootSoqlQ5TestB1031	typeofDenied	Q5.typeofDenied
+soql_security_q14_c14/project	62.0	DootSoqlQ14TestB1031	hiddenHaving	Q14.hiddenHaving
+soql_security_q14_c14/project	62.0	DootSoqlQ14TestB1031	hiddenGroup	Q14.hiddenGroup

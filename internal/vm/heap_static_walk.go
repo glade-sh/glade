@@ -22,6 +22,7 @@ type heapStaticWalk struct {
 	// backingViews are the views of static containers without an Apex
 	// identity, keyed as the walk dedupes them: by kind and backing pointer.
 	backingViews map[heapBackingKey]heapStaticView
+	byFrame      bool // The total depends on fields omitted when pricing entry frames.
 }
 
 type heapBackingKey struct {

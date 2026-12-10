@@ -1,0 +1,194 @@
+ledger_row	behavior	api	route	observation
+584	inline child visibility	50.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	51.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	52.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	53.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	54.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	55.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	56.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	57.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	58.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	59.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	60.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	61.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	62.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	63.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	64.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	65.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	66.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	67.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+584	inline child visibility	68.0	saved-test	{"inline":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	50.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	51.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	52.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	53.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	54.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	55.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	56.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	57.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	58.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	59.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	60.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	61.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	62.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	63.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	64.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	65.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	66.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	67.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	68.0	saved-trigger-admin	{"children":"6","parents":"2","projection":"A:drop,keep-A,keep-B,keep-C;B:keep-D,keep-E"}
+585	saved non-test child visibility	50.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	51.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	52.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	53.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	54.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	55.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	56.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	57.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	58.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	59.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	60.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	61.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	62.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	63.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	64.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	65.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	66.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	67.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+585	saved non-test child visibility	68.0	saved-trigger-reader	{"children":"4","parents":"2","projection":"A:drop,keep-A,keep-C;B:keep-D"}
+588	nested and sibling child projections	50.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	51.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	52.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	53.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	54.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	55.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	56.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	57.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	58.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	59.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	60.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	61.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	62.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	63.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	64.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	65.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	66.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	67.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+588	nested and sibling child projections	68.0	saved-test	{"nested":"System.QueryException: SOQL statements cannot query aggregate relationships more than 1 level away from the root entity object.","sibling":"A:drop,keep-A,keep-C/detail-A;B:keep-D/"}
+589	standard and granted child visibility	50.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	51.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	52.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	53.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	54.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	55.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	56.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	57.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	58.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	59.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	60.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	61.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	62.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	63.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	64.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	65.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	66.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	67.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+589	standard and granted child visibility	68.0	saved-test	{"manualShare":"A:drop,keep-A,keep-B,keep-C;B:keep-D","private-and-controlled":"A:drop,keep-A,keep-C/detail-A;B:keep-D/","sharedDirect":"5","standardDirect":"visible","standardProjected":"visible","standardRelationship":"Cases"}
+590	filtered and ordered private children	50.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	51.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	52.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	53.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	54.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	55.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	56.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	57.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	58.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	59.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	60.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	61.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	62.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	63.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	64.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	65.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	66.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	67.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+590	filtered and ordered private children	68.0	saved-test	{"filtered":"A:keep-C,keep-A;B:keep-D","ordered":"A:drop,keep-A,keep-C;B:keep-D"}
+591	private children under parent windows	50.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	51.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	52.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	53.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	54.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	55.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	56.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	57.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	58.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	59.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	60.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	61.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	62.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	63.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	64.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	65.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	66.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	67.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+591	private children under parent windows	68.0	saved-test	{"all":"A:drop,keep-A,keep-C;B:keep-D","first":"A:drop,keep-A,keep-C","second":"B:keep-D"}
+592	visible child row charge	50.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	51.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	52.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	53.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	54.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	55.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	56.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	57.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	58.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	59.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	60.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	61.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	62.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	63.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	64.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	65.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	66.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	67.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+592	visible child row charge	68.0	saved-test	{"childrenResult":"A:drop,keep-A,keep-C;B:keep-D","childrenRows":"6","parentsResult":"2","parentsRows":"2","visibleFilterResult":"A:keep-A;B:","visibleFilterRows":"3"}
+593	legacy-source user-mode projection	9.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	10.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	11.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	12.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	13.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	14.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	15.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	16.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	17.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	18.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	19.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	20.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	21.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	22.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	23.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	24.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	25.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	26.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	27.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	28.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	29.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	30.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	31.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	32.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	33.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	34.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	35.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	36.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	37.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	38.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	39.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	40.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	41.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	42.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	43.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	44.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	45.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	46.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	47.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	48.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}
+593	legacy-source user-mode projection	49.0	saved-test	{"legacy":"A:drop,keep-A,keep-C;B:keep-D"}

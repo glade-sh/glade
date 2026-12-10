@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/gladehome"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
@@ -47,25 +48,14 @@ func withCustomMetadataTypeDiagnostics(result sema.Result, index typesys.Index) 
 			org.Objects[object.Name] = storage.ObjectState{}
 		}
 	}
-	installedNamespaces := make(map[string]bool)
-	for _, dependency := range index.Dependencies {
-		if dependency.Status == project.DependencyStatusDeclared {
-			installedNamespaces[strings.ToLower(dependency.Namespace)] = true
-		}
-	}
+	declaredNamespaces := index.DeclaredPackageNamespaces()
 
 	var diagnostics []diagnostic.Diagnostic
 	for _, record := range index.CustomMetadataRecords {
 		if record.ObjectName == "" {
 			continue
 		}
-		if _, exists := storage.ResolveObjectName(org, record.ObjectName); exists {
-			continue
-		}
-		// A namespace-only package declaration leaves its type inventory unknown.
-		namespace, _, _ := strings.Cut(record.ObjectName, "__")
-		namespaceKey := strings.ToLower(namespace)
-		if installedNamespaces[namespaceKey] && storage.StripAnyNamespaceToken(record.ObjectName) != record.ObjectName {
+		if _, ok := storage.ResolveCustomMetadataType(org, record.ObjectName, declaredNamespaces); ok {
 			continue
 		}
 		diagnostics = append(diagnostics, diagnostic.Diagnostic{
@@ -145,4 +135,34 @@ func withCustomLabelDescriptionDiagnostics(result sema.Result, p project.Project
 		result.Summary.Diagnostics += len(diagnostics)
 	}
 	return result
+}
+
+func withDataWeaveToolchainWarning(result sema.Result, p project.Project) sema.Result {
+	file := firstDataWeaveScript(&p)
+	if file == "" || gladehome.DataWeaveStatus().OK {
+		return result
+	}
+	result.Diagnostics = append(slices.Clone(result.Diagnostics), diagnostic.Diagnostic{
+		Severity: diagnostic.Warning,
+		Code:     "GLADEDATAWEAVE002",
+		File:     file,
+		Message:  "This project contains DataWeave scripts and the optional DataWeave toolchain is unavailable. To run them, use glade toolchain install dataweave. See glade toolchain status dataweave for details.",
+	})
+	result.Summary.Diagnostics++
+	return result
+}
+
+func firstDataWeaveScript(p *project.Project) string {
+	if len(p.DataWeaveFiles) != 0 {
+		return p.DataWeaveFiles[0]
+	}
+	for _, dep := range p.ManagedPackageDependencies {
+		if dep.Status != "loaded" || dep.Project == nil {
+			continue
+		}
+		if file := firstDataWeaveScript(dep.Project); file != "" {
+			return file
+		}
+	}
+	return ""
 }

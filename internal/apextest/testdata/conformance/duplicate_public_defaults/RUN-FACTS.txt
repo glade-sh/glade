@@ -12,3 +12,9 @@ Setup: fresh Developer scratch org with no object sharing metadata. Lead query v
 Assertions at each API: another owner's Lead is readable; a unique email saves; the matching email fails with DUPLICATES_DETECTED for Database.insert(row,false) and an insert statement; a blank email saves. All assertions passed.
 The replay covers duplicate outcomes. Undeclared-shape SOQL visibility is a separate existing gap and is not changed here.
 Scratch deletion: CLI deletion succeeded, subsequent org display failed; org deleted and verified gone. Four preceding metadata-deployment attempts were also deleted and verified gone; they produced no behavior rows.
+
+Capture date: 2026-12-06 UTC (cap50-091).
+APIs added: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0.
+Rows added: 17.
+One Developer scratch org. Deployed the captured Lead matching and duplicate-rule metadata and API-pinned copies of the existing public-default test. Tooling API readback verified each ApexClass.ApiVersion. The named tests ran at the corresponding API endpoint and passed every original assertion, including visibility under the Standard User.
+org.tsv sha256 after this capture: f861ddd77dc9d679b740779700e5f948c624ab502fb323cab475399bf769a43b

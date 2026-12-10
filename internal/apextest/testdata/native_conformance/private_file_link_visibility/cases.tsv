@@ -1,0 +1,19 @@
+id	api	route	source
+publicRecord	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["publicRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+privateRecord	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["privateRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+internalRecord	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["internalRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+directUser	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["directUser"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+internalDirect	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["internalDirect"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+sharedDirect	62.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["sharedDirect"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+publicRecord	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["publicRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+privateRecord	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["privateRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+internalRecord	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["internalRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+directUser	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["directUser"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+internalDirect	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["internalDirect"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+sharedDirect	67.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["sharedDirect"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+publicRecord	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["publicRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+privateRecord	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["privateRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+internalRecord	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["internalRecord"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+directUser	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["directUser"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+internalDirect	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["internalDirect"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}
+sharedDirect	68.0	Tooling runTestsSynchronous	{"tests": [{"className": "PrivateFileLinkProbe", "testMethods": ["sharedDirect"]}], "testLevel": "RunSpecifiedTests", "skipCodeCoverage": true}

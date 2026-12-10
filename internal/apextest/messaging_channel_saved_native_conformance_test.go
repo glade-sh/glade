@@ -26,7 +26,10 @@ func TestMessagingChannelSavedDMLNativeConformance(t *testing.T) {
 			}
 			writeFile(t, filepath.Join(root, "config", "project-scratch-def.json"), scratch)
 			wantByMethod := make(map[string]string)
-			for _, api := range []string{"62.0", "67.0", "68.0"} {
+			for _, api := range []string{
+				"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0",
+				"58.0", "59.0", "60.0", "61.0", "62.0", "67.0", "68.0",
+			} {
 				class := "GladeMessaging" + strings.TrimSuffix(api, ".0")
 				var methods strings.Builder
 				for _, row := range rows {
@@ -43,8 +46,8 @@ func TestMessagingChannelSavedDMLNativeConformance(t *testing.T) {
 				writeFile(t, path, "@IsTest private class "+class+" {\n"+methods.String()+"}\n")
 				writeFile(t, path+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
 			}
-			if len(wantByMethod) != 9 {
-				t.Fatalf("saved native rows = %d, want 9", len(wantByMethod))
+			if len(wantByMethod) != 45 {
+				t.Fatalf("saved native rows = %d, want 45", len(wantByMethod))
 			}
 			debug := make(map[string][]string)
 			run := Run(loadTestIndex(t, root), Options{NoDiskCache: true, Parallelism: 1,

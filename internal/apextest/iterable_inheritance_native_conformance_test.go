@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -53,10 +54,22 @@ func runInnerTypeNativeRoutes(t *testing.T, family, class string, routes []strin
 // objects merge into the single observation the org.tsv row records.
 func runInnerTypeNativeRoutesParts(t *testing.T, family, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), apiVersions ...string) {
 	t.Helper()
-	runInnerTypeNativeMatrix(t, (*testing.T).Run, family, class, multiPart, routes, compare, apiVersions...)
+	runInnerTypeNativeMatrix(t, (*testing.T).Run, family, class, multiPart, routes, compare, apiVersions, nil)
 }
 
-func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func(*testing.T)) bool, family, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), apiVersions ...string) {
+// Validate every captured API and route before selecting the replay set.
+func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func(*testing.T)) bool, family, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), apiVersions, replayAPIs []string) {
+	t.Helper()
+	runInnerTypeNativeMatrixReplay(t, runRow, family, family, class, multiPart, routes, compare, nil, apiVersions, replayAPIs)
+}
+
+func runInnerTypeNativeMatrixWithProject(t *testing.T, runRow func(*testing.T, string, func(*testing.T)) bool, family, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), configureProject func(*testing.T, string, string), apiVersions ...string) {
+	t.Helper()
+	runInnerTypeNativeMatrixReplay(t, runRow, family, family, class, multiPart, routes, compare, configureProject, apiVersions, nil)
+}
+
+// A nil replayAPIs replays every validated API.
+func runInnerTypeNativeMatrixReplay(t *testing.T, runRow func(*testing.T, string, func(*testing.T)) bool, family, captureFamily, class string, multiPart bool, routes []string, compare func(*testing.T, any, any), configureProject func(*testing.T, string, string), apiVersions, replayAPIs []string) {
 	t.Helper()
 	if compare == nil {
 		compare = func(t *testing.T, got, want any) {
@@ -69,7 +82,8 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 		apiVersions = []string{"62.0", "67.0", "68.0"}
 	}
 	dir := filepath.Join("testdata", "conformance", family)
-	f, err := os.Open(filepath.Join(dir, "org.tsv"))
+	oracle := filepath.Join("testdata", "conformance", captureFamily, "org.tsv")
+	f, err := os.Open(oracle)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -85,17 +99,18 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 		t.Fatal("incomplete native matrix")
 	}
 	seen := map[string]bool{}
-	for _, row := range rows[1:] {
+	for i, row := range rows[1:] {
 		api, route := row[0], row[1]
 		key := api + "/" + route
 		if seen[key] || !slices.Contains(apiVersions, api) || (route != "anonymous" && route != "isTest") {
 			t.Fatalf("invalid native cell %s", key)
 		}
 		seen[key] = true
-		if !slices.Contains(routes, route) {
+		if !slices.Contains(routes, route) || (replayAPIs != nil && !slices.Contains(replayAPIs, api)) {
 			continue
 		}
 		runRow(t, key, func(t *testing.T) {
+			t.Logf("NATIVE %s internal/apextest/%s:%d %s %s", family, oracle, i+2, route, api)
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
 			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
@@ -120,6 +135,9 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 			if err != nil {
 				t.Fatal(err)
 			}
+			if configureProject != nil {
+				configureProject(t, root, api)
+			}
 			// Families whose ORG-RUN.txt records `sf org assign permset` ran as an
 			// administrator holding those sets (case196 API 67 admin FLS).
 			replayRecordedPermissionSetAssignments(t, dir, root, "force-app/main/default/permissionsets")
@@ -128,6 +146,12 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 			if index.HasErrors() || analysis.HasErrors() {
 				t.Fatalf("native source compiled; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 			}
+			var want any
+			if err := json.Unmarshal([]byte(row[2]), &want); err != nil {
+				t.Fatalf("invalid native observation: %v", err)
+			}
+			wantFault, _ := want.(map[string]any)
+			faultType, _ := wantFault["exceptionType"].(string)
 			observed := ""
 			if route == "anonymous" {
 				source, err := os.ReadFile(filepath.Join(dir, "anonymous.apex"))
@@ -160,6 +184,14 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 						machine.RegisterPageReference(page)
 					}
 				})
+				if faultType != "" {
+					var fault *vm.RuntimeError
+					if !errors.As(err, &fault) {
+						t.Fatalf("native=%v; Glade error=%v", want, err)
+					}
+					compare(t, map[string]any{"exceptionType": userModeInaccessibleExceptionType(fault.Type), "message": fault.ExceptionMessage()}, want)
+					return
+				}
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -179,6 +211,14 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 				run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
 				if len(run.Suites) != 1 || len(run.Suites[0].Cases) < 1 || (!multiPart && len(run.Suites[0].Cases) != 1) {
 					t.Fatalf("expected one observation: %+v", run.Summary())
+				}
+				if faultType != "" {
+					result := run.Suites[0].Cases[0]
+					if result.Problem == nil {
+						t.Fatalf("native=%v; Glade has no exception", want)
+					}
+					compare(t, map[string]any{"exceptionType": userModeInaccessibleExceptionType(result.Problem.Type), "message": result.Problem.Message}, want)
+					return
 				}
 				merged := map[string]any{}
 				for _, result := range run.Suites[0].Cases {
@@ -206,8 +246,8 @@ func runInnerTypeNativeMatrix(t *testing.T, runRow func(*testing.T, string, func
 					observed = string(encoded)
 				}
 			}
-			var got, want any
-			if json.Unmarshal([]byte(observed), &got) != nil || json.Unmarshal([]byte(row[2]), &want) != nil {
+			var got any
+			if json.Unmarshal([]byte(observed), &got) != nil {
 				t.Fatalf("invalid observation: %q", observed)
 			}
 			compare(t, got, want)

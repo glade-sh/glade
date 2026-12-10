@@ -20,8 +20,16 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+func TestFieldCollisionLWCNative(t *testing.T) {
+	if os.Getenv("GLADE_LWC_BROWSER") == "" {
+		t.Skip("set GLADE_LWC_BROWSER=1 to run the browser replay")
+	}
+	repo, playwright := l08BrowserEnvironment(t)
+	replayCapturedFieldCollisionLWC(t, repo, playwright)
+}
+
 // replayCapturedFieldCollisionLWC is called by the gated L08 browser test.
-// It replays the owned LWC-to-Apex collision observations at LWC 59/Apex 62 and 67/67.
+// It replays the owned LWC-to-Apex collision observations.
 func replayCapturedFieldCollisionLWC(t *testing.T, repo, playwright string) {
 	t.Helper()
 	const fixture = "testdata/field_collision_lwc"
@@ -41,7 +49,7 @@ func replayCapturedFieldCollisionLWC(t *testing.T, repo, playwright string) {
 		return rows
 	}
 	rows, cases := readTSV("org.tsv"), readTSV("cases.tsv")
-	if len(rows) != 5 || len(cases) != 3 || strings.Join(rows[0], ",") != "id,lwc_api,apex_api,route,outcome" || strings.Join(cases[0], ",") != "id,lwc_api,apex_api,component,controller" {
+	if len(rows) != 39 || len(cases) != 3 || strings.Join(rows[0], ",") != "id,lwc_api,apex_api,route,outcome" || strings.Join(cases[0], ",") != "id,lwc_api,apex_api,component,controller" {
 		t.Fatal("incomplete native LWC capture matrix")
 	}
 	type browserCase struct {
@@ -51,6 +59,19 @@ func replayCapturedFieldCollisionLWC(t *testing.T, repo, playwright string) {
 	}
 	wanted := map[string]string{}
 	var browserCases []browserCase
+	casesByVersion := make(map[string]bool)
+	for _, row := range cases[1:] {
+		casesByVersion[row[1]+"/"+row[2]] = true
+	}
+	for _, row := range rows[1:] {
+		if row[0] == "field_collision" && row[3] == "lwc-browser" && !casesByVersion[row[1]+"/"+row[2]] {
+			if row[1] != row[2] {
+				t.Fatalf("additional native row must use matching caller and controller versions: %v", row)
+			}
+			version := strings.TrimSuffix(row[2], ".0")
+			cases = append(cases, []string{row[0], row[1], row[2], "collisionProbe" + version, "Parcel" + version})
+		}
+	}
 	for _, item := range cases[1:] {
 		if len(item) != 5 || item[0] != "field_collision" {
 			t.Fatalf("invalid case row: %v", item)
@@ -89,11 +110,20 @@ func replayCapturedFieldCollisionLWC(t *testing.T, repo, playwright string) {
 				if name == item[4] {
 					path = filepath.Join(fixture, "project/force-app/main/default/classes", name+".cls")
 				}
-				body, err := os.ReadFile(path)
+				source := path
+				if !casesByVersion[id] {
+					source = strings.Replace(source, strings.TrimSuffix(item[2], ".0")+".", "67.", 1)
+				}
+				body, err := os.ReadFile(source)
 				if err != nil {
 					t.Fatal(err)
 				}
-				l08WriteClass(t, root, name, string(body), item[2])
+				content := string(body)
+				if !casesByVersion[id] {
+					api := strings.TrimSuffix(item[2], ".0")
+					content = strings.NewReplacer("Parcel67", "Parcel"+api, "RejectCollision67", "RejectCollision"+api).Replace(content)
+				}
+				l08WriteClass(t, root, name, content, item[2])
 			}
 			p, err := project.Load(root)
 			if err != nil {
@@ -108,6 +138,25 @@ func replayCapturedFieldCollisionLWC(t *testing.T, repo, playwright string) {
 	root := t.TempDir()
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
+	}
+	for _, row := range cases[1:] {
+		if casesByVersion[row[1]+"/"+row[2]] {
+			continue
+		}
+		tmpl := filepath.Join(root, "force-app/main/default")
+		rename := strings.NewReplacer("Parcel67", row[4], "collisionProbe67", row[3], "<apiVersion>67.0", "<apiVersion>"+row[1])
+		for _, relative := range []string{
+			"classes/Parcel67.cls", "classes/Parcel67.cls-meta.xml",
+			"lwc/collisionProbe67/collisionProbe67.html",
+			"lwc/collisionProbe67/collisionProbe67.js",
+			"lwc/collisionProbe67/collisionProbe67.js-meta.xml",
+		} {
+			body, err := os.ReadFile(filepath.Join(tmpl, relative))
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeServerTestFile(t, filepath.Join(tmpl, rename.Replace(relative)), rename.Replace(string(body)))
+		}
 	}
 	p, err := project.Load(root)
 	if err != nil {

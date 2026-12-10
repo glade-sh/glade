@@ -1,4 +1,4 @@
-source_apis=62.0,67.0
+source_apis=57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,istest
 source_sha256:62.0:anonymous-after_false.apex=09a1b8ebc065d204565c668d83272bc90551ebc077140781a9e2d76c63454b9d
 source_sha256:62.0:anonymous-after_missing.apex=2f0169a914a7bd05ac81d3341b29a9301ed4de0d1cec27400096d972726b4d13
@@ -30,6 +30,10 @@ source_sha256:67.0:force-app/main/default/flows/BirchAfterTrue.flow-meta.xml=53e
 source_sha256:67.0:force-app/main/default/flows/BirchBeforeFalse.flow-meta.xml=3b42b7dc5ef338971d4d0ba77c771cc839a8992086aac078432af0432e89e35f
 source_sha256:67.0:force-app/main/default/flows/BirchBeforeTrue.flow-meta.xml=1c1bc1d0b2dfbf1b42ea1b1f24951675f34b9d0f493383756b8a50989d0497a8
 source_sha256:67.0:sfdx-project.json=2bc58206d0b9c401181c61264ca1a7084dff5c8afdec3c0d7edeea86a65d9484
-rows=26
+rows=156
 native_complete=true
 direct_entry_control_sha256=f946681483e905f72dc51a6eb8ad353c119628d2e013598b2189d617cd6659e1
+additional_capture_date=2026-12-06
+additional_capture_apis=57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+additional_capture_project=API 62 sources with Apex and Flow apiVersion and project sourceApiVersion set to the observed API
+additional_capture_transport=Metadata API 68.0 with the project manifest and Apex request APIs set to source_api

@@ -1,0 +1,16 @@
+Versions 50.0 through 68.0 are the saved source API versions. Metadata was
+submitted through API 68.0 on a fresh disposable scratch org. The capture
+used sf project deploy start --dry-run with RunSpecifiedTests. An intentional
+assertion transports the exact result, including caught exception type and
+message. Each test runs in its own transaction with SeeAllData disabled.
+G2FieldsCaller is always API 68.0 and invokes the versioned helper directly
+or the versioned before-insert trigger by inserting an Account. The trigger
+returns its observation through Account.Description. Trigger guards isolate
+the version under test in the batch. Replace __API__ in fixture names and
+bodies with the major version. The observation column contains JSON strings
+to preserve punctuation and newlines on a single physical TSV line.
+
+The Dev Hub reported the scratch request Deleted and no corresponding active scratch org after cleanup.
+
+TestG2FieldsNativeConformance records existing FIELDS behavior.
+The integration-base implementation at 481bd9787 passes these observations.

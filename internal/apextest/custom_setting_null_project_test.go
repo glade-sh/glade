@@ -9,7 +9,44 @@ import (
 
 // Native: testdata/conformance/csnpe_capture/org.tsv ASSERTIONS and CS_LIST_EXCEPTION.
 func TestCustomSettingNullFieldProjectRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	rows := readNativeTSV(t, "testdata/conformance/csnpe_capture/org.tsv")
+	baseline := make(map[string]string)
+	captures := make(map[string]map[string]string)
+	var apis []string
+	for _, row := range rows {
+		api, key := row["api"], row["route"]+"/"+row["case"]
+		if captures[api] == nil {
+			captures[api] = make(map[string]string)
+			apis = append(apis, api)
+		}
+		if _, exists := captures[api][key]; exists {
+			t.Fatalf("duplicate native row %s/%s", api, key)
+		}
+		captures[api][key] = row["result"]
+		if api == "67.0" {
+			baseline[key] = row["result"]
+		}
+	}
+	if len(baseline) != 22 || captures["62.0"] == nil {
+		t.Fatal("incomplete custom settings baseline")
+	}
+	for _, api := range apis {
+		cells := captures[api]
+		wantCount := len(baseline)
+		if api == "62.0" {
+			wantCount--
+		}
+		if len(cells) != wantCount {
+			t.Fatalf("incomplete native rows at %s: %d, want %d", api, len(cells), wantCount)
+		}
+		for key, want := range baseline {
+			if api == "62.0" && key == "metadata-deploy/PG_INVALID_ADAPTER" {
+				continue
+			}
+			if got := cells[key]; got != want {
+				t.Fatalf("native %s/%s = %q, baseline %q", api, key, got, want)
+			}
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))

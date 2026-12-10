@@ -1,0 +1,7 @@
+Salesforce Developer and Developer with ChangeDataCapture scratch orgs.
+The api column identifies the test class. helper_api identifies the saved class that issues the callout. request_api identifies the Tooling test request or Metadata API test validation.
+callAfterRollback uses the method and HTTP mock in assertion_payload_order_callout_test.go. The saved test reports the exception type and the three existing message predicates. A new clean Developer org repeated the same six source-version pairs before other fixture metadata was installed.
+W05 and W06 use platform_transaction_paths/project and its original CapturePlatformProbe helper. A two-method test calls the original emit method. Flow metadata retains its checked-in version. The test and trigger sidecars use the api column.
+W05 retains the rolled-back savepoint. W06 releases it before making the HTTP callout.
+Capture window UTC 2026-12-02T20:29:44+00:00 through 2026-12-02T20:40:54+00:00.
+Rows 22. SHA-256 68784f76caec3c47ac336dfede1acfc47d359500e2bb6a7aed02beac964919dd.

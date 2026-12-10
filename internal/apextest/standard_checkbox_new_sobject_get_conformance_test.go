@@ -10,7 +10,7 @@ import (
 // record is null natively (new, Schema newSObject, inserted caller, clone),
 // while dotted reads stay false.
 func TestStandardCheckboxNewSObjectGetAnonymousIsTestNamedVMNativeConformance(t *testing.T) {
-	runRuntimeShapeFixture(t, "testdata/conformance/standard_checkbox_new_sobject_get", "StdCheckboxProbe", "StdCheckboxProbeTest", 14, 0, nil)
+	runRuntimeShapeFixture(t, "testdata/conformance/standard_checkbox_new_sobject_get", "StdCheckboxProbe", "StdCheckboxProbeTest", 14, 0, nil, nativeAPIs50Through68()...)
 }
 
 // INT6 chunk 07, methodfixture-a5a66d6d100fb9cbb4b8c96d (StdCheckboxProbeTest.dot).
@@ -124,5 +124,32 @@ func TestHistoricalSchemaNewStandardCheckboxes(t *testing.T) {
 				t.Fatalf("native %s: %s; Glade %+v", row["exception_type"], row["message"], problem)
 			}
 		})
+	}
+}
+
+// Historical clone rows come from the saved StdCheckboxProbeTest.clone capture
+// in 5c5dde83, grid-retriage-int6/chunks/chunk-09.jsonl, lines 2909–2924.
+func TestStandardCheckboxUnsavedCloneNativeConformance(t *testing.T) {
+	const dir = "testdata/conformance/standard_checkbox_new_sobject_get"
+	classes := readVersionOracleClasses(t, dir+"/project/force-app/main/default/classes", "StdCheckboxProbe", "StdCheckboxProbeTest")
+	rows := readVersionOracleRows(t, dir+"/clone/org.tsv", 4)
+	if len(rows) != len(releaseGateAPIs()) {
+		t.Fatalf("expected one native clone observation per API, got %d", len(rows))
+	}
+	seen := make(map[string]bool)
+	for _, row := range rows {
+		api := row[1]
+		if seen[api] || row[0] != "clone" {
+			t.Fatalf("unexpected native observation %q", row)
+		}
+		seen[api] = true
+		t.Run(api, func(t *testing.T) {
+			requireVersionOracleSavedObservation(t, api, "StdCheckboxProbeTest.clone", row[3], classes)
+		})
+	}
+	for _, api := range releaseGateAPIs() {
+		if !seen[api] {
+			t.Fatalf("missing native clone observation for API %s", api)
+		}
 	}
 }

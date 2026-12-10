@@ -63,6 +63,11 @@ func (e *Engine) reductionOrderErrorIncludesLabel(original storage.Record) bool 
 	if e.flowFaultInTest() {
 		return false
 	}
+	// reduction_order_draft_suffix/org.tsv includes the label on native SOAP
+	// executeAnonymous at APIs 62 and 67.
+	if e.SOAPExecuteAnonymous && (e.ApexSourceVersion == "62.0" || e.ApexSourceVersion == "67.0") {
+		return true
+	}
 	if !e.anonymousApex50To68() {
 		return true
 	}

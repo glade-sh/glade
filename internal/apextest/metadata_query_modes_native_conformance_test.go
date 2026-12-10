@@ -14,6 +14,7 @@ import (
 )
 
 func TestMetadataQueryModesNativeConformance(t *testing.T) {
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	const evidence = "testdata/conformance/metadata_query_modes"
 	f, err := os.Open(filepath.Join(evidence, "org.tsv"))
 	if err != nil {
@@ -26,7 +27,7 @@ func TestMetadataQueryModesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 21 {
+	if len(rows) != 1+10*len(apis) {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	expected := map[string]string{}
@@ -40,7 +41,7 @@ func TestMetadataQueryModesNativeConformance(t *testing.T) {
 		}
 		expected[key] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			sourceRoot := "testdata/conformance/metadata_field_names/fixture"

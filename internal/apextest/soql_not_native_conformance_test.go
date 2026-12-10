@@ -6,6 +6,8 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -14,14 +16,18 @@ import (
 )
 
 func TestSOQLNotControlsNativeConformance(t *testing.T) {
-	runSOQLNotControlsNativeConformance(t, "org.tsv", "anonymous.apex", "NotQueryControlsTest")
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, strconv.Itoa(version)+".0")
+	}
+	runSOQLNotControlsNativeConformance(t, "org.tsv", "anonymous.apex", "NotQueryControlsTest", apis)
 }
 
 func TestSOQLNotEdgeControlsNativeConformance(t *testing.T) {
-	runSOQLNotControlsNativeConformance(t, "edge_org.tsv", "edge_anonymous.apex", "NotQueryEdgeControlsTest")
+	runSOQLNotControlsNativeConformance(t, "edge_org.tsv", "edge_anonymous.apex", "NotQueryEdgeControlsTest", []string{"62.0", "67.0"})
 }
 
-func runSOQLNotControlsNativeConformance(t *testing.T, table, anonymous, class string) {
+func runSOQLNotControlsNativeConformance(t *testing.T, table, anonymous, class string, apis []string) {
 	t.Helper()
 	const fixture = "testdata/conformance/soql_not_controls"
 	file, err := os.Open(filepath.Join(fixture, table))
@@ -35,12 +41,12 @@ func runSOQLNotControlsNativeConformance(t *testing.T, table, anonymous, class s
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 || strings.Join(rows[0], ",") != "source_api,route,observation" {
+	if len(rows) != 1+2*len(apis) || strings.Join(rows[0], ",") != "source_api,route,observation" {
 		t.Fatal("incomplete native matrix")
 	}
 	seen := make(map[string]bool)
 	for _, row := range rows[1:] {
-		if len(row) != 3 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") {
+		if len(row) != 3 || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "isTest") {
 			t.Fatalf("invalid native cell: %v", row)
 		}
 		key := row[0] + "/" + row[1]

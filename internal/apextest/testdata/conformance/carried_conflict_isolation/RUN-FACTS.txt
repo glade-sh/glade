@@ -1,0 +1,28 @@
+Salesforce native capture, 2026-12-06
+
+plain3 records a single non-namespaced Developer scratch org. This replay uses
+the phases and routes of the first plain org from the historical capture. The
+second plain org and the Communities-provisioned org require separate scratch
+org identities.
+
+APIs 50.0–61.0, 63.0–66.0 and 68.0 each have three repetitions per phase
+and route. The observer and test classes were copied from the retained fixture
+with API-specific class names. The deployed class versions were verified
+through the Tooling API. Execute Anonymous and synchronous Apex test requests
+used the API recorded in source_api. Metadata transport used API 67.0.
+
+Baseline used the retained project metadata with the scratch administrator
+bound to the synthetic email-service addresses. Redeploy repeated that
+deployment. Extra metadata added the six functions in variants/extra_emailservices.
+The settings phase then deployed variants/communities. Both window controls
+ran on that resulting org. Anonymous requests ran as the scratch administrator.
+The IsolateTest methods emitted capture JSON in assertion failures for both
+sharing modes and both user profiles. The window-control variants used the
+same debug and assertion transports for their respective anonymous and test
+routes.
+
+Profile LIMIT 1 returned System Administrator or Analytics Cloud Integration
+User across repetitions in 20 baseline route groups. Each observation retains
+its original repetition number. All other repeated fields agreed.
+
+The scratch org was deleted. Its Dev Hub reported ScratchOrgInfo.Status as Deleted.

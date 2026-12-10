@@ -1,0 +1,21 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02
+Observed outcomes: org.tsv
+
+Captured in a fresh Developer scratch org. Each saved test used the checked-in
+HeapPricingTest.cls with its class name suffixed by the API major and its class
+metadata pinned to that API. The running test returned its measurement in a
+deliberate System.AssertException. org.tsv preserves the full native message.
+
+The synchronous methods sample between individual allocations. probeCost
+overwrites three initialized Integers. spans keeps the source, alias, prefix
+and independent string live. scalarCosts measures a null, Integer, Long,
+Double, Decimal, Boolean and String. collectionCosts records the empty handle
+and inserted element for List, Set and Map. objectCosts warms both types
+before measuring an Apex instance with two fields and an Account.
+
+directDelivery and nestedDelivery capture the first sample in the same
+Queueable, with Test.stopTest() called directly or through a helper. Compare
+the difference within each API because the absolute org footprint varies.

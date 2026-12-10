@@ -51,3 +51,19 @@ func TestTestEnvironmentClockNormalizationAndPermissionRoutes(t *testing.T) {
 		t.Fatal("environment presence does not follow configured settings")
 	}
 }
+
+func TestEventSubscriberCatalogOrderPerTopic(t *testing.T) {
+	cfg, err := parseYAMLSubset("test:\n  eventSubscribers: [A__e/Flow, B__e/ApexTrigger, a__e/ApexTrigger, B__e/Flow]\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	pairs, err := cfg.Test.EventSubscriberPairs()
+	if err != nil || len(pairs) != 2 || !pairs["a__e"] || pairs["b__e"] {
+		t.Fatalf("unexpected per-topic delivery order %v, error %v", pairs, err)
+	}
+	for _, entries := range []string{"A__e/Flow", "A__e/Flow, A__e/Flow", "A__e/Other, A__e/ApexTrigger", "A__e/Flow, B__e/ApexTrigger"} {
+		if _, err := parseYAMLSubset("test:\n  eventSubscribers: [" + entries + "]\n"); err == nil || !strings.Contains(err.Error(), "test.eventSubscribers") {
+			t.Errorf("catalog %q produced %v", entries, err)
+		}
+	}
+}

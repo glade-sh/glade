@@ -1,0 +1,59 @@
+{
+  "drivers": {
+    "measure": "@IsTest private class @CLASS@Test {\n@IsTest static void q(){ Test.startTest();System.enqueueJob(new @CLASS@());Test.stopTest(); }\n}",
+    "measureDirect": "@IsTest private class @CLASS@Test {\n@IsTest static void q(){ Test.startTest();System.enqueueJob(new @CLASS@());Test.stopTest(); }\n@IsTest static void direct(){new @CLASS@().execute(null);}\n}",
+    "clear": "@IsTest private class @CLASS@Test {\n@IsTest static void run(){ Test.startTest();System.enqueueJob(new @CLASS@());Test.stopTest(); }\n}"
+  },
+  "cases": {
+    "alias": {
+      "class": "HeapMeasureQ@API@alias",
+      "driver": "measure",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx) {\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nInteger h1=Limits.getHeapSize();\nId second=first;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false, 'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "id": {
+      "class": "HeapMeasureQ@API@id",
+      "driver": "measure",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx) {\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nInteger h1=Limits.getHeapSize();\nId second=ctx.getJobId();\nInteger h2=Limits.getHeapSize();\nSystem.assert(false, 'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "nulls": {
+      "class": "HeapMeasureQ@API@nulls",
+      "driver": "measureDirect",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx) {\nInteger h0=Limits.getHeapSize();\nId first=null;\nInteger h1=Limits.getHeapSize();\nId second=null;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false, 'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "aliasCtx": {
+      "class": "HeapQClear@API@aliasCtx",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nQueueableContext alias=ctx; ctx=null;\nInteger h1=Limits.getHeapSize();\nalias=null;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "clearBoth": {
+      "class": "HeapQClear@API@clearBoth",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nctx=null;\nInteger h1=Limits.getHeapSize();\nfirst=null;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "holdContext": {
+      "class": "HeapQClear@API@holdContext",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nctx=ctx;\nInteger h1=Limits.getHeapSize();\nfirst=first;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "holdId": {
+      "class": "HeapQClear@API@holdId",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nctx=null;\nInteger h1=Limits.getHeapSize();\nfirst=first;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "onlyCtx": {
+      "class": "HeapQClear@API@onlyCtx",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=null;\nctx=null;\nInteger h1=Limits.getHeapSize();\nfirst=null;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "onlyId": {
+      "class": "HeapQClear@API@onlyId",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nfirst=null;\nInteger h1=Limits.getHeapSize();\nctx=ctx;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    },
+    "repeated": {
+      "class": "HeapQClear@API@repeated",
+      "driver": "clear",
+      "worker": "public class @CLASS@ implements Queueable {\npublic void execute(QueueableContext ctx){\nInteger h0=Limits.getHeapSize();\nId first=ctx.getJobId();\nId second=ctx.getJobId(); ctx=null;\nInteger h1=Limits.getHeapSize();\nfirst=null;\nInteger h2=Limits.getHeapSize();\nSystem.assert(false,'H|'+h0+'|'+h1+'|'+h2);\n}\n}"
+    }
+  }
+}

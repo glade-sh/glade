@@ -1,0 +1,16 @@
+{
+  "noop": "i=i;",
+  "whileSkip": "while(i<0){i++;}",
+  "whileOne": "while(i<1){i++;}",
+  "whileTwice": "while(i<0){} while(i<0){}",
+  "nested": "while(i<1){while(i<0){} i++;}",
+  "doWhile": "do{i++;}while(false);",
+  "forSkip": "for(;i<0;i++){}",
+  "forEach": "for(Integer n:new List<Integer>()){}",
+  "discard": "Limits.getHeapSize();",
+  "held": "Integer prior=Limits.getHeapSize();",
+  "helperNone": "HELPER.none();",
+  "helperLoop": "HELPER.loop();",
+  "helperTwice": "HELPER.loop(); HELPER.loop();",
+  "helperNested": "while(i<1){HELPER.loop(); i++;}"
+}

@@ -11,3 +11,7 @@ api	route	result
 66.0	dynamic-query	success
 67.0	static-query	accept
 67.0	dynamic-query	success
+68.0	static-query	accept
+68.0	dynamic-query	success
+60.0	static-query	reject
+60.0	dynamic-query	error

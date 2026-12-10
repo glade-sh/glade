@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -67,7 +68,21 @@ func runAccountContactRelationNativeRoutes(t *testing.T, projects []string, prob
 		return string(data)
 	}
 	rows := strings.Split(strings.TrimSpace(read(filepath.Join(fixture, "org.tsv"))), "\n")
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	if rows[0] != "api\troute\tprobe\tobservation" {
+		t.Fatal("unexpected native account relation header")
+	}
+	observations := make(map[[2]string][]string)
+	for _, row := range rows[1:] {
+		fields := strings.Split(row, "\t")
+		if len(fields) != 4 {
+			t.Fatalf("invalid native account relation row %q", row)
+		}
+		api, probe := fields[0], fields[2]
+		key := [2]string{api, probe}
+		observations[key] = append(observations[key], fields[3])
+	}
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		root := t.TempDir()
 		for _, project := range projects {
 			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, project))); err != nil {
@@ -91,13 +106,7 @@ func runAccountContactRelationNativeRoutes(t *testing.T, projects []string, prob
 				continue
 			}
 			t.Run(api+"/"+probe.name, func(t *testing.T) {
-				var want []string
-				for _, row := range rows[1:] {
-					fields := strings.Split(row, "\t")
-					if fields[0] == api && fields[2] == probe.name {
-						want = append(want, fields[3])
-					}
-				}
+				want := observations[[2]string{api, probe.name}]
 				if len(want) == 0 {
 					t.Fatal("missing native rows")
 				}

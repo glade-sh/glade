@@ -23,21 +23,16 @@ func TestOutboundResourceNullsNativeOrdering(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 3 {
-		t.Fatalf("native rows = %d, want 3", len(rows))
+	if len(rows) != 20 {
+		t.Fatalf("native rows = %d, want 20", len(rows))
 	}
-	var absent, native map[string]any
-	if err := json.Unmarshal([]byte(rows[1][1]), &absent); err != nil {
-		t.Fatal(err)
-	}
-	if absent["availability"] != "absent" {
-		t.Fatalf("API 62 availability = %v", absent)
-	}
-	if err := json.Unmarshal([]byte(rows[2][1]), &native); err != nil {
-		t.Fatal(err)
-	}
-	if native["savedNull"] != true || native["distinct"] != float64(2) {
-		t.Fatalf("invalid native shape: %v", native)
+	nativeByAPI := make(map[string]map[string]any, len(rows)-1)
+	for _, row := range rows[1:] {
+		var native map[string]any
+		if err := json.Unmarshal([]byte(row[1]), &native); err != nil {
+			t.Fatalf("API %s: %v", row[0], err)
+		}
+		nativeByAPI[row[0]] = native
 	}
 	const object, field = "OutboundEngmtContentRsrc", "ResourceReferenceRecordId"
 	org := storage.NewOrgState()
@@ -52,17 +47,35 @@ func TestOutboundResourceNullsNativeOrdering(t *testing.T) {
 		state.Records[id] = storage.Record{ID: id, Object: object, Fields: fields}
 	}
 	org.Objects[object] = state
-	for _, tail := range []string{"ASC", "DESC", "ASC NULLS FIRST", "ASC NULLS LAST", "DESC NULLS FIRST", "DESC NULLS LAST"} {
-		result, err := ParseAndExecute(org, "SELECT Marker__c FROM "+object+" ORDER BY "+field+" "+tail)
-		if err != nil {
-			t.Fatal(err)
-		}
-		var got strings.Builder
-		for _, rec := range result.Records {
-			got.WriteString(rec.Fields["Marker__c"].String)
-		}
-		if got.String() != native[tail] {
-			t.Errorf("%s: got %s native %v", tail, got.String(), native[tail])
-		}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			native, ok := nativeByAPI[api]
+			if !ok {
+				t.Fatal("missing native observation")
+			}
+			if major < 63 {
+				if native["availability"] != "absent" {
+					t.Fatalf("lookup availability = %v, want absent", native)
+				}
+				return
+			}
+			if native["savedNull"] != true || native["distinct"] != float64(2) {
+				t.Fatalf("invalid native shape: %v", native)
+			}
+			for _, tail := range []string{"ASC", "DESC", "ASC NULLS FIRST", "ASC NULLS LAST", "DESC NULLS FIRST", "DESC NULLS LAST"} {
+				result, err := ParseAndExecute(org, "SELECT Marker__c FROM "+object+" ORDER BY "+field+" "+tail)
+				if err != nil {
+					t.Fatal(err)
+				}
+				var got strings.Builder
+				for _, rec := range result.Records {
+					got.WriteString(rec.Fields["Marker__c"].String)
+				}
+				if got.String() != native[tail] {
+					t.Errorf("%s: got %s native %v", tail, got.String(), native[tail])
+				}
+			}
+		})
 	}
 }

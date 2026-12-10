@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Generate the VersionProbe<api> Package.Version probe classes (namespaced dev org)."""
+"""Generate the VersionProbe<api> Package.Version probe classes (API 62–67 namespaced dev org, API 50 unnamespaced)."""
 import os, sys
 OUT = sys.argv[1]
 DIRECT = "SELECT RecordId,HasReadAccess,HasEditAccess,HasDeleteAccess,HasTransferAccess,HasAllAccess,MaxAccessLevel FROM UserRecordAccess WHERE UserId=:uid AND RecordId=:rid"
 os.makedirs(OUT, exist_ok=True)
-for api in ('62.0', '63.0', '64.0', '65.0', '66.0', '67.0'):
+for api in ('50.0', '62.0', '63.0', '64.0', '65.0', '66.0', '67.0'):
     v = api[:2]
     body = f'''@IsTest private class VersionProbe{v} {{
  static Object d(Id uid, Id rid) {{ try {{ List<UserRecordAccess> q=[{DIRECT}]; if(q.isEmpty()) return null; List<Object> r=new List<Object>(); for(String f:new List<String>{{'HasReadAccess','HasEditAccess','HasDeleteAccess','HasTransferAccess','HasAllAccess','MaxAccessLevel'}}) r.add(q[0].get(f)); return r; }} catch(Exception e) {{ return 'error:'+e.getTypeName()+':'+e.getMessage(); }} }}

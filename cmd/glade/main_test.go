@@ -1,10 +1,16 @@
 package main
 
 import (
+	"bytes"
 	"context"
 	"errors"
+	"fmt"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
+	"path/filepath"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	"testing"
@@ -79,3 +85,113 @@ func checkDoctorOutsideProject(t *testing.T, dir string) {
 		}
 	}
 }
+
+func TestCLIHelperRedirection(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("helper fixtures use sh")
+	}
+	binary, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	t.Setenv("TERM", "dumb")
+	t.Setenv("HOME", root)
+	t.Setenv("SF_CONFIG_DIR", root)
+	t.Setenv("GLADE_UPDATE_ALLOW_SHELL", "1")
+	const secret = "helper-redirection-fixture"
+	t.Setenv("SF_SESSION_ID", secret)
+	t.Setenv("PATH", root+string(os.PathListSeparator)+os.Getenv("PATH"))
+	for _, name := range []string{"sf", "sh"} {
+		script := "#!/bin/sh\nprintf 'first %s\\n' \"$HELPER_VALUE\" >&2\nprintf 'second %s\\n' \"$HELPER_VALUE\"\nprintf 'third %s/log\\n' \"$HELPER_PREFIX\" >&2\n"
+		if err := os.WriteFile(filepath.Join(root, name), []byte(script), 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprintf(w, `{"access_token":%q}`, secret)
+	}))
+	defer srv.Close()
+	cfg := filepath.Join(root, ".glade", "orgs", "demo")
+	if err := os.MkdirAll(cfg, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(cfg, "org.json"), []byte(fmt.Sprintf(`{"alias":"demo","instanceUrl":%q}`, srv.URL)), 0600); err != nil {
+		t.Fatal(err)
+	}
+	for _, args := range [][]string{{"update"}, {"org", "auth", "demo", "--project", root}} {
+		var banner []byte
+		if args[0] == "update" {
+			banner, err = exec.CommandContext(t.Context(), binary, coldStartChildArg, "update", "--dry-run").Output()
+			if err != nil {
+				t.Fatal(err)
+			}
+		}
+		for _, tc := range []struct {
+			name, redirect string
+		}{
+			{"stdout file", `exec "$@" >output`},
+			{"stderr file", `exec "$@" 2>output`},
+			{"shared pipe", `exec "$@" 2>&1`},
+			{"independent terminal", `exec python3 -c "$PTY_RUN" /bin/sh -c 'exec "$@" >/dev/tty 2>"$(tty)"' redirect "$@"`},
+			{"shared file", `exec "$@" >output 2>&1`},
+			{"overlapping offsets", `exec "$@" >output 2>output`},
+			{"independent offsets", `exec 3>output; printf '%8192s' '' >&3; exec "$@" >output 2>&3`},
+		} {
+			t.Run(args[0]+"/"+tc.name, func(t *testing.T) {
+				if tc.name == "independent terminal" {
+					if _, err := exec.LookPath("python3"); err != nil {
+						t.Skip("pty fixture needs python3")
+					}
+				}
+				run := func(argv []string, env ...string) ([]byte, []byte) {
+					shell := append([]string{"-c", `: >output; ` + tc.redirect, "redirect"}, argv...)
+					cmd := exec.CommandContext(t.Context(), "/bin/sh", shell...)
+					cmd.Dir = t.TempDir()
+					cmd.Env = append(cmd.Environ(), env...)
+					cmd.Env = append(cmd.Env, "PTY_RUN="+ptyRun)
+					pipe, err := cmd.CombinedOutput()
+					if err != nil {
+						t.Fatal(err)
+					}
+					file, err := os.ReadFile(filepath.Join(cmd.Dir, "output"))
+					if err != nil {
+						t.Fatal(err)
+					}
+					return pipe, file
+				}
+				// Compare the surviving bytes and ordering with an already-masked helper.
+				ordinary := []string{"HELPER_VALUE=status", "HELPER_PREFIX=relative"}
+				for _, values := range []struct{ input, expected []string }{
+					{ordinary, ordinary},
+					{[]string{"HELPER_VALUE=" + secret, "HELPER_PREFIX=" + root}, []string{"HELPER_VALUE=[REDACTED]", "HELPER_PREFIX=~"}},
+				} {
+					gotPipe, gotFile := run(append([]string{binary, coldStartChildArg}, args...), values.input...)
+					oracle := []string{"/bin/sh", "-c", `printf '%s' "$1"; exec "$2"`, "helper", string(banner), filepath.Join(root, "sf")}
+					wantPipe, wantFile := run(oracle, values.expected...)
+					if !bytes.Equal(gotPipe, wantPipe) || !bytes.Equal(gotFile, wantFile) {
+						t.Fatal("redirected streams lost masking, file offsets, or write order")
+					}
+				}
+			})
+		}
+	}
+}
+
+// ptyRun runs argv on a fresh pty and exits with its status. It replaces
+// pty.spawn, which never returns on macOS system Python 3.9 when stdin is
+// already at EOF because its select loop keeps polling the closed stdin.
+const ptyRun = `import os, pty, sys
+pid, fd = pty.fork()
+if pid == 0:
+    os.execvp(sys.argv[1], sys.argv[1:])
+while True:
+    try:
+        data = os.read(fd, 65536)
+    except OSError:
+        break
+    if not data:
+        break
+    os.write(1, data)
+sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))
+`

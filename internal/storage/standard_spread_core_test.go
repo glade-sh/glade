@@ -26,8 +26,8 @@ var spreadCoreScanPackages = []string{
 }
 
 // spreadCoreComparisonOnly names catalog objects whose literals only compare
-// a name that is already resolved (DML rule dispatch, version gates); no code
-// reads org.Objects by these literals. Installing them up front would
+// an already resolved name or check a feature; no code reads org.Objects
+// by these literals. Installing them up front would
 // advertise them in GET /sobjects where the native inventories omit them:
 // OutboundEngmtContentRsrc in Developer P0 at API 62.0, AssignedResource and
 // WorkType in Enterprise P11 at API 67.0, and PrivacyRTBFRequest in P11
@@ -37,16 +37,22 @@ var spreadCoreScanPackages = []string{
 // PendingServiceRoutingInteractionInfo is compared only to omit its edge
 // from the captured P0 and PU Scorecard REST describes. These objects are
 // installed on first use like the rest of the catalog.
+// ProcessExceptionEvent is an unnamed custom-parent describe edge. It
+// is reported only when the event is already loaded and available.
 var spreadCoreComparisonOnly = map[string]bool{
 	"AIInsightValue":                       true,
 	"AIRecordInsight":                      true,
 	"AssignedResource":                     true,
+	"Division":                             true, // Feature toggle for describe visibility.
 	"FlowExecutionErrorEvent":              true,
 	"FlowRecordRelation":                   true,
+	"LoginEvent":                           true, // Publish diagnostics for an already resolved argument.
 	"OutgoingEmailRelation":                true, // Database.query checks the name for the RelationId = null exception.
 	"OutboundEngmtContentRsrc":             true,
 	"PendingServiceRoutingInteractionInfo": true,
 	"PrivacyRTBFRequest":                   true,
+	"ProcessExceptionEvent":                true,
+	"Promotion":                            true, // Availability and permission checks for an already resolved object.
 	"ScorecardAssociation":                 true,
 	"ScorecardMetric":                      true,
 	"ScorecardShare":                       true,
@@ -57,6 +63,8 @@ var spreadCoreComparisonOnly = map[string]bool{
 // resolved object. They belong in the dependency inventory, but preloading
 // them would add objects to REST discovery.
 var spreadCoreDeferred = map[string]bool{
+	"ConsumptionScheduleShare": true, // Field provenance and RowCause describe use the resolved definition.
+
 	// SOSL labels, change-event labels and search ordering.
 	"AccountContactRole":               true,
 	"ContactFeed":                      true,
@@ -70,13 +78,16 @@ var spreadCoreDeferred = map[string]bool{
 	"ProductEntitlementTemplate":       true,
 	"ProductServiceCampaignItemStatus": true,
 	"ProductServiceCampaignStatus":     true,
+	"feedSignal":                       true, // A reference-only ContextRecordId target, resolved on demand.
 	"WorkAccess":                       true,
 
 	"AssessmentTask":         true, // DML dispatch.
 	"AssetAttribute":         true, // DML dispatch and change-event label.
 	"AttributePicklistValue": true, // Commerce rule and change-event label.
 	"OrderDeliveryMethod":    true, // Cart feature availability.
+	"ServiceReportLayout":    true, // Initialized by the plain Developer Apex test org.
 	"SignatureTask":          true, // TaskType picklist value.
+	"SiteDetail":             true, // The read view derives rows for deployed Sites.
 	"TabDefinition":          true, // The runAs query builds a private view.
 }
 

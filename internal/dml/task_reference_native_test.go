@@ -20,7 +20,7 @@ func TestTaskReferenceNativeDirectEngine(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 {
+	if err != nil || len(rows) != 1+2*19 {
 		t.Fatalf("native rows: %v; count=%d", err, len(rows))
 	}
 	for _, row := range rows[1:] {

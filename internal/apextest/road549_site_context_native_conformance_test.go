@@ -25,8 +25,8 @@ func TestSiteContextRoutesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 25 {
-		t.Fatalf("native rows = %d, want 24", len(rows)-1)
+	if len(rows) != 229 {
+		t.Fatalf("native rows = %d, want 228", len(rows)-1)
 	}
 	observations := map[string]string{}
 	for _, row := range rows[1:] {
@@ -37,7 +37,7 @@ func TestSiteContextRoutesNativeConformance(t *testing.T) {
 		observations[key] = row[4]
 	}
 	for _, state := range []string{"absent", "present"} {
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range nativeAPIs50Through68() {
 			t.Run(state+"/"+api, func(t *testing.T) {
 				root := t.TempDir()
 				count := 0

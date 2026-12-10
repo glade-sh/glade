@@ -5,12 +5,17 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/typesys"
 	"github.com/glade-sh/glade/internal/visualforce"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // Rows of testdata/vf_component_ids: whether the org's compile accepts a page
@@ -208,6 +213,41 @@ func TestPageNamesNativeNamespacedRows(t *testing.T) {
 			if !slices.Equal(names, want) {
 				t.Fatalf("registered pages = %v, want %v; rejected %+v", names, want, rejected)
 			}
+			t.Run("outputFieldIDs", func(t *testing.T) {
+				// Native getContent used an unextended standard controller.
+				for _, c := range cases {
+					if c.name == "NsStdOutputField" || c.name == "NsStdOutputRel" {
+						write(base+"pages/CedarNP"+c.name+".page", `<apex:page standardController="Account"><div>`+c.markup+`</div></apex:page>`)
+					}
+				}
+				sch, err := schema.LoadProject(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				org := apextest.OrgFromIndex(typesys.Build(p, sch))
+				machine := vm.New(nil)
+				machine.SetOrg(&org)
+				visualforce.SetVMRenderEnvironment(machine, p)
+				t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
+				clientID := regexp.MustCompile(`\sid="([^"]+)"`)
+				for _, name := range []string{"NsStdOutputField", "NsStdOutputRel"} {
+					row := rows[name]
+					if row[0] != "ids" {
+						t.Fatalf("missing client ID observation for %s", name)
+					}
+					blob, err := visualforce.RenderPageURL(machine, "/apex/CedarNP"+name, false)
+					if err != nil {
+						t.Fatalf("%s getContent: %v", name, err)
+					}
+					var ids []string
+					for _, match := range clientID.FindAllStringSubmatch(blob.Fields["value"].Text, -1) {
+						ids = append(ids, match[1])
+					}
+					if got := strings.Join(ids, "|"); got != row[1] {
+						t.Errorf("%s: rendered IDs %q, native %q", name, got, row[1])
+					}
+				}
+			})
 		})
 	}
 }

@@ -2,7 +2,9 @@ package apextest
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
@@ -62,7 +64,8 @@ func TestAPI68RelationshipProjectCompileGate(t *testing.T) {
 // Anonymous accessor and dynamic root query observations are in
 // platform_relationships/api68_access/org.tsv:2-7.
 func TestAPI68RelationshipAccessorAndRootRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
@@ -117,4 +120,63 @@ func TestAPI68RelationshipCompileGateUsesClassSourceVersion(t *testing.T) {
 			t.Errorf("%s dependency=%t, want %t", filepath.Base(path), got, want)
 		}
 	}
+}
+
+func TestAPI68RelationshipAnonymousBoundary(t *testing.T) {
+	fixture := "testdata/conformance/platform_relationships"
+	rows, err := os.ReadFile(filepath.Join(fixture, "api68_boundary", "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, row := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
+		api, route, want, err := parseRelationshipBoundaryRow(row)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Run(api+"/"+route, func(t *testing.T) {
+			source, err := os.ReadFile(filepath.Join(fixture, "api68-"+route+".apex"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			index := typesys.Index{Project: typesys.ProjectInfo{SourceAPIVersion: api}}
+			analysis := sema.AnalyzeAnonymous(index, string(source), api)
+			if want == "compile-reject" {
+				if !analysis.HasErrors() || !strings.Contains(fmt.Sprint(analysis.Diagnostics), "ContactPointOttSvcs") {
+					t.Fatalf("expected relationship compilation error, got %v", analysis.Diagnostics)
+				}
+				return
+			}
+			if analysis.HasErrors() {
+				t.Fatalf("unexpected compilation error: %v", analysis.Diagnostics)
+			}
+			org := orgFromIndex(index)
+			org.APIVersion = api
+			storage.EnsureStandardObject(&org, "Account")
+			program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org}).execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, line := range result.Debug {
+				if value, ok := strings.CutPrefix(line, "API68REL|"); ok {
+					if got := strings.TrimPrefix(value, "reject|"); got != want {
+						t.Fatalf("got %q, want %q", got, want)
+					}
+					return
+				}
+			}
+			t.Fatalf("missing relationship observation: %v", result.Debug)
+		})
+	}
+}
+
+func parseRelationshipBoundaryRow(row string) (api, route, outcome string, err error) {
+	fields := strings.Split(row, "\t")
+	if len(fields) != 3 {
+		return "", "", "", fmt.Errorf("malformed relationship boundary row %q", row)
+	}
+	return fields[0], strings.TrimPrefix(fields[1], "anonymous-"), fields[2], nil
 }

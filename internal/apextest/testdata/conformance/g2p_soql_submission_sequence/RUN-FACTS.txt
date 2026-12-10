@@ -1,0 +1,31 @@
+2026-12-03 UTC. The same Developer scratch org and committed synthetic REST
+seed as ../g2p_soql_population_control. Committed counts before and after
+the panel were 213 Accounts and 211 Contacts. The source is unchanged from
+../soql_filter_order/project/force-app/main/default/classes/OrderFilterPrefixWindow.cls
+and OrderFilterPrefixWindowTest.cls in the same directory.
+
+Deploy both classes at 62.0. Run the four commands below, each targeting the
+same scratch alias. Repeat the deployment and all four submissions at 67.0.
+The --api-version argument on the anonymous command matches the deployment.
+
+sf apex run test --synchronous --class-names OrderFilterPrefixWindowTest
+sf apex run test --synchronous --tests OrderFilterPrefixWindowTest.capture
+sf apex run --api-version <api> --file ../soql_filter_order/apex/prefix_windows.apex
+sf apex run test --synchronous --tests OrderFilterPrefixWindowTest.capture
+
+The saved test returns the 30 observations in an OUT assertion. The original
+anonymous body calls the same class, logs OUT and rolls back to its savepoint.
+Decode XML character references in the CLI's SOAP debug log. The four runs
+retain both explicit orders and the full and LIMIT 5 windows. Earlier API 62
+anonymous log-decoding attempts also ran the original rollback-only body.
+
+At both APIs, all three saved launches returned the same 30 observations.
+Submitted by class, by method or immediately after the anonymous call, a
+three-character Account prefix followed its explicit Id control in both
+windows. The 30 saved observations agree with ../g2p_soql_order_repeat at
+each API. Historical ../soql_filter_order/org.tsv:1112 and :1115 instead
+followed field order at 62.0, as did :1172 and :1175 at 67.0.
+
+The anonymous call returned explicit field order for one-, two- and
+three-character Account prefixes in both windows. The saved test sees its
+own inserted rows. The anonymous transaction can query the committed rows.

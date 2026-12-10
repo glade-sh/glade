@@ -80,3 +80,42 @@ func TestFlowLegacyLookupFieldNativeConformance(t *testing.T) {
 		}
 	}
 }
+
+// Imported schemas may spell the same lookup differently in the field
+// definition and in an existing record. L01 and L02 require a single
+// observable value after assigning either a missed or a matched lookup.
+func TestFlowAssignmentReplacesImportedLookupAliases(t *testing.T) {
+	org := testOrg()
+	engine := NewEngine(&org)
+	def := storage.ObjectDefinition{APIName: "Contact", Fields: map[string]storage.Field{
+		"accountid": {APIName: "accountid", Type: storage.FieldReference, ReferenceTo: []string{"Account"}},
+	}}
+	oldID := storage.ID("001000000000001")
+	newID := storage.ID("001000000000002")
+	for _, matched := range []bool{false, true} {
+		name := "miss"
+		target := storage.Record{Object: "Account"}
+		if matched {
+			name = "match"
+			target.ID = newID
+		}
+		t.Run(name, func(t *testing.T) {
+			record := storage.Record{Object: "Contact", Fields: map[string]storage.Value{
+				"AccountId": storage.IDValue(oldID), "accountid": storage.IDValue(oldID),
+			}, ExplicitNulls: map[string]bool{"ACCOUNTID": true}}
+			frame := newFlowFrame()
+			frame.lookupOutputs["fetched"] = flowLookupOutput{record: target, definition: org.Objects["Account"].Definition}
+			assignment := storage.WorkflowFieldUpdate{Field: "AccountId", SourceField: "Fetched.Id"}
+			if _, err := engine.applyFlowFieldUpdate("SetLookup", "Contact", &record, def, assignment, frame); err != nil {
+				t.Fatal(err)
+			}
+			value, populated := record.GetField("AccountId")
+			if populated != matched || matched && idFromStorageValue(value) != newID {
+				t.Errorf("assigned lookup = %v, populated = %t", value, populated)
+			}
+			if _, stale := record.Fields["AccountId"]; stale || record.ExplicitNulls["ACCOUNTID"] || record.ExplicitNulls["accountid"] == matched {
+				t.Errorf("inconsistent lookup aliases: fields=%v nulls=%v", record.Fields, record.ExplicitNulls)
+			}
+		})
+	}
+}

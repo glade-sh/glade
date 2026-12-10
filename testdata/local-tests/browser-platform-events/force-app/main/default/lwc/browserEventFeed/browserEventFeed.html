@@ -1,0 +1,20 @@
+<template>
+    <label>Message <input type="text" value={message} oninput={changeMessage}></label>
+    <button type="button" onclick={start} disabled={subscribed}>Subscribe</button>
+    <button type="button" onclick={stop} disabled={unsubscribed}>Unsubscribe</button>
+    <button type="button" onclick={commit}>Commit</button>
+    <button type="button" onclick={rollback}>Rollback</button>
+    <button type="button" onclick={fail}>Fail</button>
+    <button type="button" onclick={failJob}>Fail queued job</button>
+    <p role="status">{status}</p>
+    <ul aria-label="Committed events">
+        <template for:each={committed} for:item="event">
+            <li key={event.id} data-replay-id={event.id}>{event.message}</li>
+        </template>
+    </ul>
+    <ul aria-label="Immediate events">
+        <template for:each={immediate} for:item="event">
+            <li key={event.id} data-replay-id={event.id}>{event.message}</li>
+        </template>
+    </ul>
+</template>

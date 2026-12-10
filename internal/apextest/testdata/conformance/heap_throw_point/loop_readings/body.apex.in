@@ -1,0 +1,6 @@
+Integer i=0;
+Integer h0=Limits.getHeapSize();
+@OP@
+Integer h1=Limits.getHeapSize();
+Integer h2=Limits.getHeapSize();
+System.assert(false, 'H|'+h0+'|'+h1+'|'+h2);

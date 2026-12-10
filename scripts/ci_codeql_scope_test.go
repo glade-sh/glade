@@ -40,7 +40,6 @@ func TestCICodeQLMainPushScope(t *testing.T) {
 		{"docs", "README.md\x00docs/guide.md\x00", "false"},
 		{"embedded playground asset", "internal/playground/static/assets/help.md\x00", "true"},
 		{"embedded database manager asset", "internal/dbmanager/web/help.md\x00", "true"},
-		{"deleted embedded notice", "internal/dataweave/THIRD-PARTY-NOTICES.md\x00", "true"},
 		{"source and docs", "internal/vm/source.go\x00README.md\x00", "true"},
 		{"unavailable base", "", "true"},
 	} {

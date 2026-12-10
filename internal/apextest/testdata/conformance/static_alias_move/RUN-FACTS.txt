@@ -1,0 +1,8 @@
+capture: 2026-12-07
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0
+routes: anonymous istest
+cases per API: 8
+org: shared Developer scratch org without a namespace
+metadata: per-API copies of existing synthetic Apex classes with API versions verified through Tooling API
+anonymous: versioned Tooling API
+istest: existing named methods on the deployed per-API classes

@@ -64,8 +64,15 @@ func TestR6FlowWarmProjectConformance(t *testing.T) {
 		}
 		row := row
 		t.Run("expiry/"+row[0]+"/"+row[2], func(t *testing.T) {
-			root := t.TempDir()
-			copyDiskRuntimeScopeProject(t, filepath.Join(fixture, "api"+strings.TrimSuffix(row[0], ".0")), root)
+			root := r6ExpiryVersionedProject(t, fixture, row[0])
+			if r6ExpiryDeployRejected(t, root, row[3]) {
+				index := loadTestIndex(t, root)
+				run := Run(index, Options{SelectedClasses: []string{"R6ExpiryTest"}, SelectedMethod: row[2], NoDiskCache: true, Parallelism: 1})
+				if got := firstRunProblem(run); !strings.Contains(got, strings.TrimPrefix(row[3], "DeployError: ")) {
+					t.Fatalf("cold run did not report the deploy rejection: %q", got)
+				}
+				return
+			}
 			index := loadTestIndex(t, root)
 			InvalidateRuntimeCaches()
 			for _, phase := range []string{"cold", "warm"} {

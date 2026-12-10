@@ -41,7 +41,7 @@ func ServeContext(ctx context.Context, r io.Reader, w io.Writer, handler *Handle
 	s := &server{
 		h:        handler,
 		output:   startMessageWriter(outputCtx, w),
-		inflight: make(map[string]context.CancelFunc),
+		inflight: make(map[string]*activeRequest),
 		pending:  make(map[DocumentURI]*diagJob),
 	}
 	s.ctx, s.cancel = context.WithCancel(ctx)
@@ -117,6 +117,13 @@ type diagJob struct {
 	timer *time.Timer
 }
 
+const maxActiveRequests = 64
+const errorCodeServerBusy = -32000
+
+type activeRequest struct {
+	cancel context.CancelFunc
+}
+
 type server struct {
 	h               *Handler
 	output          *messageWriter
@@ -126,8 +133,9 @@ type server struct {
 
 	reqWG sync.WaitGroup
 	mu    sync.Mutex // guards inflight and pending
-	// inflight maps a request ID's JSON text to its cancel function.
-	inflight map[string]context.CancelFunc
+	// inflight maps a request ID's JSON text to the request it can cancel.
+	inflight       map[string]*activeRequest
+	activeRequests int
 
 	// Diagnostics and refreshes can enqueue each other while draining.
 	backgroundWG sync.WaitGroup
@@ -312,26 +320,40 @@ func (s *server) dispatch(data []byte) bool {
 		s.writeControl(s.h.HandleRequest(req))
 		return false
 	}
-	ctx, cancel := context.WithCancel(s.ctx)
 	key := string(req.ID)
 	s.mu.Lock()
-	s.inflight[key] = cancel
+	if s.activeRequests == maxActiveRequests {
+		s.mu.Unlock()
+		s.writeControl(Response{ID: req.ID, Error: &ResponseError{Code: errorCodeServerBusy, Message: "server busy"}})
+		return false
+	}
+	s.activeRequests++
+	ctx, cancel := context.WithCancel(s.ctx)
+	request := &activeRequest{cancel: cancel}
+	s.inflight[key] = request
 	s.mu.Unlock()
 	s.reqWG.Add(1)
 	go func() {
-		defer s.reqWG.Done()
-		defer func() {
-			s.mu.Lock()
-			delete(s.inflight, key)
-			s.mu.Unlock()
-			cancel()
-		}()
-		result, rpcErr := s.h.handleContext(ctx, req.Method, req.Params)
+		var indexedWork sync.WaitGroup
+		result, rpcErr := s.h.handleContext(ctx, req.Method, req.Params, &indexedWork)
 		if rpcErr == nil && ctx.Err() != nil {
 			rpcErr = indexError(ctx.Err())
 			result = nil
 		}
 		s.output.write(s.ctx, Response{JSONRPC: jsonRPCVersion, ID: req.ID, Result: result, Error: rpcErr})
+		cancel()
+		s.mu.Lock()
+		if s.inflight[key] == request {
+			delete(s.inflight, key)
+		}
+		s.mu.Unlock()
+		// Shutdown waits for replies. Admission also accounts for indexed
+		// work that is still running after a cancellation reply.
+		s.reqWG.Done()
+		indexedWork.Wait()
+		s.mu.Lock()
+		s.activeRequests--
+		s.mu.Unlock()
 	}()
 	return false
 }
@@ -346,10 +368,10 @@ func (s *server) notification(req Request) {
 			return
 		}
 		s.mu.Lock()
-		cancel := s.inflight[string(p.ID)]
+		request := s.inflight[string(p.ID)]
 		s.mu.Unlock()
-		if cancel != nil {
-			cancel()
+		if request != nil {
+			request.cancel()
 		}
 	case "textDocument/didOpen":
 		var p DidOpenTextDocumentParams
@@ -396,7 +418,7 @@ func (s *server) notification(req Request) {
 		s.schedule(p.TextDocument.URI, 0)
 		s.enqueueOverlay()
 	default:
-		_, _ = s.h.handleContext(s.ctx, req.Method, req.Params)
+		_, _ = s.h.handleContext(s.ctx, req.Method, req.Params, nil)
 	}
 }
 

@@ -1,0 +1,27 @@
+api	route	launch	class	method	payload	initialize	outcome	message	stack_trace
+67.0	isTest	class	H060EOne67	n00	52322473	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c00	52322473	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n01	52322474	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c01	52322474	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n02	52322475	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c02	52322475	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n03	52322476	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c03	52322476	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n04	52322477	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c04	52322477	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n05	52322478	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c05	52322478	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n06	52322479	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c06	52322479	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n07	52322480	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c07	52322480	true	Pass		<null>
+67.0	isTest	class	H060EOne67	n08	52322481	false	Pass		<null>
+67.0	isTest	class	H060EOne67	c08	52322481	true	Pass		<null>
+67.0	isTest	method	H060EOne67	n00	52322473	false	Pass		<null>
+67.0	isTest	method	H060EOne67	c02	52322475	true	Pass		<null>
+67.0	isTest	method	H060EOne67	c06	52322479	true	Pass		<null>
+67.0	isTest	method	H060EOne67	n08	52322481	false	Pass		<null>
+67.0	isTest	class	H060ESample67	n00	0	false	Fail	System.AssertException: Assertion Failed: H060S|209|100471|100479	Class.H060ESample67.exercise: line 16, column 1 | Class.H060ESample67.n00: line 18, column 1
+67.0	isTest	class	H060ESample67	c00	0	true	Fail	System.AssertException: Assertion Failed: H060S|209|100471|100480	Class.H060ESample67.exercise: line 16, column 1 | Class.H060ESample67.c00: line 19, column 1
+67.0	isTest	class	H060ESample67	n01	100000	false	Fail	System.AssertException: Assertion Failed: H060S|209|200476|200484	Class.H060ESample67.exercise: line 16, column 1 | Class.H060ESample67.n01: line 20, column 1
+67.0	isTest	class	H060ESample67	c01	100000	true	Fail	System.AssertException: Assertion Failed: H060S|209|200476|200485	Class.H060ESample67.exercise: line 16, column 1 | Class.H060ESample67.c01: line 21, column 1

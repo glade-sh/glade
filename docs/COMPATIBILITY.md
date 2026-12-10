@@ -14,9 +14,15 @@ with one of these statuses:
 Silent wrong behavior is a release blocker for any feature marked `supported`.
 Unsupported behavior should fail loudly and predictably.
 
-The supported window is Apex 62.0-68.0, LWC and Visualforce 59.0-67.0.
-Apex source API below 62.0 is unsupported. DataWeave and Slack are excluded and
-unsupported. ConnectApi types are passive shapes without the hosted services. See [release policy](RELEASE_POLICY.md#salesforce-api-versions)
+The supported window is Apex 62.0–68.0 and LWC and Visualforce 59.0–67.0.
+Individual feature rows identify their evidence and version boundaries.
+Glade supports DataWeave script execution with an opt-in local engine,
+[Apex Slack SDK testing and preview](https://glade.sh/guide/local-api-server#preview-an-apex-slack-app),
+and ConnectApi workflows for record feeds, Apex test registrations, and
+[project-configured service responses](ENTERPRISE_WORKFLOWS.md#connectapi-fixtures-in-local-browser-preview).
+The release policy lists the tested methods and script formats. Live Salesforce
+and Slack services still need an integration environment.
+See the [release policy](RELEASE_POLICY.md#salesforce-api-versions)
 for the separate endpoint and Execute Anonymous version contracts, and
 the [known limitations](https://glade.sh/guide/known-limitations).
 
@@ -103,6 +109,8 @@ The local behaviors below include features beyond those older inventories.
 | Local API server | supported | `glade server` starts the local Salesforce-shaped REST baseline with data version/root discovery, SObject CRUD, normal REST JSON payload decoding, explicit null updates, query/queryAll REST-shaped record attributes, describe/recent, limits and record counts, OAuth userinfo/id stubs with local user selection, Tooling `executeAnonymous` GET/POST success and failure shapes with `--limit-mode`, supported local-object Tooling queries, local source-backed Tooling metadata reads for Apex/source and metadata component rows, virtual Tooling schema metadata queries for EntityDefinition/EntityParticle/FieldDefinition/RelationshipDomain, Composite sObject insert with `referenceId`, partial success, and all-or-none rollback, Composite Batch, Tree, and Composite Graph local requests over supported subrequests, Bulk API v2 simple query job create/status/whole-result CSV, layout/default-value metadata, metadata job status, optional SQLite persistence through `--db`, Glade fixture/scoped reset endpoints, and Salesforce-shaped error arrays. Full auth, live org-only Tooling objects, live metadata deploy/retrieve, broader Bulk API locator paging, and broader hosted REST namespaces remain explicit unsupported boundaries. |
 | Visualforce dev rendering | preview feature | `glade dev vf` serves useful local `/apex/<PageName>` preview routes from SFDX pages and components, hot-reloads `.page`, `.component`, Apex, Aura, LWC, and static resource changes, renders common standard components, custom components, controller actions, page messages, expression/form binding, signed view state with CSRF checks, transient field omission, static resources, uploads, remoting envelopes, Lightning Out/LWC hosts with dependency diagnostics, AJAX refresh paths, local diagnostics overlays, local support JSON, and local PDF fallback output. Salesforce-hosted chrome, every component edge, exact lifecycle timing, Apex `PageReference.getContent*` parity, and byte-for-byte PDF output remain explicit unsupported boundaries. |
 | LWC local shell | preview feature | `glade dev lwc` serves the Workbench Console at `/` and `/lwc` with Component Lab and Page Workbench, plus a draft page builder at `/lwc/builder`. It covers generated component, URL-addressable, record/app/home/tab/action/utility/Flow/community, and Visualforce Lightning Out routes; named context presets; optional SQLite data; local Apex; selected LDS/UI API; bounded managed-content reads; navigation; messages; Flow and EMP in-page events; console/utility local models; practical base-component renderers; and packaged SLDS assets. Local browser rows are `supported-local`. Hosted Lightning chrome, permissions, full UI API parity, Experience Builder mutations, learning-platform APIs, exact base-component behavior, Flow Builder behavior, live EMP streaming, exact hosted console APIs, and broader live Salesforce parity remain explicit preview boundaries. |
+
+Direct local clients can submit `anonymousBody` in a JSON POST to Tooling `executeAnonymous`. Salesforce CLI sessions receive HTTP 405 with `Allow: HEAD,GET` for that request at APIs 67 and 68. At APIs 62–68, a bodyless POST carrying `anonymousBody` in the query string receives the same response.
 
 The local API server allows up to 16 concurrent requests with bodies and stages
 bodies in temporary files before acquiring the org lock. Individual routes retain

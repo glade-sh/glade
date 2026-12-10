@@ -10,7 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// NATIVE lead_read_anonymous_update/org.tsv:2-3 anonymous APIs 62.0 and 67.0.
+// NATIVE lead_read_anonymous_update/org.tsv, anonymous APIs 50.0 through 68.0.
 func TestLeadReadAnonymousUpdateNativeConformance(t *testing.T) {
 	base := "../apextest/testdata/conformance/lead_read_anonymous_update"
 	f, err := os.Open(filepath.Join(base, "org.tsv"))
@@ -106,7 +106,7 @@ func TestLeadReadAnonymousUpdateNativeConformance(t *testing.T) {
 				want := row[5]
 				if tc.name != "native" {
 					want = "update=ok"
-					if row[1] == "67.0" {
+					if row[1] == "67.0" || row[1] == "68.0" {
 						want = "update=System.SecurityException"
 					}
 				}

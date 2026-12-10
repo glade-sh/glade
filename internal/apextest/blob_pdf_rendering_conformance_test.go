@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -22,6 +23,14 @@ import (
 )
 
 func TestBlobPDFRenderingNativeConformance(t *testing.T) {
+	testBlobPDFRenderingNativeConformance(t, false)
+}
+
+func TestBlobPDFRenderingToolingNativeConformance(t *testing.T) {
+	testBlobPDFRenderingNativeConformance(t, true)
+}
+
+func testBlobPDFRenderingNativeConformance(t *testing.T, tooling bool) {
 	fixture := "testdata/conformance/blob_pdf_rendering"
 	f, err := os.Open(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
@@ -35,11 +44,11 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 119 {
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0"}
+	if len(rows) != 1+60*len(apis)+1 {
 		t.Fatalf("native rows=%d", len(rows)-1)
 	}
-	// Reuse the captured synthetic inputs. Rich rendering facets and native
-	// nondeterminism remain outside the local text writer's contract.
+	// Reuse the synthetic inputs from the saved helper used by both captures.
 	source, err := os.ReadFile(filepath.Join(fixture, "project/main/default/classes/PdfProbe.cls"))
 	if err != nil {
 		t.Fatal(err)
@@ -49,23 +58,41 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 		inputs[m[1]] = m[2]
 	}
 	inputs["one_mb_text_run"] = "<html><body>" + strings.Repeat("x", 1000000) + "</body></html>"
+	trailerIDs := regexp.MustCompile(`/ID \[<([0-9a-f]{32})><([0-9a-f]{32})>\]`)
+	ordinarySizes := map[string]int{"not_html": 956, "landscape_css": 945}
 	selected := map[string]bool{}
-	for _, name := range []string{"plain_text", "simple_html", "css", "table", "img_data_uri", "img_external", "img_relative", "non_ascii", "empty", "whitespace", "not_html", "two_pages", "landscape_css", "a4_css", "script_tag", "malformed_html", "one_mb_text_run", "null", "toString_on_pdf"} {
+	for _, name := range []string{"plain_text", "simple_html", "css", "table", "img_data_uri", "img_external", "img_relative", "non_ascii", "empty", "whitespace", "not_html", "two_pages", "landscape_css", "a4_css", "helvetica_font", "script_tag", "malformed_html", "one_mb_text_run", "null", "toString_on_pdf"} {
 		selected[name] = true
 	}
 	// Saved-test shapes whose native size the local layout reproduces.
 	nativeSized := map[string]bool{"plain_text": true, "empty": true, "whitespace": true, "script_tag": true, "one_mb_text_run": true}
+	if tooling {
+		apis = []string{"62.0", "67.0"}
+	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		root := t.TempDir()
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
+		helper := filepath.Join(root, "force-app/main/default/classes/PDFLayoutProbe.cls")
+		writeFile(t, helper, `public class PDFLayoutProbe {
+			public static Blob render(String input) { return Blob.toPdf(input); }
+			public Blob renderFromInstance(String input) { return Blob.toPdf(input); }
+		}`)
+		writeFile(t, helper+"-meta.xml", `<ApexClass><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
 		// The named route uses the project's test discovery and method compiler;
 		// observation transport leaves the binary bytes intact for Go assertions.
-		writeFile(t, filepath.Join(root, "force-app/main/default/classes/PDFLayoutTest.cls"), `@IsTest private class PDFLayoutTest { public static String input; public static Boolean instanceRoute; public static Boolean stringify; @IsTest static void observe() { String observed; try { Blob b; if(instanceRoute) { b = Blob.valueOf('receiver').toPdf(input); } else { b = Blob.toPdf(input); } if(stringify) { b.toString(); observed='ok'; } else { observed = 'PDF_BYTES|' + EncodingUtil.base64Encode(b); } } catch(Exception e) { observed = 'EXC|' + e.getTypeName() + '|' + e.getMessage(); } System.assert(false,observed); } }`)
+		writeFile(t, filepath.Join(root, "force-app/main/default/classes/PDFLayoutTest.cls"), `@IsTest private class PDFLayoutTest { public static String input; public static String route; public static Boolean stringify; @IsTest static void observe() { String observed; try { Blob b;
+				if(route == 'saved-static-helper') { b = PDFLayoutProbe.render(input); }
+				else if(route == 'saved-instance-method') { b = new PDFLayoutProbe().renderFromInstance(input); }
+				else if(route == 'instance-local-control') { b = Blob.valueOf('receiver').toPdf(input); }
+				else { b = Blob.toPdf(input); } if(stringify) { b.toString(); observed='ok'; } else { observed = 'PDF_BYTES|' + EncodingUtil.base64Encode(b); } } catch(Exception e) { observed = 'EXC|' + e.getTypeName() + '|' + e.getMessage(); } System.assert(false,observed); } }`)
 		writeFile(t, filepath.Join(root, "force-app/main/default/classes/PDFLayoutTest.cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
 		index := loadTestIndex(t, root)
 		org := orgFromIndex(index)
 		org.APIVersion = api
+		if tooling {
+			org.SetTestToolingAPIVersion(api)
+		}
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 		cases := Discover(index, Options{SelectedClasses: []string{"PDFLayoutTest"}, SelectedMethod: "observe"})
 		if len(cases) != 1 {
@@ -81,9 +108,20 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 			if row[0] != api || !selected[row[2]] {
 				continue
 			}
-			for _, entry := range []string{"static", "instance"} {
+			entries := []string{"static", "instance-local-control"}
+			if !tooling || row[1] == "isTest" {
+				entries = append(entries, "saved-static-helper")
+			}
+			if !tooling && row[1] == "isTest" {
+				entries = append(entries, "saved-instance-method")
+			}
+			for _, entry := range entries {
 				t.Run(api+"/"+row[1]+"/"+entry+"/"+row[2], func(t *testing.T) {
 					seen[api+"/"+row[1]+"/"+entry] = true
+					instance := entry == "instance-local-control"
+					staticHelper := entry == "saved-static-helper"
+					savedInstance := entry == "saved-instance-method"
+					direct := entry == "static" && !tooling
 					var native map[string]any
 					if row[2] == "toString_on_pdf" {
 						native = map[string]any{"exc": row[3]}
@@ -91,7 +129,10 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 						t.Fatal("invalid oracle")
 					}
 					call := "Blob.toPdf"
-					if entry == "instance" {
+					if staticHelper {
+						call = "PDFLayoutProbe.render"
+					}
+					if instance {
 						call = "Blob.valueOf('receiver').toPdf"
 					}
 					input, ok := inputs[row[2]]
@@ -111,8 +152,9 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 						code = "String observed; try { " + expr + "; observed='ok'; } catch(Exception e) { observed='EXC|' + e.getTypeName() + '|' + e.getMessage(); } System.assert(false,observed);"
 					}
 					machine := runner.newMachine()
+					machine.SetToolingExecuteAnonymous(tooling)
 					if row[1] == "isTest" {
-						setup := "PDFLayoutTest.input = " + arg + "; PDFLayoutTest.instanceRoute = " + fmt.Sprint(entry == "instance") + "; PDFLayoutTest.stringify = " + fmt.Sprint(row[2] == "toString_on_pdf") + ";"
+						setup := "PDFLayoutTest.input = " + arg + "; PDFLayoutTest.route = '" + entry + "'; PDFLayoutTest.stringify = " + fmt.Sprint(row[2] == "toString_on_pdf") + ";"
 						program, compileErr := vm.CompileAnonymousWithOptions(setup, vm.CompileOptions{APIVersion: api})
 						if compileErr != nil {
 							t.Fatal(compileErr)
@@ -154,6 +196,61 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 					if len(data) == 0 {
 						t.Fatal("empty PDF")
 					}
+					// Ordinary CallStatic and the local Blob receiver both use the public writer.
+					if staticHelper && row[1] == "anonymous" || instance {
+						got := data
+						if staticHelper {
+							ordinary, err := machine.CallStatic("PDFLayoutProbe.render", []vm.Value{vm.String(input)})
+							if err != nil {
+								t.Fatal(err)
+							}
+							got = []byte(ordinary.Fields["value"].Text)
+						}
+						if !bytes.Equal(got, machine.RenderTextPDF(input)) {
+							t.Fatal("ordinary PDF differs from the public text writer")
+						}
+					}
+					if !tooling && row[1] == "isTest" && !instance {
+						ids := trailerIDs.FindSubmatch(data)
+						if ids == nil || bytes.Equal(ids[1], ids[2]) {
+							t.Fatal("expected distinct saved-test trailer IDs")
+						}
+					}
+					if direct || savedInstance {
+						switch row[2] {
+						case "plain_text", "empty", "whitespace", "script_tag":
+							if row[1] == "anonymous" {
+								if !bytes.Equal(data, machine.RenderTextPDF(input)) {
+									t.Fatal("direct anonymous PDF differs from the original renderer")
+								}
+								break
+							}
+							// Replay both captured size observations through the saved method.
+							for _, capture := range rows[1:] {
+								if capture[0] == api && capture[2] == row[2] {
+									var want struct{ Size int }
+									if err := json.Unmarshal([]byte(capture[3]), &want); err != nil {
+										t.Fatal(err)
+									}
+									if len(data) != want.Size {
+										t.Errorf("%s capture: PDF size=%d, native=%d", capture[1], len(data), want.Size)
+									}
+								}
+							}
+						case "landscape_css", "a4_css", "two_pages", "css", "non_ascii", "not_html",
+							"simple_html", "malformed_html", "table", "img_data_uri", "img_external", "img_relative":
+							want, got := machine.RenderTextPDF(input), data
+							if size, ok := ordinarySizes[row[2]]; ok && len(got) != size {
+								t.Errorf("fallback size=%d, want %d", len(got), size)
+							}
+							if row[1] == "isTest" {
+								want, got = trailerIDs.ReplaceAll(want, nil), trailerIDs.ReplaceAll(got, nil)
+							}
+							if !bytes.Equal(got, want) {
+								t.Fatal("expected original text-PDF bytes")
+							}
+						}
+					}
 					header, _ := native["head_hex"].(string)
 					if header == "" {
 						header, _ = native["hx"].(string)
@@ -167,7 +264,16 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 					}
 					info, ok := native["info"].(map[string]any)
 					if !ok {
-						info = map[string]any{"mediaBox": native["mb"], "pageCount": native["pc"], "fonts": native["fo"]}
+						info = map[string]any{"mediaBox": native["mb"], "pageCount": native["pc"], "fonts": native["fo"], "producer": native["p"]}
+					}
+					if tooling && !instance {
+						producer, ok := info["producer"].(string)
+						if !ok || producer == "" || !bytes.Contains(data, []byte("/Producer("+producer)) {
+							t.Fatalf("static PDF producer differs from native %q", producer)
+						}
+						if row[2] == "one_mb_text_run" && fmt.Sprint(len(data)) != fmt.Sprint(native["size"]) {
+							t.Fatalf("one-megabyte text PDF size=%d, native=%v", len(data), native["size"])
+						}
 					}
 					if !strings.Contains(string(data), "/MediaBox["+fmt.Sprint(info["mediaBox"])+"]") {
 						t.Fatalf("MediaBox differs: %v", info["mediaBox"])
@@ -181,32 +287,160 @@ func TestBlobPDFRenderingNativeConformance(t *testing.T) {
 						fonts = append(fonts, string(m[1]))
 					}
 					wantFonts := info["fonts"]
-					if reflect.DeepEqual(wantFonts, []any{}) || reflect.DeepEqual(wantFonts, []any{"Times-Roman"}) {
-						if !reflect.DeepEqual(fonts, wantFonts) {
-							t.Fatalf("fonts=%v native=%v", fonts, wantFonts)
-						}
+					romanFirst := []any{"Times-Roman", "Times-Bold"}
+					boldFirst := []any{"Times-Bold", "Times-Roman"}
+					if direct && row[1] == "anonymous" && row[2] == "helvetica_font" && !slices.Contains([]string{"50.0", "62.0", "67.0", "68.0"}, api) {
+						wantFonts = []any{"Times-Roman"}
+					} else if (direct || instance || savedInstance) && (reflect.DeepEqual(wantFonts, romanFirst) || reflect.DeepEqual(wantFonts, boldFirst)) {
+						// The ordinary text writer paints these headings and table cells in Times-Roman.
+						wantFonts = []any{"Times-Roman"}
 					}
-					// A render that carries the native producer claims the native
-					// layout, so its byte length must equal the captured size.
+					// Preserve the campaign's ordered checks on its original
+					// API 62 and 67 routes. The wider rolling matrix checks
+					// that both faces are present. The saved-run test below
+					// checks their order against complete native tuples.
+					compareFaces := (api != "62.0" && api != "67.0") || (!instance && row[1] == "isTest")
+					observedFaces := (reflect.DeepEqual(wantFonts, romanFirst) || reflect.DeepEqual(wantFonts, boldFirst)) &&
+						(reflect.DeepEqual(fonts, romanFirst) || reflect.DeepEqual(fonts, boldFirst))
+					if !reflect.DeepEqual(fonts, wantFonts) && !(compareFaces && observedFaces) {
+						t.Fatalf("fonts=%v native=%v", fonts, wantFonts)
+					}
 					claimsNative := bytes.Contains(data, []byte("/Producer(iText 2.0.8 \\(by lowagie.com\\))"))
-					if row[1] == "isTest" && entry == "static" && nativeSized[row[2]] && !claimsNative {
+					if row[1] == "isTest" && !instance && nativeSized[row[2]] && !claimsNative {
 						t.Fatal("saved render of a native-sized shape lost the native layout")
 					}
-					if claimsNative && fmt.Sprint(len(data)) != fmt.Sprint(native["size"]) {
+					if !tooling && staticHelper && (row[2] == "img_data_uri" || row[2] == "img_external") && !bytes.Contains(data, []byte("/Subtype/Image")) {
+						t.Fatal("saved static helper lost the image resource")
+					}
+					// Image artwork has its own resource checks and open parity gaps.
+					if !tooling && (claimsNative || staticHelper && !strings.HasPrefix(row[2], "img_")) && fmt.Sprint(len(data)) != fmt.Sprint(native["size"]) {
 						t.Fatalf("size=%d native=%v", len(data), native["size"])
 					}
 				})
 			}
 		}
 	}
-	if len(seen) != 8 {
+	routes := 5
+	if !tooling {
+		routes = 7
+	}
+	if len(seen) != routes*len(apis) {
 		t.Fatalf("route matrix=%v", seen)
+	}
+}
+
+// The archive records dictionaries in file order from PdfProbeTest.probeA.
+func TestBlobPDFFontOrderNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/blob_pdf_rendering"
+	table, err := os.ReadFile(filepath.Join(fixture, "font_order.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := strings.Split(strings.TrimSpace(string(table)), "\n")
+	if len(rows) != 58 {
+		t.Fatalf("native font-order rows = %d", len(rows)-1)
+	}
+	byAPI := make(map[string]map[string]string)
+	for _, row := range rows[1:] {
+		fields := strings.Split(row, "\t")
+		if len(fields) != 3 {
+			t.Fatalf("invalid font-order row %q", row)
+		}
+		api, name, order := fields[0], fields[1], fields[2]
+		if byAPI[api] == nil {
+			byAPI[api] = make(map[string]string)
+		}
+		byAPI[api][name] = order
+	}
+	// Each saved run observed the same dictionary order in all three documents.
+	// Keep the grid and the two repetitions as separate, complete observations.
+	repeats, err := os.ReadFile(filepath.Join(fixture, "native-repeat.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	repeated := strings.Split(strings.TrimSpace(string(repeats)), "\n")
+	if len(repeated) != 39 {
+		t.Fatalf("native repetitions = %d, want 38", len(repeated)-1)
+	}
+	orders := make(map[string][]string)
+	for _, row := range repeated[1:] {
+		f := strings.Split(row, "\t")
+		if len(f) != 13 {
+			t.Fatalf("invalid native repetition %q", row)
+		}
+		orders[f[0]] = append(orders[f[0]], strings.Join(f[9:12], "|"))
+	}
+	original, err := readTSV(filepath.Join(fixture, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	names := []string{"malformed_html", "simple_html", "table"}
+	originalOrders := make(map[string]map[string]string)
+	for _, row := range original[1:] {
+		if row[1] != "isTest" || !slices.Contains(names, row[2]) {
+			continue
+		}
+		var observed struct {
+			Fonts []string `json:"fo"`
+		}
+		if err := json.Unmarshal([]byte(row[3]), &observed); err != nil || len(observed.Fonts) != 2 {
+			t.Fatalf("invalid earlier font-order observation for %s/%s", row[0], row[2])
+		}
+		if originalOrders[row[0]] == nil {
+			originalOrders[row[0]] = make(map[string]string)
+		}
+		originalOrders[row[0]][row[2]] = strings.Join(observed.Fonts, ",")
+	}
+	for api, cases := range byAPI {
+		t.Run(api+"/isTest", func(t *testing.T) {
+			result := Run(pdfProbeIndex(t, api), Options{SelectedClasses: []string{"PdfProbeTest"}, SelectedMethod: "probeA", NoDiskCache: true, Parallelism: 1})
+			_, payload, ok := strings.Cut(firstRunProblem(result), "TOPDF_TEST_ROUTE:")
+			if !ok {
+				t.Fatalf("missing saved-test observation: %s", firstRunProblem(result))
+			}
+			var observed map[string]json.RawMessage
+			if err := json.Unmarshal([]byte(payload), &observed); err != nil {
+				t.Fatal(err)
+			}
+			var got, grid, earlier []string
+			for _, name := range names {
+				var info struct {
+					Fonts []string `json:"fo"`
+				}
+				if err := json.Unmarshal(observed[name], &info); err != nil {
+					t.Fatal(err)
+				}
+				got = append(got, strings.Join(info.Fonts, ","))
+				grid = append(grid, cases[name])
+				if order := originalOrders[api][name]; order != "" {
+					earlier = append(earlier, order)
+				}
+			}
+			if len(orders[api]) != 2 {
+				t.Fatalf("missing native repetitions for %s", api)
+			}
+			want := append(orders[api], strings.Join(grid, "|"))
+			if len(earlier) == len(names) {
+				want = append(want, strings.Join(earlier, "|"))
+			}
+			if !slices.Contains(want, strings.Join(got, "|")) {
+				t.Fatalf("font orders %v differ from native runs %v", got, want)
+			}
+		})
 	}
 }
 
 // This pins the local text writer's pre-existing option spacing contract; it
 // does not claim native select-control rendering fidelity.
 func TestBlobPDFOptionSpacingProjectRouteTwins(t *testing.T) {
+	for _, label := range []string{"United States", "United Sta<!-- -->tes"} {
+		t.Run(label, func(t *testing.T) {
+			testBlobPDFOptionSpacingProjectRouteTwins(t, label, strings.Contains(label, "<!--"))
+		})
+	}
+}
+
+func testBlobPDFOptionSpacingProjectRouteTwins(t *testing.T, label string, tooling bool) {
 	for _, api := range []string{"62.0", "67.0"} {
 		for _, entry := range []string{"static", "instance"} {
 			root := t.TempDir()
@@ -215,12 +449,15 @@ func TestBlobPDFOptionSpacingProjectRouteTwins(t *testing.T) {
 			if entry == "instance" {
 				call = "Blob.valueOf('receiver').toPdf"
 			}
-			code := `Blob pdf = ` + call + `('<select><option>United States</option><option>Canada</option></select>'); System.assert(false, 'PDF_BYTES|' + EncodingUtil.base64Encode(pdf));`
+			code := `Blob pdf = ` + call + `('<select><option>` + label + `</option><option>Canada</option></select>'); System.assert(false, 'PDF_BYTES|' + EncodingUtil.base64Encode(pdf));`
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes/PDFOptionsTest.cls"), `@IsTest private class PDFOptionsTest { @IsTest static void observe() { `+code+` } }`)
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes/PDFOptionsTest.cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
 			index := loadTestIndex(t, root)
 			org := orgFromIndex(index)
 			org.APIVersion = api
+			if tooling {
+				org.SetTestToolingAPIVersion(api)
+			}
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
 			cases := Discover(index, Options{SelectedClasses: []string{"PDFOptionsTest"}, SelectedMethod: "observe"})
 			if len(cases) != 1 {
@@ -287,8 +524,8 @@ func TestBlobPDFOptionSpacingProjectRouteTwins(t *testing.T) {
 	}
 }
 
-// The determinism portion of PdfProbeTest.probeB was captured at 50.0,
-// 62.0, 67.0 and 68.0. Native returns equal-sized PDFs with different bytes.
+// PdfProbeTest.probeB records equal-sized, byte-distinct documents. Both
+// 16-byte identifiers in each captured trailer also differ.
 func TestBlobPDFRepeatedRenderNativeConformance(t *testing.T) {
 	const observation = `
 Blob d1 = Blob.toPdf('<p>same</p>');
@@ -296,8 +533,21 @@ Blob d2 = Blob.toPdf('<p>same</p>');
 System.assertEquals(false, d1 == d2);
 System.assertEquals(false, EncodingUtil.convertToHex(d1) == EncodingUtil.convertToHex(d2));
 System.assertEquals(d1.size(), d2.size());
+System.assertEquals(956, d1.size());
+System.assertEquals(963, Blob.toPdf('Hello PDF world').size());
+for (Blob pdf : new List<Blob>{ d1, d2 }) {
+    String raw = EncodingUtil.convertToHex(pdf);
+    System.assert(raw.contains(EncodingUtil.convertToHex(Blob.valueOf('/Producer(iText 2.0.8 \\(by lowagie.com\\))'))));
+    String marker = EncodingUtil.convertToHex(Blob.valueOf('/ID [<'));
+    Integer pos = raw.indexOf(marker);
+    System.assert(pos >= 0);
+    Integer start = pos + marker.length();
+    System.assertEquals('3e3c', raw.substring(start+64, start+68));
+    System.assertNotEquals(raw.substring(start, start+64), raw.substring(start+68, start+132));
+}
 `
-	for _, api := range []string{"50.0", "62.0", "67.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(

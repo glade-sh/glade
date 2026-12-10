@@ -9,21 +9,29 @@ import (
 	"slices"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestIDLetterPrefixNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/id-letter-prefix"
 	const class = "VersionProbed7c4dfe42fd6"
 	rows := readReleaseGateTSV(t, filepath.Join(fixture, "org.tsv"), "id,api,route,entry,observation")
-	if len(rows) != 5 {
-		t.Fatalf("native matrix: got %d rows, want 5", len(rows))
+	apis := testutil.ApexCaptureAPIs()
+	if len(rows) != len(apis) {
+		t.Fatalf("native matrix: got %d rows, want %d", len(rows), len(apis))
 	}
 
 	// The oracle masks the Account-shaped synthetic inputs and outputs in
 	// this probe. Keep the acceptance decisions and checksum controls intact.
 	accountID := regexp.MustCompile(`\b001[A-Za-z0-9]{12}(?:[A-Za-z0-9]{3})?\b`)
+	seen := map[string]bool{}
 	for _, row := range rows {
 		api := row[1]
+		if seen[api] {
+			t.Fatalf("duplicate native API %s", api)
+		}
+		seen[api] = true
 		t.Run(api, func(t *testing.T) {
 			var expected []struct {
 				Debug  []string `json:"debug"`
@@ -82,5 +90,10 @@ func TestIDLetterPrefixNativeConformance(t *testing.T) {
 				t.Errorf("Glade has %d observation fields; native has %d", len(got), len(want))
 			}
 		})
+	}
+	for _, api := range apis {
+		if !seen[api] {
+			t.Fatalf("missing native API %s", api)
+		}
 	}
 }

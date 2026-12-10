@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"maps"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 
@@ -42,11 +43,6 @@ func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
 		if err := xml.Unmarshal(data, &group); err != nil {
 			return fmt.Errorf("load Group metadata %s: %w", path, err)
 		}
-		if group.DoesIncludeBosses == nil {
-			// GS01 observes different values on initial deployment and redeployment
-			// at the same API. Do not infer a source-API default from those cells.
-			return fmt.Errorf("load Group metadata %s: omitted doesIncludeBosses is not supported", path)
-		}
 		if group.Members != nil {
 			return fmt.Errorf("load Group metadata %s: declared group members are not supported", path)
 		}
@@ -69,10 +65,14 @@ func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
 	}
 	generator := storage.NewStandardIDGenerator()
 	generator.Sequences["Group"] = org.IDSequences["Group"]
-	for _, group := range groups {
+	for i, group := range groups {
 		name := strings.ToLower(group.FullName)
 		id := byName[name]
 		record, exists := state.Records[id]
+		// GS01 establishes the omitted default for new groups in the API 62.0 project source.
+		if group.DoesIncludeBosses == nil && (exists || p.SourceAPIVersion != "62.0" || !slices.Contains(p.GroupFiles, paths[i])) {
+			return fmt.Errorf("load Group metadata %s: omitted doesIncludeBosses is not supported", paths[i])
+		}
 		if exists {
 			if record.Fields["Type"].String != "Regular" {
 				return fmt.Errorf("load Group metadata %s: existing group is not Regular", group.FullName)
@@ -98,7 +98,7 @@ func ApplyProjectGroups(org *storage.OrgState, p project.Project) error {
 		record.Fields["DeveloperName"] = storage.StringValue(group.FullName)
 		record.Fields["Name"] = storage.StringValue(group.Name)
 		record.Fields["Type"] = storage.StringValue("Regular")
-		record.Fields["DoesIncludeBosses"] = storage.BooleanValue(*group.DoesIncludeBosses)
+		record.Fields["DoesIncludeBosses"] = storage.BooleanValue(group.DoesIncludeBosses == nil || *group.DoesIncludeBosses)
 		state.PutRecord(id, record)
 	}
 	if org.Objects == nil {

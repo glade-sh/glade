@@ -11,7 +11,9 @@ import (
 	"github.com/glade-sh/glade/internal/project"
 )
 
-// Include the FinanceTransaction fields present in the shaped org in the snapshot.
+// Include FinanceTransaction.CurrencyIsoCode and the amount and date fields as stored.
+// The MultiCurrency describe includes all four (testdata/whole_org_digest_facets/org.tsv:32-37).
+// Only the separately pinned historical comparison omits them.
 func marshalSpreadBaseline(t *testing.T, org OrgState) ([]byte, error) {
 	t.Helper()
 	const field = "ReferenceEntityType"
@@ -36,8 +38,28 @@ func marshalSpreadBaseline(t *testing.T, org OrgState) ([]byte, error) {
 // Check the complete digest before returning the separately pinned historical bytes
 // from before FinanceTransaction's six fields were included. Keeping both
 // comparisons catches changes outside the captured fields during migration.
+//
+// These whole-org pins include the RecordType.IsPersonType Person Accounts gate
+// (15b99dddf829) and the FeedItem.Body filterability fix (c6df64cd9cc4).
+// NATIVE RecordType.IsPersonType absent internal/apextest/testdata/conformance/person_account_without_feature/org.tsv:22 anonymous 67.0
+// NATIVE FeedItem.Body rejects filtering internal/apextest/testdata/conformance/g2p_runas_query_feed/org.tsv:4 saved Apex 67.0
 func marshalHistoricalSpreadBaseline(t *testing.T, org OrgState, completeSHA string) ([]byte, error) {
 	t.Helper()
+	// Both original digests predate the captured Quantity facets. Check the
+	// three changed attributes exactly before comparing every historical byte.
+	// NATIVE Quantity internal/apextest/testdata/conformance/g2p_line_prices/org.tsv:4 REST-describe 62.0
+	// NATIVE Quantity internal/apextest/testdata/conformance/g2p_line_prices/org.tsv:8 REST-describe 67.0
+	item := org.Objects["OpportunityLineItem"]
+	quantity := item.Definition.Fields["Quantity"]
+	if quantity.Precision != 12 || quantity.Scale != 2 || !quantity.ScaleSpecified {
+		t.Fatalf("OpportunityLineItem.Quantity precision=%d scale=%d specified=%t", quantity.Precision, quantity.Scale, quantity.ScaleSpecified)
+	}
+	org.Objects = maps.Clone(org.Objects)
+	item.Definition.Fields = maps.Clone(item.Definition.Fields)
+	quantity.Precision, quantity.Scale, quantity.ScaleSpecified = 0, 0, false
+	item.Definition.Fields["Quantity"] = quantity
+	org.Objects["OpportunityLineItem"] = item
+
 	complete, err := marshalSpreadBaseline(t, org)
 	if err != nil {
 		return nil, err
@@ -46,7 +68,6 @@ func marshalHistoricalSpreadBaseline(t *testing.T, org OrgState, completeSHA str
 		t.Fatalf("whole-org digest %s, want %s", got, completeSHA)
 	}
 
-	org.Objects = maps.Clone(org.Objects)
 	finance := org.Objects["FinanceTransaction"]
 	finance.Definition.Fields = maps.Clone(finance.Definition.Fields)
 	for _, name := range []string{"ReferenceEntityType", "CreationMode", "TotalAmountWithTax", "TransactionDate", "EffectiveDate", "CurrencyIsoCode"} {
@@ -139,7 +160,7 @@ func checkSpreadSupplement(t *testing.T, name string, got, want any) {
 // checks the order entries.
 func TestStandardSpreadUncapturedShapeSnapshot(t *testing.T) {
 	org := sourceSpreadEagerOrg([]string{project.UnspecifiedStandardFieldShape})
-	data, err := marshalHistoricalSpreadBaseline(t, org, "d700a693b187c46fedc31b85bd172dfa5f24c2337c5e384ae9a62e2ba4e65f12")
+	data, err := marshalHistoricalSpreadBaseline(t, org, "7e7efb0fe765b54000eed09a4d74b9a422ec1645b4b5ae41d367687c6b2b8a5d")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -149,7 +170,7 @@ func TestStandardSpreadUncapturedShapeSnapshot(t *testing.T) {
 	// routes project per shape. Those two entries carry the catalogSynthesized
 	// provenance marker. The eager baselines also include precision 18 and
 	// scale 2 for OpportunityLineItem.UnitPrice and TotalPrice.
-	const base = "c31e3257d6948bf219fe6b628450cedd844e2f8c6489ab38bc0c7ac245de3096"
+	const base = "38deb76c1e2dd07a453705ae2ae774f12cccd001deab59adc280ea3059fe4984"
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != base {
 		t.Fatalf("uncaptured shape sha256 %s, want captured baseline %s", got, base)
 	}
@@ -255,20 +276,20 @@ func TestUncapturedPlainDeveloperShapesMatchBaseline(t *testing.T) {
 		name, digest, completeSHA string
 		build                     func() OrgState
 	}{
-		{"direct", "de5fae2580f09b85adb6a366e390e955b7e7a06f4985e1611e16e4eb838a0d8a", "cb5536203ee7bda5f2bacb8a78a149a539a55f35da42cde423202278b7fd0972", func() OrgState {
+		{"direct", "303018047d28c6ade361fe625dcd1450f325f8449b4922df28e506807d327fce", "6ca4f58ab62afa8698462b6707ce5d23100992bdbea6d6f7cc191d8e93f7513f", func() OrgState {
 			return sourceSpreadEagerOrg([]string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
 		}},
-		{"project-transition", "e0f06a348bde79e8874edb772041bfae8b13703fb52e2c31e715e8b21957145e", "8f8aad9ab9a5cab50d7e5a4af997fe69aa2819eea1caa9f599d443b51c79aafc", func() OrgState {
+		{"project-transition", "7b8016b7f2bd39fcbe427aa3b7579c728221a82f9f1fc36323097ea1ddc8f06c", "7b97264dc64bbce8283b452a17509ef212974f0775c0a1d5a370df7687942258", func() OrgState {
 			org := sourceSpreadEagerOrg(initial)
 			ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
 			return org
 		}},
-		{"additive-transition", "e0f06a348bde79e8874edb772041bfae8b13703fb52e2c31e715e8b21957145e", "8f8aad9ab9a5cab50d7e5a4af997fe69aa2819eea1caa9f599d443b51c79aafc", func() OrgState {
+		{"additive-transition", "7b8016b7f2bd39fcbe427aa3b7579c728221a82f9f1fc36323097ea1ddc8f06c", "7b97264dc64bbce8283b452a17509ef212974f0775c0a1d5a370df7687942258", func() OrgState {
 			org := sourceSpreadEagerOrg(initial)
 			ApplyOrgShape(&org, []string{"EnableSetPasswordInApi"})
 			return org
 		}},
-		{"unmarked-transition", "1130fde64ebf77f07969402ad1d96e81685e51fcdb5661cbd2ce2a5d0704df5c", "308272359f00c9b7425aaaece70e2f840b58ee0ec07aa5c4b33adc4e502e3bca", func() OrgState {
+		{"unmarked-transition", "4e364013a6f3b7ed1a0bfdbe4968a93fcba5744b903395696480a00cfa9046e2", "79959bc4227024f71bbd4f2a2490c957a56aac09d7306d95b3d8ab69764b18e1", func() OrgState {
 			org := sourceSpreadEagerOrg(initial)
 			ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
 			return org
@@ -294,11 +315,11 @@ func TestUncapturedSourceSpreadTransitionsMatchBaseline(t *testing.T) {
 		name, digest, completeSHA string
 		apply                     func(*OrgState)
 	}{
-		{"project", "690d53761a298f35c2a626258ddcb8b67e0081809eff8c42d54470d94f08cb74", "9ac7042b834b76600f418ae1c27f454419e57271bae72929e0cd664db6b8f58d", func(org *OrgState) {
+		{"project", "977271fa5332787fcd2cc96e8349ac55f8a43aca081f111974677b66d5056343", "4d2e60031baeb7623407481503be3198d8c4ecb068498d8e5f44a08ad5634a02", func(org *OrgState) {
 			ApplyProjectOrgShape(org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
 		}},
-		{"additive", "690d53761a298f35c2a626258ddcb8b67e0081809eff8c42d54470d94f08cb74", "9ac7042b834b76600f418ae1c27f454419e57271bae72929e0cd664db6b8f58d", func(org *OrgState) { ApplyOrgShape(org, []string{"EnableSetPasswordInApi"}) }},
-		{"unmarked", "4fe7033d7430f49ba9c56b061470d22a04dd97f420513efa49b7ba5366ed2a86", "0e2bde570f07f02dcc7303c0f1ff0c387ec7d3e829f1bdb239e46985e5948ba3", func(org *OrgState) {
+		{"additive", "977271fa5332787fcd2cc96e8349ac55f8a43aca081f111974677b66d5056343", "4d2e60031baeb7623407481503be3198d8c4ecb068498d8e5f44a08ad5634a02", func(org *OrgState) { ApplyOrgShape(org, []string{"EnableSetPasswordInApi"}) }},
+		{"unmarked", "0cc299298ffe56706169e9ac51b8e7396ca7a95af491b27e019a97c2c8d2affc", "0e6b7572b7ec66d5b2ea4bf0141c4e3c3e525399dd72a4de8a978751ca356f4a", func(org *OrgState) {
 			ApplyProjectOrgShape(org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
 		}},
 	}
@@ -327,11 +348,11 @@ func TestSourceSpreadRestoresPreviouslyMaterializedObjectOnShapeTransition(t *te
 	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, project.PlainDeveloperDescribeShape})
 	MaterializeStandardObjectSpread(&org)
 	ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
-	data, err := marshalHistoricalSourceSpreadBaseline(t, org, "341003933a6d8d047466a08e67ba6c42abcd423818e4c881353c963c7916cc5a")
+	data, err := marshalHistoricalSourceSpreadBaseline(t, org, "c2e55c2b89e9c690bd3606084c5fad62170bb85c2db2fb8354f08bb240ac194f")
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baseline = "f6d934860ac3204ec4c1ab2ad868fcf0c056dac571990198a92be659d94a2afe"
+	const baseline = "691df81c38b6e523f6f0d18a88a8ac0d0884b4fc3f4f0f4955755fcecaf37b7d"
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != baseline {
 		t.Fatalf("org digest %s, want captured baseline %s", got, baseline)
 	}
@@ -354,11 +375,11 @@ func TestSourceSpreadRestoresRemovedObjectAfterSerialization(t *testing.T) {
 		t.Fatal(err)
 	}
 	ApplyProjectOrgShape(&restored, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape, "EnableSetPasswordInApi"})
-	data, err = marshalHistoricalSourceSpreadBaseline(t, restored, "341003933a6d8d047466a08e67ba6c42abcd423818e4c881353c963c7916cc5a")
+	data, err = marshalHistoricalSourceSpreadBaseline(t, restored, "c2e55c2b89e9c690bd3606084c5fad62170bb85c2db2fb8354f08bb240ac194f")
 	if err != nil {
 		t.Fatal(err)
 	}
-	const baseline = "f6d934860ac3204ec4c1ab2ad868fcf0c056dac571990198a92be659d94a2afe"
+	const baseline = "691df81c38b6e523f6f0d18a88a8ac0d0884b4fc3f4f0f4955755fcecaf37b7d"
 	if got := fmt.Sprintf("%x", sha256.Sum256(data)); got != baseline {
 		t.Fatalf("org digest %s, want captured baseline %s", got, baseline)
 	}

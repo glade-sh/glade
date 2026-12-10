@@ -13,3 +13,4 @@ Submitted each saved class or class pair with versioned metadata. Collected comp
 New observations: 51
 Merged org.tsv SHA-256: 97a9f377c6aae1b7cfa8a2cabb732bfb04e78205d928ac70dddc40daa1068f75
 Teardown: Dev Hub verified deletion of the scratch org created for this recapture.
+2026-12-06: Captured each case at APIs 52.0 through 68.0 by deploying the same sources with each class API set to the observed version.

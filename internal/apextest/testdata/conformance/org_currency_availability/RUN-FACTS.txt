@@ -1,0 +1,3 @@
+A Developer scratch org deployed the existing Currency setting with enableMultiCurrency true.
+The unchanged anonymous probe ran at APIs 50.0–61.0, 63.0–66.0 and 68.0.
+Every describe, type and query observation matched the API 62.0 and 67.0 rows.

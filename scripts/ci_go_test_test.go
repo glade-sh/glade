@@ -4958,16 +4958,13 @@ func assertProcessesExit(t *testing.T, pids []int) {
 
 func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 	identities := [][2]string{
-		{"internal/gladecli", "TestDataWeaveToolchainCLIInstalledJSON"},
-		{"internal/gladehome", "TestDataWeaveInstallExecuteAndTamper"},
-		{"internal/dataweave", "TestOfficialEngineSourceAndDenials"},
-		{"internal/dataweave", "TestOfficialEngineExplicitProjectModules"},
-		{"internal/dataweave", "TestOfficialEngineTypedApexInputsAndOutput"},
-		{"internal/dataweave", "TestOfficialEngineUnprovedJavaOutputIsHostError"},
-		{"internal/dataweave", "TestOfficialEngineQueryRelationshipWriterBoundary"},
-		{"internal/dataweave", "TestOfficialEngineExtendedTypedValues"},
-		{"internal/dataweave", "TestVerifyEngineRequiresExactSourceOffers"},
-		{"internal/dataweave", "TestPinnedEngineInstallation"},
+		{"internal/dataweave", "TestNativeEngineVersion"},
+		{"internal/dataweave", "TestNativeEngineSourceAndDenials"},
+		{"internal/dataweave", "TestNativeEngineExplicitProjectModules"},
+		{"internal/dataweave", "TestNativeEngineTypedApexInputsAndOutput"},
+		{"internal/dataweave", "TestNativeEngineUnprovedJavaOutputIsHostError"},
+		{"internal/dataweave", "TestNativeEngineQueryRelationshipWriterBoundary"},
+		{"internal/dataweave", "TestNativeEngineExtendedTypedValues"},
 		{"internal/apextest", "TestRunDataWeaveSourceSourceNames"},
 		{"internal/apextest", "TestRunDataWeaveSourceChangedSource"},
 		{"internal/apextest", "TestRunDataWeaveSourceBuiltinImports"},
@@ -4979,6 +4976,8 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 		{"internal/apextest", "TestRunDataWeaveSourceEnvironmentAlias"},
 		{"internal/apextest", "TestRunDataWeaveSourceProjectModule"},
 		{"internal/apextest", "TestRunDataWeaveTypedAdmitted"},
+		{"internal/apextest", "TestRunDataWeaveTypedCsvVersionMatrix"},
+		{"internal/apextest", "TestRunDataWeaveResourceNamespaceVisibility"},
 		{"internal/apextest", "TestRunC5BulkTypedProof"},
 		{"internal/apextest", "TestRunC5LegacyAdmitted"},
 		{"internal/apextest", "TestRunC5QueryProvenanceAdmitted"},
@@ -4991,25 +4990,16 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 		{"internal/vm", "TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder"},
 		{"internal/vm", "TestExecDataWeaveRecipeConversionsReturnStructuredValues"},
 		{"internal/apextest", "TestRunDataWeaveScriptResourceExecutesRuntimeStub"},
+		{"internal/dataweave", "TestNativeEngineResourceLanguageLevel"},
 	}
-	inputs := []string{"GLADE_DATAWEAVE_TEST_JAVA_HOME", "GLADE_DATAWEAVE_TEST_ENGINE", "GLADE_DATAWEAVE_TEST_CLASSPATH", "GLADE_DATAWEAVE_TEST_INSTALLED_ENGINE", "GLADE_DATAWEAVE_TEST_INSTALL_DIRECTORY", "GLADE_DATAWEAVE_APEX_TEST_HOME"}
+	inputs := []string{"GLADE_DATAWEAVE_TEST_EXECUTABLE", "GLADE_DATAWEAVE_APEX_TEST_HOME"}
 	check := func(t *testing.T, identity [2]string, configured bool, action, terminal string, valid bool, deferred int, override ...string) {
 		t.Helper()
 		dir := t.TempDir()
 		pkg := "github.com/glade-sh/glade/" + identity[0]
 		events, metadata, summaryPath := filepath.Join(dir, "events.json"), filepath.Join(dir, "metadata"), filepath.Join(dir, "summary.json")
-		cause := "explicit DataWeave engine and Java17 test toolchain required"
-		switch identity[1] {
-		case "TestDataWeaveToolchainCLIInstalledJSON", "TestDataWeaveInstallExecuteAndTamper":
-			cause = "explicit Java17 JDK and verified DataWeave engine required"
-		case "TestOfficialEngineQueryRelationshipWriterBoundary":
-			cause = "query relationship contract requires explicit real DataWeave toolchain; configured acceptance must execute this test"
-		case "TestVerifyEngineRequiresExactSourceOffers":
-			cause = "explicit provisioned engine required"
-		case "TestPinnedEngineInstallation":
-			cause = "explicit engine installation destination required"
-		}
-		if identity[0] == "internal/apextest" || identity[0] == "internal/vm" {
+		cause := "set GLADE_DATAWEAVE_TEST_EXECUTABLE to the built glade-dataweave helper"
+		if identity[0] == "internal/apextest" {
 			cause = "requires explicitly installed DataWeave toolchain"
 		}
 		if len(override) != 0 {
@@ -5076,7 +5066,7 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 	t.Run("unrelated skip cause rejected", func(t *testing.T) { check(t, base, false, "skip", "pass", false, 0, "unrelated runtime problem") })
 	t.Run("missing skip cause rejected", func(t *testing.T) { check(t, base, false, "skip", "pass", false, 0, "") })
 	t.Run("test failure despite package pass rejected", func(t *testing.T) { check(t, base, false, "fail", "pass", false, 0) })
-	for _, identity := range identities[22:] {
+	for _, identity := range identities {
 		t.Run(identity[1]+" configured skip rejected", func(t *testing.T) { check(t, identity, true, "skip", "pass", false, 0) })
 		t.Run(identity[1]+" missing input failure rejected", func(t *testing.T) { check(t, identity, false, "fail", "fail", false, 0) })
 	}

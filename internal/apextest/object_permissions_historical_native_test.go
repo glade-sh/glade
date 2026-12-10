@@ -21,7 +21,7 @@ func TestObjectPermissionsHistoricalFieldNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 31 {
+	if err != nil || len(rows) != 66 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	for offset := 1; offset < len(rows); offset += 5 {
@@ -41,20 +41,27 @@ func TestObjectPermissionsHistoricalFieldNativeConformance(t *testing.T) {
 					writeFile(t, cls, string(source))
 					writeFile(t, cls+"-meta.xml", "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 					index := loadTestIndex(t, root)
+					want := "G4TAIL:" + observed[0][2] + "|" + observed[1][2] + "|" + observed[2][2] + ":END"
 					if i != 0 {
-						want := observed[i+2][2]
-						for _, d := range sema.Analyze(index).Diagnostics {
-							if d.Message == want || d.NativeMessage == want {
-								return
+						observation := observed[i+2][2]
+						analysis := sema.Analyze(index)
+						if strings.HasPrefix(observation, "Variable does not exist: ") {
+							for _, d := range analysis.Diagnostics {
+								if d.Message == observation || d.NativeMessage == observation {
+									return
+								}
 							}
+							t.Fatalf("missing native compile diagnostic %q", observation)
 						}
-						t.Fatalf("missing native compile diagnostic %q", want)
+						if analysis.HasErrors() {
+							t.Fatalf("native static variant compiled, Glade diagnostics: %v", analysis.Diagnostics)
+						}
+						want = "G4TAIL:" + observation + ":END"
 					}
 					run := Run(index, Options{SelectedClasses: []string{"ObjectPermissionFieldProbe"}, SelectedMethod: "fabric000", Parallelism: 1, NoDiskCache: true})
 					if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {
 						t.Fatalf("missing runtime observation: %+v", run)
 					}
-					want := "G4TAIL:" + observed[0][2] + "|" + observed[1][2] + "|" + observed[2][2] + ":END"
 					if !strings.HasSuffix(run.Suites[0].Cases[0].Problem.Message, want) {
 						t.Fatalf("Glade %q, native %q", run.Suites[0].Cases[0].Problem.Message, want)
 					}

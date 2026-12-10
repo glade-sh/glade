@@ -6,3 +6,7 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 30 days, deleted after the run)
 mode: live
 Actual @IsTest methods; both method metadata and invocation pinned to the source API. Synthetic SOSL statements from the indicated cases in ../sosl.json; reported exact output from each case. No fixed candidates, no index dependency. Independent named-route observations supplement existing anonymous answers. Scratch deletion verified.
+
+Additional live capture on 2026-12-07.
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0
+Deployed and invoked the named SOSL test methods at each listed API. Reused the statements in sosl.json and reported runtime values through terminal test assertions.

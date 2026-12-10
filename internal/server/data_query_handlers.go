@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"math/big"
 	"net/http"
 	"regexp"
 	"slices"
@@ -64,6 +65,7 @@ func (s *Server) commitOrgWithPersistence(org storage.OrgState, persist func(sto
 	}
 	if s.Org.OrgID != org.OrgID {
 		s.clearRecentUsers()
+		s.clearPreviewState()
 		s.clearBulkIngestJobs()
 		s.bulkQueryJobs = nil
 		s.bulkV1Jobs = nil
@@ -97,7 +99,7 @@ func (s *Server) persistOrg(org storage.OrgState) error {
 	return s.Store.Save(org)
 }
 
-func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version string, nextPath string, allRows bool) {
+func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version string, nextPath string, allRows, head bool) {
 	if r.Method != http.MethodGet {
 		writeMethodNotAllowed(w, http.MethodGet)
 		return
@@ -156,9 +158,11 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 		}
 	}
 	user := s.currentUser(r, "")
+	decimalProjection := nextPath == "query" && capturedRESTMajor(version) != 0 && s.restQuerySelectsDecimal(query, false)
 	context := soql.ExecutionContext{
 		APIVersion: api, SetupUserID: user.ID, Locale: userString(user, "LocaleSidKey", ""),
-		RESTProjection: capturedRESTDataProjection(query, version) || schemaQuery,
+		CommittedQueryPopulation: nextPath == "query",
+		RESTProjection:           capturedRESTDataProjection(query, version) || schemaQuery || decimalProjection,
 	}
 	context.SeparateRelationshipIDs = context.RESTProjection
 	org := s.restQueryOrg(query, version, nextPath)
@@ -171,6 +175,11 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 		org = toolingProfileQueryView(org)
 	}
 	org.RESTQueryVersion = api
+	// Only the captured versions carry version-specific particle facets;
+	// every other version keeps the shared virtual schema tables.
+	if nextPath == "tooling/query" && !allRows && strings.EqualFold(query.Object, "EntityParticle") && (api == "62.0" || api == "67.0") {
+		org.ToolingQueryVersion = api
+	}
 	result, err := soql.ExecuteWithCacheAndContext(org, query, nil, context)
 	if err != nil {
 		if (schemaQuery || profileQuery) && writeRESTSchemaQueryError(w, query, queryText, err) {
@@ -179,11 +188,44 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 		writeQueryExecutionError(w, queryText, err, errInvalidField)
 		return
 	}
-	capturedBatch := capturedRESTMajor(version) >= 62 || historicalRESTQueryVersion(version) && historicalAccountBatchError(r, query)
+	major := capturedRESTMajor(version)
+	dataPages := major >= 50 && !allRows && nextPath == "query"
+	capturedBatch := major >= 62 || historicalRESTQueryVersion(version) && historicalAccountBatchRequest(r, query, dataPages)
 	batchSize, usesURLBatchSize, errorKind, message := queryBatchSize(r, version, capturedBatch, nextPath == "query")
+	if dataPages && errorKind == errMalformedQuery &&
+		r.Header.Get("Sforce-Query-Options") == "" && result.Rows > maxQueryBatchSize {
+		batchSize, usesURLBatchSize, errorKind = maxQueryBatchSize, false, ""
+	}
 	if errorKind != "" {
 		writeSalesforceError(w, errorKind, message)
 		return
+	}
+	if head {
+		writeJSON(w, http.StatusOK, nil)
+		return
+	}
+	if nextPath == "query" && !usesURLBatchSize && result.Rows == 1 && len(query.ChildQueries) == 1 {
+		child := query.ChildQueries[0]
+		parent := result.Records[0]
+		children := parent.Children[child.Relationship]
+		// A parent uses one position in the first page's row budget. When its
+		// children spill, Salesforce issues independent parent and child cursors.
+		if len(children) >= batchSize && batchSize > 1 {
+			deadline := restQueryLocatorDeadline(version, false)
+			historical := dataPages && major < 56
+			childCursor := s.storeQueryLocator(queryLocatorState{records: children, totalSize: len(children), query: &child.Query,
+				batchSize: batchSize, version: version, nextPath: nextPath, expiresAt: deadline, historical: historical})
+			parentCursor := s.storeQueryLocator(queryLocatorState{totalSize: 1, terminalOffset: 1, batchSize: batchSize,
+				version: version, nextPath: nextPath, expiresAt: deadline, historical: historical})
+			parent.Children = nil
+			record := s.queryRecordPayload(parent, version, &query)
+			take := batchSize - 1
+			record[child.Relationship] = s.queryResultPayload(len(children), false, children[:take], version, queryNextURL(version, nextPath, childCursor, take), &child.Query)
+			payload := queryResultEnvelope(1, false, []map[string]any{record}, queryNextURL(version, nextPath, parentCursor, 1))
+			addQueryColumnMetadata(payload, r, query)
+			writeJSON(w, http.StatusOK, payload)
+			return
+		}
 	}
 	if result.Rows <= batchSize {
 		if nextPath == "tooling/query" && schemaQuery {
@@ -204,8 +246,8 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 		writeJSON(w, http.StatusOK, payload)
 		return
 	}
-	// The historical aggregate captures cover complete results only.
-	if historicalRESTQueryVersion(version) && historicalAggregateQuery(query) && !storage.IsSupportedRESTAPIVersion(version) {
+	// The historical aggregate and decimal field captures cover complete results only.
+	if historicalRESTQueryVersion(version) && (historicalAggregateQuery(query) || decimalProjection) && !storage.IsSupportedRESTAPIVersion(version) {
 		writeSalesforceError(w, errUnknownEndpoint, "unsupported API version "+version)
 		return
 	}
@@ -225,13 +267,14 @@ func (s *Server) handleQuery(w http.ResponseWriter, r *http.Request, version str
 		}
 	}
 	locator := s.storeQueryLocator(queryLocatorState{
-		expiresAt: restQueryLocatorDeadline(version, usesURLBatchSize),
-		totalSize: result.Rows,
-		records:   cloneQueryRecords(result.Records),
-		query:     &query,
-		batchSize: stateBatchSize,
-		version:   version,
-		nextPath:  nextPath,
+		expiresAt:  restQueryLocatorDeadline(version, usesURLBatchSize),
+		totalSize:  result.Rows,
+		records:    cloneQueryRecords(result.Records),
+		query:      &query,
+		batchSize:  stateBatchSize,
+		version:    version,
+		nextPath:   nextPath,
+		historical: dataPages && capturedRESTMajor(version) < 56 && !usesURLBatchSize,
 	})
 	payload := s.queryResultPayload(result.Rows, false, result.Records[:batchSize], version, queryNextURL(version, nextPath, locator, batchSize), &query)
 	addQueryColumnMetadata(payload, r, query)
@@ -259,6 +302,10 @@ func writeQueryExecutionError(w http.ResponseWriter, queryText string, err error
 	var issue *soql.QueryError
 	if !errors.As(err, &issue) || issue.MissingColumn == "" {
 		writeSalesforceError(w, errMalformedQuery, err.Error())
+		return
+	}
+	if issue.FieldOffset != nil && *issue.FieldOffset >= 0 && *issue.FieldOffset < len(queryText) {
+		writeSalesforceError(w, invalidField, restQueryErrorAt(queryText, *issue.FieldOffset, issue.Message))
 		return
 	}
 	if issue.RESTVersionHidden {
@@ -296,8 +343,30 @@ func (state queryLocatorState) supportsRESTReadContinuation(destination string) 
 		return false
 	}
 	q := state.query
-	return q != nil && capturedAccountPageQuery(*q) && len(q.Fields) == 1 && strings.EqualFold(q.Fields[0], "Name") &&
-		q.Where != nil && !q.Where.Not && strings.EqualFold(q.Where.Field, "Name") && q.Where.Op == "LIKE" &&
+	return orderedAccountNamePage(q) && len(q.Fields) == 1 && strings.EqualFold(q.Fields[0], "Name")
+}
+
+// The query and queryAll captures in g2p_rest_routes follow Account name-prefix
+// pages at the neighboring API versions, wrapping between 50.0 and 68.0.
+func (state queryLocatorState) supportsAdjacentAccountContinuation(r *http.Request, destination, token string) bool {
+	issuer, target := capturedRESTMajor(state.version), capturedRESTMajor(destination)
+	adjacent := issuer+1 == target || target+1 == issuer
+	wrapped := issuer == 50 && target == 68 || issuer == 68 && target == 50
+	if !adjacent && !wrapped {
+		return false
+	}
+	q := state.query
+	if state.nextPath != "query" || !orderedAccountNamePage(q) || len(q.Fields) != 2 ||
+		!strings.EqualFold(q.Fields[0], "Id") || !strings.EqualFold(q.Fields[1], "Name") {
+		return false
+	}
+	prefix, wildcard := strings.CutSuffix(q.Where.Value.String, "%")
+	return wildcard && prefix != "" && !strings.ContainsAny(prefix, "%_\\") &&
+		bodylessGET(r) && r.URL.RequestURI() == "/services/data/"+destination+"/query/"+token
+}
+
+func orderedAccountNamePage(q *soql.Query) bool {
+	return q != nil && capturedAccountPageQuery(*q) && q.Where != nil && !q.Where.Not && strings.EqualFold(q.Where.Field, "Name") && q.Where.Op == "LIKE" &&
 		strings.EqualFold(q.Order[0].Field, "Name") && !q.Order[0].Desc && q.Order[0].Nulls == "" &&
 		len(q.GroupBy) == 0 && q.Having == nil && !q.HasLimit && !q.HasOffset && !q.HasFromRelationships() &&
 		!q.ForUpdate && !q.ForView && !q.ForReference && q.UsingScope == "" && q.SecurityMode == "" && q.OptionsBind == "" && q.DataCategoryGroup == ""
@@ -309,9 +378,10 @@ func (s *Server) writeQueryLocatorPage(w http.ResponseWriter, r *http.Request, t
 	state, present := s.queryLocators[locator]
 	requestMajor := capturedRESTMajor(requestVersion)
 	olderDataWindow := capturedRESTDataVersion(requestVersion)
-	if !parsed || !present || offset >= len(state.records) {
+	terminal := state.terminalOffset != 0 && offset == state.terminalOffset
+	if !parsed || !present || (offset >= len(state.records) && !terminal) {
 		if r.Method == http.MethodHead {
-			w.WriteHeader(http.StatusNotFound)
+			w.WriteHeader(http.StatusBadRequest)
 		} else if requestMajor != 0 {
 			writeRESTQueryLocatorError(w, token, locator, present, !present && s.wasIssuedQueryLocator(locator), requestMajor >= 56)
 		} else {
@@ -335,6 +405,9 @@ func (s *Server) writeQueryLocatorPage(w http.ResponseWriter, r *http.Request, t
 			return
 		}
 	}
+	if terminal {
+		offset = 0
+	}
 	end := offset + batchSize
 	if end > len(state.records) {
 		end = len(state.records)
@@ -342,9 +415,12 @@ func (s *Server) writeQueryLocatorPage(w http.ResponseWriter, r *http.Request, t
 	records := state.records[offset:end]
 	done := end >= len(state.records)
 	version := state.version
-	// REST v62–64 accepts Tooling cursors issued at v65–68. The successful
-	// continuations are captured in testdata/conformance/rest-query-locator/org.tsv.
-	if state.nextPath == "query" && requestVersion != state.version && state.version == "v67.0" && state.supportsRESTReadContinuation(requestVersion) {
+	if state.nextPath == "query" && !state.modeledTooling && requestMajor >= 66 && requestMajor <= 68 {
+		// Data REST continuations use the request version in record URLs.
+		version = requestVersion
+	}
+	if state.supportsAdjacentAccountContinuation(r, requestVersion, token) ||
+		state.nextPath == "query" && requestVersion != state.version && state.version == "v67.0" && state.supportsRESTReadContinuation(requestVersion) {
 		version = requestVersion
 	} else if state.nextPath == "query" && olderDataWindow && requestVersion != state.version {
 		switch {
@@ -410,14 +486,26 @@ func queryBatchSize(r *http.Request, version string, capturedVersion, restQuery 
 			return size, false, "", ""
 		}
 	}
+	if restQuery && !capturedVersion && capturedRESTMajor(version) >= 50 && len(values) == 0 {
+		if raw, ok := restQueryBatchOption(r); ok {
+			if size, err := strconv.Atoi(raw); err == nil && size >= minQueryHeaderBatchSize && size <= maxQueryBatchSize {
+				return size, false, "", ""
+			}
+		}
+	}
 	if len(values) == 0 || (nativeRESTBatch && len(values) > 1) {
 		return maxQueryBatchSize, false, "", ""
 	}
-	size, err := strconv.Atoi(values[0])
-	if err != nil || size <= 0 || size > maxQueryBatchSize {
+	size, valid := parseQueryURLBatchSize(values[0])
+	if !valid {
 		return 0, false, errMalformedQuery, "batchSize must be a positive integer no greater than 2000"
 	}
 	return size, true, "", ""
+}
+
+func parseQueryURLBatchSize(raw string) (int, bool) {
+	size, err := strconv.Atoi(raw)
+	return size, err == nil && size > 0 && size <= maxQueryBatchSize
 }
 
 // Salesforce rejects a Sforce-Query-Options name other than batchSize.
@@ -571,8 +659,96 @@ func typeofs(query *soql.Query) []soql.TypeofSpec {
 	return query.Typeofs
 }
 
+// restDecimalJSONNumber returns stored decimal text as a JSON number. Some
+// write paths store decimal text verbatim (".5", "7."), and json.Number fails
+// encoding on those after the response header is sent, so a finite decimal is
+// rewritten in canonical form first. Text that is not a finite decimal is
+// reported !ok and the caller keeps the stored string.
+func restDecimalJSONNumber(text string) (json.Number, bool) {
+	if isJSONNumberText(text) {
+		return json.Number(text), true
+	}
+	if strings.ContainsAny(text, "/ \t\n\r\v\fpPxXoObB_") {
+		return "", false
+	}
+	// Use the REST double conversion for scientific spellings such as
+	// "+1.00E+01" and ".5e3" without expanding the exponent in big.Rat.
+	if strings.ContainsAny(text, "eE") {
+		number, err := strconv.ParseFloat(text, 64)
+		if err != nil {
+			return "", false
+		}
+		return restQueryDouble(number), true
+	}
+	var rat big.Rat
+	if _, ok := rat.SetString(text); !ok {
+		return "", false
+	}
+	scale, exact := rat.FloatPrec()
+	if !exact {
+		return "", false
+	}
+	return json.Number(rat.FloatString(scale)), true
+}
+
+// isJSONNumberText reports whether text is exactly a JSON number (RFC 8259
+// section 6) with nothing around it. json.Valid is not enough: it accepts
+// surrounding whitespace, which the encoder then rejects for json.Number.
+func isJSONNumberText(text string) bool {
+	i, n := 0, len(text)
+	digits := func() int {
+		start := i
+		for i < n && text[i] >= '0' && text[i] <= '9' {
+			i++
+		}
+		return i - start
+	}
+	if i < n && text[i] == '-' {
+		i++
+	}
+	if i < n && text[i] == '0' {
+		i++
+	} else if i >= n || text[i] < '1' || text[i] > '9' || digits() == 0 {
+		return false
+	}
+	if i < n && text[i] == '.' {
+		i++
+		if digits() == 0 {
+			return false
+		}
+	}
+	if i < n && (text[i] == 'e' || text[i] == 'E') {
+		i++
+		if i < n && (text[i] == '+' || text[i] == '-') {
+			i++
+		}
+		if digits() == 0 {
+			return false
+		}
+	}
+	return i == n
+}
+
 func (s *Server) queryRecordPayload(record storage.Record, version string, query *soql.Query) map[string]any {
 	row := recordPayload(record, version, record.Object, record.ID)
+	for name, value := range record.Fields {
+		if value.Kind == storage.ValueDecimal && name != "Id" && name != "attributes" {
+			number, ok := restDecimalJSONNumber(value.Decimal)
+			if !ok {
+				continue
+			}
+			if strings.HasSuffix(strings.ToLower(record.Object), "__c") {
+				definition := s.Org.Objects[record.Object].Definition
+				if _, field, ok := storage.ResolveFieldDefinition(definition, s.Org.Namespace, name); ok && restNumberWithoutScale(field) {
+					row[name] = number
+					continue
+				}
+			}
+			if double, err := number.Float64(); err == nil && !math.IsNaN(double) && !math.IsInf(double, 0) {
+				row[name] = restQueryDouble(double)
+			}
+		}
+	}
 	// REST renders a required User checkbox with its declared default when its
 	// value has not been stored. This is a projection rule, including on parent
 	// records; filters still evaluate the underlying value.
@@ -646,6 +822,25 @@ func (s *Server) queryRecordPayload(record storage.Record, version string, query
 		row[relationship] = s.queryResultPayload(len(children), true, children, version, "", nil)
 	}
 	return row
+}
+
+// REST query decimals use double precision and retain the decimal point on
+// whole values, including the mantissa in scientific notation.
+func restQueryDouble(number float64) json.Number {
+	format := byte('f')
+	if abs := math.Abs(number); abs != 0 && (abs < 0.001 || abs >= 10000000) {
+		format = 'e'
+	}
+	text := strconv.FormatFloat(number, format, -1, 64)
+	mantissa, exponent, scientific := strings.Cut(text, "e")
+	if !strings.Contains(mantissa, ".") {
+		mantissa += ".0"
+	}
+	if scientific {
+		power, _ := strconv.Atoi(exponent)
+		mantissa += "E" + strconv.Itoa(power)
+	}
+	return json.Number(mantissa)
 }
 
 func restTypeofRelationship(query *soql.Query, relationship string) bool {
@@ -833,7 +1028,9 @@ func (s *Server) storeQueryLocator(state queryLocatorState) string {
 	locator := localQueryLocatorID(s.nextQueryID)
 	state.records = cloneQueryRecords(state.records)
 	s.queryLocators[locator] = state
-	if state.expiresAt.IsZero() {
+	if state.expiresAt.IsZero() && state.historical {
+		s.queryOrder.historical = s.retainQueryLocatorWithin(s.queryOrder.historical, locator, maxHistoricalQueryLocators)
+	} else if state.expiresAt.IsZero() {
 		s.queryOrder.active = s.retainQueryLocator(s.queryOrder.active, locator)
 	} else {
 		heap.Push(&s.queryOrder.expiries, &queryExpiry{locator: locator, deadline: state.expiresAt})
@@ -892,13 +1089,19 @@ func (s *Server) completeQueryLocator(locator string, state queryLocatorState) {
 	s.queryLocators[locator] = state
 	if i := slices.Index(s.queryOrder.active, locator); i >= 0 {
 		s.queryOrder.active = slices.Delete(s.queryOrder.active, i, i+1)
+	} else if i := slices.Index(s.queryOrder.historical, locator); i >= 0 {
+		s.queryOrder.historical = slices.Delete(s.queryOrder.historical, i, i+1)
 	}
 	// Keep replayable pages in a separate FIFO so they use no active slots.
 	s.queryOrder.completed = s.retainQueryLocator(s.queryOrder.completed, locator)
 }
 
 func (s *Server) retainQueryLocator(order []string, locator string) []string {
-	if len(order) == maxQueryLocators {
+	return s.retainQueryLocatorWithin(order, locator, maxQueryLocators)
+}
+
+func (s *Server) retainQueryLocatorWithin(order []string, locator string, limit int) []string {
+	if len(order) >= limit {
 		s.removeStoredQueryLocator(order[0])
 		order = slices.Delete(order, 0, 1)
 	}
@@ -931,6 +1134,8 @@ func (s *Server) deleteQueryLocator(locator string) {
 	s.removeStoredQueryLocator(locator)
 	if i := slices.Index(s.queryOrder.active, locator); i >= 0 {
 		s.queryOrder.active = slices.Delete(s.queryOrder.active, i, i+1)
+	} else if i := slices.Index(s.queryOrder.historical, locator); i >= 0 {
+		s.queryOrder.historical = slices.Delete(s.queryOrder.historical, i, i+1)
 	} else if i := slices.Index(s.queryOrder.completed, locator); i >= 0 {
 		s.queryOrder.completed = slices.Delete(s.queryOrder.completed, i, i+1)
 	}
@@ -1077,6 +1282,9 @@ func writeDMLFailure(w http.ResponseWriter, result dml.Result) {
 			code = salesforceErrorCode(errDMLFailure)
 		}
 		message := err.Message
+		if code == "INVALID_FIELD_FOR_INSERT_UPDATE" && message == "dml: field PermissionSetAssignment.IsActive is not writeable" {
+			message = "Unable to create/update fields: IsActive. Please check the security settings of this field and verify that it is read/write for your profile or permission set."
+		}
 		if message == "" {
 			message = result.Error
 		}
@@ -1173,6 +1381,9 @@ func userRecord(object storage.ObjectState, id storage.ID) (storage.Record, bool
 		return storage.Record{}, false
 	}
 	record, ok := object.Records[id]
+	if !ok && storage.ValidateID(id) == nil {
+		id, record, ok = storage.LookupRecordByID(object.Records, id)
+	}
 	if !ok {
 		return storage.Record{}, false
 	}

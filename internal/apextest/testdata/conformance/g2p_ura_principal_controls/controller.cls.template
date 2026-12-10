@@ -1,0 +1,6 @@
+public with sharing class OrioleGateAPI {
+    public String getObservation() {
+        OBSERVE_BODY
+        return String.join(parts,'|');
+    }
+}

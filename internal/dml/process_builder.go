@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"reflect"
+	"sort"
 	"strconv"
 	"strings"
 
@@ -326,11 +327,33 @@ func (e *Engine) RunProcesses(objectName string, records []storage.Record) error
 		return nil
 	}
 	defer e.syncOrgIDSequences()
-	created := e.CreatedAutomationIDs(recordIDs(records))
-	for _, rule := range sortedFlowRules(object.Definition.FlowRules) {
-		if !flowRuleIsProcess(rule) {
-			continue
+	ids := recordIDs(records)
+	created := e.CreatedAutomationIDs(ids)
+	var processes []storage.FlowRule
+	missingRegistration := make(map[int]bool)
+	for _, rule := range object.Definition.FlowRules {
+		if flowRuleIsProcess(rule) {
+			processes = append(processes, rule)
+			if rule.ProcessRegistrationOrder == 0 {
+				missingRegistration[rule.TriggerOrder] = true
+			}
 		}
+	}
+	sort.SliceStable(processes, func(i, j int) bool {
+		left, right := processes[i], processes[j]
+		if left.TriggerOrder != right.TriggerOrder || missingRegistration[left.TriggerOrder] ||
+			left.ProcessRegistrationOrder == right.ProcessRegistrationOrder {
+			return flowRuleLess(left, right)
+		}
+		return left.ProcessRegistrationOrder < right.ProcessRegistrationOrder
+	})
+	if len(processes) == 2 && processes[0].TriggerOrder == processes[1].TriggerOrder &&
+		!missingRegistration[processes[0].TriggerOrder] && e.ProcessRecordUpdater == nil {
+		previous := e.runningProcessRecords
+		e.runningProcessRecords = append(previous, ids...)
+		defer func() { e.runningProcessRecords = previous }()
+	}
+	for _, rule := range processes {
 		e.RestoreCreatedAutomation(created)
 		if err := e.runProcess(rule, objectName, records); err != nil {
 			return err
@@ -390,6 +413,7 @@ func (e *Engine) runProcess(rule storage.FlowRule, objectName string, records []
 				interview.capturedSnapshot = input.Clone()
 			}
 			interview.frame = e.newFlowStepFrame(rule.Name, &interview.record, definition, rule.Steps, rule.TextTemplates, rule.Variables)
+			interview.frame.apiVersion = rule.APIVersion
 			if e.capturedBranchedAfterSave {
 				interview.frame.priorDecisions = true
 				interview.frame.saveDecisions = true

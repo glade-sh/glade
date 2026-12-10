@@ -1,0 +1,157 @@
+org_shape	api	route	case	kind	observation
+default	50.0	anonymous	compile_accept	success	success
+default	50.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	50.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	51.0	anonymous	compile_accept	success	success
+default	51.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	51.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	52.0	anonymous	compile_accept	success	success
+default	52.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	52.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	53.0	anonymous	compile_accept	success	success
+default	53.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	53.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	54.0	anonymous	compile_accept	success	success
+default	54.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	54.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	55.0	anonymous	compile_accept	success	success
+default	55.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	55.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	56.0	anonymous	compile_accept	success	success
+default	56.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	56.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	57.0	anonymous	compile_accept	success	success
+default	57.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	57.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	58.0	anonymous	compile_accept	success	success
+default	58.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	58.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	59.0	anonymous	compile_accept	success	success
+default	59.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	59.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	60.0	anonymous	compile_accept	success	success
+default	60.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	61.0	anonymous	compile_accept	success	success
+default	61.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	61.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	62.0	anonymous	compile_accept	success	success
+default	62.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	62.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	63.0	anonymous	compile_accept	success	success
+default	63.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	63.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	64.0	anonymous	compile_accept	success	success
+default	64.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	64.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	65.0	anonymous	compile_accept	success	success
+default	65.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	65.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	66.0	anonymous	compile_accept	success	success
+default	66.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	66.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	67.0	anonymous	compile_accept	success	success
+default	67.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	67.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+default	68.0	anonymous	compile_accept	success	success
+default	68.0	anonymous	inline	compile	Argument must be of virtual sObject type.
+default	68.0	anonymous	direct_system	compile	Argument must be of virtual sObject type.
+featured	61.0	anonymous	lock_missing_Account	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+featured	61.0	anonymous	lock_missing_Contact	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+featured	61.0	anonymous	lock_missing_Lead	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+featured	61.0	anonymous	lock_stored	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+featured	61.0	anonymous	lock_null	exception	System.StringException: Invalid id at index 0: null
+featured	61.0	anonymous	lock_accept	success	success
+featured	50.0	anonymous	compile_accept	success	success
+featured	50.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	51.0	anonymous	compile_accept	success	success
+featured	51.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	52.0	anonymous	compile_accept	success	success
+featured	52.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	53.0	anonymous	compile_accept	success	success
+featured	53.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	54.0	anonymous	compile_accept	success	success
+featured	54.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	55.0	anonymous	compile_accept	success	success
+featured	55.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	56.0	anonymous	compile_accept	success	success
+featured	56.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	57.0	anonymous	compile_accept	success	success
+featured	57.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	58.0	anonymous	compile_accept	success	success
+featured	58.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	59.0	anonymous	compile_accept	success	success
+featured	59.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	59.0	anonymous	runtime	observation	results=1|success=false|resultId=false|locator=false|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY/Asynchronous DML not allowed on Account/0|statements=1|rows=1|persisted=0|assigned=false|callbacks=0
+featured	59.0	anonymous	insert_accept	success	success
+featured	60.0	anonymous	compile_accept	success	success
+featured	60.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	60.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	60.0	anonymous	insert_accept	success	success
+featured	61.0	anonymous	compile_accept	success	success
+featured	61.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	61.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	61.0	anonymous	insert_accept	success	success
+featured	62.0	anonymous	compile_accept	success	success
+featured	62.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	62.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	62.0	anonymous	insert_accept	success	success
+featured	63.0	anonymous	compile_accept	success	success
+featured	63.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	63.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	63.0	anonymous	insert_accept	success	success
+featured	64.0	anonymous	compile_accept	success	success
+featured	64.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	64.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	64.0	anonymous	insert_accept	success	success
+featured	65.0	anonymous	compile_accept	success	success
+featured	65.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	65.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	65.0	anonymous	insert_accept	success	success
+featured	66.0	anonymous	compile_accept	success	success
+featured	66.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	66.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	66.0	anonymous	insert_accept	success	success
+featured	67.0	anonymous	compile_accept	success	success
+featured	67.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	67.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	67.0	anonymous	insert_accept	success	success
+featured	68.0	anonymous	compile_accept	success	success
+featured	68.0	anonymous	direct_user	compile	Argument must be of virtual sObject type.
+featured	68.0	anonymous	runtime	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	68.0	anonymous	insert_accept	success	success
+featured	59.0	istest	insert_accept	success	success
+featured	59.0	istest	generic_system	observation	results=1|success=false|resultId=false|locator=false|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY/Asynchronous DML not allowed on Account/0|statements=1|rows=1|persisted=0|assigned=false|callbacks=0
+featured	59.0	istest	generic_user	observation	results=1|success=false|resultId=false|locator=false|CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY/Asynchronous DML not allowed on Account/0|statements=1|rows=1|persisted=0|assigned=false|callbacks=0
+featured	60.0	istest	insert_accept	success	success
+featured	60.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	60.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	61.0	istest	insert_accept	success	success
+featured	61.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	61.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	62.0	istest	insert_accept	success	success
+featured	62.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	62.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	63.0	istest	insert_accept	success	success
+featured	63.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	63.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	64.0	istest	insert_accept	success	success
+featured	64.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	64.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	65.0	istest	insert_accept	success	success
+featured	65.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	65.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	66.0	istest	insert_accept	success	success
+featured	66.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	66.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	67.0	istest	insert_accept	success	success
+featured	67.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	67.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	68.0	istest	insert_accept	success	success
+featured	68.0	istest	generic_system	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+featured	68.0	istest	generic_user	observation	System.TypeException/Invalid entity type in input for this operation|statements=0|rows=0|persisted=0|assigned=false|callbacks=0
+default-standard-user	61.0	anonymous	lock_missing_Account	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+default-standard-user	61.0	anonymous	lock_missing_Contact	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+default-standard-user	61.0	anonymous	lock_missing_Lead	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+default-standard-user	61.0	anonymous	lock_stored	exception	System.UnexpectedException: Apex approval lock/unlock api preference not enabled.
+default-standard-user	61.0	anonymous	lock_null	exception	System.StringException: Invalid id at index 0: null
+default-standard-user	61.0	anonymous	lock_accept	success	success

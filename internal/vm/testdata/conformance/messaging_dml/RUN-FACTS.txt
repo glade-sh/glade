@@ -1,0 +1,14 @@
+December 7, 2026. A Developer scratch org ran saved Apex at APIs
+51.0–57.0, 59.0–61.0, and 63.0–66.0. Empty MessagingSession and
+MessagingEndUser constructors used scalar Database.insert with false
+and AccessLevel.SYSTEM_MODE. The returned status, message, and field
+order were emitted by an intentional test assertion. At 51.0–57.0
+the two-argument overload returned the same results.
+
+The ConversationEntry row uses the ActorId required-lookup case from
+nulls_order_required_lookup. The same saved probe assigned required
+values, supplied ActorId for non-null lookup variants, and attempted
+statement insertion. Its first exception projects onto the TSV columns.
+The empty MessagingEndUser insert and the AccountId lookup case used
+different inputs. The latter filled seed fields and reported only
+MessagingChannelId missing. The TSV records the empty insert result.

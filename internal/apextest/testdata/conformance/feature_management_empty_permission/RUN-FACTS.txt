@@ -16,3 +16,8 @@ for multiple ASCII spaces, CR, LF, space with tab, and NUL even alongside
 ordinary characters. Vertical tab, form feed, U+0001, U+001F, DEL and zero
 width space returned false. Those nonempty fault cases are outside this
 zero-length-string change.
+
+Batch cap50-096 used the same seven case bodies with named classes compiled
+for each missing API, plus executeAnonymous at those API versions. One
+Developer scratch org was used. New receipt hashes cover unedited Salesforce
+CLI JSON stdout.

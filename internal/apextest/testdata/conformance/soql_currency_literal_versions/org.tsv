@@ -9,3 +9,88 @@ ccy_raw_number_control	61.0	istest	true	Failed	probe=Fail System.AssertException
 ccy_raw_number_control	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	62.0	n/a	n/a
 ccy_static_inline	61.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	61.0	n/a	n/a
 ccy_static_inline	62.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	62.0	n/a	n/a
+ccy_active_currencies	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	50.0	n/a	n/a
+ccy_negative_literal	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	50.0	n/a	n/a
+ccy_positive_literal	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	50.0	n/a	n/a
+ccy_raw_number_control	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	50.0	n/a	n/a
+ccy_static_inline	50.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	50.0	n/a	n/a
+ccy_active_currencies	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	51.0	n/a	n/a
+ccy_negative_literal	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	51.0	n/a	n/a
+ccy_positive_literal	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	51.0	n/a	n/a
+ccy_raw_number_control	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	51.0	n/a	n/a
+ccy_static_inline	51.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	51.0	n/a	n/a
+ccy_active_currencies	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	52.0	n/a	n/a
+ccy_negative_literal	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	52.0	n/a	n/a
+ccy_positive_literal	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	52.0	n/a	n/a
+ccy_raw_number_control	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	52.0	n/a	n/a
+ccy_static_inline	52.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	52.0	n/a	n/a
+ccy_active_currencies	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	53.0	n/a	n/a
+ccy_negative_literal	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	53.0	n/a	n/a
+ccy_positive_literal	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	53.0	n/a	n/a
+ccy_raw_number_control	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	53.0	n/a	n/a
+ccy_static_inline	53.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	53.0	n/a	n/a
+ccy_active_currencies	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	54.0	n/a	n/a
+ccy_negative_literal	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	54.0	n/a	n/a
+ccy_positive_literal	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	54.0	n/a	n/a
+ccy_raw_number_control	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	54.0	n/a	n/a
+ccy_static_inline	54.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	54.0	n/a	n/a
+ccy_active_currencies	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	55.0	n/a	n/a
+ccy_negative_literal	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	55.0	n/a	n/a
+ccy_positive_literal	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	55.0	n/a	n/a
+ccy_raw_number_control	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	55.0	n/a	n/a
+ccy_static_inline	55.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	55.0	n/a	n/a
+ccy_active_currencies	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	56.0	n/a	n/a
+ccy_negative_literal	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	56.0	n/a	n/a
+ccy_positive_literal	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	56.0	n/a	n/a
+ccy_raw_number_control	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	56.0	n/a	n/a
+ccy_static_inline	56.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	56.0	n/a	n/a
+ccy_active_currencies	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	57.0	n/a	n/a
+ccy_negative_literal	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	57.0	n/a	n/a
+ccy_positive_literal	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	57.0	n/a	n/a
+ccy_raw_number_control	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	57.0	n/a	n/a
+ccy_static_inline	57.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	57.0	n/a	n/a
+ccy_active_currencies	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	58.0	n/a	n/a
+ccy_negative_literal	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	58.0	n/a	n/a
+ccy_positive_literal	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	58.0	n/a	n/a
+ccy_raw_number_control	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	58.0	n/a	n/a
+ccy_static_inline	58.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	58.0	n/a	n/a
+ccy_active_currencies	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	59.0	n/a	n/a
+ccy_negative_literal	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	59.0	n/a	n/a
+ccy_positive_literal	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	59.0	n/a	n/a
+ccy_raw_number_control	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	59.0	n/a	n/a
+ccy_static_inline	59.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	59.0	n/a	n/a
+ccy_active_currencies	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	60.0	n/a	n/a
+ccy_negative_literal	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	60.0	n/a	n/a
+ccy_positive_literal	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	60.0	n/a	n/a
+ccy_raw_number_control	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	60.0	n/a	n/a
+ccy_static_inline	60.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	60.0	n/a	n/a
+ccy_active_currencies	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	63.0	n/a	n/a
+ccy_negative_literal	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	63.0	n/a	n/a
+ccy_positive_literal	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	63.0	n/a	n/a
+ccy_raw_number_control	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	63.0	n/a	n/a
+ccy_static_inline	63.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	63.0	n/a	n/a
+ccy_active_currencies	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	64.0	n/a	n/a
+ccy_negative_literal	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	64.0	n/a	n/a
+ccy_positive_literal	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	64.0	n/a	n/a
+ccy_raw_number_control	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	64.0	n/a	n/a
+ccy_static_inline	64.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	64.0	n/a	n/a
+ccy_active_currencies	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	65.0	n/a	n/a
+ccy_negative_literal	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	65.0	n/a	n/a
+ccy_positive_literal	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	65.0	n/a	n/a
+ccy_raw_number_control	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	65.0	n/a	n/a
+ccy_static_inline	65.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	65.0	n/a	n/a
+ccy_active_currencies	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	66.0	n/a	n/a
+ccy_negative_literal	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	66.0	n/a	n/a
+ccy_positive_literal	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	66.0	n/a	n/a
+ccy_raw_number_control	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	66.0	n/a	n/a
+ccy_static_inline	66.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	66.0	n/a	n/a
+ccy_active_currencies	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	67.0	n/a	n/a
+ccy_negative_literal	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	67.0	n/a	n/a
+ccy_positive_literal	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	67.0	n/a	n/a
+ccy_raw_number_control	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	67.0	n/a	n/a
+ccy_static_inline	67.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	67.0	n/a	n/a
+ccy_active_currencies	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|active_currencies|RATES=USD:1.000000:true:true	68.0	n/a	n/a
+ccy_negative_literal	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|negative_literal|ROWS=0	68.0	n/a	n/a
+ccy_positive_literal	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|positive_literal|ROWS=1	68.0	n/a	n/a
+ccy_raw_number_control	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CCY_OBS|raw_number_control|ROWS=1	68.0	n/a	n/a
+ccy_static_inline	68.0	istest	false	false	CcyInlineNeg: Unexpected token 'USD'.	68.0	n/a	n/a

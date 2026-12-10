@@ -9,3 +9,88 @@ api	route	case	compiled	observation
 67.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
 67.0	anonymous	inner_before_top_level	true	inner
 67.0	anonymous	project_class_before_platform	true	project-url
+50.0	anonymous	inner_before_top_level	true	inner
+50.0	anonymous	project_class_before_platform	true	project-url
+50.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+50.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+50.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+51.0	anonymous	inner_before_top_level	true	inner
+51.0	anonymous	project_class_before_platform	true	project-url
+51.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+51.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+51.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+52.0	anonymous	inner_before_top_level	true	inner
+52.0	anonymous	project_class_before_platform	true	project-url
+52.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+52.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+52.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+53.0	anonymous	inner_before_top_level	true	inner
+53.0	anonymous	project_class_before_platform	true	project-url
+53.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+53.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+53.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+54.0	anonymous	inner_before_top_level	true	inner
+54.0	anonymous	project_class_before_platform	true	project-url
+54.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+54.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+54.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+55.0	anonymous	inner_before_top_level	true	inner
+55.0	anonymous	project_class_before_platform	true	project-url
+55.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+55.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+55.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+56.0	anonymous	inner_before_top_level	true	inner
+56.0	anonymous	project_class_before_platform	true	project-url
+56.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+56.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+56.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+57.0	anonymous	inner_before_top_level	true	inner
+57.0	anonymous	project_class_before_platform	true	project-url
+57.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+57.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+57.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+58.0	anonymous	inner_before_top_level	true	inner
+58.0	anonymous	project_class_before_platform	true	project-url
+58.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+58.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+58.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+59.0	anonymous	inner_before_top_level	true	inner
+59.0	anonymous	project_class_before_platform	true	project-url
+59.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+59.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+59.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+60.0	anonymous	inner_before_top_level	true	inner
+60.0	anonymous	project_class_before_platform	true	project-url
+60.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+60.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+60.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+61.0	anonymous	inner_before_top_level	true	inner
+61.0	anonymous	project_class_before_platform	true	project-url
+61.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+61.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+61.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+63.0	anonymous	inner_before_top_level	true	inner
+63.0	anonymous	project_class_before_platform	true	project-url
+63.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+63.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+63.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+64.0	anonymous	inner_before_top_level	true	inner
+64.0	anonymous	project_class_before_platform	true	project-url
+64.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+64.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+64.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+65.0	anonymous	inner_before_top_level	true	inner
+65.0	anonymous	project_class_before_platform	true	project-url
+65.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+65.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+65.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+66.0	anonymous	inner_before_top_level	true	inner
+66.0	anonymous	project_class_before_platform	true	project-url
+66.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+66.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+66.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c
+68.0	anonymous	inner_before_top_level	true	inner
+68.0	anonymous	project_class_before_platform	true	project-url
+68.0	named_class	missing_prefix_known_nested_type	false	Variable does not exist: missingns.KnownType.Instance
+68.0	named_class	missing_prefix_known_type	false	Variable does not exist: missingns.KnownType
+68.0	named_class	unknown_dotted_receiver	false	Variable does not exist: a.b.c

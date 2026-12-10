@@ -1,0 +1,8 @@
+Environment: disposable Enterprise scratch org, B2BCommerce, Communities, and OrderManagement.
+Route: saved Apex @IsTest probe(), source APIs 50.0 through 68.0.
+All 133 classes deployed. Each native method reported its values via the intentional G2P| JSON assertion, retrieved from ApexTestResult.
+Sources are the API 50 classes in sources/. Each deployment changes the class-name suffix and class metadata API to the observed version. The project transport API is 68.0.
+Cart inputs are synthetic Account and Contact IDs. The positive control creates and reloads its own Cart.
+The standard event is BatchApexErrorEvent. The quota control uses G2PQuota__e, a high-volume PublishImmediately event with no custom fields.
+The observations retain native result order, status codes, and error messages. Generated event UUIDs are scrubbed to distinct UUID v4 stand-ins per observation, in sorted key and result order. Replay compares UUID v4 syntax and equality across all fields of the transaction.
+Native capture on 2026-12-02 used one scratch org. After deletion, the Dev Hub reported Deleted and returned zero matching ActiveScratchOrg records.

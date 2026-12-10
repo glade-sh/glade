@@ -1,1 +1,3 @@
 Exact copy of ../rest-versions.tsv; source capture and scratch deletion details are recorded in ../ORG-RUN.txt. Capture source and project metadata are in the parent fixture.
+
+December 6, 2026 UTC. REST describe of MessagingSession at endpoint API 62.0 returned HTTP 200 and did not include CampaignId. The scratch org used LiveAgent and LiveMessage.

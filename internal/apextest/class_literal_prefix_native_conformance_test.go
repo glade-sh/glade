@@ -12,7 +12,7 @@ import (
 )
 
 func TestClassLiteralPrefixNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "class_literal_prefix", "LiteralShapesTest")
+	runInnerTypeNativeConformance(t, "class_literal_prefix", "LiteralShapesTest", releaseGateAPIs()...)
 }
 
 func TestClassLiteralPrefixNativeRejections(t *testing.T) {

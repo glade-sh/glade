@@ -38,6 +38,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 		if !ok {
 			cfg = &lwcbrowser.PageConfig{}
 		}
+		cfg.LocalPlatformEvents = directLoopbackRequest(r)
 		activeRoute := "/lwc"
 		if len(parts) == 1 && parts[0] == "builder" {
 			activeRoute = "/lwc/builder"
@@ -93,6 +94,7 @@ func (s *Server) handleLWCShell(w http.ResponseWriter, r *http.Request, parts []
 			return
 		}
 	}
+	cfg.LocalPlatformEvents = directLoopbackRequest(r)
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	setLWCShellResourceMIMEPolicy(w, r)
 	setDevNoStore(w)

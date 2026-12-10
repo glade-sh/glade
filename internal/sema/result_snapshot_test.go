@@ -39,8 +39,10 @@ func TestResultSnapshotDeepCopyClassifiesReferenceFields(t *testing.T) {
 	})
 	assertReferenceFields("Diagnostic", diagnostic.Diagnostic{}, map[string]reflect.Kind{
 		"Range":          reflect.Pointer,
+		"SavedCallRange": reflect.Pointer,
 		"NativeLine":     reflect.Pointer,
 		"NativePosition": reflect.Pointer,
+		"RecoveryAnchor": reflect.Pointer,
 	})
 	assertReferenceFields("ProjectInfo", typesys.ProjectInfo{}, nil)
 	assertReferenceFields("Summary", Summary{}, nil)
@@ -79,8 +81,40 @@ func TestResultSnapshotDeepCopyClassifiesReferenceFields(t *testing.T) {
 	if got := second.Diagnostics[0].NativePosition; got == nil || *got != wantPosition {
 		t.Fatalf("native position after result mutation = %v, want %v", got, wantPosition)
 	}
-	if EstimateResultRetainedBytes(second) <= withoutNativeCoordinates {
+	withoutAnchor := EstimateResultRetainedBytes(second)
+	if withoutAnchor <= withoutNativeCoordinates {
 		t.Fatal("native-position allocation omitted from retained-byte estimate")
+	}
+
+	anchor := diagnostic.Position{Line: 3, Column: 1}
+	wantAnchor := anchor
+	input = second
+	input.Diagnostics[0].RecoveryAnchor = &anchor
+	snapshot = SnapshotResult(input)
+	anchor.Column = 2
+	first = snapshot.Result()
+	if got := first.Diagnostics[0].RecoveryAnchor; got == nil || *got != wantAnchor {
+		t.Fatalf("recovery anchor after input mutation = %v, want %v", got, wantAnchor)
+	}
+	first.Diagnostics[0].RecoveryAnchor.Column = 3
+	second = snapshot.Result()
+	if got := second.Diagnostics[0].RecoveryAnchor; got == nil || *got != wantAnchor {
+		t.Fatalf("recovery anchor after result mutation = %v, want %v", got, wantAnchor)
+	}
+	if EstimateResultRetainedBytes(second) <= withoutAnchor {
+		t.Fatal("recovery-anchor allocation omitted from retained-byte estimate")
+	}
+	saved := diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 62}}
+	input = Result{Diagnostics: []diagnostic.Diagnostic{{SavedCallRange: &saved}}}
+	snapshot = SnapshotResult(input)
+	incremental := cloneDiagnostics(input.Diagnostics)
+	saved.Start.Column++
+	snapshot.Result().Diagnostics[0].SavedCallRange.Start.Column++
+	if snapshot.Result().Diagnostics[0].SavedCallRange.Start.Column != 62 || incremental[0].SavedCallRange.Start.Column != 62 {
+		t.Fatal("saved call range changed after mutating a diagnostic copy")
+	}
+	if EstimateResultRetainedBytes(input) <= withoutNativeCoordinates {
+		t.Fatal("saved call range allocation omitted from retained-byte estimate")
 	}
 }
 
@@ -139,5 +173,28 @@ func TestResultSnapshotPreservesIncompatibleMethodOwner(t *testing.T) {
 	}
 	if got := restored.Result().Diagnostics; !reflect.DeepEqual(got, []diagnostic.Diagnostic{want}) {
 		t.Fatalf("cached overload diagnostic = %+v, want %+v", got, want)
+	}
+}
+
+func TestResultSnapshotPreservesNativeDiagnosticFlags(t *testing.T) {
+	// Historical query fields use the captured saved-source diagnostic.
+	// Anonymous declaration diagnostics use absolute request line numbers.
+	line := 1
+	want := []diagnostic.Diagnostic{
+		{Code: "GLADESEMA_QUERY_FIELD", HistoricalQueryField: true},
+		{Code: "GLADESEMA009", SavedCallRange: &diagnostic.Range{Start: diagnostic.Position{Line: 1, Column: 62}}},
+		{Code: "GLADESEMA032", NativeLine: &line, NativeLineAbsolute: true},
+		{Code: "GLADESEMA013", RecoveryAnchor: &diagnostic.Position{Line: 3, Column: 1, Offset: 70}},
+	}
+	data, err := json.Marshal(SnapshotResult(Result{Diagnostics: want}))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var restored ResultSnapshot
+	if err := json.Unmarshal(data, &restored); err != nil {
+		t.Fatal(err)
+	}
+	if got := restored.Result().Diagnostics; !reflect.DeepEqual(got, want) {
+		t.Errorf("cached native diagnostic flags were lost: got %+v, want %+v", got, want)
 	}
 }
