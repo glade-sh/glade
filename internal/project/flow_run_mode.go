@@ -133,6 +133,9 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 	checkSubflows := manifestVersion == "50.0"
 	var shapes map[string]FlowVersionShape
 	for _, file := range p.FlowFiles {
+		if isInstalledDependencyFile(file) {
+			continue
+		}
 		data, err := read(file)
 		if err != nil || (!bytes.Contains(data, []byte("runInMode")) &&
 			!bytes.Contains(data, []byte("flowTransactionModel")) &&
@@ -250,4 +253,19 @@ func appendSubflowVersionRejections(files []string, shapes map[string]FlowVersio
 
 func flowVersionComponentName(file string) string {
 	return strings.TrimSuffix(strings.TrimSuffix(filepath.Base(file), "-meta.xml"), ".flow")
+}
+
+// installedDependencyDir is the checkout directory for installed dependency
+// packages. Their metadata deploys as an installed package version under the
+// package's own API version, so the consumer manifest's deploy-time Flow
+// checks do not apply to it.
+const installedDependencyDir = ".glade-deps"
+
+func isInstalledDependencyFile(file string) bool {
+	for _, part := range strings.Split(filepath.ToSlash(file), "/") {
+		if part == installedDependencyDir {
+			return true
+		}
+	}
+	return false
 }
