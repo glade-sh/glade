@@ -11,7 +11,7 @@ LWC table covers the entire pinned tree because the release copies it. The
 website, frontend build tools (except shipped runtime snippets), and tests
 are outside these artifact inventories.
 
-Go archives include the Go 1.27.4 toolchain license (BSD-3-Clause), notices
+Go archives include the Go 1.27.5 toolchain license (BSD-3-Clause), notices
 for its standard-library vendored golang.org/x/crypto, golang.org/x/net,
 golang.org/x/sys, and golang.org/x/text snapshots (BSD-3-Clause), and original
 module notices in THIRD_PARTY_NOTICES/. The compiled stablemath fork carries
@@ -155,7 +155,7 @@ Run scripts/release-licenses.py to check it.
 
 | Module | Version | Replacement | License | Release scope |
 | --- | --- | --- | --- | --- |
-| github.com/andybalholm/brotli | v1.2.2 | - | MIT | Linux and macOS |
+| github.com/andybalholm/brotli | v1.2.7 | - | MIT | Linux and macOS |
 | github.com/aymanbagabas/go-osc52/v2 | v2.0.1 | - | MIT | Linux and macOS |
 | github.com/charmbracelet/bubbletea | v1.3.10 | - | MIT | Linux and macOS |
 | github.com/charmbracelet/colorprofile | v0.4.1 | - | MIT | Linux and macOS |
@@ -191,12 +191,11 @@ Run scripts/release-licenses.py to check it.
 | github.com/tree-sitter/go-tree-sitter | v0.25.0 | github.com/tree-sitter/go-tree-sitter@v0.24.1-0.20251112173626-72007cfc03d1 | MIT | Linux and macOS |
 | github.com/xo/terminfo | v0.0.0-20220910002029-abceb7e1c41e | - | MIT | Linux and macOS |
 | golang.org/x/image | v0.45.0 | - | BSD-3-Clause | Linux and macOS |
-| golang.org/x/net | v0.63.0 | - | BSD-3-Clause | Linux and macOS |
+| golang.org/x/net | v0.64.0 | - | BSD-3-Clause | Linux and macOS |
 | golang.org/x/sys | v0.50.0 | - | BSD-3-Clause | Linux and macOS |
 | golang.org/x/text | v0.44.0 | - | BSD-3-Clause | Linux and macOS |
 | gopkg.in/yaml.v3 | v3.0.1 | - | MIT AND Apache-2.0 | Linux and macOS |
 | modernc.org/libc | v1.80.1 | - | BSD-3-Clause | Linux and macOS |
-| modernc.org/libz | v0.22.0 | - | BSD-3-Clause AND Zlib | Linux and macOS |
 | modernc.org/mathutil | v1.7.1 | - | BSD-3-Clause | Linux and macOS |
 | modernc.org/memory | v1.12.1 | - | BSD-3-Clause | Linux and macOS |
 | modernc.org/sqlite | v1.62.0 | - | BSD-3-Clause | Linux and macOS |
