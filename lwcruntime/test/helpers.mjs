@@ -614,7 +614,7 @@ after(() => {
   }
 });
 
-function buildDevServerBinary(t) {
+export function buildDevServerBinary(t) {
   if (devServerBuild) {
     return devServerBuild.binary;
   }
@@ -719,6 +719,7 @@ export async function startVisualforceDevServer(t, { projectRel, pagePath = "/ap
 export async function startLWCDevServer(t, {
   projectRel,
   pagePath = "/lwc/preview/component/c/contextProbe",
+  dbPath,
 } = {}) {
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "glade-lwc-server-"));
   let child;
@@ -737,10 +738,14 @@ export async function startLWCDevServer(t, {
   }
 
   const readyFile = path.join(tmpDir, "ready.json");
-  const projectRoot = path.join(repoRoot, projectRel || ".");
+  const projectRoot = path.resolve(repoRoot, projectRel || ".");
+  const args = ["dev", "lwc", "--project", projectRoot, "--addr", "127.0.0.1:0", "--ready-file", readyFile];
+  if (dbPath) {
+    args.push("--db", dbPath);
+  }
   child = spawn(
     binary,
-    ["dev", "lwc", "--project", projectRoot, "--addr", "127.0.0.1:0", "--ready-file", readyFile],
+    args,
     {
       cwd: repoRoot,
       env: { ...process.env, TMPDIR: tmpDir, TMP: tmpDir, TEMP: tmpDir, GLADE_HOME: repoRoot },

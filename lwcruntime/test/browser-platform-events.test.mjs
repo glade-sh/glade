@@ -3,8 +3,6 @@ import path from "node:path";
 import test from "node:test";
 import { chromium } from "./shared-playwright.mjs";
 import {
-  localClientFetch,
-  newLocalPage,
   requireLWCToolchain,
   startLWCDevServer,
   testTempDir,
@@ -17,7 +15,7 @@ const immediateChannel = "/event/BrowserImmediate__e";
 
 async function recordedMessages(server, channel, after = -2) {
   const query = new URLSearchParams({ channel, after });
-  const response = await localClientFetch(`${server.baseURL}/lightning/local/emp.json?${query}`);
+  const response = await server.fetch(`${server.baseURL}/lightning/local/emp.json?${query}`);
   assert.equal(response.status, 200);
   const { events } = await response.json();
   return events.map((event) => {
@@ -29,14 +27,14 @@ async function recordedMessages(server, channel, after = -2) {
 
 async function accountNames(server) {
   const query = new URLSearchParams({ q: "SELECT Name FROM Account ORDER BY Name" });
-  const response = await localClientFetch(`${server.baseURL}/services/data/v67.0/query?${query}`);
+  const response = await server.fetch(`${server.baseURL}/services/data/v67.0/query?${query}`);
   assert.equal(response.status, 200);
   const { records } = await response.json();
   return records.map((record) => record.Name);
 }
 
 async function openFeed(browser, server) {
-  const page = await newLocalPage(browser);
+  const page = await server.newPage(browser);
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto(`${server.baseURL}${pagePath}`);

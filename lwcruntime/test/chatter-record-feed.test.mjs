@@ -5,7 +5,6 @@ import test from "node:test";
 import { chromium } from "./shared-playwright.mjs";
 import {
   buildDevServerBinary,
-  newLocalPage,
   repoRoot,
   requireLWCToolchain,
   startLWCDevServer,
@@ -48,7 +47,7 @@ test("LWC record feed publishes a post and loads it again from local Apex", asyn
 
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser);
+    const page = await server.newPage(browser);
     const pageErrors = [];
     page.on("pageerror", (error) => pageErrors.push(error.message));
     await page.goto(`${server.baseURL}${route}`);

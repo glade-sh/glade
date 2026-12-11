@@ -4,7 +4,6 @@ import path from "node:path";
 import test from "node:test";
 import { chromium } from "./shared-playwright.mjs";
 import {
-  newLocalPage,
   repoRoot,
   requireLWCToolchain,
   startLWCDevServer,
@@ -26,7 +25,7 @@ test("LWC renders typed prompt and CMS fixtures and reports service errors", asy
   }
   const browser = await chromium.launch({ headless: true });
   try {
-    const page = await newLocalPage(browser);
+    const page = await server.newPage(browser);
     await page.goto(server.baseURL + route);
     const component = page.locator("c-connect-api-service-fixture");
     const input = component.getByRole("textbox", { name: "Language" });
