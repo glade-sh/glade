@@ -11,3 +11,5 @@ internal/storage/standard_describe_catalog.json.gz
 internal/storage/standard_describe_catalog_v2.pack
 internal/storage/standard_describe_child_relationships_v2.pack
 internal/startupcache/testdata/trigger-local-methods-579acf3ab6.gob
+internal/vm/pdf_assets/missing.png
+internal/vm/pdfassets/unicode.woff2
