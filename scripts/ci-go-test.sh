@@ -1252,6 +1252,7 @@ local_release_apex_shards() {
 #   LOCAL_GO_TEST_JOBS            explicit job count (warns when it oversubscribes)
 #   GOMAXPROCS                    explicit per-shard value (used for sizing)
 #   CI_LOCAL_RELEASE_APEX_TIMEOUT explicit per-shard timeout, like 120m
+#   CI_LOCAL_RELEASE_CLIUI_TIMEOUT explicit cli-ui lane timeout, like 120m (default 90m)
 #   LOCAL_RELEASE_CPUS            CPU count to use instead of the host's
 # A host with fewer CPUs than cores_per_shard keeps one job and scales the
 # timeout by cores_per_shard/cpus instead of failing.
@@ -1452,6 +1453,17 @@ run_local_release_apex() {
 	validate_local_release_apex_coverage "${artifact_root}" "${shards}" "${summary_path}"
 }
 
+# The full internal/gladecli package takes about 60 minutes at GOMAXPROCS=2,
+# so the cli-ui lane defaults to 90m and can be raised per host.
+local_release_cliui_timeout() {
+	local timeout="${CI_LOCAL_RELEASE_CLIUI_TIMEOUT:-90m}"
+	if [[ ! "${timeout}" =~ ^[1-9][0-9]*m$ ]]; then
+		echo "[ci] CI_LOCAL_RELEASE_CLIUI_TIMEOUT must look like 90m" >&2
+		return 2
+	fi
+	printf '%s\n' "${timeout}"
+}
+
 run_local_release() {
 	local_release_jobs >/dev/null
 	local artifact_root="${CI_LOCAL_RELEASE_ARTIFACT_DIR:-ci-artifacts/local-release}"
@@ -1459,7 +1471,9 @@ run_local_release() {
 	printf '[ci] local release lanes: jobs=1 artifact_dir=%s\n' "${artifact_root}"
 	run_vet
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
-	run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
+	local cliui_timeout
+	cliui_timeout="$(local_release_cliui_timeout)" || return 2
+	run_local_release_lane "gladecli" "cli-ui" "${cliui_timeout}" "${artifact_root}"
 	run_local_release_lane "sema" "sema" 30m "${artifact_root}"
 	# The full package runs on one host as parallel cishard shards, each with
 	# the Apex CI discovery, planning and result validation, and the union is
@@ -1481,7 +1495,9 @@ run_selected_local_release_lane() {
 			run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 			;;
 		cli-ui)
-			run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
+			local cliui_timeout
+			cliui_timeout="$(local_release_cliui_timeout)" || return 2
+			run_local_release_lane "gladecli" "cli-ui" "${cliui_timeout}" "${artifact_root}"
 			;;
 		sema)
 			run_local_release_lane "sema" "sema" 30m "${artifact_root}"

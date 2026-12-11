@@ -169,7 +169,7 @@ func TestCILocalReleaseLaneRunsOnlyItsOwnedPackages(t *testing.T) {
 	for _, tc := range []struct {
 		lane, packageLane, timeout string
 	}{
-		{"guard", "repoguard", "30m"}, {"cli-ui", "gladecli", "30m"}, {"sema", "sema", "30m"},
+		{"guard", "repoguard", "30m"}, {"cli-ui", "gladecli", "90m"}, {"sema", "sema", "30m"},
 		{"apex-0", "apextest", "90m"}, {"apex-1", "apextest", "90m"},
 		{"server-playground", "server-and-playground", "30m"}, {"remaining", "remaining-go", "70m"},
 	} {
