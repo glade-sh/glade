@@ -901,6 +901,17 @@ if not isinstance(apex_gaps, list) or len(apex_gaps) != len(set(apex_gaps)) or a
     raise ValueError("invalid Apex native gap inventory")
 native_boundaries.update({(module + "/internal/apextest", name):
     "captured native observation has a known local gap" for name in apex_gaps})
+# The REST query capture replay in internal/server follows the same exact-leaf
+# rule. An absent inventory registers nothing, so every such skip is rejected.
+server_gaps_path = os.path.join(os.path.dirname(apex_gaps_path), "ci-server-native-gaps.json")
+server_gaps = []
+if os.path.exists(server_gaps_path):
+    with open(server_gaps_path, encoding="utf-8") as f:
+        server_gaps = json.load(f)
+if not isinstance(server_gaps, list) or len(server_gaps) != len(set(server_gaps)) or any(not isinstance(x, str) or "/" not in x for x in server_gaps):
+    raise ValueError("invalid server native gap inventory")
+native_boundaries.update({(module + "/internal/server", name):
+    "captured native observation has a known local gap" for name in server_gaps})
 summary = {"version": 1, "lane": lane, "label": label, "valid": False,
            "expected": sorted(expected), "passed": [], "errors": [], "deferred": []}
 try:

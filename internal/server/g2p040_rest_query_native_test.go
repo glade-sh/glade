@@ -11,6 +11,7 @@ import (
 	"reflect"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -33,6 +34,15 @@ func TestG2P040RESTQueryNativeConformance(t *testing.T) {
 	}
 	handlers := map[string]*Server{}
 	names := map[string]map[string]string{}
+	replayed := map[string]bool{}
+	defer func() {
+		// Every registered gap must still name a row this replay runs.
+		for name := range g2pRESTGaps {
+			if !replayed[name] {
+				t.Errorf("scripts/ci-server-native-gaps.json names no replayed row: %s", name)
+			}
+		}
+	}()
 	for line, row := range readG2PTSV(t, dir+"org.tsv") {
 		seed, api, name, want := row[0], row[1], row[2], row[3]
 		c, ok := cases[name]
@@ -48,10 +58,10 @@ func TestG2P040RESTQueryNativeConformance(t *testing.T) {
 			// native evidence and tracked in POST-LAUNCH-FOLLOWUPS.md.
 			continue
 		}
-		t.Run(fmt.Sprintf("org.tsv:%d/%s/%s", line+2, api, name), func(t *testing.T) {
-			if base := strings.TrimSuffix(strings.TrimSuffix(name, "-qall"), "-query"); g2pRESTKnownGaps[base+"-query"] || g2pRESTKnownGaps[base+"-qall"] {
-				t.Skip("known gap g2p-040, see POST-LAUNCH-FOLLOWUPS.md")
-			}
+		leaf := fmt.Sprintf("org.tsv:%d/%s/%s", line+2, api, name)
+		replayed[t.Name()+"/"+leaf] = true
+		t.Run(leaf, func(t *testing.T) {
+			g2pRESTSkipKnownGap(t)
 			path := strings.ReplaceAll(c[4], "{api}", api)
 			var req *http.Request
 			if c[3] == http.MethodGet {
@@ -200,62 +210,38 @@ func g2pRESTSeed(t *testing.T, set string) (*Server, map[string]string) {
 	return h, named
 }
 
-// g2pRESTKnownGaps lists native rows Glade does not match yet (rollup order,
-// unselected Id on semi-join, parent and polymorphic projections, SOQL error text and codes,
-// Tooling v62-68 routes). Tracked in advisor POST-LAUNCH-FOLLOWUPS.md under g2p-040.
-var g2pRESTKnownGaps = map[string]bool{
-	"aggalias-attributes-grouped-query": true,
-	"aggalias-id-grouped-query":         true,
-	"aggalias-id-two-unaliased-query":   true,
-	"tool-account-fallback-query":       true,
-	"tool-account-noid-parent-query":    true,
-	"tool-apexclass-parent-query":       true,
-	"tool-user-automated-query":         true,
-	"tool-user-noid-query":              true,
-	"tool-user-parent-query":            true,
-	"user-platform-profileid-query":     true,
-	"user-platform-proj-query":          true,
-	"agg-custom-group-qall":             true,
-	"agg-custom-group-query":            true,
-	"agg-rollup-qall":                   true,
-	"agg-rollup-query":                  true,
-	"aggalias-attributes-query":         true,
-	"aggalias-id-qall":                  true,
-	"aggalias-id-query":                 true,
-	"case-contact-alias-qall":           true,
-	"case-contact-alias-query":          true,
-	"case-parent-alias-ctl-qall":        true,
-	"case-parent-alias-ctl-query":       true,
-	"case-parent-alias-id-qall":         true,
-	"case-parent-alias-id-query":        true,
-	"case-parent-id-qall":               true,
-	"case-parent-id-query":              true,
-	"contact-parent-owner-qall":         true,
-	"contact-parent-owner-query":        true,
-	"custom-owner-alias-qall":           true,
-	"custom-owner-alias-query":          true,
-	"semi-not-in-qall":                  true,
-	"semi-not-in-query":                 true,
-	"semi-or-pred-qall":                 true,
-	"semi-or-pred-query":                true,
-	"semi-order-limit-qall":             true,
-	"semi-order-limit-query":            true,
-	"tool-apexclass-id-query":           true,
-	"tool-apexclass-noid-qall":          true,
-	"tool-apexclass-noid-query":         true,
-	"tool-custom-noid-qall":             true,
-	"tool-custom-noid-query":            true,
-	"tool-customobject-meta-qall":       true,
-	"tool-customobject-meta-query":      true,
-	"typeof-owner-group-qall":           true,
-	"typeof-owner-group-query":          true,
-	"typeof-owner-qall":                 true,
-	"typeof-owner-query":                true,
-	"typeof-reject-nonpoly-qall":        true,
-	"typeof-reject-nonpoly-query":       true,
-	"typeof-task-what-qall":             true,
-	"typeof-task-what-query":            true,
-	"user-owner-semijoin-extra-qall":    true,
-	"user-owner-semijoin-extra-query":   true,
-	"user-owner-semijoin-qall":          true,
+// g2pRESTSkipKnownGap skips the exact captured rows Glade does not match yet
+// (rollup order, aggregate aliases, parent and polymorphic projections, SOQL
+// error text and codes, Tooling v62-68 routes). The inventory is the one the CI
+// result validator reads, so a skipped row outside it rejects the lane and a
+// row removed from it must match the native capture.
+func g2pRESTSkipKnownGap(t *testing.T) {
+	t.Helper()
+	g2pRESTGapsOnce.Do(func() {
+		body, err := os.ReadFile("../../scripts/ci-server-native-gaps.json")
+		if err != nil {
+			g2pRESTGapsErr = err
+			return
+		}
+		var names []string
+		if g2pRESTGapsErr = json.Unmarshal(body, &names); g2pRESTGapsErr != nil {
+			return
+		}
+		g2pRESTGaps = make(map[string]bool, len(names))
+		for _, name := range names {
+			g2pRESTGaps[name] = true
+		}
+	})
+	if g2pRESTGapsErr != nil {
+		t.Fatal(g2pRESTGapsErr)
+	}
+	if g2pRESTGaps[t.Name()] {
+		t.Skip("captured native observation has a known local gap")
+	}
 }
+
+var (
+	g2pRESTGapsOnce sync.Once
+	g2pRESTGaps     map[string]bool
+	g2pRESTGapsErr  error
+)
