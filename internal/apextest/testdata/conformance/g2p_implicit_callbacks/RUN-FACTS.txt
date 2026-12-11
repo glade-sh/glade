@@ -1,0 +1,4 @@
+Existing Salesforce observations from e791c9f5c224b65eee5ca5ce921a6c76b1497cea
+Source: advisor/oracle/neighbor-probes-r3/G6/observations.tsv
+Native column only. 70 of the original rows 481 through 575 for probes R3G6-26, R3G6-28. The other 25 rows and shared Apex classes are in internal/vm/testdata/conformance/async_mixed_dml/implicit/r3g6-26.
+The source native-run report records one Enterprise scratch org on 2026-11-26 UTC and verified deletion.

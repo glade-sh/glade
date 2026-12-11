@@ -1,0 +1,5 @@
+Captured 2026-12-07 UTC with Salesforce CLI 2.159.7 in one fresh Developer Edition scratch org using the P0 configuration with no optional features.
+Added APIs 50.0–61.0 and 63.0–66.0. Each version ran the same 93 object and field pairs through anonymous Apex and the saved membership class, before and after the permission grant.
+Anonymous execution used executeAnonymous at the observed API. The named route used the body in membership-source.cls with a distinct class name and a matching source API. Classes were deployed at API 68.0 and their source versions were verified through Tooling API.
+The granted context assigned StandardDescribeAccess from standard_describe_profiles/P0/setup to the scratch administrator. All 930 existing API 62.0, 67.0 and 68.0 observations matched their replay.
+The scratch org was deleted. The Dev Hub reported Deleted in ScratchOrgInfo and no matching ActiveScratchOrg.

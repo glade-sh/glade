@@ -17,7 +17,7 @@ func TestMessagingMessageTypeNativeConformance(t *testing.T) {
 	reader := csv.NewReader(f)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 13 {
+	if err != nil || len(rows) != 1+19*6 {
 		t.Fatalf("MessageType native rows: %d, %v", len(rows), err)
 	}
 	for _, row := range rows[1:] {

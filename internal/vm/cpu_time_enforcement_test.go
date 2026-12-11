@@ -7,7 +7,8 @@ import (
 )
 
 // Native work rows exceed 20 ms without exhausting the 10000 ms cap:
-// testdata/conformance/cpu_time/native/api{62,67}/org.tsv, work.
+// cpu_time/native/versioned/api{50..68}/org.tsv includes the work rows
+// alongside the archived cpu_time/native/api{62,67}/org.tsv controls.
 // Async caps and uncatchable exhaustion are recorded in async/exhaustion.
 // Outside a test context glade runs a future method inline and never runs a
 // far-future schedule in a local drain, so those two routes execute between

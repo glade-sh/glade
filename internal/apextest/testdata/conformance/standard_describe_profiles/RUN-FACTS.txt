@@ -1,0 +1,37 @@
+Salesforce native REST describe coverage
+
+The t042-s19-f tests use the versioned default REST describe archives at
+P0, P2, P11 and PU (see profiles/ for their scratch definitions). The archives
+are under each profile's api62/default and api67/default directories.
+
+Native archive coverage: 62.0, 67.0.
+Capture gaps for the complete REST archive set: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0,
+59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+
+Other observations in this directory, including the P0 version sweep, cover
+specific Apex routes. Keep those recorded routes and contexts when reusing
+the observations. See P0/RUN-FACTS.txt for the sweep and its verified cleanup.
+
+Follow-up on 2026-12-06 UTC
+
+The Cloud workspace lacked the Salesforce CLI, the Cloud Salesforce setup
+script and configured Dev Hub access. No scratch org was created or deleted
+for this follow-up.
+
+NEIGHBOR PROBES
+
+NEEDS-CAPTURE API 50.0, default REST describe, P0/P2/P11/PU. On 2026-12-07 UTC
+the first campaign Dev Hub reached its daily signup limit. The retry used
+fresh scratch orgs from the four definitions in profiles/ on campaign Dev
+Hubs with available capacity. The capture client received HTTP 401 for
+GET /services/data/v50.0/sobjects in every profile, before any inventory
+or per-object describe response could be collected. All four scratch org
+deletions were verified by 2026-12-07T11:21:29Z.
+
+Replay the default-user global request and GET
+/services/data/v50.0/sobjects/{object}/describe. Capture every object in the
+P0 and PU API 50.0 inventories and the union of the P2 and P11 controls in
+their API 62 and API 67 status.json files, respectively. Include the
+recorded failed describe controls for P0 and PU. Preserve inventory,
+HTTP outcomes and describe bodies. The API 62 and 67 archives remain the
+evidence for those specific versions.

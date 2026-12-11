@@ -1,0 +1,4 @@
+Captured 2026-12-06 in a Developer scratch org at APIs 50.0–61.0, 63.0–66.0 and 68.0.
+The anonymous fresh-seat probe rolled back its synthetic user after logging the observation.
+Each API-pinned named probe ran both methods with each of the four existing permission grants. The grant labels and names were distinct so they could coexist.
+With the synthetic sharing owner still active, both upserts returned LICENSE_LIMIT_EXCEEDED at all 17 APIs. Deactivating that seed restored the seat for the fresh control.

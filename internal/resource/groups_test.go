@@ -3,6 +3,7 @@ package resource
 import (
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -74,6 +75,45 @@ func TestProjectGroupMetadataHydration(t *testing.T) {
 	if !reflect.DeepEqual(first.Objects, org.Objects) || !reflect.DeepEqual(first.IDSequences, org.IDSequences) {
 		t.Fatal("group reload changed IDs, membership or counters")
 	}
+}
+
+// The GS01 initial-deployment observations in project_group_source.json
+// report Regular:true:false for a public group that omits doesIncludeBosses.
+func TestProjectGroupOmittedHierarchyStartsEnabled(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "groups/OwnedDefault.group-meta.xml")
+	writeFile(t, path, `<Group><name>Owned Default</name></Group>`)
+	org := storage.NewOrgState()
+	p := project.Project{SourceAPIVersion: "62.0", GroupFiles: []string{path}}
+	storage.EnsureDeterministicPlatformData(&org)
+	before := len(org.Objects["Group"].Records)
+
+	if err := ApplyProjectGroups(&org, p); err != nil {
+		t.Fatal(err)
+	}
+	groups := org.Objects["Group"].Records
+	if got := len(groups); got != before+1 {
+		t.Fatalf("group count = %d, want %d", got, before+1)
+	}
+	for _, record := range groups {
+		if record.Fields["DeveloperName"].String != "OwnedDefault" {
+			continue
+		}
+		if record.Fields["Type"].String != "Regular" ||
+			!reflect.DeepEqual(record.Fields["DoesIncludeBosses"], storage.BooleanValue(true)) ||
+			!reflect.DeepEqual(record.Fields["DoesSendEmailToMembers"], storage.BooleanValue(false)) {
+			t.Fatalf("unexpected omitted hierarchy defaults: %+v", record)
+		}
+		before := org.Clone()
+		if err := ApplyProjectGroups(&org, p); err == nil || !strings.Contains(err.Error(), "omitted doesIncludeBosses is not supported") {
+			t.Fatalf("expected omitted hierarchy redeployment rejection, got %v", err)
+		}
+		if !reflect.DeepEqual(before.Objects, org.Objects) || !reflect.DeepEqual(before.IDSequences, org.IDSequences) {
+			t.Fatal("unsupported redeployment partially changed setup")
+		}
+		return
+	}
+	t.Fatal("source group was not loaded")
 }
 
 func TestProjectGroupMetadataAbsentControl(t *testing.T) {

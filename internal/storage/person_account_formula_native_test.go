@@ -85,7 +85,8 @@ func TestPersonAccountFormulaNativeSchemaRoutes(t *testing.T) {
 			})
 		}
 	}
-	if checked != 12 {
-		t.Fatalf("formula rows=%d, want 12", checked)
+	const expectedRows = 19 * 2 * 3 // API versions, capture routes, fields
+	if checked != expectedRows {
+		t.Fatalf("formula rows=%d, want %d", checked, expectedRows)
 	}
 }

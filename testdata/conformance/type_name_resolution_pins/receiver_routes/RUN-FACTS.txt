@@ -1,0 +1,5 @@
+Capture date: 2026-12-07 UTC. One unnamespaced Developer scratch org.
+Captured 50.0–61.0, 63.0–66.0 and 68.0.
+Anonymous cases used execute anonymous. Named, isTest and trigger cases
+used metadata validation with each component set to the recorded API.
+Case sources and support classes are listed in cases.tsv and the parent project.

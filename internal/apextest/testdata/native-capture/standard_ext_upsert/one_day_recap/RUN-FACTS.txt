@@ -1,0 +1,14 @@
+Batch cap50-062 recapture, 2026-12-06 UTC
+One-day Developer scratch org shared across this batch.
+Source APIs recaptured: 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+CLI transport API 68.0 for metadata and synchronous Apex tests.
+Account and Contact fixtures ran without a custom external-key grant.
+The anonymous Account fixture used the matching execution API, a savepoint
+and rollback, and decoded the debug output before extracting observations.
+The standard-user fixtures ran in System.runAs with separate granted and
+ungranted test users. The admin granted fixture ran after assigning the key
+permission set. No fixture received a grant on the optional text field.
+Test assertions intentionally transported observations. Each original case
+and post-operation state was compared at the source API.
+Rows added: 3876. The original rows remain in their original order.
+Cleanup: scratch org deletion verified in the Dev Hub.

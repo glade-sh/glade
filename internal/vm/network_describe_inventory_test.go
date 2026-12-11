@@ -49,3 +49,57 @@ func TestNetworkDescribeFieldInventoryBySourceVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestNetworkTokenDescribeConfiguredLabel(t *testing.T) {
+	for _, field := range []string{"OptionsSecondaryEmailSenderEnabled", "PendingSecondaryEmailAddress", "VerifiedSecondaryEmailAddress"} {
+		const label = "Configured email sender label"
+		org := storage.NewOrgState()
+		org.APIVersion = "68.0"
+		storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, "Communities", "NetworksEnabled"})
+		for _, configured := range []bool{false, true} {
+			definition, ok := storage.EnsureMutableObjectDefinition(&org, "Network")
+			if !ok {
+				t.Fatal("missing Network definition")
+			}
+			if configured {
+				fieldType := storage.FieldString
+				if field == "OptionsSecondaryEmailSenderEnabled" {
+					fieldType = storage.FieldBoolean
+				}
+				definition.Fields[field] = storage.Field{APIName: field, Label: label, Type: fieldType}
+			}
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.currentClass = "NetworkProducer"
+			machine.currentMethod.ClassName = machine.currentClass
+			machine.currentMethod.APIVersion = "68.0"
+			fields := machine.describeSObjectValue("Network", *definition).Fields["fields"].Fields["map"]
+			token := fields.Map[mapKey(String(field))]
+
+			machine.currentClass = "NetworkConsumer"
+			machine.currentMethod.ClassName = machine.currentClass
+			machine.currentMethod.APIVersion = "50.0"
+			option := Value{Kind: ValueObject, Type: "Schema.FieldDescribeOptions", Text: "DEFAULT"}
+			for _, args := range [][]Value{nil, {option}} {
+				desc, _, _, _, err := machine.callSObjectFieldDescribe(token, args, &Result{}, false)
+				if !configured && field != "OptionsSecondaryEmailSenderEnabled" {
+					ex, ok := err.(*apexThrowError)
+					if !ok || ex.value.Type != "SObjectException" || ex.value.Fields["message"].Text != "Field Network."+field+" is inaccessible in this context" {
+						t.Errorf("stock %s.getDescribe(%v): got %v", field, args, err)
+					}
+					continue
+				}
+				if err != nil || desc.Fields["name"].Text != field {
+					t.Errorf("%s.getDescribe(%v), configured %t: name %q, error %v", field, args, configured, desc.Fields["name"].Text, err)
+				}
+				if configured && desc.Fields["label"].Text != label {
+					t.Errorf("configured %s.getDescribe(%v): label %q", field, args, desc.Fields["label"].Text)
+				}
+			}
+			older := machine.describeSObjectValue("Network", *definition).Fields["fields"].Fields["map"]
+			if _, found := older.Map[mapKey(String(field))]; found {
+				t.Fatalf("API 50 Network map contains %s", field)
+			}
+		}
+	}
+}

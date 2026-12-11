@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -14,6 +15,11 @@ import (
 )
 
 func readNativeRows(t *testing.T, root string, want int) [][]string {
+	t.Helper()
+	return readNativeRowsForAPIs(t, root, want, []string{"62.0", "67.0"})
+}
+
+func readNativeRowsForAPIs(t *testing.T, root string, want int, apis []string) [][]string {
 	t.Helper()
 	file, err := os.Open(filepath.Join(root, "org.tsv"))
 	if err != nil {
@@ -27,7 +33,7 @@ func readNativeRows(t *testing.T, root string, want int) [][]string {
 		t.Fatalf("native rows=%d, error=%v; want header and %d observations", len(rows), err, want)
 	}
 	for _, row := range rows[1:] {
-		if len(row) != 3 || (row[0] != "62.0" && row[0] != "67.0") {
+		if len(row) != 3 || !slices.Contains(apis, row[0]) {
 			t.Fatalf("invalid native row: %v", row)
 		}
 	}
@@ -63,11 +69,44 @@ func nativeAnonymousObservation(t *testing.T, root, marker, apiVersion, expressi
 	return ""
 }
 
+// Copy the retained API 62 class to each newly captured source API.
+func addNativeCaptureClassVersions(t *testing.T, root, prefix string, apis []string, suffixes ...string) {
+	t.Helper()
+	dir := filepath.Join(root, "force-app", "main", "default", "classes")
+	template := prefix + "62"
+	for _, suffix := range suffixes {
+		source := filepath.Join(dir, template+suffix+".cls")
+		body, err := os.ReadFile(source)
+		if err != nil {
+			t.Fatal(err)
+		}
+		meta, err := os.ReadFile(source + "-meta.xml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, api := range apis {
+			if api == "62.0" || api == "67.0" {
+				continue
+			}
+			versioned := prefix + strings.TrimSuffix(api, ".0")
+			target := filepath.Join(dir, versioned+suffix+".cls")
+			writeFile(t, target, strings.ReplaceAll(string(body), template, versioned))
+			writeFile(t, target+"-meta.xml", strings.ReplaceAll(string(meta), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
+		}
+	}
+}
+
 // Native rows: testdata/conformance/native_nospace_generic_decl/org.tsv.
 func TestNativeNoSpaceGenericDeclarationConformance(t *testing.T) {
 	root := t.TempDir()
 	copyDiskRuntimeScopeProject(t, filepath.Join("testdata", "conformance", "native_nospace_generic_decl"), root)
-	for _, row := range readNativeRows(t, root, 2) {
+	addNativeCaptureClassVersions(t, root, "NativeNoSpace", extendedNativeCaptureAPIs, "")
+	seen := map[string]bool{}
+	for _, row := range readNativeRowsForAPIs(t, root, len(extendedNativeCaptureAPIs), extendedNativeCaptureAPIs) {
+		if row[1] != "anonymous" || seen[row[0]] {
+			t.Fatalf("invalid native cell %s/%s", row[0], row[1])
+		}
+		seen[row[0]] = true
 		t.Run(row[0], func(t *testing.T) {
 			className := "NativeNoSpace" + strings.TrimSuffix(row[0], ".0")
 			got := nativeAnonymousObservation(t, root, "NATIVE_NOSPACE|", row[0], "JSON.serialize("+className+".current())")
@@ -92,14 +131,22 @@ func TestNativeFormulaPermissionRegexConformance(t *testing.T) {
 	root := t.TempDir()
 	copyDiskRuntimeScopeProject(t, filepath.Join("testdata", "conformance", "native_formula_permission_regex"), root)
 	// ORG-RUN.txt: the running administrator was assigned Probe_Row_Access for
-	// field access on both APIs (case196 API 67 admin FLS).
+	// field access on the captured APIs.
 	writeCapturedAssignments(t, root, "Probe_Row_Access")
+	addNativeCaptureClassVersions(t, root, "NativeFormulaProbe", extendedNativeCaptureAPIs, "", "Proof")
 	index := loadTestIndex(t, root)
 	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 		t.Fatalf("diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
 	}
-	for _, row := range readNativeRows(t, root, 8) {
-		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+	routes := []string{"anonymous", "isTest:administrator", "isTest:rowOnly", "isTest:bypass"}
+	seen := map[string]bool{}
+	for _, row := range readNativeRowsForAPIs(t, root, len(routes)*len(extendedNativeCaptureAPIs), extendedNativeCaptureAPIs) {
+		cell := row[0] + "/" + row[1]
+		if !slices.Contains(routes, row[1]) || seen[cell] {
+			t.Fatalf("invalid native cell %s", cell)
+		}
+		seen[cell] = true
+		t.Run(cell, func(t *testing.T) {
 			version := strings.TrimSuffix(row[0], ".0")
 			got := ""
 			route, user, _ := strings.Cut(row[1], ":")

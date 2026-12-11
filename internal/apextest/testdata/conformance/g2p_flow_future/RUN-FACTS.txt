@@ -1,0 +1,7 @@
+On 2026-12-02 UTC, the 19 API-specific pairs of saved Apex classes and active autolaunched Flows deployed to one fresh Developer scratch org.
+Replace VERSION in the component names and source templates with the API major. Both classes and the Flow were saved at that API, from 50.0 through 68.0.
+The native saved-test report supplied the 38 rows in org.tsv. Both methods assert one future submission and finish without Test.stopTest. The returning callbacks passed. The throwing callbacks reported the version-specific exception and message.
+The task deleted its scratch org and verified that the Dev Hub had no corresponding active scratch record.
+Standalone and trigger-submitted futures from this probe are recorded in g2p_implicit_callbacks/org.tsv.
+On 2026-12-04 UTC, a fresh Developer scratch org reran acceptWork with the two debug markers in the checked-in templates. The 19 versioned tests passed. Rows 40–58 record the test outcome and ordered USER_DEBUG messages.
+At each API from 50.0 through 68.0, the log showed the submission marker, acceptWork CODE_UNIT_FINISHED, runLater CODE_UNIT_STARTED, one success marker, then runLater CODE_UNIT_FINISHED. The Dev Hub returned zero matching ActiveScratchOrg records after deletion.

@@ -1,0 +1,5 @@
+2026-12-07 UTC. Salesforce CLI 2.159.7. One fresh Developer Edition scratch org with the P0 shape and no optional features. Salesforce reported Deleted in ScratchOrgInfo and zero matching rows in ActiveScratchOrg after cleanup.
+
+Additional APIs: 50.0–61.0 and 63.0–66.0. The anonymous route ran the body of membership-source.cls directly through executeAnonymous at the target API. The named route called the same source saved as a version-specific class with a matching class apiVersion. Metadata deployment used API 68.0.
+
+The 17 object cases ran before and after assigning the existing P0 StandardDescribeAccess permission set. The global describe map omitted all 17 objects at each added API in both routes and access contexts, yielding 1,088 rows. API 62.0, 67.0, and 68.0 controls matched the existing rows. Repeated default anonymous observations at 50.0 and 68.0 agreed.

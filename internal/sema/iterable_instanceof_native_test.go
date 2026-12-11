@@ -26,7 +26,7 @@ func TestTriggerIterableInstanceofNativeConformance(t *testing.T) {
 				"G2Family.cls":           readIterableInstanceofSource(t, "shared-types.cls"),
 				triggerName + ".trigger": readIterableInstanceofSource(t, "14-"+shape+".trigger"),
 			}, row[1])
-			requireIterableInstanceofOutcome(t, result.Diagnostics, row[5])
+			requireIterableInstanceofOutcome(t, result.Diagnostics, row)
 		})
 	}
 }
@@ -61,7 +61,7 @@ func readIterableInstanceofSource(t *testing.T, name string) string {
 	return string(data)
 }
 
-func requireIterableInstanceofOutcome(t *testing.T, diagnostics []diagnostic.Diagnostic, want string) {
+func requireIterableInstanceofOutcome(t *testing.T, diagnostics []diagnostic.Diagnostic, row []string) {
 	t.Helper()
 	var errors []string
 	for _, item := range diagnostics {
@@ -77,8 +77,13 @@ func requireIterableInstanceofOutcome(t *testing.T, diagnostics []diagnostic.Dia
 		}
 		errors = append(errors, message)
 	}
-	if got := "compile error: " + strings.Join(errors, " | "); got != want {
-		t.Fatalf("got %q, want %q", got, want)
+	got := "ok"
+	if len(errors) != 0 {
+		got = "compile error: " + strings.Join(errors, " | ")
+	}
+	compiled := fmt.Sprint(len(errors) == 0)
+	if compiled != row[3] || compiled != row[4] || got != row[5] {
+		t.Fatalf("compiled=%s, outcome=%q, want compiled=%s, success=%s, outcome=%q", compiled, got, row[3], row[4], row[5])
 	}
 }
 

@@ -1,0 +1,16 @@
+Capture on 2026-12-07 UTC. Two independent passes at every Apex API from
+50.0 through 68.0 on one fresh Developer scratch org using the Commerce and
+Communities features and settings in standard_webstore_options/definition.json.
+Both passes matched each other and the sorted rows in org.tsv. Existing rows
+were retained. The Dev Hub reported the scratch org Deleted with no active entry.
+
+Each pass deployed the five checked-in compile probes in setup/probe-cases.json
+(including the unknown-field control) and the three saved test classes in setup.
+Metadata deployment used API 68.0 for transport and the target version for each
+Apex class. Tooling queries verified every saved class's API version. The saved
+Apex assertions carried the runtime observations. The probe classes were removed
+after each pass. RtWs2 could not deploy at APIs 56.0–59.0, and its compile
+diagnostics are retained in test-deploy rows.
+
+Rows per pass: 911
+Sorted TSV data SHA-256: d493a8eee557ab546d9a1dc89d6723b1f5ebedfa5910339976cfaee49d39d58d

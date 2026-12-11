@@ -1,0 +1,8 @@
+capture_date=2026-12-02
+route=sf apex run test --synchronous, selecting the three ResidualProbe methods named in the header of flow-apex-tooling.tsv
+observation=unmodified Message from the native named test result, including the captured exception type
+source_50=Developer scratch org; all six fixture classes and all three triggers compiled at API 50.0, original flow/object/permission set/queue metadata, no duplicate/assignment/matching rules or permission set assignment
+deployment=Metadata API package version 68.0. Package version 50.0 rejected flowTransactionModel on ParcelThrow and ParcelCallout, and scheduledPaths on ParcelSchedExec, ParcelSchedPast, and ParcelSchedUpdate.
+source_62_control=Separate Developer scratch org, original project source metadata, original rules, ResidualFields assigned. Repeated on Tooling API 50.0, 51.0, 62.0, 67.0 and 68.0.
+client_default=With --api-version omitted, running the source-50 fixture from projects with sourceApiVersion 50.0 and 68.0 returned APEX_FAILED in both.
+request_control=In a synthetic source-62 named Apex test, Tooling requests at 50.0 and 68.0 both reported RUNTEST_SYNC, serialized a populated Account ID with a v68.0 URL, and rejected System.requestVersion() in the unmanaged namespace.

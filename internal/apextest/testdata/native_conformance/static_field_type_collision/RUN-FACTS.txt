@@ -1,0 +1,14 @@
+Original capture
+
+Fresh Developer scratch org, API versions 62.0 and 67.0.
+Metadata deployment, anonymous execution and synchronous Apex test execution.
+The scratch org was deleted and a subsequent lookup failed.
+
+2026-12-02 recapture
+Added 68 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+The retained Parcel and ParcelCheck classes were deployed on the shared plain Developer scratch org with matching source and Metadata API versions. The positive and negative anonymous programs and the synchronous named test ran at each listed API.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Deployed Parcel and ParcelCheck at each source API. Ran the retained anonymous.apex and reject.apex and the named ParcelCheck test.
+The independent run matched all 68 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

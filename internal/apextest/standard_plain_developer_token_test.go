@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"testing"
@@ -22,7 +23,7 @@ func plainDeveloperTokenRows(t *testing.T) map[string]string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
+	if len(rows) != 1+16*6+3*3 {
 		t.Fatalf("native rows: %d", len(rows)-1)
 	}
 	result := make(map[string]string)
@@ -32,14 +33,15 @@ func plainDeveloperTokenRows(t *testing.T) map[string]string {
 	return result
 }
 
-// NATIVE testdata/standard_plain_developer_token/org.tsv:2-3 anonymous 62.0 and 67.0.
+// NATIVE testdata/standard_plain_developer_token/org.tsv:2-3 covers the anonymous execution route.
 func TestPlainDeveloperTokenCrossesContext(t *testing.T) {
 	rows := plainDeveloperTokenRows(t)
 	source, err := os.ReadFile(filepath.Join("testdata", "standard_plain_developer_token", "classes", "DescribeProbe.cls"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			index := nativeBoundaryIndexWithClassAPIs(t, api, map[string]string{"DescribeProbe": string(source)}, nil, map[string]string{"DescribeProbe": "62.0"})
 			writeFile(t, filepath.Join(index.Project.Root, "config/project-scratch-def.json"), `{"edition":"Developer","features":[],"settings":{}}`)
@@ -51,10 +53,17 @@ func TestPlainDeveloperTokenCrossesContext(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if _, err = machine.Execute(program); err != nil {
+			want := rows["cross/"+api]
+			_, err = machine.Execute(program)
+			if version < 53 {
+				if err == nil || api68RuntimeErrorText(err) != want {
+					t.Fatalf("got %v, want native %q", err, want)
+				}
+				return
+			}
+			if err != nil {
 				t.Fatal(err)
 			}
-			want := rows["cross/"+api]
 			if got := machine.Globals["result"].Text; got != want {
 				t.Fatalf("got %q want %q", got, want)
 			}
@@ -62,21 +71,43 @@ func TestPlainDeveloperTokenCrossesContext(t *testing.T) {
 	}
 }
 
-// NATIVE testdata/standard_plain_developer_token/org.tsv:4-9 anonymous 62.0 and 67.0.
+// NATIVE testdata/standard_plain_developer_token/org.tsv:4-9 covers the anonymous execution route.
 func TestPlainDeveloperTokenAdditionalFacets(t *testing.T) {
 	rows := plainDeveloperTokenRows(t)
 	source, err := os.ReadFile(filepath.Join("testdata", "standard_plain_developer_token", "classes", "DescribeProbe.cls"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			index := nativeBoundaryIndexWithClassAPIs(t, api, map[string]string{"DescribeProbe": string(source)}, nil, map[string]string{"DescribeProbe": "62.0"})
 			writeFile(t, filepath.Join(index.Project.Root, "config/project-scratch-def.json"), `{"edition":"Developer","features":[],"settings":{}}`)
 			index = loadTestIndex(t, index.Project.Root)
 			org := orgFromIndex(index)
 			org.APIVersion = api
-			machine := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org}).newMachine()
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			if version < 53 {
+				for _, route := range []struct{ id, file string }{{"facets", "facets.apex"}, {"more", "more_facets.apex"}} {
+					t.Run(route.id, func(t *testing.T) {
+						body, err := os.ReadFile(filepath.Join("testdata", "standard_plain_developer_token", route.file))
+						if err != nil {
+							t.Fatal(err)
+						}
+						program, err := vm.CompileAnonymousWithOptions(string(body), vm.CompileOptions{APIVersion: api})
+						if err != nil {
+							t.Fatal(err)
+						}
+						want := rows[route.id+"/"+api]
+						_, err = runner.newMachine().Execute(program)
+						if err == nil || api68RuntimeErrorText(err) != want {
+							t.Fatalf("got %v, want native %q", err, want)
+						}
+					})
+				}
+				return
+			}
+			machine := runner.newMachine()
 			program, err := vm.CompileAnonymousWithOptions(`Schema.DescribeFieldResult d=DescribeProbe.token().getDescribe(); String a=d.getByteLength()+':'+d.getDigits()+':'+d.getCalculatedFormula()+':'+d.isHtmlFormatted()+':'+d.isEncrypted()+':'+d.getRelationshipName()+':'+d.getReferenceTo().size()+':'+d.getPicklistValues().size(); String b=d.getInlineHelpText()+':'+d.getController()+':'+d.getRelationshipOrder()+':'+d.getDefaultValue()+':'+d.getDefaultValueFormula(); String e=d.getLocalName()+':'+d.getCompoundFieldName()+':'+d.getReferenceTargetField()+':'+d.isRestrictedPicklist(); String f=d.isAiPredictionField()+':'+d.isDisplayLocationInDecimal()+':'+d.isFormulaTreatNullNumberAsZero(); String c=d.isCascadeDelete()+':'+d.isDeprecatedAndHidden()+':'+d.isHighScaleNumber()+':'+d.isNamePointing()+':'+d.isQueryByDistance()+':'+d.isRestrictedDelete()+':'+d.isSearchPrefilterable()+':'+d.isWriteRequiresMasterRead();`, vm.CompileOptions{APIVersion: api})
 			if err != nil {
 				t.Fatal(err)

@@ -32,8 +32,8 @@ export function apexSourceFromDocument(source: TextSource): string {
 }
 
 export function editorAnonymousSource(source: TextSource): string | undefined {
-	const text = apexSourceFromDocument(source).trim();
-	return text || undefined;
+	const text = apexSourceFromDocument(source);
+	return text.trim() ? text : undefined;
 }
 
 export function editorSoqlSource(source: TextSource): string | undefined {

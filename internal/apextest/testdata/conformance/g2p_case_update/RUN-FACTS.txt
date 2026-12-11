@@ -1,0 +1,24 @@
+Source: A fresh Developer scratch org with Communities enabled, December 2, 2026.
+The saved Case object declares private internal and external sharing. The Case field
+GateDetail__c was created without a field permission grant. The Case sharing model
+was deployed through the Metadata API. A query of Organization.DefaultCaseAccess
+returned None before this sweep.
+
+Each G2CaseUpdateNN test class uses CaseUpdateCheck.cls with its class name replaced
+by G2CaseUpdateNN and its metadata apiVersion set to NN.0. The API used to run
+each class was pinned separately to the same version. The capture used the
+Salesforce CLI project deploy and synchronous apex run test flow. The test setup
+creates synthetic principals and records. Each test transaction is rolled back.
+
+Each outcome begins with the isUpdateable values for Case, Subject and GateDetail__c.
+The hidden and owned pairs report the update to Subject first and GateDetail__c
+second. The assertion carries the measured outcome out of the test transaction.
+The capture removes the assertion prefix and replaces generated Case IDs with
+<case>, preserving the exception text and status. The Minimum Access and Community
+Plus controls only target the other user's Case. The Standard User additionally
+writes a Case that they own.
+
+All 19 source API versions (50.0 through 68.0) compiled. All 57 measured test
+method results were captured.
+
+After capture, the Dev Hub confirmed deletion of the scratch org.

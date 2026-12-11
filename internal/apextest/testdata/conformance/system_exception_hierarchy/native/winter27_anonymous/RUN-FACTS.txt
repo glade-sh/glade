@@ -1,0 +1,5 @@
+Batch cap50-133 used SOAP executeAnonymous with DEBUGONLY at each missing source API.
+The cases are the identity, self and parent sources in ../../cases.json for the five restricted exceptions.
+The SOAP route returned the uncaught limit exception in all 240 new rows.
+Tooling REST executeAnonymous reached the assertion transport for the same sources.
+The SOAP and REST outcomes were reproduced for AuraHandledException identity at 50.0, 62.0, 67.0 and 68.0.

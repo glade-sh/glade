@@ -118,6 +118,45 @@ System.assertEquals('Database update',stored.get(tickets[2].Id).Subject);
 	}
 }
 
+func TestPrivateCaseRecordAccessPrecheck(t *testing.T) {
+	checkCaseRecordAccessPrecheck(t, "58.0", "Private")
+}
+
+func TestReadCaseRecordAccessPrecheck(t *testing.T) {
+	checkCaseRecordAccessPrecheck(t, "62.0", "Read")
+}
+
+func checkCaseRecordAccessPrecheck(t *testing.T, api, model string) {
+	t.Helper()
+	machine := newPrivateCaseShareProbeVM(api, false)
+	cases := machine.Org.Objects["Case"]
+	cases.Definition.SharingModel = model
+	machine.Org.Objects["Case"] = cases
+	runPrivateCaseShareProgram(t, machine, api, `
+Id readerId = [SELECT Id FROM User WHERE Profile.Name = 'Standard User' LIMIT 1].Id;
+insert new List<Case>{new Case(Subject='Unshared'), new Case(Subject='Owned',OwnerId=readerId)};
+`)
+	machine.currentMethod = Method{APIVersion: api}
+	machine.testContext.RunAsDepth = 1
+	machine.testContext.CurrentUser = vmValueFromRecord(machine.Org.Objects["User"].Records["005000000000002"])
+	for _, record := range machine.Org.Objects["Case"].Records {
+		subject, _ := record.GetField("Subject")
+		t.Run(subject.String, func(t *testing.T) {
+			row := vmValueFromRecord(record)
+			err := machine.enforceDMLRecordAccess("update", row, "", true, false, false)
+			if subject.String == "Owned" {
+				if err != nil {
+					t.Fatal("owner denied by the precheck")
+				}
+				return
+			}
+			if thrown, ok := err.(*apexThrowError); !ok || thrown.value.Type != "SecurityException" {
+				t.Fatal("expected the precheck to deny the unshared Case")
+			}
+		})
+	}
+}
+
 func TestPrivateCaseShareOmittedRowCause(t *testing.T) {
 	runPrivateCaseShareProbe(t, "67.0", `
 Id caseId = tickets[0].Id;

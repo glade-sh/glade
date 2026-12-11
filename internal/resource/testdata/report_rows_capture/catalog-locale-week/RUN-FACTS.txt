@@ -1,0 +1,5 @@
+The December replay used the checked-in Account, Contact, and Opportunity
+reports with the administrator's locale set to fr_FR or en_US and time
+zone set to Pacific/Kiritimati. The anonymous and saved SeeAllData routes
+recorded category counts, scope defaults, THIS_WEEK bounds, and TODAY
+at each missing API. The summary dates reflect the capture date.

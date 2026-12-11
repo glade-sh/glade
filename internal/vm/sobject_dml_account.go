@@ -3,6 +3,7 @@ package vm
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/dml"
 	"github.com/glade-sh/glade/internal/storage"
 )
@@ -225,7 +226,13 @@ func (vm *VM) preflightBusinessAccountNameFailures(records []storage.Record, op,
 						}
 					}
 					selected, _ := record.GetField("RecordTypeId")
-					message := "Record Type ID: this ID value isn't valid for the user: " + storageValueIDText(selected)
+					id := storageValueIDText(selected)
+					// API 54 and later can retain a 15-character Id internally.
+					// The native message displays its 18-character form.
+					if apexversion.AtLeast(vm.currentMethod.APIVersion, 54) && validateApexIDShape(id) == nil {
+						id = storage.ID18(id)
+					}
+					message := "Record Type ID: this ID value isn't valid for the user: " + id
 					failures[i] = dmlFailure(record.ID, message, status, []string{"RecordTypeId"})
 					failures[i].UpsertCreated = true
 					continue

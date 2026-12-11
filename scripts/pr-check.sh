@@ -226,7 +226,7 @@ fi
 # repoguard
 if [ "${repoguard}" = 1 ]; then
   if [ "${head}" != HEAD ]; then skip repoguard "head is ${head}; run on a checkout"
-  elif CGO_ENABLED=1 go test ./internal/repoguard > "${work}/rg" 2>&1; then pass repoguard "ok"
+  elif (source "${root}/scripts/go-test-cache.sh" && CGO_ENABLED=1 go test ./internal/repoguard) > "${work}/rg" 2>&1; then pass repoguard "ok"
   else fail repoguard "$(grep -E '^(--- FAIL|FAIL|.*_test.go:[0-9]+)' "${work}/rg" | head -3 | tr '\n' ' ')"
   fi
 fi

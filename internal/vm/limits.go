@@ -27,16 +27,43 @@ const batchAggregateQueryLimit = 600
 const syncHeapLimit = 10_000_000
 const asyncHeapLimit = 25_000_000
 
-// nativeHeapThreshold is where Salesforce enforces the heap under both default
-// caps, far above the reported caps, in every context. It accepted about
-// 30 MB sync (HEAP3-L30A/T) and 40 MB in a Queueable, Scheduled, Batch and
-// @future job (HEAP3-Q40, HEAP4-SCH40/rows). It threw "Apex heap size too
-// large: <heap>" on the 100,001-character allocation that crossed it: sync
-// 52504652 (HEAP3-L60A/AE/T/TE), Queueable 52504770 (HEAP3-Q60/Q100), Scheduled
-// 52504787, Batch 52504864 and @future 52504762 (HEAP4-SCH60/rows), each
-// about 100,000 bytes past the previous checkpoint. The threshold lies in
-// (52404652, 52504652]; 50 MiB is an in-bracket choice, not a captured byte.
+// The 100k allocation captures bracket 50 MiB. The 1k controls narrow
+// the estimate for synchronous anonymous and saved test entry frames.
 const nativeHeapThreshold = 50 * 1024 * 1024
+const anonymousHeapThreshold = 52_426_916
+
+func (vm *VM) heapEnforcementThreshold() int {
+	if vm.currentAsyncKind != "" || vm.currentTrigger {
+		return nativeHeapThreshold
+	}
+	if vm.anonymousEntry && vm.currentMethod.ClassName == "" {
+		switch vm.currentMethod.APIVersion {
+		case "62.0", "67.0", "68.0":
+			return anonymousHeapThreshold
+		}
+	}
+	if e := vm.testExecutionEntry; e != nil && e.heapClass != "" && len(vm.callStack) == e.depth && strings.EqualFold(vm.currentClass, e.heapClass) {
+		// TCROSS adds 1,007 bytes per final insertion. Use the midpoint
+		// of the overlapping throw brackets from the two entry conditions.
+		api := vm.currentMethod.APIVersion
+		if (apexversion.Range{Since: 50, Until: 67}).Allows(api) {
+			return 52_423_896
+		}
+		if api == "67.0" || api == "68.0" {
+			return 52_420_376
+		}
+	}
+	if vm.inUnsampledSavedHeapHelper() {
+		// The unsampled wrapper controls throw at 52,427,359 on APIs
+		// 50–66 and 52,427,354 on 67–68. The repeat capture brackets this
+		// same allocation with a smaller starting heap.
+		if (apexversion.Range{Since: 67}).Allows(vm.currentMethod.APIVersion) {
+			return 52_427_353
+		}
+		return 52_427_358
+	}
+	return nativeHeapThreshold
+}
 
 type Limits struct {
 	Queries          int `json:"queries"`
@@ -45,8 +72,10 @@ type Limits struct {
 	DMLStatements    int `json:"dmlStatements"`
 	DMLRows          int `json:"dmlRows"`
 	HeapSize         int `json:"heapSize"`
-	// heapProbed is set by the transaction's first Limits.getHeapSize().
-	heapProbed bool
+	// heapSampleCount saturates when the numeric origin byte runs out of read ordinals.
+	heapSampleCount    uint8
+	heapOverwriteCount uint8 // Leading reads assigned to initialized entry Integer locals.
+	heapLocalLongUsed  bool
 	// Native platform allocations retained in the sampled transaction.
 	heapPlatformBytes        int
 	heapPlatformObjects      *heapPlatformAllocation
@@ -55,9 +84,9 @@ type Limits struct {
 	heapAsyncEntryDepth      int
 	heapSuspendedQueueBytes  int
 	heapAppAnalyticsLoaded   bool
+	heapIntegerMathLoaded    bool
 	heapEnums                *heapEnumAllocation
 	heapPageReferenceUsed    bool
-	heapPDFBlobRetained      bool
 	heapPageContentReceiver  uint64
 	CPUTimeMS                int `json:"cpuTimeMs"`
 	Callouts                 int `json:"callouts"`
@@ -176,7 +205,7 @@ func (vm *VM) heapLimitError(used, cap int) error {
 	if !vm.limitCaps.nativeDefaults {
 		return &RuntimeError{Type: "System.LimitException", Message: fmt.Sprintf("Too many heapSize: %d out of %d", used, cap), Stack: vm.stackFrames()}
 	}
-	if used <= nativeHeapThreshold {
+	if used <= vm.heapEnforcementThreshold() {
 		return nil
 	}
 	fault := &RuntimeError{
@@ -194,6 +223,11 @@ func (vm *VM) heapLimitError(used, cap int) error {
 	anonymous := vm.anonymousEntry && vm.currentAsyncKind == ""
 	if namedTest || anonymous {
 		fault.stackLead = stackLeadHeapLimit
+	}
+	if vm.inUnsampledSavedHeapHelper() && len(fault.Stack) > 1 {
+		// The saved caller remains visible below the external allocation.
+		fault.stackLead = stackLeadHeapWithCallers
+		fault.stackText = apexStackTraceString(fault.Stack[1:])
 	}
 	return fault
 }
@@ -385,6 +419,16 @@ func (vm *VM) queueableJobLimit() int {
 // Sampling and governor enforcement both use the resulting milliseconds.
 const cpuBudgetUnitsPerMillisecond = 1000
 
+// ProfilingLimits snapshots governor usage at the end of a code unit.
+// CPU profiling reports completed milliseconds, including zero for short runs.
+func (vm *VM) ProfilingLimits() (Limits, LimitCaps) {
+	usage := vm.limits
+	usage.CPUTimeMS = vm.cpuBudgetUsed / cpuBudgetUnitsPerMillisecond
+	caps := vm.limitCaps
+	caps.Callouts, caps.QueueableJobs = vm.calloutLimit(), vm.queueableJobLimit()
+	return usage, caps
+}
+
 func (vm *VM) sampleCPUTimeMS() int {
 	ms := vm.cpuBudgetUsed / cpuBudgetUnitsPerMillisecond
 	if ms == 0 && vm.cpuBudgetUsed > 0 {
@@ -510,6 +554,7 @@ func (vm *VM) incrementQueryLocatorRows(value Value) error {
 }
 
 func (vm *VM) limitValue(name string) (Value, bool) {
+	vm.loadAnonymousSystemHeap()
 	name = canonicalLimitGetterName(name)
 	switch name {
 	case "getQueries":
@@ -537,9 +582,22 @@ func (vm *VM) limitValue(name string) (Value, bool) {
 	case "getLimitDMLRows":
 		return Int(int64(vm.limitCaps.DMLRows)), true
 	case "getHeapSize":
+		entry := vm.inHeapSampleEntry()
+		if !entry {
+			vm.limits.heapOverwriteCount = maxTrackedHeapSamples + 1 // This read cannot be an entry-local overwrite.
+		}
 		vm.limits.HeapSize = vm.sampleHeapSize()
-		vm.limits.heapProbed = true
-		return Int(int64(vm.limits.HeapSize)), true
+		if vm.heapSampleOperandBytes != 0 && vm.samplesSavedTestOperandSizes() {
+			vm.limits.HeapSize += vm.heapSampleOperandBytes
+		}
+		if vm.limits.heapSampleCount < maxTrackedHeapSamples+1 {
+			vm.limits.heapSampleCount++
+		}
+		value := Int(int64(vm.limits.HeapSize))
+		if vm.limits.heapSampleCount <= maxTrackedHeapSamples && (entry || vm.samplesSavedTestOperandSizes()) {
+			value.numericOrigin = heapSampleOrigin + numericValueOrigin(vm.limits.heapSampleCount-1)
+		}
+		return value, true
 	case "getLimitHeapSize":
 		return Int(int64(vm.limitCaps.HeapSize)), true
 	case "getCpuTime":
@@ -766,6 +824,10 @@ func (vm *VM) versionedOrgLimitVisible(name string) bool {
 		if major < 59 && vm.currentAsyncKind == "Queueable" {
 			return false
 		}
+		// The deferred rows capture the lookup in the saved future entry.
+		if major >= 59 && vm.drainingDeferredFutures && vm.currentAsyncKind == "Future" && methodHasModifier(vm.currentMethod.Modifiers, "future") {
+			return false
+		}
 		return major >= 52 && (vm.currentAsyncKind != "Future" || major >= 59 || vm.futureModernOrgLimitsContext)
 	case "DailyAsyncApexTests":
 		return major >= 56
@@ -779,8 +841,9 @@ func (vm *VM) versionedOrgLimitVisible(name string) bool {
 func (vm *VM) orgLimitValues() []Value {
 	vm.limits.HeapSize = vm.currentHeapSize()
 	values := make([]Value, 0, len(scratchDeveloperOrgLimitSpecs))
+	major, _ := apexversion.Major(vm.currentMethod.APIVersion)
 	for _, spec := range scratchDeveloperOrgLimitSpecs {
-		used := 0
+		used, limit := 0, spec.limit
 		switch spec.name {
 		case "DailyApiRequests", "HourlyODataCallout":
 			used = vm.limits.Callouts
@@ -790,8 +853,13 @@ func (vm *VM) orgLimitValues() []Value {
 			used = vm.limits.BatchJobs
 		case "MassEmail", "SingleEmail":
 			used = vm.limits.EmailInvokes
+		case "PermissionSets":
+			// NATIVE org_limits_keys/org.tsv ol-keys anonymous 50.0–57.0.
+			if major >= 50 && major <= 56 {
+				limit = 1000
+			}
 		}
-		values = append(values, orgLimitValue(spec.name, used, spec.limit))
+		values = append(values, orgLimitValue(spec.name, used, limit))
 	}
 	return values
 }

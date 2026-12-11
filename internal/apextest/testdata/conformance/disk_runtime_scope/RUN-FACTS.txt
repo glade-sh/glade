@@ -5,3 +5,6 @@ test_result=API 67.0 DiskScopeProbe67Test.lookupIsNullAfterParentDelete: PASS, 1
 Source APIs 50.0–61.0, 63.0–66.0, 68.0.
 34 permission_replay observations. DiskScopeProbe and DiskPermissionObserver used version-specific names and matching class APIs. seed.apex established the cleared lookup. The observer recorded actor and field permissions with DiskRuntimeLookupProbe unassigned and assigned. The SeeAllData test supplied the independent query outcome.
 Salesforce CLI 2.159.7 used one fresh Developer scratch org shared by the five recaptures. Scratch org deletion was verified in the Dev Hub.
+
+Captured 2026-12-06 in one Developer scratch org after assigning the existing disk runtime probe permission set.
+For APIs 50.0–61.0, 63.0–66.0 and 68.0, seed.apex reported NULL and the API-pinned named test passed.

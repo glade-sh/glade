@@ -67,7 +67,7 @@ func TestRecurrenceLookupNullsNativeOrdering(t *testing.T) {
 			}
 		})
 	}
-	if checked != 11 {
-		t.Fatalf("classified observations=%d, want 11", checked)
+	if checked != 97 {
+		t.Fatalf("classified observations=%d, want 97", checked)
 	}
 }

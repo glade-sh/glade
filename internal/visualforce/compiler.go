@@ -51,7 +51,7 @@ func validateSourceTagBalance(source string) error {
 				// Native root_{page,component}_{unclosed,mismatched}_html
 				// identifies the open element, rather than the closing token.
 				open := stack[len(stack)-1]
-				return fmt.Errorf("The element type %q must be terminated by the matching end-tag %q.", open, "</"+open+">")
+				return mismatchedEndTagError(fmt.Sprintf("The element type %q must be terminated by the matching end-tag %q.", open, "</"+open+">"))
 			}
 			stack = stack[:len(stack)-1]
 		}

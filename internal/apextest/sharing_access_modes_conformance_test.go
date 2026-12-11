@@ -29,15 +29,15 @@ func TestSharingAccessModesNativeConformance(t *testing.T) {
 }
 
 func TestSharingAccessGateNativeConformance(t *testing.T) {
-	runSharingAccessFamily(t, "sharing_access_gate", "SamGate", 126)
+	runSharingAccessFamily(t, "sharing_access_gate", "SamGate", 238)
 }
 
 func TestSharingAccessExtraNativeConformance(t *testing.T) {
-	runSharingAccessFamily(t, "sharing_access_extra", "SamExtra", 36)
+	runSharingAccessFamily(t, "sharing_access_extra", "SamExtra", 124)
 }
 
 func TestSharingAccessFollowNativeConformance(t *testing.T) {
-	runSharingAccessFamily(t, "sharing_access_follow", "SamFollow", 108)
+	runSharingAccessFamily(t, "sharing_access_follow", "SamFollow", 513)
 }
 
 func runSharingAccessFamily(t *testing.T, name, prefix string, count int) {
@@ -81,6 +81,8 @@ func runSharingAccessFamily(t *testing.T, name, prefix string, count int) {
 	}
 	if name == "sharing_access_modes" {
 		writeSharingAccessModeVersions(t, family, root, rows[1:])
+	} else {
+		writeSharingAccessFamilyVersions(t, root, prefix, rows[1:])
 	}
 	index := loadTestIndex(t, root)
 	resultsForAPI := sharingAccessResultsByAPI(index, rows[1:], prefix, vm.LimitModeStrict)
@@ -178,6 +180,37 @@ func writeSharingAccessModeVersions(t *testing.T, family, root string, rows [][]
 	}
 }
 
+func writeSharingAccessFamilyVersions(t *testing.T, root, prefix string, rows [][]string) {
+	t.Helper()
+	classes := filepath.Join(root, "force-app/main/default/classes")
+	templateVersion := "62"
+	if prefix == "SamGate" {
+		templateVersion = "55"
+	}
+	template := prefix + templateVersion
+	for _, row := range rows {
+		if strings.HasPrefix(row[1], "anonymous:") {
+			continue
+		}
+		api := row[0]
+		class := prefix + strings.TrimSuffix(api, ".0")
+		if _, err := os.Stat(filepath.Join(classes, class+".cls")); err == nil {
+			continue
+		} else if !os.IsNotExist(err) {
+			t.Fatal(err)
+		}
+		for _, extension := range []string{".cls", ".cls-meta.xml"} {
+			source, err := os.ReadFile(filepath.Join(classes, template+extension))
+			if err != nil {
+				t.Fatal(err)
+			}
+			text := strings.ReplaceAll(string(source), template, class)
+			text = strings.ReplaceAll(text, "<apiVersion>"+templateVersion+".0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+			writeFile(t, filepath.Join(classes, class+extension), text)
+		}
+	}
+}
+
 func sharingAccessResultsByAPI(index typesys.Index, rows [][]string, prefix string, mode vm.LimitMode) func(*testing.T, string) map[string]testreport.Case {
 	// Run each API's captured methods together. The runner still gives every
 	// method a private VM and test org, while sharing one project startup.
@@ -231,7 +264,9 @@ func sharingAccessResultsByAPI(index typesys.Index, rows [][]string, prefix stri
 // UPDATABLE stripping of an unreadable child and READABLE stripping outside
 // runAs, Search.suggest with fixed search results, a Batchable enqueued in
 // runAs and drained outside it, and an administrator's undelete. expected.tsv
-// also checks both API 54.0 statement denials in access_denial_source_versions/direct-neighbors.tsv, read-only inserts
+// also checks the API 54.0 statement denials captured in sharing_access_gate
+// (d5_01_ins_user and d5_05_account_no_name) and
+// access_denial_source_versions/direct-neighbors.tsv, read-only inserts
 // (d1_01_ins_user at 54.0 and 58.0), hidden updates (d2_upd_W_usr at 54.0,
 // 58.0 and 61.0) and the system-mode delete (d2_del_W_sys at 58.0).
 // The insert and delete observations overlap sharing_access_version_grid.
@@ -310,10 +345,11 @@ func TestPermissionSetAssignedInTestNativeConformance(t *testing.T) {
 // tab, an Apex class, a user permission, Account object access or a second
 // field, and for a runAs block of the same user.
 func TestPermissionSetAssignedInTestAccountFieldNativeConformance(t *testing.T) {
-	runPermissionSetInTestFamily(t, "permset_in_test_account", 22)
+	apis := nativeAPIs50Through68()
+	runPermissionSetInTestFamily(t, "permset_in_test_account", 11*len(apis), apis...)
 }
 
-func runPermissionSetInTestFamily(t *testing.T, name string, count int) {
+func runPermissionSetInTestFamily(t *testing.T, name string, count int, accountAPIs ...string) {
 	t.Helper()
 	family := filepath.Join("testdata/conformance", name)
 	raw, err := os.Open(filepath.Join(family, "org.tsv"))
@@ -351,6 +387,25 @@ func runPermissionSetInTestFamily(t *testing.T, name string, count int) {
 	})
 	if err != nil {
 		t.Fatal(err)
+	}
+	if len(accountAPIs) != 0 {
+		classes := filepath.Join(root, "force-app", "main", "default", "classes")
+		probe, err := os.ReadFile(filepath.Join(classes, "NpA62.cls"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		metadata, err := os.ReadFile(filepath.Join(classes, "NpA62.cls-meta.xml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, api := range accountAPIs {
+			if api == "62.0" || api == "67.0" {
+				continue
+			}
+			class := "NpA" + strings.TrimSuffix(api, ".0")
+			writeFile(t, filepath.Join(classes, class+".cls"), strings.ReplaceAll(string(probe), "NpA62", class))
+			writeFile(t, filepath.Join(classes, class+".cls-meta.xml"), strings.ReplaceAll(string(metadata), "62.0", api))
+		}
 	}
 	index := loadTestIndex(t, root)
 	for i, row := range rows[1:] {

@@ -72,6 +72,9 @@ func replayNeighborG2SOQL(t *testing.T, family, probe string) {
 				got = append(got, message)
 			}
 			want := strings.TrimPrefix(row[5], "compile error: ")
+			if row[3] == "true" && row[4] == "true" && row[5] == "observed: []" {
+				want = ""
+			}
 			if actual := strings.Join(got, " | "); actual != want {
 				t.Errorf("diagnostics = %q, want %q", actual, want)
 			}

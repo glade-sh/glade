@@ -8,7 +8,7 @@ import (
 )
 
 // The capture records explicit Boolean values for seeded Developer profiles at
-// API 62 and 67; it does not assert the values for user-created profiles.
+// API 50.0 through 68.0.
 func TestSeededManageUserPermissionsMatchNativeRows(t *testing.T) {
 	file, err := os.Open(filepath.Join("../apextest/testdata/native-capture/user_manage_users/permission_values/org.tsv"))
 	if err != nil {
@@ -18,7 +18,7 @@ func TestSeededManageUserPermissionsMatchNativeRows(t *testing.T) {
 	r := csv.NewReader(file)
 	r.Comma = '\t'
 	rows, err := r.ReadAll()
-	if err != nil || len(rows) != 33 {
+	if err != nil || len(rows) != 1+19*16 {
 		t.Fatalf("native rows=%d err=%v", len(rows), err)
 	}
 	org := NewOrgState()
@@ -56,7 +56,7 @@ func TestSeededManageUserPermissionsMatchNativeRows(t *testing.T) {
 		}
 		checked++
 	}
-	if checked != 32 {
-		t.Fatalf("compared %d rows, want 32", checked)
+	if checked != 19*16 {
+		t.Fatalf("compared %d rows, want %d", checked, 19*16)
 	}
 }

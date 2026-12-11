@@ -1,0 +1,15 @@
+Captured 2026-12-02 on one disposable Developer scratch org.
+For each H060Load test class and separately compiled H060Touch helper,
+replace API with the class API major and deploy the resulting classes.
+Each test runs at its class API with sf apex run test --synchronous.
+The assertion returns the difference between heap readings, in bytes.
+There are four isolated test methods at each API from 50.0 through 68.0.
+
+A further seven methods at 50.0, 62.0, and 67.0 distinguish first reading
+a null static field on a class that has no declared methods from a class that
+has one or more. For each H060Shape case fN generate a public H060SizeNAPI
+class declaring public static Integer field; and N distinct empty public
+static void methods v0(), v1() and so on. Include both classes at the same
+API. The complete H060ShapeAPI test source is included.
+
+Only synthetic method names and numeric observations are retained.

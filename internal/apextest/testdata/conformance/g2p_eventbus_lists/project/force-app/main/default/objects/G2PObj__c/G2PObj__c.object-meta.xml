@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>G2P Probe Object</label>
+    <nameField>
+        <label>Probe Name</label>
+        <type>Text</type>
+    </nameField>
+    <pluralLabel>G2P Probe Objects</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

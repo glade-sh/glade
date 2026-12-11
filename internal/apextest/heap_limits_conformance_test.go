@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -22,13 +23,26 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
+func heapCaptureConditions(t *testing.T) map[[4]string]map[string]string {
+	t.Helper()
+	byCase := map[[4]string]map[string]string{}
+	for _, row := range readNativeTSV(t, "testdata/conformance/heap_throw_point/round3.tsv") {
+		key := [4]string{row["api"], row["case"], row["route"], row["method"]}
+		if byCase[key] != nil {
+			t.Fatalf("duplicate heap capture %v", key)
+		}
+		byCase[key] = row
+	}
+	return byCase
+}
+
 // Owned sync and async heap/CPU limit observations. Anonymous rows assert
 // success or the uncaught exception; test rows run their native test classes
 // and assert every native failure message and pass, including statics read
 // after Test.stopTest. Rows run in permissive and strict limit mode unless
 // they name their modes: a native heap LimitException is asserted in strict
-// mode only, since permissive mode never throws one. Rows with exactHeap
-// also compare the captured heap exception byte count.
+// mode only, since permissive mode never throws one. Paired captures and rows
+// with ExactHeap compare the captured heap exception byte count.
 func TestHeapLimitsOrgConformance(t *testing.T) {
 	type nativeFailure struct{ Class, Method, Message string }
 	type nativeObservation struct {
@@ -176,6 +190,7 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 			t.Fatalf("%s has no asserted API", tc.ID)
 		}
 	}
+	captures := heapCaptureConditions(t)
 	problemText := func(problem *testreport.Problem) string {
 		if problem == nil {
 			return ""
@@ -242,10 +257,11 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			org.APIVersion = api
-			anonymousRunner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			observe := func(index typesys.Index, tc familyCase, mode vm.LimitMode, program ir.Program) string {
+			options := conformanceRunnerOptions{LinkProject: true, Org: &org}
+			anonymousRunner := newConformanceRunner(t, index, options)
+			observe := func(tc familyCase, mode vm.LimitMode, program ir.Program, index typesys.Index, runner *conformanceRunner) string {
 				if tc.Anonymous != "" {
-					_, err := anonymousRunner.execute(program, func(machine *vm.VM) { machine.SetLimitMode(mode) })
+					_, err := runner.execute(program, func(machine *vm.VM) { machine.SetLimitMode(mode) })
 					if err == nil {
 						return "SUCCESS"
 					}
@@ -285,10 +301,17 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 					route = "anonymous"
 				}
 				t.Run(tc.ID, func(t *testing.T) {
-					caseIndex := index
-					if tc.HeapBaselineBytes != 0 {
-						// Exact native captures used isolated deployments. Unrelated
-						// classes in the shared index can contribute static roots.
+					caseIndex, runner := index, anonymousRunner
+					var archiveIndex typesys.Index
+					var paired bool
+					switch tc.ID {
+					case "HEAP-SA", "HEAP-SAT", "HEAP-SR", "HEAP-SRT", "HEAP3-L60A", "HEAP3-L60AE",
+						"HEAP3-L60T", "HEAP3-L60TE", "HEAP3-Q60", "HEAP3-Q100", "HEAP4-F60", "HEAP5-THROWS":
+						paired = true
+					}
+					archive := expectedText(tc, native)
+					if paired || tc.HeapBaselineBytes != 0 {
+						// Unrelated classes can contribute static roots to the shared VM.
 						classes := maps.Clone(tc.Classes)
 						for _, name := range tc.HelperClasses {
 							source, ok := sources[name]
@@ -298,13 +321,47 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 							classes[name] = source
 						}
 						caseIndex = nativeBoundaryIndex(t, api, classes, nil)
-						writeFile(t, filepath.Join(caseIndex.Project.Root, "glade.yml"), fmt.Sprintf("test:\n  heapBaselineBytes: %d\n", tc.HeapBaselineBytes))
+						if tc.HeapBaselineBytes != 0 {
+							archiveIndex = caseIndex
+							if paired {
+								archiveIndex = nativeBoundaryIndex(t, api, classes, nil)
+							}
+							writeFile(t, filepath.Join(archiveIndex.Project.Root, "glade.yml"), fmt.Sprintf("test:\n  heapBaselineBytes: %d\n", tc.HeapBaselineBytes))
+						}
+						if tc.Anonymous != "" {
+							runner = newConformanceRunner(t, caseIndex, options)
+						}
 					}
+					if paired {
+						tc.ExactHeap = true
+						// The December 4 high-entry run repeats the archive. Compare
+						// the isolated VM against the independently captured low-entry run.
+						tc.MatchFields = nil
+						message := func(route, method, archived string) string {
+							t.Helper()
+							key := [4]string{api, tc.ID, route, method}
+							row := captures[key]
+							if row["high"] != archived || row["low"] == "" || row["low"] == "-" {
+								t.Fatalf("invalid paired captures for %v: archived %q, high %q, low %q", key, archived, row["high"], row["low"])
+							}
+							return row["low"]
+						}
+						if tc.Anonymous != "" {
+							native.Exception = message("anonymous", "", native.Exception)
+						} else {
+							native.Failures = slices.Clone(native.Failures)
+							for i, failure := range native.Failures {
+								native.Failures[i].Message = message("saved", failure.Method, failure.Message)
+							}
+						}
+					}
+
+					expected := expectedText(tc, native)
 					var program ir.Program
 					if tc.Anonymous != "" {
 						// Parsing and semantics depend on the API and source, not the
 						// execution limit mode. Each execution still starts in a fresh VM.
-						if analysis := sema.AnalyzeAnonymous(index, tc.Anonymous, api); analysis.HasErrors() {
+						if analysis := sema.AnalyzeAnonymous(caseIndex, tc.Anonymous, api); analysis.HasErrors() {
 							t.Fatalf("anonymous semantics: %v", analysis.Diagnostics)
 						}
 						var err error
@@ -313,10 +370,9 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 							t.Fatal(err)
 						}
 					}
-					expected := expectedText(tc, native)
 					if tc.Carried != nil {
 						// Carried differences are logged, never asserted to persist (doc-1).
-						if actual := observe(caseIndex, tc, vm.LimitModePermissive, program); actual == expected {
+						if actual := observe(tc, vm.LimitModePermissive, program, caseIndex, runner); actual == expected {
 							t.Logf("carry now matches: %s@%s (%s)", tc.ID, api, tc.Carried.Owner)
 						}
 						t.Logf("carried %s@%s owner=%s: %s", tc.ID, api, tc.Carried.Owner, tc.Carried.Reason)
@@ -328,8 +384,13 @@ func TestHeapLimitsOrgConformance(t *testing.T) {
 					}
 					for _, mode := range modes {
 						counts.Run(t, route, tc.ID, route+"-"+string(mode), func(t *testing.T) {
-							if actual := observe(caseIndex, tc, mode, program); actual != expected {
+							if actual := observe(tc, mode, program, caseIndex, runner); actual != expected {
 								t.Fatalf("native <%s>\nactual <%s>", expected, actual)
+							}
+							if paired && tc.HeapBaselineBytes != 0 {
+								if actual := observe(tc, mode, program, archiveIndex, runner); actual != archive {
+									t.Fatalf("native archive <%s>\nactual <%s>", archive, actual)
+								}
 							}
 						})
 					}

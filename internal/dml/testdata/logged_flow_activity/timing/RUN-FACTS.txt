@@ -1,0 +1,19 @@
+Developer scratch org. Execute the API 62.0 ActivityEmailTrue Flow from
+the sibling field probe with an Account as RelatedId. Invoke Apex saved at
+each API 50.0 through 68.0 both from executeAnonymous at the matching API and
+from isolated @IsTest methods. Use a savepoint and roll back anonymous data.
+
+Timing capture after the field-only measurements used an API 62.0 EmailMessage
+after-insert trigger. For each Trigger.new record check ActivityId != null and
+query SELECT COUNT() FROM Task WHERE WhatId = :record.RelatedToId.
+
+Then activate the enclosed API 62.0 ActivityReadback after-save Flow. Send
+subjects Keep and SelfDelete in separate Accounts. Read Account.Description,
+then count EmailMessage by RelatedToId and Task by WhatId. The Flow follows
+ActivityId to read Task.Subject before optionally deleting the message.
+
+For the recycle columns query each object by the same related Account ALL ROWS
+and inspect IsDeleted. Compare SelfDelete to a LaterDelete send followed by
+delete [SELECT Id FROM EmailMessage WHERE RelatedToId = :account.Id].
+An API 62.0 Task before-delete trigger adds Trigger.size to a static counter.
+Both the delete-by-Id flow and direct $Record flow delete gave these results.

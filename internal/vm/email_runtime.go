@@ -262,7 +262,22 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 			for _, field := range validation.Fields["fields"].List {
 				fields = append(fields, field.String())
 			}
-			return Null, sendEmailException(i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text, fields)
+			exception := sendEmailException(i, validation.Fields["statusCode"].Text, validation.Fields["message"].Text, fields)
+			// NATIVE the exception carries the failing row's error through
+			// getNumDml and the getDml* accessors
+			// g2p_email_recipients/org.tsv:2 anonymous 51.0
+			detail := Object("DmlExceptionDetail")
+			detail.Fields["statusCode"] = String(validation.Fields["statusCode"].Text)
+			detail.Fields["message"] = validation.Fields["message"]
+			detail.Fields["fields"] = validation.Fields["fields"]
+			if len(fields) > 0 {
+				// Email diagnostics carry message arguments without SObject field tokens.
+				detail.Fields["fieldTokens"] = Null
+			}
+			detail.Fields["id"] = Null
+			detail.Fields["index"] = Int(int64(i))
+			exception.value.Fields["__dmlErrors"] = Value{Kind: ValueList, List: []Value{detail}}
+			return Null, exception
 		}
 	}
 	if err := vm.incrementLimit("emailInvocations", 1); err != nil {
@@ -310,8 +325,10 @@ func (vm *VM) sendEmailWithRecipientValidation(args []Value, result *Result, req
 	return List(results...), nil
 }
 
-func sendEmailException(row int, status, message string, fields []string) error {
-	return newExceptionError("EmailException", fmt.Sprintf("SendEmail failed. First exception on row %d; first error: %s, %s: [%s]", row, status, message, strings.Join(fields, ", ")))
+func sendEmailException(row int, status, message string, fields []string) *apexThrowError {
+	exception := Object("EmailException")
+	exception.Fields["message"] = String(fmt.Sprintf("SendEmail failed. First exception on row %d; first error: %s, %s: [%s]", row, status, message, strings.Join(fields, ", ")))
+	return &apexThrowError{value: exception}
 }
 
 func isSendEmailOptions(value Value) bool {
@@ -719,9 +736,16 @@ func (vm *VM) localSendEmailValidationErrors(message Value, requireRecipient, va
 		// recipient count must not discard invalid addresses (R098-R100).
 		for _, field := range []string{"toAddresses", "ccAddresses", "bccAddresses"} {
 			var nonNullErrors []Value
+			nullReported := false
 			for _, address := range message.Fields[field].List {
-				// Native reports null entries before malformed addresses.
+				// Native reports null entries before malformed addresses,
+				// and only the first null of each list. NATIVE
+				// g2p_email_recipients/org.tsv:296 anonymous 51.0
 				if address.Kind == ValueNull {
+					if nullReported {
+						continue
+					}
+					nullReported = true
 					validation := newSendEmailValidationError("Email address is invalid: null", "INVALID_EMAIL_ADDRESS", targetID)
 					validation.Fields["fields"] = List(String(field), Null)
 					errors = append(errors, validation)

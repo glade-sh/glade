@@ -1,0 +1,7 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Derived__c</fullName>
+    <formula>First__c + 1</formula>
+    <formulaTreatBlanksAs>BlankAsBlank</formulaTreatBlanksAs>
+    <label>Derived</label>
+    <type>DateTime</type>
+</CustomField>

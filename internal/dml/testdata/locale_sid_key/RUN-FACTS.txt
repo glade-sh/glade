@@ -3,3 +3,5 @@
 Added 16 rows at APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0.
 
 The versioned anonymous Apex describes User.LocaleSidKey and runs describe-and-edge.apex plus the generated bulk update controls. Each source version includes the restricted flag, ordered entries with all four describe attributes, seven detailed update outcomes, and 381 bulk DML outcomes. The last three controls are the additional values from the API 68 capture. Bulk inputs were split into transactions and the updates were rolled back.
+2026-12-06. Developer scratch org. Ran describe-and-edge.apex and the generated bulk probes through anonymous Apex at source and transport APIs 50.0–61.0 and 63.0–66.0. The describe probe recorded ordered picklist entries and seven DML edge cases. The bulk probes checked 378 locale values per API. Each DML transaction rolled back.
+Note: the merged org.tsv keeps the 12-02 rows for APIs 50.0-66.0. The 12-06 rows matched them except their bulk DML list omitted en_BR, en_MX and en_SA (all accepted in the 12-02 run).

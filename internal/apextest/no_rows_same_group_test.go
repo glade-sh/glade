@@ -22,7 +22,7 @@ func TestNoRowsSameGroupNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 3 {
+	if err != nil || len(rows) != 1+len(extendedNativeCaptureAPIs) {
 		t.Fatalf("invalid oracle: %v", err)
 	}
 	for _, row := range rows[1:] {

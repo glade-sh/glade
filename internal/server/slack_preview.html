@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="slack-preview-api" content="{{.}}">
+  <title>Slack preview · Glade</title>
+  <link rel="stylesheet" href="/slack/preview.css">
+  <script defer src="/slack/preview.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <a class="wordmark" href="/slack">Glade</a>
+      <span class="masthead-divider" aria-hidden="true"></span>
+      <span>Slack preview</span>
+    </div>
+  </header>
+  <main>
+    <div class="intro">
+      <div>
+        <h1>Slack preview</h1>
+        <p>Run app interactions against your local Apex project and records.</p>
+      </div>
+      <label class="app-picker" hidden>Slack app
+        <select id="app"></select>
+      </label>
+    </div>
+    <p id="status" class="status" role="status">Loading local apps…</p>
+    <div id="workspace" class="workspace" hidden>
+      <aside class="controls" aria-label="Interactions">
+        <section id="command-panel" class="panel" hidden>
+          <h2>Slash commands</h2>
+          <form id="command-form">
+            <label>Command <select id="command"></select></label>
+            <p id="command-description" class="detail"></p>
+            <label>Arguments <input id="arguments" type="text" autocomplete="off"></label>
+            <button type="submit">Run command</button>
+          </form>
+        </section>
+        <section id="shortcut-panel" class="panel" hidden>
+          <h2>Global shortcuts</h2>
+          <div id="global-shortcuts" class="shortcut-list"></div>
+        </section>
+      </aside>
+      <div class="surfaces">
+        <section id="home-panel" class="panel" hidden>
+          <div class="section-head">
+            <h2>App Home</h2>
+            <button id="open-home" type="button">Open App Home</button>
+          </div>
+          <div id="home" class="view"></div>
+        </section>
+        <section class="panel">
+          <h2>Local messages</h2>
+          <div id="messages" class="messages" aria-live="polite"></div>
+          <form id="message-form" class="message-form">
+            <label>Message <textarea id="message" rows="2" maxlength="4000" required></textarea></label>
+            <button type="submit">Post test message</button>
+          </form>
+        </section>
+      </div>
+    </div>
+  </main>
+  <dialog id="modal" aria-labelledby="modal-title">
+    <form id="modal-form">
+      <h2 id="modal-title" tabindex="-1"></h2>
+      <div id="modal-body" class="view"></div>
+      <p id="modal-status" class="status" role="alert"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-close" class="secondary">Close</button>
+        <button type="submit" id="modal-submit" hidden></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

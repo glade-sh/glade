@@ -1,0 +1,6 @@
+Captured 2026-12-02 00:42 UTC in a disposable Developer Edition Salesforce scratch org with OrderManagement and PaymentPlatform.
+Synthetic ApexClass metadata sets apiVersion individually to each version 50.0 through 68.0. CLASS in each template is replaced with G2PayCls, case id, and API major concatenated.
+An initial Enterprise Edition scratch org with Communities returned Type is not visible for these payment DTOs. The payment-enabled Developer Edition supplied the observations in org.tsv.
+The Salesforce CLI deployed all independent classes with NoTestRun and partial deployment. The component result records compilation at each class API. The Apex test runner then ran probe in every successfully deployed class, including its test setup method where present. Pass means both identity assertions succeeded for response classes or the request identity and request type checks succeeded for context classes.
+
+After capture, both disposable orgs were deleted. Dev Hub queries confirmed each registration was Deleted and each active scratch-org record was gone.

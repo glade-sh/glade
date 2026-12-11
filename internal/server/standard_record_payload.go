@@ -89,26 +89,30 @@ func standardRESTRecordPayload(org *storage.OrgState, definition storage.ObjectD
 	return out
 }
 
-func standardRESTRecordField(record storage.Record, objectName string, id storage.ID, name string) any {
-	var system string
+func restSystemField(system storage.SystemFields, name string) string {
 	switch name {
 	case "CreatedById":
-		system = string(record.System.CreatedByID)
+		return string(system.CreatedByID)
 	case "CreatedDate":
-		system = record.System.CreatedDate
+		return system.CreatedDate
 	case "LastModifiedById":
-		system = string(record.System.LastModifiedByID)
+		return string(system.LastModifiedByID)
 	case "LastModifiedDate":
-		system = record.System.LastModifiedDate
+		return system.LastModifiedDate
 	case "OwnerId":
-		system = string(record.System.OwnerID)
+		return string(system.OwnerID)
 	case "SystemModstamp":
-		system = record.System.SystemModstamp
-	case "IsDeleted":
+		return system.SystemModstamp
+	}
+	return ""
+}
+
+func standardRESTRecordField(record storage.Record, objectName string, id storage.ID, name string) any {
+	if name == "IsDeleted" {
 		return record.System.IsDeleted
 	}
-	if system != "" {
-		return system
+	if value := restSystemField(record.System, name); value != "" {
+		return value
 	}
 	if value, ok := record.GetField(name); ok {
 		return storageValueJSON(value)

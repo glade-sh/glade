@@ -4,6 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"sync"
 )
 
 type Request struct {
@@ -123,14 +124,14 @@ func (h *Handler) HandleRequest(req Request) Response {
 }
 
 func (h *Handler) handle(method string, params json.RawMessage) (any, *ResponseError) {
-	return h.handleContext(context.Background(), method, params)
+	return h.handleContext(context.Background(), method, params, nil)
 }
 
 // indexed runs fn once the project index is ready. It returns early with a
 // cancellation error if ctx ends first, whether while waiting for the index or
 // while fn runs. An abandoned fn finishes in the background and its result is
-// dropped.
-func (h *Handler) indexed(ctx context.Context, fn func() any) (any, *ResponseError) {
+// dropped. The server tracks that work separately from the cancellation reply.
+func (h *Handler) indexed(ctx context.Context, work *sync.WaitGroup, fn func() any) (any, *ResponseError) {
 	if err := h.waitReady(ctx); err != nil {
 		return nil, indexError(err)
 	}
@@ -141,7 +142,12 @@ func (h *Handler) indexed(ctx context.Context, fn func() any) (any, *ResponseErr
 		return nil, indexError(err)
 	}
 	done := make(chan any, 1)
-	go func() { done <- fn() }()
+	run := func() { done <- fn() }
+	if work != nil {
+		work.Go(run)
+	} else {
+		go run()
+	}
 	select {
 	case result := <-done:
 		return result, nil
@@ -157,7 +163,7 @@ func indexError(err error) *ResponseError {
 	return &ResponseError{Code: errorCodeInternalError, Message: "project index unavailable: " + err.Error()}
 }
 
-func (h *Handler) handleContext(ctx context.Context, method string, params json.RawMessage) (any, *ResponseError) {
+func (h *Handler) handleContext(ctx context.Context, method string, params json.RawMessage, work *sync.WaitGroup) (any, *ResponseError) {
 	switch method {
 	case "initialize":
 		var p InitializeParams
@@ -214,55 +220,55 @@ func (h *Handler) handleContext(ctx context.Context, method string, params json.
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.DocumentSymbols(p.TextDocument.URI) })
+		return h.indexed(ctx, work, func() any { return h.DocumentSymbols(p.TextDocument.URI) })
 	case "workspace/symbol":
 		var p WorkspaceSymbolParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.WorkspaceSymbols(p.Query) })
+		return h.indexed(ctx, work, func() any { return h.WorkspaceSymbols(p.Query) })
 	case "textDocument/hover":
 		var p HoverParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.Hover(p) })
+		return h.indexed(ctx, work, func() any { return h.Hover(p) })
 	case "textDocument/completion":
 		var p CompletionParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.Completion(p) })
+		return h.indexed(ctx, work, func() any { return h.Completion(p) })
 	case "textDocument/definition":
 		var p DefinitionParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.Definition(p) })
+		return h.indexed(ctx, work, func() any { return h.Definition(p) })
 	case "textDocument/references":
 		var p ReferenceParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.References(p) })
+		return h.indexed(ctx, work, func() any { return h.References(p) })
 	case "textDocument/prepareRename":
 		var p RenameParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.PrepareRename(p) })
+		return h.indexed(ctx, work, func() any { return h.PrepareRename(p) })
 	case "textDocument/rename":
 		var p RenameParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.Rename(p) })
+		return h.indexed(ctx, work, func() any { return h.Rename(p) })
 	case "textDocument/semanticTokens/full":
 		var p SemanticTokensParams
 		if err := decodeParams(params, &p); err != nil {
 			return nil, invalidParams(err)
 		}
-		return h.indexed(ctx, func() any { return h.SemanticTokensFull(p) })
+		return h.indexed(ctx, work, func() any { return h.SemanticTokensFull(p) })
 	default:
 		return nil, &ResponseError{Code: errorCodeMethodNotFound, Message: "method not found"}
 	}

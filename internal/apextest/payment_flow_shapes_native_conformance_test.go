@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -15,6 +16,7 @@ import (
 
 // Native observations: testdata/conformance/payment_flow_shapes/org.tsv.
 func TestPaymentFlowShapesNativeConformance(t *testing.T) {
+	apis := paymentCaptureAPIs
 	dir := filepath.Join("testdata", "conformance", "payment_flow_shapes")
 	read := func(name string) string {
 		t.Helper()
@@ -30,12 +32,12 @@ func TestPaymentFlowShapesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 95 {
-		t.Fatalf("expected 94 observations, got %d", len(rows)-1)
+	if len(rows) != 1+47*len(apis) {
+		t.Fatalf("expected 47 observations per source API, got %d", len(rows)-1)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 8 || (row[1] != "62.0" && row[1] != "67.0") || (row[4] != "true" && row[4] != "false") {
+		if len(row) != 8 || !slices.Contains(apis, row[1]) || (row[4] != "true" && row[4] != "false") {
 			t.Fatalf("invalid row: %v", row)
 		}
 		key := strings.Join(row[:4], "/")
@@ -181,11 +183,12 @@ func TestPaymentFlowDecimalConstructorPositionNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 7 {
-		t.Fatalf("expected six native observations, got %d", len(rows)-1)
+	if len(rows) != 58 {
+		t.Fatalf("expected 57 native observations, got %d", len(rows)-1)
 	}
-	for _, row := range rows[1:] {
+	for n, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+			t.Logf("NATIVE Decimal constructor rejection internal/apextest/%s/org.tsv:%d %s %s", dir, n+2, row[2], row[1])
 			probe := strings.TrimSuffix(strings.TrimPrefix(row[0], "R3G3-30_"), "_istest")
 			fixture, err := os.ReadFile(filepath.Join(dir, probe+".istest.cls"))
 			if err != nil {

@@ -30,9 +30,18 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			capturedProject = &loaded
 			generation.standardDuplicateRules = loaded.StandardDuplicateRules
 			generation.orgShapeFeatures = project.RuntimeOrgShapeFeatures(loaded)
+			generation.processBuilderPackageOrder = loaded.ProcessBuilderPackageOrder()
+			if digest, exists, captured := loaded.ProcessBuilderConfigDigest(); captured {
+				path := filepath.Join(loaded.Root, "glade.yml")
+				generation.inputs[path] = typesys.ApexMetadataInput{Present: exists, Digest: digest}
+				path = filepath.Join(loaded.Root, "sfdx-project.json")
+				digest, exists, _ = loaded.SFDXManifestDigest()
+				generation.inputs[path] = typesys.ApexMetadataInput{Present: exists, Digest: digest}
+			}
 			paths := append([]string(nil), loaded.ListViewFiles...)
 			paths = append(paths, resource.LayoutMetadataFiles(loaded)...)
-			paths = append(paths, resource.FolderItemMetadataFiles(loaded)...)
+			folderItems, documentInputs := resource.FolderItemMetadataFiles(loaded)
+			paths = append(paths, folderItems...)
 			paths = append(paths, loaded.FlowFiles...)
 			paths = append(paths, loaded.NetworkFiles...)
 			paths = append(paths, loaded.SiteFiles...)
@@ -43,7 +52,8 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			paths = append(paths, loaded.ProfileFiles...)
 			// Assigned permission sets contribute record type visibility.
 			paths = append(paths, assignedPermissionSetFiles(loaded)...)
-			paths = append(paths, dependencyAdminProfileFiles(loaded)...)
+			depProfiles, depPermissionSets := dependencyPermissionMetadataFiles(loaded)
+			paths = append(paths, depProfiles...)
 			paths = append(paths, resource.FeatureParameterMetadataFiles(loaded)...)
 			paths = append(paths, resource.StandardValueSetTranslationMetadataFiles(loaded)...)
 			paths = append(paths, resource.SetupRecordMetadataFiles(loaded)...)
@@ -52,9 +62,9 @@ func (cache *sourceCache) captureProjectRuntimeMetadata(index typesys.Index, gen
 			if err := captureProviderAdapterGeneration(loaded, paths, bodies, generation, read); err != nil {
 				return err
 			}
-			// Apps and unassigned permission sets use fallback records when
-			// unreadable. Capture readable files so their edits refresh app grants.
-			for _, files := range [][]string{loaded.ApplicationFiles, loaded.PermissionSetFiles} {
+			// Capture readable inputs without making invalid Documents fatal
+			// to unrelated Apex runs or changing the permission fallbacks.
+			for _, files := range [][]string{documentInputs, loaded.ApplicationFiles, loaded.PermissionSetFiles, depPermissionSets} {
 				for _, path := range files {
 					_ = captureProjectMetadataInput(path, bodies, generation, read)
 				}
@@ -222,29 +232,32 @@ func visualforceRuntimeInputGroups(q project.Project) [][]string {
 		q.TabFiles, q.ProfileFiles, q.PermissionSetFiles, q.PermissionSetGroupFiles}
 }
 
-// dependencyAdminProfileFiles lists the System Administrator profile files of
-// loaded managed package dependencies; record type availability merges them
-// with the project's own Admin profile.
-func dependencyAdminProfileFiles(p project.Project) []string {
+// dependencyPermissionMetadataFiles lists the Admin profiles and installed sets used to seed grants.
+func dependencyPermissionMetadataFiles(p project.Project) (profiles, sets []string) {
 	seen := make(map[*project.Project]bool)
-	var files []string
 	var visit func(*project.Project)
 	visit = func(proj *project.Project) {
 		for _, dep := range proj.ManagedPackageDependencies {
-			if dep.Status != "loaded" || dep.Project == nil || seen[dep.Project] {
+			if dep.Status != "loaded" || dep.Project == nil {
+				continue
+			}
+			if strings.TrimSpace(dep.Namespace) != "" || strings.TrimSpace(dep.Project.Namespace) != "" {
+				sets = append(sets, dep.Project.PermissionSetFiles...)
+			}
+			if seen[dep.Project] {
 				continue
 			}
 			seen[dep.Project] = true
 			for _, file := range dep.Project.ProfileFiles {
 				if profileNameFromPath(file) == "System Administrator" {
-					files = append(files, file)
+					profiles = append(profiles, file)
 				}
 			}
 			visit(dep.Project)
 		}
 	}
 	visit(&p)
-	return files
+	return profiles, sets
 }
 
 func captureProjectMetadataInput(path string, bodies map[string]string, generation *runtimeMetadataGeneration, read func(string) ([]byte, error)) error {

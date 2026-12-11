@@ -10,3 +10,14 @@ additional appointment targets, including AppointmentCategory and AppointmentInv
 Native boundary pairs: 50.0/51.0 and 61.0/62.0 from C126Test.observe.
 The display ends with an ellipsis. Native coverage is limited to the captured prefix.
 The replay also exercises uncaptured APIs with the preceding captured prefix as a regression expectation.
+
+Salesforce native run
+
+Source API versions: 53.0, 55.0, 56.0, 57.0, 59.0, 63.0, 64.0, 65.0, 66.0, 67.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Additional API coverage uses the same saved Apex methods and the Developer
+scratch definition. Each probe copy was deployed at its row's class API.
+The test-run endpoint was called at API 68.0. The version suffix used to
+deploy copies together was removed from the transport exception type.

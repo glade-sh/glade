@@ -1,10 +1,18 @@
 native_complete=true
-source_apis=59.0,62.0,67.0,68.0
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,isTest
 fixture_sha256=8a8edf69b7ce29911f1e5fe4cc3768b9b937189502de8fc270cbc456011cb1d7
-org_tsv_sha256=38d48aba681cc9b814a0cbb62bde331707fb4c03060099d581c26f761c6619e0
+org_tsv_sha256=6ce050a253f50cd0608470f50e8675f087280caabe9f3cc5b2b77ed950a1b18b
 helper_sha256=1a9b2f2e02583d449d1cba0cd6299844922c69abe63b1aca002ed261ad39a3ec
 permission_sha256:59.0=ed291f0dcd6e08f7a4013962bd7c9611f4ca221285f5e70772a69ead3a0356df
 permission_sha256:62.0=5399666d57b8039ba4a4cd5693e87af3f0ef4a2ab16523f1f959ed738050b5f0
 permission_sha256:67.0=6807dfbf2e08526643734f8da3881ab715e36c6421f74782be63939c3f398e46
 permission_sha256:68.0=12f9b408681c2b3ed0d26e7d32e785292c52092bd239e8c2e380cd88be825e4f
+
+recapture_source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,60.0,61.0,63.0,64.0,65.0,66.0
+recapture_istest_transport_api=68.0
+recapture_anonymous_transport=Tooling executeAnonymous at source API
+recapture_event_metadata=shared identical event definition across source APIs
+recapture_permission_metadata=api59 permission template with source API substitutions and shared event name
+recapture_configurations=unassigned,assigned
+recapture_rows_added=300

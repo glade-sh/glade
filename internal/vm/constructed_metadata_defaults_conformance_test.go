@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -28,31 +29,57 @@ func TestConstructedMetadataDefaultsNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 129 || strings.Join(rows[0], "|") != "api|context|field|access|value" {
-		t.Fatalf("native matrix has %d rows; want header and 128 observations", len(rows))
+	const observationsPerAPI = 64
+	if len(rows) != 1+19*observationsPerAPI || strings.Join(rows[0], "|") != "api|context|field|access|value" {
+		t.Fatalf("native matrix has %d rows; want header and %d observations", len(rows), 19*observationsPerAPI)
 	}
-	root, err := filepath.Abs(fixture)
-	if err != nil {
-		t.Fatal(err)
-	}
-	p, err := project.Load(root)
-	if err != nil {
-		t.Fatal(err)
-	}
-	imported, err := schema.LoadProject(p)
-	if err != nil {
-		t.Fatal(err)
-	}
-	index := typesys.Build(p, imported)
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
 		t.Run(api, func(t *testing.T) {
+			root, err := filepath.Abs(fixture)
+			if err != nil {
+				t.Fatal(err)
+			}
+			probe := "62"
+			switch major {
+			case 62:
+			case 67:
+				probe = "67"
+			default:
+				snapshot := t.TempDir()
+				if err := os.CopyFS(snapshot, os.DirFS(root)); err != nil {
+					t.Fatal(err)
+				}
+				root = snapshot
+				meta := filepath.Join(root, "force-app/main/default/classes/DefaultObservation62.cls-meta.xml")
+				data, err := os.ReadFile(meta)
+				if err != nil {
+					t.Fatal(err)
+				}
+				withAPI := strings.ReplaceAll(string(data), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+				if withAPI == string(data) {
+					t.Fatal("probe API was not replaced")
+				}
+				if err := os.WriteFile(meta, []byte(withAPI), 0600); err != nil {
+					t.Fatal(err)
+				}
+			}
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			imported, err := schema.LoadProject(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			index := typesys.Build(p, imported)
 			org := apextest.OrgFromIndex(index)
 			machine := vm.New(nil)
 			machine.SetOrg(&org)
 			if err := apextest.RegisterProjectRuntime(machine, index); err != nil {
 				t.Fatal(err)
 			}
-			source, err := os.ReadFile(filepath.Join(fixture, "invoke"+strings.TrimSuffix(api, ".0")+".apex"))
+			source, err := os.ReadFile(filepath.Join(root, "invoke"+probe+".apex"))
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -91,7 +118,7 @@ func TestConstructedMetadataDefaultsNativeConformance(t *testing.T) {
 				})
 				checked++
 			}
-			if checked != 64 || len(got) != checked {
+			if checked != observationsPerAPI || len(got) != checked {
 				t.Fatalf("native=%d Glade=%d observations; want 64", checked, len(got))
 			}
 		})

@@ -1,8 +1,10 @@
 package apextest
 
 import (
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,8 +14,8 @@ import (
 const accountDeleteFixture = "testdata/native-capture/account_delete_children"
 
 // TestAccountDeleteChildrenNativeConformance replays the
-// account_delete_children capture (fresh Developer scratch org, API 62.0 and
-// 67.0, anonymous and isTest): Account delete with Draft, In Approval,
+// account_delete_children capture (fresh Developer scratch org, anonymous
+// and isTest): Account delete with Draft, In Approval,
 // Activated and past-end Contracts, open and Closed Won Opportunities, open
 // and closed Cases, Contacts and Draft Orders, and undelete.
 func TestAccountDeleteChildrenNativeConformance(t *testing.T) {
@@ -22,7 +24,10 @@ func TestAccountDeleteChildrenNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	if len(native) != 19 {
+		t.Fatalf("native API versions = %d; want 19", len(native))
+	}
+	for _, api := range slices.Sorted(maps.Keys(native)) {
 		t.Run(api, func(t *testing.T) {
 			root := accountCaptureProject(t, accountDeleteFixture, api)
 			accountCaptureExactTailMasks(t, filepath.Join(root, "force-app/main/default/classes/LpDeleteProbe.cls"))
@@ -48,6 +53,9 @@ func TestAccountDeleteChildrenNativeConformance(t *testing.T) {
 			}
 			run := Run(index, Options{SelectedClasses: []string{"LpDeleteProbeTest"}, NoDiskCache: true, Parallelism: 1})
 			gotTest := accountCaptureTestRows(t, run)
+			if len(native[api]["istest"]) != 55 {
+				t.Errorf("native isTest rows = %d; want 55", len(native[api]["istest"]))
+			}
 			for _, row := range native[api]["istest"] {
 				if gotTest[row[0]] != row[1] {
 					t.Errorf("isTest %s: native <%s> glade <%s>", row[0], row[1], gotTest[row[0]])

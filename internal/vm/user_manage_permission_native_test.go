@@ -58,7 +58,7 @@ func TestUserManagePermissionNative(t *testing.T) {
 		})
 		compared++
 	}
-	if compared != 16 {
-		t.Fatalf("compared %d rows, want 16", compared)
+	if want := 19 * 8; compared != want {
+		t.Fatalf("compared %d rows, want %d", compared, want)
 	}
 }

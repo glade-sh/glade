@@ -1,0 +1,8 @@
+
+Batch cap50-096 reran the existing cases in one Developer scratch org.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+API 50.0 reject controls used the 50.0 Metadata API. Both deployments
+failed on flowTransactionModel before resolving the action class. The
+Apex boundary probes ran with the test and dependency classes deployed
+without the rejected Flow. The API 50.0 Flow also ran successfully when
+deployed via Metadata API 68.0.

@@ -9,7 +9,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// These describe projections were observed in named source at two source APIs
+// These describe projections were observed at APIs 50.0 through 68.0
 // in an explicitly declared plain Developer org.
 func (vm *VM) plainDeveloperDescribe(object string) bool {
 	switch strings.ToLower(object) {
@@ -17,21 +17,30 @@ func (vm *VM) plainDeveloperDescribe(object string) bool {
 	default:
 		return false
 	}
-	if vm == nil || vm.Org == nil || vm.currentTrigger || !slices.Contains(vm.Org.Features, project.PlainDeveloperDescribeShape) {
+	if vm == nil || vm.Org == nil || vm.currentTrigger || !vm.hasPlainDeveloperDescribeShape() {
 		return false
 	}
-	return vm.capturedPlainDescribeContext()
+	return vm.capturedPlainDescribeContext(50)
 }
 
-func (vm *VM) capturedPlainDescribeContext() bool {
+// Enterprise and Communities expose Account portal fields even when a fixture
+// or a legacy SQLite org still carries the plain Developer policy marker.
+func (vm *VM) hasPlainDeveloperDescribeShape() bool {
+	features := vm.Org.Features
+	return slices.Contains(features, project.PlainDeveloperDescribeShape) &&
+		!slices.Contains(features, project.StandardFieldEditionEnterprise) &&
+		!vm.Org.HasFeatureReadOnly("Communities")
+}
+
+func (vm *VM) capturedPlainDescribeContext(since int) bool {
 	version := vm.currentMethod.APIVersion
 	if version == "" {
 		version = vm.Org.APIVersion
 	}
-	if version != "62.0" && version != "67.0" {
-		return false
+	if vm.hasPlainDeveloperDescribeShape() {
+		return (apexversion.Range{Since: since, Until: 69}).Allows(version) && vm.describeAsEnglishUSAdministrator()
 	}
-	return vm.describeAsEnglishUSAdministrator()
+	return (version == "62.0" || version == "67.0") && vm.describeAsEnglishUSAdministrator()
 }
 
 func (vm *VM) describeAsEnglishUSAdministrator() bool {
@@ -51,14 +60,23 @@ func (vm *VM) namedAccountTier() bool {
 	if apexversion.AtLeast(vm.currentMethod.APIVersion, 53) && vm.defaultDeveloperFieldTest() {
 		return true
 	}
-	if !slices.Contains(vm.Org.Features, project.PlainDeveloperDescribeShape) {
-		// P11 also exposes Tier in its named administrator field map.
-		profile, _ := vm.standardAPI68Profile()
-		if profile != "P11" || vm.currentAsyncKind != "" || vm.currentClassIsTest() {
+	if !vm.hasPlainDeveloperDescribeShape() {
+		if vm.currentAsyncKind != "" || vm.currentClassIsTest() {
+			return false
+		}
+		// An additive Communities fixture can retain the original plain marker.
+		if vm.Org.HasFeatureReadOnly("Communities") &&
+			(vm.Org.HasFeatureReadOnly("NetworksEnabled") || slices.Contains(vm.Org.Features, project.PlainDeveloperDescribeShape)) {
+			profile, _ := storage.StandardDescribeCaptureProfile(vm.Org.ResolvedFeaturesReadOnly())
+			if !slices.Contains([]string{"P4", "P10", "P10/license-only", "PU"}, profile) {
+				return false
+			}
+		} else if profile, _ := vm.standardAPI68Profile(); profile != "P11" {
 			return false
 		}
 	}
-	return vm.capturedPlainDescribeContext()
+	// The named field first appears at API 53.0 in the plain Developer org.
+	return vm.capturedPlainDescribeContext(53)
 }
 
 func (vm *VM) plainDeveloperFieldOrderTest() bool {
@@ -69,6 +87,16 @@ func (vm *VM) savedFieldOrderContext() bool {
 	return vm.testContext != nil && !vm.testContext.Draining && vm.Org != nil && vm.Org.Namespace == "" &&
 		vm.currentMethod.ClassName != "" && vm.currentMethod.Namespace == "" && vm.currentAsyncKind == "" && !vm.currentTrigger &&
 		(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion)
+}
+
+// plainDeveloperSavedDescribeAPI selects administrator tests in named,
+// synchronous Apex on a default Developer org at the captured source APIs.
+func (vm *VM) plainDeveloperSavedDescribeAPI() (int, bool) {
+	if vm == nil || !vm.plainDeveloperFieldOrderTest() {
+		return 0, false
+	}
+	major, ok := apexversion.Major(vm.currentMethod.APIVersion)
+	return major, ok && major >= 50 && major <= 68
 }
 
 // The field availability probes ran as the administrator of a default Developer
@@ -105,7 +133,14 @@ func developerFieldDescribeFeatures(features []string, optional ...string) bool 
 }
 
 func (vm *VM) omitAccountPortalDescribeField(object string) bool {
-	return strings.EqualFold(object, "Account") && (vm.plainDeveloperDescribe(object) || vm.defaultDeveloperFieldTest())
+	if !strings.EqualFold(object, "Account") {
+		return false
+	}
+	// The Division-enabled Developer capture also omits the portal field
+	// when Communities is disabled (APIs 50–68).
+	divisionWithoutPortal := vm != nil && vm.Org != nil && vm.Org.HasFeatureReadOnly("Division") &&
+		vm.standardFieldAbsentFromDeclaredBaseline(object, storage.Field{APIName: "IsCustomerPortal"})
+	return divisionWithoutPortal || vm.plainDeveloperDescribe(object) || vm.defaultDeveloperFieldTest()
 }
 
 // The source doing the describe selects this boundary, including when a
@@ -119,6 +154,13 @@ func (vm *VM) omitIdentityPicklistFields(object string) bool {
 		vm.testContext != nil && !vm.testContext.Draining
 	if vm.defaultDeveloperFieldTest() {
 		return lead || saved
+	}
+	// In a default Developer org, direct anonymous and saved callers at API
+	// 50–56 both omit the identity picklists, even with field grants.
+	if vm.testContext == nil && vm.currentAsyncKind == "" &&
+		apexversion.AtLeast(vm.currentMethod.APIVersion, 50) &&
+		vm.defaultDeveloperFieldOrg() && vm.Org.Namespace == "" {
+		return true
 	}
 	if !saved || vm.Org == nil || !apexversion.AtLeast(vm.currentMethod.APIVersion, 50) {
 		return false
@@ -146,8 +188,8 @@ func identityPicklistDescribeField(field string) bool {
 // AnonymousConstructorFieldHidden applies P0's default/granted constructor
 // observations. Named source does not use the executing user's field grants.
 func (vm *VM) AnonymousConstructorFieldHidden(object, field string) bool {
-	needsGrant := (strings.EqualFold(object, "Contact") || strings.EqualFold(object, "Lead")) && identityPicklistDescribeField(field) ||
-		strings.EqualFold(object, "Lead") && strings.EqualFold(field, "HasOptedOutOfEmail") ||
+	contactOrLead := strings.EqualFold(object, "Contact") || strings.EqualFold(object, "Lead")
+	needsGrant := contactOrLead && (identityPicklistDescribeField(field) || strings.EqualFold(field, "HasOptedOutOfEmail")) ||
 		strings.EqualFold(object, "OpportunityLineItem") && strings.EqualFold(field, "Discount")
 	if !needsGrant || !vm.defaultDeveloperAdministrator() {
 		return false

@@ -79,3 +79,683 @@ source_api	route	shape	observation
 67.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
 67.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
 67.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+50.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+50.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+50.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+50.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+50.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+50.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+50.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+50.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+50.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+50.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+50.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+50.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+50.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+50.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+50.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+50.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+50.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+50.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+50.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+50.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+50.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+50.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+50.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+50.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+50.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+50.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+50.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+50.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+50.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+50.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+50.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+50.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+50.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+51.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+51.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+51.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+51.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+51.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+51.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+51.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+51.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+51.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+51.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+51.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+51.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+51.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+51.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+51.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+51.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+51.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+51.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+51.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+51.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+51.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+51.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+51.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+51.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+51.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+51.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+51.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+51.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+51.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+51.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+51.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+51.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+51.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+52.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+52.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+52.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+52.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+52.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+52.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+52.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+52.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+52.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+52.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+52.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+52.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+52.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+52.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+52.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+52.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+52.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+52.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+52.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+52.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+52.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+52.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+52.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+52.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+52.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+52.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+52.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+52.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+52.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+52.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+52.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+52.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+52.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+53.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+53.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+53.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+53.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+53.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+53.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+53.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+53.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+53.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+53.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+53.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+53.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+53.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+53.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+53.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+53.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+53.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+53.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+53.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+53.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+53.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+53.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+53.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+53.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+53.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+53.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+53.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+53.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+53.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+53.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+53.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+53.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+53.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+54.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+54.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+54.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+54.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+54.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+54.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+54.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+54.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+54.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+54.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+54.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+54.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+54.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+54.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+54.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+54.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+54.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+54.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+54.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+54.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+54.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+54.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+54.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+54.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+54.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+54.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+54.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+54.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+54.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+54.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+54.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+54.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+54.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+55.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+55.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+55.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+55.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+55.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+55.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+55.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+55.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+55.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+55.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+55.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+55.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+55.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+55.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+55.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+55.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+55.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+55.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+55.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+55.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+55.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+55.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+55.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+55.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+55.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+55.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+55.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+55.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+55.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+55.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+55.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+55.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+55.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+56.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+56.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+56.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+56.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+56.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+56.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+56.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+56.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+56.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+56.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+56.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+56.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+56.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+56.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+56.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+56.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+56.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+56.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+56.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+56.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+56.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+56.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+56.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+56.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+56.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+56.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+56.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+56.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+56.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+56.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+56.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+56.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+56.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+57.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+57.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+57.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+57.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+57.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+57.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+57.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+57.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+57.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+57.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+57.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+57.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+57.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+57.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+57.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+57.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+57.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+57.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+57.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+57.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+57.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+57.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+57.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+57.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+57.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+57.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+57.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+57.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+57.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+57.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+57.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+57.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+57.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+58.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+58.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+58.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+58.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+58.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+58.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+58.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+58.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+58.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+58.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+58.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+58.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+58.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+58.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+58.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+58.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+58.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+58.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+58.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+58.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+58.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+58.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+58.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+58.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+58.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+58.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+58.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+58.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+58.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+58.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+58.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+58.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+58.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+59.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+59.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+59.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+59.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+59.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+59.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+59.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+59.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+59.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+59.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+59.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+59.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+59.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+59.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+59.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+59.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+59.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+59.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+59.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+59.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+59.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+59.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+59.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+59.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+59.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+59.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+59.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+59.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+59.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+59.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+59.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+59.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+59.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+60.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+60.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+60.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+60.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+60.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+60.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+60.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+60.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+60.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+60.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+60.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+60.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+60.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+60.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+60.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+60.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+60.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+60.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+60.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+60.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+60.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+60.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+60.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+60.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+60.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+60.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+60.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+60.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+60.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+60.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+60.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+60.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+60.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+61.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+61.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+61.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+61.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+61.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+61.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+61.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+61.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+61.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+61.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+61.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+61.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+61.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+61.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+61.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+61.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+61.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+61.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+61.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+61.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+61.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+61.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+61.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+61.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+61.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+61.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+61.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+61.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+61.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+61.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+61.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+61.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+61.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+63.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+63.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+63.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+63.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+63.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+63.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+63.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+63.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+63.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+63.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+63.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+63.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+63.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+63.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+63.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+63.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+63.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+63.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+63.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+63.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+63.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+63.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+63.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+63.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+63.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+63.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+63.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+63.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+63.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+63.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+63.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+63.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+63.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+64.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+64.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+64.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+64.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+64.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+64.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+64.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+64.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+64.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+64.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+64.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+64.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+64.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+64.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+64.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+64.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+64.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+64.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+64.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+64.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+64.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+64.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+64.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+64.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+64.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+64.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+64.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+64.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+64.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+64.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+64.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+64.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+64.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+65.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+65.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+65.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+65.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+65.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+65.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+65.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+65.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+65.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+65.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+65.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+65.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+65.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+65.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+65.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+65.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+65.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+65.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+65.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+65.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+65.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+65.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+65.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+65.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+65.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+65.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+65.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+65.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+65.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+65.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+65.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+65.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+65.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+66.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+66.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+66.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+66.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+66.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+66.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+66.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+66.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+66.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+66.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+66.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+66.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+66.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+66.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+66.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+66.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+66.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+66.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+66.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+66.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+66.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+66.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+66.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+66.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+66.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+66.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+66.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+66.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+66.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+66.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+66.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+66.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+66.0	isTest	s21_org_upsert_then_query_update	{"flag":false}
+68.0	anonymous	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+68.0	anonymous	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+68.0	anonymous	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+68.0	anonymous	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+68.0	anonymous	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	anonymous	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+68.0	anonymous	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	anonymous	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+68.0	anonymous	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+68.0	anonymous	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	anonymous	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+68.0	anonymous	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+68.0	anonymous	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+68.0	anonymous	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+68.0	anonymous	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	anonymous	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+68.0	anonymous	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+68.0	anonymous	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+68.0	anonymous	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+68.0	anonymous	s21_org_upsert_then_query_update	{"flag":false}
+68.0	isTest	s01_org_update	{"id_after":false,"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","id":null,"null":false}
+68.0	isTest	s02_org_upsert	{"id_set":true,"count":1,"dml":"ok"}
+68.0	isTest	s03_org_insert	{"owner_is_user":false,"owner_is_org":true,"count":1,"dml":"ok"}
+68.0	isTest	s04_org_db_update	{"msg":"Id not specified in an update call","code":"MISSING_ARGUMENT","success":false}
+68.0	isTest	s05_org_list_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	isTest	s07_row_then_org_update	{"count":1,"flag_after":true,"dml":"ok","id_set":true}
+68.0	isTest	s08_org_update_twice	{"second":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","b_id_set":false,"b_flag":false,"same":false,"first":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	isTest	s09_instance_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []","owner_is_user":true,"null":false}
+68.0	isTest	s10_userrow_instance_update	{"flag_after":true,"dml":"ok","id_set":true}
+68.0	isTest	s11_org_set_owner_update	{"count":0,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	isTest	s12_org_set_owner_upsert	{"id_set":true,"count":1,"dml":"ok"}
+68.0	isTest	s13_list_values	{"after_update":false,"present_flag":true,"instance_null":true,"all_size":0,"values_null":true}
+68.0	isTest	s14_org_insert_then_get	{"flag_stored":false,"dml":"ok","a_owner_org":false,"b_owner_org":true,"b_id_set":true,"same_id":true}
+68.0	isTest	s15_org_upsert_twice	{"a_owner_org":false,"flag_stored":false,"count":1}
+68.0	isTest	s16_org_stale_after_insert	{"count":1,"dml":"System.DmlException|Update failed. First exception on row 0; first error: MISSING_ARGUMENT, Id not specified in an update call: []"}
+68.0	isTest	s17_instance_insert	{"owner_user":true,"owner_org":false,"count":1,"dml":"ok"}
+68.0	isTest	s18_org_delete_then_get	{"after_delete_flag":false,"after_delete_id_set":false,"id_set":true}
+68.0	isTest	s19_org_insert_owner_shape	{"where_org_str":1,"where_org":1,"eq_org":true,"len":18}
+68.0	isTest	s20_new_insert_owner_shape	{"where_org":1,"eq_org":true,"len":18}
+68.0	isTest	s21_org_upsert_then_query_update	{"flag":false}

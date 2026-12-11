@@ -111,7 +111,7 @@ func TestKnowledgeAssignmentOtherConformance(t *testing.T) {
 			}
 		})
 	}
-	if count != 8 {
-		t.Fatalf("expected eight native rows, got %d", count)
+	if count != 76 {
+		t.Fatalf("native observations=%d, want 76", count)
 	}
 }

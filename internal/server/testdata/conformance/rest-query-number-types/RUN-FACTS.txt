@@ -1,0 +1,9 @@
+Salesforce REST query and queryAll, API 50.0 through 68.0 inclusive.
+Source revision: 1a9a85bdbc7e4641380e8b07d4072224ee9ba790.
+The four cases and all their observations are copied verbatim from
+internal/server/testdata/conformance/g2p_rest_query at that revision.
+The grouped SUM and MAX responses are org.tsv lines 40–77. The custom
+Number field responses are lines 574–611. Each case has one row per API.
+The source capture is recorded in
+internal/apextest/testdata/conformance/g2p_ledger/g2p-040/RUN-FACTS.txt.
+It records verification that the scratch orgs were deleted.

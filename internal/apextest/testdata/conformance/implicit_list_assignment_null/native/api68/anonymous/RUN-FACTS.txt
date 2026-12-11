@@ -3,3 +3,7 @@ api=68.0
 route=anonymous
 source_sha256:N_C_NULL/anonymous=c5055402d9fd77f1bb1927ceb75b5cf1aaa59cf9be0d41d672beda25f26b2f35
 source_sha256:N_C_MIXED/anonymous=9bea3594c36b5e146027a2d8c06da617947f692dc04ae2587038e81f95df73fa
+supplemental_capture_date=2026-12-06 UTC
+supplemental_source_api=68.0
+supplemental_route=anonymous in a disposable Developer scratch org
+supplemental_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0

@@ -5,11 +5,14 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // TestRecordSaveResidualsNativeConformance replays the record_save_residuals
 // capture (PersonAccounts scratch org) through the named-test route at Apex
-// API 62.0 and 67.0:
+// each captured API:
 //   - owner: validation rules on Task and a custom object see OwnerId on
 //     insert and update, and see CreatedById, CreatedDate and LastModifiedById
 //     blank on insert only;
@@ -46,16 +49,18 @@ func TestRecordSaveResidualsNativeConformance(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
 	}
+	apis := stageCapturedVersionedClasses(t, root, "CedarSave", rows)
+	classes := make([]string, 0, len(apis))
+	for _, api := range apis {
+		classes = append(classes, "CedarSave"+strings.TrimSuffix(api, ".0")+"Test")
+	}
 	index := loadTestIndex(t, root)
-	run := Run(index, Options{SelectedClasses: []string{"CedarSave62Test", "CedarSave67Test"}, NoDiskCache: true, Parallelism: 1})
+	run := Run(index, Options{SelectedClasses: classes, NoDiskCache: true, Parallelism: 1})
 	const marker = "Expected: SENTINEL, Actual: "
 	seen := 0
 	for _, suite := range run.Suites {
 		for _, c := range suite.Cases {
-			api := "67.0"
-			if strings.Contains(c.ClassName, "62") {
-				api = "62.0"
-			}
+			api := strings.TrimSuffix(strings.TrimPrefix(c.ClassName, "CedarSave"), "Test") + ".0"
 			key := api + "/istest/" + c.MethodName
 			want, ok := native[key]
 			if !ok {
@@ -72,21 +77,72 @@ func TestRecordSaveResidualsNativeConformance(t *testing.T) {
 			}
 		}
 	}
-	if seen != 12 {
-		t.Fatalf("ran %d probe cases, want 12: %+v", seen, run.Summary())
+	if want := 6 * len(apis); seen != want {
+		t.Fatalf("ran %d probe cases, want %d: %+v", seen, want, run.Summary())
+	}
+	loaded, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := orgFromIndex(index)
+	if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
+		t.Fatal(err)
+	}
+	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+	triggers, problems := compileProjectTriggers(index)
+	if len(problems) > 0 {
+		t.Fatal(problems)
+	}
+	for _, trigger := range triggers {
+		if err := runner.base.RegisterTrigger(trigger); err != nil {
+			t.Fatal(err)
+		}
+	}
+	body, err := os.ReadFile(filepath.Join(fixture, "anonymous.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, api := range apis {
+		t.Run(api+"/anonymous", func(t *testing.T) {
+			want, ok := native[api+"/anonymous/anonymous"]
+			if !ok {
+				t.Fatal("missing anonymous native row")
+			}
+			program, err := vm.CompileAnonymousWithOptions(string(body), vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = runner.execute(program)
+			if err == nil {
+				t.Fatal("missing sentinel assertion")
+			}
+			_, got, found := strings.Cut(err.Error(), marker)
+			if !found || got != want {
+				t.Fatalf("got %s; want %s", err, want)
+			}
+		})
 	}
 }
 
 func TestTaskDefaultQueryFieldAccessNativeConformance(t *testing.T) {
-	const fixture = "testdata/conformance/record_save_residuals/project"
-	const missingColumn = "No such column 'Cedar_Account__c' on entity 'Task'. If you are attempting to use a custom field, be sure to append the '__c' after the custom field name. Please reference your WSDL or the describe call for the appropriate names."
-	for _, api := range []string{"67.0", "68.0"} {
+	const fixture = "testdata/conformance/record_save_residuals"
+	rows := readNativeTSV(t, filepath.Join(fixture, "ungranted-task-query.tsv"))
+	apis := nativeAPIs50Through68()
+	if len(rows) != len(apis) {
+		t.Fatalf("got %d native rows, want %d", len(rows), len(apis))
+	}
+	for i, api := range apis {
 		t.Run(api, func(t *testing.T) {
+			row := rows[i]
+			if row["api"] != api || row["route"] != "istest" || row["case"] != "flow" ||
+				row["exception"] == "" || row["message"] == "" {
+				t.Fatalf("invalid native Task flow row for API %s: %v", api, row)
+			}
 			root := t.TempDir()
-			if err := os.CopyFS(root, os.DirFS(fixture)); err != nil {
+			if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 				t.Fatal(err)
 			}
-			// The grid's fresh PersonAccounts org had the fixture deployed
+			// The fresh PersonAccounts orgs had the fixture deployed
 			// without its permission-set assignment.
 			if err := os.Remove(filepath.Join(root, "glade.yml")); err != nil {
 				t.Fatal(err)
@@ -102,13 +158,19 @@ func TestTaskDefaultQueryFieldAccessNativeConformance(t *testing.T) {
 					writeFile(t, filepath.Join(classes, entry.Name()), "<ApexClass><apiVersion>"+api+"</apiVersion><status>Active</status></ApexClass>")
 				}
 			}
+			probe := filepath.Join(classes, "CedarSave67.cls")
+			source, err := os.ReadFile(probe)
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFile(t, probe, strings.ReplaceAll(string(source), "api=67.0", "api="+api))
 			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"CedarSave67Test"}, SelectedMethod: "flow", NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
 				t.Fatalf("expected one Task test, got %+v", run.Summary())
 			}
 			result := run.Suites[0].Cases[0]
-			if result.Problem == nil || result.Problem.Type != "System.QueryException" || result.Problem.Message != missingColumn {
-				t.Fatalf("status %s, problem %+v", result.Status, result.Problem)
+			if result.Problem == nil || result.Problem.Type != row["exception"] || result.Problem.Message != row["message"] {
+				t.Fatalf("status %s, problem %+v, want %s: %s", result.Status, result.Problem, row["exception"], row["message"])
 			}
 		})
 	}

@@ -5,7 +5,16 @@ Execute Anonymous at APIs 62.0 and 67.0. The same body ran as
 GladeNullableUnaryPlusTest.probe with class metadata at each API version.
 All 12 string observations matched on recapture.
 
-SHA-256 checksums of the probe and the native rows
+SHA-256 checksums from the original capture
 
 f6d13701b4f1645a61ed5b82e36589c12cb38bf907173fee9d97387240ffea09  probe.apex
 f5256f0d94dae9a49b4e5456e8e5ed84256b7ce61f02e12ac04d964d709d96dc  org.tsv
+
+The 2026-12-06 capture used one Developer scratch org and ran the same
+probe.apex body via Execute Anonymous and as a saved test with class metadata
+at each API from 50.0 through 68.0. Only the three UNARY_PLUS debug lines were
+extracted per run. The API 62.0 and 67.0 rows matched the previous capture.
+
+SHA-256 of org.tsv after extending API coverage
+
+0099c9d98a6f5d7da8671a54c9e7c6bfe7368be64a92d8d8323fdad2c21ac077  org.tsv

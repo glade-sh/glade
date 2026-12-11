@@ -30,12 +30,16 @@ func TestCommunityCaseAnonymousCompileNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, row := range rows[1:] {
-		// The server advertises 67.0; Apex 62.0 has no matching REST route.
-		if row[2] != "anonymous" || row[3] != "false" || row[1] != "67.0" {
+		if row[2] != "anonymous" || row[3] != "false" {
 			continue
 		}
 		row := row
-		for _, route := range []string{"rest", "soap"} {
+		routes := []string{"soap"}
+		// The original API 67 rows also exercise the local Tooling POST route.
+		if row[1] == "67.0" {
+			routes = append(routes, "rest")
+		}
+		for _, route := range routes {
 			for _, variant := range []string{"native", "uncaptured-no-api", "uncaptured-no-origin", "uncaptured-delete-grant"} {
 				if row[0] != "case_delete" && variant != "native" {
 					continue
@@ -83,7 +87,8 @@ func TestCommunityCaseAnonymousCompileNativeConformance(t *testing.T) {
 						if err := xml.EscapeText(&escaped, []byte(code)); err != nil {
 							t.Fatal(err)
 						}
-						req = httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+row[1]+"/local", strings.NewReader(soapEnvelope("<apex:executeAnonymous><apex:String>"+escaped.String()+"</apex:String></apex:executeAnonymous>")))
+						body := soapEnvelope(`<executeAnonymous xmlns="` + apexSOAPNamespace + `"><apexcode>` + escaped.String() + `</apexcode></executeAnonymous>`)
+						req = httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+row[1]+"/local", strings.NewReader(body))
 					}
 					req.Header.Set("X-GLADE-User-Id", "005000000000002")
 					rec := httptest.NewRecorder()
@@ -92,7 +97,7 @@ func TestCommunityCaseAnonymousCompileNativeConformance(t *testing.T) {
 						t.Fatalf("status=%d", rec.Code)
 					}
 					if route == "soap" {
-						result := decodeSOAPResult(t, rec.Body.String())
+						result := decodeSOAPResult(t, rec.Body.String(), apexSOAPNamespace)
 						if variant != "native" {
 							if result["compiled"] != "true" {
 								t.Fatalf("uncaptured compiled=%s", result["compiled"])

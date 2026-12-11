@@ -1,0 +1,27 @@
+Glade v0.4.0 payment request, context and response neighbors
+Capture date: 2026-12-02 UTC
+Environment: one fresh disposable Salesforce Developer scratch org for g2p-015.
+The scratch definition requests Communities and its network settings.
+Inputs: synthetic sources listed in cases.tsv. No payment credentials, live
+payment gateway, or transaction data are required for these DTO constructors.
+
+Anonymous: versioned Tooling API executeAnonymous, using the Salesforce CLI
+and its @salesforce/core connection. Each .apex fixture runs independently.
+The oracle records pass, compileProblem, or exceptionMessage unaltered.
+
+Class: deploy one copy of every .cls template per API, substituting CLASS with
+G2P015Pay followed by the title-cased case name (underscores removed) and
+version major. The .cls-meta.xml apiVersion matches the row. Partial deployment
+reports the native component error for each rejected class. Each successful
+class runs through the same version's Tooling runTestsSynchronous endpoint.
+Local and setup-method GatewayResponse assertions use strict reference
+identity. Direct field and property context assertions compare the original
+request and the value returned by getPaymentRequest() by strict identity.
+
+Capture range: API 50.0 through 68.0 inclusive. Each version includes a
+successful anonymous response constructor and wrong-signature controls.
+At API 50.0 Salesforce reports that the AuthorizationReversalRequest(Double,
+String) constructor was added at 51.0. The compiled classes at each API run
+the method probe, including its @TestSetup method where declared.
+
+After capture, the Dev Hub confirmed deletion of the scratch org.

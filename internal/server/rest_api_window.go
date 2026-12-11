@@ -3,6 +3,8 @@ package server
 import (
 	"net/http"
 	"net/url"
+	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -99,8 +101,21 @@ func (s *Server) capturedKnowledgePicklistDescribe(r *http.Request, version stri
 // setting and returns 200 (standard_describe_profiles/P11 status.json), and an
 // unspecified or undeclared shape cannot establish the absence.
 func (s *Server) capturedKnowledgeArticleVersionAbsent(r *http.Request, version string, parts []string) bool {
-	if s.Org == nil || len(parts) != 2 || parts[0] != "KnowledgeArticleVersion" || parts[1] != "describe" || capturedRESTMajor(version) == 0 || !bodylessGET(r) || r.URL.RawQuery != "" || !s.Org.CapturedDeveloperShapeWithoutKnowledge() {
+	if s.Org == nil || len(parts) != 2 || parts[0] != "KnowledgeArticleVersion" || parts[1] != "describe" || capturedRESTMajor(version) == 0 || !bodylessGET(r) || r.URL.RawQuery != "" {
 		return false
+	}
+	if !s.Org.CapturedDeveloperShapeWithoutKnowledge() {
+		// The licensed Developer capture also returns 404 with the Knowledge
+		// setting off. Test the underlying edition without changing the org.
+		if !s.Org.HasFeatureReadOnly("Knowledge") || s.Org.HasFeatureReadOnly("KnowledgeEnabled") {
+			return false
+		}
+		features := slices.DeleteFunc(slices.Clone(s.Org.ResolvedFeaturesReadOnly()), func(feature string) bool {
+			return strings.EqualFold(feature, "Knowledge")
+		})
+		if profile, _ := storage.StandardDescribeCaptureProfile(features); profile != "P0" {
+			return false
+		}
 	}
 	return r.URL.EscapedPath() == "/services/data/v"+strings.TrimPrefix(version, "v")+"/sobjects/KnowledgeArticleVersion/describe"
 }
@@ -246,6 +261,11 @@ func historicalRESTQueryVersion(version string) bool {
 	return major >= 50 && major <= 61
 }
 
+func toolingAnonymousQueryPOST(r *http.Request, version string) bool {
+	major := capturedRESTMajor(version)
+	return major >= 62 && major <= 68 && r.Method == http.MethodPost && r.ContentLength == 0 && r.URL.Query().Has("anonymousBody")
+}
+
 func capturedRESTDataVersion(version string) bool {
 	major := capturedRESTMajor(version)
 	return major >= 62 && major <= 64
@@ -319,6 +339,16 @@ func capturedRESTDataProjection(query soql.Query, version string) bool {
 		return false
 	}
 	metadata := strings.HasSuffix(strings.ToLower(query.Object), "__mdt")
+	if major >= 66 && major <= 68 && strings.EqualFold(query.Object, "Account") {
+		if capturedAccountContactSemiJoin(query.Where) {
+			return true
+		}
+		for _, field := range query.Fields {
+			if query.AllRows && strings.EqualFold(field, "IsDeleted") {
+				return true
+			}
+		}
+	}
 	user := strings.EqualFold(query.Object, "User")
 	if user && major <= 68 {
 		// The platform users in rest-query-projection/org.tsv omit an unselected Id.
@@ -389,7 +419,8 @@ func (s *Server) capturedRESTReadRequest(r *http.Request, parts []string, versio
 		if len(parts) == 5 && r.URL.RawQuery == "" {
 			if parts[3] == "query" && emptyGET && !r.URL.ForceQuery {
 				id, _, ok := parseQueryLocatorToken(parts[4])
-				return ok && s.queryLocators[id].supportsRESTReadContinuation(version)
+				state := s.queryLocators[id]
+				return ok && (state.supportsRESTReadContinuation(version) || state.supportsAdjacentAccountContinuation(r, version, parts[4]))
 			}
 			return parts[3] == "queryAll" && supportsRESTQueryAllLocator(version, r.Method)
 		}
@@ -408,10 +439,10 @@ func (s *Server) capturedRESTReadRequest(r *http.Request, parts []string, versio
 	return false
 }
 
-// The API 62 field inventory capture covers Tooling FieldDefinition queries.
+// The finance inventory captures cover Tooling FieldDefinition queries.
 // A continuation carries the original query in its locator state.
 func (s *Server) capturedToolingInventoryRequest(r *http.Request, parts []string, version string) bool {
-	if version != "v62.0" || r.Method != http.MethodGet || len(parts) < 5 || len(parts) > 6 ||
+	if r.Method != http.MethodGet || len(parts) < 5 || len(parts) > 6 ||
 		parts[3] != "tooling" || parts[4] != "query" || !s.hasFinanceInventory(version) {
 		return false
 	}
@@ -430,7 +461,110 @@ func (s *Server) capturedToolingInventoryRequest(r *http.Request, parts []string
 		}
 		query = state.query
 	}
-	return query != nil && strings.EqualFold(query.Object, "FieldDefinition")
+	if query == nil || !strings.EqualFold(query.Object, "FieldDefinition") {
+		return false
+	}
+	if version == "v62.0" {
+		return true
+	}
+	where := query.Where
+	return where != nil && !where.Not && where.Op == "=" &&
+		strings.EqualFold(where.Field, "EntityDefinition.QualifiedApiName") &&
+		where.Value.Kind == storage.ValueString && s.financeInventoryObject(where.Value.String)
+}
+
+// Older data API versions accept Account prefix queries and their issued
+// cursors, including filtered Contacts subqueries.
+func (s *Server) historicalPrefixRequest(r *http.Request, parts []string, version string) bool {
+	if !capturedRESTEmptyGET(r) || len(parts) < 4 || (parts[3] != "query" && parts[3] != "queryAll") ||
+		r.URL.EscapedPath() != "/"+strings.Join(parts, "/") {
+		return false
+	}
+	if len(parts) == 5 && parts[3] == "query" && r.URL.RawQuery == "" {
+		key, _, ok := parseQueryLocatorToken(parts[4])
+		state, exists := s.queryLocators[key]
+		// Only Account page cursors and their Contacts spill cursors were captured.
+		// Other issued cursors, such as consumed EntityDefinition pages, keep the
+		// ordinary historical window and its unsupported-version response.
+		return ok && exists && state.version == version && state.nextPath == "query" &&
+			(state.query == nil || strings.EqualFold(state.query.Object, "Account") || strings.EqualFold(state.query.Object, "Contact"))
+	}
+	if len(parts) != 4 {
+		return false
+	}
+	params, err := url.ParseQuery(r.URL.RawQuery)
+	if err != nil || len(params) != 1 || len(params["q"]) != 1 {
+		return false
+	}
+	q, err := soql.Parse(params.Get("q"))
+	if err != nil || !strings.EqualFold(q.Object, "Account") || q.Where == nil {
+		return false
+	}
+	if len(q.ChildQueries) == 0 {
+		return strings.EqualFold(q.Where.Field, "Name") && strings.EqualFold(q.Where.Op, "LIKE")
+	}
+	if len(q.ChildQueries) != 1 {
+		return false
+	}
+	child := q.ChildQueries[0]
+	return strings.EqualFold(child.Relationship, "Contacts") && child.Query.Where != nil &&
+		strings.EqualFold(child.Query.Where.Field, "LastName") && strings.EqualFold(child.Query.Where.Op, "LIKE")
+}
+
+// Both native queries compare an ID literal. The profile lookup also tests its
+// relationship flag. A read by assignment ID was captured only through REST.
+var assignmentReadQuery = regexp.MustCompile(`(?i)^select (id|isactive) from permissionsetassignment where (id|assigneeid)\s*=\s*'([a-z0-9]+)'( and permissionset\.isownedbyprofile\s*=\s*true)?$`)
+
+// Direct assignment probes cover the data and Tooling reads across the
+// IsActive boundary. In older REST windows admit only the observed writes.
+func capturedPermissionAssignmentRequest(r *http.Request, route []string) bool {
+	tooling := len(route) > 0 && route[0] == "tooling"
+	if tooling {
+		route = route[1:]
+	}
+	if len(route) == 1 && route[0] == "query" && bodylessGET(r) {
+		params, err := url.ParseQuery(r.URL.RawQuery)
+		if err != nil || len(params) != 1 || len(params["q"]) != 1 {
+			return false
+		}
+		match := assignmentReadQuery.FindStringSubmatch(strings.Join(strings.Fields(params.Get("q")), " "))
+		if match == nil || storage.ValidateID(storage.ID(match[3])) != nil {
+			return false
+		}
+		if strings.EqualFold(match[2], "Id") {
+			return !tooling && strings.EqualFold(match[1], "IsActive") && match[4] == ""
+		}
+		return match[4] != ""
+	}
+	if len(route) < 2 || route[0] != "sobjects" || route[1] != "PermissionSetAssignment" || r.URL.RawQuery != "" {
+		return false
+	}
+	if len(route) == 3 && route[2] == "describe" {
+		return bodylessGET(r)
+	}
+	if tooling {
+		return false
+	}
+	post := len(route) == 2 && r.Method == http.MethodPost
+	patch := len(route) == 3 && r.Method == http.MethodPatch && storage.ValidateID(storage.ID(route[2])) == nil
+	if !post && !patch {
+		return false
+	}
+	var fields map[string]any
+	if !inspectCapturedRESTBody(r, &fields) {
+		return false
+	}
+	active, supplied := fields["IsActive"]
+	if _, boolean := active.(bool); active != nil && !boolean {
+		return false
+	}
+	if patch {
+		return supplied && len(fields) == 1
+	}
+	assignee, _ := fields["AssigneeId"].(string)
+	set, _ := fields["PermissionSetId"].(string)
+	return storage.ValidateID(storage.ID(assignee)) == nil && storage.ValidateID(storage.ID(set)) == nil &&
+		(len(fields) == 2 || len(fields) == 3 && supplied)
 }
 
 // Only native-observed REST shapes bypass the older local version window;
@@ -439,25 +573,69 @@ func (s *Server) capturedRESTWindowRequest(r *http.Request, parts []string, vers
 	if len(parts) < 4 || parts[0] != "services" || parts[1] != "data" {
 		return false
 	}
+	if capturedRESTMajor(version) != 0 && isRESTDataQueryResource(parts[3:]) {
+		if r.Method != http.MethodGet {
+			return true
+		}
+		if len(parts) == 4 && capturedRESTEmptyGET(r) && isRESTQueryBatchOpener(r, r.URL.Query()) {
+			return true
+		}
+	}
 	if s.capturedRESTReadRequest(r, parts, version) {
 		return true
 	}
 	if len(parts) == 5 && parts[3] == "tooling" && parts[4] == "executeAnonymous" {
-		return toolingExecuteAnonymousGETWindow(r, version)
+		return toolingExecuteAnonymousGETWindow(r, version) || toolingAnonymousQueryPOST(r, version)
 	}
 	if capturedRESTMajor(version) == 0 {
 		return false
 	}
-	// The Account record PATCH capture includes requests without If-Unmodified-Since.
-	if r.Method == http.MethodPatch && len(parts) == 6 && parts[3] == "sobjects" &&
-		strings.EqualFold(parts[4], "Account") && storage.ValidateID(storage.ID(parts[5])) == nil {
+	// The fresh WhatId capture includes both activity describes at every source
+	// API in this window for the captured Developer and Enterprise shapes.
+	if len(parts) == 6 && parts[3] == "sobjects" && parts[5] == "describe" &&
+		(parts[4] == "Task" || parts[4] == "Event") && bodylessGET(r) &&
+		r.URL.RawQuery == "" && !r.URL.ForceQuery && r.URL.EscapedPath() == "/"+strings.Join(parts, "/") {
+		profile := s.plainActivityReferenceProfile()
+		if profile == "P0" || profile == "P11" {
+			return true
+		}
+	}
+	// The Account PATCH controls include headerless writes and read back the name and timestamp.
+	if len(parts) == 6 && parts[3] == "sobjects" && strings.EqualFold(parts[4], "Account") && storage.ValidateID(storage.ID(parts[5])) == nil {
+		if r.Method == http.MethodPatch {
+			return true
+		}
+		if capturedRESTEmptyGET(r) {
+			params, err := url.ParseQuery(r.URL.RawQuery)
+			if err == nil && len(params) == 1 && len(params["fields"]) == 1 && params.Get("fields") == "Name,LastModifiedDate" {
+				return true
+			}
+		}
+	}
+	if historicalRESTQueryVersion(version) && s.historicalPrefixRequest(r, parts, version) {
 		return true
+	}
+	if len(parts) >= 5 && parts[3] == "sobjects" && strings.EqualFold(parts[4], "OpportunityLineItem") {
+		if len(parts) == 5 && r.Method == http.MethodPost ||
+			len(parts) == 6 && r.Method == http.MethodGet && parts[5] == "describe" ||
+			len(parts) == 6 && r.Method == http.MethodPatch && storage.ValidateID(storage.ID(parts[5])) == nil ||
+			isRESTSourceVersionRoute(r, parts) && bodylessGET(r) && r.URL.Query().Encode() == "fields="+url.QueryEscape("UnitPrice,TotalPrice") {
+			return true
+		}
 	}
 	if len(parts) >= 5 && parts[3] == "jobs" && parts[4] == "ingest" && s.capturedBulkWriteRoute(r, version, parts[5:]) {
 		return true
 	}
 	// Field Service update and abort controls read the stored row at the job's API version.
 	if len(parts) == 6 && r.Method == http.MethodGet && parts[3] == "sobjects" && fieldServiceIngestObject(parts[4]) != "" && storage.ValidateID(storage.ID(parts[5])) == nil {
+		return true
+	}
+	if parts[3] == "sobjects" && bodylessGET(r) && r.URL.RawQuery == "" && !r.URL.ForceQuery &&
+		s.hasFinanceInventory(version) &&
+		(len(parts) == 4 || len(parts) == 6 && parts[5] == "describe" && s.financeInventoryObject(parts[4])) {
+		return true
+	}
+	if capturedRESTMajor(version) >= 51 && capturedPermissionAssignmentRequest(r, parts[3:]) {
 		return true
 	}
 	if s.capturedToolingInventoryRequest(r, parts, version) {
@@ -478,15 +656,9 @@ func (s *Server) capturedRESTWindowRequest(r *http.Request, parts []string, vers
 	if s.restSchemaQueryRequest(r, parts) {
 		return true
 	}
-	// The workspace member create capture includes API 62.0. The other
-	// resources and methods retain the ordinary version window.
-	if capturedRESTMajor(version) == 62 && r.Method == http.MethodPost &&
-		len(parts) == 5 && parts[3] == "sobjects" && strings.EqualFold(parts[4], "ContentWorkspaceMember") {
-		return true
-	}
-	// Admit batch openers before the deep-query check, which clones the org.
-	if len(parts) == 4 && (parts[3] == "query" || parts[3] == "queryAll") &&
-		capturedRESTDataVersion(version) && capturedRESTEmptyGET(r) && isRESTQueryBatchOpener(r, r.URL.Query()) {
+	// The required-ID matrix covers both create routes at APIs 50–68.
+	if r.Method == http.MethodPost && len(parts) == 5 && parts[3] == "sobjects" &&
+		(strings.EqualFold(parts[4], "ContentWorkspaceMember") || strings.EqualFold(parts[4], "MobileSettingsAssignment")) {
 		return true
 	}
 	// The captured generic Composite write route predates the local REST
@@ -514,6 +686,11 @@ func (s *Server) capturedRESTWindowRequest(r *http.Request, parts []string, vers
 		}
 		if parts[4] == "Account" && s.Org.CapturedDeveloperShapeWithoutKnowledge() && bodylessGET(r) && r.URL.RawQuery == "" {
 			return true
+		}
+		if parts[4] == "ObjectPermissions" && s.Org != nil && bodylessGET(r) && r.URL.RawQuery == "" && !r.URL.ForceQuery {
+			// Native case174_object_permissions_describe/org.tsv covers this route outside discovery.
+			profile, _ := storage.StandardDescribeCaptureProfile(s.Org.ResolvedFeaturesReadOnly())
+			return profile == "P0"
 		}
 	}
 	if s.capturedHistoricalQueryRequest(r, parts, version) || capturedLeadRESTRequest(r, parts, version) || capturedNeighborQueryRequest(r, parts, version) {
@@ -607,7 +784,7 @@ func capturedEntitySharingQueryRequest(r *http.Request, version string) bool {
 // insert behavior when their definitions are not yet present in the local org.
 func capturedStandardRESTInsert(object string) bool {
 	switch strings.ToLower(object) {
-	case "serviceappointment", "scorecard", "worktype":
+	case "opportunitylineitem", "serviceappointment", "scorecard", "worktype", "contentworkspacemember", "mobilesettingsassignment":
 		return true
 	default:
 		return false
@@ -616,7 +793,22 @@ func capturedStandardRESTInsert(object string) bool {
 
 // The API 50–61 captures cover aggregate queries, query errors and modeled Tooling cursors.
 func (s *Server) capturedHistoricalQueryRequest(r *http.Request, parts []string, version string) bool {
-	if !historicalRESTQueryVersion(version) || !capturedRESTEmptyGET(r) || r.URL.EscapedPath() != "/"+strings.Join(parts, "/") {
+	if !capturedRESTEmptyGET(r) || r.URL.EscapedPath() != "/"+strings.Join(parts, "/") {
+		return false
+	}
+	historical := historicalRESTQueryVersion(version)
+	if len(parts) == 5 && parts[3] == "tooling" && parts[4] == "query" &&
+		(historical || capturedRESTDataVersion(version)) {
+		q, err := soql.Parse(r.URL.Query().Get("q"))
+		_, batch := restQueryBatchOption(r)
+		// The REST route matrix also captures single-page reads without a batch header.
+		// Larger queries need their continuation route admitted separately.
+		singlePage := q.HasLimit && q.Limit <= minQueryHeaderBatchSize
+		return err == nil && (singlePage || historical && batch) && q.Object == "ApexClass" &&
+			s.isModeledToolingObject(version, q.Object) && !q.Count &&
+			len(q.ChildQueries) == 0 && len(q.Aggregates) == 0 && len(q.GroupBy) == 0 && q.Having == nil
+	}
+	if !historical {
 		return false
 	}
 	switch {
@@ -625,37 +817,99 @@ func (s *Server) capturedHistoricalQueryRequest(r *http.Request, parts []string,
 		return r.URL.RawQuery == "" && storage.ValidateID(storage.ID(parts[6])) == nil
 	case len(parts) == 6 && parts[3] == "tooling" && parts[4] == "query":
 		return r.URL.RawQuery == ""
-	case len(parts) == 5 && parts[3] == "tooling" && parts[4] == "query":
-		q, err := soql.Parse(r.URL.Query().Get("q"))
-		_, batch := restQueryBatchOption(r)
-		return err == nil && batch && q.Object == "ApexClass" && s.isModeledToolingObject(version, q.Object) &&
-			len(q.ChildQueries) == 0 && len(q.Aggregates) == 0 && len(q.GroupBy) == 0 && q.Having == nil
 	case len(parts) == 5 && parts[3] == "query" && r.URL.RawQuery == "":
 		id, _, parsed := parseQueryLocatorToken(parts[4])
 		state, exists := s.queryLocators[id]
-		return !parsed || !exists || state.modeledTooling
+		return !parsed || !exists || state.modeledTooling ||
+			state.version == version && state.nextPath == "query" && state.query != nil && capturedAccountPageQuery(*state.query)
 	case len(parts) == 4 && (parts[3] == "query" || parts[3] == "queryAll"):
 		values, err := url.ParseQuery(r.URL.RawQuery)
 		onlyQuery := len(values) == 1
-		withBatch := len(values) == 2 && len(values["batchSize"]) == 1
+		accountPages := capturedRESTMajor(version) >= 50 && parts[3] == "query"
+		sizes := len(values["batchSize"])
+		withBatch := len(values) == 2 && (sizes == 1 || accountPages && sizes > 1)
 		if err != nil || len(values["q"]) != 1 || !(onlyQuery || withBatch) {
 			return false
 		}
 		q, err := soql.Parse(values.Get("q"))
-		return err == nil && (historicalAggregateQuery(q) || historicalAccountBatchError(r, q))
+		return err == nil && (sizes <= 1 && historicalAggregateQuery(q) || historicalAccountBatchRequest(r, q, accountPages) ||
+			onlyQuery && (s.restQuerySelectsDecimal(q, true) || s.capturedCustomNumberRead(q)))
 	}
 	return false
 }
 
-// The historical Account page probes also capture invalid query-option headers.
-func historicalAccountBatchError(r *http.Request, q soql.Query) bool {
+// The query and queryAll captures select Name and a custom Number field, ordered by Name.
+func (s *Server) capturedCustomNumberRead(q soql.Query) bool {
+	if s.Org == nil || !strings.HasSuffix(strings.ToLower(q.Object), "__c") ||
+		len(q.Fields) != 2 || !strings.EqualFold(q.Fields[0], "Name") ||
+		len(q.Order) != 1 || !strings.EqualFold(q.Order[0].Field, "Name") || q.Order[0].Desc || q.Order[0].Nulls != "" {
+		return false
+	}
+	if q.Where != nil || q.Having != nil || len(q.GroupBy) != 0 || len(q.Aggregates) != 0 ||
+		q.HasFromRelationships() || len(q.ChildQueries) != 0 || len(q.Typeofs) != 0 ||
+		q.HasLimit || q.HasOffset || q.AllRows || q.ForUpdate || q.ForView || q.ForReference ||
+		q.UsingScope != "" || q.SecurityMode != "" || q.OptionsBind != "" || q.DataCategoryGroup != "" {
+		return false
+	}
+	name, ok := storage.ResolveVisibleObjectName(*s.Org, q.Object)
+	if !ok {
+		return false
+	}
+	_, field, ok := storage.ResolveFieldDefinition(s.Org.Objects[name].Definition, s.Org.Namespace, q.Fields[1])
+	return ok && field.Type == storage.FieldDecimal && (field.DisplayType == "" || strings.EqualFold(field.DisplayType, "DOUBLE"))
+}
+
+// Historical Account pages use the captured batchSize=200 header. URL
+// batch openers also require time-based cursor retention.
+func historicalAccountBatchRequest(r *http.Request, q soql.Query, allowOpener bool) bool {
+	if !capturedAccountPageQuery(q) {
+		return false
+	}
 	_, kind, _ := restQueryContinuationBatchSize(r, 0)
-	return kind != "" && capturedAccountPageQuery(q)
+	if kind != "" {
+		return true
+	}
+	values := r.URL.Query()
+	if sizes := values["batchSize"]; allowOpener && len(sizes) > 0 {
+		_, valid := parseQueryURLBatchSize(sizes[0])
+		return len(sizes) > 1 || !valid
+	}
+	size, header := restQueryBatchOption(r)
+	return header && size == "200" && len(values) == 1
 }
 
 func historicalAggregateQuery(q soql.Query) bool {
 	return len(q.ChildQueries) == 0 && !q.HasFromRelationships() && (q.Count || len(q.Aggregates) != 0) &&
-		(strings.EqualFold(q.Object, "Account") || strings.EqualFold(q.Object, "Site"))
+		(strings.EqualFold(q.Object, "Account") || strings.EqualFold(q.Object, "Site") ||
+			strings.HasSuffix(strings.ToLower(q.Object), "__c"))
+}
+
+// A custom Number with no recorded display type, precision or scale retains
+// the stored numeric spelling in REST.
+func restNumberWithoutScale(field storage.Field) bool {
+	return field.Type == storage.FieldDecimal && field.DisplayType == "" &&
+		field.Precision == 0 && field.Scale == 0 && !field.ScaleSpecified
+}
+
+// Decimal reads omit Id unless selected. In the historical window, custom
+// Number fields with incomplete metadata require the captured query shape.
+func (s *Server) restQuerySelectsDecimal(query soql.Query, historical bool) bool {
+	if s.Org == nil || query.Count || len(query.Aggregates) != 0 || len(query.GroupBy) != 0 || len(query.ChildQueries) != 0 || query.HasFromRelationships() || len(query.Typeofs) != 0 {
+		return false
+	}
+	object, ok := storage.ResolveVisibleObjectName(*s.Org, query.Object)
+	if !ok {
+		return false
+	}
+	definition := s.Org.Objects[object].Definition
+	custom := strings.HasSuffix(strings.ToLower(object), "__c")
+	for _, selected := range query.Fields {
+		_, field, ok := storage.ResolveFieldDefinition(definition, s.Org.Namespace, selected)
+		if ok && field.Type == storage.FieldDecimal && (!historical || !custom || !restNumberWithoutScale(field)) {
+			return true
+		}
+	}
+	return false
 }
 
 // The older REST window admits the grouped, custom-object, TYPEOF, system User,

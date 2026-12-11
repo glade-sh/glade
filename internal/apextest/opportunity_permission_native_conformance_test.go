@@ -52,7 +52,7 @@ func TestOpportunityPermissionNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if count != 2 {
-		t.Fatalf("expected two native permission rows, got %d", count)
+	if count != 19 {
+		t.Fatalf("expected one native permission row per captured API, got %d", count)
 	}
 }

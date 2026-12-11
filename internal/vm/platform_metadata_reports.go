@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexast"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -431,6 +432,14 @@ func waveTemplatesStaticDefault(callee string, args []Value) (Value, error) {
 	return out, nil
 }
 
+func (vm *VM) hasFlowInterview(name string) bool {
+	if _, runnable := vm.interviewFlowRule(name); runnable {
+		return true
+	}
+	_, declared := vm.flowDeclaration(name)
+	return declared
+}
+
 func (vm *VM) flowInterviewCreate(args []Value) (Value, error) {
 	if len(args) != 2 && len(args) != 3 {
 		return Null, fmt.Errorf("Flow.Interview.createInterview expects flow name and input variables")
@@ -455,10 +464,8 @@ func (vm *VM) flowInterviewCreate(args []Value) (Value, error) {
 	if offset == 1 && args[0].Kind == ValueString && args[0].Text != "" {
 		name = args[0].Text + "." + name
 	}
-	if _, found := vm.interviewFlowRule(name); !found {
-		if _, declared := vm.flowDeclaration(name); !declared {
-			return Null, newExceptionError("System.TypeException", "Invalid type: "+name)
-		}
+	if !vm.hasFlowInterview(name) {
+		return Null, newExceptionError("System.TypeException", "Invalid type: "+name)
 	}
 	interview := Object("Flow.Interview")
 	if offset == 1 {
@@ -753,9 +760,16 @@ func (vm *VM) applyCustomObjectDeployment(item Value) error {
 		return fmt.Errorf("Metadata.CustomObject.fullName must be a custom object API name")
 	}
 	objectName = storage.NamespaceTokenName(vm.Org.Namespace, objectName)
-	state := vm.Org.Objects[objectName]
+	state, exists := vm.Org.Objects[objectName]
 	state.Definition = state.Definition.Clone()
 	state.Definition.APIName = objectName
+	if !exists && schema.TracksCustomObjectDeploymentOrder(objectName) {
+		var latest int
+		for _, object := range vm.Org.Objects {
+			latest = max(latest, object.Definition.DeploymentOrdinal)
+		}
+		state.Definition.DeploymentOrdinal = latest + 1
+	}
 	if state.Definition.Label == "" {
 		state.Definition.Label = metadataTextFieldOrDefault(item, "label", strings.TrimSuffix(objectName, "__c"))
 	}

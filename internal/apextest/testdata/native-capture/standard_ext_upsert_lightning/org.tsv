@@ -24,3 +24,224 @@ source_api	grant	case	observation
 62.0	none	stmt_upd	ok
 62.0	none	dbFalse_upd	ok created=false
 62.0	none	dbDefault_upd	ok created=false
+50.0	none	stmt_new	ok
+50.0	none	dbFalse_new	ok created=true
+50.0	none	dbDefault_new	ok created=true
+50.0	none	stmt_upd	ok
+50.0	none	dbFalse_upd	ok created=false
+50.0	none	dbDefault_upd	ok created=false
+50.0	none	plain_insert	seeded
+50.0	permset	stmt_new	ok
+50.0	permset	dbFalse_new	ok created=true
+50.0	permset	dbDefault_new	ok created=true
+50.0	permset	stmt_upd	ok
+50.0	permset	dbFalse_upd	ok created=false
+50.0	permset	dbDefault_upd	ok created=false
+51.0	none	stmt_new	ok
+51.0	none	dbFalse_new	ok created=true
+51.0	none	dbDefault_new	ok created=true
+51.0	none	stmt_upd	ok
+51.0	none	dbFalse_upd	ok created=false
+51.0	none	dbDefault_upd	ok created=false
+51.0	none	plain_insert	seeded
+51.0	permset	stmt_new	ok
+51.0	permset	dbFalse_new	ok created=true
+51.0	permset	dbDefault_new	ok created=true
+51.0	permset	stmt_upd	ok
+51.0	permset	dbFalse_upd	ok created=false
+51.0	permset	dbDefault_upd	ok created=false
+52.0	none	stmt_new	ok
+52.0	none	dbFalse_new	ok created=true
+52.0	none	dbDefault_new	ok created=true
+52.0	none	stmt_upd	ok
+52.0	none	dbFalse_upd	ok created=false
+52.0	none	dbDefault_upd	ok created=false
+52.0	none	plain_insert	seeded
+52.0	permset	stmt_new	ok
+52.0	permset	dbFalse_new	ok created=true
+52.0	permset	dbDefault_new	ok created=true
+52.0	permset	stmt_upd	ok
+52.0	permset	dbFalse_upd	ok created=false
+52.0	permset	dbDefault_upd	ok created=false
+53.0	none	stmt_new	ok
+53.0	none	dbFalse_new	ok created=true
+53.0	none	dbDefault_new	ok created=true
+53.0	none	stmt_upd	ok
+53.0	none	dbFalse_upd	ok created=false
+53.0	none	dbDefault_upd	ok created=false
+53.0	none	plain_insert	seeded
+53.0	permset	stmt_new	ok
+53.0	permset	dbFalse_new	ok created=true
+53.0	permset	dbDefault_new	ok created=true
+53.0	permset	stmt_upd	ok
+53.0	permset	dbFalse_upd	ok created=false
+53.0	permset	dbDefault_upd	ok created=false
+54.0	none	stmt_new	ok
+54.0	none	dbFalse_new	ok created=true
+54.0	none	dbDefault_new	ok created=true
+54.0	none	stmt_upd	ok
+54.0	none	dbFalse_upd	ok created=false
+54.0	none	dbDefault_upd	ok created=false
+54.0	none	plain_insert	seeded
+54.0	permset	stmt_new	ok
+54.0	permset	dbFalse_new	ok created=true
+54.0	permset	dbDefault_new	ok created=true
+54.0	permset	stmt_upd	ok
+54.0	permset	dbFalse_upd	ok created=false
+54.0	permset	dbDefault_upd	ok created=false
+55.0	none	stmt_new	ok
+55.0	none	dbFalse_new	ok created=true
+55.0	none	dbDefault_new	ok created=true
+55.0	none	stmt_upd	ok
+55.0	none	dbFalse_upd	ok created=false
+55.0	none	dbDefault_upd	ok created=false
+55.0	none	plain_insert	seeded
+55.0	permset	stmt_new	ok
+55.0	permset	dbFalse_new	ok created=true
+55.0	permset	dbDefault_new	ok created=true
+55.0	permset	stmt_upd	ok
+55.0	permset	dbFalse_upd	ok created=false
+55.0	permset	dbDefault_upd	ok created=false
+56.0	none	stmt_new	ok
+56.0	none	dbFalse_new	ok created=true
+56.0	none	dbDefault_new	ok created=true
+56.0	none	stmt_upd	ok
+56.0	none	dbFalse_upd	ok created=false
+56.0	none	dbDefault_upd	ok created=false
+56.0	none	plain_insert	seeded
+56.0	permset	stmt_new	ok
+56.0	permset	dbFalse_new	ok created=true
+56.0	permset	dbDefault_new	ok created=true
+56.0	permset	stmt_upd	ok
+56.0	permset	dbFalse_upd	ok created=false
+56.0	permset	dbDefault_upd	ok created=false
+57.0	none	stmt_new	ok
+57.0	none	dbFalse_new	ok created=true
+57.0	none	dbDefault_new	ok created=true
+57.0	none	stmt_upd	ok
+57.0	none	dbFalse_upd	ok created=false
+57.0	none	dbDefault_upd	ok created=false
+57.0	none	plain_insert	seeded
+57.0	permset	stmt_new	ok
+57.0	permset	dbFalse_new	ok created=true
+57.0	permset	dbDefault_new	ok created=true
+57.0	permset	stmt_upd	ok
+57.0	permset	dbFalse_upd	ok created=false
+57.0	permset	dbDefault_upd	ok created=false
+58.0	none	stmt_new	ok
+58.0	none	dbFalse_new	ok created=true
+58.0	none	dbDefault_new	ok created=true
+58.0	none	stmt_upd	ok
+58.0	none	dbFalse_upd	ok created=false
+58.0	none	dbDefault_upd	ok created=false
+58.0	none	plain_insert	seeded
+58.0	permset	stmt_new	ok
+58.0	permset	dbFalse_new	ok created=true
+58.0	permset	dbDefault_new	ok created=true
+58.0	permset	stmt_upd	ok
+58.0	permset	dbFalse_upd	ok created=false
+58.0	permset	dbDefault_upd	ok created=false
+59.0	none	stmt_new	ok
+59.0	none	dbFalse_new	ok created=true
+59.0	none	dbDefault_new	ok created=true
+59.0	none	stmt_upd	ok
+59.0	none	dbFalse_upd	ok created=false
+59.0	none	dbDefault_upd	ok created=false
+59.0	none	plain_insert	seeded
+59.0	permset	stmt_new	ok
+59.0	permset	dbFalse_new	ok created=true
+59.0	permset	dbDefault_new	ok created=true
+59.0	permset	stmt_upd	ok
+59.0	permset	dbFalse_upd	ok created=false
+59.0	permset	dbDefault_upd	ok created=false
+60.0	none	stmt_new	ok
+60.0	none	dbFalse_new	ok created=true
+60.0	none	dbDefault_new	ok created=true
+60.0	none	stmt_upd	ok
+60.0	none	dbFalse_upd	ok created=false
+60.0	none	dbDefault_upd	ok created=false
+60.0	none	plain_insert	seeded
+60.0	permset	stmt_new	ok
+60.0	permset	dbFalse_new	ok created=true
+60.0	permset	dbDefault_new	ok created=true
+60.0	permset	stmt_upd	ok
+60.0	permset	dbFalse_upd	ok created=false
+60.0	permset	dbDefault_upd	ok created=false
+61.0	none	stmt_new	ok
+61.0	none	dbFalse_new	ok created=true
+61.0	none	dbDefault_new	ok created=true
+61.0	none	stmt_upd	ok
+61.0	none	dbFalse_upd	ok created=false
+61.0	none	dbDefault_upd	ok created=false
+61.0	none	plain_insert	seeded
+61.0	permset	stmt_new	ok
+61.0	permset	dbFalse_new	ok created=true
+61.0	permset	dbDefault_new	ok created=true
+61.0	permset	stmt_upd	ok
+61.0	permset	dbFalse_upd	ok created=false
+61.0	permset	dbDefault_upd	ok created=false
+63.0	none	stmt_new	ok
+63.0	none	dbFalse_new	ok created=true
+63.0	none	dbDefault_new	ok created=true
+63.0	none	stmt_upd	ok
+63.0	none	dbFalse_upd	ok created=false
+63.0	none	dbDefault_upd	ok created=false
+63.0	none	plain_insert	seeded
+63.0	permset	stmt_new	ok
+63.0	permset	dbFalse_new	ok created=true
+63.0	permset	dbDefault_new	ok created=true
+63.0	permset	stmt_upd	ok
+63.0	permset	dbFalse_upd	ok created=false
+63.0	permset	dbDefault_upd	ok created=false
+64.0	none	stmt_new	ok
+64.0	none	dbFalse_new	ok created=true
+64.0	none	dbDefault_new	ok created=true
+64.0	none	stmt_upd	ok
+64.0	none	dbFalse_upd	ok created=false
+64.0	none	dbDefault_upd	ok created=false
+64.0	none	plain_insert	seeded
+64.0	permset	stmt_new	ok
+64.0	permset	dbFalse_new	ok created=true
+64.0	permset	dbDefault_new	ok created=true
+64.0	permset	stmt_upd	ok
+64.0	permset	dbFalse_upd	ok created=false
+64.0	permset	dbDefault_upd	ok created=false
+65.0	none	stmt_new	ok
+65.0	none	dbFalse_new	ok created=true
+65.0	none	dbDefault_new	ok created=true
+65.0	none	stmt_upd	ok
+65.0	none	dbFalse_upd	ok created=false
+65.0	none	dbDefault_upd	ok created=false
+65.0	none	plain_insert	seeded
+65.0	permset	stmt_new	ok
+65.0	permset	dbFalse_new	ok created=true
+65.0	permset	dbDefault_new	ok created=true
+65.0	permset	stmt_upd	ok
+65.0	permset	dbFalse_upd	ok created=false
+65.0	permset	dbDefault_upd	ok created=false
+66.0	none	stmt_new	ok
+66.0	none	dbFalse_new	ok created=true
+66.0	none	dbDefault_new	ok created=true
+66.0	none	stmt_upd	ok
+66.0	none	dbFalse_upd	ok created=false
+66.0	none	dbDefault_upd	ok created=false
+66.0	none	plain_insert	seeded
+66.0	permset	stmt_new	ok
+66.0	permset	dbFalse_new	ok created=true
+66.0	permset	dbDefault_new	ok created=true
+66.0	permset	stmt_upd	ok
+66.0	permset	dbFalse_upd	ok created=false
+66.0	permset	dbDefault_upd	ok created=false
+68.0	none	stmt_new	EX System.SObjectException|Field Contact.RouteKey__c is inaccessible in this context
+68.0	none	dbFalse_new	EX System.SObjectException|Field Contact.RouteKey__c is inaccessible in this context
+68.0	none	dbDefault_new	EX System.SObjectException|Field Contact.RouteKey__c is inaccessible in this context
+68.0	none	stmt_upd	EX System.SObjectException|Field Contact.RouteKey__c is inaccessible in this context
+68.0	none	dbFalse_upd	EX System.SObjectException|Field Contact.RouteKey__c is inaccessible in this context
+68.0	none	dbDefault_upd	EX System.SObjectException|Field Contact.RouteKey__c is inaccessible in this context
+68.0	none	plain_insert	ERROR System.DmlException|Operation failed due to fields being inaccessible on Sobject Contact, check errors on Exception or Result!
+68.0	permset	stmt_new	ok
+68.0	permset	dbFalse_new	ok created=true
+68.0	permset	dbDefault_new	ok created=true
+68.0	permset	stmt_upd	ok
+68.0	permset	dbFalse_upd	ok created=false
+68.0	permset	dbDefault_upd	ok created=false

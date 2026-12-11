@@ -6,10 +6,13 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
+	"path"
+	"strconv"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func TestRESTHistoricalQueryContinuationNativeConformance(t *testing.T) {
@@ -142,6 +145,49 @@ func TestRESTHistoricalQueryAndRecordNativeConformance(t *testing.T) {
 			attributes, _ := record["attributes"].(map[string]any)
 			if attributes["url"] != wantURL || want.RecordType != "" && attributes["type"] != want.RecordType {
 				t.Fatalf("record attributes %v, native URL %q and type %q", attributes, wantURL, want.RecordType)
+			}
+		})
+	}
+}
+
+func TestNativeHistoricalAccountQueryRecordLinks(t *testing.T) {
+	const capture = "../apextest/testdata/conformance/g2p_cursor_record_urls/org.tsv"
+	rows := testutil.ReadCaptureTSV(t, capture)
+	if len(rows) != 61 {
+		t.Fatalf("read %d data rows, want 60", len(rows)-1)
+	}
+	for line, row := range rows[1:] {
+		api, route, page, prefix, status, sameID := row[0], row[1], row[2], row[3], row[4], row[5]
+		t.Run(api+"/"+route+"/"+page, func(t *testing.T) {
+			t.Logf("NATIVE %s record link internal/apextest/testdata/conformance/g2p_cursor_record_urls/org.tsv:%d %s %s", page, line+2, route, api)
+			h := restLocatorTestServer(201)
+			t.Cleanup(func() { _ = h.Close() })
+			recordURL := prefix + "/001999999999999"
+			var id string
+			if page != "missing" {
+				query := restQueryPath(api, route, "SELECT Id FROM Account ORDER BY Id LIMIT 201")
+				response := restLocatorRequest(h, http.MethodGet, query, "200")
+				next := restLocatorPage(t, response, 201, 200, false)
+				if page == "terminal" {
+					response = restLocatorRequest(h, http.MethodGet, next, "")
+					restLocatorPage(t, response, 201, 1, true)
+				}
+				record := readRESTQueryPage(t, response).Records[0]
+				id, recordURL = record.ID, record.Attributes.URL
+				if id == "" || path.Dir(recordURL) != prefix {
+					t.Fatalf("query returned Id %q and URL %q, want %s/<Id>", id, recordURL, prefix)
+				}
+			}
+
+			response := restLocatorRequest(h, http.MethodGet, recordURL, "")
+			if strconv.Itoa(response.Code) != status {
+				t.Fatalf("record GET HTTP %d, want %s: %s", response.Code, status, response.Body)
+			}
+			if sameID == "true" {
+				var record struct{ ID string }
+				if err := json.Unmarshal(response.Body.Bytes(), &record); err != nil || record.ID != id {
+					t.Fatalf("record GET returned Id %q, want %q: %v", record.ID, id, err)
+				}
 			}
 		})
 	}

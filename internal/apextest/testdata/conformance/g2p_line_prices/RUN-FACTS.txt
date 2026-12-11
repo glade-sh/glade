@@ -1,0 +1,25 @@
+API 62.0 rows were extracted from internal/apextest/testdata/conformance/standard_describe_profiles/P0/api62/default/describes.json.gz. The source is the stored native REST describe response for OpportunityLineItem. Each value comes from the named field’s scale property, or from its absence from the fields list.
+API 67.0 rows were extracted from internal/apextest/testdata/conformance/standard_describe_profiles/P0/api67/default/describes.json.gz. The source is the stored native REST describe response for OpportunityLineItem. Each value comes from the named field’s scale property, or from its absence from the fields list.
+Both native Quantity field descriptions also report type double and precision 12. The captured price fields use type currency, precision 18, and scale 2.
+source=owned synthetic OpportunityLineItem fixtures
+api=50.0 through 68.0 in increments of 1.0
+execute_anonymous=Tooling executeAnonymous at the requested API, assertion carries observations and rolls back
+soql=JSON.serialize of UnitPrice and TotalPrice in an Execute Anonymous SOQL query after insert
+trigger=after insert, Trigger.new values returned by a conditional addError and Database.insert(..., false)
+trigger_version=matching API in each deployed ApexTrigger metadata sidecar
+apex_update=Database.update(..., false), followed by SOQL readback after each update
+rest_describe=versioned REST sobjects/OpportunityLineItem/describe; report scales and missing-field control
+rest_write=direct versioned REST sObject POST and PATCH; projected GET follows each PATCH
+rest_number_format=price readbacks normalized to two decimal places for numeric comparison; Apex serialization unmodified
+controls=independent single-price updates and missing-parent insert; describe Quantity and missing synthetic field
+initial_line=quantity 2, unit price 10
+updates=unit 10 total 26; unit 9 total 26; unit 11; total 30; unit 17 total 32
+Both Apex scale-only updates matched the merge base across APIs 50–68 (org.tsv:16–17). The both-changed rejection is CAPTURED-FIXED (Apex org.tsv:20, REST org.tsv:26).
+script_substitution=G244 trigger API in price.apex and API in price.trigger replaced with each integer API version
+sha256 price.apex 2b5c6b6569910d54e0e541a5c1d7cb43ffba644327f01b6ad573401b797b5bef
+sha256 price.trigger 3b0097d303617d5c14ae8a0c9c1b2c8ff4802168b51b61900da553195ceb70a5
+sha256 seed.apex e0a071702d67bfe0b09eec85e06745fd001d9be673b463b765812dcd81b195c5
+existing_rest_describe_62=internal/apextest/testdata/conformance/standard_describe_profiles/P0/api62/default/describes.json.gz; JSON path describes.OpportunityLineItem.fields
+existing_rest_describe_67=internal/apextest/testdata/conformance/standard_describe_profiles/P0/api67/default/describes.json.gz; JSON path describes.OpportunityLineItem.fields
+Capture date 2026-12-02 UTC. The fresh scratch org used the default Developer edition. Archived describe rows appear first.
+The Dev Hub confirmed deletion of this task’s default Developer scratch org on 2026-12-02 UTC.

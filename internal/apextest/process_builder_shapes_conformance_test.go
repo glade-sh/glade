@@ -12,7 +12,7 @@ import (
 )
 
 // TestProcessBuilderShapesNativeConformance replays the process_builder_shapes
-// capture through the named-test route at Apex API 62.0 and 67.0. Each case
+// capture through the named-test route at each captured Apex API. Each case
 // logs trigger and action events and reads back the rows; see docs/native-evidence/process_builder_shapes/native-run.md for
 // the shapes. The sentinel assertion carries the observed text org.tsv records.
 // The test route cuts a long assertion message; such a row pins its prefix and
@@ -35,16 +35,18 @@ func TestProcessBuilderShapesNativeConformance(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
 	}
+	apis := stageCapturedVersionedClasses(t, root, "FernCases", rows)
+	classes := make([]string, 0, len(apis))
+	for _, api := range apis {
+		classes = append(classes, "FernCases"+strings.TrimSuffix(api, ".0")+"Test")
+	}
 	index := loadTestIndex(t, root)
-	run := Run(index, Options{SelectedClasses: []string{"FernCases62Test", "FernCases67Test"}, NoDiskCache: true, Parallelism: 1})
+	run := Run(index, Options{SelectedClasses: classes, NoDiskCache: true, Parallelism: 1})
 	const marker = "Expected: SENTINEL, Actual: "
 	seen := 0
 	for _, suite := range run.Suites {
 		for _, c := range suite.Cases {
-			api := "67.0"
-			if strings.Contains(c.ClassName, "62") {
-				api = "62.0"
-			}
+			api := strings.TrimSuffix(strings.TrimPrefix(c.ClassName, "FernCases"), "Test") + ".0"
 			key := api + "/istest/" + c.MethodName
 			want, ok := native[key]
 			if !ok {
@@ -86,10 +88,25 @@ func TestProcessBuilderShapesAnonymousNativeConformance(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
 	}
+	stageCapturedVersionedClasses(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	loaded, err := project.Load(root)
 	if err != nil {
 		t.Fatal(err)
+	}
+	org := orgFromIndex(index)
+	if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
+		t.Fatal(err)
+	}
+	runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+	triggers, triggerErrors := compileProjectTriggers(index)
+	if len(triggerErrors) > 0 {
+		t.Fatal(triggerErrors)
+	}
+	for _, trigger := range triggers {
+		if err := runner.base.RegisterTrigger(trigger); err != nil {
+			t.Fatal(err)
+		}
 	}
 	errorID := regexp.MustCompile(`Error ID: [0-9]+`)
 	seen := 0
@@ -104,20 +121,6 @@ func TestProcessBuilderShapesAnonymousNativeConformance(t *testing.T) {
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
-			org := orgFromIndex(index)
-			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
-				t.Fatal(err)
-			}
-			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-			triggers, triggerErrors := compileProjectTriggers(index)
-			if len(triggerErrors) > 0 {
-				t.Fatal(triggerErrors)
-			}
-			for _, trigger := range triggers {
-				if err := runner.base.RegisterTrigger(trigger); err != nil {
-					t.Fatal(err)
-				}
-			}
 			class := "FernCases" + strings.TrimSuffix(api, ".0")
 			program, err := vm.CompileAnonymousWithOptions("System.debug('FERNROW' + "+class+"."+name+"());", vm.CompileOptions{APIVersion: api})
 			if err != nil {

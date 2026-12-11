@@ -1,0 +1,23 @@
+Native Salesforce capture on 2026-12-02 UTC in one fresh disposable scratch org.
+sf project deploy start saved the ApexClass and ApexTrigger components.
+sf apex run test selected the saved test classes. Each test returned its
+observations through a tagged final System.assert(false, ...) message.
+Only the tagged observations are retained.
+
+ZAPI in the component names and source stands for the whole-number API.
+The saved-test, helper and trigger bodies used the API specified in each
+row. The helper/trigger calling test used 68.0 for source APIs 50.0 to
+67.0 and 67.0 for source API 68.0. All classes used subscriber scope.
+Each route inserted one Account in test isolation. Every query selected
+Id FROM Account LIMIT 1 using Database.queryWithBinds and SYSTEM_MODE.
+The plain control omitted SET OPTIONS, the nullOption control bound a
+null option, and explicitTrue bound withExplicitNamespace(true).
+seededId compares the returned Id to the inserted Account's Id in Apex.
+Each catch recorded getTypeName() and getMessage() from the exception.
+
+Rows: 171 (19 executing APIs x 3 routes x 3 cases).
+
+The Dev Hub reported the scratch request Deleted and no corresponding active scratch org after cleanup.
+
+TestG2PSubscriberQueryOptions records existing subscriber query behavior.
+The integration-base implementation at 481bd9787 passes these observations.

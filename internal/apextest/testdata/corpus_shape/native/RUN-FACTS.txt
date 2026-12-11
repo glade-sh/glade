@@ -1,0 +1,5 @@
+The API 50.0–61.0, 63.0–66.0, and 68.0 captures used one Salesforce scratch org on 2026-12-07.
+The original variants used check-only Metadata API deployments with the four rejected sources.
+The corrected project deployments included four dependencies of the current fixture sources.
+ShapeLevels uses ShapeLevelsChild, ShapeInnerTargets, and ShapeInnerPeer. ShapeProjectTest also uses ShapePublisher.
+The corrected component count includes those four classes and the custom relationship field.

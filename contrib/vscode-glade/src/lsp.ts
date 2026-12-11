@@ -44,7 +44,7 @@ export class GladeLspClient implements vscode.Disposable {
     };
     const client = new LanguageClient("gladeLsp", "Glade Local Apex", serverOptions, clientOptions);
     this.client = client;
-    this.output.appendLine(`Glade LSP starting: glade lsp --project ${project.projectRoot}`);
+    this.output.appendLine("Glade LSP starting");
     await client.start();
   }
 

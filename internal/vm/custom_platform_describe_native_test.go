@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 )
 
 func customPlatformDescribeNativeRows(t *testing.T) [][]string {
@@ -54,6 +55,10 @@ func TestCustomPlatformDescribeNativeRowsLoadedCatalog(t *testing.T) {
 				t.Run(route, func(t *testing.T) {
 					var got []string
 					for _, value := range machine.describeChildRelationships("LinkProbe__c") {
+						// The native probe projects only named relationships.
+						if value.Fields["relationshipName"].Kind == ValueNull {
+							continue
+						}
 						got = append(got, fmt.Sprintf("%s|%s|%s|%t|%t", value.Fields["relationshipName"].Text,
 							value.Fields["childSObject"].Fields["object"].Text, value.Fields["field"].Fields["field"].Text,
 							value.Fields["cascadeDelete"].Bool, value.Fields["restrictedDelete"].Bool))
@@ -136,6 +141,24 @@ func TestCustomPlatformDescribeVersionedNativeGrid(t *testing.T) {
 					storage.EnsureStandardObject(&org, row[4])
 				}
 			}
+			// All unnamed edges in this sparse catalog are change events. Match the
+			// captured children of loaded types and both deletion flags.
+			const events = "../apextest/testdata/conformance/change_event_describe/native/anonymous-versioned.tsv"
+			rows := testutil.VersionedTSV(t, events, api)
+			_, parcelRow, _ := strings.Cut(rows, "\nparcel\tanonymous\t")
+			payload, _, _ := strings.Cut(parcelRow, "\n")
+			var parcel struct{ Children []string }
+			if err := json.Unmarshal([]byte(payload), &parcel); err != nil || len(parcel.Children) == 0 {
+				t.Fatalf("invalid native Parcel__c row at %s: %v", api, err)
+			}
+			for _, edge := range parcel.Children {
+				child, _, _ := strings.Cut(edge, ".")
+				base, event := strings.CutSuffix(child, "ChangeEvent")
+				if _, loaded := org.Objects[base]; event && loaded {
+					want = append(want, edge+"|false|false")
+				}
+			}
+			sort.Strings(want)
 			machine := New(nil)
 			machine.SetOrg(&org)
 			machine.currentMethod.APIVersion = api
@@ -143,7 +166,12 @@ func TestCustomPlatformDescribeVersionedNativeGrid(t *testing.T) {
 				var got []string
 				for _, value := range machine.describeChildRelationships(parentName) {
 					rel := value.Fields
-					got = append(got, fmt.Sprintf("%s|%s|%s|%t|%t", rel["relationshipName"].Text, rel["childSObject"].Fields["object"].Text, rel["field"].Fields["field"].Text, rel["cascadeDelete"].Bool, rel["restrictedDelete"].Bool))
+					child, field := rel["childSObject"].Fields["object"].Text, rel["field"].Fields["field"].Text
+					key := rel["relationshipName"].Text + "|" + child + "|" + field
+					if rel["relationshipName"].Kind == ValueNull {
+						key = child + "." + field + ":null"
+					}
+					got = append(got, fmt.Sprintf("%s|%t|%t", key, rel["cascadeDelete"].Bool, rel["restrictedDelete"].Bool))
 				}
 				sort.Strings(got)
 				if !reflect.DeepEqual(got, want) {

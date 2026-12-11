@@ -24,7 +24,7 @@ import (
 )
 
 // These host adapters replay the same observe call and nine results captured
-// through anonymous and @IsTest at API 62/67 in org.tsv (see ORG-RUN.txt).
+// through anonymous and @IsTest in org.tsv.
 // They check the local host boundary, without claiming a native browser capture.
 func TestConservativeSplitNativeVisualforceAndLWCHostRoutes(t *testing.T) {
 	fixture := filepath.Join("testdata", "regex_conservative_split")
@@ -54,7 +54,7 @@ func TestConservativeSplitNativeVisualforceAndLWCHostRoutes(t *testing.T) {
 		cases[row[0]] = input
 	}
 	rows := read("org.tsv")
-	if len(rows) != 52 || len(cases) != 13 {
+	if len(rows) != 19*26 || len(cases) != 13 {
 		t.Fatalf("oracle rows=%d cases=%d", len(rows), len(cases))
 	}
 	write := func(root, name, body string) {
@@ -67,7 +67,8 @@ func TestConservativeSplitNativeVisualforceAndLWCHostRoutes(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			apextest.InvalidateRuntimeCaches()
 			t.Cleanup(apextest.InvalidateRuntimeCaches)

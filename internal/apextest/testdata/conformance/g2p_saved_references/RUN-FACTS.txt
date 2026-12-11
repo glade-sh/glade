@@ -1,0 +1,15 @@
+One newly created Developer scratch org. Each observation uses synthetic source under sources/. The API column is both the request version and the saved-class metadata version. Messages are JSON strings so each observation occupies one TSV line.
+
+For each API, deploy SdProvider-valid.cls as SdProvider together with SdKeys, SdPalette, SdChained and SdStandalone. Query Tooling ApexClass.IsValid for these five classes. Run the anonymous sources using Tooling REST GET executeAnonymous. For the two istest rows use check-only Metadata API deploy of the indicated test body as SdStringTest.
+
+Redeploy only SdProvider (SdProvider-changed.cls). Query the same five IsValid flags, then repeat the anonymous and test requests. The provider return types change from the enum to String and from Datetime to Object. The saved caller bodies are identical in both states.
+
+qualified.apex tests the literal qualifier c against this org's unnamespaced saved class. Organization.NamespacePrefix was empty. The allocating Dev Hub had zero NamespaceRegistry records. Only the bound, registered-namespace case was not capturable on this hub. The qualified expression compiled against neither provider state: each returned Invalid type: c.SdPalette at 1:15.
+
+19 API versions, 50.0 through 68.0 inclusive, yielded 418 compilation and execution observations. Rows 420–457 transcribe the two Tooling query results per API from this capture. For tooling-query, result maps each returned Name to its IsValid flag. At each version all five classes were valid at baseline. After the provider change only SdKeys and SdProvider remained valid, and all three saved consumers reported IsValid=false.
+
+For the exact G6 bodies submitted as class updates, see g2p_saved_class_updates/org.tsv:152 through 157 (62.0). The dependent-call rows here use saved classes whose provider subsequently changed. The constructor, cast, class-literal and unbound qualifier observations at 62.0 are in org.tsv:280 through 283.
+
+The capture finished on 2026-12-02 UTC. The Dev Hub reported Deleted for the owned scratch allocation and returned zero matching ActiveScratchOrg records.
+
+The earlier native review matrix is in g2p_saved_compilation. Additional controls from the fresh 50.0–68.0 capture are in g2p_enum_map_key_types, g2p_inferred_custom_declaration, g2p_object_diagnostics and g2p_saved_class_updates.

@@ -74,7 +74,7 @@ func TestSchemaConstructorPopulationNativeConformance(t *testing.T) {
 				t.Fatalf("missing observed empty populated keys for %s/%s", key, carry.Facet)
 			}
 			delete(p.OriginalNative, carry.Facet)
-			t.Logf("observed-not-implemented %s/%s: native=[]; existing local two-argument projection differs", key, carry.Facet)
+			t.Logf("excluded from the original replay %s/%s: native=[]", key, carry.Facet)
 		}
 		if !reflect.DeepEqual(p.OriginalNative, cell.Native["value"]) {
 			t.Fatalf("replay excludes more than the carried facets for %s", key)
@@ -83,4 +83,29 @@ func TestSchemaConstructorPopulationNativeConformance(t *testing.T) {
 	// The shared harness's legacy UnobservedShapes field also carries observed
 	// implementation gaps; the checks above retain their exact native values.
 	runScopedNativeConformance(t, file, "SchemaConstructorPopulationObservation", 1, 6, 12)
+}
+
+// schema_constructor_population_native.json records empty masterRecordType.keys
+// for anonymous and saved Apex at source APIs 62, 67, and 68.
+func TestSchemaMasterRecordTypeConstructorPopulatedFields(t *testing.T) {
+	const body = `
+		SObject value = Account.SObjectType.newSObject('012000000000000AAA', false);
+		System.assertEquals(new Set<String>(), value.getPopulatedFieldsAsMap().keySet());
+	`
+	const class = "MasterRecordTypePopulationProbe"
+	classes := map[string]string{class: "@IsTest private class " + class + " { @IsTest static void probe() {" + body + "} }"}
+	for _, api := range []string{"62.0", "67.0", "68.0"} {
+		t.Run(api+"/anonymous", func(t *testing.T) {
+			index := nativeBoundaryIndex(t, api, nil, nil)
+			org := orgFromIndex(index)
+			org.APIVersion = api
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			if _, err := runAnonymousObservation(t, runner, index, body, api); err != nil {
+				t.Fatal(err)
+			}
+		})
+		t.Run(api+"/istest", func(t *testing.T) {
+			requireVersionOracleSavedObservation(t, api, class+".probe", `[{"method":"probe","status":"pass"}]`, classes)
+		})
+	}
 }

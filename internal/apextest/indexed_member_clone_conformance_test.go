@@ -35,10 +35,10 @@ func TestIndexedMemberCloneNativeConformance(t *testing.T) {
 	for _, row := range rows[1:] {
 		native[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 	}
-	if len(native) != 8 {
-		t.Fatalf("native rows=%d, want 8", len(native))
+	if len(native) != 76 {
+		t.Fatalf("native rows=%d, want 76", len(native))
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(filepath.Join(fixture, "force-app"), func(path string, entry os.DirEntry, err error) error {

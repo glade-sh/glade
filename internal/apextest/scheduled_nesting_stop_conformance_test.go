@@ -63,10 +63,24 @@ func TestScheduledNestingStopTestNativeConformance(t *testing.T) {
 		rows[fields[0]][fields[2]] = append(rows[fields[0]][fields[2]], row{fields[1], fields[3]})
 		counts[fields[0]+"/"+fields[1]]++
 	}
-	if counts["62.0/deploy"] != 19 || counts["67.0/deploy"] != 19 || counts["68.0/deploy"] != 19 || counts["68.0/synchronous"] != 16 || len(counts) != 4 {
+	apis := nativeAPIs50Through68()
+	for _, api := range apis {
+		if count := counts[api+"/deploy"]; count != 19 {
+			t.Fatalf("API %s deployment rows=%d, want 19", api, count)
+		}
+	}
+	for _, api := range apis {
+		if api == "62.0" || api == "67.0" {
+			continue
+		}
+		if count := counts[api+"/synchronous"]; count != 16 {
+			t.Fatalf("API %s synchronous rows=%d, want 16", api, count)
+		}
+	}
+	if len(counts) != 2*len(apis)-2 {
 		t.Fatalf("incomplete native rows: %v", counts)
 	}
-	for _, api := range data.APIVersions {
+	for _, api := range apis {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			index := nativeBoundaryIndex(t, api, data.Classes, nil)
 			analysis := sema.Analyze(index)

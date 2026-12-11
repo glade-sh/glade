@@ -3,6 +3,7 @@ package apextest
 import (
 	"encoding/csv"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -26,7 +27,32 @@ func TestCase313NativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	byAPI := make(map[string]map[string][]string)
+	var apis []string
+	for _, row := range rows[1:] {
+		api, route, name := row[0], row[1], row[2]
+		if byAPI[api] == nil {
+			byAPI[api] = make(map[string][]string)
+			apis = append(apis, api)
+		}
+		key := route + "/" + name
+		if byAPI[api][key] != nil {
+			t.Fatalf("duplicate native row: %s/%s", api, key)
+		}
+		byAPI[api][key] = row
+	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if byAPI[api] == nil {
+			t.Fatalf("missing baseline API %s", api)
+		}
+	}
+	for _, api := range apis {
+		cells := byAPI[api]
+		for _, key := range []string{"anonymous/runAs", "istest/scalarDelete", "istest/listDelete", "istest/nestedSnapshot", "istest/nestedControl"} {
+			if cells[key] == nil {
+				t.Fatalf("missing native row: %s/%s", api, key)
+			}
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(fixture, "project")
@@ -68,6 +94,11 @@ func TestCase313NativeConformance(t *testing.T) {
 				_, err = machine.Execute(program)
 				if err == nil || !strings.Contains(err.Error(), "System.runAs can only be used within a test method") {
 					t.Fatalf("native runAs rejection, got %v", err)
+				}
+				var runtimeErr *vm.RuntimeError
+				wantType, wantMessage, ok := strings.Cut(cells["anonymous/runAs"][3], "|")
+				if !ok || !errors.As(err, &runtimeErr) || strings.TrimPrefix(runtimeErr.Type, "System.") != strings.TrimPrefix(wantType, "System.") || strings.TrimSpace(runtimeErr.ExceptionMessage()) != wantMessage {
+					t.Fatalf("native runAs rejection %s: %s, got %v", wantType, wantMessage, err)
 				}
 			})
 			results := Run(index, Options{SelectedClasses: []string{"Case313Capture"}, NoDiskCache: true, Parallelism: 1})

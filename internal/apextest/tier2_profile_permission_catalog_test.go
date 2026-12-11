@@ -28,7 +28,13 @@ func TestTier2ProfilePermissionCatalogNativeConformance(t *testing.T) {
 			})
 		}
 	}
+	seen := map[string]bool{}
 	for _, row := range tier2NativeRows(t, filepath.Join(dir, "org.tsv")) {
+		key := row[1] + "/" + row[4]
+		if seen[key] {
+			t.Fatalf("duplicate native row %s", key)
+		}
+		seen[key] = true
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			var native struct {
 				Debug []struct {
@@ -43,43 +49,65 @@ func TestTier2ProfilePermissionCatalogNativeConformance(t *testing.T) {
 				t.Fatalf("invalid native inventory: %v: %s", err, row[5])
 			}
 			class, method, _ := strings.Cut(row[4], ".")
-			debug, problem := runTier2SavedProbe(t, row[1], classes, class, method)
-			if problem != nil {
-				t.Fatalf("native inventory query succeeded: Glade %v", problem)
-			}
-			for _, expected := range native.Debug {
-				var fields []string
-				found := false
-				for _, line := range debug {
-					if expected.Kind == "C27FIELDS" {
-						if value, ok := strings.CutPrefix(line, "C27FIELDS|"); ok {
-							fields, found = strings.Split(value, ","), true
+			check := func(t *testing.T, shape string) {
+				t.Helper()
+				debug, problem := runTier2SavedProbeWithShape(t, row[1], classes, class, method, shape)
+				if problem != nil {
+					t.Fatalf("native inventory query succeeded: Glade %v", problem)
+				}
+				for _, expected := range native.Debug {
+					var fields []string
+					found := false
+					for _, line := range debug {
+						if expected.Kind == "C27FIELDS" {
+							if value, ok := strings.CutPrefix(line, "C27FIELDS|"); ok {
+								fields, found = strings.Split(value, ","), true
+								break
+							}
+						} else if strings.HasPrefix(line, "R5|"+expected.Kind+"|") {
+							_, value, ok := strings.Cut(line, "|trues=")
+							fields, found = strings.Split(value, ","), ok
+							for _, counter := range expected.Counters {
+								if !slices.Contains(strings.Split(line, "|"), counter) {
+									t.Errorf("%s missing native counter %s", expected.Kind, counter)
+								}
+							}
 							break
 						}
-					} else if strings.HasPrefix(line, "R5|"+expected.Kind+"|") {
-						_, value, ok := strings.Cut(line, "|trues=")
-						fields, found = strings.Split(value, ","), ok
-						for _, counter := range expected.Counters {
-							if !slices.Contains(strings.Split(line, "|"), counter) {
-								t.Errorf("%s missing native counter %s", expected.Kind, counter)
-							}
-						}
-						break
 					}
-				}
-				if !found {
-					t.Fatalf("missing %s inventory line", expected.Kind)
-				}
-				if len(fields) != expected.ListedCount {
-					t.Errorf("%s field count = %d; native = %d", expected.Kind, len(fields), expected.ListedCount)
-				}
-				for _, field := range []string{"PermissionsFieldServiceAccess", "PermissionsAccessOrchestrationObjects"} {
-					if got, want := slices.Contains(fields, field), expected.Fields[field]; got != want {
-						t.Errorf("%s %s listed=%t; native=%t", expected.Kind, field, got, want)
+					if !found {
+						t.Fatalf("missing %s inventory line", expected.Kind)
+					}
+					if len(fields) != expected.ListedCount {
+						t.Errorf("%s field count = %d; native = %d", expected.Kind, len(fields), expected.ListedCount)
+					}
+					for _, field := range []string{"PermissionsFieldServiceAccess", "PermissionsAccessOrchestrationObjects", "PermissionsAccessSubscriber"} {
+						if got, want := slices.Contains(fields, field), expected.Fields[field]; got != want {
+							t.Errorf("%s %s listed=%t; native=%t", expected.Kind, field, got, want)
+						}
 					}
 				}
 			}
+			check(t, `{"edition":"Developer"}`)
+			switch row[1] {
+			case "50.0", "58.0", "62.0", "68.0":
+				// The original capture used the plain Developer shape.
+			default:
+				t.Run("PersonAccounts", func(t *testing.T) { check(t, profilePermissionRecaptureShape) })
+			}
 		})
+	}
+	for major := 50; major <= 68; major++ {
+		for _, class := range []string{"VersionProbe4f6d57e5c44d", "VersionProbe76034b93c5e2"} {
+			// The original API 68 capture contains only the C27 field inventory.
+			if major == 68 && class == "VersionProbe4f6d57e5c44d" {
+				continue
+			}
+			key := fmt.Sprintf("%d.0/%s.probe", major, class)
+			if !seen[key] {
+				t.Errorf("missing native capture %s", key)
+			}
+		}
 	}
 }
 

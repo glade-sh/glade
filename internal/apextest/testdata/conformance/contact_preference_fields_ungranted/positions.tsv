@@ -1,0 +1,15 @@
+id	api	route	line	column
+fls_optout_read	62.0	anonymous	2	23
+fls_optout_read	67.0	anonymous	2	23
+fls_donotcall_read	62.0	anonymous	2	23
+fls_donotcall_read	67.0	anonymous	2	23
+fls_optout_write	62.0	anonymous	2	8
+fls_optout_write	67.0	anonymous	2	8
+fls_donotcall_ctor	62.0	anonymous	1	18
+fls_donotcall_ctor	67.0	anonymous	1	18
+fls_optout_soql	62.0	anonymous	1	24
+fls_optout_soql	67.0	anonymous	1	24
+fls_donotcall_soql	62.0	anonymous	1	24
+fls_donotcall_soql	67.0	anonymous	1	24
+fls_missing_read	62.0	anonymous	2	23
+fls_missing_read	67.0	anonymous	2	23

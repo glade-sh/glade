@@ -1,0 +1,10 @@
+G3 required-field follow-up, 2026-12-07 UTC.
+One Developer Edition scratch org shared with the name-matching captures.
+Route: deployed @IsTest. The retained WorkPlanProbe67.probe and NullProbe62_06.m04
+sources and their respective helpers were deployed with distinct class names
+for each API, and each saved class and helper version was verified in Tooling.
+The TSV retains the original case IDs and entry names.
+MessagingSession: APIs 51–57, 59–61 and 63–67 each returned zero sessions and
+two WorkOrders. The API 50, 58, 62 and 68 rows were already in the fixture.
+WorkPlan: APIs 51–53 reproduced the missing ParentRecordId; APIs 54–68 supplied
+the parent and reached the WorkOrder and WorkOrderLineItem integrity checks.

@@ -77,7 +77,7 @@ func TestFlowFollowupsCustomQueueSharing(t *testing.T) {
 			}
 		})
 	}
-	if len(rows) != 3 {
-		t.Fatalf("native rows=%d, want 2", len(rows)-1)
+	if len(rows) != 20 {
+		t.Fatalf("native rows=%d, want 19", len(rows)-1)
 	}
 }

@@ -1,1 +1,6 @@
 Captured 2026-11-14 on fresh 30-day scratch orgs. APIs 62.0 and 67.0, anonymous and deployed @IsTest, two repeats. Custom phone matching rules. Scratch orgs were deleted. Panel indices and DML pair indices correspond to cases.json and panels.json.
+
+The December follow-up ran the same three phone panels and eight DML pairs
+at the missing APIs, with two anonymous and two saved-test repeats. The
+synthetic Account rule used a Phone match and Alert on Allow. Its API 62.0
+and 67.0 control runs reproduced the original recorded values.

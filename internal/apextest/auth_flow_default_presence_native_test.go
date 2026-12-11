@@ -4,11 +4,13 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 )
 
 func TestAuthFlowDefaultFieldPresenceNativeRoutes(t *testing.T) {
-	f, err := os.Open(filepath.Join("testdata/conformance/auth_flow_default_presence", "org.tsv"))
+	const fixture = "testdata/conformance/auth_flow_default_presence"
+	f, err := os.Open(filepath.Join(fixture, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,10 +21,11 @@ func TestAuthFlowDefaultFieldPresenceNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 13 {
-		t.Fatalf("native observations=%d, want 12", len(rows)-1)
+	wantRows := 2 * len(conformanceAPIs50Through68())
+	if len(rows) != 1+wantRows {
+		t.Fatalf("native observations=%d, want %d", len(rows)-1, wantRows)
 	}
-	anon, err := os.Open(filepath.Join("testdata/conformance/auth_flow_default_presence", "anonymous.tsv"))
+	anon, err := os.Open(filepath.Join(fixture, "anonymous.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,6 +36,25 @@ func TestAuthFlowDefaultFieldPresenceNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	if len(anonymous) != 13 {
+		t.Fatalf("original anonymous observations=%d, want 12", len(anonymous)-1)
+	}
+	facts, err := os.ReadFile(filepath.Join(fixture, "RUN-FACTS.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, supplemental, ok := strings.Cut(string(facts), "\nSupplemental anonymous observations (TSV)\n")
+	if !ok {
+		t.Fatal("supplemental anonymous observations missing")
+	}
+	sr := csv.NewReader(strings.NewReader(supplemental))
+	sr.Comma = '\t'
+	sr.FieldsPerRecord = len(anonymous[0])
+	extra, err := sr.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	anonymous = append(anonymous, extra...)
 	if len(anonymous) != len(rows) {
 		t.Fatalf("anonymous observations=%d, want %d", len(anonymous)-1, len(rows)-1)
 	}

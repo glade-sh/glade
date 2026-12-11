@@ -44,7 +44,7 @@ func TestNoRowsVisibilityHostRoutes(t *testing.T) {
 	sameReader := csv.NewReader(sameFile)
 	sameReader.Comma, sameReader.LazyQuotes = '\t', true
 	sameRows, err := sameReader.ReadAll()
-	if err != nil || len(sameRows) != 3 {
+	if err != nil || len(sameRows) != 1+(68-50+1) {
 		t.Fatalf("invalid same-group observations: %v", err)
 	}
 	rows = append(rows, sameRows[1:]...)

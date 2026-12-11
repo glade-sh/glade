@@ -132,7 +132,7 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 	if err := json.Unmarshal(standardFieldPolicyData, &policy); err != nil {
 		t.Fatal(err)
 	}
-	if policy.Version != 1 || len(policy.Sources) != 188 || len(policy.Gates) != 164 {
+	if policy.Version != 1 || len(policy.Sources) != 194 || len(policy.Gates) != 164 {
 		t.Fatal("incomplete native field policy")
 	}
 	for _, name := range []string{"definition.json", "org.tsv", "observations.json"} {
@@ -155,6 +155,9 @@ func TestStandardFieldPolicyNativeSidecarProvenance(t *testing.T) {
 		if _, exists := policy.Sources[path]; !exists {
 			t.Fatalf("missing WebStore options policy input: %s", path)
 		}
+	}
+	if _, ok := policy.Sources["../standard_industries_schema/RUN-FACTS.txt"]; !ok {
+		t.Fatal("missing native industries capture provenance")
 	}
 	for _, family := range []string{"standard_constructor_complete", "standard_constructor_virtual_fields"} {
 		if _, ok := policy.Sources["../"+family+"/RUN-FACTS.txt"]; !ok {

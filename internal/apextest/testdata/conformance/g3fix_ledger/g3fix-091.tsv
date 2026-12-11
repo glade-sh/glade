@@ -1,0 +1,10 @@
+cluster	status	api_versions	evidence
+U0083	OPEN	50.0-68.0	internal/apextest/testdata/conformance/email_activity_routes/logged-task.tsv:2 (Eight saved methods per API cover logged email trigger acceptance and rollback in ../email_activity_routes/rejection/org.tsv:2. Multi-parent restore and Task status updates remain open. See internal/dml/testdata/logged_flow_activity/timing/org.tsv:2.)
+U0089	ALREADY-MATCHES	50.0-68.0	internal/apextest/testdata/conformance/dml_policies/routes/default-assignment.tsv:2
+U0097	FIXED	50.0-68.0	internal/apextest/testdata/conformance/dml_policies/default-contact.tsv:2
+U0174	FIXED	50.0-68.0	internal/apextest/testdata/conformance/setup_query_prerequisites/package-licenses.tsv:2 (serialized keys: Standard then AA. Direct lookup: AA then Standard at APIs 62.0 and 67.0 in package-license-row-order.tsv:2. Native ORDER BY Id ASC also returned AA then Standard; local ORDER BY Id ASC follows the retained synthetic IDs, Standard then AA.)
+U0238	FIXED	50.0-61.0,63.0-66.0	internal/apextest/testdata/conformance/standard_checkbox_new_sobject_get/clone/org.tsv:2
+U0288	ALREADY-MATCHES	50.0-61.0	internal/apextest/testdata/conformance/admin_optional_field_explicit_mode/admin-direct.tsv:2
+U0329	ALREADY-MATCHES	67.0-68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/account-insert-errors.tsv:2
+U0353	ALREADY-MATCHES	50.0-52.0	internal/apextest/testdata/conformance/api53_54_changes/org.tsv:40
+U0369	ALREADY-MATCHES	67.0-68.0	internal/apextest/testdata/conformance/soql_quoted_numeric/account-insert-errors.tsv:4

@@ -173,7 +173,7 @@ func (vm *VM) projectedFeedParent(objectName string, id storage.ID) (storage.Rec
 // recordFeedDeleteObject resolves a projected row to the stored post that
 // owns its Id. Imported rows in the feed table retain their own DML path.
 func (vm *VM) recordFeedDeleteObject(objectName string, id storage.ID) string {
-	if id == "" || !strings.HasSuffix(objectName, "Feed") || objectWritePermissionDenied(objectName, "isDeletable") {
+	if id == "" || !strings.HasSuffix(objectName, "Feed") || vm.objectWritePermissionDenied(objectName, "isDeletable") {
 		return objectName
 	}
 	feed := vm.Org.Objects["FeedItem"]

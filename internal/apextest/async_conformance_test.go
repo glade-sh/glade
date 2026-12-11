@@ -22,7 +22,8 @@ import (
 
 // Owned API 62/67/68 observations. Callback value rows and native test-drain
 // outcomes are separate assertions; only the latter establish async execution.
-func TestAsyncOrgConformance(t *testing.T) {
+func checkAsyncOrgConformance(t *testing.T, selectedAPI string) {
+	t.Helper()
 	type familyCase struct {
 		ID, Code, Expected  string
 		Compile, NativeNull bool
@@ -204,6 +205,9 @@ func TestAsyncOrgConformance(t *testing.T) {
 		return "ACCEPTED"
 	}
 	for _, api := range data.APIVersions {
+		if api != selectedAPI {
+			continue
+		}
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			if api == "68.0" {
 				t.Log("API68 named primary/adjacent checks use anonymous native answers except R012/R199; 47 native controls, 3 Cron controls, 4 shadows and 10 drains have native named observations")

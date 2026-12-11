@@ -11,3 +11,45 @@ AccessAnonymous	64.0	anonymous	false	false	2:54 Cannot reduce the visibility of 
 AccessAnonymous	65.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
 AccessAnonymous	67.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
 AccessAnonymous	68.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	51.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	51.0	n/a	n/a
+AccessControl	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	51.0	n/a	n/a
+AccessAnonymous	51.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	52.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	52.0	n/a	n/a
+AccessControl	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	52.0	n/a	n/a
+AccessAnonymous	52.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	53.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	53.0	n/a	n/a
+AccessControl	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	53.0	n/a	n/a
+AccessAnonymous	53.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	54.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	54.0	n/a	n/a
+AccessControl	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	54.0	n/a	n/a
+AccessAnonymous	54.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	55.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	55.0	n/a	n/a
+AccessControl	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	55.0	n/a	n/a
+AccessAnonymous	55.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	56.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	56.0	n/a	n/a
+AccessControl	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	56.0	n/a	n/a
+AccessAnonymous	56.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	57.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	57.0	n/a	n/a
+AccessControl	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	57.0	n/a	n/a
+AccessAnonymous	57.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	58.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	58.0	n/a	n/a
+AccessControl	58.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	58.0	n/a	n/a
+AccessAnonymous	58.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	59.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	59.0	n/a	n/a
+AccessControl	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	59.0	n/a	n/a
+AccessAnonymous	59.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	60.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	60.0	n/a	n/a
+AccessControl	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	60.0	n/a	n/a
+AccessAnonymous	60.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	61.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	61.0	n/a	n/a
+AccessControl	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	61.0	n/a	n/a
+AccessAnonymous	61.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	62.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	62.0	n/a	n/a
+AccessControl	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	62.0	n/a	n/a
+AccessAnonymous	62.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	63.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	63.0	n/a	n/a
+AccessControl	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	63.0	n/a	n/a
+AccessAnonymous	63.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a
+AccessTest	66.0	istest	false	false	AccessChild: Cannot reduce the visibility of method: void AccessChild.run()	66.0	n/a	n/a
+AccessControl	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	66.0	n/a	n/a
+AccessAnonymous	66.0	anonymous	false	false	2:54 Cannot reduce the visibility of method: void AccessChild.run()	n/a	n/a	n/a

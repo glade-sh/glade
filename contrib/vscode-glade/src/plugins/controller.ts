@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import * as path from "path";
-import { runGlade, GladeRunOptions, GladeRunResult, parseJSONRunResult } from "../gladeCli";
+import { commandFailure, runGlade, GladeRunOptions, GladeRunResult, parseJSONRunResult } from "../gladeCli";
 import { actionsForView, resolveAction } from "./actions";
 import { pluginsListArgs } from "./cli";
 import { parseFindingsOutput } from "./findings";
@@ -60,6 +60,7 @@ export interface PluginControllerHost {
   runGlade?(args: string[], options?: GladeRunOptions): Promise<GladeRunResult>;
   diagnostics: PluginDiagnostics;
   log?(message: string): void;
+  showError?(message: string): void;
   executeCommand?(command: string): Promise<void>;
 }
 
@@ -94,7 +95,7 @@ export class PluginController {
       this.installed = Array.isArray(parsed.plugins) ? parsed.plugins : [];
     } catch (error) {
       this.installed = [];
-      this.log(`glade plugins list failed: ${errorMessage(error)}`);
+      this.failure("glade plugins list", error);
     }
   }
 
@@ -177,23 +178,24 @@ export class PluginController {
     const outputDir = path.join(root, ".glade", "editor", "plugins", actionOutputName(action));
     await fs.promises.mkdir(outputDir, { recursive: true });
 
-    const resolved = resolveAction(action, {
+    const context = {
       projectRoot: project?.projectRoot,
       workspaceFolder: project?.workspaceFolder || project?.projectRoot,
       activeFile: this.host.activeFile?.(),
       activeDb: this.host.activeDb?.(),
       outputDir,
-      inputs: inputs.values,
-    });
+    };
+    const resolved = resolveAction(action, { ...context, inputs: inputs.values });
     if (!resolved.ok) {
-      this.log(resolved.error.message);
+      const names = new Set([...Object.keys(context), ...(action.inputs || []).map(input => `input.${input.name}`)]);
+      const missing = resolved.error.missingTokens.map(token => names.has(token) ? token : "[REDACTED]");
+      this.log(`Missing values for action tokens: ${missing.join(", ")}`);
       return;
     }
 
     const result = await this.run(resolved.action.argv, { cwd: root });
     if (result.code !== 0) {
-      const detail = result.stderr.trim() || result.stdout.trim() || `exit code ${result.code}`;
-      this.log(`${action.title} failed: ${detail}`);
+      this.failure("Plugin action", result.code, result.stderr.trim() || result.stdout.trim());
       return;
     }
 
@@ -204,7 +206,7 @@ export class PluginController {
         this.findingCount = parsed.findings.length;
         this.publishFindings(root, parsed.findings);
       } catch (error) {
-        this.log(`${action.title} findings parse failed: ${errorMessage(error)}`);
+        this.failure("Plugin findings parse", error);
       }
     }
   }
@@ -214,13 +216,12 @@ export class PluginController {
       const project = await this.host.project();
       const result = await this.run(args, { cwd: project?.projectRoot || project?.workspaceFolder });
       if (result.code !== 0) {
-        const detail = result.stderr.trim() || result.stdout.trim() || `exit code ${result.code}`;
-        this.log(`${label} failed: ${detail}`);
+        this.failure(label, result.code, result.stderr.trim() || result.stdout.trim());
         return;
       }
       await this.refresh();
     } catch (error) {
-      this.log(`${label} failed: ${errorMessage(error)}`);
+      this.failure(label, error);
     }
   }
 
@@ -261,6 +262,17 @@ export class PluginController {
 
   private run(args: string[], options: GladeRunOptions = {}): Promise<GladeRunResult> {
     return (this.host.runGlade || runGlade)(args, options);
+  }
+
+  private failure(operation: string, errorOrCode: unknown, detail?: string): void {
+    const summary = commandFailure(operation, errorOrCode);
+    this.log(summary);
+    const reason = detail || (errorOrCode instanceof Error ? errorOrCode.message : "");
+    if (reason) {
+      // Only publish a reason we recognize. Helper text can include private paths or credentials.
+      const invalidManifest = /(?:^|: )invalid plugin manifest(?:$|:)/i.test(reason);
+      this.host.showError?.(invalidManifest ? `${summary}: invalid plugin manifest` : summary);
+    }
   }
 
   private log(message: string): void {
@@ -315,8 +327,4 @@ function pluginLabel(plugin: InstalledPlugin): string {
 
 function normalizeDiagnosticSeverity(severity: PluginFindingSeverity): PluginFindingSeverity {
   return severity;
-}
-
-function errorMessage(error: unknown): string {
-  return error instanceof Error ? error.message : String(error);
 }

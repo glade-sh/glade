@@ -1,0 +1,78 @@
+{
+ "copies": [
+  {
+   "class": "UserRecordAccessProbe",
+   "copy": "UserRecordAccessProbe_50",
+   "api": "50.0",
+   "dir": "copies/50"
+  },
+  {
+   "class": "UserRecordAccessProbe",
+   "copy": "UserRecordAccessProbe_62",
+   "api": "62.0",
+   "dir": "copies/62"
+  },
+  {
+   "class": "UserRecordAccessProbe",
+   "copy": "UserRecordAccessProbe_67",
+   "api": "67.0",
+   "dir": "copies/67"
+  },
+  {
+   "class": "UserRecordAccessProbe",
+   "copy": "UserRecordAccessProbe_68",
+   "api": "68.0",
+   "dir": "copies/68"
+  }
+ ],
+ "cases": {
+  "uraDirect": {
+   "route": "istest",
+   "apis": {
+    "50.0": {
+     "closure": [
+      "UserRecordAccessProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    },
+    "62.0": {
+     "closure": [
+      "UserRecordAccessProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    },
+    "67.0": {
+     "closure": [
+      "UserRecordAccessProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    },
+    "68.0": {
+     "closure": [
+      "UserRecordAccessProbe"
+     ],
+     "how": "rename",
+     "reason": ""
+    }
+   },
+   "file": "UserRecordAccessProbe",
+   "file_class": "UserRecordAccessProbe"
+  }
+ },
+ "blocked": [],
+ "versions": [
+  "50",
+  "62",
+  "67",
+  "68"
+ ],
+ "classes": [
+  "UserRecordAccessProbe"
+ ],
+ "triggers": [],
+ "trigger_closure": [],
+ "global_reason": ""
+}

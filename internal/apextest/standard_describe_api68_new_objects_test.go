@@ -23,7 +23,8 @@ func TestStandardDescribeAPI68NativeNewObjects(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			seen := map[string]bool{}
 			var source strings.Builder

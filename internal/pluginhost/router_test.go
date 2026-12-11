@@ -88,6 +88,8 @@ func TestRunPluginStreamsOutputInputAndEnv(t *testing.T) {
 	t.Setenv("SF_ACCESS_TOKEN", "00D000000000001!secret")
 	t.Setenv("AWS_SECRET_ACCESS_KEY", "aws-secret")
 	t.Setenv("GLADE_GITHUB_TOKEN", "glade-secret")
+	t.Setenv("GLADE_SIBLING_DEPENDENCIES", "1")
+	t.Setenv("GLADE_STANDARD_DUPLICATE_RULES", "off")
 	dir := t.TempDir()
 	exe := writeShellPlugin(t, dir, "compat", `#!/bin/sh
 printf "plugin stdout: %s\n" "$*"
@@ -95,6 +97,7 @@ printf "plugin stderr\n" >&2
 read line
 printf "stdin: %s\n" "$line"
 printf "host=%s api=%s\n" "$GLADE_PLUGIN_HOST" "$GLADE_PLUGIN_API_VERSION"
+printf "sibling dependencies=%s standard duplicate rules=%s\n" "$GLADE_SIBLING_DEPENDENCIES" "$GLADE_STANDARD_DUPLICATE_RULES"
 if [ -n "$GITHUB_TOKEN" ] || [ -n "$SF_ACCESS_TOKEN" ] || [ -n "$AWS_SECRET_ACCESS_KEY" ] || [ -n "$GLADE_GITHUB_TOKEN" ]; then
   printf "secret leaked\n"
 fi
@@ -112,6 +115,7 @@ fi
 		"plugin stdout: compat x",
 		"stdin: from host",
 		"host=glade api=glade.plugin.v1",
+		"sibling dependencies=1 standard duplicate rules=off",
 	} {
 		if !strings.Contains(stdout.String(), want) {
 			t.Fatalf("stdout missing %q:\n%s", want, stdout.String())

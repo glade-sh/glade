@@ -20,8 +20,8 @@ func checkWebExposureContracts(index typesys.Index) []diagnostic.Diagnostic {
 		if !isRest {
 			continue
 		}
-		if typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !hasModifier(typ.Modifiers, "global") || !validRestMapping(rest) {
-			diagnostics = append(diagnostics, webExposureDiagnostic(typ.File, rest.Range, "RestResource requires a top-level global class and a valid urlMapping"))
+		if problem := restResourceProblem(typ, rest); problem != "" {
+			diagnostics = append(diagnostics, webExposureDiagnostic(typ.File, rest.Range, problem))
 		}
 		verbs := map[string]int{}
 		for _, member := range typ.Members {
@@ -105,23 +105,30 @@ func findAnnotation(annotations []apexast.Annotation, name string) (apexast.Anno
 	return apexast.Annotation{}, false
 }
 
-func validRestMapping(annotation apexast.Annotation) bool {
+func restResourceProblem(typ typesys.TypeSymbol, annotation apexast.Annotation) string {
+	const invalid = "RestResource requires a top-level global class and a valid urlMapping"
+	if typ.Kind != apexast.DeclarationClass || typ.NestingDepth != 0 || !hasModifier(typ.Modifiers, "global") {
+		return invalid
+	}
 	if len(annotation.Arguments) != 1 || !strings.EqualFold(annotation.Arguments[0].Name, "urlMapping") {
-		return false
+		return invalid
 	}
 	mapping, ok := apexStringLiteralValue(annotation.Arguments[0].Value)
 	if !ok || !strings.HasPrefix(mapping, "/") || len(mapping) > 255 {
-		return false
+		return invalid
 	}
 	for index, char := range mapping {
 		if char != '*' {
 			continue
 		}
-		if index == 0 || mapping[index-1] != '/' || index+1 < len(mapping) && mapping[index+1] != '/' {
-			return false
+		if mapping[index-1] != '/' {
+			return "Rest Resource url wildcard, '*', must be preceded by a forward slash, '/'"
+		}
+		if index+1 < len(mapping) && mapping[index+1] != '/' {
+			return invalid
 		}
 	}
-	return true
+	return ""
 }
 
 func apexStringLiteralValue(raw string) (string, bool) {

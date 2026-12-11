@@ -1,0 +1,1 @@
+Matching source and anonymous execution APIs 50.0–61.0, 63.0–66.0, and 68.0 called the saved probe with the synthetic object and field permission set. Explicit user-mode denials were recorded at every captured API, and default-mode denials at 68.0. The earlier default-mode controls succeeded. Record identifiers in the new rows were replaced with <ID>.

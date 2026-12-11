@@ -82,6 +82,7 @@ func TestHistoricalLightningRankedOverloadsNative(t *testing.T) {
 	type observation struct{ api, first, second, name, outcome string }
 	seen := map[observation]bool{}
 	for _, row := range determinismRows(t, "aura_overload_determinism_ranking") {
+		strict := row["arm"] == "t4"
 		o := observation{row["apex_api"], row["first_type"], row["second_type"], row["case"], row["outcome"]}
 		decl := []string{o.first, o.second}
 		if row["decl"] == "reverse" {
@@ -99,13 +100,17 @@ func TestHistoricalLightningRankedOverloadsNative(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			if strings.HasPrefix(o.outcome, "error:") {
+			if message, nativeError := strings.CutPrefix(o.outcome, "error:"); nativeError {
 				if got.Success || got.Error == nil {
 					t.Fatalf("native observed %s; got %#v", o.outcome, got)
 				}
+				if (strict || strings.HasPrefix(message, "Invalid literal value")) &&
+					(got.Error.Type != "InvalidActionParameter" || got.Error.Message != message) {
+					t.Fatalf("native observed %q; got %s: %s", message, got.Error.Type, got.Error.Message)
+				}
 				return
 			}
-			if (caseName == "str" || caseName == "num") && !got.Success && got.Error != nil && got.Error.Type == "InvalidActionParameter" {
+			if !strict && (caseName == "str" || caseName == "num") && !got.Success && got.Error != nil && got.Error.Type == "InvalidActionParameter" {
 				// The chosen overload was selected before conversion, as native
 				// does. Glade rejects some scalar values for Boolean and
 				// List<String> parameters that Salesforce coerces; that

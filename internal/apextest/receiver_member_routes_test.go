@@ -33,7 +33,7 @@ func TestReceiverMemberProjectRunnerNamedIsTestTriggerRoutes(t *testing.T) {
 		bodies[row[0]] = row[1]
 	}
 	rows := receiverMemberRows(t, "org.tsv")
-	if len(rows) != 97 {
+	if len(rows) != 1+19*4*len(bodies) {
 		t.Fatalf("native rows=%d", len(rows))
 	}
 	for _, row := range rows[1:] {
@@ -165,7 +165,7 @@ func receiverMemberOpaqueRows(t *testing.T) []receiverMemberOpaqueRow {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(records) != 71 {
+	if len(records) != 1+19*35 {
 		t.Fatalf("native rows=%d", len(records))
 	}
 	var rows []receiverMemberOpaqueRow
@@ -256,7 +256,7 @@ func TestReceiverMemberOpaquePackageNativeRows(t *testing.T) {
 			order = append(order, k)
 		}
 	}
-	if len(order) != 32 {
+	if len(order) != 19*16 {
 		t.Fatalf("native cases=%d", len(order))
 	}
 	for _, k := range order {

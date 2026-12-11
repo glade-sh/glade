@@ -11,20 +11,13 @@ import (
 )
 
 // NATIVE testdata/signed_double_zero_object_sort/org.tsv records Object-list
-// sorting at APIs 62, 67, and 68 on anonymous and named test routes.
+// sorting on anonymous and named test routes.
 func TestSignedDoubleZeroObjectSortNative(t *testing.T) {
 	dir := filepath.Join("testdata", "signed_double_zero_object_sort")
-	data, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 19 || lines[0] != "case\tapi\troute\tobservation" {
-		t.Fatal("invalid native table")
-	}
-	rowsRun := 0
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
-		suffix := strings.TrimSuffix(api, ".0")
+	caseNames := []string{"orders", "duplicates", "boundaries"}
+	for _, version := range signedZeroNativeRows(t, dir, caseNames, nativeAPIs50Through68()...) {
+		api := version.api
+		suffix := signedZeroSourceSuffix(api, "62.0", "67.0", "68.0")
 		probe := "ZeroObjectSort" + suffix
 		classes := map[string]string{}
 		entries, err := os.ReadDir(filepath.Join(dir, "classes"))
@@ -48,22 +41,14 @@ func TestSignedDoubleZeroObjectSortNative(t *testing.T) {
 		org := orgFromIndex(index)
 		org.APIVersion = api
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-		for _, line := range lines[1:] {
-			row := strings.Split(line, "\t")
-			if len(row) != 4 {
-				t.Fatalf("invalid native row %q", line)
-			}
-			if row[1] != api {
-				continue
-			}
-			rowsRun++
+		for _, row := range version.rows {
 			id, route, want := row[0], row[2], row[3]
 			t.Run(api+"/"+id+"/"+route, func(t *testing.T) {
 				machine := runner.newMachine()
 				var executionError error
 				switch route {
 				case "anonymous":
-					b, err := os.ReadFile(filepath.Join(dir, strings.ReplaceAll(id, "_", "")+".apex"))
+					b, err := os.ReadFile(filepath.Join(dir, strings.SplitN(id, "_", 2)[0]+suffix+".apex"))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -103,8 +88,5 @@ func TestSignedDoubleZeroObjectSortNative(t *testing.T) {
 				}
 			})
 		}
-	}
-	if rowsRun != 18 {
-		t.Fatalf("replayed %d rows, want 18", rowsRun)
 	}
 }

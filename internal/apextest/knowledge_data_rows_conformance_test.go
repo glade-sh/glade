@@ -91,7 +91,7 @@ func TestKnowledgeNativeRowsDriven(t *testing.T) {
 			}
 		})
 	}
-	if count != 16 {
-		t.Fatalf("expected 16 native cells, got %d", count)
+	if count != 152 {
+		t.Fatalf("native observations=%d, want 152", count)
 	}
 }

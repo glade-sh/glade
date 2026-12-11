@@ -1,0 +1,26 @@
+Captured on 2026-12-04 in a fresh Enterprise scratch org using Case.object-meta.xml
+(private internal and external sharing). The actor had the Standard User profile
+and a permission set granting access to the two deployed classes.
+
+For each V in 62 and 67, deploy FirCaseWriter.cls at class API V.0 with the
+following declaration substitutions. The method body stays identical.
+
+  public with sharing class FirCaseWriter
+    -> @RestResource(urlMapping='/firCaseV') global with sharing class FirCaseWriterV
+  public static String mixed
+    -> @HttpPost global static String mixed
+
+For each API and mode, the administrator inserted a fresh pair of Cases with
+distinct subjects, Status=New and Origin=Web. The actor owned the first Case.
+The administrator owned the second. A REST query as the actor confirmed that only
+the first ID was visible before each call. The actor then POSTed the following
+JSON to /services/apexrest/firCaseV outside test context, once for each pair.
+
+  {"ownedId":"<owned>","hiddenId":"<hidden>","allRows":false}
+  {"ownedId":"<owned>","hiddenId":"<hidden>","allRows":true}
+
+deployed.tsv records the returned string verbatim. After each call, separate
+administrator REST GETs at V.0 read the two saved Subjects. "changed" means the
+Subject matched the submitted edit and "original" means it matched its initial
+value. All eight Case IDs were distinct. The scratch org was deleted and the
+Dev Hub reported its ScratchOrgInfo status as Deleted and zero matching active orgs.

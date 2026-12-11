@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -25,11 +26,12 @@ func TestTaskReferenceNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 || strings.Join(rows[0], ",") != "source_api,route,observation" {
+	if err != nil || len(rows) != 1+2*19 || strings.Join(rows[0], ",") != "source_api,route,observation" {
 		t.Fatalf("incomplete native matrix: %v", err)
 	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
@@ -157,7 +159,7 @@ func TestTaskReferenceNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 2*19 {
 		t.Fatalf("native row count=%d", len(seen))
 	}
 }

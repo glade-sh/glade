@@ -25,7 +25,7 @@ func TestNoRowsHierarchyDisabledNativeConformance(t *testing.T) {
 	r.Comma = '\t'
 	r.LazyQuotes = true
 	rows, err := r.ReadAll()
-	if err != nil || len(rows) != 3 {
+	if err != nil || len(rows) != 1+len(extendedNativeCaptureAPIs) {
 		t.Fatalf("invalid observations: %v", err)
 	}
 	for _, row := range rows[1:] {
@@ -67,7 +67,7 @@ func TestNoRowsHierarchyDisabledNativeConformance(t *testing.T) {
 }
 
 func TestNoRowsVisibilityNativeConformance(t *testing.T) {
-	runNativeObservationProject(t, "no_rows_visibility", "PrivateSetupVisibilityTest", []string{"62.0", "67.0"}, 11)
+	runNativeObservationProject(t, "no_rows_visibility", "PrivateSetupVisibilityTest", extendedNativeCaptureAPIs, 11)
 }
 
 func TestNoRowsHierarchyCacheTransitions(t *testing.T) {

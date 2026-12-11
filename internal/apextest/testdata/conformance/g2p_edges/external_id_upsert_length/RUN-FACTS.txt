@@ -1,0 +1,6 @@
+Captured 2026-12-02 00:15 through 2026-12-02 00:30 UTC on the release-gate Developer scratch org with Salesforce CLI 2.159.7.
+The source API of every probe class and trigger, the anonymous request API and the named test request API were set to the API in the row. The Metadata API transport used 68.0.
+The source files came from ../../external_id_upsert_length/project and ../../external_id_upsert_length/anonymous.apex. The JuniperMarkProbe permission set was assigned to the runner.
+Each anonymous transaction executed the three primary fixture scripts in separate Apex blocks and then rolled back a savepoint. This table records the JSON emitted by this fixture.
+At API 50.0 and 51.0 the named route executed the original JuniperUpsertProbeTest.observe test synchronously. At API 52.0 through 68.0 a single synchronous test run executed the original method bodies in separate test transactions under G2EdgesPrimaryTests. Only their method names and containing class changed.
+The exporter decoded the debug or assertion payload and normalized the CLI's &#124; representation of a literal pipe in the anonymous debug log. Each row carries the complete observation object.

@@ -6,12 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -20,11 +22,19 @@ const scalarTextFixture = "../dml/testdata/conformance/flow_text_prefix_suffix"
 // The plain trigger is the captured project, with no prelude or subflow before
 // its scalar decision. Other entries are local route twins of that project.
 func TestFlowTextPrefixSuffixNativeConformanceRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
-		want := scalarTextNativeRows(t, api)
-		for _, route := range []string{"trigger_plain", "trigger_prelude", "trigger_subflow", "interview", "interview_subflow", "invocable", "invocable_subflow"} {
+	for api := range testutil.FlowCaptureAPIs {
+		want := scalarTextVersionedRows(t, api)
+		anchor := api == "62.0" || api == "67.0"
+		routes := []string{"trigger_plain"}
+		if anchor {
+			if !maps.Equal(want, scalarTextNativeRows(t, api)) {
+				t.Fatalf("API %s prefix/suffix recapture disagrees with the original observations", api)
+			}
+			routes = append(routes, "trigger_prelude", "trigger_subflow", "interview", "interview_subflow", "invocable", "invocable_subflow")
+		}
+		for _, route := range routes {
 			t.Run(api+"/"+route, func(t *testing.T) {
-				root := scalarTextProject(t, api, route)
+				root := scalarTextProject(t, api, route, anchor)
 				index := loadTestIndex(t, root)
 				if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 					t.Fatalf("native project accepted; Glade diagnostics: %v %v", index.Diagnostics, analysis.Diagnostics)
@@ -100,6 +110,32 @@ func TestFlowTextPrefixSuffixNativeConformanceRoutes(t *testing.T) {
 	}
 }
 
+func scalarTextVersionedRows(t *testing.T, api string) map[string]bool {
+	t.Helper()
+	raw, err := testutil.ReadFlowCaptureObservations(scalarTextFixture, api)
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	if len(lines) != 29 || lines[0] != "api\tcontext\tid\toutcome\tobservation" {
+		t.Fatalf("incomplete prefix/suffix recapture at API %s", api)
+	}
+	rows := make(map[string]bool, 28)
+	for _, line := range lines[1:] {
+		fields := strings.Split(line, "\t")
+		if len(fields) != 5 || fields[0] != api || (fields[1] != "anonymous" && fields[1] != "istest") ||
+			fields[2] == "" || fields[3] != "runtime" || (fields[4] != "true" && fields[4] != "false") {
+			t.Fatalf("invalid prefix/suffix recapture row at API %s", api)
+		}
+		key := fields[1] + "/" + fields[2]
+		if _, ok := rows[key]; ok {
+			t.Fatalf("duplicate prefix/suffix recapture row at API %s: %s", api, key)
+		}
+		rows[key] = fields[4] == "true"
+	}
+	return rows
+}
+
 func scalarTextNativeRows(t *testing.T, api string) map[string]bool {
 	t.Helper()
 	read := func(path string) string {
@@ -140,13 +176,10 @@ func scalarTextNativeRows(t *testing.T, api string) map[string]bool {
 		result[key] = value
 	}
 	// The earlier direct interview captures already pin case-insensitive matches.
-	prior, err := os.ReadFile(filepath.Join("../dml/testdata/conformance/flow_text_email", directory, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	prior := testutil.FlowRuntimeRows(t, "../dml/testdata/conformance/flow_text_email", api)
 	for _, context := range []string{"anonymous", "istest"} {
 		for _, pair := range [][2]string{{"FS", "startswith_case"}, {"FF", "endswith_case"}} {
-			if !strings.Contains(string(prior), context+"\tdirect_"+pair[0]+"\t{\"matched\":true}") || !result[context+"/"+pair[1]] {
+			if !strings.Contains(prior, context+"\tdirect_"+pair[0]+"\t{\"matched\":true}") || !result[context+"/"+pair[1]] {
 				t.Fatal("prefix/suffix observation disagrees with prior oracle")
 			}
 		}
@@ -154,15 +187,19 @@ func scalarTextNativeRows(t *testing.T, api string) map[string]bool {
 	return result
 }
 
-func scalarTextProject(t *testing.T, api, route string) string {
+func scalarTextProject(t *testing.T, api, route string, anchor bool) string {
 	t.Helper()
 	root := t.TempDir()
-	capture, err := os.ReadFile(filepath.Join(scalarTextFixture, "api"+strings.TrimSuffix(api, ".0"), "RUN-FACTS.txt"))
-	if err != nil {
-		t.Fatal(err)
+	var capture []byte
+	if anchor {
+		var err error
+		capture, err = os.ReadFile(filepath.Join(scalarTextFixture, "api"+strings.TrimSuffix(api, ".0"), "RUN-FACTS.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
 	}
 	source := filepath.Join(scalarTextFixture, "project")
-	err = filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
+	err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
 		if err != nil || entry.IsDir() {
 			return err
 		}
@@ -175,7 +212,7 @@ func scalarTextProject(t *testing.T, api, route string) string {
 		if err != nil {
 			return err
 		}
-		if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s=%x\n", filepath.ToSlash(rel), sha256.Sum256([]byte(text)))) {
+		if anchor && !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s=%x\n", filepath.ToSlash(rel), sha256.Sum256([]byte(text)))) {
 			t.Fatalf("native source changed: %s", rel)
 		}
 		if strings.HasSuffix(path, ".flow-meta.xml") && !strings.Contains(filepath.Base(path), "_direct_") && route != "trigger_plain" {

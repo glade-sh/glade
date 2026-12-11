@@ -18,3 +18,12 @@ residue: before every anonymous run the state is settled; records found there ta
 residue rows: n/a=15
 
 The URL probe rows are omitted: URL redaction truncated the 58.0 row. The access probe uses a public base method and does not isolate the omitted-access boundary. The assertion failures marked OBS are intentional observations.
+
+Observed 2026-12-06 UTC in a Developer scratch org at 51.0–57.0, 61.0,
+and 66.0–68.0. All eight saved @IsTest probes ran or returned a compile
+diagnostic at every added API. The class version was verified for each
+successful save and each test used the matching Tooling API. The URL
+assertion retains the native display wrapper with its instance URL
+redacted. Anonymous URL controls at APIs 58.0–61.0 establish that
+String.valueOf(URL.getOrgDomainUrl()) uses the delegate wrapper through
+60.0 and the external form from 61.0.

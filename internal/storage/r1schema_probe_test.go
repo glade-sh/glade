@@ -53,8 +53,8 @@ func TestIndustriesSchemaNativeFacts(t *testing.T) {
 	if err := scanner.Err(); err != nil {
 		t.Fatal(err)
 	}
-	if count != 36 {
-		t.Fatalf("captured rows = %d, want 36", count)
+	if count != 252 {
+		t.Fatalf("captured rows = %d, want 252", count)
 	}
 }
 

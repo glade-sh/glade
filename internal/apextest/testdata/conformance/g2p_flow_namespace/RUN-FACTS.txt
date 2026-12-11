@@ -1,0 +1,3 @@
+Captured on 2026-12-02 in one fresh Developer scratch org. Each row is a separate validation-only Metadata API deployment with NoTestRun. The first column gives the deployment API. Every Flow has component API 62.0. The source came from owned synthetic Flow fixtures.
+
+flow-active deploys the checked-in Flow. flow-draft changes its status to Draft. flow-control deploys the action from control-classes and changes actionName to GfAction. The portable controls remove flowTransactionModel and environments from the same source. flow-portable-control includes the local action and flow-portable-missing retains the absent namespace. The native failure list includes generated XML coordinates when returned.

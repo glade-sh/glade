@@ -9,3 +9,9 @@ route: saved classes at the case API version; anonymous wrappers call them
 scrub: ids, usernames, instance hosts, alias
 truncated debug logs: none
 saved API 9-19 compiler warnings: the deploy response is the observed artifact
+
+Observed 2026-12-06 UTC in a Developer scratch org. Metadata API deployed
+copies of the saved API 67 class with the constant and class name varied
+at 50.0–66.0. Tooling query verified stored versions, including the
+unchanged API 19.0 and 20.0 controls. Each of the three anonymous wrappers
+ran through the Apex SOAP endpoint at every added API.

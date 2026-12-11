@@ -14,3 +14,4 @@ lookup_18_omitted at 65.0: removed <apiVersion> from FlowT only; deployment, ano
 lookup_18_omitted at 68.0: removed <apiVersion> from all five Flows; deployment, anonymous execution and Apex test source API 68.0
 lookup_18 at 68.0: explicit Flow metadata, deployment, anonymous execution and Apex test source API 68.0
 Tooling API reported active Flow API 49.0 after the omitted-version deployment at 68.0, and 68.0 after the explicit-version deployment
+additional capture: APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0. Developer scratch org. Version-matched flow and apex metadata with the 15- and 18-character input cases through anonymous apex and synchronous @istest.

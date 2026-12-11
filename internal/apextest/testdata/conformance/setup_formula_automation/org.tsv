@@ -14,3 +14,78 @@ api	route	case	observation
 59.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
 62.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
 68.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+50.0	istest	flow_actor	false
+50.0	istest	workflow_actor	false
+50.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+50.0	deploy	rollup_constant_control	accepted
+50.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+51.0	istest	flow_actor	false
+51.0	istest	workflow_actor	false
+51.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+51.0	deploy	rollup_constant_control	accepted
+51.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+52.0	istest	flow_actor	false
+52.0	istest	workflow_actor	false
+52.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+52.0	deploy	rollup_constant_control	accepted
+52.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+53.0	istest	flow_actor	false
+53.0	istest	workflow_actor	false
+53.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+53.0	deploy	rollup_constant_control	accepted
+53.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+54.0	istest	flow_actor	false
+54.0	istest	workflow_actor	false
+54.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+54.0	deploy	rollup_constant_control	accepted
+54.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+55.0	istest	flow_actor	false
+55.0	istest	workflow_actor	false
+55.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+55.0	deploy	rollup_constant_control	accepted
+55.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+56.0	istest	flow_actor	false
+56.0	istest	workflow_actor	false
+56.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+56.0	deploy	rollup_constant_control	accepted
+56.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+57.0	istest	flow_actor	false
+57.0	istest	workflow_actor	false
+57.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+57.0	deploy	rollup_constant_control	accepted
+57.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+58.0	istest	flow_actor	false
+58.0	istest	workflow_actor	false
+58.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+58.0	deploy	rollup_constant_control	accepted
+58.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+60.0	istest	flow_actor	false
+60.0	istest	workflow_actor	false
+60.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+60.0	deploy	rollup_constant_control	accepted
+60.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+61.0	istest	flow_actor	false
+61.0	istest	workflow_actor	false
+61.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+61.0	deploy	rollup_constant_control	accepted
+61.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+63.0	istest	flow_actor	false
+63.0	istest	workflow_actor	false
+63.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+63.0	deploy	rollup_constant_control	accepted
+63.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+64.0	istest	flow_actor	false
+64.0	istest	workflow_actor	false
+64.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+64.0	deploy	rollup_constant_control	accepted
+64.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+65.0	istest	flow_actor	false
+65.0	istest	workflow_actor	false
+65.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+65.0	deploy	rollup_constant_control	accepted
+65.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.
+66.0	istest	flow_actor	false
+66.0	istest	workflow_actor	false
+66.0	deploy	rollup_setup_formula	rejected: The summarized field in not deterministic.
+66.0	deploy	rollup_constant_control	accepted
+66.0	deploy	rollup_setup_formula_update_existing_rollup	rejected: Unable to use this formula containing derived values because the field is included in the following roll-up summary field(s): Parent Probe.Total. To continue, remove references to derived values such as current date, current user, or user-role.

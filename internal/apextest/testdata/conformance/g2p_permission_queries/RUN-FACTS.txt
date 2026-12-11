@@ -1,0 +1,12 @@
+Fresh disposable Developer scratch org, 2026-12-02 UTC.
+Saved test classes were deployed at every source API from 50.0 to 68.0. Source API versions were verified against ApexClass.
+StandaloneQueries observations came from the Tooling ApexTestResult records. PermissionOrdering observations came from individual Tooling runTestsSynchronous saved-test results.
+At API 67.0 the asynchronous queue item for StandaloneQueries reached Failed and published four of its five method results. The synchronous single-method call for ordered returned HTTP 500. The Apex log recorded SOQL_EXECUTE_BEGIN without SOQL_EXECUTE_END or an exception message.
+At API 68.0 the asynchronous queue item for StandaloneQueries also reached Failed and published only its four other results. That run provided no method-level Apex return value or exception for either compound ordering query.
+The describe-map field is present and reports isSortable=false at both APIs. The standalone positive, negative, filtered and name-ordered controls in org.tsv produced Apex outcomes.
+
+A second fresh Developer scratch org was used on 2026-12-02 UTC for the ordering capture. Its owning Dev Hub verified deletion after the run.
+The Metadata API saved the versioned synthetic classes. Tooling ApexClass confirmed the source API of each class from 50.0 through 68.0. Separate check-only Metadata API deployments ran the saved methods with RunSpecifiedTests.
+The original five-method suite reported 89 method outcomes, all identical to existing rows. Its batch-level UNKNOWN_EXCEPTION identified StandaloneQueries67.ordered. The validation stopped before running the API 68 class. This job diagnostic is recorded separately from per-method Apex outcomes.
+The independent StandalonePermissionOrder suite inserted one standalone PermissionSet, filtered by its bound Name, and ordered by exactly one field. The Name ordering control, permission ordering probe, unknown-field rejection and permission projection each returned a method-level result at all 19 versions. The probe source is StandalonePermissionOrder.cls. Only the version suffix on each saved class name differs.
+The 76 independent outcomes occupy org.tsv:114 through org.tsv:189. At APIs 67.0 and 68.0 the flag projects as false and ordering by it raises System.UnexpectedException. See org.tsv:182 and org.tsv:186.

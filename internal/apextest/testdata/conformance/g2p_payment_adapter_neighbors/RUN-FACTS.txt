@@ -1,0 +1,125 @@
+capture: REQ-PAYX
+started: 2026-12-02T11:59:03Z
+finished: 2026-12-02T12:20:09Z
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0
+routes: anonymous istest 
+cases: 20
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: b719c78337530f24
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 77 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: mixed; phase apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0; case runs in phase mode: 17; deferred from rename: 17
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: 0=63, n/a=77
+
+capture: REQ-PAYX
+started: 2026-12-02T12:02:23Z
+finished: 2026-12-02T12:20:27Z
+apis: 57.0 58.0 59.0 60.0 61.0 62.0
+routes: anonymous istest 
+cases: 20
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: b719c78337530f24
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 66 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: mixed; phase apis: 57.0 58.0 59.0 60.0 61.0 62.0; case runs in phase mode: 6; deferred from rename: 6
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: 0=54, n/a=66
+
+capture: REQ-PAYX
+started: 2026-12-02T11:59:23Z
+finished: 2026-12-02T12:19:08Z
+apis: 63.0 64.0 65.0 66.0 67.0 68.0
+routes: anonymous istest 
+cases: 20
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: b719c78337530f24
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 66 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: mixed; phase apis: 63.0 64.0 65.0 66.0 67.0 68.0; case runs in phase mode: 6; deferred from rename: 6
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: 0=54, n/a=66
+
+capture: REQ-REJ
+started: 2026-12-02T11:26:53Z
+finished: 2026-12-02T11:46:38Z
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: istest 
+cases: 2
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: db8055c307ed480b
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 38 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: phase; phase apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0; case runs in phase mode: 38; deferred from rename: 38
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: n/a=38
+
+
+capture: REQ-P2
+started: 2026-12-02T12:26:49Z
+finished: 2026-12-02T12:32:31Z
+apis: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0
+routes: anonymous istest 
+cases: 6
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 5b6744fd6b6afd98
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 27 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: 0=27, n/a=27
+
+capture: REQ-P2
+started: 2026-12-02T12:27:09Z
+finished: 2026-12-02T12:32:59Z
+apis: 59.0 60.0 61.0 62.0 63.0 64.0 65.0 66.0 67.0 68.0
+routes: anonymous istest 
+cases: 6
+sf: @salesforce/cli/2.159.7
+hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
+cases.tsv sha256: 5b6744fd6b6afd98
+mode: live
+script: capture-v7 (rename mode: every class ran as a per-version copy, 30 copies; phase mode: the original classes and triggers deployed per API; class_api = ApexClass.ApiVersion and trigger_api = ApexTrigger.ApiVersion as reported by the org)
+run mode: rename; phase apis: ; case runs in phase mode: 0; deferred from rename: 0
+residue: no object to check (the request deploys no custom object and lists none in cleanup-objects.txt): records an anonymous case creates are NOT detected
+residue: updates and deletes of pre-existing records are not covered (no restore-records.txt)
+residue: not covered in any case: records written by async jobs after the run, platform events, outbound mail or callouts, org settings, custom metadata, objects not listed, and (without restore-records.txt) any change to a pre-existing record
+residue: every check queries ALL ROWS (records in the recycle bin count); after a cleanup the bin is emptied for the deleted ids and verified by a second emptyRecycleBin (the org keeps showing an emptied record to ALL ROWS as IsDeleted); a bin that cannot be emptied taints the row (tainted:recycle-bin). Cleaned records stay visible to ALL ROWS: a case that uses ALL ROWS needs its own org per API
+residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
+residue rows: 0=30, n/a=30
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-03T05:07:32Z, 2026-12-03T05:08:08Z, 2026-12-03T05:08:21Z, 2026-12-03T05:08:43Z, 2026-12-03T05:08:56Z, 2026-12-03T05:09:12Z, 2026-12-03T05:09:24Z, 2026-12-03T05:09:26Z, 2026-12-03T05:09:28Z, 2026-12-03T05:09:31Z, 2026-12-03T05:09:34Z, 2026-12-03T05:09:37Z, 2026-12-03T05:09:40Z, 2026-12-03T05:09:45Z, 2026-12-03T05:09:49Z, 2026-12-03T05:09:53Z, 2026-12-03T05:09:57Z, 2026-12-03T05:10:03Z, 2026-12-03T05:10:08Z
+Observed outcomes: org.tsv
+
+RETRY_STATE_A uses Tooling executeAnonymous in a fresh Developer scratch org.
+After both setters, the assertion records the category name and the full response
+text. See org.tsv:420-438 for APIs 50.0–68.0. The earlier SETTERS_A and
+SETTERS_T assertions render the response before setting the category.

@@ -27,6 +27,7 @@ type typeMembers struct {
 	dependency                        bool
 	receiverDependencySource          bool
 	receiverDependencyPeers           []string
+	dataWeaveScriptResource           bool
 	platform                          bool
 	sobject                           bool
 	platformEvent                     bool
@@ -48,6 +49,9 @@ type typeMembers struct {
 	syntheticChildRelationshipAliases map[string]struct{}
 	syntheticStandardSObject          bool
 	standardSObjectFieldsLoaded       bool
+	// withheldFields are platform fields the running user cannot see
+	// (schema.Object.WithheldFields), by normalized name.
+	withheldFields map[string]bool
 }
 
 type semaTypeMemberModel struct {
@@ -165,6 +169,7 @@ type semaTypeMemberView struct {
 	cursorCountReceiver       bool
 	savedPaginationBody       paginationScope
 	savedPaginationReferences bool
+	savedBodyBeforeAPI61      bool
 	namedApexReferenceObjects bool
 	namedApexReferenceMembers map[string]typeMembers
 	hydrationEpoch            *uint64
@@ -1581,6 +1586,7 @@ func semaTypeMembersFromSymbol(typ typesys.TypeSymbol) typeMembers {
 		namespace:                 typ.Namespace,
 		dependency:                typ.Dependency,
 		receiverDependencySource:  typ.HasSourceSnapshot() && typ.SourceRoot != "" && !typ.Artifact,
+		dataWeaveScriptResource:   typ.IsDataWeaveScriptResource(),
 		nestingDepth:              typ.NestingDepth,
 		testVisible:               hasAnnotation(typ.Annotations, "TestVisible"),
 		isTest:                    typ.IsTest || hasAnnotation(typ.Annotations, "IsTest"),
@@ -1653,6 +1659,7 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 			namespace:                 typ.Namespace,
 			dependency:                typ.Dependency,
 			receiverDependencySource:  typ.HasSourceSnapshot() && typ.SourceRoot != "" && !typ.Artifact,
+			dataWeaveScriptResource:   typ.IsDataWeaveScriptResource(),
 			nestingDepth:              typ.NestingDepth,
 			testVisible:               hasAnnotation(typ.Annotations, "TestVisible"),
 			isTest:                    typ.IsTest || hasAnnotation(typ.Annotations, "IsTest"),
@@ -1805,6 +1812,13 @@ func buildTypeMemberLayerWithSources(index typesys.Index, sources *semaSources, 
 			objectMembers.fields = make(map[string]typesys.MemberSymbol)
 		}
 		semaAddSObjectProviderMembers(&objectMembers, newSemaSObjectFieldProvider(projectNamespace, object), projectNamespace, index.Objects)
+		for _, withheld := range object.WithheldFields {
+			if objectMembers.withheldFields == nil {
+				objectMembers.withheldFields = make(map[string]bool, len(object.WithheldFields))
+			}
+			objectMembers.withheldFields[normalizeName(withheld)] = true
+			delete(objectMembers.fields, normalizeName(withheld))
+		}
 		if object.CustomSettingsType == "" && strings.HasSuffix(strings.ToLower(object.Name), "__c") {
 			storage.VisitPlatformChildRelationships(storage.ObjectDefinition{APIName: object.Name}, func(child string, relationship storage.Relationship) {
 				if strings.EqualFold(relationship.ChildRelationship, "Shares") {
@@ -2485,6 +2499,10 @@ func semaEnsureStandardSObjectTypeMembers(model *semaTypeMemberView, key string,
 	hydrated.syntheticChildRelationshipAliases = members.syntheticChildRelationshipAliases
 	for fieldKey, field := range members.fields {
 		hydrated.fields[fieldKey] = field
+	}
+	hydrated.withheldFields = members.withheldFields
+	for fieldKey := range members.withheldFields {
+		delete(hydrated.fields, fieldKey)
 	}
 	for methodKey, methods := range members.methods {
 		hydrated.methods[methodKey] = append(hydrated.methods[methodKey], methods...)
@@ -3378,6 +3396,16 @@ func resolveNestedTypeName(model *semaTypeMemberView, owner, typeName string) st
 		}
 	}
 	if strings.Contains(typeName, ".") {
+		// Inside a DataWeave resource's namespace the generated class can be
+		// named through DataWeaveScriptResource without its package prefix.
+		if root, _, _ := strings.Cut(typeName, "."); strings.EqualFold(root, "DataWeaveScriptResource") {
+			if namespace := semaOwnerTypeNamespace(model, owner); namespace != "" {
+				candidate := namespace + "." + typeName
+				if members, known := model.lookupName(candidate); known && members.dataWeaveScriptResource {
+					return candidate
+				}
+			}
+		}
 		// A qualified dependency/member type is already canonical when the model
 		// contains that exact key. Resolve it before trying to qualify it relative
 		// to the owner; otherwise a second member-model pass turns

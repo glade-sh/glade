@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Call_Offset_Action</name>
+        <label>Call Offset Action</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>FlowOffsetAction</actionName>
+        <actionType>apex</actionType>
+        <nameSegment>FlowOffsetAction</nameSegment>
+        <offset>0</offset>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+    <apiVersion>63.0</apiVersion>
+    <label>OffsetFlow</label>
+    <processType>AutoLaunchedFlow</processType>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Call_Offset_Action</targetReference>
+        </connector>
+    </start>
+    <status>Active</status>
+</Flow>

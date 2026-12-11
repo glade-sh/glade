@@ -1,0 +1,14 @@
+Captured 2026-12-06 in the shared plain Developer scratch org for this batch.
+Source APIs: 50.0–61.0, 63.0–66.0, 68.0. API 62.0 was replayed as a control.
+The retained parent email service definitions and probes were used. Saved probes
+were pinned to each source API. Anonymous Apex ran at the requested source API.
+Both addresses were configured for the administrator, then for the synthetic
+Standard User, then reverted to the administrator. Each phase included three
+repetitions of the anonymous sharing wrappers and the administrator and
+Standard User test routes. Fingerprints were compared privately and the identity
+rows retain only per-address equality booleans.
+The first observed profile name and license varied between repetitions in the following groups. All observations are retained.
+configured_standard 51.0 isTest with administrator.
+configured_standard 51.0 isTest without administrator.
+configured_standard 51.0 isTest with standard.
+configured_standard 51.0 isTest without standard.

@@ -46,9 +46,10 @@ Speed never wins over alignment.
   before them.
 - **Copying Salesforce code.** Behavior comes from public documentation and
   authorized black-box comparison. See [CLEAN_ROOM.md](docs/CLEAN_ROOM.md).
-- **Excluded Salesforce platforms.** DataWeave and Slack stay unsupported,
-  and ConnectApi hosted services stay unimplemented. See
-  [Known gaps](docs/KNOWN_GAPS.md#platformexclusions-excluded-platforms).
+- **Hosted platform services.** Slack and hosted ConnectApi services are
+  outside the local runtime scope. The release policy describes the local
+  DataWeave and Account record-feed pilots.
+  [Release policy](docs/RELEASE_POLICY.md#salesforce-api-versions)
 
 ## Suggesting changes
 

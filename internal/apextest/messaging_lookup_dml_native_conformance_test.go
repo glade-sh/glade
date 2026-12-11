@@ -1,31 +1,27 @@
 package apextest
 
 import (
-	"encoding/csv"
 	"encoding/json"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 )
 
 func TestMessagingLookupDMLNativeConformance(t *testing.T) {
-	fixture := "testdata/conformance/nulls_order_standard_lookups_followup"
-	file, err := os.Open(filepath.Join(fixture, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer file.Close()
-	reader := csv.NewReader(file)
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil {
-		t.Fatal(err)
-	}
+	rows := followupLookupRows(t)
 
 	cases := map[string]string{"MessagingEndUser": "AccountId", "MessagingSession": "TargetUserId"}
 	observed := make(map[string]string)
+	versions := make(map[string]bool)
+	for version := 50; version <= 68; version++ {
+		versions[strconv.Itoa(version)+".0"] = true
+	}
 	for _, row := range rows[1:] {
+		versions[row[0]] = true
 		if cases[row[1]] != row[2] {
 			continue
 		}
@@ -33,22 +29,22 @@ func TestMessagingLookupDMLNativeConformance(t *testing.T) {
 		if err := json.Unmarshal([]byte(row[3]), &observation); err != nil {
 			t.Fatal(err)
 		}
-		observed[row[0]+"/"+row[1]] = observation.Skip
+		key := row[0] + "/" + row[1]
+		if prior, exists := observed[key]; exists && prior != observation.Skip {
+			t.Fatalf("%s: conflicting native observations %q and %q", key, prior, observation.Skip)
+		}
+		observed[key] = observation.Skip
 	}
 
-	for _, api := range []string{"62", "67"} {
-		t.Run(api, func(t *testing.T) {
-			root := t.TempDir()
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`.0"}`)
-			const classes = "force-app/main/default/classes"
-			core := "NullCore" + api
-			for _, suffix := range []string{".cls", ".cls-meta.xml"} {
-				body, err := os.ReadFile(filepath.Join(fixture, "project", classes, core+suffix))
-				if err != nil {
-					t.Fatal(err)
-				}
-				writeFile(t, filepath.Join(root, classes, core+suffix), string(body))
-			}
+	const classes = "force-app/main/default/classes"
+	coreSource, err := os.ReadFile(filepath.Join(followupLookupFixture, "project", classes, "NullCore62.cls"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, api := range slices.Sorted(maps.Keys(versions)) {
+		version := strings.TrimSuffix(api, ".0")
+		t.Run(version, func(t *testing.T) {
+			core := "NullCore" + version
 			const probe = "MessagingLookupProbe"
 			var source strings.Builder
 			source.WriteString("@IsTest private class " + probe + " {\n")
@@ -56,9 +52,11 @@ func TestMessagingLookupDMLNativeConformance(t *testing.T) {
 				source.WriteString("@IsTest static void " + object + "() { System.assert(false, 'CAPTURE|'+" + core + ".probeObject('" + object + "', new List<String>{'" + cases[object] + "'})); }\n")
 			}
 			source.WriteString("}\n")
-			writeFile(t, filepath.Join(root, classes, probe+".cls"), source.String())
-			writeFile(t, filepath.Join(root, classes, probe+".cls-meta.xml"), `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`.0</apiVersion><status>Active</status></ApexClass>`)
-			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{probe}, NoDiskCache: true, Parallelism: 1})
+			index := nativeBoundaryIndex(t, api, map[string]string{
+				core:  strings.ReplaceAll(string(coreSource), "NullCore62", core),
+				probe: source.String(),
+			}, nil)
+			run := Run(index, Options{SelectedClasses: []string{probe}, NoDiskCache: true, Parallelism: 1})
 			checked := 0
 			for _, suite := range run.Suites {
 				for _, result := range suite.Cases {
@@ -73,7 +71,7 @@ func TestMessagingLookupDMLNativeConformance(t *testing.T) {
 						continue
 					}
 					got := report[cases[result.MethodName]].Skip
-					want := observed[api+".0/"+result.MethodName]
+					want := observed[api+"/"+result.MethodName]
 					if want == "" || got != want {
 						t.Errorf("%s: got %q, want %q", result.MethodName, got, want)
 					}

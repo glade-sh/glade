@@ -55,3 +55,479 @@ api	shape	compiled	message
 67.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
 67.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
 67.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+50.0	schema_address_type	true	-
+50.0	page_reference_method	true	-
+50.0	component_nested_type	true	-
+50.0	rollup_enum_nested_receiver	true	-
+50.0	cache_org_exception_type	true	-
+50.0	schema_sobject_fieldset_path	true	-
+50.0	schema_sobject_contact_fields_path	true	-
+50.0	custom_settings_field_token_path	true	-
+50.0	metadata_deploy_status	true	-
+50.0	system_logging_level	true	-
+50.0	auth_jwt_validation_exception	true	-
+50.0	cache_session_exception	true	-
+50.0	boolean_class_literal	true	-
+50.0	schema_class_literal	true	-
+50.0	account_field_token	true	-
+50.0	schema_account_sobject_type	true	-
+50.0	schema_account_fieldsets_getmap	true	-
+50.0	custom_fieldsets_getmap	true	-
+50.0	static_instance_property	true	-
+50.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+50.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+50.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+50.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+50.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+50.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+50.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+50.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+50.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+51.0	schema_address_type	true	-
+51.0	page_reference_method	true	-
+51.0	component_nested_type	true	-
+51.0	rollup_enum_nested_receiver	true	-
+51.0	cache_org_exception_type	true	-
+51.0	schema_sobject_fieldset_path	true	-
+51.0	schema_sobject_contact_fields_path	true	-
+51.0	custom_settings_field_token_path	true	-
+51.0	metadata_deploy_status	true	-
+51.0	system_logging_level	true	-
+51.0	auth_jwt_validation_exception	true	-
+51.0	cache_session_exception	true	-
+51.0	boolean_class_literal	true	-
+51.0	schema_class_literal	true	-
+51.0	account_field_token	true	-
+51.0	schema_account_sobject_type	true	-
+51.0	schema_account_fieldsets_getmap	true	-
+51.0	custom_fieldsets_getmap	true	-
+51.0	static_instance_property	true	-
+51.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+51.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+51.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+51.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+51.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+51.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+51.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+51.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+51.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+52.0	schema_address_type	true	-
+52.0	page_reference_method	true	-
+52.0	component_nested_type	true	-
+52.0	rollup_enum_nested_receiver	true	-
+52.0	cache_org_exception_type	true	-
+52.0	schema_sobject_fieldset_path	true	-
+52.0	schema_sobject_contact_fields_path	true	-
+52.0	custom_settings_field_token_path	true	-
+52.0	metadata_deploy_status	true	-
+52.0	system_logging_level	true	-
+52.0	auth_jwt_validation_exception	true	-
+52.0	cache_session_exception	true	-
+52.0	boolean_class_literal	true	-
+52.0	schema_class_literal	true	-
+52.0	account_field_token	true	-
+52.0	schema_account_sobject_type	true	-
+52.0	schema_account_fieldsets_getmap	true	-
+52.0	custom_fieldsets_getmap	true	-
+52.0	static_instance_property	true	-
+52.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+52.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+52.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+52.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+52.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+52.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+52.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+52.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+52.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+53.0	schema_address_type	true	-
+53.0	page_reference_method	true	-
+53.0	component_nested_type	true	-
+53.0	rollup_enum_nested_receiver	true	-
+53.0	cache_org_exception_type	true	-
+53.0	schema_sobject_fieldset_path	true	-
+53.0	schema_sobject_contact_fields_path	true	-
+53.0	custom_settings_field_token_path	true	-
+53.0	metadata_deploy_status	true	-
+53.0	system_logging_level	true	-
+53.0	auth_jwt_validation_exception	true	-
+53.0	cache_session_exception	true	-
+53.0	boolean_class_literal	true	-
+53.0	schema_class_literal	true	-
+53.0	account_field_token	true	-
+53.0	schema_account_sobject_type	true	-
+53.0	schema_account_fieldsets_getmap	true	-
+53.0	custom_fieldsets_getmap	true	-
+53.0	static_instance_property	true	-
+53.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+53.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+53.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+53.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+53.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+53.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+53.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+53.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+53.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+54.0	schema_address_type	true	-
+54.0	page_reference_method	true	-
+54.0	component_nested_type	true	-
+54.0	rollup_enum_nested_receiver	true	-
+54.0	cache_org_exception_type	true	-
+54.0	schema_sobject_fieldset_path	true	-
+54.0	schema_sobject_contact_fields_path	true	-
+54.0	custom_settings_field_token_path	true	-
+54.0	metadata_deploy_status	true	-
+54.0	system_logging_level	true	-
+54.0	auth_jwt_validation_exception	true	-
+54.0	cache_session_exception	true	-
+54.0	boolean_class_literal	true	-
+54.0	schema_class_literal	true	-
+54.0	account_field_token	true	-
+54.0	schema_account_sobject_type	true	-
+54.0	schema_account_fieldsets_getmap	true	-
+54.0	custom_fieldsets_getmap	true	-
+54.0	static_instance_property	true	-
+54.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+54.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+54.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+54.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+54.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+54.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+54.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+54.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+54.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+55.0	schema_address_type	true	-
+55.0	page_reference_method	true	-
+55.0	component_nested_type	true	-
+55.0	rollup_enum_nested_receiver	true	-
+55.0	cache_org_exception_type	true	-
+55.0	schema_sobject_fieldset_path	true	-
+55.0	schema_sobject_contact_fields_path	true	-
+55.0	custom_settings_field_token_path	true	-
+55.0	metadata_deploy_status	true	-
+55.0	system_logging_level	true	-
+55.0	auth_jwt_validation_exception	true	-
+55.0	cache_session_exception	true	-
+55.0	boolean_class_literal	true	-
+55.0	schema_class_literal	true	-
+55.0	account_field_token	true	-
+55.0	schema_account_sobject_type	true	-
+55.0	schema_account_fieldsets_getmap	true	-
+55.0	custom_fieldsets_getmap	true	-
+55.0	static_instance_property	true	-
+55.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+55.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+55.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+55.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+55.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+55.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+55.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+55.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+55.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+56.0	schema_address_type	true	-
+56.0	page_reference_method	true	-
+56.0	component_nested_type	true	-
+56.0	rollup_enum_nested_receiver	true	-
+56.0	cache_org_exception_type	true	-
+56.0	schema_sobject_fieldset_path	true	-
+56.0	schema_sobject_contact_fields_path	true	-
+56.0	custom_settings_field_token_path	true	-
+56.0	metadata_deploy_status	true	-
+56.0	system_logging_level	true	-
+56.0	auth_jwt_validation_exception	true	-
+56.0	cache_session_exception	true	-
+56.0	boolean_class_literal	true	-
+56.0	schema_class_literal	true	-
+56.0	account_field_token	true	-
+56.0	schema_account_sobject_type	true	-
+56.0	schema_account_fieldsets_getmap	true	-
+56.0	custom_fieldsets_getmap	true	-
+56.0	static_instance_property	true	-
+56.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+56.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+56.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+56.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+56.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+56.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+56.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+56.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+56.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+57.0	schema_address_type	true	-
+57.0	page_reference_method	true	-
+57.0	component_nested_type	true	-
+57.0	rollup_enum_nested_receiver	true	-
+57.0	cache_org_exception_type	true	-
+57.0	schema_sobject_fieldset_path	true	-
+57.0	schema_sobject_contact_fields_path	true	-
+57.0	custom_settings_field_token_path	true	-
+57.0	metadata_deploy_status	true	-
+57.0	system_logging_level	true	-
+57.0	auth_jwt_validation_exception	true	-
+57.0	cache_session_exception	true	-
+57.0	boolean_class_literal	true	-
+57.0	schema_class_literal	true	-
+57.0	account_field_token	true	-
+57.0	schema_account_sobject_type	true	-
+57.0	schema_account_fieldsets_getmap	true	-
+57.0	custom_fieldsets_getmap	true	-
+57.0	static_instance_property	true	-
+57.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+57.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+57.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+57.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+57.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+57.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+57.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+57.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+57.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+58.0	schema_address_type	true	-
+58.0	page_reference_method	true	-
+58.0	component_nested_type	true	-
+58.0	rollup_enum_nested_receiver	true	-
+58.0	cache_org_exception_type	true	-
+58.0	schema_sobject_fieldset_path	true	-
+58.0	schema_sobject_contact_fields_path	true	-
+58.0	custom_settings_field_token_path	true	-
+58.0	metadata_deploy_status	true	-
+58.0	system_logging_level	true	-
+58.0	auth_jwt_validation_exception	true	-
+58.0	cache_session_exception	true	-
+58.0	boolean_class_literal	true	-
+58.0	schema_class_literal	true	-
+58.0	account_field_token	true	-
+58.0	schema_account_sobject_type	true	-
+58.0	schema_account_fieldsets_getmap	true	-
+58.0	custom_fieldsets_getmap	true	-
+58.0	static_instance_property	true	-
+58.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+58.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+58.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+58.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+58.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+58.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+58.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+58.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+58.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+59.0	schema_address_type	true	-
+59.0	page_reference_method	true	-
+59.0	component_nested_type	true	-
+59.0	rollup_enum_nested_receiver	true	-
+59.0	cache_org_exception_type	true	-
+59.0	schema_sobject_fieldset_path	true	-
+59.0	schema_sobject_contact_fields_path	true	-
+59.0	custom_settings_field_token_path	true	-
+59.0	metadata_deploy_status	true	-
+59.0	system_logging_level	true	-
+59.0	auth_jwt_validation_exception	true	-
+59.0	cache_session_exception	true	-
+59.0	boolean_class_literal	true	-
+59.0	schema_class_literal	true	-
+59.0	account_field_token	true	-
+59.0	schema_account_sobject_type	true	-
+59.0	schema_account_fieldsets_getmap	true	-
+59.0	custom_fieldsets_getmap	true	-
+59.0	static_instance_property	true	-
+59.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+59.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+59.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+59.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+59.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+59.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+59.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+59.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+59.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+60.0	schema_address_type	true	-
+60.0	page_reference_method	true	-
+60.0	component_nested_type	true	-
+60.0	rollup_enum_nested_receiver	true	-
+60.0	cache_org_exception_type	true	-
+60.0	schema_sobject_fieldset_path	true	-
+60.0	schema_sobject_contact_fields_path	true	-
+60.0	custom_settings_field_token_path	true	-
+60.0	metadata_deploy_status	true	-
+60.0	system_logging_level	true	-
+60.0	auth_jwt_validation_exception	true	-
+60.0	cache_session_exception	true	-
+60.0	boolean_class_literal	true	-
+60.0	schema_class_literal	true	-
+60.0	account_field_token	true	-
+60.0	schema_account_sobject_type	true	-
+60.0	schema_account_fieldsets_getmap	true	-
+60.0	custom_fieldsets_getmap	true	-
+60.0	static_instance_property	true	-
+60.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+60.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+60.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+60.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+60.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+60.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+60.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+60.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+60.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+61.0	schema_address_type	true	-
+61.0	page_reference_method	true	-
+61.0	component_nested_type	true	-
+61.0	rollup_enum_nested_receiver	true	-
+61.0	cache_org_exception_type	true	-
+61.0	schema_sobject_fieldset_path	true	-
+61.0	schema_sobject_contact_fields_path	true	-
+61.0	custom_settings_field_token_path	true	-
+61.0	metadata_deploy_status	true	-
+61.0	system_logging_level	true	-
+61.0	auth_jwt_validation_exception	true	-
+61.0	cache_session_exception	true	-
+61.0	boolean_class_literal	true	-
+61.0	schema_class_literal	true	-
+61.0	account_field_token	true	-
+61.0	schema_account_sobject_type	true	-
+61.0	schema_account_fieldsets_getmap	true	-
+61.0	custom_fieldsets_getmap	true	-
+61.0	static_instance_property	true	-
+61.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+61.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+61.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+61.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+61.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+61.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+61.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+61.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+61.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+63.0	schema_address_type	true	-
+63.0	page_reference_method	true	-
+63.0	component_nested_type	true	-
+63.0	rollup_enum_nested_receiver	true	-
+63.0	cache_org_exception_type	true	-
+63.0	schema_sobject_fieldset_path	true	-
+63.0	schema_sobject_contact_fields_path	true	-
+63.0	custom_settings_field_token_path	true	-
+63.0	metadata_deploy_status	true	-
+63.0	system_logging_level	true	-
+63.0	auth_jwt_validation_exception	true	-
+63.0	cache_session_exception	true	-
+63.0	boolean_class_literal	true	-
+63.0	schema_class_literal	true	-
+63.0	account_field_token	true	-
+63.0	schema_account_sobject_type	true	-
+63.0	schema_account_fieldsets_getmap	true	-
+63.0	custom_fieldsets_getmap	true	-
+63.0	static_instance_property	true	-
+63.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+63.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+63.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+63.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+63.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+63.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+63.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+63.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+63.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+64.0	schema_address_type	true	-
+64.0	page_reference_method	true	-
+64.0	component_nested_type	true	-
+64.0	rollup_enum_nested_receiver	true	-
+64.0	cache_org_exception_type	true	-
+64.0	schema_sobject_fieldset_path	true	-
+64.0	schema_sobject_contact_fields_path	true	-
+64.0	custom_settings_field_token_path	true	-
+64.0	metadata_deploy_status	true	-
+64.0	system_logging_level	true	-
+64.0	auth_jwt_validation_exception	true	-
+64.0	cache_session_exception	true	-
+64.0	boolean_class_literal	true	-
+64.0	schema_class_literal	true	-
+64.0	account_field_token	true	-
+64.0	schema_account_sobject_type	true	-
+64.0	schema_account_fieldsets_getmap	true	-
+64.0	custom_fieldsets_getmap	true	-
+64.0	static_instance_property	true	-
+64.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+64.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+64.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+64.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+64.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+64.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+64.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+64.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+64.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+65.0	schema_address_type	true	-
+65.0	page_reference_method	true	-
+65.0	component_nested_type	true	-
+65.0	rollup_enum_nested_receiver	true	-
+65.0	cache_org_exception_type	true	-
+65.0	schema_sobject_fieldset_path	true	-
+65.0	schema_sobject_contact_fields_path	true	-
+65.0	custom_settings_field_token_path	true	-
+65.0	metadata_deploy_status	true	-
+65.0	system_logging_level	true	-
+65.0	auth_jwt_validation_exception	true	-
+65.0	cache_session_exception	true	-
+65.0	boolean_class_literal	true	-
+65.0	schema_class_literal	true	-
+65.0	account_field_token	true	-
+65.0	schema_account_sobject_type	true	-
+65.0	schema_account_fieldsets_getmap	true	-
+65.0	custom_fieldsets_getmap	true	-
+65.0	static_instance_property	true	-
+65.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+65.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+65.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+65.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+65.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+65.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+65.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+65.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+65.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+66.0	schema_address_type	true	-
+66.0	page_reference_method	true	-
+66.0	component_nested_type	true	-
+66.0	rollup_enum_nested_receiver	true	-
+66.0	cache_org_exception_type	true	-
+66.0	schema_sobject_fieldset_path	true	-
+66.0	schema_sobject_contact_fields_path	true	-
+66.0	custom_settings_field_token_path	true	-
+66.0	metadata_deploy_status	true	-
+66.0	system_logging_level	true	-
+66.0	auth_jwt_validation_exception	true	-
+66.0	cache_session_exception	true	-
+66.0	boolean_class_literal	true	-
+66.0	schema_class_literal	true	-
+66.0	account_field_token	true	-
+66.0	schema_account_sobject_type	true	-
+66.0	schema_account_fieldsets_getmap	true	-
+66.0	custom_fieldsets_getmap	true	-
+66.0	static_instance_property	true	-
+66.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+66.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+66.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+66.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+66.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+66.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+66.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+66.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+66.0	namespaced_label_receiver_reject	false	External string does not exist: Hello
+68.0	schema_address_type	true	-
+68.0	page_reference_method	true	-
+68.0	component_nested_type	true	-
+68.0	rollup_enum_nested_receiver	true	-
+68.0	cache_org_exception_type	true	-
+68.0	schema_sobject_fieldset_path	true	-
+68.0	schema_sobject_contact_fields_path	true	-
+68.0	custom_settings_field_token_path	true	-
+68.0	metadata_deploy_status	true	-
+68.0	system_logging_level	true	-
+68.0	auth_jwt_validation_exception	true	-
+68.0	cache_session_exception	true	-
+68.0	boolean_class_literal	true	-
+68.0	schema_class_literal	true	-
+68.0	account_field_token	true	-
+68.0	schema_account_sobject_type	true	-
+68.0	schema_account_fieldsets_getmap	true	-
+68.0	custom_fieldsets_getmap	true	-
+68.0	static_instance_property	true	-
+68.0	dependency_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Dep.Known.Bogus
+68.0	system_database_bogus_member	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: System.Database.Bogus
+68.0	schema_missing_object_fields	false	Compilation failed at Line 1 column 14 with the error: |  | Variable does not exist: Schema.SObjectType.Missing__c.fields
+68.0	schema_unknown_object_fields_getmap	false	Compilation failed at Line 1 column 37 with the error: |  | Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+68.0	account_sobject_fields_getmap_reject	false	Method does not exist or incorrect signature: void getMap() from the type Schema.SObjectField
+68.0	account_sobject_fields_get	false	Method does not exist or incorrect signature: void get(String) from the type Schema.SObjectField
+68.0	account_fieldsets_getmap_reject	false	Variable does not exist: Account.SObjectType.fieldSets
+68.0	account_named_fieldset_reject	false	Variable does not exist: Account.SObjectType.FieldSets.AccountSummary
+68.0	namespaced_label_receiver_reject	false	External string does not exist: Hello

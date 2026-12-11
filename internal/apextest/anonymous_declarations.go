@@ -96,6 +96,11 @@ func prepareAnonymousSource(source string, projectIndex typesys.Index, apiVersio
 		}
 		names[key] = true
 	}
+	if tooling {
+		if problem := anonymousInheritanceProblem(source, declarations, names, projectIndex); problem != nil {
+			return prepared, problem
+		}
+	}
 
 	tempRoot, err := os.MkdirTemp("", "glade-anonymous-runtime-")
 	if err != nil {
@@ -146,13 +151,13 @@ func prepareAnonymousSource(source string, projectIndex typesys.Index, apiVersio
 		paths = append(paths, path)
 	}
 
-	index := typesys.Build(project.Project{
+	index, artifacts := typesys.BuildWithArtifacts(project.Project{
 		Root:             tempRoot,
 		Namespace:        projectIndex.Project.Namespace,
 		SourceAPIVersion: apiVersion,
 		ApexFiles:        paths,
 	}, gladeschema.Schema{})
-	index = sema.WithAnonymousDeclarationContext(index)
+	index = sema.WithAnonymousDeclarationContext(index.WithBuildSources(artifacts))
 	if index.HasErrors() {
 		for _, item := range sema.AnalyzeAnonymousDeclarations(index).Diagnostics {
 			if item.Severity != diagnostic.Error {
@@ -295,6 +300,18 @@ func MergeAnonymousIndex(base, transient typesys.Index) typesys.Index {
 	if merged.Project.Root == "" {
 		merged.Project = transient.Project
 	}
+	if captured := base.CapturedSource(); captured != nil {
+		if readTransient := transient.CapturedSource(); readTransient != nil {
+			merged = merged.WithCapturedSource(func(file string) (string, bool) {
+				if source, ok := readTransient(file); ok {
+					return source, true
+				}
+				return captured(file)
+			})
+		}
+	} else if len(base.Types) == 0 && len(base.Triggers) == 0 {
+		merged = merged.WithCapturedSource(transient.CapturedSource())
+	}
 	return merged
 }
 
@@ -332,8 +349,11 @@ func anonymousTypeDeclarations(parsed apexast.File, sourceLength int, tooling bo
 		slices.Sort(malformedOffsets)
 	}
 
-	var declarations []apexast.Declaration
-	for _, declaration := range parsed.Declarations {
+	// Keep indices until validation succeeds so a rejected request does not
+	// copy the preceding declarations or grow a large slice of them.
+	var declarationIndices []int
+	for i := range parsed.Declarations {
+		declaration := &parsed.Declarations[i]
 		switch declaration.Kind {
 		case apexast.DeclarationClass, apexast.DeclarationInterface, apexast.DeclarationEnum:
 		default:
@@ -349,12 +369,19 @@ func anonymousTypeDeclarations(parsed apexast.File, sourceLength int, tooling bo
 				Problem:  fmt.Sprintf("Unexpected token '%s'.", declaration.Kind),
 			}
 		}
-		declarations = append(declarations, declaration)
+		declarationIndices = append(declarationIndices, i)
+	}
+	if len(declarationIndices) == 0 {
+		return nil, nil
+	}
+	declarations := make([]apexast.Declaration, len(declarationIndices))
+	for i, index := range declarationIndices {
+		declarations[i] = parsed.Declarations[index]
 	}
 	return declarations, nil
 }
 
-func malformedAnonymousType(declaration apexast.Declaration, malformedOffsets []int) bool {
+func malformedAnonymousType(declaration *apexast.Declaration, malformedOffsets []int) bool {
 	i, _ := slices.BinarySearch(malformedOffsets, declaration.Range.Start.Offset)
 	if i < len(malformedOffsets) && malformedOffsets[i] <= declaration.Range.End.Offset {
 		return true
@@ -374,4 +401,78 @@ func anonymousNativeMessage(d diagnostic.Diagnostic) string {
 		return d.NativeMessage
 	}
 	return d.Message
+}
+
+// anonymousInheritanceProblem reports the two inheritance targets Tooling
+// rejects before compiling an anonymous block (g2p_panic_cycles, API 50.0-68.0):
+// a class that implements itself ("Invalid interface: X" at the interface
+// name) and an extends clause naming no type ("Invalid type: Missing" at the
+// name). Only plain unqualified names are judged; anything qualified, generic
+// or exception-shaped stays with the normal analysis.
+func anonymousInheritanceProblem(source string, declarations []apexast.Declaration, declared map[string]bool, projectIndex typesys.Index) *AnonymousDeclarationCompileError {
+	var known map[string]bool
+	for _, declaration := range declarations {
+		if declaration.Kind != apexast.DeclarationClass {
+			continue
+		}
+		text := source[declaration.Range.Start.Offset:declaration.Range.End.Offset]
+		for _, target := range declaration.Interfaces {
+			if strings.EqualFold(target, declaration.Name) {
+				if position, ok := anonymousTargetPosition(source, declaration, text, "implements", target); ok {
+					return &AnonymousDeclarationCompileError{Position: position, Problem: "Invalid interface: " + target}
+				}
+			}
+		}
+		target := strings.TrimSpace(declaration.SuperClass)
+		if target == "" || strings.ContainsAny(target, ".<") || declared[strings.ToLower(target)] ||
+			strings.HasSuffix(strings.ToLower(target), "exception") {
+			continue
+		}
+		if known == nil {
+			known = map[string]bool{}
+			for _, symbol := range projectIndex.Types {
+				known[strings.ToLower(symbol.Name)] = true
+				known[strings.ToLower(symbol.LocalName)] = true
+			}
+			for _, symbol := range typesys.StandardPlatformSymbolView() {
+				known[strings.ToLower(symbol.Name)] = true
+				known[strings.ToLower(symbol.LocalName)] = true
+			}
+		}
+		if known[strings.ToLower(target)] {
+			continue
+		}
+		if position, ok := anonymousTargetPosition(source, declaration, text, "extends", target); ok {
+			return &AnonymousDeclarationCompileError{Position: position, Problem: "Invalid type: " + target}
+		}
+	}
+	return nil
+}
+
+// anonymousTargetPosition locates target after keyword in a declaration's
+// header and returns its 1-based line and column in the whole source.
+func anonymousTargetPosition(source string, declaration apexast.Declaration, text, keyword, target string) (diagnostic.Position, bool) {
+	header := stripApexComments(text)
+	if brace := strings.IndexByte(header, '{'); brace >= 0 {
+		header = header[:brace]
+	}
+	lower := strings.ToLower(header)
+	at := strings.Index(lower, keyword)
+	if at < 0 {
+		return diagnostic.Position{}, false
+	}
+	rest := strings.Index(lower[at+len(keyword):], strings.ToLower(target))
+	if rest < 0 {
+		return diagnostic.Position{}, false
+	}
+	offset := declaration.Range.Start.Offset + at + len(keyword) + rest
+	line, column := 1, 1
+	for _, r := range source[:offset] {
+		if r == '\n' {
+			line, column = line+1, 1
+		} else {
+			column++
+		}
+	}
+	return diagnostic.Position{Line: line, Column: column, Offset: offset}, true
 }

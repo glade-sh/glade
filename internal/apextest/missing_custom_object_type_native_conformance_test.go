@@ -22,7 +22,7 @@ func TestMissingCustomObjectTypeNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 23 {
+	if err != nil || len(rows) != 1+19*6 {
 		t.Fatalf("native rows=%d, error=%v", len(rows), err)
 	}
 	cases := map[string]string{

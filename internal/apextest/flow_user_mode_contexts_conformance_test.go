@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -31,7 +32,38 @@ func TestFlowUserModeContextsNativeConformance(t *testing.T) {
 		}
 		rows[f[0]][f[1]] = v
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, row := range readFlowUserModeRecap(t, "flow_user_mode_contexts") {
+		if rows[row[0]] == nil {
+			rows[row[0]] = map[string]map[string]any{}
+		}
+		var observation map[string]any
+		if err := json.Unmarshal([]byte(row[2]), &observation); err != nil {
+			t.Fatal(err)
+		}
+		if original, exists := rows[row[0]][row[1]]; exists {
+			if d := observationDiffs("", original, observation); len(d) > 0 {
+				t.Fatalf("original and recap %s/%s: %v", row[0], row[1], d)
+			}
+		} else {
+			rows[row[0]][row[1]] = observation
+		}
+	}
+	scheduledByAutomatedProcess := map[string]map[string]any{}
+	for _, row := range readFlowUserModeRecap(t, "cdc_async_flow_user_mode") {
+		if row[0] < "53.0" {
+			var observation map[string]any
+			if err := json.Unmarshal([]byte(row[2]), &observation); err != nil {
+				t.Fatal(err)
+			}
+			scheduledByAutomatedProcess[row[0]] = observation
+		}
+	}
+	apis := make([]string, 0, len(rows))
+	for api := range rows {
+		apis = append(apis, api)
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			if len(rows[api]) != 3 {
 				t.Fatal("incomplete native rows")
@@ -46,9 +78,12 @@ func TestFlowUserModeContextsNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				s := string(content)
+				s := strings.ReplaceAll(string(content), "67.0", api)
+				// The API 50 Flow uses a property accepted by the API 68 deployment manifest.
+				if api == "50.0" && rel == "sfdx-project.json" {
+					s = strings.ReplaceAll(string(content), "67.0", "68.0")
+				}
 				if api == "62.0" {
-					s = strings.ReplaceAll(s, "67.0", "62.0")
 					s = strings.ReplaceAll(s, "async67", "async")
 					s = strings.ReplaceAll(s, "scheduled67", "scheduled62")
 				}
@@ -112,10 +147,31 @@ func TestFlowUserModeContextsNativeConformance(t *testing.T) {
 			if !found {
 				t.Error("missing committed async observation")
 			}
-			// Scheduled delivery is hosted; retain and validate its native shape.
-			if d := observationDiffs("", rows[api]["scheduled"], rows[api]["async"]); len(d) > 0 {
+			// The hosted schedule runs as Automated Process before API 53.
+			// Compare its full observation with the route that replays the
+			// same running user, including the original async check at 62/67.
+			expected := rows[api]["async"]
+			if api < "53.0" {
+				expected = scheduledByAutomatedProcess[api]
+			}
+			if d := observationDiffs("", rows[api]["scheduled"], expected); len(d) > 0 {
 				t.Errorf("scheduled native differences: %v", d)
 			}
 		})
 	}
+}
+
+func readFlowUserModeRecap(t *testing.T, fixture string) [][]string {
+	t.Helper()
+	path := filepath.Join("testdata", "native-capture", "flow_user_mode_contexts", "one_day_recap", "org.tsv")
+	var observations [][]string
+	for _, row := range readReleaseGateTSV(t, path, "fixture,source_api,route,observation,comparison") {
+		if row[0] == fixture {
+			if row[4] != "match" {
+				t.Fatalf("unexpected comparison for %s/%s/%s: %q", row[0], row[1], row[2], row[4])
+			}
+			observations = append(observations, row[1:4])
+		}
+	}
+	return observations
 }

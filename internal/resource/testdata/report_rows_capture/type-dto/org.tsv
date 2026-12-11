@@ -35,3 +35,309 @@ api	route	case	result
 67.0	istest	dto-metadata	1~ACCOUNT.NAME~user
 67.0	istest	dto-null-column	true
 67.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+50.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+50.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+50.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+50.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+50.0	anonymous	dto-scope	user~1~All accounts~true
+50.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+50.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+50.0	anonymous	dto-null-column	true
+50.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+50.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+50.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+50.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+50.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+50.0	istest	dto-scope	user~1~All accounts~true
+50.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+50.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+50.0	istest	dto-null-column	true
+50.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+51.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+51.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+51.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+51.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+51.0	anonymous	dto-scope	user~1~All accounts~true
+51.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+51.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+51.0	anonymous	dto-null-column	true
+51.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+51.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+51.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+51.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+51.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+51.0	istest	dto-scope	user~1~All accounts~true
+51.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+51.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+51.0	istest	dto-null-column	true
+51.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+52.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+52.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+52.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+52.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+52.0	anonymous	dto-scope	user~1~All accounts~true
+52.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+52.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+52.0	anonymous	dto-null-column	true
+52.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+52.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+52.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+52.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+52.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+52.0	istest	dto-scope	user~1~All accounts~true
+52.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+52.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+52.0	istest	dto-null-column	true
+52.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+53.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+53.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+53.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+53.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+53.0	anonymous	dto-scope	user~1~All accounts~true
+53.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+53.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+53.0	anonymous	dto-null-column	true
+53.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+53.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+53.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+53.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+53.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+53.0	istest	dto-scope	user~1~All accounts~true
+53.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+53.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+53.0	istest	dto-null-column	true
+53.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+54.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+54.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+54.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+54.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+54.0	anonymous	dto-scope	user~1~All accounts~true
+54.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+54.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+54.0	anonymous	dto-null-column	true
+54.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+54.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+54.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+54.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+54.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+54.0	istest	dto-scope	user~1~All accounts~true
+54.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+54.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+54.0	istest	dto-null-column	true
+54.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+55.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+55.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+55.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+55.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+55.0	anonymous	dto-scope	user~1~All accounts~true
+55.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+55.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+55.0	anonymous	dto-null-column	true
+55.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+55.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+55.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+55.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+55.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+55.0	istest	dto-scope	user~1~All accounts~true
+55.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+55.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+55.0	istest	dto-null-column	true
+55.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+56.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+56.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+56.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+56.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+56.0	anonymous	dto-scope	user~1~All accounts~true
+56.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+56.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+56.0	anonymous	dto-null-column	true
+56.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+56.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+56.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+56.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+56.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+56.0	istest	dto-scope	user~1~All accounts~true
+56.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+56.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+56.0	istest	dto-null-column	true
+56.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+57.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+57.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+57.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+57.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+57.0	anonymous	dto-scope	user~1~All accounts~true
+57.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+57.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+57.0	anonymous	dto-null-column	true
+57.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+57.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+57.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+57.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+57.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+57.0	istest	dto-scope	user~1~All accounts~true
+57.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+57.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+57.0	istest	dto-null-column	true
+57.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+58.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+58.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+58.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+58.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+58.0	anonymous	dto-scope	user~1~All accounts~true
+58.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+58.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+58.0	anonymous	dto-null-column	true
+58.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+58.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+58.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+58.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+58.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+58.0	istest	dto-scope	user~1~All accounts~true
+58.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+58.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+58.0	istest	dto-null-column	true
+58.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+59.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+59.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+59.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+59.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+59.0	anonymous	dto-scope	user~1~All accounts~true
+59.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+59.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+59.0	anonymous	dto-null-column	true
+59.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+59.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+59.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+59.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+59.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+59.0	istest	dto-scope	user~1~All accounts~true
+59.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+59.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+59.0	istest	dto-null-column	true
+59.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+60.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+60.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+60.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+60.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+60.0	anonymous	dto-scope	user~1~All accounts~true
+60.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+60.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+60.0	anonymous	dto-null-column	true
+60.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+60.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+60.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+60.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+60.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+60.0	istest	dto-scope	user~1~All accounts~true
+60.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+60.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+60.0	istest	dto-null-column	true
+60.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+61.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+61.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+61.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+61.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+61.0	anonymous	dto-scope	user~1~All accounts~true
+61.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+61.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+61.0	anonymous	dto-null-column	true
+61.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+61.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+61.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+61.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+61.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+61.0	istest	dto-scope	user~1~All accounts~true
+61.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+61.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+61.0	istest	dto-null-column	true
+61.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+63.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+63.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+63.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+63.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+63.0	anonymous	dto-scope	user~1~All accounts~true
+63.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+63.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+63.0	anonymous	dto-null-column	true
+63.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+63.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+63.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+63.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+63.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+63.0	istest	dto-scope	user~1~All accounts~true
+63.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+63.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+63.0	istest	dto-null-column	true
+63.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+64.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+64.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+64.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+64.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+64.0	anonymous	dto-scope	user~1~All accounts~true
+64.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+64.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+64.0	anonymous	dto-null-column	true
+64.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+64.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+64.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+64.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+64.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+64.0	istest	dto-scope	user~1~All accounts~true
+64.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+64.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+64.0	istest	dto-null-column	true
+64.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+65.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+65.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+65.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+65.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+65.0	anonymous	dto-scope	user~1~All accounts~true
+65.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+65.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+65.0	anonymous	dto-null-column	true
+65.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+65.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+65.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+65.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+65.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+65.0	istest	dto-scope	user~1~All accounts~true
+65.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+65.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+65.0	istest	dto-null-column	true
+65.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+66.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+66.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+66.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+66.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+66.0	anonymous	dto-scope	user~1~All accounts~true
+66.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+66.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+66.0	anonymous	dto-null-column	true
+66.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+66.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+66.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+66.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+66.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+66.0	istest	dto-scope	user~1~All accounts~true
+66.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+66.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+66.0	istest	dto-null-column	true
+66.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+68.0	anonymous	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+68.0	anonymous	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+68.0	anonymous	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+68.0	anonymous	dto-category	Account General~1~ACCOUNT.NAME
+68.0	anonymous	dto-scope	user~1~All accounts~true
+68.0	anonymous	dto-duration	Day~1~TODAY~2026-11-03
+68.0	anonymous	dto-metadata	1~ACCOUNT.NAME~user
+68.0	anonymous	dto-null-column	true
+68.0	anonymous	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]
+68.0	istest	dto-column-string	ACCOUNT.NAME~Account Name~STRING_DATA~true
+68.0	istest	dto-column-date	Account.B6_Date__c~B6 Date~DATE_DATA~false
+68.0	istest	dto-column-invalid-enum	EXC~System.JSONException~The type reports.ColumnDataType does not have an enum value BANANA at [line:1, column:2]
+68.0	istest	dto-category	Account General~1~ACCOUNT.NAME
+68.0	istest	dto-scope	user~1~All accounts~true
+68.0	istest	dto-duration	Day~1~TODAY~2026-11-03
+68.0	istest	dto-metadata	1~ACCOUNT.NAME~user
+68.0	istest	dto-null-column	true
+68.0	istest	dto-invalid-json	EXC~System.JSONException~Unexpected character ('b' (code 98)): was expecting double-quote to start field name at [line:1, column:3]

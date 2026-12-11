@@ -1,0 +1,11 @@
+cluster	status	api_versions	evidence
+U0049	FIXED	50.0-68.0	internal/apextest/testdata/conformance/org_influence_query_limits/plain-developer.tsv:2
+U0330	FIXED	50.0	internal/apextest/testdata/conformance/automation_residual_paths/flow-apex-tooling.tsv:2
+U0086	ALREADY-MATCHES	50.0-61.0	internal/apextest/testdata/conformance/abstract-override-redeclaration-version/exception-transport.tsv:2
+U0170	ALREADY-MATCHES	62.0-68.0	internal/apextest/testdata/conformance/abstract-override-redeclaration-version/exception-transport.tsv:26
+U0101	FIXED	50.0-68.0	internal/apextest/testdata/conformance/blob_pdf_rendering/api-comparison.tsv:2
+U0102	OPEN	50.0-68.0	17/20 match; deferred: img_data_uri.size, img_external.size, unicode_font.fo/n/size. docs/native-captures/blob_pdf_rendering/post-pdf-resources.md:3
+U0282	FIXED	50.0	internal/apextest/testdata/conformance/blob_pdf_rendering/api-comparison.tsv:2
+U0283	FIXED	51.0	internal/apextest/testdata/conformance/blob_pdf_rendering/api-comparison.tsv:3
+U0284	FIXED	52.0	internal/apextest/testdata/conformance/blob_pdf_rendering/api-comparison.tsv:4
+U0285	FIXED	53.0	internal/apextest/testdata/conformance/blob_pdf_rendering/api-comparison.tsv:5

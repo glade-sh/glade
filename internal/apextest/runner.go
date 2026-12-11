@@ -25,6 +25,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/apexcov"
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/config"
 	"github.com/glade-sh/glade/internal/diagnostic"
@@ -37,6 +38,7 @@ import (
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/semanticcache"
+	"github.com/glade-sh/glade/internal/slacklocal"
 	"github.com/glade-sh/glade/internal/sobject"
 	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/storage"
@@ -51,6 +53,7 @@ import (
 type Options struct {
 	testBuildHooks      *runtimeBuildHooks
 	preparedTestMachine *vm.VM
+	savedTestCallouts   *vm.SavedTestCalloutState
 	// LocalDescribeAliases exposes local raw describe maps through Schema.getAppDescribe
 	// and Schema.getModuleDescribe. The default enforces the org access boundary.
 	LocalDescribeAliases bool
@@ -59,6 +62,8 @@ type Options struct {
 	RuntimeRESTAPIVersion string
 	// SingleEmailRemaining overrides the org-wide balance when a replay provides a sample.
 	SingleEmailRemaining *int
+	// ToolingAPIVersion selects the request version used to run named tests.
+	ToolingAPIVersion string
 	// BackgroundDiskPublication writes a freshly built runtime to the startup
 	// cache after the run returns; WaitForRuntimeCacheWork drains those writes.
 	BackgroundDiskPublication bool
@@ -464,6 +469,7 @@ type runExecution struct {
 	diskCacheEnabled   bool
 	counters           *runPerfCounters
 	vmPerf             *vm.PerfRecorder
+	scratchCountry     *scratchCountrySettings
 }
 
 func RunCasesContext(ctx context.Context, index typesys.Index, opts Options, cases []TestCase) testreport.Run {
@@ -585,7 +591,15 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if versionErr != nil {
 		return compileErrorRun(cases, versionErr, started, opts)
 	}
-	defer func() { report.RuntimeRESTAPIVersion = runtimeRESTAPIVersion }()
+	toolingVersion, err := storage.NormalizeTestToolingAPIVersion(opts.ToolingAPIVersion)
+	if err != nil {
+		return compileErrorRun(cases, err, started, opts)
+	}
+
+	defer func() {
+		report.RuntimeRESTAPIVersion = runtimeRESTAPIVersion
+		report.ToolingAPIVersion = toolingVersion
+	}()
 	sources, generation, digests, generationErr := prepareRunSources(index, opts, runState, gate)
 	if generationErr != nil {
 		return compileErrorRun(cases, generationErr, started, opts)
@@ -614,6 +628,15 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 			report = compileErrorRun(cases, err, started, opts)
 		}
 	}()
+	if runState.scratchCountry == nil && index.Project.Root != "" {
+		p, err := sources.capturedProjectSnapshot(index.Project.Root)
+		if err != nil {
+			return fail(err)
+		}
+		// Carry the same defaults into compile-gate subset runs of this request.
+		settings := readScratchCountrySettings(p)
+		runState.scratchCountry = &settings
+	}
 	opts.SourceDigests = digests
 	if emitProgress {
 		reportProgress(opts, TestProgress{Event: "compile_start"})
@@ -652,6 +675,10 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		sources, generation = fresh, freshGeneration
 	}
 	if compileErr != nil {
+		// Shared metadata must deploy before the named Apex tests can compile.
+		if err := sources.flowMetadataVersionError(index.Project.Root); err != nil {
+			return fail(err)
+		}
 		// The diagnostics describe the captured generation. Prove it is the
 		// one on disk before reporting them.
 		if err := seal(); err != nil {
@@ -740,6 +767,14 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if opts.SingleEmailRemaining != nil {
 		org.SingleEmailRemaining = new(*opts.SingleEmailRemaining)
 	}
+	org.SetTestToolingAPIVersion(toolingVersion)
+	// The test fixture supplies IsPersonType when the project has no RecordType declaration.
+	if rt := org.Objects["RecordType"]; org.HasFeatureReadOnly(project.PlainDeveloperObjectShape) && storage.SavedLookupFieldIsConfigured(rt.Definition, "IsPersonType") &&
+		!slices.ContainsFunc(index.Objects, func(o schema.Object) bool { return strings.EqualFold(o.Name, "RecordType") }) {
+		storage.RecordConfiguredSavedLookupInputs(&rt.Definition, nil)
+		org.Objects["RecordType"] = rt
+		org.ClearRuntimeSchemaStamp()
+	}
 	initializeTestOrg(&org)
 	var testSettings config.TestConfig
 	if index.Project.Root != "" {
@@ -747,6 +782,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 		if err != nil {
 			return fail(err)
 		}
+		org.Metadata.DefaultContactInsertRule = p.DefaultContactInsertRule
 		_, hasManifest, _ := p.SFDXManifestDigest()
 		org.TestProjectHasNoPackages = hasManifest && p.Namespace == "" && len(p.SourceNamespaces) == 0 &&
 			len(p.ManagedPackageDependencies) == 0 && len(p.PackageShims) == 0 && len(p.DependencyDiagnostics) == 0
@@ -754,8 +790,8 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 			storage.ApplyProfilePermissionSetNameLabels(&org)
 		}
 		testSettings = p.Test
-		testSettings.User = project.ScratchCountryUserDefaults(index.Project.Root, testSettings.User)
-		applyScratchCountryOrg(&org, index.Project.Root)
+		testSettings.User = runState.scratchCountry.userDefaults(testSettings.User)
+		runState.scratchCountry.applyOrg(&org)
 		if err := applyConfiguredTestPermissions(&org, p); err != nil {
 			return fail(err)
 		}
@@ -769,6 +805,7 @@ func runCasesGated(ctx context.Context, index typesys.Index, opts Options, cases
 	if opts.LocalDescribeAliases {
 		baseMachine.EnableLocalDescribeAliases()
 	}
+	baseMachine.SetSlackCatalog(index.SlackCatalog())
 	baseMachine.SetExpressionTypeResolver(runtimeExpressionResolver(runtimeKey, index))
 	recordCloneRuntimeMachineDuration(time.Since(machineCloneStarted), runState.counters)
 	baseMachine.SetTestDocumentBaseline(&org)
@@ -923,6 +960,16 @@ assemble:
 	}
 	for _, name := range order {
 		run.Suites = append(run.Suites, testreport.Suite{Name: name, Cases: suites[name]})
+		for _, index := range suiteIndexes[name] {
+			for _, setup := range planned[index].passedSetups {
+				if hasModifier(setup.Modifiers, "TestSetup") {
+					run.SetupResults = append(run.SetupResults, testreport.Case{
+						ClassName: name, MethodName: methodShortName(setup.Name),
+						SourceFile: setup.File, Status: testreport.StatusPass,
+					})
+				}
+			}
+		}
 	}
 	if opts.coverage != nil {
 		opts.coverage.attach(&run, coverageProject(index, sources), opts.CoverageGate, opts.CoverageSynchronous)
@@ -931,6 +978,21 @@ assemble:
 		runState.counters.recordObservedPhaseDuration(&runState.counters.phases.reportAssemblyNS, time.Since(reportStarted))
 	}
 	return run
+}
+
+func (sources *sourceCache) flowMetadataVersionError(root string) error {
+	if root == "" {
+		return nil
+	}
+	p, err := sources.capturedProjectSnapshot(root)
+	if err != nil || len(p.FlowFiles) == 0 {
+		return nil
+	}
+	metadata, err := automation.LoadProject(p, sources.readCapturedProjectMetadata)
+	if err != nil {
+		return nil
+	}
+	return metadata.FlowMetadataVersionError()
 }
 
 func compileErrorRun(cases []TestCase, compileErr error, started time.Time, opts Options) testreport.Run {
@@ -1523,6 +1585,7 @@ type testCasePlan struct {
 	TestMethodErr      error
 	InvokeProgram      ir.Program
 	InvokeProgErr      error
+	passedSetups       []vm.Method
 	SetupErr           error
 	SetupOrg           storage.OrgState
 	SetupRandom        uint64
@@ -1567,6 +1630,7 @@ type runtimeExecutionView struct {
 }
 
 type CompiledProjectRuntime struct {
+	slackCatalog    *slacklocal.Catalog
 	Methods         map[string]vm.Method `json:"methods,omitempty"`
 	Classes         []vm.Class           `json:"classes,omitempty"`
 	Triggers        []vm.Trigger         `json:"triggers,omitempty"`
@@ -1767,6 +1831,7 @@ type runtimeMetadataGeneration struct {
 	hasVisualforcePages         bool // controller fallback can launch its own index and semantic workers
 	standardDuplicateRules      bool
 	orgShapeFeatures            []string
+	processBuilderPackageOrder  []string
 	authority                   runtimeMetadataAuthority
 	inputs                      map[string]typesys.ApexMetadataInput
 	apiVersions                 map[string]apexFileVersions
@@ -1906,6 +1971,9 @@ func runtimeKeyWithMetadataGeneration(base runtimeCacheKey, generation runtimeMe
 	write("standard-duplicate-rules:" + strconv.FormatBool(generation.standardDuplicateRules))
 	for _, feature := range generation.orgShapeFeatures {
 		write("org-shape-feature:" + feature)
+	}
+	for _, path := range generation.processBuilderPackageOrder {
+		write("process-builder-package:" + path)
 	}
 	for _, root := range slices.Sorted(maps.Keys(generation.visualforceAPIFallbacks)) {
 		write("visualforce-api-fallback:" + root)
@@ -3369,7 +3437,35 @@ func groupSetups(className, file string, setups map[string][]vm.Method, setupErr
 	return methods, setupErrors[key], programs, setupInvokeErrors[key]
 }
 
+// A stopTest event Flow write can affect legacy callout eligibility in the
+// next method of this class. Class runs with this combination have observable
+// method order and must not dispatch their methods by duration or in parallel.
+func hasLegacyEventFlowCallouts(machine *vm.VM, org storage.OrgState) bool {
+	if machine == nil {
+		return false
+	}
+	legacy := apexversion.Range{Since: 50, Until: 60}
+	hasLegacy := false
+	for _, class := range machine.Classes {
+		if legacy.Allows(class.APIVersion) {
+			hasLegacy = true
+			break
+		}
+	}
+	if hasLegacy {
+		for _, object := range org.Objects {
+			for _, rule := range object.Definition.FlowRules {
+				if rule.Active && strings.EqualFold(strings.TrimSpace(rule.TriggerType), "PlatformEvent") {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
 func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndexes map[string][]int, planned []testCasePlan, results []testreport.Case, baseMachine *vm.VM, baseRuntimeErr error, setups map[string][]vm.Method, setupErrors map[string]error, setupInvokePrograms map[string][]ir.Program, setupInvokeErrors map[string]error, triggerErrors []error, org storage.OrgState, opts Options, counters *runPerfCounters) {
+	orderedEventFlows := hasLegacyEventFlowCallouts(baseMachine, org)
 	classOrder, classIndexes, groupClass := splitClassGroupsBySourceFile(classOrder, classIndexes, planned)
 	opts.Parallelism = testExecutionParallelism(opts.Parallelism)
 	parallelism := opts.Parallelism
@@ -3390,7 +3486,7 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 	// CPUs, so a one-CPU run does not retain idle workers at the class tail.
 	executionWidth := runtime.GOMAXPROCS(0)
 	adaptiveBudgets := map[string]int{}
-	if opts.ParallelMethods {
+	if opts.ParallelMethods && !orderedEventFlows {
 		var adaptiveHistoryStarted time.Time
 		if counters != nil && counters.enabled && len(opts.ClassDurationMS) > 0 {
 			adaptiveHistoryStarted = time.Now()
@@ -3469,16 +3565,27 @@ func runTestPlansWithSetups(ctx context.Context, classOrder []string, classIndex
 				if emitProgress {
 					reportProgress(opts, TestProgress{Event: "setup_done", ClassName: className, DurationMS: time.Since(started).Milliseconds(), Status: progressStatus(setupErr)})
 				}
+				if setupErr == nil && !opts.CoverageSynchronous {
+					// Each source group runs setup once, regardless of method scheduling.
+					planned[classIndexes[groupKey][0]].passedSetups = classSetups
+				}
 				methodIndexes := append([]int(nil), classIndexes[groupKey]...)
-				sortMethodIndexes(methodIndexes, planned, opts.MethodDurationMS, counters)
 				// Retain the template only while this class runs. The setup-free
 				// fast path only admits classes with a single selected method.
 				classOpts := opts
+				if orderedEventFlows {
+					classOpts.savedTestCallouts = &vm.SavedTestCalloutState{}
+					sort.SliceStable(methodIndexes, func(i, j int) bool {
+						return strings.ToLower(planned[methodIndexes[i]].TestCase.MethodName) < strings.ToLower(planned[methodIndexes[j]].TestCase.MethodName)
+					})
+				} else {
+					sortMethodIndexes(methodIndexes, planned, opts.MethodDurationMS, counters)
+				}
 				if len(methodIndexes) > 1 && setupErr == nil {
 					methods := planned[methodIndexes[0]].TestRuntimeMethods
 					classOpts.preparedTestMachine = prepareTestMethodMachine(baseMachine, len(methodIndexes), methods)
 				}
-				if opts.ParallelMethods && len(methodIndexes) > 1 {
+				if opts.ParallelMethods && !orderedEventFlows && len(methodIndexes) > 1 {
 					methodParallelism := methodParallelismForClassRun(opts.Parallelism, parallelism, len(methodIndexes), dispatcher.unfinishedClassCount())
 					if extra := adaptiveBudgets[groupKey]; extra > methodParallelism {
 						methodParallelism = extra
@@ -3903,7 +4010,28 @@ func progressStatus(err error) string {
 	return "pass"
 }
 
+const serviceReportTemplateType = "ServiceReport" // Picklist API value.
+
 func initializeTestOrg(org *storage.OrgState) {
+	// Fresh plain Developer test orgs expose one stock service report layout.
+	if org.HasFeatureReadOnly(project.PlainDeveloperObjectShape) {
+		const layoutObject = "ServiceReportLayout"
+		if name, exists := storage.ResolveObjectName(*org, layoutObject); !exists || name == layoutObject && len(org.Objects[name].Records) == 0 {
+			storage.EnsureStandardObject(org, layoutObject)
+			storage.EnsureMutableObjectRecords(org, layoutObject)
+			layout := org.Objects[layoutObject]
+			const id storage.ID = "0SL00000000000a"
+			layout.PutRecord(id, storage.Record{ID: id, Object: layoutObject, Fields: map[string]storage.Value{
+				"DeveloperName": storage.StringValue("Standard Template"),
+				"MasterLabel":   storage.StringValue("Standard Template"),
+				"Language":      storage.StringValue("en_US"),
+				"TemplateType":  storage.StringValue(serviceReportTemplateType),
+				"IsDeleted":     storage.BooleanValue(false),
+			}})
+			org.Objects[layoutObject] = layout
+			storage.RebuildObjectIndexes(org, layoutObject)
+		}
+	}
 	machine := vm.New(nil)
 	machine.SetTraceEnabled(false)
 	machine.SetOrg(org)
@@ -4061,6 +4189,7 @@ func runCase(ctx context.Context, testCase TestCase, testMethod vm.Method, testR
 	}
 	machine.SetIsolationJournal(journal)
 	machine.EnableTestContext()
+	machine.SetSavedTestCalloutState(opts.savedTestCallouts)
 	machine.SetCurrentPageURLNull()
 	machine.SetTestSeeAllData(testCase.SeeAllData)
 	machine.ResetLimits()
@@ -4343,6 +4472,7 @@ func RegisterProjectRuntimeWithSourceDigests(machine *vm.VM, index typesys.Index
 		return triggerErrors[0]
 	}
 	registerVisualforcePages(machine, runtime.PageNames, visualforcePagesDeclared(index))
+	machine.SetSlackCatalog(index.SlackCatalog())
 	machine.SetExpressionTypeResolver(runtimeExpressionResolver(key, index))
 	return registerBaseRuntime(machine, methods, classes, triggers)
 }
@@ -4360,17 +4490,37 @@ func RegisterProjectRuntimeForRequest(machine *vm.VM, index typesys.Index) error
 // so a fresh server does not need to clone and register the compiled payload a
 // second time.
 func NewProjectRuntimeForRequest(index typesys.Index) (*vm.VM, error) {
+	machine, _, err := newProjectRuntimeForRequest(index, nil)
+	return machine, err
+}
+
+// NewProjectRuntimeWithSourceSnapshot returns the request template and an index
+// bound to the same Apex generation when the index retains build digests.
+func NewProjectRuntimeWithSourceSnapshot(index typesys.Index) (*vm.VM, typesys.Index, error) {
+	return newProjectRuntimeForRequest(index, index.SourceDigests())
+}
+
+func newProjectRuntimeForRequest(index typesys.Index, digests *typesys.SourceDigestSet) (*vm.VM, typesys.Index, error) {
 	sources := newSourceCache()
-	key, runtime, err := runtimeFromIndexForExecutionWithSourceDigests(index, nil, sources)
+	key, runtime, err := runtimeFromIndexForExecutionWithSourceDigests(index, digests, sources)
 	if err != nil {
-		return nil, err
+		return nil, index, err
 	}
 	if runtime.BaseErr != nil {
-		return nil, runtime.BaseErr
+		return nil, index, runtime.BaseErr
 	}
 	machine := runtime.restored.CloneMachine(nil)
-	machine.SetExpressionTypeResolver(runtimeExpressionResolver(key, index))
-	return machine, nil
+	machine.SetSlackCatalog(index.SlackCatalog())
+	if digests != nil {
+		if err := index.ValidateCapturedApexMetadata(sources.capturedMetadata); err != nil {
+			return nil, index, err
+		}
+		index = index.WithCapturedSource(sources.sourceGeneration().capturedSource)
+		machine.SetExpressionTypeResolver(sema.RuntimeExpressionTypeResolver(index))
+	} else {
+		machine.SetExpressionTypeResolver(runtimeExpressionResolver(key, index))
+	}
+	return machine, index, nil
 }
 
 // RegisterUncachedProjectRuntimeForRequest prepares a fresh request template for
@@ -4489,17 +4639,174 @@ func CompileProjectRuntimeForProject(index typesys.Index, p project.Project, art
 	return compiledProjectRuntimeFromKeyedEntry(key, runtime, index), nil
 }
 
+// WithExpressionTypes restores a cached runtime's resolver from its matching index.
+func (runtime CompiledProjectRuntime) WithExpressionTypes(index typesys.Index) CompiledProjectRuntime {
+	runtime.expressionTypes = sema.RuntimeExpressionTypeResolver(index)
+	return runtime
+}
+
 func RegisterCompiledProjectRuntimeForRequest(machine *vm.VM, runtime CompiledProjectRuntime) error {
 	registerVisualforcePages(machine, runtime.PageNames, runtime.PagesDeclared)
+	if runtime.slackCatalog != nil {
+		machine.SetSlackCatalog(runtime.slackCatalog)
+	}
 	machine.AddExpressionTypeResolver(runtime.expressionTypes)
 	return registerBaseRuntime(machine, runtime.Methods, runtime.Classes, runtime.Triggers)
 }
 
+// CompileSavedTestForRequest checks the saved method on its captured sources
+// and returns the project units available for debugger execution.
+func CompileSavedTestForRequest(ctx context.Context, index typesys.Index, p project.Project, className, methodName string) (typesys.Index, error) {
+	selected, sources, _, err := compileRequestTestMethod(index, className, methodName)
+	if err != nil {
+		return index, err
+	}
+	original := index
+	gate := compileGate{
+		dependencyProject: &p,
+		dependencyIndex:   &original,
+		dependencySources: sources,
+		excludedFiles:     make(map[string]bool),
+		fileEntry:         make(map[string]int),
+		classEntry:        make(map[string]int),
+		rootProblems:      make(map[string]string),
+	}
+	opts := sema.AnalyzeOptions{Diagnostics: true, SuppressPerformanceDiagnostics: true, CapturedSource: index.CapturedSource()}
+	var reachable map[string]bool
+	alternates := make(map[string]bool)
+	for {
+		if err := ctx.Err(); err != nil {
+			return index, err
+		}
+		result := sema.AnalyzeWithOptions(SemanticAnalysisIndex(index), opts)
+		if !result.HasErrors() {
+			break
+		}
+		units := newCompileGateUnits(index)
+		if gate.depth == 0 && apexversion.Before(selected.APIVersion, 54) {
+			files, err := anonymousReachableFiles(units, []string{strings.ToLower(selected.ClassName)}, sources)
+			if err != nil {
+				return index, err
+			}
+			for _, typ := range index.Types {
+				owner := units.fileOf[strings.ToLower(typ.Name)]
+				if compileGateUnitType(typ) && typ.OwnerName == "" && files[owner] && owner != filepath.Clean(typ.File) {
+					reachable = files
+					variant := units
+					variant.fileOf = maps.Clone(units.fileOf)
+					name := strings.ToLower(typ.Name)
+					variant.fileOf[name] = filepath.Clean(typ.File)
+					other, err := anonymousReachableFiles(variant, []string{name}, sources)
+					if err != nil {
+						return index, err
+					}
+					maps.Copy(alternates, other)
+				}
+			}
+		}
+		diagnostics := gate.withoutScopedDependencyErrors(result.Diagnostics)
+		if reachable != nil {
+			// Competing source owners can change how an inherited operand binds.
+			diagnostics = slices.DeleteFunc(slices.Clone(diagnostics), func(d diagnostic.Diagnostic) bool {
+				file := filepath.Clean(d.File)
+				switch d.Code {
+				case "APEXPARSE002":
+					// A reserved nested name on an alternate owner cannot invalidate this source.
+					name, reserved := strings.CutPrefix(d.Message, "Identifier name is reserved: ")
+					return reserved && alternates[file] && !reachable[file] && slices.ContainsFunc(index.Types, func(typ typesys.TypeSymbol) bool {
+						return typ.File == d.File && typ.OwnerName != "" && strings.EqualFold(typ.LocalName, name)
+					})
+				case "GLADESEMA008":
+					ref := dependencyErrorReference(d.Message)
+					return reachable[file] && slices.ContainsFunc(index.Types, func(typ typesys.TypeSymbol) bool {
+						return alternates[typ.File] && typ.OwnerName != "" && strings.EqualFold(typ.LocalName, ref)
+					})
+				case "GLADESEMA011", "GLADESEMA028":
+					// The saved method already checked these overloads on the full index.
+					message := strings.ToLower(strings.ReplaceAll(d.Message, ".<init>(", "("))
+					return reachable[file] &&
+						(apexversion.Before(selected.APIVersion, 51) && strings.Contains(message, " commercepayments.authorizationreversalrequest(") ||
+							apexversion.Before(selected.APIVersion, 54) && strings.Contains(message, " commercepayments.postauthorizationrequest("))
+				}
+				return false
+			})
+		}
+		compileErr := indexCompileError(diagnostics)
+		if compileErr == nil {
+			break
+		}
+		gate.diagnostics = append(gate.diagnostics, diagnostics...)
+		byFile, ok := gate.attributeDependencyDiagnostics(units, diagnostics, sources)
+		if !ok || !gate.exclude(index, units, byFile, sources) {
+			return index, indexCompileError(gate.diagnostics)
+		}
+		if gate.excludedFiles[filepath.Clean(selected.File)] {
+			return index, errors.New(gate.caseResult(selected).Problem.ResultMessage())
+		}
+		index = filterCompileGateIndex(index, gate.excludedFiles)
+		gate.depth++
+	}
+	_, required, err := gate.dependencyTriggerFiles()
+	if len(required) != 0 {
+		for file := range required {
+			delete(gate.excludedFiles, file)
+		}
+		index = filterCompileGateIndex(original, gate.excludedFiles)
+	}
+	return index, err
+}
+
 func RegisterTestMethodForRequest(machine *vm.VM, index typesys.Index, className, methodName string) error {
+	_, _, err := registerRequestedTestMethod(machine, index, className, methodName)
+	return err
+}
+
+// PrepareDebuggerTest registers the selected saved test and prepares its
+// isolated setup data before the debugger begins stepping through the method.
+func PrepareDebuggerTest(ctx context.Context, machine *vm.VM, index typesys.Index, className, methodName string) error {
+	selected, sources, err := registerRequestedTestMethod(machine, index, className, methodName)
+	if err != nil {
+		return err
+	}
+	base := machine.Org
+	if selected.SeeAllData {
+		machine.SetTestPrivateRecordBaseline(base)
+	}
+	setups, setupErrors, programs, programErrors := compileTestSetupMethodsForClasses(index, map[string]bool{selected.ClassName: true}, sources)
+	methods, setupErr, invokes, invokeErr := groupSetups(selected.ClassName, selected.File, setups, setupErrors, programs, programErrors)
+	if err := registerTestRuntime(machine, methods); err != nil {
+		return err
+	}
+	var limits vm.Limits
+	org, random, err, shared := prepareTestSetupOrg(ctx, selected.ClassName, machine, nil, methods, setupErr, invokes, invokeErr, nil, *base, Options{}, nil, &limits)
+	if err != nil {
+		return err
+	}
+	if !shared {
+		machine.SetOrg(&org)
+		machine.SetTestExistingRecordIDs(base)
+		machine.SetDeterministicRandomState(random)
+		machine.ResetLimits()
+		machine.RestoreTestSetupLimits(limits)
+	}
+	machine.SetCurrentPageURLNull()
+	machine.SetTestSeeAllData(selected.SeeAllData)
+	return nil
+}
+
+func registerRequestedTestMethod(machine *vm.VM, index typesys.Index, className, methodName string) (TestCase, *sourceCache, error) {
+	selected, sources, method, err := compileRequestTestMethod(index, className, methodName)
+	if err != nil {
+		return TestCase{}, nil, err
+	}
+	return selected, sources, registerTestRuntime(machine, []vm.Method{method})
+}
+
+func compileRequestTestMethod(index typesys.Index, className, methodName string) (TestCase, *sourceCache, vm.Method, error) {
 	className = strings.TrimSpace(className)
 	methodName = strings.TrimSpace(methodName)
 	if className == "" || methodName == "" {
-		return fmt.Errorf("test method requires class and method")
+		return TestCase{}, nil, vm.Method{}, fmt.Errorf("test method requires class and method")
 	}
 	var selected *TestCase
 	for _, testCase := range Discover(index, Options{}) {
@@ -4510,33 +4817,43 @@ func RegisterTestMethodForRequest(machine *vm.VM, index typesys.Index, className
 		}
 	}
 	if selected == nil {
-		return fmt.Errorf("test method %s.%s not found", className, methodName)
+		return TestCase{}, nil, vm.Method{}, fmt.Errorf("test method %s.%s not found", className, methodName)
 	}
 	// A request index retains the sidecar used to build its runtime, including
 	// absence. A later save must not change the version of this entry alone.
 	sources := newSourceCache()
 	sources.bindSourceDigestLookup(index.SourceDigest)
+	sources.capturedSource = index.CapturedSource()
+	sources.configureNamespaceRemaps(index.Types, index.Triggers)
 	if typ, _, ok := testCaseSymbols(index, *selected); ok {
 		if metadata, captured := index.ApexMetadataForType(typ); captured {
 			sources.apiVersions[selected.File] = versionsFromSidecar(metadata.SavedAPIVersion)
+		} else if sources.capturedSource != nil {
+			sources.apiVersions[selected.File] = versionsFromSidecar(selected.APIVersion)
 		}
 	}
 	methods, errs := compileTestMethodsForIndex(&index, []TestCase{*selected}, sources)
 	key := testCaseKey(*selected)
 	if err := errs[key]; err != nil {
-		return err
+		return TestCase{}, nil, vm.Method{}, err
 	}
 	method, ok := methods[key]
 	if !ok {
-		return fmt.Errorf("test method %s.%s was not compiled", className, methodName)
+		return TestCase{}, nil, vm.Method{}, fmt.Errorf("test method %s.%s was not compiled", className, methodName)
 	}
-	return registerTestRuntime(machine, []vm.Method{method})
+	if source, ok := sources.retainedRawSource(selected.File); ok {
+		if problem := sema.SavedPaymentConstructorVersionError(index, selected.File, selected.APIVersion, source); problem != nil {
+			return TestCase{}, nil, vm.Method{}, errors.New(problem.NativeMessage)
+		}
+	}
+	return *selected, sources, method, nil
 }
 
 // compiledProjectRuntimeFromKeyedEntry shares the generation's resolver.
 func compiledProjectRuntimeFromKeyedEntry(key runtimeCacheKey, runtime runtimeCacheEntry, index typesys.Index) CompiledProjectRuntime {
 	compiled := compiledProjectRuntimeFromEntry(runtime)
 	compiled.PagesDeclared = visualforcePagesDeclared(index)
+	compiled.slackCatalog = index.SlackCatalog()
 	compiled.expressionTypes = runtimeExpressionResolver(key, index)
 	return compiled
 }
@@ -4550,6 +4867,7 @@ func compiledProjectRuntimeFromEntry(runtime runtimeCacheEntry, indexes ...types
 	}
 	if len(indexes) != 0 {
 		compiled.PagesDeclared = visualforcePagesDeclared(indexes[0])
+		compiled.slackCatalog = indexes[0].SlackCatalog()
 		compiled.expressionTypes = sema.RuntimeExpressionTypeResolver(indexes[0])
 	}
 	return compiled
@@ -4703,6 +5021,7 @@ type sourceCache struct {
 	mu                          sync.RWMutex
 	expectedDigests             *typesys.SourceDigestSet
 	expectedDigestLookup        func(string) ([sha256.Size]byte, bool)
+	capturedSource              func(string) (string, bool)
 	snapshotErr                 error
 	files                       map[string]string
 	rawFiles                    map[string]string
@@ -5000,8 +5319,9 @@ func (cache *sourceCache) prepareMetadataGeneration(index typesys.Index) (runtim
 			apiVersions[file] = apexFileVersions{}
 			continue
 		}
-		inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data)}
-		apiVersions[file] = versionsFromSidecar(project.EffectiveSourceAPIVersionFromMetadata(data, ""))
+		saved := project.EffectiveSourceAPIVersionFromMetadata(data, "")
+		inputs[path] = typesys.ApexMetadataInput{Present: true, Digest: sha256.Sum256(data), SavedAPIVersion: saved}
+		apiVersions[file] = versionsFromSidecar(saved)
 	}
 
 	cache.mu.Lock()
@@ -5281,6 +5601,12 @@ func (cache *sourceCache) readWithRemaps(file string, remaps []namespaceremap.Ru
 	rawSource, rawOK := cache.rawFiles[file]
 	cache.mu.RUnlock()
 
+	if !rawOK && cache.capturedSource != nil {
+		rawSource, rawOK = cache.capturedSource(file)
+		if !rawOK {
+			return "", incompleteSourceSnapshotError("missing captured source " + file)
+		}
+	}
 	if !rawOK {
 		data, err := os.ReadFile(file) // #nosec G304 -- file is an indexed project source path bound to the loaded project snapshot.
 		if err != nil {
@@ -5331,6 +5657,14 @@ func passiveStandardRuntimeClasses(indexTypes []typesys.TypeSymbol, existing []v
 }
 
 func (work *runtimeBuildWork) passiveStandardRuntimeClasses(indexTypes []typesys.TypeSymbol, existing []vm.Class) []vm.Class {
+	templates := work.currentPassiveStandardRuntimeClassTemplates()
+	return work.selectPassiveClasses(templates, indexTypes, existing, true)
+}
+
+// Count actual shadows before allocating the registration slice. Most project
+// names do not shadow a template, and growing a slice of Class leaves large
+// unused slots on the heap.
+func (work *runtimeBuildWork) selectPassiveClasses(templates []passiveStandardRuntimeClassTemplate, indexTypes []typesys.TypeSymbol, existing []vm.Class, shared bool) []vm.Class {
 	seen := make(map[string]bool, len(indexTypes)+len(existing))
 	for _, typ := range indexTypes {
 		work.check()
@@ -5339,15 +5673,29 @@ func (work *runtimeBuildWork) passiveStandardRuntimeClasses(indexTypes []typesys
 	for _, class := range existing {
 		seen[strings.ToLower(class.Name)] = true
 	}
-	templates := work.currentPassiveStandardRuntimeClassTemplates()
-	// Each shadowing name can exclude at most one template.
-	out := slices.Grow([]vm.Class(nil), max(0, len(templates)-len(seen)))
+	count := len(templates)
+	if len(seen) != 0 {
+		for i := range templates {
+			if seen[templates[i].key] {
+				count--
+			}
+		}
+	}
+	if count == 0 {
+		return nil
+	}
+	out := make([]vm.Class, 0, count)
 	for _, template := range templates {
 		work.check()
 		if seen[template.key] {
 			continue
 		}
-		out = append(out, template.registrable())
+		class := template.class
+		if shared && !template.lazy {
+			// RegisterClass stamps eager declarations in place.
+			class = clonePassiveRuntimeClass(class)
+		}
+		out = append(out, class)
 	}
 	return out
 }
@@ -5364,16 +5712,6 @@ type passiveStandardRuntimeClassTemplate struct {
 	key   string
 	class vm.Class
 	lazy  bool
-}
-
-// registrable returns the value to register: the shared shell of a lazy class,
-// or a private copy of an eager one, since RegisterClass writes the maps and
-// slices it is given.
-func (template passiveStandardRuntimeClassTemplate) registrable() vm.Class {
-	if template.lazy {
-		return template.class
-	}
-	return clonePassiveRuntimeClass(template.class)
 }
 
 var passiveStandardRuntimeClassCache struct {
@@ -5539,7 +5877,7 @@ func isPassiveStandardRuntimeType(name string) bool {
 // passiveRuntimeClassHeader is a passive class's name, namespace and flags, with
 // no members.
 func passiveRuntimeClassHeader(typ typesys.TypeSymbol, name string) vm.Class {
-	return vm.Class{
+	class := vm.Class{
 		PlatformType: typ.File == "<standard-platform>",
 		Name:         name,
 		Namespace:    typ.Namespace,
@@ -5551,6 +5889,13 @@ func passiveRuntimeClassHeader(typ typesys.TypeSymbol, name string) vm.Class {
 		IsAbstract:   hasModifier(typ.Modifiers, "abstract"),
 		IsInterface:  typ.Kind == apexast.DeclarationInterface,
 	}
+	if typ.IsDataWeaveScriptResource() {
+		class.Name = typ.Name
+		class.Access = accessModifier(typ.Modifiers)
+		class.Dependency = typ.Dependency
+		class.Nested = true
+	}
+	return class
 }
 
 func passiveRuntimeClassFromTypeSymbol(typ typesys.TypeSymbol, name string) vm.Class {
@@ -5585,10 +5930,17 @@ func passiveRuntimeClassFromTypeSymbol(typ typesys.TypeSymbol, name string) vm.C
 				class.FieldOrder = append(class.FieldOrder, field.Name)
 			}
 		case apexast.DeclarationConstructor:
-			class.Constructors = append(class.Constructors, passiveRuntimeConstructorFromMember(name, member, typ.EffectiveAPIVersion))
+			constructor := passiveRuntimeConstructorFromMember(name, member, typ.EffectiveAPIVersion)
+			if typ.IsDataWeaveScriptResource() {
+				constructor.Access = class.Access
+			}
+			class.Constructors = append(class.Constructors, constructor)
 		case apexast.DeclarationMethod:
 			if passiveGeneratedRuntimeMethod(member) {
 				method := passiveRuntimeMethodFromMember(name, member, typ.EffectiveAPIVersion)
+				if typ.IsDataWeaveScriptResource() {
+					method.Access = class.Access
+				}
 				class.Methods[methodShortName(method.Name)+methodParamKey(method.Params)] = method
 			}
 		}
@@ -5678,7 +6030,7 @@ func passiveEnumConstantField(typ typesys.TypeSymbol, _ typesys.MemberSymbol) bo
 }
 
 func typeSymbolRuntimeName(typ typesys.TypeSymbol) string {
-	if typ.Namespace == "" || strings.Contains(typ.Name, ".") {
+	if typ.Namespace == "" || (strings.Contains(typ.Name, ".") && !typ.IsDataWeaveScriptResource()) {
 		return typ.Name
 	}
 	return typ.Namespace + "." + typ.Name
@@ -6178,13 +6530,17 @@ func orgFromIndex(index typesys.Index, caches ...*sourceCache) storage.OrgState 
 // org and treat catalog objects the lazy spread has not installed as absent
 // from both sides.
 func orgFromIndexLazy(index typesys.Index, caches ...*sourceCache) storage.OrgState {
-	org, _ := orgFromIndexWithError(index, caches...)
+	org, _ := buildProjectOrg(index, false, caches...)
 	// This host-facing API exposes mutable schema maps. Internal runtime
 	// construction retains frozen definitions and detaches only its overlays.
 	return org.Clone()
 }
 
 func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage.OrgState, error) {
+	return buildProjectOrg(index, true, caches...)
+}
+
+func buildProjectOrg(index typesys.Index, checked bool, caches ...*sourceCache) (storage.OrgState, error) {
 	sources := sourceCacheFor(caches)
 	sources.configureNamespaceRemaps(index.Types, index.Triggers)
 	caches = []*sourceCache{sources}
@@ -6259,6 +6615,16 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 		org.MarkExplicitSpreadObject(name)
 		org.Objects[name] = object
 	}
+	permissionSetMetadataCache := make(map[string]permissionSetMetadataCacheEntry)
+	if checked && shapeProject != nil {
+		personAccountsEnabled := org.HasFeature("PersonAccounts") || slices.ContainsFunc(features, func(feature string) bool {
+			name, _, _ := strings.Cut(feature, ":")
+			return strings.EqualFold(strings.TrimSpace(name), "PersonAccounts")
+		})
+		if err := validateProjectPersonRecordTypes(&org, *shapeProject, index.Objects, personAccountsEnabled, readMetadata, permissionSetMetadataCache); err != nil {
+			return org, err
+		}
+	}
 	personLabels := personAccountRecordTypeLabels(org)
 	personAccountObject, hadPersonAccountObject := org.Objects["PersonAccount"]
 	// A fresh project's person-family metadata must be folded before standard
@@ -6304,9 +6670,9 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 			metadataRecords[i].SourceUnit = unit
 		}
 	}
-	applyCustomMetadataRecordsBestEffort(&org, metadataRecords)
+	applyCustomMetadataRecordsBestEffort(&org, metadataRecords, index.DeclaredPackageNamespaces()...)
 	var loadedProject *project.Project
-	var emailErr error
+	var emailErr, flowVersionErr error
 	if index.Project.Root != "" {
 		if p, err := sources.capturedProjectSnapshot(index.Project.Root); err == nil {
 			loadedProject = &p
@@ -6317,7 +6683,7 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 			if err != nil {
 				return org, err
 			}
-			applyCustomNotificationTypeRecords(&org, p.Root, p.ReadFile)
+			ApplyProjectNotificationTypeRecords(&org, p.Root, p.ReadFile)
 			rejections, err := resource.ApplyProjectTolerant(&org, p, readMetadata)
 			applyCustomApplicationRecords(&org, p, readMetadata)
 			if err != nil {
@@ -6335,6 +6701,7 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 				emailErr = &emailServiceRejectionError{Rejections: rejections}
 			}
 			if automationIndex, err := automation.LoadProject(p, readMetadata); err == nil {
+				flowVersionErr = automationIndex.FlowMetadataVersionError()
 				automation.ApplyToOrg(&org, automationIndex)
 			}
 			// Bind discovery to the captured metadata generation, including when
@@ -6355,7 +6722,6 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 		_ = resource.ApplyProjectGroups(&org, *loadedProject)
 		_ = resource.ApplyProjectQueues(&org, *loadedProject)
 		_ = resource.ApplyProjectOwnerSharingRules(&org, *loadedProject)
-		permissionSetMetadataCache := make(map[string]permissionSetMetadataCacheEntry)
 		if err := applyProjectProfileMetadata(&org, *loadedProject, permissionSetMetadataCache, readMetadata); err != nil {
 			return org, err
 		}
@@ -6363,7 +6729,7 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 			return org, err
 		}
 		applyProjectPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache, readMetadata)
-		applyManagedDependencyPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache)
+		applyManagedDependencyPermissionSetRecords(&org, *loadedProject, permissionSetMetadataCache, readMetadata)
 		work.check()
 		storage.EnsureDeterministicPlatformData(&org)
 		applyProjectAdminSecurityDefaults(&org, index.Objects)
@@ -6380,6 +6746,9 @@ func orgFromIndexWithError(index typesys.Index, caches ...*sourceCache) (storage
 	applyReferencedSyntheticFieldSets(&org, index, caches...)
 	normalizeOrgKeyPrefixes(&org)
 	applyApexTypeImplementorRecords(&org, index)
+	if flowVersionErr != nil {
+		return org, flowVersionErr
+	}
 	return org, emailErr
 }
 
@@ -6403,49 +6772,22 @@ func isEmailServiceRejection(err error) bool {
 	return errors.As(err, &rejection)
 }
 
-func applyCustomMetadataRecordsBestEffort(org *storage.OrgState, records []schema.CustomMetadataRecord) {
+func applyCustomMetadataRecordsBestEffort(org *storage.OrgState, records []schema.CustomMetadataRecord, declaredNamespaces ...string) {
 	if org == nil || len(records) == 0 {
 		return
 	}
-	pending := append([]schema.CustomMetadataRecord(nil), records...)
-	// One record that cannot load (an unknown field or a templated type with no
-	// object) must not change how the other records resolve relationships.
-	// Drop only the record the loader names and load the rest together, so
-	// relationship values resolve against complete parent sets.
+	pending := slices.Clone(records)
 	for len(pending) > 0 {
-		err := storage.ApplyCustomMetadataRecords(org, pending)
+		err := storage.ApplyCustomMetadataRecords(org, pending, declaredNamespaces...)
 		if err == nil {
 			return
 		}
-		var unsupported storage.UnsupportedMetadataError
-		if !errors.As(err, &unsupported) || unsupported.File == "" || unsupported.Feature == "custom metadata relationship" {
-			break
-		}
-		kept := pending[:0:0]
-		for _, record := range pending {
-			if record.File != unsupported.File {
-				kept = append(kept, record)
-			}
-		}
-		if len(kept) == len(pending) {
-			break
-		}
-		pending = kept
-	}
-	for len(pending) > 0 {
-		next := make([]schema.CustomMetadataRecord, 0, len(pending))
-		progressed := false
-		for _, record := range pending {
-			if err := storage.ApplyCustomMetadataRecords(org, []schema.CustomMetadataRecord{record}); err != nil {
-				next = append(next, record)
-				continue
-			}
-			progressed = true
-		}
-		if !progressed {
+		var rejected storage.CustomMetadataRecordError
+		if !errors.As(err, &rejected) {
 			return
 		}
-		pending = next
+		// Retry all survivors together so reciprocal references can resolve.
+		pending = slices.Delete(pending, rejected.Index, rejected.Index+1)
 	}
 }
 
@@ -6536,7 +6878,6 @@ func personAccountLabelUsedByRequiredLookup(org *storage.OrgState, label string)
 	return false
 }
 
-var apexStaticFieldReferencePattern = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)\.([A-Za-z][A-Za-z0-9_]*)\b`)
 var apexSchemaSObjectTypeFieldReferencePattern = regexp.MustCompile(`(?i:\bSchema\.SObjectType\.)([A-Za-z_][A-Za-z0-9_]*)(?i:\.fields\.)([A-Za-z][A-Za-z0-9_]*)\b`)
 var apexSObjectTypeFieldReferencePattern = regexp.MustCompile(`\b([A-Za-z_][A-Za-z0-9_]*)(?i:\.SObjectType\.fields\.)([A-Za-z][A-Za-z0-9_]*)\b`)
 var apexSObjectLiteralPattern = regexp.MustCompile(`(?s)\b([A-Za-z_][A-Za-z0-9_]*)\s*\((.*?)\)`)
@@ -8360,8 +8701,12 @@ func metadataNameFromPath(path string, suffixes ...string) string {
 }
 
 func recordFieldExists(state storage.ObjectState, fieldName, value string) bool {
-	_, ok := recordFieldID(state, fieldName, value)
-	return ok
+	for _, record := range state.Records {
+		if storageIDValueEqualsText(record.Fields[fieldName], value) {
+			return true
+		}
+	}
+	return false
 }
 
 func recordFieldID(state storage.ObjectState, fieldName, value string) (storage.ID, bool) {
@@ -8657,7 +9002,8 @@ type customNotificationTypeMetadata struct {
 
 // The walk that finds notification types stays on the live tree, as the
 // startup manifest walk does; each file found is read through read.
-func applyCustomNotificationTypeRecords(org *storage.OrgState, root string, read func(string) ([]byte, error)) {
+// ApplyProjectNotificationTypeRecords projects deployed notification type files on a fresh runtime.
+func ApplyProjectNotificationTypeRecords(org *storage.OrgState, root string, read func(string) ([]byte, error)) {
 	if org == nil || strings.TrimSpace(root) == "" {
 		return
 	}

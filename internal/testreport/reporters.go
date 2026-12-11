@@ -33,6 +33,7 @@ func WriteConsole(w io.Writer, run Run) error {
 }
 
 func WriteConsoleWithOptions(w io.Writer, run Run, opts ConsoleOptions) error {
+	run = run.MaskAssertionKeys()
 	t := cliui.NewTheme(w)
 	summary := run.Summary()
 	var out strings.Builder
@@ -119,7 +120,8 @@ func writeConsoleExcludedClasses(out *strings.Builder, excluded []CompileExclusi
 			}
 			detail, continuation, multiline := strings.Cut(problem.Message, "\n")
 			if entry.File != "" && problem.Line > 0 {
-				detail += fmt.Sprintf(" (%s:%d)", filepath.Base(entry.File), problem.Line)
+				location := compileProblemLocation(filepath.Base(entry.File), problem)
+				detail += " (" + location + ")"
 			}
 			fmt.Fprintf(out, "  %s  %s\n", cliui.PadVisible(name, width), detail)
 			if multiline {
@@ -291,10 +293,12 @@ func writeStyledConsoleProblem(out *strings.Builder, suiteName string, testCase 
 }
 
 func WriteJSON(w io.Writer, run Run) error {
+	run = run.MaskAssertionKeys()
 	return writeReportJSON(w, NativePerTestRows(run))
 }
 
 func WriteJUnitXML(w io.Writer, run Run) error {
+	run = run.MaskAssertionKeys()
 	summary := run.Summary()
 	testSuites := junitTestSuites{
 		Name:     run.Name,
@@ -465,18 +469,24 @@ func makeJUnitProblem(testCase Case, fallbackType string) *junitProblem {
 	if problemType == "" {
 		problemType = fallbackType
 	}
-	text := problem.Detail
+	var lines []string
+	if problem.Detail != "" {
+		lines = append(lines, problem.Detail)
+	}
+	if problem.ApexStackTrace != "" {
+		lines = append(lines, problem.ApexStackTrace)
+	}
 	for _, frame := range problem.Stack {
-		if text != "" {
-			text += "\n"
+		// The native stack describes Apex frames but omits local source paths.
+		if problem.ApexStackTrace == "" || frame.File != "" {
+			lines = append(lines, "at "+formatFrame(frame))
 		}
-		text += "at " + formatFrame(frame)
 	}
 	return &junitProblem{
 		Type:    problemType,
 		Reason:  testCase.Reason,
 		Message: problem.ResultMessage(),
-		Text:    text,
+		Text:    strings.Join(lines, "\n"),
 	}
 }
 
@@ -520,15 +530,21 @@ func excludedClassDetail(entry CompileExclusion) string {
 	for _, problem := range entry.rootProblems() {
 		line := problem.Message
 		if entry.File != "" {
-			location := entry.File
-			if problem.Line > 0 {
-				location = fmt.Sprintf("%s:%d", entry.File, problem.Line)
-			}
-			line = location + ": " + line
+			line = compileProblemLocation(entry.File, problem) + ": " + line
 		}
 		lines = append(lines, line)
 	}
 	return strings.Join(lines, "\n")
+}
+
+func compileProblemLocation(file string, problem CompileProblem) string {
+	if problem.Line > 0 {
+		file += fmt.Sprintf(":%d", problem.Line)
+		if problem.Column > 0 {
+			file += fmt.Sprintf(":%d", problem.Column)
+		}
+	}
+	return file
 }
 
 func seconds(ms int64) string {

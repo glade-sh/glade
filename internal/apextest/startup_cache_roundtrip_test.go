@@ -469,3 +469,41 @@ func TestPackageLicenseNamedMessageFromDiskCache(t *testing.T) {
 	}
 	t.Fatal("missing native assertion")
 }
+
+// profile_permissions_system_administrator/org.tsv records this grant at API 51.
+func TestStartupDiskCacheRebuildsDeveloperAdministratorGrants(t *testing.T) {
+	t.Cleanup(EnableDiskCacheForTesting())
+	t.Cleanup(InvalidateRuntimeCaches)
+	root := t.TempDir()
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"51.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), profilePermissionRecaptureShape)
+	writeFile(t, filepath.Join(root, "force-app/main/default/classes/GrantTest.cls"), `@IsTest private class GrantTest {
+		@IsTest static void checkGrant() {
+			Id pid = UserInfo.getProfileId();
+			Profile p = Database.query('SELECT PermissionsWorkCalibrationUser FROM Profile WHERE Id = :pid');
+			System.assertEquals(true, p.get('PermissionsWorkCalibrationUser'));
+		}
+	}`)
+	index := loadTestIndex(t, root)
+	run := func() {
+		t.Helper()
+		InvalidateRuntimeCaches()
+		result := Run(index, Options{SelectedClasses: []string{"GrantTest"}, Parallelism: 1})
+		if len(result.Suites) != 1 || len(result.Suites[0].Cases) != 1 || result.Suites[0].Cases[0].Status != testreport.StatusPass {
+			t.Fatalf("administrator probe: %+v", result.Suites)
+		}
+	}
+	run()
+	entry, err := startupcache.Read(root, startupcache.SubdirTest)
+	if err != nil || entry == nil {
+		t.Fatalf("read cold cache: found=%t err=%v", entry != nil, err)
+	}
+	entry.Version = startupcache.Version - 1
+	for _, profile := range entry.Org.Objects["Profile"].Records {
+		delete(profile.Fields, "PermissionsWorkCalibrationUser")
+	}
+	if err := startupcache.Write(entry, startupcache.SubdirTest); err != nil {
+		t.Fatal(err)
+	}
+	run()
+}

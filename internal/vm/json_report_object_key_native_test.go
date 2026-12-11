@@ -53,7 +53,7 @@ func TestReportJSONObjectKeyNative(t *testing.T) {
 			}
 		})
 	}
-	if rows != 16 {
+	if rows != len(cases)*19*2 {
 		t.Fatalf("got %d rows", rows)
 	}
 }

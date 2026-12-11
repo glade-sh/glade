@@ -1,0 +1,1 @@
+SdPalette.run();

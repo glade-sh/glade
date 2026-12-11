@@ -1,4 +1,208 @@
 api	phase	probe	observation
+50.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+50.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+50.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+50.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+50.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+50.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+50.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+50.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+50.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+50.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+50.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+50.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+50.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v50.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+50.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+50.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+50.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+50.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+51.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+51.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+51.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+51.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+51.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+51.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+51.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+51.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+51.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+51.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+51.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+51.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+51.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v51.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+51.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+51.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+51.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+51.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+52.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+52.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+52.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+52.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+52.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+52.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+52.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+52.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+52.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+52.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+52.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+52.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+52.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v52.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+52.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+52.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+52.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+52.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+53.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+53.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+53.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+53.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+53.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+53.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+53.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+53.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+53.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+53.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+53.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+53.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+53.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v53.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+53.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+53.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+53.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+53.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+54.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+54.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+54.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+54.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+54.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+54.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+54.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+54.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+54.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+54.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+54.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+54.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+54.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v54.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+54.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+54.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+54.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+54.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+55.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+55.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+55.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+55.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+55.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+55.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+55.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+55.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+55.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+55.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+55.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+55.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+55.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v55.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+55.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+55.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+55.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+55.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+56.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+56.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+56.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+56.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+56.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+56.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+56.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+56.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+56.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+56.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+56.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+56.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+56.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v56.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+56.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+56.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+56.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+56.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+57.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+57.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+57.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+57.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+57.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+57.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+57.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+57.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+57.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+57.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+57.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+57.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+57.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v57.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+57.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+57.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+57.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+57.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+58.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+58.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+58.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+58.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+58.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+58.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+58.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+58.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+58.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+58.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+58.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+58.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+58.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v58.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+58.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+58.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+58.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+58.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+59.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+59.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+59.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+59.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+59.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+59.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+59.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+59.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+59.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+59.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+59.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+59.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+59.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v59.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+59.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+59.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+59.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+59.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+60.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+60.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+60.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+60.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+60.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+60.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+60.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+60.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+60.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+60.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+60.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+60.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+60.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v60.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+60.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+60.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+60.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+60.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+61.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+61.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+61.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+61.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+61.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+61.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+61.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+61.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+61.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+61.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+61.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+61.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+61.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v61.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+61.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+61.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+61.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+61.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 62.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
 62.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
 62.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
@@ -16,6 +220,74 @@ api	phase	probe	observation
 62.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 62.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
 62.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+63.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+63.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+63.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+63.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+63.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+63.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+63.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+63.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+63.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+63.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+63.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+63.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+63.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v63.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+63.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+63.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+63.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+63.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+64.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+64.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+64.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+64.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+64.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+64.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+64.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+64.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+64.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+64.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+64.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+64.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+64.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v64.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+64.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+64.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+64.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+64.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+65.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+65.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+65.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+65.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+65.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+65.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+65.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+65.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+65.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+65.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+65.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+65.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+65.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v65.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+65.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+65.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+65.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+65.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+66.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+66.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+66.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+66.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+66.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+66.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+66.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+66.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+66.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+66.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+66.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+66.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+66.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v66.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+66.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+66.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+66.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+66.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 67.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
 67.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
 67.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
@@ -33,6 +305,227 @@ api	phase	probe	observation
 67.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 67.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
 67.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+68.0	noProfileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+68.0	noProfileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+68.0	noProfileDefault	rest.post.null	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "null", "status": 201}
+68.0	noProfileDefault	ui.post.null	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "null", "recordTypeInfoName": null, "status": 201}
+68.0	noProfileDefault	rest.post.alpha	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: <ALPHA>"}], "recordType": null, "status": 400}
+68.0	noProfileDefault	ui.post.alpha	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: <ALPHA>"}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+68.0	noProfileDefault	rest.patch.null	{"body": {}, "recordType": "null", "status": 204}
+68.0	noProfileDefault	rest.patch.other	{"body": {}, "recordType": "null", "status": 204}
+68.0	noProfileDefault	ui.patch.null	{"error": null, "recordType": "null", "status": 200}
+68.0	noProfileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+68.0	noProfileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+68.0	noProfileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "null", "status": 200}
+68.0	noProfileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": {"errors": [], "id": "<ID>", "success": true}, "httpHeaders": {"Location": "/services/data/v68.0/sobjects/V35Rt__c/<ID>"}, "httpStatusCode": 201, "referenceId": "a"}]}, "recordType": null, "status": 200}
+68.0	noProfileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+68.0	noProfileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+68.0	noProfileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+68.0	noProfileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+50.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+50.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+50.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+50.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+50.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+50.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+50.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+50.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+50.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+50.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+50.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+50.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+50.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+50.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+50.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+50.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+50.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+51.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+51.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+51.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+51.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+51.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+51.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+51.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+51.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+51.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+51.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+51.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+51.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+51.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+51.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+51.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+51.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+51.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+52.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+52.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+52.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+52.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+52.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+52.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+52.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+52.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+52.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+52.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+52.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+52.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+52.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+52.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+52.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+52.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+52.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+53.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+53.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+53.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+53.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+53.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+53.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+53.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+53.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+53.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+53.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+53.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+53.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+53.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+53.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+53.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+53.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+53.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+54.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+54.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+54.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+54.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+54.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+54.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+54.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+54.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+54.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+54.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+54.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+54.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+54.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+54.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+54.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+54.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+54.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+55.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+55.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+55.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+55.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+55.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+55.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+55.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+55.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+55.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+55.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+55.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+55.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+55.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+55.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+55.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+55.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+55.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+56.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+56.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+56.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+56.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+56.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+56.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+56.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+56.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+56.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+56.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+56.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+56.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+56.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+56.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+56.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+56.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+56.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+57.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+57.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+57.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+57.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+57.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+57.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+57.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+57.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+57.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+57.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+57.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+57.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+57.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+57.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+57.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+57.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+57.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+58.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+58.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+58.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+58.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+58.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+58.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+58.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+58.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+58.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+58.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+58.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+58.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+58.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+58.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+58.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+58.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+58.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+59.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+59.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+59.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+59.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+59.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+59.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+59.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+59.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+59.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+59.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+59.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+59.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+59.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+59.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+59.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+59.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+59.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+60.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+60.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+60.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+60.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+60.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+60.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+60.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+60.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+60.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+60.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+60.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+60.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+60.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+60.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+60.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+60.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+60.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+61.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+61.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+61.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+61.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+61.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+61.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+61.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+61.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+61.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+61.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+61.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+61.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+61.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+61.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+61.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+61.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+61.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 62.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
 62.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
 62.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
@@ -50,6 +543,74 @@ api	phase	probe	observation
 62.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 62.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
 62.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+63.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+63.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+63.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+63.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+63.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+63.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+63.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+63.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+63.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+63.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+63.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+63.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+63.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+63.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+63.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+63.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+63.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+64.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+64.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+64.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+64.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+64.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+64.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+64.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+64.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+64.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+64.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+64.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+64.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+64.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+64.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+64.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+64.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+64.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+65.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+65.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+65.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+65.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+65.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+65.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+65.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+65.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+65.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+65.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+65.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+65.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+65.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+65.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+65.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+65.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+65.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+66.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+66.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+66.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+66.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+66.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+66.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+66.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+66.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+66.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+66.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+66.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+66.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+66.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+66.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+66.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+66.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+66.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 67.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
 67.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
 67.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
@@ -67,3 +628,20 @@ api	phase	probe	observation
 67.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
 67.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
 67.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+68.0	profileDefault	rest.post.unset	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+68.0	profileDefault	ui.post.unset	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+68.0	profileDefault	rest.post.null	{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "recordType": null, "status": 400}
+68.0	profileDefault	ui.post.null	{"bodyRecordTypeId": null, "error": {"enhancedErrorType": "RecordError", "message": "An error occurred while trying to update the record. Please try again.", "output": {"errors": [], "fieldErrors": {"RecordTypeId": [{"constituentField": null, "duplicateRecordError": null, "errorCode": "INVALID_CROSS_REFERENCE_KEY", "field": "RecordTypeId", "fieldLabel": "Record Type ID", "message": "Record Type ID: this ID value isn&#39;t valid for the user: "}]}}}, "recordType": null, "recordTypeInfoName": null, "status": 400}
+68.0	profileDefault	rest.post.alpha	{"body": {"errors": [], "id": "<ID>", "success": true}, "recordType": "Alpha", "status": 201}
+68.0	profileDefault	ui.post.alpha	{"bodyRecordTypeId": "<SET>", "error": null, "recordType": "Alpha", "recordTypeInfoName": "Alpha", "status": 201}
+68.0	profileDefault	rest.patch.null	{"body": {}, "recordType": "Alpha", "status": 204}
+68.0	profileDefault	rest.patch.other	{"body": {}, "recordType": "Alpha", "status": 204}
+68.0	profileDefault	ui.patch.null	{"error": null, "recordType": "Alpha", "status": 200}
+68.0	profileDefault	collections.post.null.allOrNone=True	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+68.0	profileDefault	collections.post.null.allOrNone=False	{"body": [{"errors": [{"fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: ", "statusCode": "INVALID_CROSS_REFERENCE_KEY"}], "success": false}], "recordType": null, "status": 200}
+68.0	profileDefault	collections.patch.null	{"body": [{"errors": [], "id": "<ID>", "success": true}], "recordType": "Alpha", "status": 200}
+68.0	profileDefault	composite.post.null	{"body": {"compositeResponse": [{"body": [{"errorCode": "INVALID_CROSS_REFERENCE_KEY", "fields": ["RecordTypeId"], "message": "Record Type ID: this ID value isn't valid for the user: "}], "httpHeaders": {}, "httpStatusCode": 400, "referenceId": "a"}]}, "recordType": null, "status": 200}
+68.0	profileDefault	rest.post.null.V35NoRt__c	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type V35NoRt__c"}], "recordType": null, "status": 400}
+68.0	profileDefault	ui.post.null.V35NoRt__c	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}
+68.0	profileDefault	rest.post.null.Account	{"body": [{"errorCode": "INVALID_FIELD", "message": "No such column 'RecordTypeId' on sobject of type Account"}], "recordType": null, "status": 400}
+68.0	profileDefault	ui.post.null.Account	{"error": [{"errorCode": "POST_BODY_PARSE_ERROR", "message": "Field RecordTypeId does not exist."}], "status": 400}

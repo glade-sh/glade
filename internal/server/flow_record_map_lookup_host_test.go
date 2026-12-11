@@ -97,7 +97,8 @@ func TestFlowRecordMapLookupHostRoutes(t *testing.T) {
 							if rec.Code != http.StatusInternalServerError || !strings.Contains(rec.Body.String(), "sf:INVALID_VERSION") {
 								t.Fatalf("SOAP version boundary: %d %s", rec.Code, rec.Body.String())
 							}
-							return
+							rec = httptest.NewRecorder()
+							handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/example", strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+escaped.String()+"</apex:String></apex:executeAnonymous>"))))
 						}
 						if rec.Code != http.StatusOK {
 							t.Fatalf("SOAP: %d %s", rec.Code, rec.Body.String())

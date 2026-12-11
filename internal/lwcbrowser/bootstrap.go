@@ -9,19 +9,21 @@ import (
 )
 
 type PageConfig struct {
-	Namespace          string
-	OutApps            []string
-	OutAppDependencies map[string][]string
-	Manifest           Manifest
-	PageReference      any
+	Namespace           string
+	OutApps             []string
+	OutAppDependencies  map[string][]string
+	Manifest            Manifest
+	PageReference       any
+	LocalPlatformEvents bool
 }
 
 type pageConfigJSON struct {
-	Namespace          string              `json:"namespace"`
-	OutApps            []string            `json:"outApps,omitempty"`
-	OutAppDependencies map[string][]string `json:"outAppDependencies,omitempty"`
-	Manifest           manifestJSON        `json:"manifest"`
-	PageReference      any                 `json:"pageReference,omitempty"`
+	Namespace           string              `json:"namespace"`
+	OutApps             []string            `json:"outApps,omitempty"`
+	OutAppDependencies  map[string][]string `json:"outAppDependencies,omitempty"`
+	Manifest            manifestJSON        `json:"manifest"`
+	PageReference       any                 `json:"pageReference,omitempty"`
+	LocalPlatformEvents bool                `json:"localPlatformEvents,omitempty"`
 }
 
 type manifestJSON struct {
@@ -35,10 +37,11 @@ type moduleJSON struct {
 
 func BootstrapHTML(cfg PageConfig) string {
 	payload := pageConfigJSON{
-		Namespace:          cfg.Namespace,
-		OutApps:            append([]string(nil), cfg.OutApps...),
-		OutAppDependencies: copyStringSliceMap(cfg.OutAppDependencies),
-		PageReference:      cfg.PageReference,
+		Namespace:           cfg.Namespace,
+		OutApps:             append([]string(nil), cfg.OutApps...),
+		OutAppDependencies:  copyStringSliceMap(cfg.OutAppDependencies),
+		PageReference:       cfg.PageReference,
+		LocalPlatformEvents: cfg.LocalPlatformEvents,
 		Manifest: manifestJSON{
 			Modules: make(map[string]moduleJSON, len(cfg.Manifest.Modules)),
 		},
@@ -138,8 +141,8 @@ func lightningStubJS() string {
 		`function d(code,msg,q){return code+" "+msg+": "+q;}` +
 		`window.__gladeLightningPending=window.__gladeLightningPending||[];` +
 		`window.$Lightning=window.$Lightning||{` +
-		`use:function(a,cb){var cfg=c();var apps=(cfg.outApps||[]).map(n);if(apps.indexOf(n(a))===-1){console.error("[glade] Lightning Out app not found",a);e(cb,d("GLADELWC080","Lightning Out app missing",a));return;}window.__gladeLightningPending.push(["use",a,cb]);},` +
-		`createComponent:function(q,p,l,cb){var cfg=c();if(b(q)){e(cb,"Bad Lightning component name: "+q);return;}if(u(q)){e(cb,d("GLADELWC082","Lightning Out service unsupported in Visualforce host",q));return;}if(!m(cfg)[n(q)]){console.error("[glade] Lightning component not found",q);e(cb,d("GLADELWC081","Lightning Out dependency missing",q));return;}window.__gladeLightningPending.push(["create",q,p,l,cb]);}` +
+		`use:function(a,cb){var cfg=c();var apps=(cfg.outApps||[]).map(n);if(apps.indexOf(n(a))===-1){console.error("[glade] Lightning Out app not found");e(cb,d("GLADELWC080","Lightning Out app missing",a));return;}window.__gladeLightningPending.push(["use",a,cb]);},` +
+		`createComponent:function(q,p,l,cb){var cfg=c();if(b(q)){e(cb,"Bad Lightning component name: "+q);return;}if(u(q)){e(cb,d("GLADELWC082","Lightning Out service unsupported in Visualforce host",q));return;}if(!m(cfg)[n(q)]){console.error("[glade] Lightning component not found");e(cb,d("GLADELWC081","Lightning Out dependency missing",q));return;}window.__gladeLightningPending.push(["create",q,p,l,cb]);}` +
 		`};` +
 		`})();`
 }

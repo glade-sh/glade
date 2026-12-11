@@ -305,8 +305,10 @@ func newHybridDatetimeFields(localDays int64, locale, api string) *hybridDatetim
 	version, _ := strconv.ParseUint(api, 10, 64)
 	switch {
 	case version >= 50 && version <= 61:
-		// Saved classes, triggers and async callers agree across these source APIs.
-		observedLocale = locale == "fr_FR"
+		// French saved sources and German anonymous and test captures agree
+		// across these APIs.
+		// NATIVE hybrid_locale_tokens/de_sweep/org.tsv locale and locale_test 50.0–61.0.
+		observedLocale = locale == "fr_FR" || locale == "de_DE"
 	case version >= 62 && version <= 68:
 		switch locale {
 		case "de_DE", "es_ES", "fr_FR", "ja_JP", "no", "no_NO", "sv_SE", "zh_CN":

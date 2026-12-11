@@ -106,7 +106,7 @@ func (vm *VM) genericInterfaceClass(value Value, interfaceName, argument string)
 	}
 	for _, iface := range vm.resolvedInterfaceNames(class) {
 		base, arg, known := vm.genericInterfaceCastParts(iface)
-		if known && base == interfaceName && strings.EqualFold(arg, argument) {
+		if known && base == interfaceName && (argument == "" || strings.EqualFold(arg, argument)) {
 			return class, true
 		}
 	}

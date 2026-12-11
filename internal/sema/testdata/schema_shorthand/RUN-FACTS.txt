@@ -1,0 +1,11 @@
+Captured 2026-12-07 in a Developer scratch org without a namespace.
+Added API versions 50.0–61.0, 63.0–66.0, and 68.0.
+Deployed Probe__c and the Main and MainList field sets. Each existing .apex
+probe ran separately via execute anonymous at the recorded API version.
+The inventory probe supplied both inventory rows. The ShorthandProbe62 test
+class was deployed for each API with its class name and metadata version
+updated, and its run method passed.
+All Salesforce outcomes matched the earlier API 62.0 and 67.0 rows.
+The added versions omit typing_bad because Glade accepts the assignment that
+Salesforce rejects with "Variable does not exist: NoSuchList". The original
+typing_bad rows remain. Verified scratch org deletion.

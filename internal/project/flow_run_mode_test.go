@@ -3,7 +3,11 @@ package project
 import (
 	"os"
 	"path/filepath"
+	"strconv"
+	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
 // apextest api68_native flow FLOW-DEPLOY-67-USERMODE rejects UserMode at
@@ -43,20 +47,28 @@ func TestFlowRunModeRejections(t *testing.T) {
 // Rel_EM1–EM3. Older manifests still receive the normal source-floor advisory.
 func TestFlowTransactionModelManifestVersion(t *testing.T) {
 	const file = "Rel_EM1.flow-meta.xml"
+	const prefix = `<Flow><apiVersion>50.0</apiVersion><actionCalls>`
 	for _, tc := range []struct {
 		requested string
 		runtime   string
+		action    string
 		reject    bool
 	}{
-		{"49.0", "50.0", false},
-		{"50.0", "50.0", true},
-		{"v50.0", "50.0", true},
-		{"51.0", "51.0", false},
+		{"49.0", "50.0", "emailSimple", false},
+		{"50.0", "50.0", "emailSimple", true},
+		{"v50.0", "50.0", "emailSimple", true},
+		{"51.0", "51.0", "emailSimple", false},
+		// flow_action_dependency/org.tsv:74-75 and the flow_filtered_* org.tsv
+		// rows record the same manifest 50.0 rejection for Apex actions.
+		{"50.0", "50.0", "apex", true},
+		{"51.0", "51.0", "apex", false},
+		// No capture records other action types; they deploy as before.
+		{"50.0", "50.0", "submit", false},
 	} {
-		t.Run(tc.requested, func(t *testing.T) {
+		t.Run(tc.requested+"/"+tc.action, func(t *testing.T) {
 			p := Project{RequestedSourceAPIVersion: tc.requested, SourceAPIVersion: tc.runtime, FlowFiles: []string{file}}
 			shapes := FlowVersionShapes(p, func(string) ([]byte, error) {
-				return []byte(`<Flow><apiVersion>50.0</apiVersion><actionCalls><flowTransactionModel>CurrentTransaction</flowTransactionModel></actionCalls></Flow>`), nil
+				return []byte(prefix + `<actionType>` + tc.action + `</actionType><flowTransactionModel>CurrentTransaction</flowTransactionModel></actionCalls><start><object>Contact</object><triggerType>RecordAfterSave</triggerType></start></Flow>`), nil
 			})
 			got := FlowVersionRejectionsFromShapes(p, shapes)
 			if !tc.reject {
@@ -66,8 +78,85 @@ func TestFlowTransactionModelManifestVersion(t *testing.T) {
 				return
 			}
 			want := FlowVersionRejection{Code: "GLADEFLOWPROPERTY001", File: file, Message: "Property 'flowTransactionModel' not valid in version 50.0"}
+			if tc.action == "apex" {
+				want.Position = diagnostic.Position{Line: 1, Column: len(prefix) + 1, Offset: len(prefix)}
+			}
 			if len(got) != 1 || got[0] != want {
 				t.Fatalf("rejections = %+v, want %+v", got, want)
+			}
+		})
+	}
+}
+
+// Installed dependency packages deploy under their own API version, so the
+// consumer manifest's action-property checks must not reject their Flows.
+func TestFlowVersionRejectionsSkipInstalledDependencies(t *testing.T) {
+	const body = `<Flow><apiVersion>54.0</apiVersion><actionCalls><actionType>apex</actionType><nameSegment>X</nameSegment><offset>0</offset></actionCalls></Flow>`
+	own := "force-app/main/default/flows/Own.flow-meta.xml"
+	dep := "/r/.glade-deps/pkg/force-app/main/default/flows/UN_UserNotification_AfterUpdate.flow-meta.xml"
+	p := Project{RequestedSourceAPIVersion: "54.0", SourceAPIVersion: "54.0", FlowFiles: []string{own, dep}}
+	shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+	if _, ok := shapes[dep]; ok {
+		t.Fatalf("dependency flow was shaped: %+v", shapes)
+	}
+	got := FlowVersionRejectionsFromShapes(p, shapes)
+	if len(got) != 1 || got[0].File != own || got[0].Message != "Property 'nameSegment' not valid in version 54.0" {
+		t.Fatalf("rejections = %+v", got)
+	}
+}
+
+// A published Flow saved at API 63.0 with an Apex action carrying nameSegment
+// and offset, deployed under an older manifest, is rejected exactly where the
+// native rows reject it. NATIVE flow action property by manifest version
+// internal/apextest/testdata/conformance/flow_filtered_conflict/org.tsv:5-14
+// istest 51.0-60.0 (nameSegment 51-57 at lines 5-11, offset 58-60 at lines
+// 12-14); 61.0-68.0 deploy (lines 2-3 and 15-20).
+// NATIVE offset at manifest 60.0 fails the whole deployment; 62.0 and 67.0 deploy
+// internal/apextest/testdata/conformance/flow_action_offset_manifest_atomic/org.tsv:2-4
+// (asserted by TestFlowActionOffsetManifestAtomicNative in internal/apextest).
+// flow_filtered_same and flow_filtered_update org.tsv carry the same rows, and
+// flow_road541_matrix/criteria/org.tsv:158-190 records offset at 58.0 and 60.0.
+// The rows deploy the Flow at API 62.0; the Flow's own apiVersion does not
+// move the boundary, which the manifest sets.
+func TestFlowActionPropertyManifestVersionNative(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "apextest", "testdata", "conformance", "flow_filtered_conflict", "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	native := map[string]string{}
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[1:] {
+		cells := strings.SplitN(line, "\t", 4)
+		if len(cells) != 4 || cells[1] != "istest" {
+			t.Fatalf("bad native row %q", line)
+		}
+		const prefix = `{"deployError":"Property '`
+		if strings.HasPrefix(cells[3], prefix) {
+			native[cells[0]] = strings.SplitN(strings.TrimPrefix(cells[3], prefix), "'", 2)[0]
+		} else {
+			native[cells[0]] = ""
+		}
+	}
+	const file = "String_Normaliser_Demo_Subflow.flow-meta.xml"
+	const body = `<Flow><actionCalls><actionType>apex</actionType><nameSegment>Act</nameSegment><offset>0</offset></actionCalls><apiVersion>63.0</apiVersion></Flow>`
+	for major := 51; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		property, ok := native[api]
+		if !ok {
+			t.Fatalf("no native row for %s", api)
+		}
+		t.Run(api, func(t *testing.T) {
+			p := Project{RequestedSourceAPIVersion: api, SourceAPIVersion: api, FlowFiles: []string{file}}
+			shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
+			got := FlowVersionRejectionsFromShapes(p, shapes)
+			if property == "" {
+				if len(got) != 0 {
+					t.Fatalf("native deploys at %s, got %+v", api, got)
+				}
+				return
+			}
+			want := "Property '" + property + "' not valid in version " + api
+			if len(got) != 1 || got[0].Code != "GLADEFLOWPROPERTY001" || got[0].Message != want {
+				t.Fatalf("rejections = %+v, want %q", got, want)
 			}
 		})
 	}

@@ -6,6 +6,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"sort"
 	"strings"
 	"testing"
@@ -29,13 +30,15 @@ func TestRecordTypeInfoMapsNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	lines := strings.Split(strings.TrimSpace(string(data)), "\n")
-	if len(lines) != 19 || lines[0] != "source_api\tphase\troute\tuser\tobservation" {
+	if len(lines) != 1+9*len(apis) || lines[0] != "source_api\tphase\troute\tuser\tobservation" {
 		t.Fatal("incomplete native record type info map observations")
 	}
+	seen := map[string]bool{}
 	for _, line := range lines[1:] {
 		row := strings.SplitN(line, "\t", 5)
-		if len(row) != 5 || (row[0] != "62.0" && row[0] != "67.0") {
+		if len(row) != 5 || !slices.Contains(apis, row[0]) {
 			t.Fatalf("invalid row %q", line)
 		}
 		api, phase, route, user := row[0], row[1], row[2], row[3]
@@ -43,7 +46,13 @@ func TestRecordTypeInfoMapsNativeConformance(t *testing.T) {
 		if !ok {
 			t.Fatalf("unknown phase %s", phase)
 		}
-		t.Run(api+"/"+phase+"/"+route+"/"+user, func(t *testing.T) {
+		key := api + "/" + phase + "/" + route + "/" + user
+		if seen[key] || (route != "anonymous" && route != "isTest") ||
+			(user != "admin" && (route != "isTest" || user != "standard")) {
+			t.Fatalf("invalid or duplicate native route %s", key)
+		}
+		seen[key] = true
+		t.Run(key, func(t *testing.T) {
 			var want map[string]any
 			if err := json.Unmarshal([]byte(row[4]), &want); err != nil {
 				t.Fatal(err)
@@ -66,7 +75,18 @@ func TestRecordTypeInfoMapsNativeConformance(t *testing.T) {
 					if err != nil {
 						return err
 					}
-					writeFile(t, filepath.Join(root, name), string(body))
+					text := string(body)
+					if api != "62.0" && api != "67.0" {
+						renderedName := "RtMapProbe" + strings.TrimSuffix(api, ".0")
+						if strings.HasPrefix(filepath.Base(name), "RtMapProbe62") {
+							name = strings.ReplaceAll(name, "RtMapProbe62", renderedName)
+							text = strings.ReplaceAll(text, "RtMapProbe62", renderedName)
+							text = strings.ReplaceAll(text, "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+						} else if name == "sfdx-project.json" {
+							text = strings.ReplaceAll(text, `"62.0"`, `"`+api+`"`)
+						}
+					}
+					writeFile(t, filepath.Join(root, name), text)
 					return nil
 				})
 				if err != nil {

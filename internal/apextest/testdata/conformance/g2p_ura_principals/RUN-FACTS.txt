@@ -1,0 +1,7 @@
+Captured 2026-12-02 on a freshly created Enterprise scratch org with Communities enabled and private internal and external Case sharing.
+
+API versions 50.0 through 68.0 were run separately. The anonymous, deployed controller, saved Apex test and Visualforce page each selected UserRecordAccess for a synthetic inactive Standard User and the active owner of the same Case. The observation records the row count followed by the read, edit and transfer flags on each returned row. The Visualforce capture read the rendered page between the two literal markers. A separate anonymous call tried to delete the inactive User as an SObject with Database.delete(target,false), and recorded the exception type and message.
+
+Additional anonymous delete controls at each API submitted a partial list of User records, an atomic scalar, a partial scalar Id and a partial Id list. A final partial SObject list contained a synthetic Account and the inactive User, in that order. An intentional assertion returned the observed results and rolled back the transaction.
+
+The Enterprise scratch org was deleted after capture. A Dev Hub query verified that its active scratch-org record was gone.

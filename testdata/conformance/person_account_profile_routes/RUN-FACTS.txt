@@ -1,0 +1,13 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+
+The fixture's force-app metadata was deployed to a Developer scratch org with PersonAccounts.
+For each recorded API, both ProfileRoutesProbe Apex classes used that source API.
+The anonymous route ran routes-anonymous.apex. The test route ran ProfileRoutesProbeTest.
+Each API contributed 112 anonymous rows and 448 test rows for the existing cases.
+At APIs 50.0–57.0 the observer also caught SecurityException so remaining cases
+could run. Those rows record the exception type and message in value and detail.
+The API 62.0 control reproduced the existing rows.

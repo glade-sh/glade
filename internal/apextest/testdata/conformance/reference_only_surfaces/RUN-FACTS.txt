@@ -1,0 +1,45 @@
+record_kind=fresh_owned_capture
+source_apis=68.0
+routes=anonymous,isTest
+anonymous_transport=Tooling executeAnonymous at source API
+istest_transport_api=68.0
+istest_source=one class and method per cases.tsv body at source API
+rows_added=102
+recaptured_api68_istest_matches_20261105=true
+requested_apis_50_through_61_omitted=named-source reflection, describe and query results differ from Glade
+api62_control_named_rows_matching_historical_capture=36/51
+
+2026-12-07 independent recapture
+
+A fresh Developer scratch org reproduced the reported API sweep. The existing
+51 case bodies ran at every source API from 50.0 through 68.0. Tooling
+executeAnonymous used the source API. Each named case ran in its own @IsTest
+class, deployed with a source-version sidecar and verified through Tooling.
+The named test transport used API 68.0. Two passes returned identical outcomes
+and messages for all 1,938 rows in org-v50-68-20261207.tsv. API 50.0 has all 102
+rows. Twelve synchronous controls at APIs 50.0, 66.0 and 67.0 matched the
+asynchronous outcomes for reflection, direct field-map size, static SOQL and
+dynamic SOQL. Scratch org deletion was verified in the creating Dev Hub.
+
+The recapture agrees with 391 of 450 historical rows in org.tsv. All 59
+differences are named cases: 15 at API 62.0 and 11 each at APIs 63.0–66.0.
+The differences cover Type.forName and construction through its result, four
+API 62.0 field-map observations, static and dynamic SOQL, and the
+queryWithBinds exception message. The API 67.0 and 68.0 rows agree on both
+routes and match the corresponding historical rows.
+
+NEIGHBOR PROBES
+
+NEEDS-CAPTURE — Identify the org condition that distinguishes the two named
+outcomes for the same API 62.0–66.0 inputs. In the fresh org the named
+reflection, field-map and query controls change between source APIs 66.0 and
+67.0. At API 66.0, Type.forName resolves the reference type, the direct field
+map has 15 entries, and ordinary static and dynamic SOQL return zero rows. At
+API 67.0, Type.forName returns null, the field map is empty, and both queries
+throw. The historical API 66.0 reflection and query rows already show the
+latter behavior. The November 3 captures also recorded the earlier behavior
+in the same API range. A paired capture with the same source, test transport
+and permissions on orgs exhibiting both outcomes must isolate the setting or
+release condition that selects the behavior. The December rows are kept
+alongside org.tsv and the November captures so each observed output remains
+available for that comparison.

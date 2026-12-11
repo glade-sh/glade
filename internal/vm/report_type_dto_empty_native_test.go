@@ -54,7 +54,7 @@ func TestReportTypeDTOEmptyNative(t *testing.T) {
 			}
 		})
 	}
-	if rows != 44 {
+	if rows != len(cases)*19*2 {
 		t.Fatalf("got %d native rows", rows)
 	}
 }

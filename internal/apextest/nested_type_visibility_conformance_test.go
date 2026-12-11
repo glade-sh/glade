@@ -18,7 +18,7 @@ import (
 // class, enum or interface that is neither public nor global is visible only
 // inside its top-level type; @TestVisible lifts that for @IsTest classes, and
 // Type.forName never finds such a type. Rows come from a namespaced owner org
-// (ns) and a plain org (plain), API 62.0 and 67.0, anonymous, named
+// (ns) and a plain org (plain), through anonymous, named
 // (check-only deploy) and @IsTest routes. Native names the type in its
 // declared case with the project namespace prefix; the named rows carry
 // column numbers that Glade does not reproduce, so the test compares the
@@ -82,8 +82,9 @@ var nestedVisibilityPattern = regexp.MustCompile(`^line (\d+) col (\d+): (.*)$`)
 
 func TestNestedTypeVisibilityNativeConformance(t *testing.T) {
 	rows := readNestedVisibilityRows(t)
-	if len(rows) != 338 {
-		t.Fatalf("org.tsv rows=%d, want 338", len(rows))
+	const wantRows = 19 * (84 + 85) // 84 plain and 85 namespace-owner rows per API.
+	if len(rows) != wantRows {
+		t.Fatalf("org.tsv rows=%d, want %d", len(rows), wantRows)
 	}
 	type group struct{ kind, api string }
 	groups := map[group][]nestedVisibilityRow{}
@@ -94,6 +95,17 @@ func TestNestedTypeVisibilityNativeConformance(t *testing.T) {
 			order = append(order, g)
 		}
 		groups[g] = append(groups[g], row)
+	}
+	checkCount := func(kind, api string, want int) {
+		t.Helper()
+		if got := len(groups[group{kind, api}]); got != want {
+			t.Fatalf("org.tsv %s API %s rows=%d, want %d", kind, api, got, want)
+		}
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		checkCount("plain", api, 84)
+		checkCount("ns", api, 85)
 	}
 	for _, g := range order {
 		g := g

@@ -24,10 +24,30 @@ func TestStandardUserExtUpsertNativeConformance(t *testing.T) {
 		if rows[k] == nil {
 			rows[k] = map[string]string{}
 		}
+		if _, exists := rows[k][f[2]]; exists {
+			t.Fatalf("duplicate native row for %s/%s/%s", k.set, k.api, f[2])
+		}
 		rows[k][f[2]] = f[3]
 	}
-	if len(rows) != 4 {
+	for _, api := range conformanceAPIs50Through68() {
+		for _, grant := range []string{"ungranted", "granted"} {
+			if len(rows[key{grant, api}]) != 36 {
+				t.Fatalf("incomplete external upsert rows at %s/%s", grant, api)
+			}
+		}
+	}
+	if len(rows) != 2*19 {
 		t.Fatalf("native groups=%d", len(rows))
+	}
+	for _, row := range readStandardExtUpsertRecap(t, "standard_ext_upsert_standard_user") {
+		k, name, observation := key{row[1], row[0]}, row[2], row[3]
+		if rows[k] == nil {
+			rows[k] = map[string]string{}
+		}
+		if original, exists := rows[k][name]; exists && original != observation {
+			t.Fatalf("%s/%s/%s: original %q, recap %q", k.api, k.set, name, original, observation)
+		}
+		rows[k][name] = observation
 	}
 	for k, want := range rows {
 		k, want := k, want
@@ -68,8 +88,8 @@ func TestStandardUserExtUpsertNativeConformance(t *testing.T) {
 					got[name] = val
 				}
 			}
-			if len(want) != 36 {
-				t.Fatalf("native rows=%d", len(want))
+			if len(got) != len(want) {
+				t.Fatalf("observations = %d, native rows = %d", len(got), len(want))
 			}
 			for name, v := range want {
 				if got[name] != v {

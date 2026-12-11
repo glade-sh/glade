@@ -127,6 +127,9 @@ func platformSpecsForTest(connectAPI bool) []StandardSymbolSpec {
 	specs = append(specs, commerceServiceOverlays()...)
 	specs = append(specs, paymentPlatformSymbolOverlays...)
 	specs = append(specs, api68PlatformSymbolOverlays...)
+	specs = append(specs, slackTestHarnessSymbolOverlays()...)
+	specs = append(specs, slackSDKSymbolOverlays...)
+	specs = append(specs, slackClientMockSymbolOverlays()...)
 	return append(specs, captured...)
 }
 

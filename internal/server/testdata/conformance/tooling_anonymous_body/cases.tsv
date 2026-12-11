@@ -36,3 +36,98 @@ case	api	method	route	request_body	outcome
 68.empty	68.0	GET	/services/data/v68.0/tooling/executeAnonymous?anonymousBody=	\N	INCONCLUSIVE
 68.valid	68.0	GET	/services/data/v68.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	INCONCLUSIVE
 68.control	68.0	GET	/services/data/v68.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	INCONCLUSIVE
+auth.50.absent	50.0	GET	/services/data/v50.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.50.empty	50.0	GET	/services/data/v50.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.50.valid	50.0	GET	/services/data/v50.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.50.control	50.0	GET	/services/data/v50.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.50.post	50.0	POST	/services/data/v50.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.51.absent	51.0	GET	/services/data/v51.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.51.empty	51.0	GET	/services/data/v51.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.51.valid	51.0	GET	/services/data/v51.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.51.control	51.0	GET	/services/data/v51.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.51.post	51.0	POST	/services/data/v51.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.52.absent	52.0	GET	/services/data/v52.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.52.empty	52.0	GET	/services/data/v52.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.52.valid	52.0	GET	/services/data/v52.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.52.control	52.0	GET	/services/data/v52.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.52.post	52.0	POST	/services/data/v52.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.53.absent	53.0	GET	/services/data/v53.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.53.empty	53.0	GET	/services/data/v53.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.53.valid	53.0	GET	/services/data/v53.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.53.control	53.0	GET	/services/data/v53.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.53.post	53.0	POST	/services/data/v53.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.54.absent	54.0	GET	/services/data/v54.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.54.empty	54.0	GET	/services/data/v54.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.54.valid	54.0	GET	/services/data/v54.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.54.control	54.0	GET	/services/data/v54.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.54.post	54.0	POST	/services/data/v54.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.55.absent	55.0	GET	/services/data/v55.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.55.empty	55.0	GET	/services/data/v55.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.55.valid	55.0	GET	/services/data/v55.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.55.control	55.0	GET	/services/data/v55.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.55.post	55.0	POST	/services/data/v55.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.56.absent	56.0	GET	/services/data/v56.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.56.empty	56.0	GET	/services/data/v56.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.56.valid	56.0	GET	/services/data/v56.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.56.control	56.0	GET	/services/data/v56.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.56.post	56.0	POST	/services/data/v56.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.57.absent	57.0	GET	/services/data/v57.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.57.empty	57.0	GET	/services/data/v57.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.57.valid	57.0	GET	/services/data/v57.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.57.control	57.0	GET	/services/data/v57.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.57.post	57.0	POST	/services/data/v57.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.58.absent	58.0	GET	/services/data/v58.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.58.empty	58.0	GET	/services/data/v58.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.58.valid	58.0	GET	/services/data/v58.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.58.control	58.0	GET	/services/data/v58.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.58.post	58.0	POST	/services/data/v58.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.59.absent	59.0	GET	/services/data/v59.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.59.empty	59.0	GET	/services/data/v59.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.59.valid	59.0	GET	/services/data/v59.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.59.control	59.0	GET	/services/data/v59.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.59.post	59.0	POST	/services/data/v59.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.60.absent	60.0	GET	/services/data/v60.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.60.empty	60.0	GET	/services/data/v60.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.60.valid	60.0	GET	/services/data/v60.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.60.control	60.0	GET	/services/data/v60.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.60.post	60.0	POST	/services/data/v60.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.61.absent	61.0	GET	/services/data/v61.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.61.empty	61.0	GET	/services/data/v61.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.61.valid	61.0	GET	/services/data/v61.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.61.control	61.0	GET	/services/data/v61.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.61.post	61.0	POST	/services/data/v61.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.62.absent	62.0	GET	/services/data/v62.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.62.empty	62.0	GET	/services/data/v62.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.62.valid	62.0	GET	/services/data/v62.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.62.control	62.0	GET	/services/data/v62.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.62.post	62.0	POST	/services/data/v62.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.63.absent	63.0	GET	/services/data/v63.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.63.empty	63.0	GET	/services/data/v63.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.63.valid	63.0	GET	/services/data/v63.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.63.control	63.0	GET	/services/data/v63.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.63.post	63.0	POST	/services/data/v63.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.64.absent	64.0	GET	/services/data/v64.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.64.empty	64.0	GET	/services/data/v64.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.64.valid	64.0	GET	/services/data/v64.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.64.control	64.0	GET	/services/data/v64.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.64.post	64.0	POST	/services/data/v64.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.65.absent	65.0	GET	/services/data/v65.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.65.empty	65.0	GET	/services/data/v65.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.65.valid	65.0	GET	/services/data/v65.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.65.control	65.0	GET	/services/data/v65.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.65.post	65.0	POST	/services/data/v65.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.66.absent	66.0	GET	/services/data/v66.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.66.empty	66.0	GET	/services/data/v66.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.66.valid	66.0	GET	/services/data/v66.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.66.control	66.0	GET	/services/data/v66.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.66.post	66.0	POST	/services/data/v66.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.67.absent	67.0	GET	/services/data/v67.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.67.empty	67.0	GET	/services/data/v67.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.67.valid	67.0	GET	/services/data/v67.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.67.control	67.0	GET	/services/data/v67.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.67.post	67.0	POST	/services/data/v67.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR
+auth.68.absent	68.0	GET	/services/data/v68.0/tooling/executeAnonymous	\N	COMPILE_ERROR
+auth.68.empty	68.0	GET	/services/data/v68.0/tooling/executeAnonymous?anonymousBody=	\N	COMPILE_ERROR
+auth.68.valid	68.0	GET	/services/data/v68.0/tooling/executeAnonymous?anonymousBody=Integer+value+%3D+1%3B	\N	SUCCESS
+auth.68.control	68.0	GET	/services/data/v68.0/tooling/executeAnonymous?anonymousBody=System.assertEquals%282%2C+1+%2B+1%29%3B	\N	SUCCESS
+auth.68.post	68.0	POST	/services/data/v68.0/tooling/executeAnonymous	{"anonymousBody":"Integer value = 1;"}	HTTP_ERROR

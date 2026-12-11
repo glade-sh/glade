@@ -24,6 +24,9 @@ type SQLiteStore struct {
 	db          *sql.DB
 	utf16       bool
 	recordMatch atomic.Pointer[sqliteRecordMatch]
+
+	// Access saveBase while holding the store's single SQLite connection.
+	saveBase *sqliteRecordStamp
 }
 
 const sqliteSchemaVersion = 1
@@ -156,24 +159,35 @@ func (s *SQLiteStore) Load() (OrgState, error) {
 func loadSQLiteOrgState(db sqliteQuerier) (OrgState, error) {
 	org, err := loadSQLiteOrg(db, nil)
 	if err == nil {
-		org.ensureFeatureProfile()
-		RebuildIndexes(&org)
+		finishSQLiteOrgLoad(&org)
 	}
 	return org, err
+}
+
+// Reconcile persisted seed values after raw record comparison, so an
+// unchanged-save check can still detect a repaired Organization row.
+func finishSQLiteOrgLoad(org *OrgState) {
+	org.ensureFeatureProfile()
+	reconcileSeedOrganizationEdition(org, false)
+	RebuildIndexes(org)
 }
 
 // LoadForSave verifies the record JSON during the initial read so a later
 // unchanged save can skip a second record scan on this connection.
 func (s *SQLiteStore) LoadForSave() (OrgState, error) {
-	org, _, _, err := s.LoadForSaveWithProjectBinding()
+	org, _, _, err := s.loadForSaveWithProjectBinding(false)
 	return org, err
 }
 
-// LoadForSaveWithProjectBinding is LoadForSave plus the project binding read
-// from the same snapshot as the org.
-func (s *SQLiteStore) LoadForSaveWithProjectBinding() (_ OrgState, _ ProjectBinding, _ bool, err error) {
-	// modernc uses ReadOnly to select a deferred BEGIN even with _txlock
-	// configured. SQLite's query_only pragma enforces the read-only scope.
+// LoadForSaveWithProjectBinding reads the binding with the org and establishes
+// the base revision for a subsequent full save.
+func (s *SQLiteStore) LoadForSaveWithProjectBinding() (OrgState, ProjectBinding, bool, error) {
+	return s.loadForSaveWithProjectBinding(true)
+}
+
+func (s *SQLiteStore) loadForSaveWithProjectBinding(trackSaveBase bool) (_ OrgState, _ ProjectBinding, _ bool, err error) {
+	// Keep ReadOnly so modernc uses a deferred BEGIN with _txlock=immediate
+	// or _txlock=exclusive. The query_only pragma below prevents writes.
 	conn, tx, stamp, err := s.beginRecordSnapshot(&sql.TxOptions{ReadOnly: true})
 	if err != nil {
 		return OrgState{}, ProjectBinding{}, false, err
@@ -231,13 +245,15 @@ func (s *SQLiteStore) LoadForSaveWithProjectBinding() (_ OrgState, _ ProjectBind
 	if err := tx.Commit(); err != nil {
 		return OrgState{}, ProjectBinding{}, false, err
 	}
+	if trackSaveBase {
+		s.saveBase = &stamp
+	}
 	if canonical && stamp == end {
 		if digest, valid := digestSQLiteRecords(org.Objects); valid {
 			s.recordMatch.Store(&sqliteRecordMatch{stamp: stamp, digest: digest})
 		}
 	}
-	org.ensureFeatureProfile()
-	RebuildIndexes(&org)
+	finishSQLiteOrgLoad(&org)
 	return org, binding, bound, nil
 }
 
@@ -245,11 +261,15 @@ func (s *SQLiteStore) LoadForSaveWithProjectBinding() (_ OrgState, _ ProjectBind
 // snapshot, so a refresh another connection commits between the two reads
 // cannot pair a new binding with the old org.
 func (s *SQLiteStore) LoadWithProjectBinding() (OrgState, ProjectBinding, bool, error) {
-	tx, err := s.db.Begin()
+	conn, tx, stamp, err := s.beginSQLiteSnapshot(nil)
 	if err != nil {
 		return OrgState{}, ProjectBinding{}, false, err
 	}
+	defer conn.Close()
 	defer tx.Rollback()
+	if err := stamp.readDataVersion(tx); err != nil {
+		return OrgState{}, ProjectBinding{}, false, err
+	}
 	org, err := loadSQLiteOrg(tx, nil)
 	if err != nil {
 		return OrgState{}, ProjectBinding{}, false, err
@@ -262,8 +282,8 @@ func (s *SQLiteStore) LoadWithProjectBinding() (OrgState, ProjectBinding, bool, 
 	if err != nil {
 		return OrgState{}, ProjectBinding{}, false, err
 	}
-	org.ensureFeatureProfile()
-	RebuildIndexes(&org)
+	s.saveBase = &stamp
+	finishSQLiteOrgLoad(&org)
 	return org, binding, bound, nil
 }
 
@@ -378,6 +398,7 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 				}
 			}
 		}
+		refreshAssignmentStateFields(&definition)
 		switch definition.APIName {
 		case "OrderItem", "OpportunityLineItem", "PricebookEntry", "Product2", "EmailMessage", "EmailMessageRelation":
 			// DML numbering, product reference and email recipient indexes use these write tokens.
@@ -396,6 +417,7 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 		return OrgState{}, err
 	}
 	defer recordRows.Close()
+	developerGrants := sqlitePersonAccountAdministratorGrants(org.Features)
 	var objectName string
 	var id ID
 	var raw sql.RawBytes
@@ -413,6 +435,9 @@ func loadSQLiteOrg(db sqliteQuerier, verifyRecord func(Record, []byte, bool)) (O
 		}
 		if object.Records == nil {
 			object.SetRecords(make(map[ID]Record))
+		}
+		if developerGrants && record.Object == objectName && record.ID == id {
+			restoreAdministratorGrants(&record)
 		}
 		if verifyRecord != nil {
 			_, duplicate := object.Records[id]
@@ -461,11 +486,22 @@ func (s *SQLiteStore) Save(org OrgState) error {
 	if err := applySQLiteOrgMetadata(meta, org, domainURL); err != nil {
 		return err
 	}
-	tx, err := s.db.Begin()
+	conn, tx, stamp, err := s.beginSQLiteSnapshot(nil)
 	if err != nil {
 		return err
 	}
+	defer conn.Close()
 	defer tx.Rollback()
+	if base := s.saveBase; base != nil {
+		// This read establishes the transaction's snapshot. SQLite refuses
+		// to upgrade it to a write if another connection commits afterward.
+		if err := stamp.readDataVersion(tx); err != nil {
+			return err
+		}
+		if stamp.connection == nil || stamp.connection != base.connection || stamp.data != base.data {
+			return errors.New("storage: database changed since it was loaded; retry the command")
+		}
+	}
 	if err := saveSQLiteOrg(tx, org, meta); err != nil {
 		return err
 	}
@@ -708,15 +744,27 @@ func (s *SQLiteStore) BackfillProjectFeatures(binding ProjectBinding) error {
 
 // RefreshProjectBinding recomputes the project refresh from a write-locked
 // database snapshot and commits the refreshed state and binding together.
-func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func(OrgState, ProjectBinding, bool) (OrgState, bool, error)) (OrgState, error) {
-	tx, err := s.db.Begin()
+func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func(OrgState, ProjectBinding, bool) (OrgState, bool, error)) (_ OrgState, err error) {
+	conn, tx, stamp, err := s.beginSQLiteSnapshot(nil)
 	if err != nil {
 		return OrgState{}, err
 	}
+	defer conn.Close()
 	defer tx.Rollback()
 	// Acquire the writer lock before any snapshot reads, as in SaveDelta.
 	if _, err := tx.Exec(`update id_sequences set sequence = sequence where 0`); err != nil {
 		return OrgState{}, err
+	}
+	if s.saveBase != nil {
+		if err := stamp.readDataVersion(tx); err != nil {
+			return OrgState{}, err
+		}
+		defer func() {
+			if err == nil {
+				// The returned org comes from this newer snapshot.
+				s.saveBase = &stamp
+			}
+		}()
 	}
 	meta, err := sqliteMetadata(tx)
 	if err != nil {
@@ -730,8 +778,7 @@ func (s *SQLiteStore) RefreshProjectBinding(binding ProjectBinding, refresh func
 	if err != nil {
 		return OrgState{}, err
 	}
-	current.ensureFeatureProfile()
-	RebuildIndexes(&current)
+	finishSQLiteOrgLoad(&current)
 	org, changed, err := refresh(current, stored, bound)
 	if err != nil || (bound && !changed) {
 		return org, err
@@ -972,6 +1019,13 @@ func (s *SQLiteStore) init(loaded *OrgState) error {
 	return s.migrateCanonicalObjectKeys()
 }
 
+// Plain Developer seeds already included the grants before the Person
+// Accounts inventory was captured.
+func sqlitePersonAccountAdministratorGrants(features []string) bool {
+	profile, _ := StandardAPI68DescribeProfile(features)
+	return profile == "P2"
+}
+
 // migrateCanonicalObjectKeys rewrites a database an older release saved with
 // definitions, rows or ID cursors under a case variant of a canonical object
 // key. Every load canonicalizes its result; persisting that once keeps the
@@ -1013,7 +1067,7 @@ func (s *SQLiteStore) migrateCanonicalObjectKeys() error {
 		if err := json.Unmarshal([]byte(raw), &occupied); err != nil {
 			return fmt.Errorf("storage: decode occupied ID sequences: %w", err)
 		}
-		if canonicalizeSequenceKeys(occupied) {
+		if canonicalizeSequenceKeys(occupied, canonical) {
 			encoded, err := json.Marshal(occupied)
 			if err != nil {
 				return err

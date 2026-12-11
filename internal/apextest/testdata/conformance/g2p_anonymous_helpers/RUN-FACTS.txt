@@ -1,0 +1,11 @@
+Capture date: 2026-12-02 UTC
+Edition: Developer, fresh disposable scratch org
+Source and endpoint versions: 50.0 through 68.0 inclusive
+Saved classes were deployed under separate versioned names. Source API versions were verified against Tooling ApexClass.
+Saved test outcomes and messages came from ApexTestResult. Deployment failures came from Metadata API componentFailures.
+Anonymous results came from Tooling REST executeAnonymous GET or Apex SOAP executeAnonymous as specified. Named calls used a saved class at the recorded source API.
+The OBS assertion carried return values through the API and rolled back the anonymous transaction. Synthetic record identifiers in Datetime display output were replaced with <ID>.
+The saved class anon was deployed after the other anonymous calls completed.
+The widening controls check class and enclosing signatures. qualifiedLocal was captured with the saved class anon installed.
+
+Captured December 3, 2026 UTC in a fresh Developer scratch org with no saved Apex classes. Tooling REST executeAnonymous GET and Apex SOAP executeAnonymous POST each ran the four declaration sources at every API version from 50.0 through 68.0. Both routes returned HTTP 200. The enum call using ProbeState succeeded. Top-level enum Anon, class Anon, and interface anon all returned the same compile diagnostic. The scratch org was deleted.

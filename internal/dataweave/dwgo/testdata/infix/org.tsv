@@ -1,0 +1,2129 @@
+api	repeat	id	outcome	result
+50.0	1	pluck/infix	deploy-error	Not available for deploy for this API version
+50.0	1	pluck/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	distinctBy/infix	deploy-error	Not available for deploy for this API version
+50.0	1	distinctBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	maxBy/infix	deploy-error	Not available for deploy for this API version
+50.0	1	maxBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	minBy/infix	deploy-error	Not available for deploy for this API version
+50.0	1	minBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	startsWith/infix	deploy-error	Not available for deploy for this API version
+50.0	1	startsWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	endsWith/infix	deploy-error	Not available for deploy for this API version
+50.0	1	endsWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	replace/infix	deploy-error	Not available for deploy for this API version
+50.0	1	replace/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	with/infix	deploy-error	Not available for deploy for this API version
+50.0	1	with/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	find/infix	deploy-error	Not available for deploy for this API version
+50.0	1	find/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	zip/infix	deploy-error	Not available for deploy for this API version
+50.0	1	zip/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	indexOf/infix	deploy-error	Not available for deploy for this API version
+50.0	1	indexOf/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	lastIndexOf/infix	deploy-error	Not available for deploy for this API version
+50.0	1	lastIndexOf/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	then/infix	deploy-error	Not available for deploy for this API version
+50.0	1	then/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	sumBy/infix	deploy-error	Not available for deploy for this API version
+50.0	1	sumBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	some/infix	deploy-error	Not available for deploy for this API version
+50.0	1	some/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	every/infix	deploy-error	Not available for deploy for this API version
+50.0	1	every/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	take/infix	deploy-error	Not available for deploy for this API version
+50.0	1	take/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	drop/infix	deploy-error	Not available for deploy for this API version
+50.0	1	drop/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	partition/infix	deploy-error	Not available for deploy for this API version
+50.0	1	partition/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	divideBy/infix	deploy-error	Not available for deploy for this API version
+50.0	1	divideBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	divideByObject/infix	deploy-error	Not available for deploy for this API version
+50.0	1	divideByObject/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	firstWith/infix	deploy-error	Not available for deploy for this API version
+50.0	1	firstWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	mergeWith/infix	deploy-error	Not available for deploy for this API version
+50.0	1	mergeWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	update/infix	deploy-error	Not available for deploy for this API version
+50.0	1	update/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	userFunction/infix	deploy-error	Not available for deploy for this API version
+50.0	1	userFunction/prefix	deploy-error	Not available for deploy for this API version
+50.0	1	overloads	deploy-error	Not available for deploy for this API version
+50.0	1	unknown-function	deploy-error	Not available for deploy for this API version
+50.0	1	update-case-block	deploy-error	Not available for deploy for this API version
+50.0	1	replace-lookbehind	deploy-error	Not available for deploy for this API version
+50.0	1	find-lookbehind	deploy-error	Not available for deploy for this API version
+50.0	1	update-missing	deploy-error	Not available for deploy for this API version
+50.0	2	pluck/infix	deploy-error	Not available for deploy for this API version
+50.0	2	pluck/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	distinctBy/infix	deploy-error	Not available for deploy for this API version
+50.0	2	distinctBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	maxBy/infix	deploy-error	Not available for deploy for this API version
+50.0	2	maxBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	minBy/infix	deploy-error	Not available for deploy for this API version
+50.0	2	minBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	startsWith/infix	deploy-error	Not available for deploy for this API version
+50.0	2	startsWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	endsWith/infix	deploy-error	Not available for deploy for this API version
+50.0	2	endsWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	replace/infix	deploy-error	Not available for deploy for this API version
+50.0	2	replace/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	with/infix	deploy-error	Not available for deploy for this API version
+50.0	2	with/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	find/infix	deploy-error	Not available for deploy for this API version
+50.0	2	find/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	zip/infix	deploy-error	Not available for deploy for this API version
+50.0	2	zip/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	indexOf/infix	deploy-error	Not available for deploy for this API version
+50.0	2	indexOf/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	lastIndexOf/infix	deploy-error	Not available for deploy for this API version
+50.0	2	lastIndexOf/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	then/infix	deploy-error	Not available for deploy for this API version
+50.0	2	then/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	sumBy/infix	deploy-error	Not available for deploy for this API version
+50.0	2	sumBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	some/infix	deploy-error	Not available for deploy for this API version
+50.0	2	some/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	every/infix	deploy-error	Not available for deploy for this API version
+50.0	2	every/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	take/infix	deploy-error	Not available for deploy for this API version
+50.0	2	take/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	drop/infix	deploy-error	Not available for deploy for this API version
+50.0	2	drop/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	partition/infix	deploy-error	Not available for deploy for this API version
+50.0	2	partition/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	divideBy/infix	deploy-error	Not available for deploy for this API version
+50.0	2	divideBy/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	divideByObject/infix	deploy-error	Not available for deploy for this API version
+50.0	2	divideByObject/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	firstWith/infix	deploy-error	Not available for deploy for this API version
+50.0	2	firstWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	mergeWith/infix	deploy-error	Not available for deploy for this API version
+50.0	2	mergeWith/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	update/infix	deploy-error	Not available for deploy for this API version
+50.0	2	update/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	userFunction/infix	deploy-error	Not available for deploy for this API version
+50.0	2	userFunction/prefix	deploy-error	Not available for deploy for this API version
+50.0	2	overloads	deploy-error	Not available for deploy for this API version
+50.0	2	unknown-function	deploy-error	Not available for deploy for this API version
+50.0	2	update-case-block	deploy-error	Not available for deploy for this API version
+50.0	2	replace-lookbehind	deploy-error	Not available for deploy for this API version
+50.0	2	find-lookbehind	deploy-error	Not available for deploy for this API version
+50.0	2	update-missing	deploy-error	Not available for deploy for this API version
+51.0	1	pluck/infix	deploy-error	Not available for deploy for this API version
+51.0	1	pluck/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	distinctBy/infix	deploy-error	Not available for deploy for this API version
+51.0	1	distinctBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	maxBy/infix	deploy-error	Not available for deploy for this API version
+51.0	1	maxBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	minBy/infix	deploy-error	Not available for deploy for this API version
+51.0	1	minBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	startsWith/infix	deploy-error	Not available for deploy for this API version
+51.0	1	startsWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	endsWith/infix	deploy-error	Not available for deploy for this API version
+51.0	1	endsWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	replace/infix	deploy-error	Not available for deploy for this API version
+51.0	1	replace/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	with/infix	deploy-error	Not available for deploy for this API version
+51.0	1	with/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	find/infix	deploy-error	Not available for deploy for this API version
+51.0	1	find/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	zip/infix	deploy-error	Not available for deploy for this API version
+51.0	1	zip/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	indexOf/infix	deploy-error	Not available for deploy for this API version
+51.0	1	indexOf/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	lastIndexOf/infix	deploy-error	Not available for deploy for this API version
+51.0	1	lastIndexOf/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	then/infix	deploy-error	Not available for deploy for this API version
+51.0	1	then/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	sumBy/infix	deploy-error	Not available for deploy for this API version
+51.0	1	sumBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	some/infix	deploy-error	Not available for deploy for this API version
+51.0	1	some/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	every/infix	deploy-error	Not available for deploy for this API version
+51.0	1	every/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	take/infix	deploy-error	Not available for deploy for this API version
+51.0	1	take/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	drop/infix	deploy-error	Not available for deploy for this API version
+51.0	1	drop/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	partition/infix	deploy-error	Not available for deploy for this API version
+51.0	1	partition/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	divideBy/infix	deploy-error	Not available for deploy for this API version
+51.0	1	divideBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	divideByObject/infix	deploy-error	Not available for deploy for this API version
+51.0	1	divideByObject/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	firstWith/infix	deploy-error	Not available for deploy for this API version
+51.0	1	firstWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	mergeWith/infix	deploy-error	Not available for deploy for this API version
+51.0	1	mergeWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	update/infix	deploy-error	Not available for deploy for this API version
+51.0	1	update/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	userFunction/infix	deploy-error	Not available for deploy for this API version
+51.0	1	userFunction/prefix	deploy-error	Not available for deploy for this API version
+51.0	1	overloads	deploy-error	Not available for deploy for this API version
+51.0	1	unknown-function	deploy-error	Not available for deploy for this API version
+51.0	1	update-case-block	deploy-error	Not available for deploy for this API version
+51.0	1	replace-lookbehind	deploy-error	Not available for deploy for this API version
+51.0	1	find-lookbehind	deploy-error	Not available for deploy for this API version
+51.0	1	update-missing	deploy-error	Not available for deploy for this API version
+51.0	2	pluck/infix	deploy-error	Not available for deploy for this API version
+51.0	2	pluck/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	distinctBy/infix	deploy-error	Not available for deploy for this API version
+51.0	2	distinctBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	maxBy/infix	deploy-error	Not available for deploy for this API version
+51.0	2	maxBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	minBy/infix	deploy-error	Not available for deploy for this API version
+51.0	2	minBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	startsWith/infix	deploy-error	Not available for deploy for this API version
+51.0	2	startsWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	endsWith/infix	deploy-error	Not available for deploy for this API version
+51.0	2	endsWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	replace/infix	deploy-error	Not available for deploy for this API version
+51.0	2	replace/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	with/infix	deploy-error	Not available for deploy for this API version
+51.0	2	with/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	find/infix	deploy-error	Not available for deploy for this API version
+51.0	2	find/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	zip/infix	deploy-error	Not available for deploy for this API version
+51.0	2	zip/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	indexOf/infix	deploy-error	Not available for deploy for this API version
+51.0	2	indexOf/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	lastIndexOf/infix	deploy-error	Not available for deploy for this API version
+51.0	2	lastIndexOf/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	then/infix	deploy-error	Not available for deploy for this API version
+51.0	2	then/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	sumBy/infix	deploy-error	Not available for deploy for this API version
+51.0	2	sumBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	some/infix	deploy-error	Not available for deploy for this API version
+51.0	2	some/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	every/infix	deploy-error	Not available for deploy for this API version
+51.0	2	every/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	take/infix	deploy-error	Not available for deploy for this API version
+51.0	2	take/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	drop/infix	deploy-error	Not available for deploy for this API version
+51.0	2	drop/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	partition/infix	deploy-error	Not available for deploy for this API version
+51.0	2	partition/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	divideBy/infix	deploy-error	Not available for deploy for this API version
+51.0	2	divideBy/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	divideByObject/infix	deploy-error	Not available for deploy for this API version
+51.0	2	divideByObject/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	firstWith/infix	deploy-error	Not available for deploy for this API version
+51.0	2	firstWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	mergeWith/infix	deploy-error	Not available for deploy for this API version
+51.0	2	mergeWith/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	update/infix	deploy-error	Not available for deploy for this API version
+51.0	2	update/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	userFunction/infix	deploy-error	Not available for deploy for this API version
+51.0	2	userFunction/prefix	deploy-error	Not available for deploy for this API version
+51.0	2	overloads	deploy-error	Not available for deploy for this API version
+51.0	2	unknown-function	deploy-error	Not available for deploy for this API version
+51.0	2	update-case-block	deploy-error	Not available for deploy for this API version
+51.0	2	replace-lookbehind	deploy-error	Not available for deploy for this API version
+51.0	2	find-lookbehind	deploy-error	Not available for deploy for this API version
+51.0	2	update-missing	deploy-error	Not available for deploy for this API version
+52.0	1	pluck/infix	deploy-error	Not available for deploy for this API version
+52.0	1	pluck/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	distinctBy/infix	deploy-error	Not available for deploy for this API version
+52.0	1	distinctBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	maxBy/infix	deploy-error	Not available for deploy for this API version
+52.0	1	maxBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	minBy/infix	deploy-error	Not available for deploy for this API version
+52.0	1	minBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	startsWith/infix	deploy-error	Not available for deploy for this API version
+52.0	1	startsWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	endsWith/infix	deploy-error	Not available for deploy for this API version
+52.0	1	endsWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	replace/infix	deploy-error	Not available for deploy for this API version
+52.0	1	replace/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	with/infix	deploy-error	Not available for deploy for this API version
+52.0	1	with/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	find/infix	deploy-error	Not available for deploy for this API version
+52.0	1	find/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	zip/infix	deploy-error	Not available for deploy for this API version
+52.0	1	zip/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	indexOf/infix	deploy-error	Not available for deploy for this API version
+52.0	1	indexOf/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	lastIndexOf/infix	deploy-error	Not available for deploy for this API version
+52.0	1	lastIndexOf/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	then/infix	deploy-error	Not available for deploy for this API version
+52.0	1	then/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	sumBy/infix	deploy-error	Not available for deploy for this API version
+52.0	1	sumBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	some/infix	deploy-error	Not available for deploy for this API version
+52.0	1	some/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	every/infix	deploy-error	Not available for deploy for this API version
+52.0	1	every/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	take/infix	deploy-error	Not available for deploy for this API version
+52.0	1	take/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	drop/infix	deploy-error	Not available for deploy for this API version
+52.0	1	drop/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	partition/infix	deploy-error	Not available for deploy for this API version
+52.0	1	partition/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	divideBy/infix	deploy-error	Not available for deploy for this API version
+52.0	1	divideBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	divideByObject/infix	deploy-error	Not available for deploy for this API version
+52.0	1	divideByObject/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	firstWith/infix	deploy-error	Not available for deploy for this API version
+52.0	1	firstWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	mergeWith/infix	deploy-error	Not available for deploy for this API version
+52.0	1	mergeWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	update/infix	deploy-error	Not available for deploy for this API version
+52.0	1	update/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	userFunction/infix	deploy-error	Not available for deploy for this API version
+52.0	1	userFunction/prefix	deploy-error	Not available for deploy for this API version
+52.0	1	overloads	deploy-error	Not available for deploy for this API version
+52.0	1	unknown-function	deploy-error	Not available for deploy for this API version
+52.0	1	update-case-block	deploy-error	Not available for deploy for this API version
+52.0	1	replace-lookbehind	deploy-error	Not available for deploy for this API version
+52.0	1	find-lookbehind	deploy-error	Not available for deploy for this API version
+52.0	1	update-missing	deploy-error	Not available for deploy for this API version
+52.0	2	pluck/infix	deploy-error	Not available for deploy for this API version
+52.0	2	pluck/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	distinctBy/infix	deploy-error	Not available for deploy for this API version
+52.0	2	distinctBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	maxBy/infix	deploy-error	Not available for deploy for this API version
+52.0	2	maxBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	minBy/infix	deploy-error	Not available for deploy for this API version
+52.0	2	minBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	startsWith/infix	deploy-error	Not available for deploy for this API version
+52.0	2	startsWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	endsWith/infix	deploy-error	Not available for deploy for this API version
+52.0	2	endsWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	replace/infix	deploy-error	Not available for deploy for this API version
+52.0	2	replace/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	with/infix	deploy-error	Not available for deploy for this API version
+52.0	2	with/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	find/infix	deploy-error	Not available for deploy for this API version
+52.0	2	find/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	zip/infix	deploy-error	Not available for deploy for this API version
+52.0	2	zip/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	indexOf/infix	deploy-error	Not available for deploy for this API version
+52.0	2	indexOf/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	lastIndexOf/infix	deploy-error	Not available for deploy for this API version
+52.0	2	lastIndexOf/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	then/infix	deploy-error	Not available for deploy for this API version
+52.0	2	then/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	sumBy/infix	deploy-error	Not available for deploy for this API version
+52.0	2	sumBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	some/infix	deploy-error	Not available for deploy for this API version
+52.0	2	some/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	every/infix	deploy-error	Not available for deploy for this API version
+52.0	2	every/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	take/infix	deploy-error	Not available for deploy for this API version
+52.0	2	take/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	drop/infix	deploy-error	Not available for deploy for this API version
+52.0	2	drop/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	partition/infix	deploy-error	Not available for deploy for this API version
+52.0	2	partition/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	divideBy/infix	deploy-error	Not available for deploy for this API version
+52.0	2	divideBy/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	divideByObject/infix	deploy-error	Not available for deploy for this API version
+52.0	2	divideByObject/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	firstWith/infix	deploy-error	Not available for deploy for this API version
+52.0	2	firstWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	mergeWith/infix	deploy-error	Not available for deploy for this API version
+52.0	2	mergeWith/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	update/infix	deploy-error	Not available for deploy for this API version
+52.0	2	update/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	userFunction/infix	deploy-error	Not available for deploy for this API version
+52.0	2	userFunction/prefix	deploy-error	Not available for deploy for this API version
+52.0	2	overloads	deploy-error	Not available for deploy for this API version
+52.0	2	unknown-function	deploy-error	Not available for deploy for this API version
+52.0	2	update-case-block	deploy-error	Not available for deploy for this API version
+52.0	2	replace-lookbehind	deploy-error	Not available for deploy for this API version
+52.0	2	find-lookbehind	deploy-error	Not available for deploy for this API version
+52.0	2	update-missing	deploy-error	Not available for deploy for this API version
+53.0	1	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	replace/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	with/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	with/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	find/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	find/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	zip/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	then/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	then/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	some/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	some/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	every/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	every/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	take/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	take/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	drop/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	partition/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	update/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	update/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	overloads	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	unknown-function	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	update-case-block	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	1	update-missing	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	replace/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	with/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	with/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	find/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	find/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	zip/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	then/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	then/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	some/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	some/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	every/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	every/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	take/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	take/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	drop/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	partition/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	update/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	update/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	overloads	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	unknown-function	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	update-case-block	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 53.0
+53.0	2	update-missing	deploy-error	Property 'isGlobal' not valid in version 53.0
+54.0	1	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	replace/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	with/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	with/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	find/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	find/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	zip/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	then/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	then/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	some/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	some/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	every/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	every/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	take/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	take/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	drop/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	partition/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	update/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	update/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	overloads	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	unknown-function	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	update-case-block	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	1	update-missing	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	replace/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	with/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	with/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	find/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	find/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	zip/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	then/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	then/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	some/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	some/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	every/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	every/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	take/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	take/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	drop/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	partition/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	update/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	update/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	overloads	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	unknown-function	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	update-case-block	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 54.0
+54.0	2	update-missing	deploy-error	Property 'isGlobal' not valid in version 54.0
+55.0	1	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	replace/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	with/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	with/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	find/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	find/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	zip/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	then/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	then/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	some/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	some/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	every/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	every/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	take/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	take/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	drop/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	partition/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	update/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	update/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	overloads	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	unknown-function	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	update-case-block	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	1	update-missing	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	replace/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	with/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	with/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	find/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	find/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	zip/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	then/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	then/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	some/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	some/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	every/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	every/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	take/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	take/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	drop/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	partition/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	update/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	update/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	overloads	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	unknown-function	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	update-case-block	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 55.0
+55.0	2	update-missing	deploy-error	Property 'isGlobal' not valid in version 55.0
+56.0	1	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	replace/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	with/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	with/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	find/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	find/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	zip/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	then/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	then/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	some/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	some/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	every/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	every/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	take/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	take/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	drop/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	partition/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	update/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	update/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	overloads	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	unknown-function	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	update-case-block	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	1	update-missing	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	replace/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	with/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	with/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	find/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	find/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	zip/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	then/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	then/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	some/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	some/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	every/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	every/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	take/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	take/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	drop/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	partition/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	update/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	update/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	overloads	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	unknown-function	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	update-case-block	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 56.0
+56.0	2	update-missing	deploy-error	Property 'isGlobal' not valid in version 56.0
+57.0	1	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	replace/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	with/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	with/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	find/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	find/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	zip/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	then/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	then/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	some/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	some/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	every/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	every/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	take/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	take/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	drop/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	partition/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	update/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	update/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	overloads	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	unknown-function	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	update-case-block	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	1	update-missing	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	pluck/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	pluck/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	distinctBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	distinctBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	maxBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	maxBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	minBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	minBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	startsWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	startsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	endsWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	endsWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	replace/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	replace/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	with/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	with/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	find/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	find/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	zip/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	zip/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	indexOf/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	indexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	lastIndexOf/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	lastIndexOf/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	then/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	then/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	sumBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	sumBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	some/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	some/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	every/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	every/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	take/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	take/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	drop/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	drop/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	partition/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	partition/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	divideBy/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	divideBy/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	divideByObject/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	divideByObject/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	firstWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	firstWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	mergeWith/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	mergeWith/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	update/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	update/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	userFunction/infix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	userFunction/prefix	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	overloads	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	unknown-function	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	update-case-block	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	replace-lookbehind	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	find-lookbehind	deploy-error	Property 'isGlobal' not valid in version 57.0
+57.0	2	update-missing	deploy-error	Property 'isGlobal' not valid in version 57.0
+58.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+58.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+58.0	1	distinctBy/infix	value	[0,1,2,3,4]
+58.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+58.0	1	maxBy/infix	value	{"a": 3}
+58.0	1	maxBy/prefix	value	{"a": 3}
+58.0	1	minBy/infix	value	{"a": 1}
+58.0	1	minBy/prefix	value	{"a": 1}
+58.0	1	startsWith/infix	value	[true,false]
+58.0	1	startsWith/prefix	value	[true,false]
+58.0	1	endsWith/infix	value	[true,false]
+58.0	1	endsWith/prefix	value	[true,false]
+58.0	1	replace/infix	value	"myID"
+58.0	1	replace/prefix	value	"myID"
+58.0	1	with/infix	value	"adminID"
+58.0	1	with/prefix	value	"adminID"
+58.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+58.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+58.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+58.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+58.0	1	indexOf/infix	value	[2,2]
+58.0	1	indexOf/prefix	value	[2,2]
+58.0	1	lastIndexOf/infix	value	[3,4]
+58.0	1	lastIndexOf/prefix	value	[3,4]
+58.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+58.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+58.0	1	sumBy/infix	value	6
+58.0	1	sumBy/prefix	value	6
+58.0	1	some/infix	value	true
+58.0	1	some/prefix	value	true
+58.0	1	every/infix	value	[true,false,true]
+58.0	1	every/prefix	value	[true,false,true]
+58.0	1	take/infix	value	["Mariano","Leandro"]
+58.0	1	take/prefix	value	["Mariano","Leandro"]
+58.0	1	drop/infix	value	["Julian"]
+58.0	1	drop/prefix	value	["Julian"]
+58.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+58.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+58.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+58.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+58.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+58.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+58.0	1	firstWith/infix	value	{"name": "Mariano"}
+58.0	1	firstWith/prefix	value	{"name": "Mariano"}
+58.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+58.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+58.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+58.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+58.0	1	userFunction/infix	value	"DataWeave"
+58.0	1	userFunction/prefix	value	"DataWeave"
+58.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+58.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+58.0	1	update-case-block	value	{"age": 31}
+58.0	1	replace-lookbehind	value	"myID"
+58.0	1	find-lookbehind	value	[[2]]
+58.0	1	update-missing	value	{"a": 1}
+58.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+58.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+58.0	2	distinctBy/infix	value	[0,1,2,3,4]
+58.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+58.0	2	maxBy/infix	value	{"a": 3}
+58.0	2	maxBy/prefix	value	{"a": 3}
+58.0	2	minBy/infix	value	{"a": 1}
+58.0	2	minBy/prefix	value	{"a": 1}
+58.0	2	startsWith/infix	value	[true,false]
+58.0	2	startsWith/prefix	value	[true,false]
+58.0	2	endsWith/infix	value	[true,false]
+58.0	2	endsWith/prefix	value	[true,false]
+58.0	2	replace/infix	value	"myID"
+58.0	2	replace/prefix	value	"myID"
+58.0	2	with/infix	value	"adminID"
+58.0	2	with/prefix	value	"adminID"
+58.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+58.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+58.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+58.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+58.0	2	indexOf/infix	value	[2,2]
+58.0	2	indexOf/prefix	value	[2,2]
+58.0	2	lastIndexOf/infix	value	[3,4]
+58.0	2	lastIndexOf/prefix	value	[3,4]
+58.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+58.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+58.0	2	sumBy/infix	value	6
+58.0	2	sumBy/prefix	value	6
+58.0	2	some/infix	value	true
+58.0	2	some/prefix	value	true
+58.0	2	every/infix	value	[true,false,true]
+58.0	2	every/prefix	value	[true,false,true]
+58.0	2	take/infix	value	["Mariano","Leandro"]
+58.0	2	take/prefix	value	["Mariano","Leandro"]
+58.0	2	drop/infix	value	["Julian"]
+58.0	2	drop/prefix	value	["Julian"]
+58.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+58.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+58.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+58.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+58.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+58.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+58.0	2	firstWith/infix	value	{"name": "Mariano"}
+58.0	2	firstWith/prefix	value	{"name": "Mariano"}
+58.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+58.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+58.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+58.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+58.0	2	userFunction/infix	value	"DataWeave"
+58.0	2	userFunction/prefix	value	"DataWeave"
+58.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+58.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+58.0	2	update-case-block	value	{"age": 31}
+58.0	2	replace-lookbehind	value	"myID"
+58.0	2	find-lookbehind	value	[[2]]
+58.0	2	update-missing	value	{"a": 1}
+59.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+59.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+59.0	1	distinctBy/infix	value	[0,1,2,3,4]
+59.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+59.0	1	maxBy/infix	value	{"a": 3}
+59.0	1	maxBy/prefix	value	{"a": 3}
+59.0	1	minBy/infix	value	{"a": 1}
+59.0	1	minBy/prefix	value	{"a": 1}
+59.0	1	startsWith/infix	value	[true,false]
+59.0	1	startsWith/prefix	value	[true,false]
+59.0	1	endsWith/infix	value	[true,false]
+59.0	1	endsWith/prefix	value	[true,false]
+59.0	1	replace/infix	value	"myID"
+59.0	1	replace/prefix	value	"myID"
+59.0	1	with/infix	value	"adminID"
+59.0	1	with/prefix	value	"adminID"
+59.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+59.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+59.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+59.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+59.0	1	indexOf/infix	value	[2,2]
+59.0	1	indexOf/prefix	value	[2,2]
+59.0	1	lastIndexOf/infix	value	[3,4]
+59.0	1	lastIndexOf/prefix	value	[3,4]
+59.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+59.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+59.0	1	sumBy/infix	value	6
+59.0	1	sumBy/prefix	value	6
+59.0	1	some/infix	value	true
+59.0	1	some/prefix	value	true
+59.0	1	every/infix	value	[true,false,true]
+59.0	1	every/prefix	value	[true,false,true]
+59.0	1	take/infix	value	["Mariano","Leandro"]
+59.0	1	take/prefix	value	["Mariano","Leandro"]
+59.0	1	drop/infix	value	["Julian"]
+59.0	1	drop/prefix	value	["Julian"]
+59.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+59.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+59.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+59.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+59.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+59.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+59.0	1	firstWith/infix	value	{"name": "Mariano"}
+59.0	1	firstWith/prefix	value	{"name": "Mariano"}
+59.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+59.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+59.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+59.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+59.0	1	userFunction/infix	value	"DataWeave"
+59.0	1	userFunction/prefix	value	"DataWeave"
+59.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+59.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+59.0	1	update-case-block	value	{"age": 31}
+59.0	1	replace-lookbehind	value	"myID"
+59.0	1	find-lookbehind	value	[[2]]
+59.0	1	update-missing	value	{"a": 1}
+59.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+59.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+59.0	2	distinctBy/infix	value	[0,1,2,3,4]
+59.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+59.0	2	maxBy/infix	value	{"a": 3}
+59.0	2	maxBy/prefix	value	{"a": 3}
+59.0	2	minBy/infix	value	{"a": 1}
+59.0	2	minBy/prefix	value	{"a": 1}
+59.0	2	startsWith/infix	value	[true,false]
+59.0	2	startsWith/prefix	value	[true,false]
+59.0	2	endsWith/infix	value	[true,false]
+59.0	2	endsWith/prefix	value	[true,false]
+59.0	2	replace/infix	value	"myID"
+59.0	2	replace/prefix	value	"myID"
+59.0	2	with/infix	value	"adminID"
+59.0	2	with/prefix	value	"adminID"
+59.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+59.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+59.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+59.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+59.0	2	indexOf/infix	value	[2,2]
+59.0	2	indexOf/prefix	value	[2,2]
+59.0	2	lastIndexOf/infix	value	[3,4]
+59.0	2	lastIndexOf/prefix	value	[3,4]
+59.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+59.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+59.0	2	sumBy/infix	value	6
+59.0	2	sumBy/prefix	value	6
+59.0	2	some/infix	value	true
+59.0	2	some/prefix	value	true
+59.0	2	every/infix	value	[true,false,true]
+59.0	2	every/prefix	value	[true,false,true]
+59.0	2	take/infix	value	["Mariano","Leandro"]
+59.0	2	take/prefix	value	["Mariano","Leandro"]
+59.0	2	drop/infix	value	["Julian"]
+59.0	2	drop/prefix	value	["Julian"]
+59.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+59.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+59.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+59.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+59.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+59.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+59.0	2	firstWith/infix	value	{"name": "Mariano"}
+59.0	2	firstWith/prefix	value	{"name": "Mariano"}
+59.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+59.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+59.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+59.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+59.0	2	userFunction/infix	value	"DataWeave"
+59.0	2	userFunction/prefix	value	"DataWeave"
+59.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+59.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+59.0	2	update-case-block	value	{"age": 31}
+59.0	2	replace-lookbehind	value	"myID"
+59.0	2	find-lookbehind	value	[[2]]
+59.0	2	update-missing	value	{"a": 1}
+60.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+60.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+60.0	1	distinctBy/infix	value	[0,1,2,3,4]
+60.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+60.0	1	maxBy/infix	value	{"a": 3}
+60.0	1	maxBy/prefix	value	{"a": 3}
+60.0	1	minBy/infix	value	{"a": 1}
+60.0	1	minBy/prefix	value	{"a": 1}
+60.0	1	startsWith/infix	value	[true,false]
+60.0	1	startsWith/prefix	value	[true,false]
+60.0	1	endsWith/infix	value	[true,false]
+60.0	1	endsWith/prefix	value	[true,false]
+60.0	1	replace/infix	value	"myID"
+60.0	1	replace/prefix	value	"myID"
+60.0	1	with/infix	value	"adminID"
+60.0	1	with/prefix	value	"adminID"
+60.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+60.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+60.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+60.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+60.0	1	indexOf/infix	value	[2,2]
+60.0	1	indexOf/prefix	value	[2,2]
+60.0	1	lastIndexOf/infix	value	[3,4]
+60.0	1	lastIndexOf/prefix	value	[3,4]
+60.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+60.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+60.0	1	sumBy/infix	value	6
+60.0	1	sumBy/prefix	value	6
+60.0	1	some/infix	value	true
+60.0	1	some/prefix	value	true
+60.0	1	every/infix	value	[true,false,true]
+60.0	1	every/prefix	value	[true,false,true]
+60.0	1	take/infix	value	["Mariano","Leandro"]
+60.0	1	take/prefix	value	["Mariano","Leandro"]
+60.0	1	drop/infix	value	["Julian"]
+60.0	1	drop/prefix	value	["Julian"]
+60.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+60.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+60.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+60.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+60.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+60.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+60.0	1	firstWith/infix	value	{"name": "Mariano"}
+60.0	1	firstWith/prefix	value	{"name": "Mariano"}
+60.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+60.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+60.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+60.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+60.0	1	userFunction/infix	value	"DataWeave"
+60.0	1	userFunction/prefix	value	"DataWeave"
+60.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+60.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+60.0	1	update-case-block	value	{"age": 31}
+60.0	1	replace-lookbehind	value	"myID"
+60.0	1	find-lookbehind	value	[[2]]
+60.0	1	update-missing	value	{"a": 1}
+60.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+60.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+60.0	2	distinctBy/infix	value	[0,1,2,3,4]
+60.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+60.0	2	maxBy/infix	value	{"a": 3}
+60.0	2	maxBy/prefix	value	{"a": 3}
+60.0	2	minBy/infix	value	{"a": 1}
+60.0	2	minBy/prefix	value	{"a": 1}
+60.0	2	startsWith/infix	value	[true,false]
+60.0	2	startsWith/prefix	value	[true,false]
+60.0	2	endsWith/infix	value	[true,false]
+60.0	2	endsWith/prefix	value	[true,false]
+60.0	2	replace/infix	value	"myID"
+60.0	2	replace/prefix	value	"myID"
+60.0	2	with/infix	value	"adminID"
+60.0	2	with/prefix	value	"adminID"
+60.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+60.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+60.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+60.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+60.0	2	indexOf/infix	value	[2,2]
+60.0	2	indexOf/prefix	value	[2,2]
+60.0	2	lastIndexOf/infix	value	[3,4]
+60.0	2	lastIndexOf/prefix	value	[3,4]
+60.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+60.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+60.0	2	sumBy/infix	value	6
+60.0	2	sumBy/prefix	value	6
+60.0	2	some/infix	value	true
+60.0	2	some/prefix	value	true
+60.0	2	every/infix	value	[true,false,true]
+60.0	2	every/prefix	value	[true,false,true]
+60.0	2	take/infix	value	["Mariano","Leandro"]
+60.0	2	take/prefix	value	["Mariano","Leandro"]
+60.0	2	drop/infix	value	["Julian"]
+60.0	2	drop/prefix	value	["Julian"]
+60.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+60.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+60.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+60.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+60.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+60.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+60.0	2	firstWith/infix	value	{"name": "Mariano"}
+60.0	2	firstWith/prefix	value	{"name": "Mariano"}
+60.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+60.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+60.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+60.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+60.0	2	userFunction/infix	value	"DataWeave"
+60.0	2	userFunction/prefix	value	"DataWeave"
+60.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+60.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+60.0	2	update-case-block	value	{"age": 31}
+60.0	2	replace-lookbehind	value	"myID"
+60.0	2	find-lookbehind	value	[[2]]
+60.0	2	update-missing	value	{"a": 1}
+61.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+61.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+61.0	1	distinctBy/infix	value	[0,1,2,3,4]
+61.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+61.0	1	maxBy/infix	value	{"a": 3}
+61.0	1	maxBy/prefix	value	{"a": 3}
+61.0	1	minBy/infix	value	{"a": 1}
+61.0	1	minBy/prefix	value	{"a": 1}
+61.0	1	startsWith/infix	value	[true,false]
+61.0	1	startsWith/prefix	value	[true,false]
+61.0	1	endsWith/infix	value	[true,false]
+61.0	1	endsWith/prefix	value	[true,false]
+61.0	1	replace/infix	value	"myID"
+61.0	1	replace/prefix	value	"myID"
+61.0	1	with/infix	value	"adminID"
+61.0	1	with/prefix	value	"adminID"
+61.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+61.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+61.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+61.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+61.0	1	indexOf/infix	value	[2,2]
+61.0	1	indexOf/prefix	value	[2,2]
+61.0	1	lastIndexOf/infix	value	[3,4]
+61.0	1	lastIndexOf/prefix	value	[3,4]
+61.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+61.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+61.0	1	sumBy/infix	value	6
+61.0	1	sumBy/prefix	value	6
+61.0	1	some/infix	value	true
+61.0	1	some/prefix	value	true
+61.0	1	every/infix	value	[true,false,true]
+61.0	1	every/prefix	value	[true,false,true]
+61.0	1	take/infix	value	["Mariano","Leandro"]
+61.0	1	take/prefix	value	["Mariano","Leandro"]
+61.0	1	drop/infix	value	["Julian"]
+61.0	1	drop/prefix	value	["Julian"]
+61.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+61.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+61.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+61.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+61.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+61.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+61.0	1	firstWith/infix	value	{"name": "Mariano"}
+61.0	1	firstWith/prefix	value	{"name": "Mariano"}
+61.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+61.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+61.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+61.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+61.0	1	userFunction/infix	value	"DataWeave"
+61.0	1	userFunction/prefix	value	"DataWeave"
+61.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+61.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+61.0	1	update-case-block	value	{"age": 31}
+61.0	1	replace-lookbehind	value	"myID"
+61.0	1	find-lookbehind	value	[[2]]
+61.0	1	update-missing	value	{"a": 1}
+61.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+61.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+61.0	2	distinctBy/infix	value	[0,1,2,3,4]
+61.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+61.0	2	maxBy/infix	value	{"a": 3}
+61.0	2	maxBy/prefix	value	{"a": 3}
+61.0	2	minBy/infix	value	{"a": 1}
+61.0	2	minBy/prefix	value	{"a": 1}
+61.0	2	startsWith/infix	value	[true,false]
+61.0	2	startsWith/prefix	value	[true,false]
+61.0	2	endsWith/infix	value	[true,false]
+61.0	2	endsWith/prefix	value	[true,false]
+61.0	2	replace/infix	value	"myID"
+61.0	2	replace/prefix	value	"myID"
+61.0	2	with/infix	value	"adminID"
+61.0	2	with/prefix	value	"adminID"
+61.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+61.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+61.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+61.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+61.0	2	indexOf/infix	value	[2,2]
+61.0	2	indexOf/prefix	value	[2,2]
+61.0	2	lastIndexOf/infix	value	[3,4]
+61.0	2	lastIndexOf/prefix	value	[3,4]
+61.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+61.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+61.0	2	sumBy/infix	value	6
+61.0	2	sumBy/prefix	value	6
+61.0	2	some/infix	value	true
+61.0	2	some/prefix	value	true
+61.0	2	every/infix	value	[true,false,true]
+61.0	2	every/prefix	value	[true,false,true]
+61.0	2	take/infix	value	["Mariano","Leandro"]
+61.0	2	take/prefix	value	["Mariano","Leandro"]
+61.0	2	drop/infix	value	["Julian"]
+61.0	2	drop/prefix	value	["Julian"]
+61.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+61.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+61.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+61.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+61.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+61.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+61.0	2	firstWith/infix	value	{"name": "Mariano"}
+61.0	2	firstWith/prefix	value	{"name": "Mariano"}
+61.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+61.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+61.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+61.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+61.0	2	userFunction/infix	value	"DataWeave"
+61.0	2	userFunction/prefix	value	"DataWeave"
+61.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+61.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+61.0	2	update-case-block	value	{"age": 31}
+61.0	2	replace-lookbehind	value	"myID"
+61.0	2	find-lookbehind	value	[[2]]
+61.0	2	update-missing	value	{"a": 1}
+62.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+62.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+62.0	1	distinctBy/infix	value	[0,1,2,3,4]
+62.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+62.0	1	maxBy/infix	value	{"a": 3}
+62.0	1	maxBy/prefix	value	{"a": 3}
+62.0	1	minBy/infix	value	{"a": 1}
+62.0	1	minBy/prefix	value	{"a": 1}
+62.0	1	startsWith/infix	value	[true,false]
+62.0	1	startsWith/prefix	value	[true,false]
+62.0	1	endsWith/infix	value	[true,false]
+62.0	1	endsWith/prefix	value	[true,false]
+62.0	1	replace/infix	value	"myID"
+62.0	1	replace/prefix	value	"myID"
+62.0	1	with/infix	value	"adminID"
+62.0	1	with/prefix	value	"adminID"
+62.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+62.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+62.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+62.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+62.0	1	indexOf/infix	value	[2,2]
+62.0	1	indexOf/prefix	value	[2,2]
+62.0	1	lastIndexOf/infix	value	[3,4]
+62.0	1	lastIndexOf/prefix	value	[3,4]
+62.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+62.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+62.0	1	sumBy/infix	value	6
+62.0	1	sumBy/prefix	value	6
+62.0	1	some/infix	value	true
+62.0	1	some/prefix	value	true
+62.0	1	every/infix	value	[true,false,true]
+62.0	1	every/prefix	value	[true,false,true]
+62.0	1	take/infix	value	["Mariano","Leandro"]
+62.0	1	take/prefix	value	["Mariano","Leandro"]
+62.0	1	drop/infix	value	["Julian"]
+62.0	1	drop/prefix	value	["Julian"]
+62.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+62.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+62.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+62.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+62.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+62.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+62.0	1	firstWith/infix	value	{"name": "Mariano"}
+62.0	1	firstWith/prefix	value	{"name": "Mariano"}
+62.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+62.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+62.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+62.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+62.0	1	userFunction/infix	value	"DataWeave"
+62.0	1	userFunction/prefix	value	"DataWeave"
+62.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+62.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+62.0	1	update-case-block	value	{"age": 31}
+62.0	1	replace-lookbehind	value	"myID"
+62.0	1	find-lookbehind	value	[[2]]
+62.0	1	update-missing	value	{"a": 1}
+62.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+62.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+62.0	2	distinctBy/infix	value	[0,1,2,3,4]
+62.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+62.0	2	maxBy/infix	value	{"a": 3}
+62.0	2	maxBy/prefix	value	{"a": 3}
+62.0	2	minBy/infix	value	{"a": 1}
+62.0	2	minBy/prefix	value	{"a": 1}
+62.0	2	startsWith/infix	value	[true,false]
+62.0	2	startsWith/prefix	value	[true,false]
+62.0	2	endsWith/infix	value	[true,false]
+62.0	2	endsWith/prefix	value	[true,false]
+62.0	2	replace/infix	value	"myID"
+62.0	2	replace/prefix	value	"myID"
+62.0	2	with/infix	value	"adminID"
+62.0	2	with/prefix	value	"adminID"
+62.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+62.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+62.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+62.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+62.0	2	indexOf/infix	value	[2,2]
+62.0	2	indexOf/prefix	value	[2,2]
+62.0	2	lastIndexOf/infix	value	[3,4]
+62.0	2	lastIndexOf/prefix	value	[3,4]
+62.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+62.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+62.0	2	sumBy/infix	value	6
+62.0	2	sumBy/prefix	value	6
+62.0	2	some/infix	value	true
+62.0	2	some/prefix	value	true
+62.0	2	every/infix	value	[true,false,true]
+62.0	2	every/prefix	value	[true,false,true]
+62.0	2	take/infix	value	["Mariano","Leandro"]
+62.0	2	take/prefix	value	["Mariano","Leandro"]
+62.0	2	drop/infix	value	["Julian"]
+62.0	2	drop/prefix	value	["Julian"]
+62.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+62.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+62.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+62.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+62.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+62.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+62.0	2	firstWith/infix	value	{"name": "Mariano"}
+62.0	2	firstWith/prefix	value	{"name": "Mariano"}
+62.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+62.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+62.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+62.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+62.0	2	userFunction/infix	value	"DataWeave"
+62.0	2	userFunction/prefix	value	"DataWeave"
+62.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+62.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+62.0	2	update-case-block	value	{"age": 31}
+62.0	2	replace-lookbehind	value	"myID"
+62.0	2	find-lookbehind	value	[[2]]
+62.0	2	update-missing	value	{"a": 1}
+63.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+63.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+63.0	1	distinctBy/infix	value	[0,1,2,3,4]
+63.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+63.0	1	maxBy/infix	value	{"a": 3}
+63.0	1	maxBy/prefix	value	{"a": 3}
+63.0	1	minBy/infix	value	{"a": 1}
+63.0	1	minBy/prefix	value	{"a": 1}
+63.0	1	startsWith/infix	value	[true,false]
+63.0	1	startsWith/prefix	value	[true,false]
+63.0	1	endsWith/infix	value	[true,false]
+63.0	1	endsWith/prefix	value	[true,false]
+63.0	1	replace/infix	value	"myID"
+63.0	1	replace/prefix	value	"myID"
+63.0	1	with/infix	value	"adminID"
+63.0	1	with/prefix	value	"adminID"
+63.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+63.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+63.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+63.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+63.0	1	indexOf/infix	value	[2,2]
+63.0	1	indexOf/prefix	value	[2,2]
+63.0	1	lastIndexOf/infix	value	[3,4]
+63.0	1	lastIndexOf/prefix	value	[3,4]
+63.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+63.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+63.0	1	sumBy/infix	value	6
+63.0	1	sumBy/prefix	value	6
+63.0	1	some/infix	value	true
+63.0	1	some/prefix	value	true
+63.0	1	every/infix	value	[true,false,true]
+63.0	1	every/prefix	value	[true,false,true]
+63.0	1	take/infix	value	["Mariano","Leandro"]
+63.0	1	take/prefix	value	["Mariano","Leandro"]
+63.0	1	drop/infix	value	["Julian"]
+63.0	1	drop/prefix	value	["Julian"]
+63.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+63.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+63.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+63.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+63.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+63.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+63.0	1	firstWith/infix	value	{"name": "Mariano"}
+63.0	1	firstWith/prefix	value	{"name": "Mariano"}
+63.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+63.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+63.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+63.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+63.0	1	userFunction/infix	value	"DataWeave"
+63.0	1	userFunction/prefix	value	"DataWeave"
+63.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+63.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+63.0	1	update-case-block	value	{"age": 31}
+63.0	1	replace-lookbehind	value	"myID"
+63.0	1	find-lookbehind	value	[[2]]
+63.0	1	update-missing	value	{"a": 1}
+63.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+63.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+63.0	2	distinctBy/infix	value	[0,1,2,3,4]
+63.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+63.0	2	maxBy/infix	value	{"a": 3}
+63.0	2	maxBy/prefix	value	{"a": 3}
+63.0	2	minBy/infix	value	{"a": 1}
+63.0	2	minBy/prefix	value	{"a": 1}
+63.0	2	startsWith/infix	value	[true,false]
+63.0	2	startsWith/prefix	value	[true,false]
+63.0	2	endsWith/infix	value	[true,false]
+63.0	2	endsWith/prefix	value	[true,false]
+63.0	2	replace/infix	value	"myID"
+63.0	2	replace/prefix	value	"myID"
+63.0	2	with/infix	value	"adminID"
+63.0	2	with/prefix	value	"adminID"
+63.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+63.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+63.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+63.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+63.0	2	indexOf/infix	value	[2,2]
+63.0	2	indexOf/prefix	value	[2,2]
+63.0	2	lastIndexOf/infix	value	[3,4]
+63.0	2	lastIndexOf/prefix	value	[3,4]
+63.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+63.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+63.0	2	sumBy/infix	value	6
+63.0	2	sumBy/prefix	value	6
+63.0	2	some/infix	value	true
+63.0	2	some/prefix	value	true
+63.0	2	every/infix	value	[true,false,true]
+63.0	2	every/prefix	value	[true,false,true]
+63.0	2	take/infix	value	["Mariano","Leandro"]
+63.0	2	take/prefix	value	["Mariano","Leandro"]
+63.0	2	drop/infix	value	["Julian"]
+63.0	2	drop/prefix	value	["Julian"]
+63.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+63.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+63.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+63.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+63.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+63.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+63.0	2	firstWith/infix	value	{"name": "Mariano"}
+63.0	2	firstWith/prefix	value	{"name": "Mariano"}
+63.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+63.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+63.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+63.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+63.0	2	userFunction/infix	value	"DataWeave"
+63.0	2	userFunction/prefix	value	"DataWeave"
+63.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+63.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+63.0	2	update-case-block	value	{"age": 31}
+63.0	2	replace-lookbehind	value	"myID"
+63.0	2	find-lookbehind	value	[[2]]
+63.0	2	update-missing	value	{"a": 1}
+64.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+64.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+64.0	1	distinctBy/infix	value	[0,1,2,3,4]
+64.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+64.0	1	maxBy/infix	value	{"a": 3}
+64.0	1	maxBy/prefix	value	{"a": 3}
+64.0	1	minBy/infix	value	{"a": 1}
+64.0	1	minBy/prefix	value	{"a": 1}
+64.0	1	startsWith/infix	value	[true,false]
+64.0	1	startsWith/prefix	value	[true,false]
+64.0	1	endsWith/infix	value	[true,false]
+64.0	1	endsWith/prefix	value	[true,false]
+64.0	1	replace/infix	value	"myID"
+64.0	1	replace/prefix	value	"myID"
+64.0	1	with/infix	value	"adminID"
+64.0	1	with/prefix	value	"adminID"
+64.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+64.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+64.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+64.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+64.0	1	indexOf/infix	value	[2,2]
+64.0	1	indexOf/prefix	value	[2,2]
+64.0	1	lastIndexOf/infix	value	[3,4]
+64.0	1	lastIndexOf/prefix	value	[3,4]
+64.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+64.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+64.0	1	sumBy/infix	value	6
+64.0	1	sumBy/prefix	value	6
+64.0	1	some/infix	value	true
+64.0	1	some/prefix	value	true
+64.0	1	every/infix	value	[true,false,true]
+64.0	1	every/prefix	value	[true,false,true]
+64.0	1	take/infix	value	["Mariano","Leandro"]
+64.0	1	take/prefix	value	["Mariano","Leandro"]
+64.0	1	drop/infix	value	["Julian"]
+64.0	1	drop/prefix	value	["Julian"]
+64.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+64.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+64.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+64.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+64.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+64.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+64.0	1	firstWith/infix	value	{"name": "Mariano"}
+64.0	1	firstWith/prefix	value	{"name": "Mariano"}
+64.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+64.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+64.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+64.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+64.0	1	userFunction/infix	value	"DataWeave"
+64.0	1	userFunction/prefix	value	"DataWeave"
+64.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+64.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+64.0	1	update-case-block	value	{"age": 31}
+64.0	1	replace-lookbehind	value	"myID"
+64.0	1	find-lookbehind	value	[[2]]
+64.0	1	update-missing	value	{"a": 1}
+64.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+64.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+64.0	2	distinctBy/infix	value	[0,1,2,3,4]
+64.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+64.0	2	maxBy/infix	value	{"a": 3}
+64.0	2	maxBy/prefix	value	{"a": 3}
+64.0	2	minBy/infix	value	{"a": 1}
+64.0	2	minBy/prefix	value	{"a": 1}
+64.0	2	startsWith/infix	value	[true,false]
+64.0	2	startsWith/prefix	value	[true,false]
+64.0	2	endsWith/infix	value	[true,false]
+64.0	2	endsWith/prefix	value	[true,false]
+64.0	2	replace/infix	value	"myID"
+64.0	2	replace/prefix	value	"myID"
+64.0	2	with/infix	value	"adminID"
+64.0	2	with/prefix	value	"adminID"
+64.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+64.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+64.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+64.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+64.0	2	indexOf/infix	value	[2,2]
+64.0	2	indexOf/prefix	value	[2,2]
+64.0	2	lastIndexOf/infix	value	[3,4]
+64.0	2	lastIndexOf/prefix	value	[3,4]
+64.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+64.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+64.0	2	sumBy/infix	value	6
+64.0	2	sumBy/prefix	value	6
+64.0	2	some/infix	value	true
+64.0	2	some/prefix	value	true
+64.0	2	every/infix	value	[true,false,true]
+64.0	2	every/prefix	value	[true,false,true]
+64.0	2	take/infix	value	["Mariano","Leandro"]
+64.0	2	take/prefix	value	["Mariano","Leandro"]
+64.0	2	drop/infix	value	["Julian"]
+64.0	2	drop/prefix	value	["Julian"]
+64.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+64.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+64.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+64.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+64.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+64.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+64.0	2	firstWith/infix	value	{"name": "Mariano"}
+64.0	2	firstWith/prefix	value	{"name": "Mariano"}
+64.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+64.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+64.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+64.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+64.0	2	userFunction/infix	value	"DataWeave"
+64.0	2	userFunction/prefix	value	"DataWeave"
+64.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+64.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+64.0	2	update-case-block	value	{"age": 31}
+64.0	2	replace-lookbehind	value	"myID"
+64.0	2	find-lookbehind	value	[[2]]
+64.0	2	update-missing	value	{"a": 1}
+65.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+65.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+65.0	1	distinctBy/infix	value	[0,1,2,3,4]
+65.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+65.0	1	maxBy/infix	value	{"a": 3}
+65.0	1	maxBy/prefix	value	{"a": 3}
+65.0	1	minBy/infix	value	{"a": 1}
+65.0	1	minBy/prefix	value	{"a": 1}
+65.0	1	startsWith/infix	value	[true,false]
+65.0	1	startsWith/prefix	value	[true,false]
+65.0	1	endsWith/infix	value	[true,false]
+65.0	1	endsWith/prefix	value	[true,false]
+65.0	1	replace/infix	value	"myID"
+65.0	1	replace/prefix	value	"myID"
+65.0	1	with/infix	value	"adminID"
+65.0	1	with/prefix	value	"adminID"
+65.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+65.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+65.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+65.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+65.0	1	indexOf/infix	value	[2,2]
+65.0	1	indexOf/prefix	value	[2,2]
+65.0	1	lastIndexOf/infix	value	[3,4]
+65.0	1	lastIndexOf/prefix	value	[3,4]
+65.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+65.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+65.0	1	sumBy/infix	value	6
+65.0	1	sumBy/prefix	value	6
+65.0	1	some/infix	value	true
+65.0	1	some/prefix	value	true
+65.0	1	every/infix	value	[true,false,true]
+65.0	1	every/prefix	value	[true,false,true]
+65.0	1	take/infix	value	["Mariano","Leandro"]
+65.0	1	take/prefix	value	["Mariano","Leandro"]
+65.0	1	drop/infix	value	["Julian"]
+65.0	1	drop/prefix	value	["Julian"]
+65.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+65.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+65.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+65.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+65.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+65.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+65.0	1	firstWith/infix	value	{"name": "Mariano"}
+65.0	1	firstWith/prefix	value	{"name": "Mariano"}
+65.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+65.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+65.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+65.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+65.0	1	userFunction/infix	value	"DataWeave"
+65.0	1	userFunction/prefix	value	"DataWeave"
+65.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+65.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+65.0	1	update-case-block	value	{"age": 31}
+65.0	1	replace-lookbehind	value	"myID"
+65.0	1	find-lookbehind	value	[[2]]
+65.0	1	update-missing	value	{"a": 1}
+65.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+65.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+65.0	2	distinctBy/infix	value	[0,1,2,3,4]
+65.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+65.0	2	maxBy/infix	value	{"a": 3}
+65.0	2	maxBy/prefix	value	{"a": 3}
+65.0	2	minBy/infix	value	{"a": 1}
+65.0	2	minBy/prefix	value	{"a": 1}
+65.0	2	startsWith/infix	value	[true,false]
+65.0	2	startsWith/prefix	value	[true,false]
+65.0	2	endsWith/infix	value	[true,false]
+65.0	2	endsWith/prefix	value	[true,false]
+65.0	2	replace/infix	value	"myID"
+65.0	2	replace/prefix	value	"myID"
+65.0	2	with/infix	value	"adminID"
+65.0	2	with/prefix	value	"adminID"
+65.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+65.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+65.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+65.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+65.0	2	indexOf/infix	value	[2,2]
+65.0	2	indexOf/prefix	value	[2,2]
+65.0	2	lastIndexOf/infix	value	[3,4]
+65.0	2	lastIndexOf/prefix	value	[3,4]
+65.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+65.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+65.0	2	sumBy/infix	value	6
+65.0	2	sumBy/prefix	value	6
+65.0	2	some/infix	value	true
+65.0	2	some/prefix	value	true
+65.0	2	every/infix	value	[true,false,true]
+65.0	2	every/prefix	value	[true,false,true]
+65.0	2	take/infix	value	["Mariano","Leandro"]
+65.0	2	take/prefix	value	["Mariano","Leandro"]
+65.0	2	drop/infix	value	["Julian"]
+65.0	2	drop/prefix	value	["Julian"]
+65.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+65.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+65.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+65.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+65.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+65.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+65.0	2	firstWith/infix	value	{"name": "Mariano"}
+65.0	2	firstWith/prefix	value	{"name": "Mariano"}
+65.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+65.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+65.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+65.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+65.0	2	userFunction/infix	value	"DataWeave"
+65.0	2	userFunction/prefix	value	"DataWeave"
+65.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+65.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+65.0	2	update-case-block	value	{"age": 31}
+65.0	2	replace-lookbehind	value	"myID"
+65.0	2	find-lookbehind	value	[[2]]
+65.0	2	update-missing	value	{"a": 1}
+66.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+66.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+66.0	1	distinctBy/infix	value	[0,1,2,3,4]
+66.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+66.0	1	maxBy/infix	value	{"a": 3}
+66.0	1	maxBy/prefix	value	{"a": 3}
+66.0	1	minBy/infix	value	{"a": 1}
+66.0	1	minBy/prefix	value	{"a": 1}
+66.0	1	startsWith/infix	value	[true,false]
+66.0	1	startsWith/prefix	value	[true,false]
+66.0	1	endsWith/infix	value	[true,false]
+66.0	1	endsWith/prefix	value	[true,false]
+66.0	1	replace/infix	value	"myID"
+66.0	1	replace/prefix	value	"myID"
+66.0	1	with/infix	value	"adminID"
+66.0	1	with/prefix	value	"adminID"
+66.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+66.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+66.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+66.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+66.0	1	indexOf/infix	value	[2,2]
+66.0	1	indexOf/prefix	value	[2,2]
+66.0	1	lastIndexOf/infix	value	[3,4]
+66.0	1	lastIndexOf/prefix	value	[3,4]
+66.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+66.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+66.0	1	sumBy/infix	value	6
+66.0	1	sumBy/prefix	value	6
+66.0	1	some/infix	value	true
+66.0	1	some/prefix	value	true
+66.0	1	every/infix	value	[true,false,true]
+66.0	1	every/prefix	value	[true,false,true]
+66.0	1	take/infix	value	["Mariano","Leandro"]
+66.0	1	take/prefix	value	["Mariano","Leandro"]
+66.0	1	drop/infix	value	["Julian"]
+66.0	1	drop/prefix	value	["Julian"]
+66.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+66.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+66.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+66.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+66.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+66.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+66.0	1	firstWith/infix	value	{"name": "Mariano"}
+66.0	1	firstWith/prefix	value	{"name": "Mariano"}
+66.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+66.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+66.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+66.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+66.0	1	userFunction/infix	value	"DataWeave"
+66.0	1	userFunction/prefix	value	"DataWeave"
+66.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+66.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+66.0	1	update-case-block	value	{"age": 31}
+66.0	1	replace-lookbehind	value	"myID"
+66.0	1	find-lookbehind	value	[[2]]
+66.0	1	update-missing	value	{"a": 1}
+66.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+66.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+66.0	2	distinctBy/infix	value	[0,1,2,3,4]
+66.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+66.0	2	maxBy/infix	value	{"a": 3}
+66.0	2	maxBy/prefix	value	{"a": 3}
+66.0	2	minBy/infix	value	{"a": 1}
+66.0	2	minBy/prefix	value	{"a": 1}
+66.0	2	startsWith/infix	value	[true,false]
+66.0	2	startsWith/prefix	value	[true,false]
+66.0	2	endsWith/infix	value	[true,false]
+66.0	2	endsWith/prefix	value	[true,false]
+66.0	2	replace/infix	value	"myID"
+66.0	2	replace/prefix	value	"myID"
+66.0	2	with/infix	value	"adminID"
+66.0	2	with/prefix	value	"adminID"
+66.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+66.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+66.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+66.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+66.0	2	indexOf/infix	value	[2,2]
+66.0	2	indexOf/prefix	value	[2,2]
+66.0	2	lastIndexOf/infix	value	[3,4]
+66.0	2	lastIndexOf/prefix	value	[3,4]
+66.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+66.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+66.0	2	sumBy/infix	value	6
+66.0	2	sumBy/prefix	value	6
+66.0	2	some/infix	value	true
+66.0	2	some/prefix	value	true
+66.0	2	every/infix	value	[true,false,true]
+66.0	2	every/prefix	value	[true,false,true]
+66.0	2	take/infix	value	["Mariano","Leandro"]
+66.0	2	take/prefix	value	["Mariano","Leandro"]
+66.0	2	drop/infix	value	["Julian"]
+66.0	2	drop/prefix	value	["Julian"]
+66.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+66.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+66.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+66.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+66.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+66.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+66.0	2	firstWith/infix	value	{"name": "Mariano"}
+66.0	2	firstWith/prefix	value	{"name": "Mariano"}
+66.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+66.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+66.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+66.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+66.0	2	userFunction/infix	value	"DataWeave"
+66.0	2	userFunction/prefix	value	"DataWeave"
+66.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+66.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+66.0	2	update-case-block	value	{"age": 31}
+66.0	2	replace-lookbehind	value	"myID"
+66.0	2	find-lookbehind	value	[[2]]
+66.0	2	update-missing	value	{"a": 1}
+67.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+67.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+67.0	1	distinctBy/infix	value	[0,1,2,3,4]
+67.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+67.0	1	maxBy/infix	value	{"a": 3}
+67.0	1	maxBy/prefix	value	{"a": 3}
+67.0	1	minBy/infix	value	{"a": 1}
+67.0	1	minBy/prefix	value	{"a": 1}
+67.0	1	startsWith/infix	value	[true,false]
+67.0	1	startsWith/prefix	value	[true,false]
+67.0	1	endsWith/infix	value	[true,false]
+67.0	1	endsWith/prefix	value	[true,false]
+67.0	1	replace/infix	value	"myID"
+67.0	1	replace/prefix	value	"myID"
+67.0	1	with/infix	value	"adminID"
+67.0	1	with/prefix	value	"adminID"
+67.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+67.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+67.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+67.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+67.0	1	indexOf/infix	value	[2,2]
+67.0	1	indexOf/prefix	value	[2,2]
+67.0	1	lastIndexOf/infix	value	[3,4]
+67.0	1	lastIndexOf/prefix	value	[3,4]
+67.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+67.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+67.0	1	sumBy/infix	value	6
+67.0	1	sumBy/prefix	value	6
+67.0	1	some/infix	value	true
+67.0	1	some/prefix	value	true
+67.0	1	every/infix	value	[true,false,true]
+67.0	1	every/prefix	value	[true,false,true]
+67.0	1	take/infix	value	["Mariano","Leandro"]
+67.0	1	take/prefix	value	["Mariano","Leandro"]
+67.0	1	drop/infix	value	["Julian"]
+67.0	1	drop/prefix	value	["Julian"]
+67.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+67.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+67.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+67.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+67.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+67.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+67.0	1	firstWith/infix	value	{"name": "Mariano"}
+67.0	1	firstWith/prefix	value	{"name": "Mariano"}
+67.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+67.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+67.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+67.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+67.0	1	userFunction/infix	value	"DataWeave"
+67.0	1	userFunction/prefix	value	"DataWeave"
+67.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+67.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+67.0	1	update-case-block	value	{"age": 31}
+67.0	1	replace-lookbehind	value	"myID"
+67.0	1	find-lookbehind	value	[[2]]
+67.0	1	update-missing	value	{"a": 1}
+67.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+67.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+67.0	2	distinctBy/infix	value	[0,1,2,3,4]
+67.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+67.0	2	maxBy/infix	value	{"a": 3}
+67.0	2	maxBy/prefix	value	{"a": 3}
+67.0	2	minBy/infix	value	{"a": 1}
+67.0	2	minBy/prefix	value	{"a": 1}
+67.0	2	startsWith/infix	value	[true,false]
+67.0	2	startsWith/prefix	value	[true,false]
+67.0	2	endsWith/infix	value	[true,false]
+67.0	2	endsWith/prefix	value	[true,false]
+67.0	2	replace/infix	value	"myID"
+67.0	2	replace/prefix	value	"myID"
+67.0	2	with/infix	value	"adminID"
+67.0	2	with/prefix	value	"adminID"
+67.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+67.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+67.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+67.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+67.0	2	indexOf/infix	value	[2,2]
+67.0	2	indexOf/prefix	value	[2,2]
+67.0	2	lastIndexOf/infix	value	[3,4]
+67.0	2	lastIndexOf/prefix	value	[3,4]
+67.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+67.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+67.0	2	sumBy/infix	value	6
+67.0	2	sumBy/prefix	value	6
+67.0	2	some/infix	value	true
+67.0	2	some/prefix	value	true
+67.0	2	every/infix	value	[true,false,true]
+67.0	2	every/prefix	value	[true,false,true]
+67.0	2	take/infix	value	["Mariano","Leandro"]
+67.0	2	take/prefix	value	["Mariano","Leandro"]
+67.0	2	drop/infix	value	["Julian"]
+67.0	2	drop/prefix	value	["Julian"]
+67.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+67.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+67.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+67.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+67.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+67.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+67.0	2	firstWith/infix	value	{"name": "Mariano"}
+67.0	2	firstWith/prefix	value	{"name": "Mariano"}
+67.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+67.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+67.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+67.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+67.0	2	userFunction/infix	value	"DataWeave"
+67.0	2	userFunction/prefix	value	"DataWeave"
+67.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+67.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+67.0	2	update-case-block	value	{"age": 31}
+67.0	2	replace-lookbehind	value	"myID"
+67.0	2	find-lookbehind	value	[[2]]
+67.0	2	update-missing	value	{"a": 1}
+68.0	1	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+68.0	1	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+68.0	1	distinctBy/infix	value	[0,1,2,3,4]
+68.0	1	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+68.0	1	maxBy/infix	value	{"a": 3}
+68.0	1	maxBy/prefix	value	{"a": 3}
+68.0	1	minBy/infix	value	{"a": 1}
+68.0	1	minBy/prefix	value	{"a": 1}
+68.0	1	startsWith/infix	value	[true,false]
+68.0	1	startsWith/prefix	value	[true,false]
+68.0	1	endsWith/infix	value	[true,false]
+68.0	1	endsWith/prefix	value	[true,false]
+68.0	1	replace/infix	value	"myID"
+68.0	1	replace/prefix	value	"myID"
+68.0	1	with/infix	value	"adminID"
+68.0	1	with/prefix	value	"adminID"
+68.0	1	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+68.0	1	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+68.0	1	zip/infix	value	[[0,"a"],[1,"b"]]
+68.0	1	zip/prefix	value	[[0,"a"],[1,"b"]]
+68.0	1	indexOf/infix	value	[2,2]
+68.0	1	indexOf/prefix	value	[2,2]
+68.0	1	lastIndexOf/infix	value	[3,4]
+68.0	1	lastIndexOf/prefix	value	[3,4]
+68.0	1	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+68.0	1	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+68.0	1	sumBy/infix	value	6
+68.0	1	sumBy/prefix	value	6
+68.0	1	some/infix	value	true
+68.0	1	some/prefix	value	true
+68.0	1	every/infix	value	[true,false,true]
+68.0	1	every/prefix	value	[true,false,true]
+68.0	1	take/infix	value	["Mariano","Leandro"]
+68.0	1	take/prefix	value	["Mariano","Leandro"]
+68.0	1	drop/infix	value	["Julian"]
+68.0	1	drop/prefix	value	["Julian"]
+68.0	1	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+68.0	1	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+68.0	1	divideBy/infix	value	[[1,2],[3,4],[5]]
+68.0	1	divideBy/prefix	value	[[1,2],[3,4],[5]]
+68.0	1	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+68.0	1	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+68.0	1	firstWith/infix	value	{"name": "Mariano"}
+68.0	1	firstWith/prefix	value	{"name": "Mariano"}
+68.0	1	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+68.0	1	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+68.0	1	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+68.0	1	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+68.0	1	userFunction/infix	value	"DataWeave"
+68.0	1	userFunction/prefix	value	"DataWeave"
+68.0	1	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+68.0	1	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+68.0	1	update-case-block	value	{"age": 31}
+68.0	1	replace-lookbehind	value	"myID"
+68.0	1	find-lookbehind	value	[[2]]
+68.0	1	update-missing	value	{"a": 1}
+68.0	2	pluck/infix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+68.0	2	pluck/prefix	value	[{"0": {"b": "a"}},{"1": {"d": "c"}}]
+68.0	2	distinctBy/infix	value	[0,1,2,3,4]
+68.0	2	distinctBy/prefix	deploy-error	Dataweave compile error at \n4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^: Unable to call: `distinctBy` with arguments: (`Array<0 | 3 | 2 | 1 | 4>`, (v) -> ?).\n Reasons:\n\t- Expects `2` argument but got `1`. Expecting: (T, Number), but got: (_Undefined0).\n\t\t|-- From: (item: T, index: Number) -> Any\t\n\t\t|- From: distinctBy<T>(items: Array<T>, criteria: (item: T, index: Number) -> Any) -> Array<T>\t\t\n\t\t\t4| distinctBy([0,1,2,3,3,2,1,4],(v)->{"unique":v})\n\t\t\t                                ^^^^^^^^^^^^^^^^^\n\t- Expecting Type: `{ K?: V }`, but got: `Array<0 | 3 | 2 | 1 | 4>`.\n\t\t|-- From: `{ K?: V }`\n\t- Expects `2` argument but got `1`. Expecting: (V, K), but got: (_Undefined0).\n\t\t|-- From: (val
+68.0	2	maxBy/infix	value	{"a": 3}
+68.0	2	maxBy/prefix	value	{"a": 3}
+68.0	2	minBy/infix	value	{"a": 1}
+68.0	2	minBy/prefix	value	{"a": 1}
+68.0	2	startsWith/infix	value	[true,false]
+68.0	2	startsWith/prefix	value	[true,false]
+68.0	2	endsWith/infix	value	[true,false]
+68.0	2	endsWith/prefix	value	[true,false]
+68.0	2	replace/infix	value	"myID"
+68.0	2	replace/prefix	value	"myID"
+68.0	2	with/infix	value	"adminID"
+68.0	2	with/prefix	value	"adminID"
+68.0	2	find/infix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+68.0	2	find/prefix	value	[[0,2],[0,1],[[2,7],[8,17]]]
+68.0	2	zip/infix	value	[[0,"a"],[1,"b"]]
+68.0	2	zip/prefix	value	[[0,"a"],[1,"b"]]
+68.0	2	indexOf/infix	value	[2,2]
+68.0	2	indexOf/prefix	value	[2,2]
+68.0	2	lastIndexOf/infix	value	[3,4]
+68.0	2	lastIndexOf/prefix	value	[3,4]
+68.0	2	then/infix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+68.0	2	then/prefix	value	{"name": "MARIANO","lastName": "DE ACHAVAL","length": 2}
+68.0	2	sumBy/infix	value	6
+68.0	2	sumBy/prefix	value	6
+68.0	2	some/infix	value	true
+68.0	2	some/prefix	value	true
+68.0	2	every/infix	value	[true,false,true]
+68.0	2	every/prefix	value	[true,false,true]
+68.0	2	take/infix	value	["Mariano","Leandro"]
+68.0	2	take/prefix	value	["Mariano","Leandro"]
+68.0	2	drop/infix	value	["Julian"]
+68.0	2	drop/prefix	value	["Julian"]
+68.0	2	partition/infix	value	{"success": [0,2,4],"failure": [1,3,5]}
+68.0	2	partition/prefix	value	{"success": [0,2,4],"failure": [1,3,5]}
+68.0	2	divideBy/infix	value	[[1,2],[3,4],[5]]
+68.0	2	divideBy/prefix	value	[[1,2],[3,4],[5]]
+68.0	2	divideByObject/infix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+68.0	2	divideByObject/prefix	value	[{"a": 1,"b": true},{"a": 2,"b": false},{"c": 3}]
+68.0	2	firstWith/infix	value	{"name": "Mariano"}
+68.0	2	firstWith/prefix	value	{"name": "Mariano"}
+68.0	2	mergeWith/infix	value	{"b": 1,"a": false,"c": "Test"}
+68.0	2	mergeWith/prefix	value	{"b": 1,"a": false,"c": "Test"}
+68.0	2	update/infix	value	[{"name": "Data Weave"},[1,5,3]]
+68.0	2	update/prefix	deploy-error	Dataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                         ^^^^^^^^^^^^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeReplaced: ($: ($: V, $$: U) -> R) -> X, replacer: ($: V, $$: U) -> R) -> X\nDataweave compile error at \n5| [with(update({name:"Mariano"},"name"),(v)->"Data Weave"),with(update([1,2,3],1),(v)->5)]\n                                                                                   ^^^^^^: Expects `2` argument but got `1`. Expecting: (V, U), but got: (_Undefined0).\n\t|-- From: ($: V, $$: U) -> R\n\t|---- From: with<V, U, R, X>(toBeRe
+68.0	2	userFunction/infix	value	"DataWeave"
+68.0	2	userFunction/prefix	value	"DataWeave"
+68.0	2	overloads	value	[{"a": "b","a": "B"},null,null,false,false,[],null,true,false,null,[[1,4]],[],[],{"a": 1},"ab120cd341",{"user": {"name": "Data Weave"}},[{"role": "A"},{"role": "B"}],[1,5,3],[["a","b"],"c"],5,5]
+68.0	2	unknown-function	deploy-error	Dataweave compile error at \n4| 1 unavailableFunction 2\n     ^^^^^^^^^^^^^^^^^^^: Unable to resolve reference of: `unavailableFunction`.
+68.0	2	update-case-block	value	{"age": 31}
+68.0	2	replace-lookbehind	value	"myID"
+68.0	2	find-lookbehind	value	[[2]]
+68.0	2	update-missing	value	{"a": 1}

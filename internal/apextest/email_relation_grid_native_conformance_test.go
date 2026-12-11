@@ -30,7 +30,7 @@ func TestEmailRelationVersionRoutesNativeConformance(t *testing.T) {
 }
 
 func TestEmailRelationUpsertNativeConformance(t *testing.T) {
-	runSavedApexNativeConformance(t, "email_relation_upsert", "EmailRelationUpsertProbe", 6)
+	runSavedApexNativeConformance(t, "email_relation_upsert", "EmailRelationUpsertProbe", 38)
 }
 
 func runEmailRelationNamedNativeRows(t *testing.T, family, filename string, expectedRows int) {

@@ -1,6 +1,7 @@
 package sema
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -53,6 +54,10 @@ func TestCaseSourceIdFollowsSupplyingFeatures(t *testing.T) {
 				if rejected != c.rejected {
 					t.Fatalf("SourceId rejected=%t, want %t", rejected, c.rejected)
 				}
+				query := AnalyzeAnonymous(index, "List<Case> rows = [SELECT SourceId FROM Case LIMIT 1];", api)
+				if query.HasErrors() != c.rejected {
+					t.Fatalf("inline SourceId query rejected=%t, want %t: %v", query.HasErrors(), c.rejected, query.Diagnostics)
+				}
 			})
 		}
 	}
@@ -79,7 +84,8 @@ func TestUserNameSettingFieldsFollowDeclaredSettings(t *testing.T) {
 		{"other features", `{"edition":"Developer","features":["Communities"]}`, "", true},
 		{"no scratch definition", "", "", false},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		for _, c := range cases {
 			t.Run(api+"/"+c.name, func(t *testing.T) {
 				root := t.TempDir()

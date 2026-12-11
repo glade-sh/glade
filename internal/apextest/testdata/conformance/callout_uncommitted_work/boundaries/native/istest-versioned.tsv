@@ -1,0 +1,267 @@
+source_api	id	value
+50.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	before_after_http	ok
+50.0	before_after_soap	ok
+50.0	before_inside_http	ok
+50.0	before_inside_soap	ok
+50.0	both_after_http	ok
+50.0	both_after_soap	ok
+50.0	clean_after_http	ok
+50.0	clean_after_soap	ok
+50.0	inside_after_http	ok
+50.0	inside_after_soap	ok
+50.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+50.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	before_after_http	ok
+51.0	before_after_soap	ok
+51.0	before_inside_http	ok
+51.0	before_inside_soap	ok
+51.0	both_after_http	ok
+51.0	both_after_soap	ok
+51.0	clean_after_http	ok
+51.0	clean_after_soap	ok
+51.0	inside_after_http	ok
+51.0	inside_after_soap	ok
+51.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+51.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	before_after_http	ok
+52.0	before_after_soap	ok
+52.0	before_inside_http	ok
+52.0	before_inside_soap	ok
+52.0	both_after_http	ok
+52.0	both_after_soap	ok
+52.0	clean_after_http	ok
+52.0	clean_after_soap	ok
+52.0	inside_after_http	ok
+52.0	inside_after_soap	ok
+52.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+52.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	before_after_http	ok
+53.0	before_after_soap	ok
+53.0	before_inside_http	ok
+53.0	before_inside_soap	ok
+53.0	both_after_http	ok
+53.0	both_after_soap	ok
+53.0	clean_after_http	ok
+53.0	clean_after_soap	ok
+53.0	inside_after_http	ok
+53.0	inside_after_soap	ok
+53.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+53.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	before_after_http	ok
+54.0	before_after_soap	ok
+54.0	before_inside_http	ok
+54.0	before_inside_soap	ok
+54.0	both_after_http	ok
+54.0	both_after_soap	ok
+54.0	clean_after_http	ok
+54.0	clean_after_soap	ok
+54.0	inside_after_http	ok
+54.0	inside_after_soap	ok
+54.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+54.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	before_after_http	ok
+55.0	before_after_soap	ok
+55.0	before_inside_http	ok
+55.0	before_inside_soap	ok
+55.0	both_after_http	ok
+55.0	both_after_soap	ok
+55.0	clean_after_http	ok
+55.0	clean_after_soap	ok
+55.0	inside_after_http	ok
+55.0	inside_after_soap	ok
+55.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+55.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	before_after_http	ok
+56.0	before_after_soap	ok
+56.0	before_inside_http	ok
+56.0	before_inside_soap	ok
+56.0	both_after_http	ok
+56.0	both_after_soap	ok
+56.0	clean_after_http	ok
+56.0	clean_after_soap	ok
+56.0	inside_after_http	ok
+56.0	inside_after_soap	ok
+56.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+56.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	before_after_http	ok
+57.0	before_after_soap	ok
+57.0	before_inside_http	ok
+57.0	before_inside_soap	ok
+57.0	both_after_http	ok
+57.0	both_after_soap	ok
+57.0	clean_after_http	ok
+57.0	clean_after_soap	ok
+57.0	inside_after_http	ok
+57.0	inside_after_soap	ok
+57.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+57.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	before_after_http	ok
+58.0	before_after_soap	ok
+58.0	before_inside_http	ok
+58.0	before_inside_soap	ok
+58.0	both_after_http	ok
+58.0	both_after_soap	ok
+58.0	clean_after_http	ok
+58.0	clean_after_soap	ok
+58.0	inside_after_http	ok
+58.0	inside_after_soap	ok
+58.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+58.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	before_after_http	ok
+59.0	before_after_soap	ok
+59.0	before_inside_http	ok
+59.0	before_inside_soap	ok
+59.0	both_after_http	ok
+59.0	both_after_soap	ok
+59.0	clean_after_http	ok
+59.0	clean_after_soap	ok
+59.0	inside_after_http	ok
+59.0	inside_after_soap	ok
+59.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+59.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+60.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+60.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+60.0	before_after_http	ok
+60.0	before_after_soap	ok
+60.0	before_inside_http	ok
+60.0	before_inside_soap	ok
+60.0	both_after_http	ok
+60.0	both_after_soap	ok
+60.0	clean_after_http	ok
+60.0	clean_after_soap	ok
+60.0	inside_after_http	ok
+60.0	inside_after_soap	ok
+60.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+60.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+61.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+61.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+61.0	before_after_http	ok
+61.0	before_after_soap	ok
+61.0	before_inside_http	ok
+61.0	before_inside_soap	ok
+61.0	both_after_http	ok
+61.0	both_after_soap	ok
+61.0	clean_after_http	ok
+61.0	clean_after_soap	ok
+61.0	inside_after_http	ok
+61.0	inside_after_soap	ok
+61.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+61.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+62.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+62.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+62.0	before_after_http	ok
+62.0	before_after_soap	ok
+62.0	before_inside_http	ok
+62.0	before_inside_soap	ok
+62.0	both_after_http	ok
+62.0	both_after_soap	ok
+62.0	clean_after_http	ok
+62.0	clean_after_soap	ok
+62.0	inside_after_http	ok
+62.0	inside_after_soap	ok
+62.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+62.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+63.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+63.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+63.0	before_after_http	ok
+63.0	before_after_soap	ok
+63.0	before_inside_http	ok
+63.0	before_inside_soap	ok
+63.0	both_after_http	ok
+63.0	both_after_soap	ok
+63.0	clean_after_http	ok
+63.0	clean_after_soap	ok
+63.0	inside_after_http	ok
+63.0	inside_after_soap	ok
+63.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+63.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+64.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+64.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+64.0	before_after_http	ok
+64.0	before_after_soap	ok
+64.0	before_inside_http	ok
+64.0	before_inside_soap	ok
+64.0	both_after_http	ok
+64.0	both_after_soap	ok
+64.0	clean_after_http	ok
+64.0	clean_after_soap	ok
+64.0	inside_after_http	ok
+64.0	inside_after_soap	ok
+64.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+64.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+65.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+65.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+65.0	before_after_http	ok
+65.0	before_after_soap	ok
+65.0	before_inside_http	ok
+65.0	before_inside_soap	ok
+65.0	both_after_http	ok
+65.0	both_after_soap	ok
+65.0	clean_after_http	ok
+65.0	clean_after_soap	ok
+65.0	inside_after_http	ok
+65.0	inside_after_soap	ok
+65.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+65.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+66.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+66.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+66.0	before_after_http	ok
+66.0	before_after_soap	ok
+66.0	before_inside_http	ok
+66.0	before_inside_soap	ok
+66.0	both_after_http	ok
+66.0	both_after_soap	ok
+66.0	clean_after_http	ok
+66.0	clean_after_soap	ok
+66.0	inside_after_http	ok
+66.0	inside_after_soap	ok
+66.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+66.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+67.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+67.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+67.0	before_after_http	ok
+67.0	before_after_soap	ok
+67.0	before_inside_http	ok
+67.0	before_inside_soap	ok
+67.0	both_after_http	ok
+67.0	both_after_soap	ok
+67.0	clean_after_http	ok
+67.0	clean_after_soap	ok
+67.0	inside_after_http	ok
+67.0	inside_after_soap	ok
+67.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+67.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+68.0	after_after_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+68.0	after_after_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+68.0	before_after_http	ok
+68.0	before_after_soap	ok
+68.0	before_inside_http	ok
+68.0	before_inside_soap	ok
+68.0	both_after_http	ok
+68.0	both_after_soap	ok
+68.0	clean_after_http	ok
+68.0	clean_after_soap	ok
+68.0	inside_after_http	ok
+68.0	inside_after_soap	ok
+68.0	inside_inside_http	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out
+68.0	inside_inside_soap	System.CalloutException|You have uncommitted work pending. Please commit or rollback before calling out

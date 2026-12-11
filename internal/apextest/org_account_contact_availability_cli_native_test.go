@@ -5,6 +5,7 @@ import (
 	"context"
 	"encoding/csv"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -48,14 +49,19 @@ func TestOrgAccountContactAvailabilityNativeProjectRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 {
+	if len(rows) != 43 {
 		t.Fatalf("native row count = %d", len(rows)-1)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+api+`"}`)
-			for _, phase := range []string{"plain", "contacts_on", "plain"} {
+			phases := []string{"plain"}
+			if major == 62 || major == 67 {
+				phases = append(phases, "contacts_on", "plain")
+			}
+			for _, phase := range phases {
 				var observed map[string]any
 				for _, row := range rows[1:] {
 					if row[0] == api && row[1] == phase && row[2] == "isTest" {

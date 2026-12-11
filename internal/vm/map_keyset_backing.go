@@ -12,6 +12,8 @@ type mapKeySetBacking struct {
 	version        uint64
 	members        []Value
 	membersVersion uint64
+	// Keep only deployment order for a later read after the org is detached.
+	describeOrdinals map[string]int
 	// frozen is set only on field-map holder descriptors (see
 	// describe_field_map_holder.go); key-set backings leave it nil.
 	frozen map[string]Value
@@ -50,14 +52,35 @@ func (vm *VM) bindMapKeySet(source Value, keys *Value) {
 }
 
 func (vm *VM) updateMapKeySetBacking(value Value) {
-	if value.Kind == ValueMap {
-		if backing := vm.mapKeySetBackings[value.Ref].Value(); backing != nil {
-			backing.value = value
-			backing.version++
-			// A map write can also resize a key set held by another heap root.
-			vm.invalidateHeapCheckLocals()
+	if value.Kind != ValueMap {
+		return
+	}
+	backing := vm.mapKeySetBackings[value.Ref].Value()
+	if backing == nil {
+		return
+	}
+	backing.value = value
+	backing.version++
+	// A map write can also resize a key set held by another heap root.
+	vm.invalidateHeapCheckLocals()
+	if isGlobalDescribeMap(value) {
+		backing.describeOrdinals = vm.globalDescribeDeploymentOrdinals()
+	}
+}
+
+func globalDescribeKeySetMembers(value Value, ordinals map[string]int) []Value {
+	rawKeys := orderedValueMapKeys(value)
+	orderGlobalDescribeKeys(value, rawKeys, ordinals)
+	members := make([]Value, 0, len(rawKeys))
+	seen := make(map[string]bool, len(rawKeys))
+	for _, raw := range rawKeys {
+		key := strings.ToLower(mapStoredKey(value, raw).Text)
+		if !seen[key] {
+			members = append(members, String(key))
+			seen[key] = true
 		}
 	}
+	return members
 }
 
 // Normalize at collection read boundaries, including previously evaluated
@@ -74,25 +97,15 @@ func (keys Value) currentMapKeySet() Value {
 		return keys
 	}
 	if backing.membersVersion != backing.version {
-		backing.members = nil
-		global := isGlobalDescribeMap(backing.value)
-		var seen map[string]bool
-		if global {
-			seen = make(map[string]bool, len(backing.value.Map))
-		}
-		for _, raw := range orderedValueMapKeys(backing.value) {
-			key := mapStoredKey(backing.value, raw)
-			if global {
-				// The global describe key set lists each lower-case name once.
-				lower := strings.ToLower(key.Text)
-				if seen[lower] {
-					continue
-				}
-				seen[lower] = true
-				key = String(lower)
+		if isGlobalDescribeMap(backing.value) {
+			backing.members = globalDescribeKeySetMembers(backing.value, backing.describeOrdinals)
+		} else {
+			backing.members = nil
+			for _, raw := range orderedValueMapKeys(backing.value) {
+				backing.members = append(backing.members, mapStoredKey(backing.value, raw))
 			}
-			backing.members = append(backing.members, key)
 		}
+		backing.describeOrdinals = nil
 		backing.membersVersion = backing.version
 	}
 	keys.Set = backing.members

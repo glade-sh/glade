@@ -102,8 +102,8 @@ func companyPairObservations(t *testing.T, methods map[string]companyPairCase) m
 		count[row[4]]++
 	}
 	for name := range methods {
-		if count[name] != 8 {
-			t.Fatalf("%s: %d observations, want 8", name, count[name])
+		if count[name] != companyFitRowsPerCase {
+			t.Fatalf("%s: %d observations, want %d", name, count[name], companyFitRowsPerCase)
 		}
 	}
 	return out

@@ -36,7 +36,7 @@ func TestFlowMergeFormatNativeConstants(t *testing.T) {
 			}
 		})
 	}
-	if count != 4 {
+	if count != 19*2 {
 		t.Fatalf("got %d native rows", count)
 	}
 }

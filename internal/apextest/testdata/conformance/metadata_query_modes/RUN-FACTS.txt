@@ -1,0 +1,3 @@
+Capture: 2026-12-06 UTC
+APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+Routes: Execute Anonymous using observer.apex and versioned MeadowModeTest Apex tests. The shared scratch org used the metadata_field_names fixture project and assigned its MeadowAccess permission set to the scratch user. Without that permission set, the user-mode relationship query returned no rows. After assignment every listed test passed. Deployed test class API versions were verified through Tooling API.

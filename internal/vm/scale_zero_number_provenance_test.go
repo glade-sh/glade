@@ -1,7 +1,10 @@
 package vm
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/ir"
@@ -24,14 +27,54 @@ func numericProvenanceTestOrg() storage.OrgState {
 	return org
 }
 
+type scaleZeroNumberControl struct {
+	Integer *bool
+	Text    string
+}
+
+func scaleZeroNumberControls(t *testing.T) map[[3]string]scaleZeroNumberControl {
+	t.Helper()
+	raw, err := os.ReadFile("../apextest/testdata/conformance/scale_zero_number/versioned-org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows := map[[3]string]scaleZeroNumberControl{}
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
+		row := strings.SplitN(line, "\t", 6)
+		if len(row) != 6 {
+			t.Fatal("invalid scale-zero native row")
+		}
+		switch row[1] {
+		case "C155NI_001", "C155NI_003", "C155NI_009":
+			key := [3]string{row[0], row[3], row[1]}
+			var observation struct {
+				Outcome string
+				Value   scaleZeroNumberControl
+			}
+			if row[4] != "runtime" || json.Unmarshal([]byte(row[5]), &observation) != nil ||
+				observation.Outcome != "runtime" || observation.Value.Integer == nil || observation.Value.Text == "" || rows[key].Integer != nil {
+				t.Fatalf("invalid scale-zero native control %v", key)
+			}
+			rows[key] = observation.Value
+		}
+	}
+	return rows
+}
+
 // The synthetic Object bridge exercises the shared parameter/return and field
 // paths. These assertions check internal provenance, not Salesforce acceptance
 // of casts. number_token_provenance C01-C04/C17/C18 now capture these routes.
-// Captured controls: scale_zero_number the captured rows (token identity),
-// 003/009 (String/typed Decimal views), at API 62/67/68 on both native routes.
+// scale_zero_number/versioned-org.tsv records token identity and rows
+// 003/009 (String and typed Decimal) on both routes at APIs 50–68. The
+// archived API 62/67/68 controls supply the original provenance.
 func TestScaleZeroNumberIntegerProvenanceBridge(t *testing.T) {
+	native := scaleZeroNumberControls(t)
 	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		for _, isTest := range []bool{false, true} {
+			route := "anonymous"
+			if isTest {
+				route = "istest"
+			}
 			for _, parameter := range []string{"Integer", "Object"} {
 				for _, withID := range []bool{false, true} {
 					name := fmt.Sprintf("%s/isTest=%t/%s/Id=%t", api, isTest, parameter, withID)
@@ -87,6 +130,48 @@ Object mapped = bucket.get(ProbeGauge__c.TickValue__c);
 						for _, name := range []string{"typed", "stringRead"} {
 							if value := machine.Globals[name]; value.Kind != ValueDecimal || value.String() != "7" {
 								t.Fatalf("%s lost Decimal view: %#v", name, value)
+							}
+						}
+						if parameter != "Integer" || withID {
+							return
+						}
+						program, err = CompileAnonymousWithOptions(`
+ProbeGauge__c w = new ProbeGauge__c();
+w.put(ProbeGauge__c.TickValue__c, 1);
+Object literalToken = w.get(ProbeGauge__c.TickValue__c);
+w = new ProbeGauge__c();
+Object boxedOne = 1;
+w.put('TickValue__c', boxedOne);
+Object stringView = w.get('TickValue__c');
+SObject base = new ProbeGauge__c();
+Integer one = 1;
+base.put(ProbeGauge__c.TickValue__c, one);
+Object typedToken = base.get(ProbeGauge__c.TickValue__c);
+w = new ProbeGauge__c();
+w.put('TickValue__c', 1);
+Object typedView = w.TickValue__c;
+Object tokenAfterString = w.get(ProbeGauge__c.TickValue__c);
+`, CompileOptions{APIVersion: api})
+						if err != nil {
+							t.Fatal(err)
+						}
+						if _, err := machine.Execute(program); err != nil {
+							t.Fatal(err)
+						}
+						for name, id := range map[string]string{
+							"literalToken": "C155NI_001", "stringView": "C155NI_003", "typedView": "C155NI_009",
+						} {
+							want := native[[3]string{api, route, id}]
+							if want.Integer == nil {
+								t.Fatalf("missing native %s %s %s", api, route, id)
+							}
+							kind := ValueDecimal
+							if *want.Integer {
+								kind = ValueInt
+							}
+							got := machine.Globals[name]
+							if got.Kind != kind || isLongIntValue(got) || got.String() != want.Text {
+								t.Errorf("%s %s: got %#v, native Integer=%t text=%q", id, name, got, *want.Integer, want.Text)
 							}
 						}
 					})
@@ -313,7 +398,7 @@ func TestScaleZeroNumberDoubleTokenProvenance(t *testing.T) {
 		t.Fatal(err)
 	}
 	value := machine.Globals["actual"]
-	if !isFloatBackedDecimal(value) || !value.scaleZeroNumberTokenDouble {
+	if !isFloatBackedDecimal(value) || value.numericOrigin != scaleZeroNumberOrigin {
 		entry, _ := scaleZeroNumberDynamicInput(machine.Globals["r"], "TickValue__c")
 		t.Fatalf("Double identity lost: value=%#v input=%#v declared=%#v", value, entry, machine.Globals["x"])
 	}

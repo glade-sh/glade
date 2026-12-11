@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -23,15 +24,18 @@ func readGenericAssertionResidueRows(t *testing.T) ([][]string, error) {
 	}
 	lines := strings.Split(strings.TrimSpace(string(rows)), "\n")
 	const header = "source_api\tmap_json_order\tmap_key_set_order\tgrouped_aggregate_alias\tparent_projection_requery\tdate_format_no\tdate_format_no_NO\tdatetime_format_no\tdatetime_format_no_NO\tlocale_key_status"
-	if len(lines) != 3 || lines[0] != header {
+	if len(lines) != 20 || lines[0] != header {
 		return nil, os.ErrInvalid
 	}
 	parsed := make([][]string, 0, len(lines)-1)
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	seen := map[string]bool{}
 	for _, line := range lines[1:] {
 		columns := strings.Split(line, "\t")
-		if len(columns) != 10 || (columns[0] != "62.0" && columns[0] != "67.0") || columns[9] != "no=accepted,no_NO=accepted,nb_NO=rejected" {
+		if len(columns) != 10 || (!slices.Contains(apis, columns[0]) || seen[columns[0]]) || columns[9] != "no=accepted,no_NO=accepted,nb_NO=rejected" {
 			return nil, os.ErrInvalid
 		}
+		seen[columns[0]] = true
 		parsed = append(parsed, columns)
 	}
 	return parsed, nil
@@ -182,10 +186,21 @@ func TestNorwegianLocaleNamedProjectIsTestNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	index := loadTestIndex(t, filepath.Join(genericAssertionResidueDirectory, "project"))
+	project := filepath.Join(genericAssertionResidueDirectory, "project")
+	baseline := loadTestIndex(t, project)
+	captureSource, err := os.ReadFile(filepath.Join(project, "force-app/main/default/classes/LocaleFormatProbe62.cls"))
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, columns := range rows {
 		t.Run(columns[0]+"/named_project_istest", func(t *testing.T) {
-			class := "LocaleFormatProbe" + strings.TrimSuffix(columns[0], ".0")
+			api := columns[0]
+			class := "LocaleFormatProbe" + strings.TrimSuffix(api, ".0")
+			index := baseline
+			if api != "62.0" && api != "67.0" {
+				class = "LocaleFormatProbe62"
+				index = nativeBoundaryIndex(t, api, map[string]string{class: string(captureSource)}, nil)
+			}
 			run := Run(index, Options{SelectedClasses: []string{class}, SelectedMethod: "observe", NoDiskCache: true, Parallelism: 1})
 			if summary := run.Summary(); summary.Total != 1 || summary.Failed != 1 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {
 				t.Fatalf("missing native locale observation: %+v %+v", summary, run.Suites)

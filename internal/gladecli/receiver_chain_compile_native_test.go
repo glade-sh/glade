@@ -27,6 +27,14 @@ func TestReceiverChainCompileNativePresentation(t *testing.T) {
 					t.Fatalf("missing compiler position in %q", row[5])
 				}
 				versionDir := filepath.Join(dir, "v"+strings.TrimSuffix(api, ".0"))
+				if probe == "G6-27" {
+					switch api {
+					case "50.0", "62.0", "67.0", "68.0":
+					default:
+						// The same probe source is replayed at each added API.
+						versionDir = filepath.Join(filepath.Dir(versionDir), "v50")
+					}
+				}
 				if route == "anonymous" {
 					code, stderr := runNeighborAnonymous(t, api, versionDir, "run.apex", "")
 					wantStderr := fmt.Sprintf("glade: GLADESEMA027: %s %s\n", position, want)

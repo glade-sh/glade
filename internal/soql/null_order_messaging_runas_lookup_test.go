@@ -67,7 +67,7 @@ func TestMessagingRunAsLookupNullsNativeOrdering(t *testing.T) {
 			}
 		})
 	}
-	if checked != 23 {
-		t.Fatalf("classified observations=%d, want 23", checked)
+	if checked != 181 {
+		t.Fatalf("classified observations=%d, want 181", checked)
 	}
 }

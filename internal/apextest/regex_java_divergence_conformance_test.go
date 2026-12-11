@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"sort"
 	"strings"
 	"testing"
 
@@ -25,10 +24,10 @@ import (
 //
 // cases.tsv (id, group, snippet) is the Apex each row runs. org.tsv (api,
 // context, id, value) is the captured observation, an anonymous run and an
-// @IsTest run per row at API 62.0 and 67.0, repeated in two scratch orgs. A row
-// that Salesforce answered differently on the two repeats keeps both values.
-// carried.tsv lists the rows that still differ: each pins today's Glade value,
-// so the test fails the moment a carried row changes, and states why.
+// @IsTest run for each captured API. A row that Salesforce answered
+// differently on repeated runs keeps each observed value.
+// carried.tsv pins the Glade value of each known disagreement at 62.0 and
+// 67.0. Rows at other APIs must match an observed native value.
 const regexJavaDivergenceFixture = "testdata/regex_java_divergence"
 
 const regexJavaDivergenceWrap = "try { %s } catch (Exception e) { observation = 'EXC ' + e.getTypeName() + '|' + (e instanceof StringException) + '|' + String.valueOf(e.getMessage()).replace('\\n','\\\\n'); }"
@@ -109,7 +108,7 @@ func checkRegexDivergenceRow(t *testing.T, row regexDivergenceRow, observed stri
 	for _, want := range row.values {
 		matches = matches || observed == want
 	}
-	if isCarried {
+	if isCarried && (row.api == "62.0" || row.api == "67.0") {
 		if matches {
 			t.Fatalf("%s now matches Salesforce; remove it from carried.tsv", row.id)
 		}
@@ -140,7 +139,7 @@ func TestRegexJavaDivergenceNativeAnonymousRows(t *testing.T) {
 		}
 		count++
 		t.Run(row.api+"/"+row.id, func(t *testing.T) {
-			if carry, held := carried[row.id+"|anonymous"]; held && strings.HasPrefix(carry.reason, "SLOW") && row.api != "67.0" {
+			if carry, held := carried[row.id+"|anonymous"]; held && strings.HasPrefix(carry.reason, "SLOW") && row.api == "62.0" {
 				// A slow carried row runs at 67.0 only; Apex shards reject
 				// skips, so the other API returns without comparing.
 				return
@@ -199,35 +198,18 @@ func TestRegexJavaDivergenceNativeIsTestRows(t *testing.T) {
 			byAPI[row.api] = append(byAPI[row.api], row)
 		}
 	}
-	apis := make([]string, 0, len(byAPI))
-	for api := range byAPI {
-		apis = append(apis, api)
+	if len(byAPI) != 19 {
+		t.Fatalf("named API versions: got %d, want 19", len(byAPI))
 	}
-	sort.Strings(apis)
-	if strings.Join(apis, ",") != "62.0,67.0" {
-		t.Fatalf("apis: %v", apis)
-	}
-	for _, api := range apis {
-		api := api
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		if len(byAPI[api]) == 0 {
+			t.Fatalf("no named rows at API %s", api)
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
-			if err := os.CopyFS(root, os.DirFS(filepath.Join(regexJavaDivergenceFixture, "project"))); err != nil {
-				t.Fatal(err)
-			}
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
-			suffix := api[:2]
-			var classes []string
-			entries, err := os.ReadDir(filepath.Join(root, "force-app/main/default/classes"))
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, entry := range entries {
-				name := entry.Name()
-				if strings.HasSuffix(name, ".cls") && strings.HasSuffix(strings.TrimSuffix(name, ".cls"), suffix) {
-					classes = append(classes, strings.TrimSuffix(name, ".cls"))
-				}
-			}
-			sort.Strings(classes)
+			classes := stageRegexDivergenceTestClasses(t, root, api)
 			if len(classes) < 30 {
 				t.Fatalf("test classes at %s: %d", api, len(classes))
 			}
@@ -258,4 +240,46 @@ func TestRegexJavaDivergenceNativeIsTestRows(t *testing.T) {
 			}
 		})
 	}
+}
+
+// The fixture has dedicated 62.0 and 67.0 sources. The other captures reuse
+// the 67.0 class bodies with the class name and metadata set to the target API.
+func stageRegexDivergenceTestClasses(t *testing.T, root, api string) []string {
+	t.Helper()
+	suffix, ok := strings.CutSuffix(api, ".0")
+	if !ok {
+		t.Fatalf("invalid API version %q", api)
+	}
+	templateAPI := api
+	if api != "62.0" && api != "67.0" {
+		templateAPI = "67.0"
+	}
+	templateSuffix := strings.TrimSuffix(templateAPI, ".0")
+	classDir := filepath.Join("force-app", "main", "default", "classes")
+	sourceDir := filepath.Join(regexJavaDivergenceFixture, "project", classDir)
+	entries, err := os.ReadDir(sourceDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var classes []string
+	for _, entry := range entries {
+		class, isClass := strings.CutSuffix(entry.Name(), ".cls")
+		prefix, matchesAPI := strings.CutSuffix(class, templateSuffix)
+		if !isClass || !matchesAPI {
+			continue
+		}
+		name := prefix + suffix
+		body, err := os.ReadFile(filepath.Join(sourceDir, class+".cls"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		meta, err := os.ReadFile(filepath.Join(sourceDir, class+".cls-meta.xml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, classDir, name+".cls"), strings.Replace(string(body), "class "+class, "class "+name, 1))
+		writeFile(t, filepath.Join(root, classDir, name+".cls-meta.xml"), strings.Replace(string(meta), "<apiVersion>"+templateAPI+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>", 1))
+		classes = append(classes, name)
+	}
+	return classes
 }

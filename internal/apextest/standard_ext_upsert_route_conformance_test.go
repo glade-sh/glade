@@ -3,6 +3,7 @@ package apextest
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -26,7 +27,27 @@ func TestStandardExtUpsertAnonymousAndWarmRoutes(t *testing.T) {
 		}
 		rows[f[0]][f[1]] = f[2]
 	}
+	for _, row := range readStandardExtUpsertRecap(t, "standard_ext_upsert_anonymous") {
+		api, name, observation := row[0], row[2], row[3]
+		if rows[api] == nil {
+			rows[api] = map[string]string{}
+		}
+		if original, exists := rows[api][name]; exists && original != observation {
+			t.Fatalf("%s/%s: original %q, recap %q", api, name, original, observation)
+		}
+		rows[api][name] = observation
+	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if len(rows[api]) != 48 {
+			t.Fatalf("native rows at API %s: %d; want 48", api, len(rows[api]))
+		}
+	}
+	apis := make([]string, 0, len(rows))
+	for api := range rows {
+		apis = append(apis, api)
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.Walk(filepath.Join(dir, "project"), func(path string, info os.FileInfo, err error) error {

@@ -41,8 +41,9 @@ func capturedQueryWithBindsDiagnostic(d diagnostic.Diagnostic, typ typesys.TypeS
 		declarationStart < 0 || declarationStart >= len(source) {
 		return local
 	}
-	// The broader entry shapes were measured only at 60 and 68. Other
-	// versions retain the captured single literal pair until measured.
+	// Saved nested calls and local initializer calls have separate native
+	// position rules. The broader local initializer entries were measured
+	// at API 60 and 68.
 	variableBind := args[1].Kind == ir.ExprVariable
 	expanded, ok := capturedQueryWithBindsEntries(args[1])
 	if !variableBind && !ok {
@@ -53,9 +54,6 @@ func capturedQueryWithBindsDiagnostic(d diagnostic.Diagnostic, typ typesys.TypeS
 	}
 	expandedAPI := typeUsesAPIVersionAtLeast(typ, 60) && !typeUsesAPIVersionAtLeast(typ, 61) ||
 		typeUsesAPIVersionAtLeast(typ, 68) && !typeUsesAPIVersionAtLeast(typ, 69)
-	if (expanded || variableBind) && !expandedAPI {
-		return local
-	}
 	match := capturedQueryWithBindsAssignment.FindStringSubmatchIndex(source[declarationStart:])
 	methodEnd := methodStart + len(method)
 	if len(match) != 4 || methodStart < declarationStart+match[2] || methodEnd > len(source) ||
@@ -63,16 +61,16 @@ func capturedQueryWithBindsDiagnostic(d diagnostic.Diagnostic, typ typesys.TypeS
 		return local
 	}
 	if methodStart != declarationStart+match[2] {
-		// Named tests at API 60 and 68 report an invalid call inside the outer
-		// call's bind argument. A second local still has its own initializer.
-		if anonymous || !expandedAPI {
+		// Saved tests report an invalid call inside the outer call's bind
+		// argument at APIs 50–68. A second local has its own initializer.
+		if anonymous {
 			return local
 		}
 		outerArgs, ok := callArgumentsAt(source, declarationStart+match[1]-1)
 		if !ok || len(outerArgs) != 3 || methodStart < outerArgs[1].start || methodEnd > outerArgs[1].end {
 			return local
 		}
-	} else if variableBind {
+	} else if variableBind || expanded && !expandedAPI {
 		return local
 	}
 	d.NativeMessage = QueryWithBindsOverloadNativeMessage

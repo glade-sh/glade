@@ -212,6 +212,29 @@ func TestStrictHeapSamplesWhileLogging(t *testing.T) {
 	}
 }
 
+func TestHeapAccountKeepsRecordStringCallsInWindow(t *testing.T) {
+	const source = `
+List<Account> rows = new List<Account>();
+for (Integer i = 0; i < 64; i++) {
+    rows.add(new Account(Name = '  row ' + i + '  '));
+}
+for (Account row : rows) {
+    row.Name = row.Name.trim();
+    System.assert(row.Name.startsWith('row '));
+}
+Integer heap = Limits.getHeapSize();`
+	walk := runStrictHeapCase(t, source, 0, nil, true)
+	var machine *VM
+	got := runStrictHeapCase(t, source, 0, func(_ *testing.T, vm *VM) { machine = vm }, false)
+	if got.err != "" || walk.err != "" || got.heap != walk.heap || got.scalars["heap"] != walk.scalars["heap"] {
+		t.Fatalf("accounted heap %d, sample %s (%s); full walk %d, sample %s (%s)",
+			got.heap, got.scalars["heap"], got.err, walk.heap, walk.scalars["heap"], walk.err)
+	}
+	if walked := machine.HeapChecksWalkedForTest(); walked >= 64 {
+		t.Fatalf("64 row writes took %d full heap walks", walked)
+	}
+}
+
 // A graph discarded before it prices enough reads costs more than the walks
 // it replaced. Statements that leave the frame every iteration must stop
 // rebuilding it, and a loop that keeps it must still take the deltas.

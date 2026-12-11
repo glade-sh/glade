@@ -23,12 +23,20 @@ func TestStandardProfilesNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/standard_profiles"
 	for _, shape := range []string{"developer", "communities"} {
 		t.Run(shape, func(t *testing.T) {
+			versions := []string{"62.0", "67.0"}
+			if shape == "developer" {
+				versions = make([]string, 0, 19)
+				for version := 50; version <= 68; version++ {
+					versions = append(versions, fmt.Sprintf("%d.0", version))
+				}
+			}
+			expectedRows := 6 * len(versions)
 			native := filepath.Join(fixture, "native", shape)
 			body, err := os.ReadFile(filepath.Join(native, "RUN-FACTS.txt"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, fact := range []string{"shape=" + shape, "rows=12", "native_complete=true"} {
+			for _, fact := range []string{"shape=" + shape, fmt.Sprintf("rows=%d", expectedRows), "native_complete=true"} {
 				if !strings.Contains("\n"+string(body), "\n"+fact+"\n") {
 					t.Fatalf("missing capture fact %s", fact)
 				}
@@ -50,11 +58,11 @@ func TestStandardProfilesNativeConformance(t *testing.T) {
 			reader := csv.NewReader(file)
 			reader.Comma, reader.LazyQuotes = '\t', true
 			rows, err := reader.ReadAll()
-			if err != nil || len(rows) != 13 || strings.Join(rows[0], ",") != "shape,source_api,route,method,observation" {
+			if err != nil || len(rows) != expectedRows+1 || strings.Join(rows[0], ",") != "shape,source_api,route,method,observation" {
 				t.Fatalf("incomplete native observations: %v", err)
 			}
 			seen := map[string]bool{}
-			for _, api := range []string{"62.0", "67.0"} {
+			for _, api := range versions {
 				t.Run(api, func(t *testing.T) {
 					root := t.TempDir()
 					project := filepath.Join(fixture, "project")
@@ -135,8 +143,8 @@ func TestStandardProfilesNativeConformance(t *testing.T) {
 					}
 				})
 			}
-			if len(seen) != 12 {
-				t.Fatalf("observations=%d; want 12", len(seen))
+			if len(seen) != expectedRows {
+				t.Fatalf("observations=%d; want %d", len(seen), expectedRows)
 			}
 		})
 	}

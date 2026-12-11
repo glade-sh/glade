@@ -1,0 +1,21 @@
+Captured 2026-12-06 UTC in a Developer scratch org. Added the 38 cases in cases.tsv at matched source and artifact APIs 50.0–58.0, 60.0–61.0, 63.0–66.0 and 68.0.
+Deployed the supporting objects and tab, then the controllers, components and pages, and rendered the accepted pages using the anonymous Apex observation in observe.apex. The replay reproduced all 38 original 59.0 rows.
+The cases in cases-ns.tsv require their owning namespace. None of the eight configured Dev Hubs had that namespace registered on 2026-12-06.
+Deleted the scratch org and verified the Dev Hub record and local target were gone.
+
+## NEIGHBOR PROBES
+
+**NEEDS-CAPTURE — namespaced component IDs and reference resolution at API
+50.0.** All 15 cases in `cases-ns.tsv` still need observations with source and
+artifact APIs both set to 50.0. On 2026-12-07 UTC, all 28 configured campaign Dev
+Hubs returned zero NamespaceRegistry entries for the fixture's owning namespace.
+One Developer scratch-org creation retry returned `INVALID_NAMESPACE_PREFIX`
+before provisioning. No scratch org was created, so deployment and rendering
+could not run.
+
+Replay `run-ns.sh` at 50.0 in a Developer scratch org with the fixture's owning
+namespace. Record deployment acceptance or the exact rejection for each case,
+then record rendered IDs or the render exception from anonymous Apex
+`PageReference.getContent()` for each accepted page. Matched namespaced captures
+exist at 59.0, 62.0 and 67.0. The same namespaced cases also remain uncaptured
+at matched APIs 51.0–58.0, 60.0–61.0, 63.0–66.0 and 68.0.

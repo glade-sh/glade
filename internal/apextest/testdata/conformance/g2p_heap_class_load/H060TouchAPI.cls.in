@@ -1,0 +1,1 @@
+public class H060TouchAPI { public static Integer field; public static void touch() {} }

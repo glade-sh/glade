@@ -5,6 +5,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -66,6 +67,19 @@ func runRecordTypePicklistDefaultFixture(t *testing.T, fixture, gladeYML string)
 		istest[cols[1]] = nativeOutcome(cols[5])
 	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if len(anonymous[api]) != len(cases) || istest[api] == "" {
+			t.Fatalf("incomplete original native cases for API %s", api)
+		}
+	}
+	versions := make([]string, 0, len(anonymous))
+	for api, rows := range anonymous {
+		if len(rows) != len(cases) {
+			t.Fatalf("incomplete anonymous cases for API %s", api)
+		}
+		versions = append(versions, api)
+	}
+	slices.Sort(versions)
+	for _, api := range versions {
 		root := t.TempDir()
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 		writeFile(t, filepath.Join(root, "glade.yml"), gladeYML)

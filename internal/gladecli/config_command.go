@@ -133,6 +133,9 @@ func runConfigShow(args []string, w io.Writer) error {
 	if info.Test.HasEnvironment() {
 		env := info.Test.EffectiveEnvironment()
 		fmt.Fprintf(w, "test.user.timeZone: %s\ntest.user.locale: %s\ntest.user.language: %s\ntest.user.defaultCurrencyIsoCode: %s\ntest.clock.start: %s\n", env.User.TimeZone, env.User.Locale, env.User.Language, env.User.DefaultCurrencyISOCode, env.Clock.Start)
+		if len(env.EventSubscribers) > 0 {
+			fmt.Fprintf(w, "test.eventSubscribers: %s\n", strings.Join(env.EventSubscribers, ", "))
+		}
 	}
 	return nil
 }

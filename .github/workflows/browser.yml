@@ -83,7 +83,7 @@ jobs:
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         if: steps.scope.outputs.run_expensive == 'true'
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
 
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0
@@ -102,10 +102,10 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ env.GOMODCACHE }}
-          key: go-mod-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.4-${{ hashFiles('source/go.sum') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: go-mod-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-${{ hashFiles('source/go.sum') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            go-mod-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.4-${{ hashFiles('source/go.sum') }}-
-            go-mod-cache-v1-${{ runner.os }}-${{ runner.arch }}-1.27.4-ci-test-${{ hashFiles('source/go.sum') }}-
+            go-mod-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-${{ hashFiles('source/go.sum') }}-
+            go-mod-cache-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-ci-test-${{ hashFiles('source/go.sum') }}-
 
       - name: Restore isolated browser build cache
         id: restore-browser-build-cache
@@ -114,10 +114,10 @@ jobs:
         continue-on-error: true
         with:
           path: ${{ env.GOCACHE }}
-          key: go-build-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.4-${{ hashFiles('source/go.sum') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          key: go-build-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-${{ hashFiles('source/go.sum') }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
-            go-build-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.4-${{ hashFiles('source/go.sum') }}-
-            go-build-cache-v1-${{ runner.os }}-${{ runner.arch }}-1.27.4-ci-test-${{ hashFiles('source/go.sum') }}-
+            go-build-ci-browser-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-${{ hashFiles('source/go.sum') }}-
+            go-build-cache-v1-${{ runner.os }}-${{ runner.arch }}-1.27.5-ci-test-${{ hashFiles('source/go.sum') }}-
 
       - name: Restore Chromium cache
         id: restore-browser-chromium-cache

@@ -108,7 +108,7 @@ func TestStandardFieldPolicyRetainedNativeAbsentCatalogAndRefreshRoutes(t *testi
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 11 {
+	if len(rows) != 1+10+85 {
 		t.Fatal("incomplete retained native membership matrix")
 	}
 	for _, row := range rows[1:] {
@@ -119,6 +119,10 @@ func TestStandardFieldPolicyRetainedNativeAbsentCatalogAndRefreshRoutes(t *testi
 		digest := sha256.Sum256(raw)
 		if hex.EncodeToString(digest[:]) != row[4] || row[2] != "false" {
 			t.Fatal("native membership input changed")
+		}
+		if filepath.Base(row[3]) == "RUN-FACTS.txt" &&
+			!strings.Contains(string(raw), "\n"+strings.Join(row[:3], "\t")+"\n") {
+			t.Fatalf("missing named describe observation: %q", row[:3])
 		}
 		object, field, _ := strings.Cut(row[1], ".")
 		for _, route := range []string{"catalog-import", "persisted-refresh"} {

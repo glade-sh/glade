@@ -80,10 +80,9 @@ assert.strictEqual(
   undefined
 );
 
-assert.strictEqual(
-  commands.editorAnonymousSource({ text: 'System.debug(1);', selection: { start: 0, end: 0 } }),
-  'System.debug(1);'
-);
+for (const text of ['System.debug(1);', '\n  System.debug(1);\n']) {
+  assert.strictEqual(commands.editorAnonymousSource({ text, selection: { start: 0, end: 0 } }), text);
+}
 
 assert.strictEqual(
   commands.editorSoqlSource({ text: '  SELECT Id FROM Account  ', selection: { start: 0, end: 0 } }),

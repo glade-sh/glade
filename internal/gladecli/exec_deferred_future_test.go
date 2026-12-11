@@ -4,13 +4,17 @@ import (
 	"bytes"
 	"context"
 	"database/sql"
+	"encoding/json"
 	"fmt"
-	"os"
+	"net/http"
+	"net/http/httptest"
+	"net/url"
 	"path/filepath"
 	"slices"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/server"
 	"github.com/glade-sh/glade/internal/testutil"
 )
 
@@ -43,10 +47,9 @@ func requireExecFutureProbe(t *testing.T, root, db, source string) {
 }
 
 func TestExecFutureSubmissionBlocksCallout(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
-			rows, err := os.ReadFile(filepath.Join("../apextest/testdata/conformance/callout_uncommitted_work/native",
-				"api"+strings.TrimSuffix(api, ".0"), "anonymous", "org.tsv"))
+			rows, err := testutil.ReadVersionedNativeTable("../apextest/testdata/conformance/callout_uncommitted_work/native", api, "anonymous", "id\tvalue", "anonymous")
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -130,6 +133,35 @@ func runExecFinalizerCapture(t *testing.T, family string, want []string, replay 
 	}
 }
 
+// Replay the same submission and readback in independent CLI and Tooling orgs.
+func replayExecFinalizer(t *testing.T, root, api, submit, verify string) string {
+	t.Helper()
+	t.Run("ToolingGET", func(t *testing.T) {
+		_, index, err := loadProjectIndex(root)
+		if err != nil {
+			t.Fatal(err)
+		}
+		org := storageBaseline()
+		org.APIVersion = api
+		handler := server.New(&org)
+		defer handler.Close()
+		handler.SetProjectIndex(index)
+		for _, body := range []string{submit, verify} {
+			rec := httptest.NewRecorder()
+			path := "/services/data/v" + api + "/tooling/executeAnonymous?anonymousBody=" + url.QueryEscape(body)
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, path, nil))
+			var result struct{ Compiled, Success bool }
+			if err := json.Unmarshal(rec.Body.Bytes(), &result); err != nil || rec.Code != http.StatusOK || !result.Compiled || !result.Success {
+				t.Fatalf("Tooling GET: HTTP %d: %s", rec.Code, rec.Body)
+			}
+		}
+	})
+	db := filepath.Join(root, "state.sqlite")
+	requireExecFutureProbe(t, root, db, submit)
+	requireExecFutureProbe(t, root, db, verify)
+	return db
+}
+
 func TestExecQueueableWritesSurviveFinalizerFailure(t *testing.T) {
 	// Tooling Execute Anonymous, APIs 50.0–68.0: testdata/deferred_finalizer_failure/org.tsv.
 	runExecFinalizerCapture(t, "deferred_finalizer_failure", []string{
@@ -149,9 +181,7 @@ func TestExecQueueableWritesSurviveFinalizerFailure(t *testing.T) {
 		}
 		@future public static void submit() { System.enqueueJob(new Job()); }
 	`)
-		db := filepath.Join(root, "state.sqlite")
-		requireExecFutureProbe(t, root, db, "FutureWorker.submit();")
-		requireExecFutureProbe(t, root, db, `
+		db := replayExecFinalizer(t, root, api, "FutureWorker.submit();", `
 		System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'Queueable body']);
 		System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name = 'Queueable finalizer']);
 		System.assertEquals(1, [SELECT COUNT() FROM AsyncApexJob WHERE JobType = 'Queueable' AND Status = 'Completed' AND NumberOfErrors = 0 AND ExtendedStatus = null]);
@@ -172,9 +202,7 @@ func TestExecFinalizerRollbackToBodySavepoint(t *testing.T) {
 		const class = "GladeFinalSavepointCheck"
 		source := readNeighborOverrideSource(t, "testdata/deferred_finalizer_savepoint", class+".cls")
 		writeNeighborOverrideClass(t, root, class, api, source)
-		db := filepath.Join(root, "state.sqlite")
-		requireExecFutureProbe(t, root, db, class+".submit();")
-		requireExecFutureProbe(t, root, db, `
+		replayExecFinalizer(t, root, api, class+".submit();", `
 		System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name='Glade finalizer savepoint body']);
 		AsyncApexJob job = [SELECT Status, NumberOfErrors, ExtendedStatus FROM AsyncApexJob WHERE JobType='Queueable'];
 		System.assertEquals('Failed', job.Status);

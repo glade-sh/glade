@@ -24,6 +24,9 @@ func (vm *VM) orgWithVisibleAggregateInputs(org *storage.OrgState, query soql.Qu
 	if userID == "" {
 		return org
 	}
+	if strings.EqualFold(query.Object, "SiteDetail") {
+		org = storage.SiteDetailReadView(org)
+	}
 	objectName, ok := storage.ResolveObjectName(*org, query.Object)
 	if !ok {
 		return org

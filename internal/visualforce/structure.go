@@ -3,6 +3,7 @@ package visualforce
 import (
 	"fmt"
 	"path/filepath"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/project"
@@ -34,58 +35,61 @@ func validateVisualforceDocumentRoot(root *MarkupNode, expected string) error {
 	return nil
 }
 
-func validateVisualforceFileStructure(path, expected string, projects ...project.Project) error {
+func validatedVisualforceRoot(path, expected string, projects ...project.Project) (*MarkupNode, error) {
 	source, err := inputProject(projects).ReadFile(path)
 	if err != nil {
-		return fmt.Errorf("read Visualforce source for structure validation: %w", err)
+		return nil, fmt.Errorf("read Visualforce source for structure validation: %w", err)
 	}
 	original := string(source)
 	name := nameFromPath(path, filepath.Ext(path))
 	normalized := normalizeExpressionQuotes(original)
 	if err := validateSourceTagBalance(normalized); err != nil {
-		return err
+		return nil, err
 	}
 	prevalidation, _ := maskMarkupProcessingInstructions(normalized, true)
 	prevalidation = rewriteMarkupCDATA(prevalidation, func(raw string, _, _ bool) string {
 		return hideOpaqueMarkup(raw)
 	})
 	if err := validateFormSource(prevalidation, name); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateInputValueSource(prevalidation, name); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateSelectSource(prevalidation, name); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validatePresentationSource(prevalidation, name); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateRemoteObjectsSource(prevalidation, name); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateAjaxSource(prevalidation, name); err != nil {
-		return err
+		return nil, err
 	}
 	// parseMarkupTree normalizes quotes itself and needs the original text to
 	// tell a written entity from a rewritten quote.
 	root, err := parseMarkupTree(original, name)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateVisualforceDocumentRoot(root, expected); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateFormPlacement(root); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateAjaxPlacement(root); err != nil {
-		return err
+		return nil, err
 	}
 	if err := validateComponentClientIDs(root); err != nil {
-		return err
+		return nil, err
 	}
-	return validateMarkupComponents(root, nil, "")
+	if err := validateMarkupComponents(root, nil, ""); err != nil {
+		return nil, err
+	}
+	return root.Children[0], nil
 }
 
 func cyclicPageReferenceError(name string) error {
@@ -356,4 +360,45 @@ func structureViolation(node *MarkupNode, message string) error {
 		return fmt.Errorf("%s (line %d)", message, node.Line)
 	}
 	return fmt.Errorf("%s", message)
+}
+
+// A declared qualifier keeps the existing include lookup. Diagnose a missing
+// qualifier when the rooted include would otherwise fall back to a local page.
+func unresolvedRootedLocalInclude(page *MarkupNode, p project.Project) string {
+	for _, node := range page.Children {
+		if !isApexStructureTag(node, "include") {
+			continue
+		}
+		raw := strings.TrimSpace(node.Attribute("pagename"))
+		target, rooted := literalIncludeName(raw)
+		prefix, local, qualified := strings.Cut(target, "__")
+		if !rooted || !qualified || prefix == "" || local == "" || slices.Contains(pageQualifierNamespaces(p), strings.ToLower(prefix)) {
+			continue
+		}
+		var foundLocal, foundTarget bool
+		for _, path := range p.VisualforcePageFiles {
+			name := nameFromPath(path, ".page")
+			foundLocal = foundLocal || strings.EqualFold(name, local)
+			foundTarget = foundTarget || strings.EqualFold(name, target)
+		}
+		if foundLocal && !foundTarget {
+			return raw
+		}
+	}
+	return ""
+}
+
+func pageQualifierNamespaces(p project.Project) []string {
+	namespaces := []string{strings.ToLower(p.Namespace)}
+	for _, ns := range p.SourceNamespaces {
+		namespaces = append(namespaces, strings.ToLower(ns))
+	}
+	for _, ns := range p.SourceNamespaceRoots {
+		namespaces = append(namespaces, strings.ToLower(ns))
+	}
+	for _, dep := range p.ManagedPackageDependencies {
+		namespaces = append(namespaces, strings.ToLower(dep.Namespace))
+	}
+	slices.Sort(namespaces)
+	return slices.Compact(namespaces)
 }

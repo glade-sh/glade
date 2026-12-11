@@ -16,7 +16,7 @@ func TestC11StandardTypeofProjection(t *testing.T) {
 System.assertEquals('C11 synthetic typeof',out.get('task_name'));
 System.assertEquals('C11 synthetic typeof',out.get('event_name'));
 System.assertEquals('System.QueryException',out.get('invalid_target'));`
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			org := storage.NewOrgState()
 			for _, name := range []string{"Account", "Task", "Event"} {
@@ -43,7 +43,7 @@ func TestC11CustomEventTypeofProjection(t *testing.T) {
 	checks := `
 System.assertEquals('C11 event custom',out.get('targetField'));
 System.assertEquals('System.QueryException',out.get('disabledTarget'));`
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			org := storage.NewOrgState()
 			for _, name := range []string{"Event"} {

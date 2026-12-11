@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -306,7 +307,97 @@ func scaleZeroNumberLoad(t *testing.T) scaleZeroNumberData {
 			t.Fatalf("missing captured twin: %s", row.ID)
 		}
 	}
+	loadScaleZeroNumberVersions(t, &data)
 	return data
+}
+
+// The original sources and hashed observations are verified before the recapture
+// is joined by source API, case and route. All three captures must agree where they overlap.
+func loadScaleZeroNumberVersions(t *testing.T, data *scaleZeroNumberData) {
+	t.Helper()
+	raw, err := os.ReadFile(filepath.Join(scaleZeroNumberFixture, "versioned-org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	const versions = 19
+	if len(lines) != 1+versions*len(data.Rows)*len(data.Routes) || lines[0] != "api\tid\tgroup\troute\tstatus\tvalue" {
+		t.Fatal("incomplete versioned scale-zero capture")
+	}
+	raw, err = os.ReadFile(filepath.Join(scaleZeroNumberFixture, "versioned.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	checkpointLines := strings.Split(strings.TrimSuffix(string(raw), "\n"), "\n")
+	if checkpointLines[0] != "api\tid\tgroup\troute\tstatus\tvalue" {
+		t.Fatal("invalid versioned native TSV header")
+	}
+	type key struct{ api, id, route string }
+	checkpoint := map[key][]string{}
+	for i, line := range checkpointLines[1:] {
+		fields := strings.Split(line, "\t")
+		if len(fields) != 6 {
+			t.Fatalf("versioned.tsv line %d: want six fields", i+2)
+		}
+		k := key{fields[0], fields[1], fields[3]}
+		if _, exists := checkpoint[k]; exists {
+			t.Fatalf("duplicate versioned native cell: %v", k)
+		}
+		checkpoint[k] = fields
+	}
+	if len(checkpoint) != len(lines)-1 {
+		t.Fatalf("incomplete independent scale-zero capture: %d cells", len(checkpoint))
+	}
+	original := data.APIVersions
+	data.APIVersions = nil
+	byCase := make([][]scaleZeroNumberCell, len(data.Rows))
+	line := 1
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		data.APIVersions = append(data.APIVersions, api)
+		for i, row := range data.Rows {
+			for _, route := range data.Routes {
+				fields := strings.SplitN(lines[line], "\t", 6)
+				line++
+				if len(fields) != 6 || fields[0] != api || fields[1] != row.ID || fields[2] != row.Group || fields[3] != route {
+					t.Fatalf("invalid native row for %s/%s/%s", api, row.ID, route)
+				}
+				cell := scaleZeroNumberCell{API: api, Route: route}
+				if err := json.Unmarshal([]byte(fields[5]), &cell.Native); err != nil || fields[4] != cell.Native.Outcome {
+					t.Fatalf("invalid native result for %s/%s/%s", api, row.ID, route)
+				}
+				k := key{api, row.ID, route}
+				independent, ok := checkpoint[k]
+				if !ok || independent[2] != row.Group || independent[4] != fields[4] ||
+					!scaleZeroNumberJSONEqual(json.RawMessage(independent[5]), json.RawMessage(fields[5])) {
+					t.Fatalf("independent scale-zero captures differ at %v", k)
+				}
+				switch cell.Native.Outcome {
+				case "compile-rejected":
+					cell.PrimaryDiagnostic = scaleZeroNumberNativePrimary(t, cell.Native.Diagnostics)
+					if cell.PrimaryDiagnostic == "" {
+						t.Fatalf("missing native compile diagnostic for %s/%s/%s", api, row.ID, route)
+					}
+				case "runtime":
+					if cell.Native.Value == nil {
+						t.Fatalf("missing native runtime observation for %s/%s/%s", api, row.ID, route)
+					}
+				default:
+					t.Fatalf("unexpected native outcome %q", cell.Native.Outcome)
+				}
+				if slices.Contains(original, api) {
+					old := scaleZeroNumberFind(t, row, api, route)
+					if !scaleZeroNumberJSONEqual(old.Native, cell.Native) {
+						t.Fatalf("native recapture differs from original %s/%s/%s", api, row.ID, route)
+					}
+				}
+				byCase[i] = append(byCase[i], cell)
+			}
+		}
+	}
+	for i := range data.Rows {
+		data.Rows[i].Cells = byCase[i]
+	}
 }
 
 func scaleZeroNumberNativePrimary(t *testing.T, raw json.RawMessage) string {

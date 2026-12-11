@@ -10,6 +10,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -889,6 +890,44 @@ func TestRunnerReportsCompileErrorWithoutCommit(t *testing.T) {
 	}
 }
 
+func TestRunnerRejectsTypedAuthProviderInsertBeforeExecution(t *testing.T) {
+	t.Cleanup(apextest.InvalidateRuntimeCaches)
+	root := t.TempDir()
+	writePlaygroundTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+	ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir(), ProjectRoot: root, ID: "default"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	runner := NewRunner(ws, RunnerOptions{Version: "test"})
+	const body = `
+AuthProvider provider = new AuthProvider(ExecutionUserId=UserInfo.getUserId());
+try {
+    insert provider;
+} catch (Exception issue) {
+    System.debug(issue.getTypeName());
+}`
+	result, err := runner.Run(t.Context(), RunRequest{AnonymousBody: body, Mode: RunModePersist})
+	if err != nil {
+		t.Fatal(err)
+	}
+	const want = "DML operation Insert not allowed on AuthProvider"
+	if result.Status != RunStatusCompileError || len(result.Diagnostics) != 1 || result.Diagnostics[0].Message != want {
+		t.Fatalf("status = %q, diagnostics = %#v, want compile error %q", result.Status, result.Diagnostics, want)
+	}
+	if len(result.Logs) != 0 {
+		t.Fatalf("compile rejection ran anonymous body: %v", result.Logs)
+	}
+
+	erased := strings.Replace(body, "AuthProvider provider", "SObject provider", 1)
+	result, err = runner.Run(t.Context(), RunRequest{AnonymousBody: erased})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result.Status != RunStatusPass || len(result.Logs) != 1 || result.Logs[0] != "System.TypeException" {
+		t.Fatalf("erased operand status = %q, logs = %v, diagnostics = %#v", result.Status, result.Logs, result.Diagnostics)
+	}
+}
+
 // The playground runs anonymous Apex, so it must keep the Tooling
 // executeAnonymous reflection boundary captured in
 // apextest/testdata/conformance/reference_only_names/context-org.tsv: a named
@@ -918,5 +957,44 @@ func TestRunnerAnonymousTransactionKeepsReferenceOnlyReflectionBoundary(t *testi
 	}
 	if len(result.Logs) != 1 || result.Logs[0] != "FieldServiceMobileExtension|false|true" {
 		t.Fatalf("logs = %#v", result.Logs)
+	}
+}
+
+func TestRunnerTemplateKeepsVerifiedClassBody(t *testing.T) {
+	for _, target := range []string{"Account", "AuthProvider"} {
+		t.Run(target, func(t *testing.T) {
+			root := t.TempDir()
+			writePlaygroundTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+			class := filepath.Join(root, "force-app/main/default/classes/Factory.cls")
+			writeFactory := func(object string) {
+				writePlaygroundTestFile(t, class, "public class Factory { public static void hint() { "+object+" link; Snapshot__c row = new Snapshot__c(Link__c = link.Id); } }")
+			}
+			writeFactory(target)
+			ws, err := OpenWorkspace(WorkspaceOptions{DataRoot: t.TempDir(), ProjectRoot: root, ID: "default"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			runner := NewRunner(ws, RunnerOptions{Version: "test"})
+			hash, err := ws.RuntimeSourceHash()
+			if err != nil {
+				t.Fatal(err)
+			}
+			runtime, diagnostics, err := runner.loadRuntimeTemplate(hash)
+			if err != nil || (diagnostic.Report{Diagnostics: diagnostics}).HasErrors() {
+				t.Fatalf("runtime setup: %v, %v", err, diagnostics)
+			}
+			if target == "Account" {
+				writeFactory("AuthProvider")
+			} else {
+				writeFactory("Account")
+			}
+			issue := sema.CheckAnonymousAuthProviderInsert(runtime.index, "Snapshot__c row = null; if (false) { insert row.Link__r; }", runtime.apiVersion)
+			if target == "Account" && issue != nil {
+				t.Fatalf("verified Account relationship rejected: %v", issue)
+			}
+			if target == "AuthProvider" && (issue == nil || issue.Message != "DML operation Insert not allowed on AuthProvider") {
+				t.Fatalf("want verified AuthProvider refusal, got %v", issue)
+			}
+		})
 	}
 }

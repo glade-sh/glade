@@ -1,0 +1,5 @@
+public class HELPER {
+public static void none(){ }
+public static void loop(){ while(false){} }
+public static Integer inside(){while(false){} return Limits.getHeapSize();}
+}

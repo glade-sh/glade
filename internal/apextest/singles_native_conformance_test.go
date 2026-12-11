@@ -19,8 +19,18 @@ func TestApexClassModifiedDatesNativeConformance(t *testing.T) {
 
 // entity_definition_sosl: search matches labels in a Quotes-enabled Developer
 // org. The fixture sorts each returned group's names after applying LIMIT.
-func TestEntityDefinitionSoslNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "entity_definition_sosl", "EntitySoslProbeTest", "62.0", "67.0")
+func TestEntityDefinitionSoslNativeConformanceAPI62(t *testing.T) {
+	checkEntityDefinitionSOSL(t, "62.0")
+}
+
+func TestEntityDefinitionSoslNativeConformanceAPI67(t *testing.T) {
+	checkEntityDefinitionSOSL(t, "67.0")
+}
+
+func checkEntityDefinitionSOSL(t *testing.T, api string) {
+	t.Helper()
+	runInnerTypeNativeMatrix(t, (*testing.T).Run, "entity_definition_sosl", "EntitySoslProbeTest", false,
+		[]string{"anonymous", "isTest"}, nil, []string{"62.0", "67.0"}, []string{api})
 }
 
 // event_subscriber_object_access: an Apex platform event trigger runs as the

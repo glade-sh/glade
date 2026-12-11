@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"path/filepath"
 	"reflect"
 	"strings"
@@ -317,5 +318,28 @@ private class PassiveReflectionTest {
 		if !reflect.DeepEqual(template.class.FreshClass(), want[i]) {
 			t.Fatalf("Run mutated passive template %s", want[i].Name)
 		}
+	}
+}
+
+func TestPassiveRegistrationProjectClassCapacity(t *testing.T) {
+	templates := currentPassiveStandardRuntimeClassTemplates()
+	existing := []vm.Class{{Name: strings.ToUpper(templates[0].class.Name)}}
+	for i := range 128 {
+		existing = append(existing, vm.Class{Name: fmt.Sprintf("ProjectClass%d", i)})
+	}
+	work := (*runtimeBuildWork)(nil)
+	for name, build := range map[string]func([]typesys.TypeSymbol, []vm.Class) []vm.Class{
+		"cached": work.passiveStandardRuntimeClasses,
+		"cold":   work.ownedPassiveStandardRuntimeClasses,
+	} {
+		t.Run(name, func(t *testing.T) {
+			classes := build(nil, existing)
+			if len(classes) != len(templates)-1 {
+				t.Fatalf("registered %d classes, want %d", len(classes), len(templates)-1)
+			}
+			if spare := cap(classes) - len(classes); spare > len(classes)/100 {
+				t.Fatalf("retained %d unused class slots for %d passive classes, want at most 1%%", spare, len(classes))
+			}
+		})
 	}
 }

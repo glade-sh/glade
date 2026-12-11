@@ -1,0 +1,484 @@
+{
+  "a4": {
+    "html": "<style>@page{size:A4}</style><p>a4</p>",
+    "page_streams": [
+      "q\nBT\n0 841.88 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 805.88 m\n559.28 805.88 l\n559.28 36.04 l\n36 36.04 l\n36 805.88 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 789.11 Tm\n(a4)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "accent": {
+    "html": "<p>caf\u00e9 na\u00efve \u20ac \u65e5\u672c\u8a9e \u0417\u0434\u0440\u0430\u0432\u0441\u0442\u0432\u0443\u0439</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(caf\u00e9 na\u00efve \u0080  )Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "breakBetween": {
+    "html": "<style>.pb{page-break-before:always}</style><p>one</p><div class=\"pb\"></div><p>two</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(one)Tj\nET\nQ\nq\nQ\n",
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 731.81 Tm\n(two)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "brs": {
+    "html": "<div>one<br/>two<br/>three</div>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(one)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 725.85 Tm\n(two)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 712.46 Tm\n(three)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "helvetica": {
+    "html": "<style>body{font-family:Helvetica,sans-serif}</style><p>helv</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 738.83 Tm\n(helv)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageDataUri": {
+    "html": "<html><body><p>before</p><img src=\"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==\"/><p>after</p></body></html>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 36 0 0 36 42 687.19 cm /img0 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 663 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageExternal": {
+    "html": "<html><body><p>before</p><img src=\"https://www.salesforce.com/content/dam/web/en_us/www/images/nav/salesforce-logo.svg\"/><p>after</p></body></html>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 36 0 0 36 42 687.19 cm /img0 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 663 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageMissing": {
+    "html": "<p>before</p><img/><p>after</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 36 0 0 36 42 687.19 cm /img0 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 663 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageMissingWithDimensions": {
+    "html": "<p>before</p><img width=\"96\" height=\"24\"/><p>after</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 72 0 0 18 42 705.19 cm /img0 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 681 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageMissingRelative": {
+    "html": "<p>before</p><img src=\"/unavailable-owned.png\"/><p>after</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 36 0 0 36 42 687.19 cm /img0 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 663 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageNoTag": {
+    "html": "<p>before</p><p>after</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 712.42 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageRelative": {
+    "html": "<html><body><p>before</p><img src=\"/img/logo190.png\"/><p>after</p></body></html>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 270 0 0 112.5 42 610.69 cm /img1 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 586.5 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "imageUnsupported": {
+    "html": "<p>before</p><img src=\"data:text/plain,test\"/><p>after</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nq 36 0 0 36 42 687.19 cm /img0 Do Q\nBT\n/F1 12 Tf\n1 0 0 1 42 663 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineA": {
+    "html": "before<widget>a</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 78.04 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(a)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineABC": {
+    "html": "before<widget>a b c</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 95.44 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(a b c)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineBold": {
+    "html": "before<b>root text</b>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 738.79 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 116.36 738.79 Tm\n(after)Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 72.68 738.79 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineEmpty": {
+    "html": "before<widget></widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(after)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineFourM": {
+    "html": "before<widget>mmmm</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 110.03 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(mmmm)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineII": {
+    "html": "before<widget>ii</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 79.35 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(ii)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineIXI": {
+    "html": "before<widget>i i</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 82.35 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(i i)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineParentRuns": {
+    "html": "beforevisible<widget>root</widget>middle<widget>text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(beforevisible)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 124.01 739.24 Tm\n(middle)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 175.39 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 104.66 739.24 Tm\n(root)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 157.35 739.24 Tm\n(text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixABC": {
+    "html": "a b c<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(a b c)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 70.76 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 64.76 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixFourM": {
+    "html": "mmmm<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(mmmm)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 85.35 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 79.35 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixII": {
+    "html": "ii<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(ii)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 54.68 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 48.68 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixM": {
+    "html": "m<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(m)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 57.34 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 51.34 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixRootText": {
+    "html": "root text<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 88.39 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 82.39 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixSpace": {
+    "html": "a <widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(a )Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 56.36 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 50.36 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixText": {
+    "html": "text<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(text)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 66.04 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 60.04 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixX": {
+    "html": "x<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(x)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 54 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 48 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlinePrefixXX": {
+    "html": "x x<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(x x)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 63.04 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 57.04 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineRoot": {
+    "html": "before<widget>root</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 92.03 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineRootText": {
+    "html": "before<widget>root text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 113.06 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineRootTextText": {
+    "html": "before<widget>root text text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 134.1 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root text text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineSpace": {
+    "html": "before<widget> </widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 75.68 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n( )Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineSpan": {
+    "html": "before<span>root text</span>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 113.06 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineText": {
+    "html": "before<widget>text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 90.71 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineTextText": {
+    "html": "before<widget>text text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 111.75 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(text text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineTwins": {
+    "html": "before<widget>root</widget> <widget>text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 92.03 739.24 Tm\n( )Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 113.06 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 95.03 739.24 Tm\n(text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineWhole": {
+    "html": "before<widget>abcd</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 95.36 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(abcd)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineWidgetBold": {
+    "html": "before<widget><b>root text</b></widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 738.79 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 116.36 738.79 Tm\n(after)Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 72.68 738.79 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineWidgetSpan": {
+    "html": "before<widget><span>root text</span></widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 113.06 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineX": {
+    "html": "before<widget>x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 78.68 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "inlineXX": {
+    "html": "before<widget>x x</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 87.71 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(x x)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "landscape": {
+    "html": "<style>@page{size:landscape;margin:0}</style><p>wide</p>",
+    "page_streams": [
+      "q\nBT\n0 612 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n0 612 m\n792 612 l\n792 0.03748 l\n0 0.03748 l\n0 612 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 6 595.24 Tm\n(wide)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "landscapeDefault": {
+    "html": "<style>@page{size:landscape}</style><p>wide</p>",
+    "page_streams": [
+      "q\nBT\n0 612 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 576 m\n756 576 l\n756 36.04 l\n36 36.04 l\n36 576 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 559.24 Tm\n(wide)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "longPara": {
+    "html": "<p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 725.85 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 712.46 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 699.08 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 685.69 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 672.3 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 658.91 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 645.53 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 632.14 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 618.75 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "longParas": {
+    "html": "<p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p><p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p><p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p><p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p><p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p><p>word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word word </p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 725.85 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 712.46 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 699.08 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 685.69 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 672.3 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 658.91 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 645.53 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 632.14 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 618.75 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 591.94 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 578.55 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 565.16 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 551.78 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 538.39 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 525 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 511.61 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 498.23 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 484.84 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 471.45 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 444.64 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 431.25 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 417.86 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 404.47 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 391.09 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 377.7 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 364.31 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 350.92 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 337.54 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 324.15 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 297.34 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 283.95 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 270.56 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 257.17 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 243.79 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 230.4 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 217.01 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 203.62 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 190.24 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 176.85 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 150.04 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 136.65 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 123.26 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 109.87 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 96.49 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 83.1 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 69.71 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nQ\nq\nQ\n",
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 745.24 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 731.85 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 718.46 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 691.65 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 678.26 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 664.88 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 651.49 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 638.1 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 624.71 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 611.33 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 597.94 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 584.55 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 571.16 Tm\n(word word word word word word word word word word word word word word word word word word word)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "malformed": {
+    "html": "<html><body><p>unclosed <b>bold<p>next</body>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 738.79 Tm\n(unclosed )Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 87.68 738.79 Tm\n(bold)Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 42 711.53 Tm\n(next)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "mixed": {
+    "html": "<html><body><h1>Title</h1><p>Hello <b>bold</b> world</p></body></html>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 24 Tf\n1 0 0 1 42 727.58 Tm\n(Title)Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 42 695.03 Tm\n(Hello )Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 94.39 695.03 Tm\n( world)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 71.7 695.03 Tm\n(bold)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "notHtml": {
+    "html": "<<<<not html >>>> & stuff",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(>>> & stuff)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "para": {
+    "html": "<p>one</p><p>two</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(one)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 712.42 Tm\n(two)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "plain": {
+    "html": "Hello PDF world",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(Hello PDF world)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootBody": {
+    "html": "<body>root text</body>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootBodyUnknown": {
+    "html": "<html><body><widget>root text</widget></body></html>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootEntityLess": {
+    "html": "&lt;&lt;&lt; root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(<<< root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootFixture": {
+    "html": "<<<<not html >>>> & stuff",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(>>> & stuff)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootLessBody": {
+    "html": "<<<html><body>root text</body></html>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootLessLessUnknown": {
+    "html": "<<<widget>root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootLessParagraph": {
+    "html": "<<<p>root text</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootLessPlain": {
+    "html": "<<< root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(<<< root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootLessUnknown": {
+    "html": "<<widget>root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootParagraph": {
+    "html": "<p>root text</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootPlain": {
+    "html": "root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootRawText": {
+    "html": "1 < 2 &amp; 3 > 2",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(1 < 2 & 3 > 2)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootTextUnknown": {
+    "html": "pre<widget>root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(pre)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 57.34 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootUnknown": {
+    "html": "<widget>root text</widget>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootUnknownAttrs": {
+    "html": "<widget a>root text</widget>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootUnknownMixed": {
+    "html": "before<widget>root text</widget>after",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(before)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 113.06 739.24 Tm\n(after)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 72.68 739.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootUnknownOpen": {
+    "html": "<widget a>root text",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "rootUnknownSpace": {
+    "html": "  <widget>root text</widget>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 36 745.24 Tm\n(root text)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "styled": {
+    "html": "<style>body{font-family:Arial;color:#f00} p{margin:40px}</style><p>styled</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n1 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 72 739.24 Tm\n(styled)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "tableData": {
+    "html": "<table border=\"1\"><tr><th>A</th><th>B</th></tr><tr><td>1</td><td>2</td></tr></table>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\n42 750 m\n70.72 750 l\n69.97 749.25 l\n42.75 749.25 l\nh\nf*\n42 750 m\n42.75 749.25 l\n42.75 711.53 l\n42 710.78 l\nh\nf*\n0.69804 0.69804 0.69804 rg\n69.97 711.53 m\n42.75 711.53 l\n42 710.78 l\n70.72 710.78 l\nh\nf*\n70.72 750 m\n69.97 749.25 l\n69.97 711.53 l\n70.72 710.78 l\nh\nf*\n44.25 747.75 m\n55.95 747.75 l\n55.2 747 l\n45 747 l\nh\nf*\n44.25 747.75 m\n45 747 l\n45 731.66 l\n44.25 730.91 l\nh\nf*\n0 0 0 rg\n55.2 731.66 m\n45 731.66 l\n44.25 730.91 l\n55.95 730.91 l\nh\nf*\n55.95 747.75 m\n55.2 747 l\n55.2 731.66 l\n55.95 730.91 l\nh\nf*\n0.69804 0.69804 0.69804 rg\n57.45 747.75 m\n68.47 747.75 l\n67.72 747 l\n58.2 747 l\nh\nf*\n57.45 747.75 m\n58.2 747 l\n58.2 731.66 l\n57.45 730.91 l\nh\nf*\n0 0 0 rg\n67.72 731.66 m\n58.2 731.66 l\n57.45 730.91 l\n68.47 730.91 l\nh\nf*\n68.47 747.75 m\n67.72 747 l\n67.72 731.66 l\n68.47 730.91 l\nh\nf*\n0.69804 0.69804 0.69804 rg\n44.25 729.41 m\n55.95 729.41 l\n55.2 728.66 l\n45 728.66 l\nh\nf*\n44.25 729.41 m\n45 728.66 l\n45 713.78 l\n44.25 713.03 l\nh\nf*\n0 0 0 rg\n55.2 713.78 m\n45 713.78 l\n44.25 713.03 l\n55.95 713.03 l\nh\nf*\n55.95 729.41 m\n55.2 728.66 l\n55.2 713.78 l\n55.95 713.03 l\nh\nf*\n0.69804 0.69804 0.69804 rg\n57.45 729.41 m\n68.47 729.41 l\n67.72 728.66 l\n58.2 728.66 l\nh\nf*\n57.45 729.41 m\n58.2 728.66 l\n58.2 713.78 l\n57.45 713.03 l\nh\nf*\n0 0 0 rg\n67.72 713.78 m\n58.2 713.78 l\n57.45 713.03 l\n68.47 713.03 l\nh\nf*\n68.47 729.41 m\n67.72 728.66 l\n67.72 713.78 l\n68.47 713.03 l\nh\nf*\nBT\n/F1 12 Tf\n1 0 0 1 45.75 735.04 Tm\n(A)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 58.95 735.04 Tm\n(B)Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 45.75 717.15 Tm\n(1)Tj\nET\nBT\n/F2 12 Tf\n1 0 0 1 58.95 717.15 Tm\n(2)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "ten": {
+    "html": "<style>@page{margin:10pt}</style><p>wide</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n10.01 781.99 m\n601.99 781.99 l\n601.99 10.05 l\n10.01 10.05 l\n10.01 781.99 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 16.01 765.22 Tm\n(wide)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "three": {
+    "html": "<p>one</p><p>two</p><p>three</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(one)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 712.42 Tm\n(two)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 685.61 Tm\n(three)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "zero": {
+    "html": "<style>@page{margin:0}</style><p>wide</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n0 792 m\n612 792 l\n612 0.03748 l\n0 0.03748 l\n0 792 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 6 775.24 Tm\n(wide)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "wrapTimes": {
+    "html": "<p>mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "wrapHelvetica": {
+    "html": "<style>body{font-family:Helvetica,sans-serif}</style><p>mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 738.83 Tm\n(mmmmmmmmmmmmmmmmmmmmmmmmmm)Tj\nET\nBT\n/F1 12 Tf\n1 0 0 1 42 724.95 Tm\n(mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "margin10": {
+    "html": "<style>@page{margin:10pt}</style><p>Invoice Total</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n10.01 781.99 m\n601.99 781.99 l\n601.99 10.05 l\n10.01 10.05 l\n10.01 781.99 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 16.01 765.22 Tm\n(Invoice Total)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "longInlineHelvetica": {
+    "html": "<p style=\"font-family:Helvetica\">mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\n0 0 0 rg\nBT\n/F1 12 Tf\n1 0 0 1 42 739.24 Tm\n(mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm)Tj\nET\nQ\nq\nQ\n"
+    ]
+  },
+  "oversizeParagraphMargin": {
+    "html": "<p style=\"margin:600pt\">Invoice Total</p>",
+    "page_streams": [
+      "q\nBT\n0 792 Td\nET\nQ\nq\n0.0375 w\n2 J\n0 j\n10 M\n[]0 d\n36 756 m\n576 756 l\n576 36.04 l\n36 36.04 l\n36 756 l\nh\nW\nn\nQ\nq\nQ\n"
+    ]
+  }
+}

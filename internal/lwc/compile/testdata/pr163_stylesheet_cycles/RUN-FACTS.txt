@@ -1,0 +1,6 @@
+2026-12-06 UTC, disposable Developer scratch org.
+Repeated the acyclic, cyclic and missing stylesheet module probes.
+Set the deployment request and component metadata to each listed API.
+Installed the accepted components and tabs separately from the
+missing-module control. Captured computed colors in the accepted tabs
+using authenticated Chromium.

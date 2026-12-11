@@ -2,6 +2,7 @@ package dml
 
 import (
 	"encoding/csv"
+	"fmt"
 	"io"
 	"os"
 	"testing"
@@ -9,7 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
-// TestCustomCheckboxDefaultTrueInsertNative consumes the API 62/67 insert
+// TestCustomCheckboxDefaultTrueInsertNative consumes the API 50–68 insert
 // and SOQL observations in ../vm/testdata/linked_checkbox_default_true/org.tsv.
 func TestCustomCheckboxDefaultTrueInsertNative(t *testing.T) {
 	f, err := os.Open("../vm/testdata/linked_checkbox_default_true/org.tsv")
@@ -43,10 +44,12 @@ func TestCustomCheckboxDefaultTrueInsertNative(t *testing.T) {
 		}
 		rows[rec[0]][rec[1]+"/"+rec[2]] = rec[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, name := range []string{"omitted", "null", "false", "true"} {
 			t.Run(api+"/"+name, func(t *testing.T) {
 				org := storage.NewOrgState()
+				org.APIVersion = api
 				org.Objects["Parent__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Parent__c", KeyPrefix: "a90", Fields: map[string]storage.Field{
 					"Name":    {APIName: "Name", Type: storage.FieldString, Required: true},
 					"Flag__c": {APIName: "Flag__c", Label: "Flag", Type: storage.FieldBoolean, DefaultValue: "true", Createable: storage.BoolFlag(true), Nillable: storage.BoolFlag(false)},

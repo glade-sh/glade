@@ -3,6 +3,7 @@ package vm
 import (
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/typesys"
 )
@@ -54,7 +55,7 @@ func (vm *VM) paymentFlowCapturedInterface(name string) string {
 
 // Convert just the constructor argument. The passive context stores the
 // interface view so getPaymentRequest can return it with its concrete identity.
-func (vm *VM) convertPaymentFlowContextRequest(args []Value) {
+func (vm *VM) convertPaymentFlowContextRequest(op ir.Op, expr ir.Expr, args []Value) {
 	const context = "commercepayments.PaymentGatewayContext"
 	const requestInterface = "commercepayments.PaymentGatewayRequest"
 	if vm.testContext == nil {
@@ -67,13 +68,28 @@ func (vm *VM) convertPaymentFlowContextRequest(args []Value) {
 	if !strings.EqualFold(vm.paymentFlowCapturedInterface(request), requestInterface) {
 		return
 	}
+	// The captured saved declaration retains the request and separately
+	// supplied enum (g2p_payment_adapter_neighbors/org.tsv:22-39).
 	if !matchingPaymentRequestKind(request, args[1]) {
-		return
+		if !strings.EqualFold(args[1].Type, "commercepayments.RequestType") ||
+			!SavedSaleContextWithReversalType(op, expr, vm.paymentRequestArgumentType(expr.Args[0]), vm.currentMethod.APIVersion) {
+			return
+		}
 	}
 	if class, ok := vm.lookupClassRaw(requestInterface); ok && !class.PlatformType {
 		return
 	}
 	args[0].Static = requestInterface
+}
+
+// SavedSaleContextWithReversalType identifies the saved declaration that retains
+// the concrete SaleRequest and the separately supplied AuthorizationReversal enum.
+// The compiler and VM both use this rule when selecting the context constructor.
+func SavedSaleContextWithReversalType(op ir.Op, expr ir.Expr, requestType, apiVersion string) bool {
+	return op == ir.OpDeclare && len(expr.Args) == 2 && expr.Args[0].Kind == ir.ExprVariable &&
+		strings.EqualFold(requestType, "commercepayments.SaleRequest") &&
+		expr.Args[1].Kind == ir.ExprVariable && strings.EqualFold(expr.Args[1].Name, "commercepayments.RequestType.AuthorizationReversal") &&
+		(apexversion.Range{Since: 51, Until: 69}).Allows(apiVersion)
 }
 
 func matchingPaymentRequestKind(request string, kind Value) bool {

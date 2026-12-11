@@ -500,6 +500,8 @@ func TestSameDefinitionInstanceSeesEveryField(t *testing.T) {
 			field.SetString(field.String() + "x")
 		case reflect.Bool:
 			field.SetBool(!field.Bool())
+		case reflect.Int:
+			field.SetInt(field.Int() + 1)
 		case reflect.Map:
 			field.Set(reflect.MakeMapWithSize(field.Type(), field.Len()))
 			iter := reflect.ValueOf(base).Field(i).MapRange()

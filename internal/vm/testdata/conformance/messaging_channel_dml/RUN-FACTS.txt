@@ -1,0 +1,12 @@
+December 7, 2026. Execute Anonymous ran anonymous.apex at APIs
+50.0–61.0. The plain Developer scratch org ran all seven variants.
+The LiveMessage scratch org ran the complete row before and after
+deployment of LiveMessageSettings.enableLiveMessage. Salesforce
+rejected the setting in the plain org. The plain org was deleted
+before provisioning the LiveMessage org.
+
+Saved @IsTest classes at each source API ran complete, omitted,
+and null in the plain and feature-only org shapes. The complete
+variant returned a save result and the other two had opaque platform
+faults on both routes. The anonymous export follows the original
+message-column conventions and omits record IDs and incident IDs.

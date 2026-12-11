@@ -8,6 +8,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/testreport"
 )
 
 // replaySavedProjectNativeRows runs captured saved tests together with the
@@ -58,6 +60,30 @@ func replaySavedProjectNativeRows(t *testing.T, family string) {
 				t.Fatal(fmt.Errorf("stage saved test project: %w", err))
 			}
 			assertVMCoreSavedTest(t, root, class, want[0])
+		})
+	}
+}
+
+func replaySavedObservationMessages(t *testing.T, family, file, class string, expectedRows int) {
+	t.Helper()
+	dir := filepath.Join("testdata", "conformance", family)
+	replaySavedMessagesWithProject(t, filepath.Join(dir, file), class, expectedRows, func(t *testing.T, api string) string {
+		return copyPermsetMutingProject(t, filepath.Join(dir, "project"), api)
+	})
+}
+
+func replaySavedMessagesWithProject(t *testing.T, path, class string, expectedRows int, projectAtAPI func(*testing.T, string) string) {
+	t.Helper()
+	rows := readReleaseGateTSV(t, path, "api,method,status,exception_type,message,source")
+	if len(rows) != expectedRows {
+		t.Fatalf("expected %d native observations, got %d", expectedRows, len(rows))
+	}
+	for _, row := range rows {
+		t.Run(row[1]+"/"+row[0], func(t *testing.T) {
+			root := projectAtAPI(t, row[0])
+			assertVMCoreSavedTest(t, root, class, vmCoreNativeObservation{
+				Status: testreport.Status(row[2]), Method: row[1], ExceptionType: row[3], Message: row[4],
+			})
 		})
 	}
 }

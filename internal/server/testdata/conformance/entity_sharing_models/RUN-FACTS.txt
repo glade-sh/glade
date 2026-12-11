@@ -1,0 +1,5 @@
+capture: cap50-142 REST EntityDefinition for Case and Lead
+apis: 50.0-61.0, 65.0-68.0
+route: REST query after deploying Case and Lead sharing defaults, with external sharing Private
+variants: Case ReadWrite with Lead Read; Case ReadWrite with Lead ReadWrite; Case and Lead ReadWriteTransfer
+transfer recalculation: immediately after deployment, Case:ReadWriteTransfer/Private,Lead:ReadWrite/Private at all 16 APIs. After Lead finished recalculating, Case:ReadWriteTransfer/Private,Lead:ReadWriteTransfer/Private at all 16 APIs. org.tsv records the settled sharing defaults.

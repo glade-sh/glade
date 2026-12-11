@@ -1,0 +1,1 @@
+December 6, 2026 UTC. Developer scratch org. Versioned HhProbe classes and the synthetic hierarchy setting were deployed once per source API. The retained query ran in Tooling anonymous Apex and through the saved assertion test, including standard-user and administrator runAs contexts. Added APIs 50.0–61.0 and 63.0–66.0.

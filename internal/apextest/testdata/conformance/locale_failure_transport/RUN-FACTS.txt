@@ -1,0 +1,1 @@
+December 6, 2026 UTC. Recompiled the three retained locale test classes for each added API in a Developer scratch org. Ran the same English-to-Turkish and Turkish-to-English methods and preserved the exact saved test-result messages, including assertion and DML exceptions.

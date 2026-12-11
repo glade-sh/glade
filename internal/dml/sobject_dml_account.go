@@ -170,7 +170,7 @@ func DuplicateSearchRules(org *storage.OrgState, object string, record storage.R
 			person = ok && rt.PersonAccount
 		}
 		if person {
-			return activeDuplicateRules(org, object, "PersonAccount"), true
+			return activeDuplicateRules(org, object, "PersonAccount", false), true
 		}
 	}
 	return ActiveDuplicateRules(org, object), false

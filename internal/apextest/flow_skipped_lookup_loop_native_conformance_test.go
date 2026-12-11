@@ -14,18 +14,41 @@ func TestSkippedLookupLoopNativeConformance(t *testing.T) {
 		t.Fatalf("case matrix: %d rows, error %v", len(cases), err)
 	}
 	rows, err := readTSV(filepath.Join(fixture, "org.tsv"))
-	if err != nil || len(rows) != len(cases) {
+	if err != nil || len(rows) == 0 {
 		t.Fatalf("native matrix: %d rows, error %v", len(rows), err)
 	}
 	type cell struct{ id, api, route string }
 	want := map[cell]string{}
+	apis := []string{"62.0", "67.0", "68.0"}
+	knownAPI := map[string]bool{"62.0": true, "67.0": true, "68.0": true}
+	originalCases := cases[1:]
 	for _, row := range rows[1:] {
 		if len(row) != 7 {
 			t.Fatalf("incomplete native observation: %v", row)
 		}
-		want[cell{row[0], row[1], row[2]}] = strings.Join(row[3:], "|")
+		key := cell{row[0], row[1], row[2]}
+		if _, exists := want[key]; exists {
+			t.Fatalf("duplicate native case: %+v", key)
+		}
+		want[key] = strings.Join(row[3:], "|")
+		if !knownAPI[key.api] {
+			knownAPI[key.api] = true
+			apis = append(apis, key.api)
+			for _, template := range originalCases {
+				if len(template) != 4 {
+					t.Fatalf("invalid original case: %v", template)
+				}
+				if template[1] == "62.0" {
+					cases = append(cases, []string{template[0], key.api, template[2], template[3]})
+				}
+			}
+		}
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	if len(rows) != len(cases) {
+		t.Fatalf("native matrix: %d rows, want %d", len(rows), len(cases))
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		root := copyAssignmentSaveProject(t, fixture, api)
 		index := loadTestIndex(t, root)
 		for _, row := range cases[1:] {

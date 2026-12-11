@@ -1,6 +1,7 @@
 package soql
 
 import (
+	"fmt"
 	"os"
 	"reflect"
 	"strconv"
@@ -185,4 +186,13 @@ func TestRestrictedPicklistNullOrderBySourcePolicy(t *testing.T) {
 			}
 		})
 	}
+	for api := 50; api <= 68; api++ {
+		for _, order := range []string{"ASC", "DESC", "ASC NULLS FIRST", "ASC NULLS LAST", "DESC NULLS FIRST", "DESC NULLS LAST"} {
+			key := fmt.Sprintf("%d.0/%s", api, order)
+			if !seen[key] {
+				t.Errorf("missing native observation: %s", key)
+			}
+		}
+	}
+
 }

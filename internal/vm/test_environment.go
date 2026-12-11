@@ -24,6 +24,11 @@ func (vm *VM) ConfigureTestEnvironment(settings config.TestConfig) error {
 	if err := config.ValidateTestEnvironment(settings); err != nil {
 		return err
 	}
+	pairs, err := settings.EventSubscriberPairs()
+	if err != nil {
+		return err
+	}
+	vm.testEventFlowFirst = pairs
 	vm.testHeapBaselineBytes = settings.HeapBaselineBytes
 	if zone := settings.User.TimeZone; zone != "" {
 		if _, _, ok := parseFixedTimeZoneID(zone); !ok {

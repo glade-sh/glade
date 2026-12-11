@@ -3,3 +3,37 @@ source_api	route	case	result
 62.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
 67.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
 67.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+50.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+50.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+51.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+51.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+52.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+52.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+53.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+53.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+54.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+54.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+55.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+55.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+56.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+56.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+57.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+57.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+58.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+58.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+59.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+59.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+60.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+60.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+61.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+61.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+63.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+63.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+64.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+64.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+65.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+65.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+66.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+66.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY
+68.0	anonymous	other-owned-private-object	CAP|1|true|true|ok
+68.0	istest	admin-and-standard	System.AssertException: Assertion Failed: CAP|1|true|true|ok|0|false|false|INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY

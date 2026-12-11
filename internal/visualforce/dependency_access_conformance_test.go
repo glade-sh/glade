@@ -14,7 +14,7 @@ import (
 )
 
 func TestDependencyAccessNativeConformance(t *testing.T) {
-	runDependencyAccessNativeConformance(t, "dependency_access", 16, 8)
+	runDependencyAccessNativeConformance(t, "dependency_access", 152, 8)
 }
 
 func TestNamespacedDependencyAccessNativeConformance(t *testing.T) {

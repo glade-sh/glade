@@ -4,18 +4,21 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apextest"
 	"github.com/glade-sh/glade/internal/runartifact"
 )
 
 const longFailureTail = "END-OF-LONG-FAILURE"
 
-// The assertion message is 4118 characters, as in the grid approval rows.
-// Character 3976 of "Assertion Failed: ..." is a space.
+// The assertion exceeds the native result length, as in the grid approval rows.
+// Character 3976 of "Assertion Failed: ..." is a space. Full reports also
+// retain the trailing tabs.
 func writeLongFailureProject(t *testing.T, root string) string {
 	t.Helper()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -23,11 +26,11 @@ func writeLongFailureProject(t *testing.T, root string) string {
 @isTest
 private class LongFailureTest {
   @isTest static void fails() {
-    System.assert(false, 'x'.repeat(3957) + ' ' + 'y'.repeat(123) + '`+longFailureTail+`');
+    System.assert(false, 'x'.repeat(3957) + ' ' + 'y'.repeat(123) + '`+longFailureTail+`\t\t');
   }
 }
 `)
-	return "Assertion Failed: " + strings.Repeat("x", 3957) + " " + strings.Repeat("y", 123) + longFailureTail
+	return "Assertion Failed: " + strings.Repeat("x", 3957) + " " + strings.Repeat("y", 123) + longFailureTail + "\t\t"
 }
 
 type longFailureProblem struct {
@@ -161,5 +164,46 @@ func TestDevTestAndReportShowKeepFullFailureMessage(t *testing.T) {
 	}
 	if !strings.Contains(ghOut.String(), longFailureTail) {
 		t.Errorf("GitHub annotations lost the end of the failure message")
+	}
+}
+
+func TestWatchStoppedPreservesLongCompletedFailure(t *testing.T) {
+	for _, route := range []string{"local", "daemon"} {
+		t.Run(route, func(t *testing.T) {
+			root := t.TempDir()
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+			writeTestFile(t, filepath.Join(root, "force-app/main/classes/LongFailureTest.cls"), `
+@isTest private class LongFailureTest {
+    @isTest static void fails() { System.assert(false, 'x'.repeat(4482) + 'END'); }
+}`)
+			want := "Assertion Failed: " + strings.Repeat("x", 4482) + "END"
+			ctx, cancel := context.WithCancel(context.Background())
+			defer cancel()
+			output := &cancelAfterWatchFinish{cancel: cancel}
+			_, err := runGracefulStopWatchRoute(t, ctx, root, route, apextest.Options{Parallelism: 1}, false, output)
+			if !errors.Is(err, context.Canceled) {
+				t.Fatalf("watch returned %v", err)
+			}
+			decoder := json.NewDecoder(bytes.NewReader(output.Bytes()))
+			for decoder.More() {
+				var event struct {
+					Event string
+					Tests []longFailureProblem
+				}
+				if err := decoder.Decode(&event); err != nil {
+					t.Fatal(err)
+				}
+				if event.Event == "watch.stopped" {
+					if len(event.Tests) != 1 {
+						t.Fatalf("got %d stopped rows, want 1", len(event.Tests))
+					}
+					if got := event.Tests[0].Problem.Message; got != want {
+						t.Fatalf("watch.stopped message has %d characters, want all %d", len(got), len(want))
+					}
+					return
+				}
+			}
+			t.Fatal("missing watch.stopped")
+		})
 	}
 }

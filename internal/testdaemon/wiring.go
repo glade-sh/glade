@@ -36,6 +36,7 @@ func runRequestV1FromOptions(
 ) RunRequestV1 {
 	return RunRequestV1{
 		RuntimeRESTAPIVersion: options.RuntimeRESTAPIVersion,
+		ToolingAPIVersion:     options.ToolingAPIVersion,
 		Filter:                options.Filter,
 		ChangedSince:          changedSince,
 		SelectedClasses:       append([]string(nil), options.SelectedClasses...),
@@ -66,6 +67,7 @@ func runRequestV1FromOptions(
 func apexOptionsFromRunRequestV1(request RunRequestV1) apextest.Options {
 	return apextest.Options{
 		RuntimeRESTAPIVersion: request.RuntimeRESTAPIVersion,
+		ToolingAPIVersion:     request.ToolingAPIVersion,
 		Filter:                request.Filter,
 		SelectedClasses:       append([]string(nil), request.SelectedClasses...),
 		SelectedMethod:        request.SelectedMethod,
@@ -91,6 +93,9 @@ func apexOptionsFromRunRequestV1(request RunRequestV1) apextest.Options {
 
 func validateRunRequestV1(request RunRequestV1) error {
 	if _, err := storage.ResolveRESTAPIVersion(request.RuntimeRESTAPIVersion); err != nil {
+		return err
+	}
+	if _, err := storage.NormalizeTestToolingAPIVersion(request.ToolingAPIVersion); err != nil {
 		return err
 	}
 	switch request.LimitMode {

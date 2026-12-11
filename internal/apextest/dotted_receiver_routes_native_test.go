@@ -19,7 +19,7 @@ func TestDottedReceiverProjectCompileGateNamedTestAndTriggerRoutes(t *testing.T)
 		sources[row[1]+"/"+row[0]] = row[2]
 	}
 	rows, err := readTypeNamePinRowsForApextest(filepath.Join(fixture, "receiver_routes/org.tsv"))
-	if err != nil || len(rows) != 25 {
+	if err != nil || len(rows) != 1+19*len(sources) {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	for _, row := range rows[1:] {

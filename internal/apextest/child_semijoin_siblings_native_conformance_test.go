@@ -11,10 +11,8 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// NATIVE: testdata/conformance/child_semijoin_siblings/org.tsv:2-5,
-// exact/org.tsv:2-5, relationship/initial/org.tsv:2, and
-// relationship/repeat/org.tsv:2-4, and fullshape/org.tsv:2-5.
-// Tainted rows are not used.
+// NATIVE: testdata/conformance/child_semijoin_siblings. Replay every clean
+// row, including observations repeated in a separate native capture.
 func TestChildSemiJoinSiblingRoutesNativeConformance(t *testing.T) {
 	const base = "testdata/conformance/child_semijoin_siblings"
 	for _, tc := range []struct {
@@ -33,6 +31,7 @@ func TestChildSemiJoinSiblingRoutesNativeConformance(t *testing.T) {
 			}
 			seen := make(map[string]bool)
 			for _, table := range tc.tables {
+				tableSeen := make(map[string]bool)
 				f, err := os.Open(filepath.Join(base, table))
 				if err != nil {
 					t.Fatal(err)
@@ -50,9 +49,10 @@ func TestChildSemiJoinSiblingRoutesNativeConformance(t *testing.T) {
 						continue
 					}
 					key := api + "/" + route
-					if seen[key] {
-						t.Fatalf("duplicate clean native row %s", key)
+					if tableSeen[key] {
+						t.Fatalf("duplicate clean native row %s in %s", key, table)
 					}
+					tableSeen[key] = true
 					seen[key] = true
 					if route == "anonymous" {
 						if row[3] != "True" || row[4] != "True" || row[5] != "SEEDED=pass" {
@@ -102,8 +102,14 @@ func TestChildSemiJoinSiblingRoutesNativeConformance(t *testing.T) {
 					})
 				}
 			}
-			if len(seen) != 4 || !seen["62.0/anonymous"] || !seen["67.0/anonymous"] || !seen["62.0/istest"] || !seen["67.0/istest"] {
-				t.Fatalf("missing clean native rows: %v", seen)
+			apis := conformanceAPIs50Through68()
+			if len(seen) != 2*len(apis) {
+				t.Fatalf("unexpected clean native routes: %v", seen)
+			}
+			for _, api := range apis {
+				if !seen[api+"/anonymous"] || !seen[api+"/istest"] {
+					t.Fatalf("missing clean native rows at %s: %v", api, seen)
+				}
 			}
 		})
 	}

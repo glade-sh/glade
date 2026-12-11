@@ -11,3 +11,105 @@ api	case	route	outcome
 67.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
 62.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
 67.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+50.0	comparisonInitializer	IsTest	Pass
+50.0	idHeader	IsTest	Pass
+50.0	modifierCase	IsTest	Pass
+50.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+50.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+50.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+51.0	comparisonInitializer	IsTest	Pass
+51.0	idHeader	IsTest	Pass
+51.0	modifierCase	IsTest	Pass
+51.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+51.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+51.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+52.0	comparisonInitializer	IsTest	Pass
+52.0	idHeader	IsTest	Pass
+52.0	modifierCase	IsTest	Pass
+52.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+52.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+52.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+53.0	comparisonInitializer	IsTest	Pass
+53.0	idHeader	IsTest	Pass
+53.0	modifierCase	IsTest	Pass
+53.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+53.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+53.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+54.0	comparisonInitializer	IsTest	Pass
+54.0	idHeader	IsTest	Pass
+54.0	modifierCase	IsTest	Pass
+54.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+54.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+54.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+55.0	comparisonInitializer	IsTest	Pass
+55.0	idHeader	IsTest	Pass
+55.0	modifierCase	IsTest	Pass
+55.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+55.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+55.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+56.0	comparisonInitializer	IsTest	Pass
+56.0	idHeader	IsTest	Pass
+56.0	modifierCase	IsTest	Pass
+56.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+56.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+56.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+57.0	comparisonInitializer	IsTest	Pass
+57.0	idHeader	IsTest	Pass
+57.0	modifierCase	IsTest	Pass
+57.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+57.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+57.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+58.0	comparisonInitializer	IsTest	Pass
+58.0	idHeader	IsTest	Pass
+58.0	modifierCase	IsTest	Pass
+58.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+58.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+58.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+59.0	comparisonInitializer	IsTest	Pass
+59.0	idHeader	IsTest	Pass
+59.0	modifierCase	IsTest	Pass
+59.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+59.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+59.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+60.0	comparisonInitializer	IsTest	Pass
+60.0	idHeader	IsTest	Pass
+60.0	modifierCase	IsTest	Pass
+60.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+60.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+60.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+61.0	comparisonInitializer	IsTest	Pass
+61.0	idHeader	IsTest	Pass
+61.0	modifierCase	IsTest	Pass
+61.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+61.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+61.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+63.0	comparisonInitializer	IsTest	Pass
+63.0	idHeader	IsTest	Pass
+63.0	modifierCase	IsTest	Pass
+63.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+63.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+63.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+64.0	comparisonInitializer	IsTest	Pass
+64.0	idHeader	IsTest	Pass
+64.0	modifierCase	IsTest	Pass
+64.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+64.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+64.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+65.0	comparisonInitializer	IsTest	Pass
+65.0	idHeader	IsTest	Pass
+65.0	modifierCase	IsTest	Pass
+65.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+65.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+65.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+66.0	comparisonInitializer	IsTest	Pass
+66.0	idHeader	IsTest	Pass
+66.0	modifierCase	IsTest	Pass
+66.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+66.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+66.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+68.0	comparisonInitializer	IsTest	Pass
+68.0	idHeader	IsTest	Pass
+68.0	modifierCase	IsTest	Pass
+68.0	rejectHeader	metadata-deploy	Method does not exist or incorrect signature: void setHeader(String, Integer) from the type System.HttpRequest
+68.0	rejectModifier	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+68.0	rejectCompare	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean

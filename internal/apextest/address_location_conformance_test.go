@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"sort"
 	"strings"
 	"testing"
 
@@ -47,6 +48,7 @@ func testAddressLocationNativeConformance(t *testing.T, fixture string) {
 		t.Fatal(err)
 	}
 	native := map[string]string{}
+	apiSet := map[string]bool{"62.0": true, "67.0": true}
 	for _, row := range rows[1:] {
 		if len(row) != 5 {
 			t.Fatalf("invalid native row: %v", row)
@@ -56,9 +58,16 @@ func testAddressLocationNativeConformance(t *testing.T, fixture string) {
 			t.Fatalf("duplicate native row %s", key)
 		}
 		native[key] = row[3]
+		apiSet[row[1]] = true
 	}
-	if len(native) != len(cases)*4 {
-		t.Fatalf("native cells=%d, want %d", len(native), len(cases)*4)
+	apis := make([]string, 0, len(apiSet))
+	for api := range apiSet {
+		apis = append(apis, api)
+	}
+	sort.Strings(apis)
+	wantCells := len(cases) * 2 * len(apis)
+	if len(native) != wantCells {
+		t.Fatalf("native cells=%d, want %d", len(native), wantCells)
 	}
 	passing := 0
 	for _, row := range cases {
@@ -66,7 +75,7 @@ func testAddressLocationNativeConformance(t *testing.T, fixture string) {
 			passing++
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(filepath.Join(fixture, "project", "force-app"), func(path string, entry os.DirEntry, err error) error {

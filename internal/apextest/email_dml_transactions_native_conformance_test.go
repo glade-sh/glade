@@ -79,12 +79,12 @@ func TestEmailDMLTransactionsNativeConformance(t *testing.T) {
 func TestEmailDMLTypedRecipientsNativeConformance(t *testing.T) {
 	const fixture = "testdata/conformance/email_dml_transactions/typed"
 	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
-	if len(rows) != 4 {
-		t.Fatalf("expected four typed assignments, got %d", len(rows))
+	if len(rows) != 76 {
+		t.Fatalf("expected 76 typed assignments, got %d", len(rows))
 	}
 	for _, row := range rows {
 		class, api := row["class"], row["api"]
-		t.Run(class, func(t *testing.T) {
+		t.Run(api+"/"+class, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 			path := filepath.Join(root, "force-app/main/default/classes", class+".cls")

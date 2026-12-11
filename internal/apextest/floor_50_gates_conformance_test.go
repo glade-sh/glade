@@ -160,9 +160,9 @@ var floor50GateCompileExpectations = map[string]string{
 
 func TestAPI5051GatesNativeConformance(t *testing.T) {
 	t.Cleanup(InvalidateRuntimeCaches)
-	replayFloor50GateFixture(t, filepath.Join("testdata", "conformance", "api50_51_gates"), "50.0,51.0", func(id, api string) []string {
+	replayFloor50GateFixture(t, filepath.Join("testdata", "conformance", "api50_51_gates"), strings.Join(conformanceAPIs50Through68(), ","), func(id, api string) []string {
 		switch {
-		case id == "fields_all" && api == "51.0", id == "fields_custom" && api == "51.0":
+		case id == "fields_all" && api >= "51.0", id == "fields_custom" && api >= "51.0":
 			return []string{"The SOQL FIELDS function is not supported with an unbounded set of fields in this API."}
 		case id == "fields_std" && api == "50.0":
 			return []string{"The SOQL FIELDS function is not supported in this version of the API"}
@@ -170,7 +170,7 @@ func TestAPI5051GatesNativeConformance(t *testing.T) {
 			return []string{"The SOQL FIELDS function is not supported in this version of the API"}
 		case id == "fmt_quotes" && api == "50.0":
 			return []string{"FMT_OBS|lone=[its {0}]|quoted=[a {0} tail]|ctl=[plain Z]"}
-		case id == "fmt_quotes" && api == "51.0":
+		case id == "fmt_quotes" && api >= "51.0":
 			return []string{"FMT_OBS|lone=[it's X]|quoted=[a {0} tail]|ctl=[plain Z]"}
 		}
 		return nil

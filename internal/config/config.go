@@ -70,7 +70,9 @@ type PackageShim struct {
 
 // TestConfig supplies the default test user's environment and permissions.
 type TestConfig struct {
-	HeapBaselineBytes   int             `json:"heapBaselineBytes,omitempty"`
+	HeapBaselineBytes int `json:"heapBaselineBytes,omitempty"`
+	// EventSubscribers retains the ordered catalog for captured Flow/Apex pairs.
+	EventSubscribers    []string        `json:"eventSubscribers,omitempty"`
 	PermissionSets      []string        `json:"permissionSets,omitempty"`
 	PermissionSetGroups []string        `json:"permissionSetGroups,omitempty"`
 	User                TestUserConfig  `json:"user,omitzero"`
@@ -344,7 +346,7 @@ func parseYAMLSubset(src string) (Config, error) {
 				return Config{}, fmt.Errorf("glade.yml:%d: org.domainUrl: %w", lineNo+1, err)
 			}
 			cfg.Org.DomainURL = domainURL
-		case "test.permissionSets", "test.permissionSetGroups":
+		case "test.permissionSets", "test.permissionSetGroups", "test.eventSubscribers":
 			values, err := parseInlineList(value)
 			if err != nil {
 				return Config{}, fmt.Errorf("glade.yml:%d: test.%s: %w", lineNo+1, key, err)
@@ -354,10 +356,13 @@ func parseYAMLSubset(src string) (Config, error) {
 					return Config{}, fmt.Errorf("glade.yml:%d: test.%s: expected a nonempty API name", lineNo+1, key)
 				}
 			}
-			if key == "permissionSets" {
+			switch key {
+			case "permissionSets":
 				cfg.Test.PermissionSets = values
-			} else {
+			case "permissionSetGroups":
 				cfg.Test.PermissionSetGroups = values
+			case "eventSubscribers":
+				cfg.Test.EventSubscribers = values
 			}
 		case "duplicateRules.standard":
 			cfg.DuplicateRules.StandardSet = true

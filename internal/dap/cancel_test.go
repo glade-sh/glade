@@ -180,7 +180,7 @@ func TestCancelledLaunchLeavesNoPendingSession(t *testing.T) {
 	var started atomic.Bool
 	handler.SetLaunchHandlerContext(func(ctx context.Context, request LaunchRequest) error {
 		// Install the session, then lose the race to a cancel.
-		handler.PrepareLiveSessionInClassWithHooks(vm.New(nil), ir.Program{}, "", func(*vm.VM) { started.Store(true) }, nil)
+		handler.PrepareLiveSessionInClassWithHooks(vm.New(nil), ir.Program{}, "", false, func(*vm.VM) { started.Store(true) }, nil)
 		close(installed)
 		<-ctx.Done()
 		return nil

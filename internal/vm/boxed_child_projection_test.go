@@ -19,6 +19,16 @@ func TestBoxedChildProjectionRetainsListType(t *testing.T) {
 		}
 		org.Objects[name] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: name, KeyPrefix: fmt.Sprintf("a0%d", i), SharingModel: "Private", Fields: fields, Relations: relations}, Records: map[storage.ID]storage.Record{}}
 	}
+	// At API 62 the user-mode subquery requires read access to the lookup
+	// before its child projection can reach the cast assertions.
+	storage.EnsureStandardObject(&org, "FieldPermissions")
+	const grantID = "0FP000000000001"
+	org.Objects["FieldPermissions"].Records[grantID] = storage.Record{
+		ID: grantID, Object: "FieldPermissions", Fields: map[string]storage.Value{
+			"ParentId": storage.IDValue(storage.DefaultProfileID), "SObjectType": storage.StringValue("Child__c"),
+			"Field": storage.StringValue("Child__c.Parent__c"), "PermissionsRead": storage.BooleanValue(true),
+		},
+	}
 	for _, fields := range []string{"Id,Name", "Name,Id"} {
 		t.Run(fields, func(t *testing.T) {
 			machine := New(nil)

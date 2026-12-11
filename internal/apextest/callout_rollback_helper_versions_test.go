@@ -54,6 +54,27 @@ func checkRollbackHelperVersions(t *testing.T, control, helper, helperSource, cl
 					t.Fatalf("expected one test, got %+v", run.Summary())
 				}
 				got := run.Suites[0].Cases[0]
+				if control == "Active" && helperAPI == api && (version == 50 || version == 59 || version == 60) {
+					// These singleton captures include the full native Apex stack.
+					const table = originalCalloutFixture + "/org.tsv"
+					found := false
+					for i, row := range readNativeTSV(t, table) {
+						if row["api"] != api || row["case"] != "ProbeTest.observe" || row["selection"] != "class" {
+							continue
+						}
+						found = true
+						stack := ""
+						if got.Problem != nil {
+							stack = got.Problem.ApexStackTrace
+						}
+						if outcome := savedCalloutOutcome(got); outcome != row["outcome"] || stack != row["stack"] {
+							t.Fatalf("NATIVE rollback assertion internal/apextest/%s:%d %s %s: Salesforce %q %q, Glade %q %q", table, i+2, row["route"], api, row["outcome"], row["stack"], outcome, stack)
+						}
+					}
+					if !found {
+						t.Fatalf("missing saved native rollback assertion at API %s", api)
+					}
+				}
 				if native == "Pass" {
 					if got.Status != testreport.StatusPass || got.Problem != nil {
 						t.Fatalf("native assertion passed, Glade %+v", got)

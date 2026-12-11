@@ -7,12 +7,16 @@ import (
 
 const soapEnvelopeNamespace = "http://schemas.xmlsoap.org/soap/envelope/"
 
+func isApexSOAPPath(parts []string) bool {
+	return (len(parts) == 2 || len(parts) == 3) && parts[0] == "s"
+}
+
 func (s *Server) handleSOAP(w http.ResponseWriter, r *http.Request, parts []string) {
 	if r.Method != http.MethodPost {
 		writeMethodNotAllowed(w, http.MethodPost)
 		return
 	}
-	if len(parts) == 3 && parts[0] == "s" {
+	if isApexSOAPPath(parts) {
 		s.handleSOAPApex(w, r, parts[1])
 		return
 	}

@@ -3,7 +3,7 @@ package apextest
 import "testing"
 
 func TestSetupObjectReadNativeConformance(t *testing.T) {
-	runInnerTypeNativeConformance(t, "setup_object_read", "MeadowSetupProbeTest", "62.0", "67.0")
+	runInnerTypeNativeConformance(t, "setup_object_read", "MeadowSetupProbeTest", nativeAPIs50Through68()...)
 }
 
 func TestSetupObjectDirectReadNativeConformance(t *testing.T) {

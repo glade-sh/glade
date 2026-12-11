@@ -1,0 +1,210 @@
+api_version	observation	result
+50.0	post	First comment|true|true|First comment
+50.0	read	true|First comment
+50.0	isolation	1|0|true
+50.0	rollback	0
+50.0	order	First comment|Second comment
+50.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+50.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+50.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+50.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+50.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+50.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+51.0	post	First comment|true|true|First comment
+51.0	read	true|First comment
+51.0	isolation	1|0|true
+51.0	rollback	0
+51.0	order	First comment|Second comment
+51.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+51.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+51.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+51.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+51.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+51.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+52.0	post	First comment|true|true|First comment
+52.0	read	true|First comment
+52.0	isolation	1|0|true
+52.0	rollback	0
+52.0	order	First comment|Second comment
+52.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+52.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+52.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+52.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+52.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+52.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+53.0	post	First comment|true|true|First comment
+53.0	read	true|First comment
+53.0	isolation	1|0|true
+53.0	rollback	0
+53.0	order	First comment|Second comment
+53.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+53.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+53.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+53.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+53.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+53.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+54.0	post	First comment|true|true|First comment
+54.0	read	true|First comment
+54.0	isolation	1|0|true
+54.0	rollback	0
+54.0	order	First comment|Second comment
+54.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+54.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+54.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+54.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+54.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+54.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+55.0	post	First comment|true|true|First comment
+55.0	read	true|First comment
+55.0	isolation	1|0|true
+55.0	rollback	0
+55.0	order	First comment|Second comment
+55.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+55.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+55.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+55.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+55.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+55.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+56.0	post	First comment|true|true|First comment
+56.0	read	true|First comment
+56.0	isolation	1|0|true
+56.0	rollback	0
+56.0	order	First comment|Second comment
+56.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+56.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+56.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+56.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+56.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+56.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+57.0	post	First comment|true|true|First comment
+57.0	read	true|First comment
+57.0	isolation	1|0|true
+57.0	rollback	0
+57.0	order	First comment|Second comment
+57.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+57.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+57.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+57.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+57.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+57.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+58.0	post	First comment|true|true|First comment
+58.0	read	true|First comment
+58.0	isolation	1|0|true
+58.0	rollback	0
+58.0	order	First comment|Second comment
+58.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+58.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+58.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+58.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+58.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+58.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+59.0	post	First comment|true|true|First comment
+59.0	read	true|First comment
+59.0	isolation	1|0|true
+59.0	rollback	0
+59.0	order	First comment|Second comment
+59.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+59.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+59.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+59.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+59.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+59.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+60.0	post	First comment|true|true|First comment
+60.0	read	true|First comment
+60.0	isolation	1|0|true
+60.0	rollback	0
+60.0	order	First comment|Second comment
+60.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+60.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+60.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+60.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+60.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+60.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+61.0	post	First comment|true|true|First comment
+61.0	read	true|First comment
+61.0	isolation	1|0|true
+61.0	rollback	0
+61.0	order	First comment|Second comment
+61.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+61.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+61.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+61.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+61.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+61.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+62.0	post	First comment|true|true|First comment
+62.0	read	true|First comment
+62.0	isolation	1|0|true
+62.0	rollback	0
+62.0	order	First comment|Second comment
+62.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+62.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+62.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+62.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+62.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+62.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+63.0	post	First comment|true|true|First comment
+63.0	read	true|First comment
+63.0	isolation	1|0|true
+63.0	rollback	0
+63.0	order	First comment|Second comment
+63.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+63.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+63.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+63.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+63.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+63.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+64.0	post	First comment|true|true|First comment
+64.0	read	true|First comment
+64.0	isolation	1|0|true
+64.0	rollback	0
+64.0	order	First comment|Second comment
+64.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+64.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+64.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+64.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+64.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+64.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+65.0	post	First comment|true|true|First comment
+65.0	read	true|First comment
+65.0	isolation	1|0|true
+65.0	rollback	0
+65.0	order	First comment|Second comment
+65.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+65.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+65.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+65.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+65.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+65.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+66.0	post	First comment|true|true|First comment
+66.0	read	true|First comment
+66.0	isolation	1|0|true
+66.0	rollback	0
+66.0	order	First comment|Second comment
+66.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+66.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+66.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+66.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+66.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+66.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+67.0	post	First comment|true|true|First comment
+67.0	read	true|First comment
+67.0	isolation	1|0|true
+67.0	rollback	0
+67.0	order	First comment|Second comment
+67.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+67.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+67.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+67.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+67.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+67.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.
+68.0	post	First comment|true|true|First comment
+68.0	read	true|First comment
+68.0	isolation	1|0|true
+68.0	rollback	0
+68.0	order	First comment|Second comment
+68.0	commentFailure	null|ConnectApi.ConnectApiException|Parameter required: commentId
+68.0	commentFailure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'commentId': invalid
+68.0	commentFailure	0D70000000000zA|ConnectApi.NotFoundException|Resource not found.
+68.0	failure	null|ConnectApi.ConnectApiException|Parameter required: feedElementId
+68.0	failure	invalid|ConnectApi.ConnectApiException|Illegal value for parameter: 'feedElementId': invalid
+68.0	failure	0D50000000000zA|ConnectApi.NotFoundException|Resource not found.

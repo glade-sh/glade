@@ -8,8 +8,16 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
 )
+
+// The API 50 saved-field rejection was captured on both plain Developer
+// and Developer with Person Accounts (process_builder_wait/org.tsv).
+func savedFlowInterviewStatusShape(features []string) bool {
+	return savedStandardObjectDefaultDeveloper(features) ||
+		savedStandardObjectShape(features, []string{project.StandardFieldEditionDeveloper, "PersonAccounts"})
+}
 
 func savedStandardObjectDefaultDeveloper(features []string) bool {
 	plain := false
@@ -26,12 +34,9 @@ func savedStandardObjectDefaultDeveloper(features []string) bool {
 }
 
 var (
-	savedPublicSectorShape            = []string{project.StandardFieldEditionDeveloper, "PublicSectorAccess"}
-	savedEnterpriseCommerceShape      = []string{project.StandardFieldEditionEnterprise, "B2BCommerce", "Communities", "CommerceEnabled", "NetworksEnabled"}
-	savedDeveloperCommerceOrdersShape = []string{
-		project.StandardFieldEditionDeveloper, "B2BCommerce", "Communities", "CommerceEnabled", "NetworksEnabled",
-		"MultiCurrency", "OrderManagement", "OrderSaveBehaviorBoth", "OrderManagementEnabled", "EnhancedCommerceOrders",
-	}
+	savedPublicSectorShape       = []string{project.StandardFieldEditionDeveloper, "PublicSectorAccess"}
+	savedDeveloperCommerceShape  = []string{project.StandardFieldEditionDeveloper, "B2BCommerce", "Communities", "CommerceEnabled", "NetworksEnabled"}
+	savedEnterpriseCommerceShape = []string{project.StandardFieldEditionEnterprise, "B2BCommerce", "Communities", "CommerceEnabled", "NetworksEnabled"}
 )
 
 func savedStandardObjectShape(features, required []string) bool {
@@ -63,44 +68,78 @@ func savedStandardObjectTypeUnavailable(typ typesys.TypeSymbol, object string, m
 }
 
 func savedStandardObjectUnavailableAtAPI(typ typesys.TypeSymbol, object string, model *semaTypeMemberView) bool {
-	var first, last int
-	var shape []string
+	// The same version boundaries apply in the captured Developer and
+	// Enterprise orgs with these features enabled.
+	var last int
+	var feature string
 	switch {
+	case strings.EqualFold(object, "DocumentGenerationProcess"), strings.EqualFold(object, "GiftTransaction"):
+		// The API 50 compile controls used both anonymous Apex and saved classes.
+		features := model.state.base.orgShapeFeatures
+		feature := "DocGen"
+		if strings.EqualFold(object, "GiftTransaction") {
+			feature = "FundraisingEnabled"
+		}
+		return slices.Contains(features, feature) && storage.StandardFeatureObjectUnavailableAtAPI(object, typ.EffectiveAPIVersion)
 	case strings.EqualFold(object, "AttributePicklistValue"):
-		// Grid int6 chunk 06, anonfixture-b658ca58c7d5e1bb5ab7f4a5.
+		// The saved query rejects this token through API 56 in Developer
+		// scratch orgs with default settings or with Communities enabled.
 		api := savedStandardObjectAPI(typ, model)
-		return api >= 50 && api < 57 && savedStandardObjectDefaultDeveloper(model.state.base.orgShapeFeatures)
+		features := model.state.base.orgShapeFeatures
+		return api >= 50 && api < 57 && (savedStandardObjectDefaultDeveloper(features) ||
+			savedStandardObjectShape(features, []string{project.StandardFieldEditionDeveloper, "Communities", "NetworksEnabled"}))
 	case strings.EqualFold(object, "WebCartAdjustmentBasis"):
-		// Grid int6 chunk 03, methodfixture-a34cbd9dd5bbc15bf272e4d4.
-		first, last = 50, 53
-		shape = savedDeveloperCommerceOrdersShape
+		last, feature = 53, "EnhancedCommerceOrders"
 	case strings.EqualFold(object, "RegulatoryTrxnFee"):
-		// Grid int6 chunk 00, anonfixture-5f4306945de0d9d5d2740e71.
-		first, last = 50, 50
-		shape = savedPublicSectorShape
+		last, feature = 50, "PublicSectorAccess"
+	case strings.EqualFold(object, "FlowOrchestrationStepInstance"):
+		last = 52
 	case strings.EqualFold(object, "FlowOrchestrationWorkItem"):
 		// fixture-companion-deployment rejects the token at 50.0–53.0
 		// (U0344, U0375) and accepts it starting at 54.0.
-		first, last = 50, 53
+		last = 53
 	default:
 		return false
 	}
 	api := savedStandardObjectAPI(typ, model)
-	return api >= first && api <= last && (shape == nil || savedStandardObjectShape(model.state.base.orgShapeFeatures, shape))
+	return api >= 50 && api <= last && (feature == "" || slices.ContainsFunc(model.state.base.orgShapeFeatures, func(name string) bool {
+		return strings.EqualFold(name, feature)
+	}))
 }
 
 func savedFlowInterviewStatusUnavailable(typ typesys.TypeSymbol, object, field string, model *semaTypeMemberView) bool {
 	// Grid int6 chunks 09 and 10 capture only API 50 for the missing field.
 	if !strings.EqualFold(object, "FlowInterview") || !strings.EqualFold(field, "InterviewStatus") ||
-		savedStandardObjectAPI(typ, model) != 50 || !savedStandardObjectDefaultDeveloper(model.state.base.orgShapeFeatures) {
+		savedStandardObjectAPI(typ, model) != 50 || !savedFlowInterviewStatusShape(model.state.base.orgShapeFeatures) {
 		return false
 	}
 	members, _, known := semaLookupTypeMembers(model, object)
 	return known && members.sobject
 }
 
-func savedWebStoreCartOptionUnavailable(typ typesys.TypeSymbol, object, field string, model *semaTypeMemberView) bool {
+func savedStandardConstructorFieldUnavailable(typ typesys.TypeSymbol, object, field string, model *semaTypeMemberView) bool {
+	if strings.EqualFold(object, "WorkPlan") && strings.EqualFold(field, "ParentRecordId") {
+		visible, captured := storage.StandardFeatureFieldVersion(object, field, typ.EffectiveAPIVersion)
+		return typ.SourceBacked && savedStandardObjectAPI(typ, model) >= 50 && captured && !visible &&
+			savedStandardObjectDefaultDeveloper(model.state.base.orgShapeFeatures)
+	}
+	return savedWebStoreCartOptionUnavailable(typ, object, field, model, true)
+}
+
+func savedWebStoreCartOptionUnavailable(typ typesys.TypeSymbol, object, field string, model *semaTypeMemberView, constructor bool) bool {
 	if !strings.EqualFold(object, "WebStore") {
+		return false
+	}
+	api := savedStandardObjectAPI(typ, model)
+	features := model.state.base.orgShapeFeatures
+	if storage.StandardWebStoreOptionUnavailable(object, field, api, features, false) {
+		if constructor {
+			return true
+		}
+		members, _, known := semaLookupTypeMembers(model, resolveNestedTypeName(model, typ.Name, object))
+		return known && members.sobject
+	}
+	if !constructor {
 		return false
 	}
 	var last int
@@ -112,8 +151,7 @@ func savedWebStoreCartOptionUnavailable(typ typesys.TypeSymbol, object, field st
 	default:
 		return false
 	}
-	api := savedStandardObjectAPI(typ, model)
-	return api >= 56 && api <= last && savedStandardObjectShape(model.state.base.orgShapeFeatures, savedEnterpriseCommerceShape)
+	return api >= 56 && api <= last && savedStandardObjectShape(features, savedEnterpriseCommerceShape)
 }
 
 func savedSObjectTokenDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSymbol, name string, scope irSemaScope, model *semaTypeMemberView, nameStart int, source string, callReceiver bool) (diagnostic.Diagnostic, bool) {
@@ -139,4 +177,51 @@ func savedSObjectTokenDiagnostic(typ typesys.TypeSymbol, member typesys.MemberSy
 	message := "Variable does not exist: " + object
 	return diagnostic.Diagnostic{Severity: diagnostic.Error, Code: "GLADESEMA013", Message: message, NativeMessage: message,
 		File: typ.File, Range: semaRange(source, start, end), HasNativeTokenRange: found}, true
+}
+
+func (a *Analyzer) savedPrivacyTokenAbsent(typ typesys.TypeSymbol, path string, scope irSemaScope, model *semaTypeMemberView) string {
+	if !typ.IsTest {
+		return ""
+	}
+	object, field := semaSObjectFieldTokenPath(path)
+	if !strings.EqualFold(object, "PrivacyRTBFRequest") || !a.savedDeveloperFieldAbsent(typ, object, field, model) {
+		return ""
+	}
+	root, _, _ := strings.Cut(path, ".")
+	projectRoot, declared := model.state.base.members[normalizeName(root)]
+	if _, bound := scope.lookup(root); bound || (declared && !projectRoot.dependency && !projectRoot.sobject && projectRoot.nestingDepth == 0) {
+		return ""
+	}
+	if _, nested := a.scopedNestedType(model, typ.Name, root); nested {
+		return ""
+	}
+	return field
+}
+
+// The default Developer capture covers static privacy field tokens in test classes
+// and safe-navigation reads on FlowInterview. Declared schema fields take precedence.
+func (a *Analyzer) savedDeveloperFieldAbsent(typ typesys.TypeSymbol, object, field string, model *semaTypeMemberView) bool {
+	privacy := strings.EqualFold(object, "PrivacyRTBFRequest")
+	if !privacy && !strings.EqualFold(object, "FlowInterview") {
+		return false
+	}
+	custom := semaHasAPISuffixFold(field, "__c") && !semaIsExternalManagedPackageAPIName(a.namespace, field)
+	if !custom && !(privacy && strings.EqualFold(field, "RecordTypeId")) {
+		return false
+	}
+	api := savedStandardObjectAPI(typ, model)
+	if api < 50 || api > 68 || privacy && (!typ.IsTest || api < 59) ||
+		!savedStandardObjectDefaultDeveloper(model.state.base.orgShapeFeatures) {
+		return false
+	}
+	for _, declared := range a.queryDeclaredObjects {
+		if strings.EqualFold(declared.Name, object) {
+			if _, found := newSemaSObjectFieldMapProvider(a.namespace, declared.Name, declared.Fields).lookup(field); found {
+				return false
+			}
+		}
+	}
+	members, _, known := semaLookupTypeMembers(model, object)
+	return known && members.sobject && !members.dependency && !members.externalPackageSObject &&
+		(custom || a.semaRecordTypeFieldAbsent(object, field, model))
 }

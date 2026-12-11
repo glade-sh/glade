@@ -1,0 +1,4 @@
+Captured December 3, 2026, at API 62.0 on a disposable Developer scratch org.
+Deploy the g2p_keys project and assign RidgeLegacyAccess. RidgeLegacy__c has no trigger and its Token__c is Text(5).
+Run probe.apex anonymously. For the saved test, wrap the body in an @IsTest method at API 62.0 and replace the debug marker with an assertion against the anonymous observation.
+SOQL outcomes are in source order for inline insert, attached insert, attached partial insert, attached update, and attached selectorless upsert. The scratch org was deleted after both captures.

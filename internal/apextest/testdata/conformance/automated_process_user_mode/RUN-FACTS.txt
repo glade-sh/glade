@@ -1,0 +1,1 @@
+Captured 2026-12-06 at source APIs 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0 in one Developer scratch org. The fixture was deployed at each API before the anonymous and saved-test runs. Salesforce rejects the fixture at API 50.0 because its Flow uses flowTransactionModel.

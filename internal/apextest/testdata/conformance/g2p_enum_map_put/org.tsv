@@ -1,0 +1,77 @@
+case	api	route	outcome
+string-key-anonymous	62.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	62.0	anonymous	success
+string-key-anonymous	65.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	65.0	anonymous	success
+string-key-anonymous	50.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	50.0	anonymous	success
+string-key-istest	50.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	50.0	istest	success
+string-key-anonymous	51.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	51.0	anonymous	success
+string-key-istest	51.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	51.0	istest	success
+string-key-anonymous	52.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	52.0	anonymous	success
+string-key-istest	52.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	52.0	istest	success
+string-key-anonymous	53.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	53.0	anonymous	success
+string-key-istest	53.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	53.0	istest	success
+string-key-anonymous	54.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	54.0	anonymous	success
+string-key-istest	54.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	54.0	istest	success
+string-key-anonymous	55.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	55.0	anonymous	success
+string-key-istest	55.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	55.0	istest	success
+string-key-anonymous	56.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	56.0	anonymous	success
+string-key-istest	56.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	56.0	istest	success
+string-key-anonymous	57.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	57.0	anonymous	success
+string-key-istest	57.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	57.0	istest	success
+string-key-anonymous	58.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	58.0	anonymous	success
+string-key-istest	58.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	58.0	istest	success
+string-key-anonymous	59.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	59.0	anonymous	success
+string-key-istest	59.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	59.0	istest	success
+string-key-anonymous	60.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	60.0	anonymous	success
+string-key-istest	60.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	60.0	istest	success
+string-key-anonymous	61.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	61.0	anonymous	success
+string-key-istest	61.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	61.0	istest	success
+string-key-istest	62.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	62.0	istest	success
+string-key-anonymous	63.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	63.0	anonymous	success
+string-key-istest	63.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	63.0	istest	success
+string-key-anonymous	64.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	64.0	anonymous	success
+string-key-istest	64.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	64.0	istest	success
+string-key-istest	65.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	65.0	istest	success
+string-key-anonymous	66.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	66.0	anonymous	success
+string-key-istest	66.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	66.0	istest	success
+string-key-anonymous	67.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	67.0	anonymous	success
+string-key-istest	67.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	67.0	istest	success
+string-key-anonymous	68.0	anonymous	compile 2:25 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-anonymous	68.0	anonymous	success
+string-key-istest	68.0	istest	compile 4:33 Method does not exist or incorrect signature: void put(String, Integer) from the type Map<NeighborG3EnumInput.Hue,Integer>
+enum-key-istest	68.0	istest	success

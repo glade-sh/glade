@@ -309,3 +309,42 @@ func TestWatchedDiskSyntaxErrorPublishesCanonicalURIWhileAliasIsOpen(t *testing.
 		t.Fatalf("after disk fix: canonical has %d diagnostics, alias has %d; want 0 and 0", canonical, aliasErrors)
 	}
 }
+
+func TestWatchedFlowPublishesAndClearsDiagnostic(t *testing.T) {
+	_, refresher, _, client := watchedServe(t, nil)
+	manifest := `{"packageDirectories":[{"path":"classes"}],"sourceApiVersion":"50.0"}`
+	if err := os.WriteFile(filepath.Join(refresher.root, "sfdx-project.json"), []byte(manifest), 0600); err != nil {
+		t.Fatal(err)
+	}
+	// The Rel_EM1–EM3 captures reject this property on a Contact after-save email action.
+	const prefix = "<Flow><apiVersion>50.0</apiVersion>" +
+		"<start><object>Contact</object><triggerType>RecordAfterSave</triggerType></start>" +
+		"<actionCalls><actionType>emailSimple</actionType>"
+	for _, suffix := range []string{".FloW", ".flow-Meta.XML"} {
+		path := filepath.Join(refresher.root, "classes", "Probe"+suffix)
+		uri := uriFromPath(path)
+		for _, property := range []string{"<flowTransactionModel>CurrentTransaction</flowTransactionModel>", ""} {
+			if err := os.WriteFile(path, []byte(prefix+property+"</actionCalls></Flow>"), 0600); err != nil {
+				t.Fatal(err)
+			}
+			client.send(watchedMessage(FileEvent{URI: uri, Type: fileChanged}))
+			var published PublishDiagnosticsParams
+			if err := json.Unmarshal(client.mustNext(10 * time.Second)["params"], &published); err != nil {
+				t.Fatal(err)
+			}
+			if published.URI != uri {
+				t.Fatalf("published on %s, want %s", published.URI, uri)
+			}
+			if property == "" {
+				if len(published.Diagnostics) != 0 {
+					t.Fatalf("repair left diagnostics: %+v", published.Diagnostics)
+				}
+				continue
+			}
+			point := Position{}
+			if ds := published.Diagnostics; len(ds) != 1 || ds[0].Code != "GLADEFLOWPROPERTY001" || ds[0].Message != "Property 'flowTransactionModel' not valid in version 50.0" || ds[0].Range != (Range{Start: point, End: point}) {
+				t.Fatalf("Flow diagnostic: %+v", ds)
+			}
+		}
+	}
+}

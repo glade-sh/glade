@@ -10,3 +10,5 @@ scrub: ids, usernames, instance hosts, alias
 truncated debug logs: none
 describe-only discovery of new API68 platform events; not a publish contract
 FlowOrchestrationWorkItemEvent is internal-use-only
+
+2026-12-04 UTC. The schema-pe follow-up used a fresh plain Developer org with the original features, settings and grants. The API 65.0 and 66.0 rows are from the capture at 03c92aa45. Its saved schema and declaration classes use the API 67 sources with class names and metadata set to the captured API. Each anonymous wrapper runs at its own API and calls the corresponding saved class. The run verified scratch-org deletion.

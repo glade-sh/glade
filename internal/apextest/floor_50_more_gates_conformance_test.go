@@ -517,15 +517,15 @@ func TestAPI5152GatesNativeConformance(t *testing.T) {
 
 func TestAPI5253GatesNativeConformance(t *testing.T) {
 	t.Cleanup(InvalidateRuntimeCaches)
-	replayFloor50CFixture(t, filepath.Join("testdata", "conformance", "api52_53_gates"), "52.0,53.0", func(id, api string) []string {
+	replayFloor50CFixture(t, filepath.Join("testdata", "conformance", "api52_53_gates"), strings.Join(conformanceAPIs50Through68(), ","), func(id, api string) []string {
 		// G-52-53-06, B=53.0 (getid_fail rows): a failed update's
 		// SaveResult.getId() is null at 52.0 and the record Id at 53.0;
 		// the generated Id text is org state, the null/Id flip is the
 		// version key.
-		if id == "getid_fail" && api == "52.0" {
+		if id == "getid_fail" && api < "53.0" {
 			return []string{"GETID_OBS|failedInsert=null", "failedUpdate=null|ctl=001"}
 		}
-		if id == "getid_fail" && api == "53.0" {
+		if id == "getid_fail" && api >= "53.0" {
 			return []string{"GETID_OBS|failedInsert=null", "failedUpdate=001", "ctl=001"}
 		}
 		return nil
@@ -556,7 +556,7 @@ func TestAPI5960GatesNativeConformance(t *testing.T) {
 
 func TestAPI6061PrivateNativeConformance(t *testing.T) {
 	t.Cleanup(InvalidateRuntimeCaches)
-	replayFloor50CFixture(t, filepath.Join("testdata", "conformance", "api60_61_private"), "60.0,61.0", nil)
+	replayFloor50CFixture(t, filepath.Join("testdata", "conformance", "api60_61_private"), "50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0", nil)
 }
 
 // Rows that cannot yet be replayed remain recorded here.

@@ -2,9 +2,11 @@ package vm
 
 import (
 	"encoding/csv"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -51,8 +53,8 @@ func replayPrivateCaseUserModeAuthority(t *testing.T, scenario string) {
 			}
 		})
 	}
-	if replays != 14 {
-		t.Fatalf("expected 14 native rows for %s, got %d", scenario, replays)
+	if replays != 19*2 {
+		t.Fatalf("expected %d native rows for %s, got %d", 19*2, scenario, replays)
 	}
 }
 
@@ -119,6 +121,13 @@ func runPrivateCaseUserModeAuthority(t *testing.T, api, route, scenario, body st
 		result, err = machine.Execute(program)
 	}
 	if err != nil {
+		var runtimeErr *RuntimeError
+		if errors.As(err, &runtimeErr) {
+			if _, tail, ok := strings.Cut(runtimeErr.Message, "first error: "); ok {
+				status, _, _ := strings.Cut(tail, ",")
+				return "exception=System." + strings.TrimPrefix(runtimeErr.Type, "System.") + "|status=" + status
+			}
+		}
 		t.Fatal(err)
 	}
 	if len(result.Debug) != 1 {

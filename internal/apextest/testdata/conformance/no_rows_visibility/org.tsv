@@ -21,3 +21,190 @@ source_api	method	observation
 67.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
 62.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
 67.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+50.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+50.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+50.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+50.0	hierarchy	{"parent":1,"unrelated":0}
+50.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+50.0	membershipChange	{"before":1,"removed":0,"restored":1}
+50.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+50.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+50.0	sharingRule	{"other":0,"recipient":1}
+50.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+50.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+51.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+51.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+51.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+51.0	hierarchy	{"parent":1,"unrelated":0}
+51.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+51.0	membershipChange	{"before":1,"removed":0,"restored":1}
+51.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+51.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+51.0	sharingRule	{"other":0,"recipient":1}
+51.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+51.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+52.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+52.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+52.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+52.0	hierarchy	{"parent":1,"unrelated":0}
+52.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+52.0	membershipChange	{"before":1,"removed":0,"restored":1}
+52.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+52.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+52.0	sharingRule	{"other":0,"recipient":1}
+52.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+52.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+53.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+53.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+53.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+53.0	hierarchy	{"parent":1,"unrelated":0}
+53.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+53.0	membershipChange	{"before":1,"removed":0,"restored":1}
+53.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+53.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+53.0	sharingRule	{"other":0,"recipient":1}
+53.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+53.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+54.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+54.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+54.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+54.0	hierarchy	{"parent":1,"unrelated":0}
+54.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+54.0	membershipChange	{"before":1,"removed":0,"restored":1}
+54.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+54.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+54.0	sharingRule	{"other":0,"recipient":1}
+54.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+54.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+55.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+55.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+55.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+55.0	hierarchy	{"parent":1,"unrelated":0}
+55.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+55.0	membershipChange	{"before":1,"removed":0,"restored":1}
+55.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+55.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+55.0	sharingRule	{"other":0,"recipient":1}
+55.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+55.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+56.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+56.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+56.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+56.0	hierarchy	{"parent":1,"unrelated":0}
+56.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+56.0	membershipChange	{"before":1,"removed":0,"restored":1}
+56.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+56.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+56.0	sharingRule	{"other":0,"recipient":1}
+56.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+56.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+57.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+57.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+57.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+57.0	hierarchy	{"parent":1,"unrelated":0}
+57.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+57.0	membershipChange	{"before":1,"removed":0,"restored":1}
+57.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+57.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+57.0	sharingRule	{"other":0,"recipient":1}
+57.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+57.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+58.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+58.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+58.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+58.0	hierarchy	{"parent":1,"unrelated":0}
+58.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+58.0	membershipChange	{"before":1,"removed":0,"restored":1}
+58.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+58.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+58.0	sharingRule	{"other":0,"recipient":1}
+58.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+58.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+59.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+59.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+59.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+59.0	hierarchy	{"parent":1,"unrelated":0}
+59.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+59.0	membershipChange	{"before":1,"removed":0,"restored":1}
+59.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+59.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+59.0	sharingRule	{"other":0,"recipient":1}
+59.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+59.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+60.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+60.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+60.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+60.0	hierarchy	{"parent":1,"unrelated":0}
+60.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+60.0	membershipChange	{"before":1,"removed":0,"restored":1}
+60.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+60.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+60.0	sharingRule	{"other":0,"recipient":1}
+60.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+60.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+61.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+61.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+61.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+61.0	hierarchy	{"parent":1,"unrelated":0}
+61.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+61.0	membershipChange	{"before":1,"removed":0,"restored":1}
+61.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+61.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+61.0	sharingRule	{"other":0,"recipient":1}
+61.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+61.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+63.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+63.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+63.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+63.0	hierarchy	{"parent":1,"unrelated":0}
+63.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+63.0	membershipChange	{"before":1,"removed":0,"restored":1}
+63.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+63.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+63.0	sharingRule	{"other":0,"recipient":1}
+63.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+63.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+64.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+64.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+64.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+64.0	hierarchy	{"parent":1,"unrelated":0}
+64.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+64.0	membershipChange	{"before":1,"removed":0,"restored":1}
+64.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+64.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+64.0	sharingRule	{"other":0,"recipient":1}
+64.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+64.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+65.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+65.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+65.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+65.0	hierarchy	{"parent":1,"unrelated":0}
+65.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+65.0	membershipChange	{"before":1,"removed":0,"restored":1}
+65.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+65.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+65.0	sharingRule	{"other":0,"recipient":1}
+65.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+65.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+66.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+66.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+66.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+66.0	hierarchy	{"parent":1,"unrelated":0}
+66.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+66.0	membershipChange	{"before":1,"removed":0,"restored":1}
+66.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+66.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+66.0	sharingRule	{"other":0,"recipient":1}
+66.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+66.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}
+68.0	aggregateSelf	{"otherGroups":0,"otherRows":0,"recipientGroups":2,"recipientParent":"Parent"}
+68.0	controlledDetail	{"after":1,"before":0,"locator":false,"manual":1,"other":0,"owner":1,"singleton":"System.QueryException"}
+68.0	controlledHierarchy	{"ancestor":1,"unrelated":0}
+68.0	hierarchy	{"parent":1,"unrelated":0}
+68.0	hierarchyDepth	{"ancestor":1,"parent":1,"peer":0,"unrelated":0}
+68.0	membershipChange	{"before":1,"removed":0,"restored":1}
+68.0	ruleRoutes	{"access":true,"dynamic":1,"recipientRemoved":0,"static":1}
+68.0	searchRelations	{"otherParent":"Searchable","otherSearch":0,"recipientParent":"Searchable","recipientSearch":1}
+68.0	sharingRule	{"other":0,"recipient":1}
+68.0	sharingRulesMultiple	{"firstCount":1,"firstName":"Multi First","other":0,"removed":0,"secondCount":1,"secondName":"Multi Second"}
+68.0	visibility	{"ownerLocator1":true,"ownerLocator2":2,"privateCount":0,"privateLocator":false,"singleton":"System.QueryException"}

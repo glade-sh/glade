@@ -1,0 +1,32 @@
+Captured 2026-12-02 UTC on a fresh Developer scratch org.
+Seed once with sf apex run --file seed.apex against the disposable org.
+Using the Salesforce CLI's bundled node_modules on NODE_PATH, run
+node capture.cjs <scratch-alias>. The program follows the locators on the
+authenticated REST connection and checks that every selected name is synthetic.
+
+cases.tsv supplies 37 SOQL statements. Each ran via both REST query and
+queryAll at each version from 50.0 through 68.0, with Sforce-Query-Options
+batchSize=200 on the opening and continuation requests. All 1,406 rows are
+in org.tsv. An independent API 62 repeat returned the same 74 observations.
+
+The 211 account names and 211 contact last names are unique. Id order and
+field order differ by design. The output records the SHA-256 of UTF-8 names
+joined by a comma across all pages, without a final separator. The page sizes
+retain each boundary, including terminal empty pages. A slash separates the
+parent page sizes from the child page sizes for the relationship query.
+For errors the columns contain HTTP status, Salesforce error code and a dash.
+
+Both short prefixes matched the explicit Id control on both routes. The
+three-letter control also matched Id on this population. Phone, Parent.Name
+and FIELDS(STANDARD) followed the explicit Id window where supported.
+API 50 returned UNSUPPORTED_API_VERSION for FIELDS(STANDARD) on both routes.
+Versions 51 through 68 accepted it. The fixture has one parent and no deletes.
+Full projection payloads and org-specific identifiers are outside the ordering
+observation and are omitted.
+
+Diagnostic at API 67.0 on the same committed Account population (213).
+GET query?explain=SELECT Name FROM Account WHERE Name LIKE '<prefix>%'.
+For Q, Qz, Qzr, Qzr0 the first plan was TableScan, estimated cardinality 31,
+relative cost 1.0024. For Qzr00, Qzr000 and JX it was Other, estimated
+cardinality 10, 1 and 6, relative cost 0.3226, 0.0323 and 0.1935,
+respectively. These are optimizer estimates for this population.

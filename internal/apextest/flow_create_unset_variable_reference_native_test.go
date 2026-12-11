@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // NATIVE rows: testdata/conformance/flow_create_unset_variable_reference/org.tsv.
@@ -34,17 +36,28 @@ func TestFlowCreateUnsetVariableReferenceNativeConformance(t *testing.T) {
 		return link.ReplaceAllString(text, "SOAP API Developer Guide")
 	}
 	wantByAPI := map[string]string{}
+	anonymousByAPI := map[string]string{}
 	for line, row := range strings.Split(strings.TrimSpace(read("org.tsv")), "\n")[1:] {
 		cols := strings.Split(row, "\t")
-		if len(cols) < 9 || cols[2] != "istest" {
+		if len(cols) != 9 {
+			t.Fatalf("invalid native row %d: %s", line+2, row)
+		}
+		if cols[2] == "anonymous" {
+			if cols[0] != "anon" || cols[3] != "True" || cols[4] != "True" || anonymousByAPI[cols[1]] != "" {
+				t.Fatalf("invalid anonymous native row %d: %s", line+2, row)
+			}
+			anonymousByAPI[cols[1]] = normalize(cols[5])
 			continue
+		}
+		if cols[2] != "istest" || wantByAPI[cols[1]] != "" {
+			t.Fatalf("invalid named native row %d: %s", line+2, row)
 		}
 		if cols[0] != "probe" || cols[3] != "true" || cols[4] != "Failed" {
 			t.Fatalf("invalid native row %d: %s", line+2, row)
 		}
 		wantByAPI[cols[1]] = normalize(cols[5])
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			want, ok := wantByAPI[api]
 			if !ok {
@@ -67,6 +80,28 @@ func TestFlowCreateUnsetVariableReferenceNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			index := loadTestIndex(t, root)
+			t.Run("anonymous", func(t *testing.T) {
+				want := anonymousByAPI[api]
+				if want == "" {
+					t.Fatalf("no native anonymous row for %s", api)
+				}
+				program, err := vm.CompileAnonymousWithOptions(read("run.apex"), vm.CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				org := orgFromIndex(index)
+				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+				result, err := runner.execute(program)
+				if err != nil {
+					t.Fatal(err)
+				}
+				for _, line := range result.Debug {
+					if normalize(line) == want {
+						return
+					}
+				}
+				t.Fatalf("native anonymous outcome %q; Glade %v", want, result.Debug)
+			})
 			run := Run(index, Options{SelectedClasses: []string{"R5PbProbe"}, NoDiskCache: true, Parallelism: 1})
 			got := map[string]string{}
 			for _, suite := range run.Suites {

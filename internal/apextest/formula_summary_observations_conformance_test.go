@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -163,3 +164,110 @@ func formulaSummaryObservationIndex(t *testing.T, api string, classes, objects m
 	configureCapturedFixturePermissions(t, root, "testdata/conformance/formula_summary_observations", "P10DProbeAccess", "P10EProbeAccess")
 	return loadTestIndex(t, root)
 }
+
+// TestFormulaSummaryGuardNativeConformance replays the fixture access guards
+// recorded separately from the formula and summary behavior matrix.
+func TestFormulaSummaryGuardNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/formula_summary_observations"
+	var metadata struct {
+		Objects map[string]string `json:"objects"`
+	}
+	raw, err := os.ReadFile(fixture + ".json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := json.Unmarshal(raw, &metadata); err != nil {
+		t.Fatal(err)
+	}
+	captures := map[string]map[string]map[string]any{}
+	for _, row := range readNativeTSV(t, fixture+"/org.tsv") {
+		api, id := row["api"], row["id"]
+		if row["route"] != "anonymous" || (id != "D_GUARD" && id != "E_GUARD") {
+			t.Fatalf("unexpected guard row: %v", row)
+		}
+		if captures[api] == nil {
+			captures[api] = map[string]map[string]any{}
+		}
+		if captures[api][id] != nil {
+			t.Fatalf("duplicate guard %s/%s", api, id)
+		}
+		var expected map[string]any
+		if err := json.Unmarshal([]byte(row["value"]), &expected); err != nil {
+			t.Fatal(err)
+		}
+		captures[api][id] = expected
+	}
+	if len(captures) != 19 {
+		t.Fatalf("guard API count = %d", len(captures))
+	}
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		t.Run(api, func(t *testing.T) {
+			expected := captures[api]
+			if len(expected) != 2 {
+				t.Fatalf("incomplete native guard rows for %s", api)
+			}
+			index := formulaSummaryObservationIndex(t, api, nil, metadata.Objects)
+			org := orgFromIndex(index)
+			org.APIVersion = api
+			if err := applyConfiguredTestPermissions(&org, loadProjectForTest(t, index.Project.Root)); err != nil {
+				t.Fatal(err)
+			}
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			program, err := vm.CompileAnonymousWithOptions(formulaSummaryGuardSource, vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := runner.execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			observed := map[string]map[string]any{}
+			for _, line := range result.Debug {
+				payload, ok := strings.CutPrefix(line, "GUARD|")
+				if !ok {
+					continue
+				}
+				id, value, ok := strings.Cut(payload, "|")
+				if !ok || observed[id] != nil {
+					t.Fatalf("invalid guard result %s", line)
+				}
+				var observation map[string]any
+				if err := json.Unmarshal([]byte(value), &observation); err != nil {
+					t.Fatal(err)
+				}
+				observed[id] = observation
+			}
+			if !reflect.DeepEqual(observed, expected) {
+				t.Fatalf("native=%v; Glade=%v", expected, observed)
+			}
+		})
+	}
+}
+
+const formulaSummaryGuardSource = `Savepoint original = Database.setSavepoint();
+List<Schema.DescribeFieldResult> formulaFields = new List<Schema.DescribeFieldResult>{
+    ProbeTile__c.OptionalText__c.getDescribe(), ProbeTile__c.FindSpace__c.getDescribe(),
+    ProbeTile__c.FindCaption__c.getDescribe(), ProbeTile__c.FindCase__c.getDescribe(),
+    ProbeTile__c.FindStart__c.getDescribe(), ProbeTile__c.FindZero__c.getDescribe(),
+    ProbeTile__c.FindHigh__c.getDescribe(), ProbeTile__c.FindOptional__c.getDescribe()
+};
+Boolean allReadable = true;
+for (Schema.DescribeFieldResult field : formulaFields) allReadable = allReadable && field.isAccessible();
+Id actor = UserInfo.getUserId();
+Integer dAssignments = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :actor AND PermissionSet.Name = 'P10DProbeAccess'];
+Integer eAssignments = [SELECT COUNT() FROM PermissionSetAssignment WHERE AssigneeId = :actor AND PermissionSet.Name = 'P10EProbeAccess'];
+ProbeTile__c tile = new ProbeTile__c(Name='Synthetic guard tile', OptionalText__c='Find');
+insert tile;
+insert new ProbeDot__c(Name='Synthetic guard dot', ParentTile__c=tile.Id);
+ProbeTile__c readBack = [SELECT OptionalText__c,FindSpace__c,FindCaption__c,FindCase__c,FindStart__c,FindZero__c,FindHigh__c,FindOptional__c, DotCount__c FROM ProbeTile__c WHERE Id = :tile.Id];
+System.debug('GUARD|D_GUARD|'+JSON.serialize(new Map<String,Object>{
+    'fieldsRead'=>formulaFields.size(), 'allReadable'=>allReadable,
+    'assignmentCount'=>dAssignments,'readBackComplete'=>readBack.Id==tile.Id,'stage'=>'begin'
+}));
+System.debug('GUARD|E_GUARD|'+JSON.serialize(new Map<String,Object>{
+    'assignmentCount'=>eAssignments,'countAccessible'=>ProbeTile__c.DotCount__c.getDescribe().isAccessible(),
+    'parentAccessible'=>ProbeDot__c.ParentTile__c.getDescribe().isAccessible(),
+    'value'=>readBack.DotCount__c,'readBackComplete'=>readBack.Id==tile.Id,'stage'=>'begin'
+}));
+Database.rollback(original);`

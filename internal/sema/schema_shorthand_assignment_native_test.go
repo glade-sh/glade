@@ -7,11 +7,12 @@ import (
 
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
 func TestSchemaFieldSetAssignmentNative(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.ApexCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			for src, dst := range map[string]string{
@@ -48,9 +49,13 @@ func TestSchemaFieldSetAssignmentNative(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			result := Analyze(typesys.Build(p, sch))
+			index := typesys.Build(p, sch)
+			result := Analyze(index)
 			if len(result.Diagnostics) != 0 {
 				t.Fatalf("native assignment accepted; got diagnostics: %+v", result.Diagnostics)
+			}
+			if anonymous := AnalyzeAnonymous(index, string(source), api); anonymous.HasErrors() {
+				t.Fatalf("native anonymous assignment accepted; got diagnostics: %+v", anonymous.Diagnostics)
 			}
 		})
 	}

@@ -1,0 +1,21 @@
+Salesforce returned these observations on 2026-12-06 UTC.
+The 2,413 added rows cover part of the case matrix at APIs 50.0–61.0, 63.0–66.0, and 68.0.
+The rows come from anonymous Apex, isolated Apex tests, SeeAllData Apex tests, SOQL, and metadata deployment.
+Anonymous Apex and SOQL used the row API. Saved test classes compiled at the row API. The CLI retrieved test results at API 68.0.
+The replay reused checked-in synthetic metadata and seed fixtures in one Developer Edition scratch org. Report queries in the totals, dimensions, time frame, and detail flag fixtures selected their original case names within that org.
+SOQL captured the report folder rename, single report and dashboard deploys, and dashboard move. The duplicate-report case deployed two reports with the same fresh developer name in separate folders in one metadata request.
+Salesforce enforced its limit of 500 synchronous report runs per 60 minutes. The table records completed case observations. Analytics REST is unsupported in Glade, so its native observations are outside this update.
+
+The resumed replay captured report-description results at the 17 added APIs in anonymous Apex and matching-version SeeAllData classes. Each query selected the four checked-in description reports by developer name.
+The replay captured the 15 missing SeeAllData time-frame version sets and the 17 missing anonymous and SeeAllData date-override version sets. The org retained its default account during these runs.
+With the checked-in synthetic Contact seed, both Contact date-override routes returned all 12 cases at each of the 17 added APIs.
+The no-column report returned the original metadata exception for both detail flags at each of the 17 added APIs.
+On resume, Salesforce rejected the adjacent report replay in both Apex routes because the scratch org reached 500 synchronous report runs in 60 minutes. A later request returned the same limit. The replay left those cases open and verified deletion of the scratch org.
+At the 17 added APIs, Salesforce rejected direct construction of Reports.Dimension at compile time, while Glade accepted it. Analytics REST ReportType responses returned HTTP 200 for AccountList and ContactList. Glade returned an unsupported namespace response for Analytics REST.
+The replay captured committed report metadata at each of the 17 added APIs. Exact JSON comparison matched Glade for the committed metadata projection. Three extended-metadata cases were left open at those APIs because Glade omitted the null aggregate grouping contexts and, on tabular reports, the null groupingColumnInfo.
+
+The follow-up captured 3,368 rows from 2026-12-06 through 2026-12-07 UTC in a new Developer Edition scratch org. It completed the remaining report cases at APIs 50.0–61.0, 63.0–66.0, and 68.0. The existing Analytics REST differences still apply.
+The replay reserved at most 450 synchronous report runs per rolling hour. Fixed-date boundary records used their historical CreatedDate values. The timezone cases used America/Los_Angeles and Pacific/Kiritimati.
+The restricted fixture set Account, Case, and Opportunity sharing to Private in one deployment. Temporary Contact boundary report developer names allowed both boundary fixture sets to coexist in the scratch org. Opportunity rows project the numeric amount from the native ReportCurrency value and preserve the native display label.
+The first API 50.0 unshared-folder run immediately after the sharing change saw four Accounts. Two later replays and independent visibility checks saw one Account. The report rejections agreed across runs. The table keeps both observed results.
+The branch already included 976 identical observations from another replay. This commit adds the remaining 2,392 observations.

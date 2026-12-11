@@ -1,6 +1,7 @@
 package gladecli
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -36,6 +37,8 @@ import (
 	"github.com/glade-sh/glade/internal/trace"
 	"github.com/glade-sh/glade/internal/tui"
 	"github.com/glade-sh/glade/internal/typesys"
+	"modernc.org/sqlite"
+	sqlite3 "modernc.org/sqlite/lib"
 )
 
 const dbUsage = "usage: glade db ui|seed|reset|export|inspect|query|describe|import [--project <root>] [--env <name>|--db <path>] [--json] [fixture.json]"
@@ -662,6 +665,15 @@ func sqliteDSNFile(dsn string) string {
 	return name
 }
 
+func sqliteDBNeedsInitialization(dsn string) bool {
+	file := sqliteDSNFile(dsn)
+	if file == "" {
+		return false
+	}
+	info, err := os.Stat(file)
+	return errors.Is(err, os.ErrNotExist) || (err == nil && info.Mode().IsRegular() && info.Size() == 0)
+}
+
 var (
 	dbOpenAfterLoadHookMu sync.RWMutex
 	// dbOpenAfterLoadHook lets tests commit another open's writes between
@@ -692,8 +704,9 @@ func openDBStore(w io.Writer, path, root string) (*storage.SQLiteStore, storage.
 // file is not the command's response, so a JSON command whose stdout is that
 // file is refused before SQLite opens it.
 type openedDBProject struct {
-	project project.Project
-	org     storage.OrgState
+	project                 project.Project
+	org                     storage.OrgState
+	unprojectedProcessRules map[string][]storage.FlowRule
 }
 
 func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLiteStore) (storage.OrgState, storage.ProjectBinding, bool, error), openedProject *openedDBProject) (*storage.SQLiteStore, storage.OrgState, error) {
@@ -739,7 +752,7 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 	if afterLoad != nil {
 		afterLoad()
 	}
-	projectOrg, binding, hasBinding, err := loadDBProject(root, len(org.Objects) == 0)
+	projectOrg, binding, hasBinding, err := loadDBProject(root, len(org.Objects) == 0, nil)
 	if err != nil {
 		_ = store.Close()
 		return nil, storage.OrgState{}, err
@@ -782,7 +795,15 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 			} else {
 				root = storedBinding.ProjectRoot
 				projectOrg, binding, hasBinding, err = projectOrgAndDBBinding(root)
-				if err != nil || !hasBinding {
+				if err != nil {
+					_ = store.Close()
+					var rejected *apextest.PersonRecordTypeReferenceError
+					if errors.As(err, &rejected) {
+						return nil, storage.OrgState{}, err
+					}
+					return nil, storage.OrgState{}, fmt.Errorf("cannot load bound project to refresh Flow metadata: %w", err)
+				}
+				if !hasBinding {
 					_ = store.Close()
 					return nil, storage.OrgState{}, fmt.Errorf("cannot load bound project to refresh Flow metadata")
 				}
@@ -794,6 +815,7 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 			}
 		}
 	}
+	var unprojectedProcessRules map[string][]storage.FlowRule
 	storedDomainURL := org.DomainURL
 	if len(org.Objects) == 0 {
 		org = projectOrg
@@ -830,16 +852,10 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 			_ = store.Close()
 			return nil, storage.OrgState{}, err
 		}
-		changed := refreshDBProjectFlows(&org, projectOrg, root)
-		if org.Metadata.ProjectFlowRootID == "" && projectOrg.Metadata.ProjectFlowRootID != "" {
-			org.Metadata.ProjectFlowRootID = projectOrg.Metadata.ProjectFlowRootID
-			changed = true
-		}
-		if changed {
-			if err := store.Save(org); err != nil {
-				_ = store.Close()
-				return nil, storage.OrgState{}, err
-			}
+		org, unprojectedProcessRules, err = refreshBoundDBFlows(store, path, root, binding, org, projectOrg)
+		if err != nil {
+			_ = store.Close()
+			return nil, storage.OrgState{}, err
 		}
 	}
 	// Seed old saved orgs only when they have no explicit canonical origin.
@@ -915,7 +931,7 @@ func openDBStoreWithLoad(w io.Writer, path, root string, load func(*storage.SQLi
 			return nil, storage.OrgState{}, err
 		}
 		if openedProject != nil {
-			*openedProject = openedDBProject{project: currentProject, org: projectOrg}
+			*openedProject = openedDBProject{project: currentProject, org: projectOrg, unprojectedProcessRules: unprojectedProcessRules}
 		}
 	}
 	return store, org, nil
@@ -1004,25 +1020,98 @@ func legacyOrgHasFileBackedFlow(org storage.OrgState, projectOnly bool) bool {
 	return hasFile(org.Metadata.Flows) || hasFile(org.Metadata.FlowDeclarations)
 }
 
-// Project Flow metadata can change independently of the database schema.
-// Reconcile source-owned rules while preserving runtime-only rules and data.
-func refreshDBProjectFlows(org *storage.OrgState, projectOrg storage.OrgState, _ string) bool {
-	changed := false
-	reconcile := func(existing, source []storage.FlowRule) []storage.FlowRule {
-		out := reconcileDBFlowRules(existing, source)
-		if !reflect.DeepEqual(existing, out) {
-			changed = true
-		}
-		return out
+func refreshBoundDBFlows(store *storage.SQLiteStore, path, root string, binding storage.ProjectBinding, org, projectOrg storage.OrgState) (storage.OrgState, map[string][]storage.FlowRule, error) {
+	projected, changed, unprojected := refreshDBProjectFlows(org, projectOrg)
+	if !changed {
+		return org, nil, nil
 	}
+	if unprojected == nil {
+		return projected, nil, store.Save(projected)
+	}
+	refreshed, err := store.RefreshProjectBinding(binding, func(current storage.OrgState, saved storage.ProjectBinding, bound bool) (storage.OrgState, bool, error) {
+		schemaChanged, featuresChanged := dbProjectBindingChanges(saved, binding, current, projectOrg)
+		if !bound || !sameCleanPath(saved.ProjectRoot, binding.ProjectRoot) || schemaChanged || featuresChanged {
+			return current, false, dbProjectMismatchError(path, root, saved)
+		}
+		if current.Metadata.ProjectFlowOwnershipVersion == 0 || !boundProjectIdentityMatches(binding.ProjectRoot, current) {
+			return current, false, flowProjectIdentityError(path)
+		}
+		updated, changed, _ := refreshDBProjectFlows(current, projectOrg)
+		return updated, changed, nil
+	})
+	var sqliteErr *sqlite.Error
+	if errors.As(err, &sqliteErr) && sqliteErr.Code()&0xff == sqlite3.SQLITE_READONLY {
+		return projected, unprojected, nil
+	}
+	return refreshed, nil, err
+}
+
+// Reconcile the shared catalog and retain the persisted rules when only
+// Process Builder registration changed. A read-only open uses those rules
+// when checking whether the runtime transaction needs to write.
+func refreshDBProjectFlows(org, projectOrg storage.OrgState) (storage.OrgState, bool, map[string][]storage.FlowRule) {
+	changed := false
+	registrationOnly := true
+	var unprojected map[string][]storage.FlowRule
 	for name, current := range org.Objects {
 		source := projectOrg.Objects[name]
-		current.Definition.FlowRules = reconcile(current.Definition.FlowRules, source.Definition.FlowRules)
+		old := current.Definition.FlowRules
+		rules := reconcileDBFlowRules(old, source.Definition.FlowRules)
+		if reflect.DeepEqual(old, rules) {
+			continue
+		}
+		sameSaved := slices.EqualFunc(old, rules, sameSavedFlowRule)
+		if sameSaved && slices.ContainsFunc(rules, func(rule storage.FlowRule) bool {
+			return rule.ProcessRegistrationOrder != 0
+		}) {
+			continue
+		}
+		if !changed {
+			org.Objects = maps.Clone(org.Objects)
+			changed = true
+		}
+		if !sameSaved {
+			if slices.EqualFunc(old, rules, func(saved, loaded storage.FlowRule) bool {
+				loaded.ProcessRegistrationOrder = saved.ProcessRegistrationOrder
+				return sameSavedFlowRule(saved, loaded)
+			}) {
+				if unprojected == nil {
+					unprojected = make(map[string][]storage.FlowRule)
+				}
+				unprojected[name] = old
+			} else {
+				registrationOnly = false
+			}
+		}
+		current.Definition.FlowRules = rules
 		org.Objects[name] = current
 	}
-	org.Metadata.Flows = reconcile(org.Metadata.Flows, projectOrg.Metadata.Flows)
-	org.Metadata.FlowDeclarations = reconcile(org.Metadata.FlowDeclarations, projectOrg.Metadata.FlowDeclarations)
-	return changed
+	flows := reconcileDBFlowRules(org.Metadata.Flows, projectOrg.Metadata.Flows)
+	declarations := reconcileDBFlowRules(org.Metadata.FlowDeclarations, projectOrg.Metadata.FlowDeclarations)
+	if !reflect.DeepEqual(org.Metadata.Flows, flows) || !reflect.DeepEqual(org.Metadata.FlowDeclarations, declarations) {
+		registrationOnly = registrationOnly && slices.EqualFunc(org.Metadata.Flows, flows, sameSavedFlowRule) &&
+			slices.EqualFunc(org.Metadata.FlowDeclarations, declarations, sameSavedFlowRule)
+		org.Metadata.Flows, org.Metadata.FlowDeclarations = flows, declarations
+		changed = true
+	}
+	if org.Metadata.ProjectFlowRootID == "" && projectOrg.Metadata.ProjectFlowRootID != "" {
+		org.Metadata.ProjectFlowRootID = projectOrg.Metadata.ProjectFlowRootID
+		changed, registrationOnly = true, false
+	}
+	if !registrationOnly {
+		unprojected = nil
+	}
+	return org, changed, unprojected
+}
+
+// A loaded definition can omit empty fields the project compiler populated.
+func sameSavedFlowRule(left, right storage.FlowRule) bool {
+	if reflect.DeepEqual(left, right) {
+		return true
+	}
+	saved, savedErr := json.Marshal(left)
+	loaded, loadedErr := json.Marshal(right)
+	return savedErr == nil && loadedErr == nil && bytes.Equal(saved, loaded)
 }
 
 func reconcileDBFlowRules(existing, source []storage.FlowRule) []storage.FlowRule {
@@ -1105,10 +1194,10 @@ func projectFlowSourceOwner(root string) (func(storage.FlowRule) bool, error) {
 }
 
 func projectOrgAndDBBinding(root string) (storage.OrgState, storage.ProjectBinding, bool, error) {
-	return loadDBProject(root, false)
+	return loadDBProject(root, false, nil)
 }
 
-func loadDBProject(root string, initialize bool) (storage.OrgState, storage.ProjectBinding, bool, error) {
+func loadDBProject(root string, initialize bool, loadedProject *project.Project) (storage.OrgState, storage.ProjectBinding, bool, error) {
 	if _, err := project.OrgDomainURL(root); err != nil {
 		return storage.OrgState{}, storage.ProjectBinding{}, false, err
 	}
@@ -1129,6 +1218,9 @@ func loadDBProject(root string, initialize bool) (storage.OrgState, storage.Proj
 	org, err := buildExecOrgState(root, p, index, nil, false, true)
 	if err != nil {
 		return storage.OrgState{}, storage.ProjectBinding{}, false, err
+	}
+	if loadedProject != nil {
+		*loadedProject = p
 	}
 	// New standalone databases can discover loose metadata in the current
 	// directory. Persist its binding when the saved Flows depend on those
@@ -1163,16 +1255,17 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 	if stored.ProjectRoot != "" && !sameCleanPath(stored.ProjectRoot, expected.ProjectRoot) {
 		return org, dbProjectMismatchError(dbPath, root, stored)
 	}
-	schemaChanged, featuresChanged := dbProjectBindingChanges(stored, expected, org)
+	schemaChanged, featuresChanged := dbProjectBindingChanges(stored, expected, org, projectOrg)
 	if !ok || schemaChanged || featuresChanged || !projectSiteChanges(org, projectOrg).empty() ||
-		len(dbProjectApplicationDeclarationChanges(org, projectOrg)) != 0 {
+		len(dbProjectApplicationDeclarationChanges(org, projectOrg)) != 0 ||
+		len(dbProjectDeploymentOrdinalChanges(org, projectOrg)) != 0 {
 		return store.RefreshProjectBinding(expected, func(current storage.OrgState, saved storage.ProjectBinding, bound bool) (storage.OrgState, bool, error) {
 			var schemaChanged, featuresChanged bool
 			if bound {
 				if saved.ProjectRoot == "" || !sameCleanPath(saved.ProjectRoot, expected.ProjectRoot) {
 					return current, false, dbProjectMismatchError(dbPath, root, saved)
 				}
-				schemaChanged, featuresChanged = dbProjectBindingChanges(saved, expected, current)
+				schemaChanged, featuresChanged = dbProjectBindingChanges(saved, expected, current, projectOrg)
 			} else {
 				if current.Metadata.ProjectFlowOwnershipVersion == 0 || !boundProjectIdentityMatches(expected.ProjectRoot, current) {
 					return current, false, flowProjectIdentityError(dbPath)
@@ -1201,13 +1294,25 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 				object.Definition = definition
 				current.Objects[name] = object
 			}
-			if len(declarations) != 0 {
+			ordinals := dbProjectDeploymentOrdinalChanges(current, projectOrg)
+			for name, ordinal := range ordinals {
+				object := current.Objects[name]
+				object.Definition.DeploymentOrdinal = ordinal
+				current.Objects[name] = object
+			}
+			if len(declarations) != 0 || len(ordinals) != 0 {
 				current.ClearRuntimeSchemaStamp()
 			}
+			// The native collision rows cover deploying a second Site to an
+			// existing org, with no simultaneous setup or guest-link repair.
+			major, restVersion := strings.CutSuffix(storage.NormalizeRESTAPIVersion(current.APIVersion), ".0")
+			api, _ := strconv.Atoi(major)
+			deploying := bound && !schemaChanged && !featuresChanged && len(siteChanges.additions) == 1 &&
+				len(siteChanges.repairs) == 0 && len(siteChanges.activity) == 0 && restVersion && api >= 50 && api <= 68
 			for _, site := range siteChanges.additions {
 				syncActivity, repair := siteChanges.repairs[strings.ToLower(site.Fields["Name"].String)]
 				userID := storage.SeedProjectVisualforceSite(&current, site.Fields["Name"].String, site.Fields["MasterLabel"].String,
-					site.Fields["UrlPathPrefix"].String, site.Fields["IsActive"].Boolean, repair)
+					site.Fields["UrlPathPrefix"].String, site.Fields["IsActive"].Boolean, repair, deploying, &projectOrg, site.Fields["GuestUserId"].ID)
 				if syncActivity {
 					siteChanges.setActivity("User", userID, current.Objects["User"].Records[userID], site.Fields["IsActive"])
 				}
@@ -1229,7 +1334,7 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 			if len(siteChanges.additions) != 0 || len(siteChanges.guests) != 0 {
 				storage.RebuildIndexes(&current)
 			}
-			return current, schemaChanged || featuresChanged || !siteChanges.empty() || len(declarations) != 0, nil
+			return current, schemaChanged || featuresChanged || !siteChanges.empty() || len(declarations) != 0 || len(ordinals) != 0, nil
 		})
 	}
 	if stored.ProjectRoot != "" && stored.SchemaFingerprint == expected.SchemaFingerprint &&
@@ -1237,6 +1342,24 @@ func validateDBProjectBinding(store *storage.SQLiteStore, dbPath, root string, s
 		return org, store.BackfillProjectFeatures(expected)
 	}
 	return org, nil
+}
+
+// Deployment order is project metadata outside the structural schema fingerprint.
+func dbProjectDeploymentOrdinalChanges(org, projectOrg storage.OrgState) map[string]int {
+	var changes map[string]int
+	for name, source := range projectOrg.Objects {
+		ordinal := source.Definition.DeploymentOrdinal
+		if ordinal == 0 {
+			continue
+		}
+		if current, ok := org.Objects[name]; ok && current.Definition.DeploymentOrdinal != ordinal {
+			if changes == nil {
+				changes = make(map[string]int)
+			}
+			changes[name] = ordinal
+		}
+	}
+	return changes
 }
 
 // A catalog-equivalent declaration can change availability without changing
@@ -1363,9 +1486,25 @@ func projectSiteChanges(org, projectOrg storage.OrgState) projectSiteRefresh {
 	return refresh
 }
 
-func dbProjectBindingChanges(stored, expected storage.ProjectBinding, org storage.OrgState) (schemaChanged, featuresChanged bool) {
-	return stored.SchemaFingerprint != "" && stored.SchemaFingerprint != expected.SchemaFingerprint,
-		dbProjectFeaturesChanged(stored, expected, org)
+func dbProjectBindingChanges(stored, expected storage.ProjectBinding, org, projectOrg storage.OrgState) (schemaChanged, featuresChanged bool) {
+	structuralChange := stored.SchemaFingerprint != "" && stored.SchemaFingerprint != expected.SchemaFingerprint
+	return structuralChange || dbProjectCustomFieldMetadataChanged(org, projectOrg), dbProjectFeaturesChanged(stored, expected, org)
+}
+
+// The persisted fingerprint identifies structural schemas across releases.
+// Compare the project metadata on saved custom fields directly.
+func dbProjectCustomFieldMetadataChanged(org, projectOrg storage.OrgState) bool {
+	for name, projectObject := range projectOrg.Objects {
+		savedFields := org.Objects[name].Definition.Fields
+		for fieldName, field := range projectObject.Definition.Fields {
+			if saved, ok := savedFields[fieldName]; ok &&
+				(saved.Label != field.Label || saved.ChildRelationshipName != field.ChildRelationshipName) &&
+				strings.HasSuffix(strings.ToLower(fieldName), "__c") {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func reconcileDBProjectBinding(dbPath, root string, stored, expected storage.ProjectBinding, org, projectOrg storage.OrgState, schemaChanged, featuresChanged bool) (storage.OrgState, error) {
@@ -1667,7 +1806,7 @@ func reconcileFlowOnlyStandardObjects(current, projectOrg storage.OrgState, root
 	if ok, err := addMissing(&right, current, false); err != nil || !ok {
 		return current, false, err
 	}
-	if !changed {
+	if !changed || dbProjectCustomFieldMetadataChanged(left, right) {
 		return current, false, nil
 	}
 	a, err := storage.SchemaFingerprint(left)
@@ -1776,7 +1915,7 @@ func refreshDBProjectBinding(dbPath, root string, current, projectOrg storage.Or
 		refreshed = current
 		mergeDBCustomAppSeeds(&refreshed, added)
 	}
-	storage.RemoveRetiredOverlayFeatures(&refreshed, previousFeatures)
+	storage.RefreshSavedOrgFeatures(&refreshed, previousFeatures)
 	storage.RebuildIndexes(&refreshed)
 	return refreshed, nil
 }
@@ -2127,18 +2266,22 @@ func orgStateFromIndex(root string, p project.Project, index typesys.Index) (sto
 // their definitions do not depend on which fixture created them. A first pass
 // finds that set; the second pass seeds it before anything else runs.
 func orgStateFromIndexWithSpread(root string, p project.Project, index typesys.Index, standardSpread bool) (storage.OrgState, error) {
-	if !standardSpread {
-		return buildExecOrgState(root, p, index, nil, false, false)
+	var catalogSeed []string
+	if standardSpread {
+		lean, err := buildExecOrgState(root, p, index, nil, true, true)
+		if err != nil {
+			return storage.OrgState{}, err
+		}
+		catalogSeed = storage.StandardSpreadObjectsOf(lean)
 	}
-	lean, err := buildExecOrgState(root, p, index, nil, true, true)
+	org, err := buildExecOrgState(root, p, index, catalogSeed, standardSpread, standardSpread)
 	if err != nil {
 		return storage.OrgState{}, err
 	}
-	org, err := buildExecOrgState(root, p, index, storage.StandardSpreadObjectsOf(lean), true, true)
-	if err != nil {
-		return storage.OrgState{}, err
+	if standardSpread {
+		org.EnableLazyStandardSpread()
 	}
-	org.EnableLazyStandardSpread()
+	apextest.ApplyProjectNotificationTypeRecords(&org, p.Root, p.ReadFile)
 	return org, nil
 }
 
@@ -2159,7 +2302,9 @@ func buildExecOrgState(root string, p project.Project, index typesys.Index, cata
 	registry := sobject.BuildDescribeRegistry(gladeschema.Schema{Objects: append([]gladeschema.Object(nil), index.Objects...)})
 	for _, describe := range registry.Objects {
 		definition := sobject.ToObjectDefinition(describe)
-		if scratchRecordTypeVisibility {
+		// Developer scratch Account visibility also applies to the lean
+		// in-memory org used by the server and DAP.
+		if scratchRecordTypeVisibility || definition.APIName == "Account" {
 			apextest.ApplyScratchRecordTypeVisibility(&p, features, &definition)
 		}
 		object := storage.ProjectObjectState(definition)
@@ -2177,13 +2322,16 @@ func buildExecOrgState(root string, p project.Project, index typesys.Index, cata
 	if err := resource.ApplyProjectEventSubscribers(&org, index, p.ReadFile); err != nil {
 		return storage.OrgState{}, err
 	}
-	if err := storage.ApplyCustomMetadataRecords(&org, index.CustomMetadataRecords); err != nil {
+	if err := storage.ApplyCustomMetadataRecords(&org, index.CustomMetadataRecords, index.DeclaredPackageNamespaces()...); err != nil {
 		return storage.OrgState{}, err
 	}
 	if _, err := resource.ApplyProjectTolerant(&org, p); err != nil {
 		return storage.OrgState{}, err
 	}
 	if automationIndex, err := automation.LoadProject(p); err == nil {
+		if err := automationIndex.FlowMetadataVersionError(); err != nil {
+			return storage.OrgState{}, err
+		}
 		for _, rule := range automationIndex.DuplicateRules {
 			if _, ok := storage.ResolveKnownStandardObjectName(rule.Object); ok {
 				storage.EnsureStandardObject(&org, rule.Object)
@@ -2213,7 +2361,7 @@ func buildExecOrgState(root string, p project.Project, index typesys.Index, cata
 	if err := resource.ApplyProjectOwnerSharingRules(&org, p); err != nil {
 		return storage.OrgState{}, err
 	}
-	if err := apextest.ApplyProjectProfileMetadata(&org, p); err != nil {
+	if err := apextest.ApplyProjectProfileMetadata(&org, p, index.Objects); err != nil {
 		return storage.OrgState{}, err
 	}
 	apextest.ApplyProjectPermissionSets(&org, p)

@@ -185,3 +185,1584 @@ source_api	case	compiled	execution_success	diagnostic
 67.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
 67.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
 67.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+50.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+50.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+50.0	lexical/name/named	true	not_run	-
+50.0	lexical/name/isTest	true	not_run	-
+50.0	lexical/ordinal/named	true	not_run	-
+50.0	lexical/ordinal/isTest	true	not_run	-
+50.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+50.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+50.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+50.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+50.0	lexical/equals/named	true	not_run	-
+50.0	lexical/equals/isTest	true	not_run	-
+50.0	lexical/hashCode/named	true	not_run	-
+50.0	lexical/hashCode/isTest	true	not_run	-
+50.0	lexical/toString/named	true	not_run	-
+50.0	lexical/toString/isTest	true	not_run	-
+50.0	lexical/values_on_type/named	true	not_run	-
+50.0	lexical/values_on_type/isTest	true	not_run	-
+50.0	lexical/valueOf_on_type/named	true	not_run	-
+50.0	lexical/valueOf_on_type/isTest	true	not_run	-
+50.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+50.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+50.0	qualified/name/named	true	not_run	-
+50.0	qualified/name/isTest	true	not_run	-
+50.0	qualified/ordinal/named	true	not_run	-
+50.0	qualified/ordinal/isTest	true	not_run	-
+50.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+50.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+50.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+50.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+50.0	qualified/equals/named	true	not_run	-
+50.0	qualified/equals/isTest	true	not_run	-
+50.0	qualified/hashCode/named	true	not_run	-
+50.0	qualified/hashCode/isTest	true	not_run	-
+50.0	qualified/toString/named	true	not_run	-
+50.0	qualified/toString/isTest	true	not_run	-
+50.0	qualified/values_on_type/named	true	not_run	-
+50.0	qualified/values_on_type/isTest	true	not_run	-
+50.0	qualified/valueOf_on_type/named	true	not_run	-
+50.0	qualified/valueOf_on_type/isTest	true	not_run	-
+50.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+50.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+50.0	top_level/name/named	true	not_run	-
+50.0	top_level/name/isTest	true	not_run	-
+50.0	top_level/ordinal/named	true	not_run	-
+50.0	top_level/ordinal/isTest	true	not_run	-
+50.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+50.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+50.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+50.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+50.0	top_level/equals/named	true	not_run	-
+50.0	top_level/equals/isTest	true	not_run	-
+50.0	top_level/hashCode/named	true	not_run	-
+50.0	top_level/hashCode/isTest	true	not_run	-
+50.0	top_level/toString/named	true	not_run	-
+50.0	top_level/toString/isTest	true	not_run	-
+50.0	top_level/values_on_type/named	true	not_run	-
+50.0	top_level/values_on_type/isTest	true	not_run	-
+50.0	top_level/valueOf_on_type/named	true	not_run	-
+50.0	top_level/valueOf_on_type/isTest	true	not_run	-
+50.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+50.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+50.0	system_namespace/name/named	true	not_run	-
+50.0	system_namespace/name/isTest	true	not_run	-
+50.0	system_namespace/ordinal/named	true	not_run	-
+50.0	system_namespace/ordinal/isTest	true	not_run	-
+50.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+50.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+50.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+50.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+50.0	system_namespace/equals/named	true	not_run	-
+50.0	system_namespace/equals/isTest	true	not_run	-
+50.0	system_namespace/hashCode/named	true	not_run	-
+50.0	system_namespace/hashCode/isTest	true	not_run	-
+50.0	system_namespace/toString/named	true	not_run	-
+50.0	system_namespace/toString/isTest	true	not_run	-
+50.0	system_namespace/values_on_type/named	true	not_run	-
+50.0	system_namespace/values_on_type/isTest	true	not_run	-
+50.0	system_namespace/valueOf_on_type/named	true	not_run	-
+50.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+50.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+50.0	qualified/valid_methods/anonymous	true	true	-
+50.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+50.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+50.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+50.0	top_level/valid_methods/anonymous	true	true	-
+50.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+50.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+50.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+50.0	system_namespace/valid_methods/anonymous	true	true	-
+50.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+50.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+50.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+51.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+51.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+51.0	lexical/name/named	true	not_run	-
+51.0	lexical/name/isTest	true	not_run	-
+51.0	lexical/ordinal/named	true	not_run	-
+51.0	lexical/ordinal/isTest	true	not_run	-
+51.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+51.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+51.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+51.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+51.0	lexical/equals/named	true	not_run	-
+51.0	lexical/equals/isTest	true	not_run	-
+51.0	lexical/hashCode/named	true	not_run	-
+51.0	lexical/hashCode/isTest	true	not_run	-
+51.0	lexical/toString/named	true	not_run	-
+51.0	lexical/toString/isTest	true	not_run	-
+51.0	lexical/values_on_type/named	true	not_run	-
+51.0	lexical/values_on_type/isTest	true	not_run	-
+51.0	lexical/valueOf_on_type/named	true	not_run	-
+51.0	lexical/valueOf_on_type/isTest	true	not_run	-
+51.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+51.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+51.0	qualified/name/named	true	not_run	-
+51.0	qualified/name/isTest	true	not_run	-
+51.0	qualified/ordinal/named	true	not_run	-
+51.0	qualified/ordinal/isTest	true	not_run	-
+51.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+51.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+51.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+51.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+51.0	qualified/equals/named	true	not_run	-
+51.0	qualified/equals/isTest	true	not_run	-
+51.0	qualified/hashCode/named	true	not_run	-
+51.0	qualified/hashCode/isTest	true	not_run	-
+51.0	qualified/toString/named	true	not_run	-
+51.0	qualified/toString/isTest	true	not_run	-
+51.0	qualified/values_on_type/named	true	not_run	-
+51.0	qualified/values_on_type/isTest	true	not_run	-
+51.0	qualified/valueOf_on_type/named	true	not_run	-
+51.0	qualified/valueOf_on_type/isTest	true	not_run	-
+51.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+51.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+51.0	top_level/name/named	true	not_run	-
+51.0	top_level/name/isTest	true	not_run	-
+51.0	top_level/ordinal/named	true	not_run	-
+51.0	top_level/ordinal/isTest	true	not_run	-
+51.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+51.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+51.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+51.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+51.0	top_level/equals/named	true	not_run	-
+51.0	top_level/equals/isTest	true	not_run	-
+51.0	top_level/hashCode/named	true	not_run	-
+51.0	top_level/hashCode/isTest	true	not_run	-
+51.0	top_level/toString/named	true	not_run	-
+51.0	top_level/toString/isTest	true	not_run	-
+51.0	top_level/values_on_type/named	true	not_run	-
+51.0	top_level/values_on_type/isTest	true	not_run	-
+51.0	top_level/valueOf_on_type/named	true	not_run	-
+51.0	top_level/valueOf_on_type/isTest	true	not_run	-
+51.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+51.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+51.0	system_namespace/name/named	true	not_run	-
+51.0	system_namespace/name/isTest	true	not_run	-
+51.0	system_namespace/ordinal/named	true	not_run	-
+51.0	system_namespace/ordinal/isTest	true	not_run	-
+51.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+51.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+51.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+51.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+51.0	system_namespace/equals/named	true	not_run	-
+51.0	system_namespace/equals/isTest	true	not_run	-
+51.0	system_namespace/hashCode/named	true	not_run	-
+51.0	system_namespace/hashCode/isTest	true	not_run	-
+51.0	system_namespace/toString/named	true	not_run	-
+51.0	system_namespace/toString/isTest	true	not_run	-
+51.0	system_namespace/values_on_type/named	true	not_run	-
+51.0	system_namespace/values_on_type/isTest	true	not_run	-
+51.0	system_namespace/valueOf_on_type/named	true	not_run	-
+51.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+51.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+51.0	qualified/valid_methods/anonymous	true	true	-
+51.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+51.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+51.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+51.0	top_level/valid_methods/anonymous	true	true	-
+51.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+51.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+51.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+51.0	system_namespace/valid_methods/anonymous	true	true	-
+51.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+51.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+51.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+52.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+52.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+52.0	lexical/name/named	true	not_run	-
+52.0	lexical/name/isTest	true	not_run	-
+52.0	lexical/ordinal/named	true	not_run	-
+52.0	lexical/ordinal/isTest	true	not_run	-
+52.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+52.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+52.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+52.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+52.0	lexical/equals/named	true	not_run	-
+52.0	lexical/equals/isTest	true	not_run	-
+52.0	lexical/hashCode/named	true	not_run	-
+52.0	lexical/hashCode/isTest	true	not_run	-
+52.0	lexical/toString/named	true	not_run	-
+52.0	lexical/toString/isTest	true	not_run	-
+52.0	lexical/values_on_type/named	true	not_run	-
+52.0	lexical/values_on_type/isTest	true	not_run	-
+52.0	lexical/valueOf_on_type/named	true	not_run	-
+52.0	lexical/valueOf_on_type/isTest	true	not_run	-
+52.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+52.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+52.0	qualified/name/named	true	not_run	-
+52.0	qualified/name/isTest	true	not_run	-
+52.0	qualified/ordinal/named	true	not_run	-
+52.0	qualified/ordinal/isTest	true	not_run	-
+52.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+52.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+52.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+52.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+52.0	qualified/equals/named	true	not_run	-
+52.0	qualified/equals/isTest	true	not_run	-
+52.0	qualified/hashCode/named	true	not_run	-
+52.0	qualified/hashCode/isTest	true	not_run	-
+52.0	qualified/toString/named	true	not_run	-
+52.0	qualified/toString/isTest	true	not_run	-
+52.0	qualified/values_on_type/named	true	not_run	-
+52.0	qualified/values_on_type/isTest	true	not_run	-
+52.0	qualified/valueOf_on_type/named	true	not_run	-
+52.0	qualified/valueOf_on_type/isTest	true	not_run	-
+52.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+52.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+52.0	top_level/name/named	true	not_run	-
+52.0	top_level/name/isTest	true	not_run	-
+52.0	top_level/ordinal/named	true	not_run	-
+52.0	top_level/ordinal/isTest	true	not_run	-
+52.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+52.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+52.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+52.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+52.0	top_level/equals/named	true	not_run	-
+52.0	top_level/equals/isTest	true	not_run	-
+52.0	top_level/hashCode/named	true	not_run	-
+52.0	top_level/hashCode/isTest	true	not_run	-
+52.0	top_level/toString/named	true	not_run	-
+52.0	top_level/toString/isTest	true	not_run	-
+52.0	top_level/values_on_type/named	true	not_run	-
+52.0	top_level/values_on_type/isTest	true	not_run	-
+52.0	top_level/valueOf_on_type/named	true	not_run	-
+52.0	top_level/valueOf_on_type/isTest	true	not_run	-
+52.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+52.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+52.0	system_namespace/name/named	true	not_run	-
+52.0	system_namespace/name/isTest	true	not_run	-
+52.0	system_namespace/ordinal/named	true	not_run	-
+52.0	system_namespace/ordinal/isTest	true	not_run	-
+52.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+52.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+52.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+52.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+52.0	system_namespace/equals/named	true	not_run	-
+52.0	system_namespace/equals/isTest	true	not_run	-
+52.0	system_namespace/hashCode/named	true	not_run	-
+52.0	system_namespace/hashCode/isTest	true	not_run	-
+52.0	system_namespace/toString/named	true	not_run	-
+52.0	system_namespace/toString/isTest	true	not_run	-
+52.0	system_namespace/values_on_type/named	true	not_run	-
+52.0	system_namespace/values_on_type/isTest	true	not_run	-
+52.0	system_namespace/valueOf_on_type/named	true	not_run	-
+52.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+52.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+52.0	qualified/valid_methods/anonymous	true	true	-
+52.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+52.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+52.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+52.0	top_level/valid_methods/anonymous	true	true	-
+52.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+52.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+52.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+52.0	system_namespace/valid_methods/anonymous	true	true	-
+52.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+52.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+52.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+53.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+53.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+53.0	lexical/name/named	true	not_run	-
+53.0	lexical/name/isTest	true	not_run	-
+53.0	lexical/ordinal/named	true	not_run	-
+53.0	lexical/ordinal/isTest	true	not_run	-
+53.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+53.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+53.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+53.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+53.0	lexical/equals/named	true	not_run	-
+53.0	lexical/equals/isTest	true	not_run	-
+53.0	lexical/hashCode/named	true	not_run	-
+53.0	lexical/hashCode/isTest	true	not_run	-
+53.0	lexical/toString/named	true	not_run	-
+53.0	lexical/toString/isTest	true	not_run	-
+53.0	lexical/values_on_type/named	true	not_run	-
+53.0	lexical/values_on_type/isTest	true	not_run	-
+53.0	lexical/valueOf_on_type/named	true	not_run	-
+53.0	lexical/valueOf_on_type/isTest	true	not_run	-
+53.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+53.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+53.0	qualified/name/named	true	not_run	-
+53.0	qualified/name/isTest	true	not_run	-
+53.0	qualified/ordinal/named	true	not_run	-
+53.0	qualified/ordinal/isTest	true	not_run	-
+53.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+53.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+53.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+53.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+53.0	qualified/equals/named	true	not_run	-
+53.0	qualified/equals/isTest	true	not_run	-
+53.0	qualified/hashCode/named	true	not_run	-
+53.0	qualified/hashCode/isTest	true	not_run	-
+53.0	qualified/toString/named	true	not_run	-
+53.0	qualified/toString/isTest	true	not_run	-
+53.0	qualified/values_on_type/named	true	not_run	-
+53.0	qualified/values_on_type/isTest	true	not_run	-
+53.0	qualified/valueOf_on_type/named	true	not_run	-
+53.0	qualified/valueOf_on_type/isTest	true	not_run	-
+53.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+53.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+53.0	top_level/name/named	true	not_run	-
+53.0	top_level/name/isTest	true	not_run	-
+53.0	top_level/ordinal/named	true	not_run	-
+53.0	top_level/ordinal/isTest	true	not_run	-
+53.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+53.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+53.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+53.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+53.0	top_level/equals/named	true	not_run	-
+53.0	top_level/equals/isTest	true	not_run	-
+53.0	top_level/hashCode/named	true	not_run	-
+53.0	top_level/hashCode/isTest	true	not_run	-
+53.0	top_level/toString/named	true	not_run	-
+53.0	top_level/toString/isTest	true	not_run	-
+53.0	top_level/values_on_type/named	true	not_run	-
+53.0	top_level/values_on_type/isTest	true	not_run	-
+53.0	top_level/valueOf_on_type/named	true	not_run	-
+53.0	top_level/valueOf_on_type/isTest	true	not_run	-
+53.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+53.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+53.0	system_namespace/name/named	true	not_run	-
+53.0	system_namespace/name/isTest	true	not_run	-
+53.0	system_namespace/ordinal/named	true	not_run	-
+53.0	system_namespace/ordinal/isTest	true	not_run	-
+53.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+53.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+53.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+53.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+53.0	system_namespace/equals/named	true	not_run	-
+53.0	system_namespace/equals/isTest	true	not_run	-
+53.0	system_namespace/hashCode/named	true	not_run	-
+53.0	system_namespace/hashCode/isTest	true	not_run	-
+53.0	system_namespace/toString/named	true	not_run	-
+53.0	system_namespace/toString/isTest	true	not_run	-
+53.0	system_namespace/values_on_type/named	true	not_run	-
+53.0	system_namespace/values_on_type/isTest	true	not_run	-
+53.0	system_namespace/valueOf_on_type/named	true	not_run	-
+53.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+53.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+53.0	qualified/valid_methods/anonymous	true	true	-
+53.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+53.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+53.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+53.0	top_level/valid_methods/anonymous	true	true	-
+53.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+53.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+53.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+53.0	system_namespace/valid_methods/anonymous	true	true	-
+53.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+53.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+53.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+54.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+54.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+54.0	lexical/name/named	true	not_run	-
+54.0	lexical/name/isTest	true	not_run	-
+54.0	lexical/ordinal/named	true	not_run	-
+54.0	lexical/ordinal/isTest	true	not_run	-
+54.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+54.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+54.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+54.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+54.0	lexical/equals/named	true	not_run	-
+54.0	lexical/equals/isTest	true	not_run	-
+54.0	lexical/hashCode/named	true	not_run	-
+54.0	lexical/hashCode/isTest	true	not_run	-
+54.0	lexical/toString/named	true	not_run	-
+54.0	lexical/toString/isTest	true	not_run	-
+54.0	lexical/values_on_type/named	true	not_run	-
+54.0	lexical/values_on_type/isTest	true	not_run	-
+54.0	lexical/valueOf_on_type/named	true	not_run	-
+54.0	lexical/valueOf_on_type/isTest	true	not_run	-
+54.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+54.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+54.0	qualified/name/named	true	not_run	-
+54.0	qualified/name/isTest	true	not_run	-
+54.0	qualified/ordinal/named	true	not_run	-
+54.0	qualified/ordinal/isTest	true	not_run	-
+54.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+54.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+54.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+54.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+54.0	qualified/equals/named	true	not_run	-
+54.0	qualified/equals/isTest	true	not_run	-
+54.0	qualified/hashCode/named	true	not_run	-
+54.0	qualified/hashCode/isTest	true	not_run	-
+54.0	qualified/toString/named	true	not_run	-
+54.0	qualified/toString/isTest	true	not_run	-
+54.0	qualified/values_on_type/named	true	not_run	-
+54.0	qualified/values_on_type/isTest	true	not_run	-
+54.0	qualified/valueOf_on_type/named	true	not_run	-
+54.0	qualified/valueOf_on_type/isTest	true	not_run	-
+54.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+54.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+54.0	top_level/name/named	true	not_run	-
+54.0	top_level/name/isTest	true	not_run	-
+54.0	top_level/ordinal/named	true	not_run	-
+54.0	top_level/ordinal/isTest	true	not_run	-
+54.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+54.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+54.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+54.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+54.0	top_level/equals/named	true	not_run	-
+54.0	top_level/equals/isTest	true	not_run	-
+54.0	top_level/hashCode/named	true	not_run	-
+54.0	top_level/hashCode/isTest	true	not_run	-
+54.0	top_level/toString/named	true	not_run	-
+54.0	top_level/toString/isTest	true	not_run	-
+54.0	top_level/values_on_type/named	true	not_run	-
+54.0	top_level/values_on_type/isTest	true	not_run	-
+54.0	top_level/valueOf_on_type/named	true	not_run	-
+54.0	top_level/valueOf_on_type/isTest	true	not_run	-
+54.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+54.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+54.0	system_namespace/name/named	true	not_run	-
+54.0	system_namespace/name/isTest	true	not_run	-
+54.0	system_namespace/ordinal/named	true	not_run	-
+54.0	system_namespace/ordinal/isTest	true	not_run	-
+54.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+54.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+54.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+54.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+54.0	system_namespace/equals/named	true	not_run	-
+54.0	system_namespace/equals/isTest	true	not_run	-
+54.0	system_namespace/hashCode/named	true	not_run	-
+54.0	system_namespace/hashCode/isTest	true	not_run	-
+54.0	system_namespace/toString/named	true	not_run	-
+54.0	system_namespace/toString/isTest	true	not_run	-
+54.0	system_namespace/values_on_type/named	true	not_run	-
+54.0	system_namespace/values_on_type/isTest	true	not_run	-
+54.0	system_namespace/valueOf_on_type/named	true	not_run	-
+54.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+54.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+54.0	qualified/valid_methods/anonymous	true	true	-
+54.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+54.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+54.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+54.0	top_level/valid_methods/anonymous	true	true	-
+54.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+54.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+54.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+54.0	system_namespace/valid_methods/anonymous	true	true	-
+54.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+54.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+54.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+55.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+55.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+55.0	lexical/name/named	true	not_run	-
+55.0	lexical/name/isTest	true	not_run	-
+55.0	lexical/ordinal/named	true	not_run	-
+55.0	lexical/ordinal/isTest	true	not_run	-
+55.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+55.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+55.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+55.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+55.0	lexical/equals/named	true	not_run	-
+55.0	lexical/equals/isTest	true	not_run	-
+55.0	lexical/hashCode/named	true	not_run	-
+55.0	lexical/hashCode/isTest	true	not_run	-
+55.0	lexical/toString/named	true	not_run	-
+55.0	lexical/toString/isTest	true	not_run	-
+55.0	lexical/values_on_type/named	true	not_run	-
+55.0	lexical/values_on_type/isTest	true	not_run	-
+55.0	lexical/valueOf_on_type/named	true	not_run	-
+55.0	lexical/valueOf_on_type/isTest	true	not_run	-
+55.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+55.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+55.0	qualified/name/named	true	not_run	-
+55.0	qualified/name/isTest	true	not_run	-
+55.0	qualified/ordinal/named	true	not_run	-
+55.0	qualified/ordinal/isTest	true	not_run	-
+55.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+55.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+55.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+55.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+55.0	qualified/equals/named	true	not_run	-
+55.0	qualified/equals/isTest	true	not_run	-
+55.0	qualified/hashCode/named	true	not_run	-
+55.0	qualified/hashCode/isTest	true	not_run	-
+55.0	qualified/toString/named	true	not_run	-
+55.0	qualified/toString/isTest	true	not_run	-
+55.0	qualified/values_on_type/named	true	not_run	-
+55.0	qualified/values_on_type/isTest	true	not_run	-
+55.0	qualified/valueOf_on_type/named	true	not_run	-
+55.0	qualified/valueOf_on_type/isTest	true	not_run	-
+55.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+55.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+55.0	top_level/name/named	true	not_run	-
+55.0	top_level/name/isTest	true	not_run	-
+55.0	top_level/ordinal/named	true	not_run	-
+55.0	top_level/ordinal/isTest	true	not_run	-
+55.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+55.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+55.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+55.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+55.0	top_level/equals/named	true	not_run	-
+55.0	top_level/equals/isTest	true	not_run	-
+55.0	top_level/hashCode/named	true	not_run	-
+55.0	top_level/hashCode/isTest	true	not_run	-
+55.0	top_level/toString/named	true	not_run	-
+55.0	top_level/toString/isTest	true	not_run	-
+55.0	top_level/values_on_type/named	true	not_run	-
+55.0	top_level/values_on_type/isTest	true	not_run	-
+55.0	top_level/valueOf_on_type/named	true	not_run	-
+55.0	top_level/valueOf_on_type/isTest	true	not_run	-
+55.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+55.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+55.0	system_namespace/name/named	true	not_run	-
+55.0	system_namespace/name/isTest	true	not_run	-
+55.0	system_namespace/ordinal/named	true	not_run	-
+55.0	system_namespace/ordinal/isTest	true	not_run	-
+55.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+55.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+55.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+55.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+55.0	system_namespace/equals/named	true	not_run	-
+55.0	system_namespace/equals/isTest	true	not_run	-
+55.0	system_namespace/hashCode/named	true	not_run	-
+55.0	system_namespace/hashCode/isTest	true	not_run	-
+55.0	system_namespace/toString/named	true	not_run	-
+55.0	system_namespace/toString/isTest	true	not_run	-
+55.0	system_namespace/values_on_type/named	true	not_run	-
+55.0	system_namespace/values_on_type/isTest	true	not_run	-
+55.0	system_namespace/valueOf_on_type/named	true	not_run	-
+55.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+55.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+55.0	qualified/valid_methods/anonymous	true	true	-
+55.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+55.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+55.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+55.0	top_level/valid_methods/anonymous	true	true	-
+55.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+55.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+55.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+55.0	system_namespace/valid_methods/anonymous	true	true	-
+55.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+55.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+55.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+56.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+56.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+56.0	lexical/name/named	true	not_run	-
+56.0	lexical/name/isTest	true	not_run	-
+56.0	lexical/ordinal/named	true	not_run	-
+56.0	lexical/ordinal/isTest	true	not_run	-
+56.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+56.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+56.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+56.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+56.0	lexical/equals/named	true	not_run	-
+56.0	lexical/equals/isTest	true	not_run	-
+56.0	lexical/hashCode/named	true	not_run	-
+56.0	lexical/hashCode/isTest	true	not_run	-
+56.0	lexical/toString/named	true	not_run	-
+56.0	lexical/toString/isTest	true	not_run	-
+56.0	lexical/values_on_type/named	true	not_run	-
+56.0	lexical/values_on_type/isTest	true	not_run	-
+56.0	lexical/valueOf_on_type/named	true	not_run	-
+56.0	lexical/valueOf_on_type/isTest	true	not_run	-
+56.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+56.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+56.0	qualified/name/named	true	not_run	-
+56.0	qualified/name/isTest	true	not_run	-
+56.0	qualified/ordinal/named	true	not_run	-
+56.0	qualified/ordinal/isTest	true	not_run	-
+56.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+56.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+56.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+56.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+56.0	qualified/equals/named	true	not_run	-
+56.0	qualified/equals/isTest	true	not_run	-
+56.0	qualified/hashCode/named	true	not_run	-
+56.0	qualified/hashCode/isTest	true	not_run	-
+56.0	qualified/toString/named	true	not_run	-
+56.0	qualified/toString/isTest	true	not_run	-
+56.0	qualified/values_on_type/named	true	not_run	-
+56.0	qualified/values_on_type/isTest	true	not_run	-
+56.0	qualified/valueOf_on_type/named	true	not_run	-
+56.0	qualified/valueOf_on_type/isTest	true	not_run	-
+56.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+56.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+56.0	top_level/name/named	true	not_run	-
+56.0	top_level/name/isTest	true	not_run	-
+56.0	top_level/ordinal/named	true	not_run	-
+56.0	top_level/ordinal/isTest	true	not_run	-
+56.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+56.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+56.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+56.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+56.0	top_level/equals/named	true	not_run	-
+56.0	top_level/equals/isTest	true	not_run	-
+56.0	top_level/hashCode/named	true	not_run	-
+56.0	top_level/hashCode/isTest	true	not_run	-
+56.0	top_level/toString/named	true	not_run	-
+56.0	top_level/toString/isTest	true	not_run	-
+56.0	top_level/values_on_type/named	true	not_run	-
+56.0	top_level/values_on_type/isTest	true	not_run	-
+56.0	top_level/valueOf_on_type/named	true	not_run	-
+56.0	top_level/valueOf_on_type/isTest	true	not_run	-
+56.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+56.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+56.0	system_namespace/name/named	true	not_run	-
+56.0	system_namespace/name/isTest	true	not_run	-
+56.0	system_namespace/ordinal/named	true	not_run	-
+56.0	system_namespace/ordinal/isTest	true	not_run	-
+56.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+56.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+56.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+56.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+56.0	system_namespace/equals/named	true	not_run	-
+56.0	system_namespace/equals/isTest	true	not_run	-
+56.0	system_namespace/hashCode/named	true	not_run	-
+56.0	system_namespace/hashCode/isTest	true	not_run	-
+56.0	system_namespace/toString/named	true	not_run	-
+56.0	system_namespace/toString/isTest	true	not_run	-
+56.0	system_namespace/values_on_type/named	true	not_run	-
+56.0	system_namespace/values_on_type/isTest	true	not_run	-
+56.0	system_namespace/valueOf_on_type/named	true	not_run	-
+56.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+56.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+56.0	qualified/valid_methods/anonymous	true	true	-
+56.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+56.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+56.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+56.0	top_level/valid_methods/anonymous	true	true	-
+56.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+56.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+56.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+56.0	system_namespace/valid_methods/anonymous	true	true	-
+56.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+56.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+56.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+57.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+57.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+57.0	lexical/name/named	true	not_run	-
+57.0	lexical/name/isTest	true	not_run	-
+57.0	lexical/ordinal/named	true	not_run	-
+57.0	lexical/ordinal/isTest	true	not_run	-
+57.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+57.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+57.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+57.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+57.0	lexical/equals/named	true	not_run	-
+57.0	lexical/equals/isTest	true	not_run	-
+57.0	lexical/hashCode/named	true	not_run	-
+57.0	lexical/hashCode/isTest	true	not_run	-
+57.0	lexical/toString/named	true	not_run	-
+57.0	lexical/toString/isTest	true	not_run	-
+57.0	lexical/values_on_type/named	true	not_run	-
+57.0	lexical/values_on_type/isTest	true	not_run	-
+57.0	lexical/valueOf_on_type/named	true	not_run	-
+57.0	lexical/valueOf_on_type/isTest	true	not_run	-
+57.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+57.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+57.0	qualified/name/named	true	not_run	-
+57.0	qualified/name/isTest	true	not_run	-
+57.0	qualified/ordinal/named	true	not_run	-
+57.0	qualified/ordinal/isTest	true	not_run	-
+57.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+57.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+57.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+57.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+57.0	qualified/equals/named	true	not_run	-
+57.0	qualified/equals/isTest	true	not_run	-
+57.0	qualified/hashCode/named	true	not_run	-
+57.0	qualified/hashCode/isTest	true	not_run	-
+57.0	qualified/toString/named	true	not_run	-
+57.0	qualified/toString/isTest	true	not_run	-
+57.0	qualified/values_on_type/named	true	not_run	-
+57.0	qualified/values_on_type/isTest	true	not_run	-
+57.0	qualified/valueOf_on_type/named	true	not_run	-
+57.0	qualified/valueOf_on_type/isTest	true	not_run	-
+57.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+57.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+57.0	top_level/name/named	true	not_run	-
+57.0	top_level/name/isTest	true	not_run	-
+57.0	top_level/ordinal/named	true	not_run	-
+57.0	top_level/ordinal/isTest	true	not_run	-
+57.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+57.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+57.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+57.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+57.0	top_level/equals/named	true	not_run	-
+57.0	top_level/equals/isTest	true	not_run	-
+57.0	top_level/hashCode/named	true	not_run	-
+57.0	top_level/hashCode/isTest	true	not_run	-
+57.0	top_level/toString/named	true	not_run	-
+57.0	top_level/toString/isTest	true	not_run	-
+57.0	top_level/values_on_type/named	true	not_run	-
+57.0	top_level/values_on_type/isTest	true	not_run	-
+57.0	top_level/valueOf_on_type/named	true	not_run	-
+57.0	top_level/valueOf_on_type/isTest	true	not_run	-
+57.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+57.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+57.0	system_namespace/name/named	true	not_run	-
+57.0	system_namespace/name/isTest	true	not_run	-
+57.0	system_namespace/ordinal/named	true	not_run	-
+57.0	system_namespace/ordinal/isTest	true	not_run	-
+57.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+57.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+57.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+57.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+57.0	system_namespace/equals/named	true	not_run	-
+57.0	system_namespace/equals/isTest	true	not_run	-
+57.0	system_namespace/hashCode/named	true	not_run	-
+57.0	system_namespace/hashCode/isTest	true	not_run	-
+57.0	system_namespace/toString/named	true	not_run	-
+57.0	system_namespace/toString/isTest	true	not_run	-
+57.0	system_namespace/values_on_type/named	true	not_run	-
+57.0	system_namespace/values_on_type/isTest	true	not_run	-
+57.0	system_namespace/valueOf_on_type/named	true	not_run	-
+57.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+57.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+57.0	qualified/valid_methods/anonymous	true	true	-
+57.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+57.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+57.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+57.0	top_level/valid_methods/anonymous	true	true	-
+57.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+57.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+57.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+57.0	system_namespace/valid_methods/anonymous	true	true	-
+57.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+57.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+57.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+58.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+58.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+58.0	lexical/name/named	true	not_run	-
+58.0	lexical/name/isTest	true	not_run	-
+58.0	lexical/ordinal/named	true	not_run	-
+58.0	lexical/ordinal/isTest	true	not_run	-
+58.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+58.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+58.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+58.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+58.0	lexical/equals/named	true	not_run	-
+58.0	lexical/equals/isTest	true	not_run	-
+58.0	lexical/hashCode/named	true	not_run	-
+58.0	lexical/hashCode/isTest	true	not_run	-
+58.0	lexical/toString/named	true	not_run	-
+58.0	lexical/toString/isTest	true	not_run	-
+58.0	lexical/values_on_type/named	true	not_run	-
+58.0	lexical/values_on_type/isTest	true	not_run	-
+58.0	lexical/valueOf_on_type/named	true	not_run	-
+58.0	lexical/valueOf_on_type/isTest	true	not_run	-
+58.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+58.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+58.0	qualified/name/named	true	not_run	-
+58.0	qualified/name/isTest	true	not_run	-
+58.0	qualified/ordinal/named	true	not_run	-
+58.0	qualified/ordinal/isTest	true	not_run	-
+58.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+58.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+58.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+58.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+58.0	qualified/equals/named	true	not_run	-
+58.0	qualified/equals/isTest	true	not_run	-
+58.0	qualified/hashCode/named	true	not_run	-
+58.0	qualified/hashCode/isTest	true	not_run	-
+58.0	qualified/toString/named	true	not_run	-
+58.0	qualified/toString/isTest	true	not_run	-
+58.0	qualified/values_on_type/named	true	not_run	-
+58.0	qualified/values_on_type/isTest	true	not_run	-
+58.0	qualified/valueOf_on_type/named	true	not_run	-
+58.0	qualified/valueOf_on_type/isTest	true	not_run	-
+58.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+58.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+58.0	top_level/name/named	true	not_run	-
+58.0	top_level/name/isTest	true	not_run	-
+58.0	top_level/ordinal/named	true	not_run	-
+58.0	top_level/ordinal/isTest	true	not_run	-
+58.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+58.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+58.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+58.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+58.0	top_level/equals/named	true	not_run	-
+58.0	top_level/equals/isTest	true	not_run	-
+58.0	top_level/hashCode/named	true	not_run	-
+58.0	top_level/hashCode/isTest	true	not_run	-
+58.0	top_level/toString/named	true	not_run	-
+58.0	top_level/toString/isTest	true	not_run	-
+58.0	top_level/values_on_type/named	true	not_run	-
+58.0	top_level/values_on_type/isTest	true	not_run	-
+58.0	top_level/valueOf_on_type/named	true	not_run	-
+58.0	top_level/valueOf_on_type/isTest	true	not_run	-
+58.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+58.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+58.0	system_namespace/name/named	true	not_run	-
+58.0	system_namespace/name/isTest	true	not_run	-
+58.0	system_namespace/ordinal/named	true	not_run	-
+58.0	system_namespace/ordinal/isTest	true	not_run	-
+58.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+58.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+58.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+58.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+58.0	system_namespace/equals/named	true	not_run	-
+58.0	system_namespace/equals/isTest	true	not_run	-
+58.0	system_namespace/hashCode/named	true	not_run	-
+58.0	system_namespace/hashCode/isTest	true	not_run	-
+58.0	system_namespace/toString/named	true	not_run	-
+58.0	system_namespace/toString/isTest	true	not_run	-
+58.0	system_namespace/values_on_type/named	true	not_run	-
+58.0	system_namespace/values_on_type/isTest	true	not_run	-
+58.0	system_namespace/valueOf_on_type/named	true	not_run	-
+58.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+58.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+58.0	qualified/valid_methods/anonymous	true	true	-
+58.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+58.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+58.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+58.0	top_level/valid_methods/anonymous	true	true	-
+58.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+58.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+58.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+58.0	system_namespace/valid_methods/anonymous	true	true	-
+58.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+58.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+58.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+59.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+59.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+59.0	lexical/name/named	true	not_run	-
+59.0	lexical/name/isTest	true	not_run	-
+59.0	lexical/ordinal/named	true	not_run	-
+59.0	lexical/ordinal/isTest	true	not_run	-
+59.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+59.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+59.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+59.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+59.0	lexical/equals/named	true	not_run	-
+59.0	lexical/equals/isTest	true	not_run	-
+59.0	lexical/hashCode/named	true	not_run	-
+59.0	lexical/hashCode/isTest	true	not_run	-
+59.0	lexical/toString/named	true	not_run	-
+59.0	lexical/toString/isTest	true	not_run	-
+59.0	lexical/values_on_type/named	true	not_run	-
+59.0	lexical/values_on_type/isTest	true	not_run	-
+59.0	lexical/valueOf_on_type/named	true	not_run	-
+59.0	lexical/valueOf_on_type/isTest	true	not_run	-
+59.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+59.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+59.0	qualified/name/named	true	not_run	-
+59.0	qualified/name/isTest	true	not_run	-
+59.0	qualified/ordinal/named	true	not_run	-
+59.0	qualified/ordinal/isTest	true	not_run	-
+59.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+59.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+59.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+59.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+59.0	qualified/equals/named	true	not_run	-
+59.0	qualified/equals/isTest	true	not_run	-
+59.0	qualified/hashCode/named	true	not_run	-
+59.0	qualified/hashCode/isTest	true	not_run	-
+59.0	qualified/toString/named	true	not_run	-
+59.0	qualified/toString/isTest	true	not_run	-
+59.0	qualified/values_on_type/named	true	not_run	-
+59.0	qualified/values_on_type/isTest	true	not_run	-
+59.0	qualified/valueOf_on_type/named	true	not_run	-
+59.0	qualified/valueOf_on_type/isTest	true	not_run	-
+59.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+59.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+59.0	top_level/name/named	true	not_run	-
+59.0	top_level/name/isTest	true	not_run	-
+59.0	top_level/ordinal/named	true	not_run	-
+59.0	top_level/ordinal/isTest	true	not_run	-
+59.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+59.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+59.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+59.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+59.0	top_level/equals/named	true	not_run	-
+59.0	top_level/equals/isTest	true	not_run	-
+59.0	top_level/hashCode/named	true	not_run	-
+59.0	top_level/hashCode/isTest	true	not_run	-
+59.0	top_level/toString/named	true	not_run	-
+59.0	top_level/toString/isTest	true	not_run	-
+59.0	top_level/values_on_type/named	true	not_run	-
+59.0	top_level/values_on_type/isTest	true	not_run	-
+59.0	top_level/valueOf_on_type/named	true	not_run	-
+59.0	top_level/valueOf_on_type/isTest	true	not_run	-
+59.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+59.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+59.0	system_namespace/name/named	true	not_run	-
+59.0	system_namespace/name/isTest	true	not_run	-
+59.0	system_namespace/ordinal/named	true	not_run	-
+59.0	system_namespace/ordinal/isTest	true	not_run	-
+59.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+59.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+59.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+59.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+59.0	system_namespace/equals/named	true	not_run	-
+59.0	system_namespace/equals/isTest	true	not_run	-
+59.0	system_namespace/hashCode/named	true	not_run	-
+59.0	system_namespace/hashCode/isTest	true	not_run	-
+59.0	system_namespace/toString/named	true	not_run	-
+59.0	system_namespace/toString/isTest	true	not_run	-
+59.0	system_namespace/values_on_type/named	true	not_run	-
+59.0	system_namespace/values_on_type/isTest	true	not_run	-
+59.0	system_namespace/valueOf_on_type/named	true	not_run	-
+59.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+59.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+59.0	qualified/valid_methods/anonymous	true	true	-
+59.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+59.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+59.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+59.0	top_level/valid_methods/anonymous	true	true	-
+59.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+59.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+59.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+59.0	system_namespace/valid_methods/anonymous	true	true	-
+59.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+59.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+59.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+60.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+60.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+60.0	lexical/name/named	true	not_run	-
+60.0	lexical/name/isTest	true	not_run	-
+60.0	lexical/ordinal/named	true	not_run	-
+60.0	lexical/ordinal/isTest	true	not_run	-
+60.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+60.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+60.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+60.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+60.0	lexical/equals/named	true	not_run	-
+60.0	lexical/equals/isTest	true	not_run	-
+60.0	lexical/hashCode/named	true	not_run	-
+60.0	lexical/hashCode/isTest	true	not_run	-
+60.0	lexical/toString/named	true	not_run	-
+60.0	lexical/toString/isTest	true	not_run	-
+60.0	lexical/values_on_type/named	true	not_run	-
+60.0	lexical/values_on_type/isTest	true	not_run	-
+60.0	lexical/valueOf_on_type/named	true	not_run	-
+60.0	lexical/valueOf_on_type/isTest	true	not_run	-
+60.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+60.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+60.0	qualified/name/named	true	not_run	-
+60.0	qualified/name/isTest	true	not_run	-
+60.0	qualified/ordinal/named	true	not_run	-
+60.0	qualified/ordinal/isTest	true	not_run	-
+60.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+60.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+60.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+60.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+60.0	qualified/equals/named	true	not_run	-
+60.0	qualified/equals/isTest	true	not_run	-
+60.0	qualified/hashCode/named	true	not_run	-
+60.0	qualified/hashCode/isTest	true	not_run	-
+60.0	qualified/toString/named	true	not_run	-
+60.0	qualified/toString/isTest	true	not_run	-
+60.0	qualified/values_on_type/named	true	not_run	-
+60.0	qualified/values_on_type/isTest	true	not_run	-
+60.0	qualified/valueOf_on_type/named	true	not_run	-
+60.0	qualified/valueOf_on_type/isTest	true	not_run	-
+60.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+60.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+60.0	top_level/name/named	true	not_run	-
+60.0	top_level/name/isTest	true	not_run	-
+60.0	top_level/ordinal/named	true	not_run	-
+60.0	top_level/ordinal/isTest	true	not_run	-
+60.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+60.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+60.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+60.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+60.0	top_level/equals/named	true	not_run	-
+60.0	top_level/equals/isTest	true	not_run	-
+60.0	top_level/hashCode/named	true	not_run	-
+60.0	top_level/hashCode/isTest	true	not_run	-
+60.0	top_level/toString/named	true	not_run	-
+60.0	top_level/toString/isTest	true	not_run	-
+60.0	top_level/values_on_type/named	true	not_run	-
+60.0	top_level/values_on_type/isTest	true	not_run	-
+60.0	top_level/valueOf_on_type/named	true	not_run	-
+60.0	top_level/valueOf_on_type/isTest	true	not_run	-
+60.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+60.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+60.0	system_namespace/name/named	true	not_run	-
+60.0	system_namespace/name/isTest	true	not_run	-
+60.0	system_namespace/ordinal/named	true	not_run	-
+60.0	system_namespace/ordinal/isTest	true	not_run	-
+60.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+60.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+60.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+60.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+60.0	system_namespace/equals/named	true	not_run	-
+60.0	system_namespace/equals/isTest	true	not_run	-
+60.0	system_namespace/hashCode/named	true	not_run	-
+60.0	system_namespace/hashCode/isTest	true	not_run	-
+60.0	system_namespace/toString/named	true	not_run	-
+60.0	system_namespace/toString/isTest	true	not_run	-
+60.0	system_namespace/values_on_type/named	true	not_run	-
+60.0	system_namespace/values_on_type/isTest	true	not_run	-
+60.0	system_namespace/valueOf_on_type/named	true	not_run	-
+60.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+60.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+60.0	qualified/valid_methods/anonymous	true	true	-
+60.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+60.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+60.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+60.0	top_level/valid_methods/anonymous	true	true	-
+60.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+60.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+60.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+60.0	system_namespace/valid_methods/anonymous	true	true	-
+60.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+60.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+60.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+61.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+61.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+61.0	lexical/name/named	true	not_run	-
+61.0	lexical/name/isTest	true	not_run	-
+61.0	lexical/ordinal/named	true	not_run	-
+61.0	lexical/ordinal/isTest	true	not_run	-
+61.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+61.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+61.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+61.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+61.0	lexical/equals/named	true	not_run	-
+61.0	lexical/equals/isTest	true	not_run	-
+61.0	lexical/hashCode/named	true	not_run	-
+61.0	lexical/hashCode/isTest	true	not_run	-
+61.0	lexical/toString/named	true	not_run	-
+61.0	lexical/toString/isTest	true	not_run	-
+61.0	lexical/values_on_type/named	true	not_run	-
+61.0	lexical/values_on_type/isTest	true	not_run	-
+61.0	lexical/valueOf_on_type/named	true	not_run	-
+61.0	lexical/valueOf_on_type/isTest	true	not_run	-
+61.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+61.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+61.0	qualified/name/named	true	not_run	-
+61.0	qualified/name/isTest	true	not_run	-
+61.0	qualified/ordinal/named	true	not_run	-
+61.0	qualified/ordinal/isTest	true	not_run	-
+61.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+61.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+61.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+61.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+61.0	qualified/equals/named	true	not_run	-
+61.0	qualified/equals/isTest	true	not_run	-
+61.0	qualified/hashCode/named	true	not_run	-
+61.0	qualified/hashCode/isTest	true	not_run	-
+61.0	qualified/toString/named	true	not_run	-
+61.0	qualified/toString/isTest	true	not_run	-
+61.0	qualified/values_on_type/named	true	not_run	-
+61.0	qualified/values_on_type/isTest	true	not_run	-
+61.0	qualified/valueOf_on_type/named	true	not_run	-
+61.0	qualified/valueOf_on_type/isTest	true	not_run	-
+61.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+61.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+61.0	top_level/name/named	true	not_run	-
+61.0	top_level/name/isTest	true	not_run	-
+61.0	top_level/ordinal/named	true	not_run	-
+61.0	top_level/ordinal/isTest	true	not_run	-
+61.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+61.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+61.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+61.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+61.0	top_level/equals/named	true	not_run	-
+61.0	top_level/equals/isTest	true	not_run	-
+61.0	top_level/hashCode/named	true	not_run	-
+61.0	top_level/hashCode/isTest	true	not_run	-
+61.0	top_level/toString/named	true	not_run	-
+61.0	top_level/toString/isTest	true	not_run	-
+61.0	top_level/values_on_type/named	true	not_run	-
+61.0	top_level/values_on_type/isTest	true	not_run	-
+61.0	top_level/valueOf_on_type/named	true	not_run	-
+61.0	top_level/valueOf_on_type/isTest	true	not_run	-
+61.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+61.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+61.0	system_namespace/name/named	true	not_run	-
+61.0	system_namespace/name/isTest	true	not_run	-
+61.0	system_namespace/ordinal/named	true	not_run	-
+61.0	system_namespace/ordinal/isTest	true	not_run	-
+61.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+61.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+61.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+61.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+61.0	system_namespace/equals/named	true	not_run	-
+61.0	system_namespace/equals/isTest	true	not_run	-
+61.0	system_namespace/hashCode/named	true	not_run	-
+61.0	system_namespace/hashCode/isTest	true	not_run	-
+61.0	system_namespace/toString/named	true	not_run	-
+61.0	system_namespace/toString/isTest	true	not_run	-
+61.0	system_namespace/values_on_type/named	true	not_run	-
+61.0	system_namespace/values_on_type/isTest	true	not_run	-
+61.0	system_namespace/valueOf_on_type/named	true	not_run	-
+61.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+61.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+61.0	qualified/valid_methods/anonymous	true	true	-
+61.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+61.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+61.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+61.0	top_level/valid_methods/anonymous	true	true	-
+61.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+61.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+61.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+61.0	system_namespace/valid_methods/anonymous	true	true	-
+61.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+61.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+61.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+63.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+63.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+63.0	lexical/name/named	true	not_run	-
+63.0	lexical/name/isTest	true	not_run	-
+63.0	lexical/ordinal/named	true	not_run	-
+63.0	lexical/ordinal/isTest	true	not_run	-
+63.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+63.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+63.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+63.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+63.0	lexical/equals/named	true	not_run	-
+63.0	lexical/equals/isTest	true	not_run	-
+63.0	lexical/hashCode/named	true	not_run	-
+63.0	lexical/hashCode/isTest	true	not_run	-
+63.0	lexical/toString/named	true	not_run	-
+63.0	lexical/toString/isTest	true	not_run	-
+63.0	lexical/values_on_type/named	true	not_run	-
+63.0	lexical/values_on_type/isTest	true	not_run	-
+63.0	lexical/valueOf_on_type/named	true	not_run	-
+63.0	lexical/valueOf_on_type/isTest	true	not_run	-
+63.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+63.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+63.0	qualified/name/named	true	not_run	-
+63.0	qualified/name/isTest	true	not_run	-
+63.0	qualified/ordinal/named	true	not_run	-
+63.0	qualified/ordinal/isTest	true	not_run	-
+63.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+63.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+63.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+63.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+63.0	qualified/equals/named	true	not_run	-
+63.0	qualified/equals/isTest	true	not_run	-
+63.0	qualified/hashCode/named	true	not_run	-
+63.0	qualified/hashCode/isTest	true	not_run	-
+63.0	qualified/toString/named	true	not_run	-
+63.0	qualified/toString/isTest	true	not_run	-
+63.0	qualified/values_on_type/named	true	not_run	-
+63.0	qualified/values_on_type/isTest	true	not_run	-
+63.0	qualified/valueOf_on_type/named	true	not_run	-
+63.0	qualified/valueOf_on_type/isTest	true	not_run	-
+63.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+63.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+63.0	top_level/name/named	true	not_run	-
+63.0	top_level/name/isTest	true	not_run	-
+63.0	top_level/ordinal/named	true	not_run	-
+63.0	top_level/ordinal/isTest	true	not_run	-
+63.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+63.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+63.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+63.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+63.0	top_level/equals/named	true	not_run	-
+63.0	top_level/equals/isTest	true	not_run	-
+63.0	top_level/hashCode/named	true	not_run	-
+63.0	top_level/hashCode/isTest	true	not_run	-
+63.0	top_level/toString/named	true	not_run	-
+63.0	top_level/toString/isTest	true	not_run	-
+63.0	top_level/values_on_type/named	true	not_run	-
+63.0	top_level/values_on_type/isTest	true	not_run	-
+63.0	top_level/valueOf_on_type/named	true	not_run	-
+63.0	top_level/valueOf_on_type/isTest	true	not_run	-
+63.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+63.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+63.0	system_namespace/name/named	true	not_run	-
+63.0	system_namespace/name/isTest	true	not_run	-
+63.0	system_namespace/ordinal/named	true	not_run	-
+63.0	system_namespace/ordinal/isTest	true	not_run	-
+63.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+63.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+63.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+63.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+63.0	system_namespace/equals/named	true	not_run	-
+63.0	system_namespace/equals/isTest	true	not_run	-
+63.0	system_namespace/hashCode/named	true	not_run	-
+63.0	system_namespace/hashCode/isTest	true	not_run	-
+63.0	system_namespace/toString/named	true	not_run	-
+63.0	system_namespace/toString/isTest	true	not_run	-
+63.0	system_namespace/values_on_type/named	true	not_run	-
+63.0	system_namespace/values_on_type/isTest	true	not_run	-
+63.0	system_namespace/valueOf_on_type/named	true	not_run	-
+63.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+63.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+63.0	qualified/valid_methods/anonymous	true	true	-
+63.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+63.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+63.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+63.0	top_level/valid_methods/anonymous	true	true	-
+63.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+63.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+63.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+63.0	system_namespace/valid_methods/anonymous	true	true	-
+63.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+63.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+63.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+64.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+64.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+64.0	lexical/name/named	true	not_run	-
+64.0	lexical/name/isTest	true	not_run	-
+64.0	lexical/ordinal/named	true	not_run	-
+64.0	lexical/ordinal/isTest	true	not_run	-
+64.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+64.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+64.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+64.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+64.0	lexical/equals/named	true	not_run	-
+64.0	lexical/equals/isTest	true	not_run	-
+64.0	lexical/hashCode/named	true	not_run	-
+64.0	lexical/hashCode/isTest	true	not_run	-
+64.0	lexical/toString/named	true	not_run	-
+64.0	lexical/toString/isTest	true	not_run	-
+64.0	lexical/values_on_type/named	true	not_run	-
+64.0	lexical/values_on_type/isTest	true	not_run	-
+64.0	lexical/valueOf_on_type/named	true	not_run	-
+64.0	lexical/valueOf_on_type/isTest	true	not_run	-
+64.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+64.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+64.0	qualified/name/named	true	not_run	-
+64.0	qualified/name/isTest	true	not_run	-
+64.0	qualified/ordinal/named	true	not_run	-
+64.0	qualified/ordinal/isTest	true	not_run	-
+64.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+64.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+64.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+64.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+64.0	qualified/equals/named	true	not_run	-
+64.0	qualified/equals/isTest	true	not_run	-
+64.0	qualified/hashCode/named	true	not_run	-
+64.0	qualified/hashCode/isTest	true	not_run	-
+64.0	qualified/toString/named	true	not_run	-
+64.0	qualified/toString/isTest	true	not_run	-
+64.0	qualified/values_on_type/named	true	not_run	-
+64.0	qualified/values_on_type/isTest	true	not_run	-
+64.0	qualified/valueOf_on_type/named	true	not_run	-
+64.0	qualified/valueOf_on_type/isTest	true	not_run	-
+64.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+64.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+64.0	top_level/name/named	true	not_run	-
+64.0	top_level/name/isTest	true	not_run	-
+64.0	top_level/ordinal/named	true	not_run	-
+64.0	top_level/ordinal/isTest	true	not_run	-
+64.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+64.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+64.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+64.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+64.0	top_level/equals/named	true	not_run	-
+64.0	top_level/equals/isTest	true	not_run	-
+64.0	top_level/hashCode/named	true	not_run	-
+64.0	top_level/hashCode/isTest	true	not_run	-
+64.0	top_level/toString/named	true	not_run	-
+64.0	top_level/toString/isTest	true	not_run	-
+64.0	top_level/values_on_type/named	true	not_run	-
+64.0	top_level/values_on_type/isTest	true	not_run	-
+64.0	top_level/valueOf_on_type/named	true	not_run	-
+64.0	top_level/valueOf_on_type/isTest	true	not_run	-
+64.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+64.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+64.0	system_namespace/name/named	true	not_run	-
+64.0	system_namespace/name/isTest	true	not_run	-
+64.0	system_namespace/ordinal/named	true	not_run	-
+64.0	system_namespace/ordinal/isTest	true	not_run	-
+64.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+64.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+64.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+64.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+64.0	system_namespace/equals/named	true	not_run	-
+64.0	system_namespace/equals/isTest	true	not_run	-
+64.0	system_namespace/hashCode/named	true	not_run	-
+64.0	system_namespace/hashCode/isTest	true	not_run	-
+64.0	system_namespace/toString/named	true	not_run	-
+64.0	system_namespace/toString/isTest	true	not_run	-
+64.0	system_namespace/values_on_type/named	true	not_run	-
+64.0	system_namespace/values_on_type/isTest	true	not_run	-
+64.0	system_namespace/valueOf_on_type/named	true	not_run	-
+64.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+64.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+64.0	qualified/valid_methods/anonymous	true	true	-
+64.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+64.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+64.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+64.0	top_level/valid_methods/anonymous	true	true	-
+64.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+64.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+64.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+64.0	system_namespace/valid_methods/anonymous	true	true	-
+64.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+64.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+64.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+65.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+65.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+65.0	lexical/name/named	true	not_run	-
+65.0	lexical/name/isTest	true	not_run	-
+65.0	lexical/ordinal/named	true	not_run	-
+65.0	lexical/ordinal/isTest	true	not_run	-
+65.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+65.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+65.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+65.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+65.0	lexical/equals/named	true	not_run	-
+65.0	lexical/equals/isTest	true	not_run	-
+65.0	lexical/hashCode/named	true	not_run	-
+65.0	lexical/hashCode/isTest	true	not_run	-
+65.0	lexical/toString/named	true	not_run	-
+65.0	lexical/toString/isTest	true	not_run	-
+65.0	lexical/values_on_type/named	true	not_run	-
+65.0	lexical/values_on_type/isTest	true	not_run	-
+65.0	lexical/valueOf_on_type/named	true	not_run	-
+65.0	lexical/valueOf_on_type/isTest	true	not_run	-
+65.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+65.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+65.0	qualified/name/named	true	not_run	-
+65.0	qualified/name/isTest	true	not_run	-
+65.0	qualified/ordinal/named	true	not_run	-
+65.0	qualified/ordinal/isTest	true	not_run	-
+65.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+65.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+65.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+65.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+65.0	qualified/equals/named	true	not_run	-
+65.0	qualified/equals/isTest	true	not_run	-
+65.0	qualified/hashCode/named	true	not_run	-
+65.0	qualified/hashCode/isTest	true	not_run	-
+65.0	qualified/toString/named	true	not_run	-
+65.0	qualified/toString/isTest	true	not_run	-
+65.0	qualified/values_on_type/named	true	not_run	-
+65.0	qualified/values_on_type/isTest	true	not_run	-
+65.0	qualified/valueOf_on_type/named	true	not_run	-
+65.0	qualified/valueOf_on_type/isTest	true	not_run	-
+65.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+65.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+65.0	top_level/name/named	true	not_run	-
+65.0	top_level/name/isTest	true	not_run	-
+65.0	top_level/ordinal/named	true	not_run	-
+65.0	top_level/ordinal/isTest	true	not_run	-
+65.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+65.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+65.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+65.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+65.0	top_level/equals/named	true	not_run	-
+65.0	top_level/equals/isTest	true	not_run	-
+65.0	top_level/hashCode/named	true	not_run	-
+65.0	top_level/hashCode/isTest	true	not_run	-
+65.0	top_level/toString/named	true	not_run	-
+65.0	top_level/toString/isTest	true	not_run	-
+65.0	top_level/values_on_type/named	true	not_run	-
+65.0	top_level/values_on_type/isTest	true	not_run	-
+65.0	top_level/valueOf_on_type/named	true	not_run	-
+65.0	top_level/valueOf_on_type/isTest	true	not_run	-
+65.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+65.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+65.0	system_namespace/name/named	true	not_run	-
+65.0	system_namespace/name/isTest	true	not_run	-
+65.0	system_namespace/ordinal/named	true	not_run	-
+65.0	system_namespace/ordinal/isTest	true	not_run	-
+65.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+65.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+65.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+65.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+65.0	system_namespace/equals/named	true	not_run	-
+65.0	system_namespace/equals/isTest	true	not_run	-
+65.0	system_namespace/hashCode/named	true	not_run	-
+65.0	system_namespace/hashCode/isTest	true	not_run	-
+65.0	system_namespace/toString/named	true	not_run	-
+65.0	system_namespace/toString/isTest	true	not_run	-
+65.0	system_namespace/values_on_type/named	true	not_run	-
+65.0	system_namespace/values_on_type/isTest	true	not_run	-
+65.0	system_namespace/valueOf_on_type/named	true	not_run	-
+65.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+65.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+65.0	qualified/valid_methods/anonymous	true	true	-
+65.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+65.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+65.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+65.0	top_level/valid_methods/anonymous	true	true	-
+65.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+65.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+65.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+65.0	system_namespace/valid_methods/anonymous	true	true	-
+65.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+65.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+65.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+66.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+66.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+66.0	lexical/name/named	true	not_run	-
+66.0	lexical/name/isTest	true	not_run	-
+66.0	lexical/ordinal/named	true	not_run	-
+66.0	lexical/ordinal/isTest	true	not_run	-
+66.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+66.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+66.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+66.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+66.0	lexical/equals/named	true	not_run	-
+66.0	lexical/equals/isTest	true	not_run	-
+66.0	lexical/hashCode/named	true	not_run	-
+66.0	lexical/hashCode/isTest	true	not_run	-
+66.0	lexical/toString/named	true	not_run	-
+66.0	lexical/toString/isTest	true	not_run	-
+66.0	lexical/values_on_type/named	true	not_run	-
+66.0	lexical/values_on_type/isTest	true	not_run	-
+66.0	lexical/valueOf_on_type/named	true	not_run	-
+66.0	lexical/valueOf_on_type/isTest	true	not_run	-
+66.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+66.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+66.0	qualified/name/named	true	not_run	-
+66.0	qualified/name/isTest	true	not_run	-
+66.0	qualified/ordinal/named	true	not_run	-
+66.0	qualified/ordinal/isTest	true	not_run	-
+66.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+66.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+66.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+66.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+66.0	qualified/equals/named	true	not_run	-
+66.0	qualified/equals/isTest	true	not_run	-
+66.0	qualified/hashCode/named	true	not_run	-
+66.0	qualified/hashCode/isTest	true	not_run	-
+66.0	qualified/toString/named	true	not_run	-
+66.0	qualified/toString/isTest	true	not_run	-
+66.0	qualified/values_on_type/named	true	not_run	-
+66.0	qualified/values_on_type/isTest	true	not_run	-
+66.0	qualified/valueOf_on_type/named	true	not_run	-
+66.0	qualified/valueOf_on_type/isTest	true	not_run	-
+66.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+66.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+66.0	top_level/name/named	true	not_run	-
+66.0	top_level/name/isTest	true	not_run	-
+66.0	top_level/ordinal/named	true	not_run	-
+66.0	top_level/ordinal/isTest	true	not_run	-
+66.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+66.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+66.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+66.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+66.0	top_level/equals/named	true	not_run	-
+66.0	top_level/equals/isTest	true	not_run	-
+66.0	top_level/hashCode/named	true	not_run	-
+66.0	top_level/hashCode/isTest	true	not_run	-
+66.0	top_level/toString/named	true	not_run	-
+66.0	top_level/toString/isTest	true	not_run	-
+66.0	top_level/values_on_type/named	true	not_run	-
+66.0	top_level/values_on_type/isTest	true	not_run	-
+66.0	top_level/valueOf_on_type/named	true	not_run	-
+66.0	top_level/valueOf_on_type/isTest	true	not_run	-
+66.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+66.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+66.0	system_namespace/name/named	true	not_run	-
+66.0	system_namespace/name/isTest	true	not_run	-
+66.0	system_namespace/ordinal/named	true	not_run	-
+66.0	system_namespace/ordinal/isTest	true	not_run	-
+66.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+66.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+66.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+66.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+66.0	system_namespace/equals/named	true	not_run	-
+66.0	system_namespace/equals/isTest	true	not_run	-
+66.0	system_namespace/hashCode/named	true	not_run	-
+66.0	system_namespace/hashCode/isTest	true	not_run	-
+66.0	system_namespace/toString/named	true	not_run	-
+66.0	system_namespace/toString/isTest	true	not_run	-
+66.0	system_namespace/values_on_type/named	true	not_run	-
+66.0	system_namespace/values_on_type/isTest	true	not_run	-
+66.0	system_namespace/valueOf_on_type/named	true	not_run	-
+66.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+66.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+66.0	qualified/valid_methods/anonymous	true	true	-
+66.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+66.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+66.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+66.0	top_level/valid_methods/anonymous	true	true	-
+66.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+66.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+66.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+66.0	system_namespace/valid_methods/anonymous	true	true	-
+66.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+66.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+66.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+68.0	lexical/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod1.Level
+68.0	lexical/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethod2.Level
+68.0	lexical/name/named	true	not_run	-
+68.0	lexical/name/isTest	true	not_run	-
+68.0	lexical/ordinal/named	true	not_run	-
+68.0	lexical/ordinal/isTest	true	not_run	-
+68.0	lexical/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod7.Level> EnumMethod7.Level.values()
+68.0	lexical/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethod8.Level> EnumMethod8.Level.values()
+68.0	lexical/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethod9.Level EnumMethod9.Level.valueOf(String)
+68.0	lexical/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethod10.Level EnumMethod10.Level.valueOf(String)
+68.0	lexical/equals/named	true	not_run	-
+68.0	lexical/equals/isTest	true	not_run	-
+68.0	lexical/hashCode/named	true	not_run	-
+68.0	lexical/hashCode/isTest	true	not_run	-
+68.0	lexical/toString/named	true	not_run	-
+68.0	lexical/toString/isTest	true	not_run	-
+68.0	lexical/values_on_type/named	true	not_run	-
+68.0	lexical/values_on_type/isTest	true	not_run	-
+68.0	lexical/valueOf_on_type/named	true	not_run	-
+68.0	lexical/valueOf_on_type/isTest	true	not_run	-
+68.0	qualified/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+68.0	qualified/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+68.0	qualified/name/named	true	not_run	-
+68.0	qualified/name/isTest	true	not_run	-
+68.0	qualified/ordinal/named	true	not_run	-
+68.0	qualified/ordinal/isTest	true	not_run	-
+68.0	qualified/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+68.0	qualified/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+68.0	qualified/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+68.0	qualified/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+68.0	qualified/equals/named	true	not_run	-
+68.0	qualified/equals/isTest	true	not_run	-
+68.0	qualified/hashCode/named	true	not_run	-
+68.0	qualified/hashCode/isTest	true	not_run	-
+68.0	qualified/toString/named	true	not_run	-
+68.0	qualified/toString/isTest	true	not_run	-
+68.0	qualified/values_on_type/named	true	not_run	-
+68.0	qualified/values_on_type/isTest	true	not_run	-
+68.0	qualified/valueOf_on_type/named	true	not_run	-
+68.0	qualified/valueOf_on_type/isTest	true	not_run	-
+68.0	top_level/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+68.0	top_level/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+68.0	top_level/name/named	true	not_run	-
+68.0	top_level/name/isTest	true	not_run	-
+68.0	top_level/ordinal/named	true	not_run	-
+68.0	top_level/ordinal/isTest	true	not_run	-
+68.0	top_level/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+68.0	top_level/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+68.0	top_level/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+68.0	top_level/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+68.0	top_level/equals/named	true	not_run	-
+68.0	top_level/equals/isTest	true	not_run	-
+68.0	top_level/hashCode/named	true	not_run	-
+68.0	top_level/hashCode/isTest	true	not_run	-
+68.0	top_level/toString/named	true	not_run	-
+68.0	top_level/toString/isTest	true	not_run	-
+68.0	top_level/values_on_type/named	true	not_run	-
+68.0	top_level/values_on_type/isTest	true	not_run	-
+68.0	top_level/valueOf_on_type/named	true	not_run	-
+68.0	top_level/valueOf_on_type/isTest	true	not_run	-
+68.0	system_namespace/unknown/named	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+68.0	system_namespace/unknown/isTest	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+68.0	system_namespace/name/named	true	not_run	-
+68.0	system_namespace/name/isTest	true	not_run	-
+68.0	system_namespace/ordinal/named	true	not_run	-
+68.0	system_namespace/ordinal/isTest	true	not_run	-
+68.0	system_namespace/values_on_value/named	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+68.0	system_namespace/values_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+68.0	system_namespace/valueOf_on_value/named	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+68.0	system_namespace/valueOf_on_value/isTest	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)
+68.0	system_namespace/equals/named	true	not_run	-
+68.0	system_namespace/equals/isTest	true	not_run	-
+68.0	system_namespace/hashCode/named	true	not_run	-
+68.0	system_namespace/hashCode/isTest	true	not_run	-
+68.0	system_namespace/toString/named	true	not_run	-
+68.0	system_namespace/toString/isTest	true	not_run	-
+68.0	system_namespace/values_on_type/named	true	not_run	-
+68.0	system_namespace/values_on_type/isTest	true	not_run	-
+68.0	system_namespace/valueOf_on_type/named	true	not_run	-
+68.0	system_namespace/valueOf_on_type/isTest	true	not_run	-
+68.0	lexical/local_enum_declaration/anonymous	false	not_run	Inner types are not allowed to have inner types
+68.0	qualified/valid_methods/anonymous	true	true	-
+68.0	qualified/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodOuter.Level
+68.0	qualified/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodOuter.Level> EnumMethodOuter.Level.values()
+68.0	qualified/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodOuter.Level EnumMethodOuter.Level.valueOf(String)
+68.0	top_level/valid_methods/anonymous	true	true	-
+68.0	top_level/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type EnumMethodLevel
+68.0	top_level/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<EnumMethodLevel> EnumMethodLevel.values()
+68.0	top_level/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: EnumMethodLevel EnumMethodLevel.valueOf(String)
+68.0	system_namespace/valid_methods/anonymous	true	true	-
+68.0	system_namespace/unknown/anonymous	false	not_run	Method does not exist or incorrect signature: void bogusMethod() from the type System.LoggingLevel
+68.0	system_namespace/values_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: List<System.LoggingLevel> System.LoggingLevel.values()
+68.0	system_namespace/valueOf_on_value/anonymous	false	not_run	Static method cannot be referenced from a non static context: System.LoggingLevel System.LoggingLevel.valueOf(String)

@@ -438,6 +438,15 @@ replace example.com/replaced => example.com/actual v1.5.0
 	})
 }
 
+func TestReleaseBundleArchiveLicenseSources(t *testing.T) {
+	fixture := filepath.Join("internal", "apextest", "testdata", "conformance", "g2p_archive_licenses", "probe.py")
+	cmd := exec.Command("python3", fixture)
+	cmd.Dir = ".."
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("archive license controls: %v\n%s", err, out)
+	}
+}
+
 func TestReleaseBundleRejectsMixedPackagedLicenses(t *testing.T) {
 	const lwc = "share/glade/third_party/lwc/"
 	const direct = "node_modules/example/"

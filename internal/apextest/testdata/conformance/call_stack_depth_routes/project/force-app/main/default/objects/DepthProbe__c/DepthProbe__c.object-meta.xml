@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <label>Depth Probe</label>
+    <nameField>
+        <displayFormat>DP-{0000}</displayFormat>
+        <label>Depth Probe Name</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <pluralLabel>Depth Probes</pluralLabel>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>

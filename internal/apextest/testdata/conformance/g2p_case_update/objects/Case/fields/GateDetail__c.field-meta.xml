@@ -1,0 +1,6 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>GateDetail__c</fullName>
+    <label>Gate Detail</label>
+    <length>20</length>
+    <type>Text</type>
+</CustomField>

@@ -94,12 +94,16 @@ func TestCase349CapturedExternalRecordTypeErrors(t *testing.T) {
 	org.Objects["Account"] = account
 	machine := New(nil)
 	machine.SetOrg(&org)
-	for _, tc := range []struct{ name, id, status, field, message string }{
-		{"business", "012000000000001", "INVALID_FIELD_FOR_INSERT_UPDATE", "FirstName", "Account: bad field names on insert/update call: FirstName"},
-		{"person", "012000000000002", "INVALID_FIELD_FOR_INSERT_UPDATE", "Name", "Unable to create/update fields: Name. Please check the security settings of this field and verify that it is read/write for your profile or permission set."},
-		{"invalid", "012000000000099", "INVALID_CROSS_REFERENCE_KEY", "RecordTypeId", "Record Type ID: this ID value isn't valid for the user: 012000000000099"},
+	const invalidID = "012000000000099"
+	const invalidMessage = "Record Type ID: this ID value isn't valid for the user: "
+	for _, tc := range []struct{ name, id, status, field, message, api string }{
+		{"business", "012000000000001", "INVALID_FIELD_FOR_INSERT_UPDATE", "FirstName", "Account: bad field names on insert/update call: FirstName", ""},
+		{"person", "012000000000002", "INVALID_FIELD_FOR_INSERT_UPDATE", "Name", "Unable to create/update fields: Name. Please check the security settings of this field and verify that it is read/write for your profile or permission set.", ""},
+		{"invalid", invalidID, "INVALID_CROSS_REFERENCE_KEY", "RecordTypeId", invalidMessage + invalidID, ""},
+		{"invalid-api-54", invalidID, "INVALID_CROSS_REFERENCE_KEY", "RecordTypeId", invalidMessage + invalidID + "AAA", "54.0"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			machine.currentMethod.APIVersion = tc.api
 			rec := storage.Record{Object: "Account", Fields: map[string]storage.Value{"ProbeKey__c": storage.StringValue("key-" + tc.name), "RecordTypeId": storage.IDValue(storage.ID(tc.id)), "Name": storage.StringValue("Synthetic Business"), "FirstName": storage.StringValue("Synthetic")}}
 			got := machine.preflightBusinessAccountNameFailures([]storage.Record{rec}, "upsert", "ProbeKey__c")
 			if len(got) != 1 || got[0].Success || !got[0].UpsertCreated || got[0].StatusCode != tc.status || got[0].Error != tc.message || len(got[0].Fields) != 1 || got[0].Fields[0] != tc.field {

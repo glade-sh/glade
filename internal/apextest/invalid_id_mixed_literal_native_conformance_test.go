@@ -15,8 +15,8 @@ func TestInvalidIDMixedLiteralNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/invalid-id-literal/G3-16"
 	const class = "G3NettleProbeTest"
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), neighborProbeNativeHeader)
-	if len(rows) != 8 {
-		t.Fatalf("expected 8 native rows, got %d", len(rows))
+	if want := len(nativeAPIs50Through68()) * 2; len(rows) != want {
+		t.Fatalf("expected %d native rows, got %d", want, len(rows))
 	}
 	anonymous, err := os.ReadFile(filepath.Join(dir, "run.apex"))
 	if err != nil {

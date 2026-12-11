@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
+	"net"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -30,12 +32,14 @@ import (
 	"github.com/glade-sh/glade/internal/flagparse"
 	"github.com/glade-sh/glade/internal/frontendcache"
 	"github.com/glade-sh/glade/internal/gladehome"
+	"github.com/glade-sh/glade/internal/ir"
 	"github.com/glade-sh/glade/internal/lsp"
 	"github.com/glade-sh/glade/internal/orgdescribe"
 	"github.com/glade-sh/glade/internal/packageartifact"
 	"github.com/glade-sh/glade/internal/pluginhost"
 	"github.com/glade-sh/glade/internal/profile"
 	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/redact"
 	gladeschema "github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/semanticcache"
@@ -492,7 +496,7 @@ func runCommand(ctx context.Context, args []string, stdout, stderr io.Writer, fa
 		if suggestion := flagparse.Suggest(args[0], cliui.CommandNames()); suggestion != "" {
 			message += fmt.Sprintf("; did you mean %q?", suggestion)
 		}
-		return fail(unknownCommandError(message))
+		return fail(unknownCommandError(redact.New().DiagnosticText(message)))
 	}
 }
 
@@ -545,6 +549,16 @@ func commandErrorMessage(command string, err error) string {
 		if suggestion := suggestFlagForCommand(command, message); suggestion != "" {
 			message += fmt.Sprintf("; did you mean %q?", suggestion)
 		}
+	}
+	// These commands present Glade's own diagnostics. Native program
+	// diagnostics from test, exec and the compiler retain their original text.
+	switch command {
+	case "completion", "config", "doctor", "editor", "explain", "init", "org", "plugins", "support", "toolchain", "update", "version":
+		return redact.New().DiagnosticText(message)
+	}
+	var listenErr *net.OpError
+	if errors.As(err, &listenErr) && listenErr.Op == "listen" || errors.Is(err, fs.ErrPermission) || errors.Is(err, fs.ErrNotExist) {
+		return redact.New().DiagnosticText(message)
 	}
 	return message
 }
@@ -1101,14 +1115,18 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		ConfigPath:         cfgPath,
 		SalesforceBoundary: "not contacted; hosted services and final validation stay in Salesforce",
 	}
+	credentials := redact.New()
+	if !toolchainOK {
+		info.ToolchainStatus = credentials.DiagnosticText(toolchainDetail)
+	}
 	if command := visualforce.PDFCommandFromEnvironment(); command != "" {
 		info.PDFRenderer = command
 	}
 	if configErr != nil && !configMissing {
-		info.ConfigStatus = configErr.Error()
+		info.ConfigStatus = credentials.DiagnosticText(configErr.Error())
 	}
 	if projectErr != nil {
-		info.ProjectStatus = projectErr.Error()
+		info.ProjectStatus = credentials.DiagnosticText(projectErr.Error())
 	} else {
 		info.ProjectRoot = loadedProject.Root
 		info.DefaultNamespace = loadedProject.Namespace
@@ -1124,8 +1142,8 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 			info.SourceAPIStatus = loadedProject.SourceAPIVersion + " (preserved historical source; checked window: " + strings.Join(apexversion.SupportedSourceAPIVersions, ", ") + ")"
 			info.Advisories = append(info.Advisories, "Historical Apex source is preserved, but it is outside Glade's checked source-version window.")
 		}
-		if cfg.Test.HasEnvironment() {
-			env := cfg.Test.EffectiveEnvironment()
+		if loadedProject.Test.HasEnvironment() {
+			env := loadedProject.Test.EffectiveEnvironment()
 			info.TestEnvironment = &env
 		}
 	}
@@ -1135,6 +1153,9 @@ func runDoctor(ctx context.Context, args []string, w io.Writer) (int, error) {
 		}
 		if info.ProjectOK {
 			localData := doctorLocalData(effectiveRoot)
+			if !localData.OK {
+				localData.Detail = credentials.DiagnosticText(localData.Detail)
+			}
 			info.LocalData = &localData
 		}
 	}
@@ -1398,7 +1419,7 @@ func runParse(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 			result.Diagnostics = append(result.Diagnostics, diagnostic.Diagnostic{
 				Severity: diagnostic.Error,
 				Code:     "GLADEPARSE000",
-				Message:  err.Error(),
+				Message:  redact.New().DiagnosticText(err.Error()),
 				File:     path,
 			})
 			continue
@@ -2565,9 +2586,10 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		}
 	}
 	result.Diagnostics = checkDiagnostics(result.Diagnostics)
+	result.Summary.Diagnostics = len(result.Diagnostics)
 	result = withCustomMetadataTypeDiagnostics(result, index)
 	result = withCustomCheckboxDefaultDiagnostics(result, index)
-	result = withRollupFormulaDiagnostics(result, index)
+	result = withRollupFormulaDiagnostics(result, index, p)
 	result = withCustomLabelDescriptionDiagnostics(result, p)
 	result = withAutomationDiagnostics(result, p)
 	result = withFlowActionNamespaceDiagnostics(result, p, index)
@@ -2576,6 +2598,7 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 		result.Summary.Diagnostics += len(extra)
 	}
 	result = withProjectSourceWarnings(result, p)
+	result = withDataWeaveToolchainWarning(result, p)
 	if err := ctx.Err(); err != nil {
 		return sema.Result{}, err
 	}
@@ -2679,20 +2702,18 @@ func runCheck(ctx context.Context, args []string, w io.Writer, progressW io.Writ
 }
 
 // checkDiagnostics presents the captured deployment wording for selected diagnostics.
-// Copy on the first change because the semantic result may be cached.
+// The semantic result may be cached, so keep its diagnostics intact.
 func checkDiagnostics(diagnostics []diagnostic.Diagnostic) []diagnostic.Diagnostic {
-	presented := diagnostics
-	copied := false
-	for i, d := range diagnostics {
-		showNative := d.HasNativeTokenRange || d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage
-		if !showNative || d.NativeMessage == "" || d.Message == d.NativeMessage {
-			continue
+	if len(diagnostics) == 0 {
+		return diagnostics
+	}
+	presented := sema.DiagnosticsWithSharedFieldTypesCollapsed(diagnostics)
+	for i, d := range presented {
+		showNative := d.HasNativeTokenRange || d.NativeMessage == sema.QueryWithBindsOverloadNativeMessage ||
+			(d.Code == "GLADESEMA028" && strings.HasPrefix(d.NativeMessage, "Property not added until version "))
+		if showNative && d.NativeMessage != "" {
+			presented[i].Message = d.NativeMessage
 		}
-		if !copied {
-			presented = slices.Clone(diagnostics)
-			copied = true
-		}
-		presented[i].Message = d.NativeMessage
 	}
 	return presented
 }
@@ -2977,16 +2998,41 @@ func loadExecProject(root string, loadOrg bool) execProjectLoad {
 	return load
 }
 
+// In the depth-trigger captures an inline insert points at new when the
+// constructor names a declared custom field hidden from the anonymous user.
+func hiddenInsertConstructorDiagnostic(d diagnostic.Diagnostic, hidden map[string][]string, prepared apextest.PreparedAnonymousSource) bool {
+	if len(hidden) == 0 || d.NativePosition == nil || d.Code != "GLADESEMA027" ||
+		(prepared.APIVersion != "62.0" && prepared.APIVersion != "67.0") {
+		return false
+	}
+	name, ctor := strings.CutPrefix(d.NativeMessage, "Field does not exist: ")
+	field, object, _ := strings.Cut(name, " on ")
+	if !ctor || !strings.HasSuffix(strings.ToLower(object), "__c") {
+		return false
+	}
+	for owner, fields := range hidden {
+		if strings.EqualFold(owner, object) && slices.ContainsFunc(fields, func(f string) bool { return strings.EqualFold(f, field) }) {
+			program, err := vm.CompileAnonymousWithOptions(prepared.Body, vm.CompileOptions{APIVersion: prepared.APIVersion, PrefixStatementCandidates: true})
+			return err == nil && slices.ContainsFunc(program.Instructions, func(inst ir.Instruction) bool {
+				return inst.Op == ir.OpDML && inst.Name == "insert" && inst.DMLMode == ir.DMLModeDefault &&
+					strings.EqualFold(inst.Expr.Callee, "new:"+object) && inst.Expr.Pos == d.NativePosition.Offset
+			})
+		}
+	}
+	return false
+}
+
 func anonymousBodyDiagnosticError(d diagnostic.Diagnostic, source string) error {
 	missingObjectMethod := d.Code == "GLADESEMA008" && d.NativeMessage == "Method does not exist or incorrect signature: void addDays(Integer) from the type Object"
 	missingField := d.Code == "GLADESEMA027" && strings.HasPrefix(d.NativeMessage, "Variable does not exist: ")
-	if d.Range != nil && d.HasNativeTokenRange && (missingObjectMethod || missingField) {
+	missingConstructorField := d.Code == "GLADESEMA019" && strings.HasPrefix(d.NativeMessage, "Field does not exist: ")
+	if d.Range != nil && d.HasNativeTokenRange && (missingObjectMethod || missingField || missingConstructorField || d.Code == "GLADESEMA006") {
 		at := d.Range.Start
 		return fmt.Errorf("%s: %d:%d %s", d.Code, at.Line, at.Column, d.NativeMessage)
 	}
 	if d.NativeMessage != "" && d.Range != nil && strings.HasPrefix(d.Code, "GLADESEMA_QUERY_") {
 		offset := d.Range.Start.Offset
-		if d.HasNativeTokenRange || (offset >= 0 && offset < len(source) && source[offset] == '[') {
+		if d.HasNativeTokenRange || d.NativePosition != nil || (offset >= 0 && offset < len(source) && source[offset] == '[') {
 			return errors.New(anonymousDiagnosticMessage(d))
 		}
 	}
@@ -2999,6 +3045,21 @@ func anonymousBodyDiagnosticError(d diagnostic.Diagnostic, source string) error 
 	}
 	if d.NativeLine != nil && d.NativeMessage != "" {
 		return fmt.Errorf("%s: %s", d.Code, anonymousDiagnosticMessage(d))
+	}
+	if d.NativePosition != nil {
+		missingVariable := strings.HasPrefix(cmp.Or(d.NativeMessage, d.Message), "Variable does not exist: ") &&
+			(d.Code == "GLADESEMA_HISTORICAL_FIELD" || d.HasNativeTokenRange && (d.Code == "GLADESEMA021" || d.Code == "GLADESEMA027" || d.Code == "GLADESEMA028"))
+		missingConstructorField := d.HasNativeTokenRange && d.Code == "GLADESEMA027" && strings.HasPrefix(d.NativeMessage, "Field does not exist: ")
+		if missingVariable || missingConstructorField {
+			return fmt.Errorf("%s: %s", d.Code, anonymousDiagnosticMessage(d))
+		}
+	}
+	if d.Range != nil && d.HasNativeTokenRange && d.Code == "GLADESEMA019" &&
+		(d.NativeMessage == "No type arguments provided for a parameterized type: System.Iterable" ||
+			strings.HasPrefix(d.NativeMessage, "Operation instanceof is always true since an instance of ") &&
+				strings.Contains(d.NativeMessage, " is always an instance of System.Iterable<")) {
+		at := d.Range.Start
+		return fmt.Errorf("%s: line %d, column %d: %s", d.Code, at.Line, at.Column, d.NativeMessage)
 	}
 	return fmt.Errorf("%s: %s", d.Code, d.Message)
 }
@@ -3174,6 +3235,8 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	// glade exec runs anonymous Apex; native anonymous transactions keep their
 	// own reflection boundary inside named helpers (reference_only_names).
 	machine.SetToolingExecuteAnonymous(true)
+	// Match sf apex run, which invokes SOAP executeAnonymous.
+	machine.SetSOAPExecuteAnonymous(true)
 	machine.EnableDeferredFutures()
 	machine.SetTraceEnabled(tracePath != "" || debug || jsonOut || debugLogMode != "" || debugLogPath != "")
 	if limitMode != "" {
@@ -3184,6 +3247,7 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	}
 	var store *storage.SQLiteStore
 	var unprojectedRecordTypes map[string][]storage.RecordTypeInfo
+	var openedProject openedDBProject
 	var execProject project.Project
 	var projectIndex typesys.Index
 	var requestedAPIVersion string
@@ -3214,17 +3278,15 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			machine.SetCurrentNamespace(org.Namespace)
 		}
 	}
-	if dbPath != "" {
+	openDatabase := func() error {
 		load := (*storage.SQLiteStore).LoadWithProjectBinding
 		if !dryRun {
 			load = (*storage.SQLiteStore).LoadForSaveWithProjectBinding
 		}
-		var openedProject openedDBProject
 		loadedStore, org, err := openDBStoreWithLoad(w, dbPath, projectRoot, load, &openedProject)
 		if err != nil {
 			return err
 		}
-		defer loadedStore.Close()
 		store = loadedStore
 		if openedProject.project.Root != "" {
 			execProject = openedProject.project
@@ -3237,6 +3299,34 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			}
 		}
 		machine.SetCurrentNamespace(org.Namespace)
+		return nil
+	}
+	defer func() {
+		if store != nil {
+			_ = store.Close()
+		}
+	}()
+	if dbPath != "" {
+		if sqliteDBNeedsInitialization(dbPath) {
+			// Use the same initial schema for admission without creating the
+			// database or its parent if compilation fails.
+			var initialProject *project.Project
+			if !hasProjectRuntime {
+				initialProject = &execProject
+			}
+			org, _, _, err := loadDBProject(projectRoot, true, initialProject)
+			if err != nil {
+				return err
+			}
+			storage.EnsureDeterministicPlatformData(&org)
+			machine.SetOrg(&org)
+			machine.SetCurrentNamespace(org.Namespace)
+		} else if err := openDatabase(); err != nil {
+			return err
+		}
+		if !hasProjectRuntime {
+			projectIndex = sema.WithAnonymousOrgSchema(projectIndex, machine.Org, false)
+		}
 	}
 	preparedAnonymous, err := apextest.PrepareAnonymousSource(anonymousSource, projectIndex, projectIndex.Project.SourceAPIVersion)
 	if err != nil {
@@ -3249,16 +3339,21 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	}
 	defer preparedAnonymous.Close()
 	analysisIndex := preparedAnonymous.Index
+	var hiddenFields map[string][]string
 	if machine.Org != nil {
 		// Keep the fallback for field-only grants. A grant paired with record
 		// type visibility follows the actual assignment for both.
 		machine.SetAssumeDeployedPermissionSets(true)
 		machine.SetDeployedFieldGrantExclusions(apextest.PermissionSetsWithRecordTypeGrants(machine.Org, execProject))
-		analysisIndex = sema.WithoutAnonymousHiddenFields(analysisIndex, machine.AnonymousPolicyHiddenFields(preparedAnonymous.APIVersion, preparedAnonymous.Body))
+		hiddenFields = machine.AnonymousPolicyHiddenFields(preparedAnonymous.APIVersion, preparedAnonymous.Body)
 	}
-	analysis := sema.AnalyzeAnonymousWithAccess(analysisIndex, preparedAnonymous.Body, cmp.Or(requestedAPIVersion, preparedAnonymous.APIVersion), false, machine.AnonymousConstructorFieldHidden)
+	analysisIndex, analysis := sema.AnalyzeAnonymousWithFieldVisibility(analysisIndex, preparedAnonymous.Body,
+		cmp.Or(requestedAPIVersion, preparedAnonymous.APIVersion), hiddenFields, machine.AnonymousConstructorFieldHidden, machine.Org)
 	if len(analysis.Diagnostics) > 0 {
 		first := analysis.Diagnostics[0]
+		if hiddenInsertConstructorDiagnostic(first, hiddenFields, preparedAnonymous) {
+			return fmt.Errorf("%s: %s", first.Code, anonymousDiagnosticMessage(first))
+		}
 		return apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, anonymousBodyDiagnosticError(first, preparedAnonymous.Body))
 	}
 	if hasProjectRuntime {
@@ -3286,6 +3381,11 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 	if err != nil {
 		return err
 	}
+	if dbPath != "" && store == nil {
+		if err := openDatabase(); err != nil {
+			return err
+		}
+	}
 	result, execErr := machine.Execute(program)
 	drainAsync := execErr == nil && !dryRun && machine.HasPendingCommittedAsyncWork()
 	var committedOrg *storage.OrgState
@@ -3302,6 +3402,11 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 			for name, recordTypes := range unprojectedRecordTypes {
 				state := next.Objects[name]
 				state.Definition.RecordTypes = recordTypes
+				next.Objects[name] = state
+			}
+			for name, rules := range openedProject.unprojectedProcessRules {
+				state := next.Objects[name]
+				state.Definition.FlowRules = rules
 				next.Objects[name] = state
 			}
 			if committedOrg == nil {
@@ -3326,12 +3431,21 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		if err := commit(); err != nil {
 			return err
 		}
-		execErr = machine.DrainCommittedAsync(&result, commit)
-		if execErr == nil {
-			// Persist callback effects before writing optional output artifacts.
-			if err := commit(); err != nil {
-				return err
+		saveRejected := false
+		execErr = machine.DrainCommittedAsync(&result, func() error {
+			err := commit()
+			if err != nil {
+				saveRejected = true
 			}
+			if err != nil && committedOrg != nil {
+				// Discard rejected callback effects before saving job failures.
+				// The next SaveDelta preserves independent SQLite commits.
+				*machine.Org = committedOrg.CloneRuntimeFrozenDefinition()
+			}
+			return err
+		})
+		if saveRejected {
+			return execErr
 		}
 	}
 	execErr = apextest.ExplainDependencyError(analysisIndex, preparedAnonymous.Body, execErr)
@@ -3353,6 +3467,11 @@ func runExecWithProjectLoader(ctx context.Context, args []string, w, stderr io.W
 		}
 	}
 	if execErr != nil {
+		if fault, ok := execErr.(*vm.RuntimeError); ok {
+			if qualified := fault.CapturedSOAPException(preparedAnonymous.APIVersion); qualified != nil {
+				return qualified
+			}
+		}
 		return execErr
 	}
 	if !dryRun {

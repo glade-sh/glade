@@ -1,0 +1,7 @@
+Salesforce Developer scratch org. The retained dynamic, static-get, and
+static-put source was deployed under unique test class names with individual
+ApexClass API versions. Salesforce validated the static classes separately from
+the dynamic classes. The TSV records static compile diagnostics or the
+fabric000 G4TAIL assertion payload when a class compiled and ran.
+
+This sweep captured the committed cases at 62.0 through 68.0.

@@ -1,13 +1,14 @@
 package vm
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
 )
 
-// NATIVE testdata/conformance/matcher_assertion_replacement/org.tsv:2-349 anonymous 60.0, 64.0, 68.0.
+// NATIVE testdata/conformance/matcher_assertion_replacement/org.tsv:2-2205 anonymous 50.0 through 68.0.
 func TestMatcherAssertionReplacementNative(t *testing.T) {
 	const dir = "testdata/conformance/matcher_assertion_replacement"
 	read := func(name string) string {
@@ -21,7 +22,10 @@ func TestMatcherAssertionReplacementNative(t *testing.T) {
 	body := read("observe.apex")
 	cases := strings.Split(read("cases.tsv"), "\n")
 	rows := strings.Split(read("org.tsv"), "\n")
-	apis := []string{"60.0", "64.0", "68.0"}
+	apis := make([]string, 0, 19)
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, fmt.Sprintf("%d.0", version))
+	}
 	const perAPI = 116
 	if len(cases) != 1+perAPI || cases[0] != "id\troute\tfile\tapi" {
 		t.Fatal("incomplete Matcher probe case table")
@@ -59,7 +63,7 @@ func TestMatcherAssertionReplacementNative(t *testing.T) {
 }
 
 // The guard expressions retain the integration base's code-point restart.
-// The positive control splits the pair in org.tsv:31,147,263.
+// The positive control splits the pair in the native rows.
 func TestMatcherAssertionReplacementRejectsUncapturedRestarts(t *testing.T) {
 	const body = `
 System.assertEquals(new List<Integer>{33, 55357, 33, 56832},
@@ -81,7 +85,7 @@ System.assertEquals('!😀!a!a!', Pattern.compile('z?').matcher(input).replaceAl
 	}
 }
 
-// The anonymous API 68.0 control splits the pair in org.tsv:263,265.
+// The anonymous native controls split the pair.
 // The other cases check the integration base at the API and route boundaries.
 func TestMatcherAssertionReplacementCaptureScope(t *testing.T) {
 	const assertions = `
@@ -95,7 +99,7 @@ System.assertEquals(expected, Pattern.compile('^|(?=.)').matcher('😀').replace
 		wantUnits   string
 	}{
 		{"anonymous/68.0", "68.0", false, "33, 55357, 33, 56832"},
-		{"anonymous/67.0", "67.0", false, "33, 55357, 56832"},
+		{"anonymous/67.0", "67.0", false, "33, 55357, 33, 56832"},
 		{"testContext/68.0", "68.0", true, "33, 55357, 56832"},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

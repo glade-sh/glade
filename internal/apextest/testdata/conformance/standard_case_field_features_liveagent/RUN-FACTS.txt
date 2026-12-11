@@ -8,3 +8,9 @@ sf: @salesforce/cli/2.157.8
 hub: campaign Dev Hub (scratch org, 1 day, deleted after the run)
 cases.tsv sha256: 35888b221206df71
 mode: live
+
+API coverage extension: fresh Developer scratch org provisioned with LiveAgent.
+The LiveAgent setting was disabled for these cases, matching the original
+feature-only capture. Ran all 36 cases through the Salesforce CLI Apex
+execute service. Available controls at 62.0 and 67.0 matched. Used the
+initial 68.0 observations because the repeat hit the Apex log header quota.

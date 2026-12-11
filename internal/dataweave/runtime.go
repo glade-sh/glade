@@ -1,4 +1,4 @@
-// Package dataweave hosts the official DataWeave engine in a bounded Java process.
+// Package dataweave hosts an optional DataWeave engine in a bounded process.
 // It does not depend on Apex VM types or install runtime dependencies implicitly.
 package dataweave
 
@@ -6,31 +6,20 @@ import (
 	"bytes"
 	"context"
 	"crypto/sha256"
-	_ "embed"
 	"encoding/binary"
 	"encoding/hex"
 	"errors"
-	"fmt"
 	"io"
 	"os"
 	"os/exec"
-	"path/filepath"
 	"sort"
-	"strings"
 	"time"
 	"unicode/utf8"
 )
 
-//go:embed Adapter.java
-var adapterSource []byte
-
-//go:embed OwnedApexFormat.java
-var apexFormatSource []byte
-
-const apexFormatServicePath = "META-INF/services/org.mule.weave.v2.module.DataFormat"
-const apexFormatService = "OwnedApexFormat\nOwnedApexFormat$JavaInputFormat\n"
-
-const maxFieldBytes = 16 << 20
+// MaxPayloadBytes bounds the serialized request and each engine output value.
+const MaxPayloadBytes = 16 << 20
+const maxFieldBytes = MaxPayloadBytes
 
 // Input is an encoded value. An empty MIMEType uses the unchanged DWL input declaration. JSON numbers remain
 // decimal text; callers must not first round them through float64.
@@ -38,6 +27,7 @@ type Input struct {
 	MIMEType string
 	Data     []byte
 	Typed    *TypedValue
+	Blob     bool // Data holds the original bytes of a bound Apex Blob.
 }
 
 // Module is an explicitly selected project resource. The import binding is the
@@ -69,6 +59,9 @@ type EngineError struct {
 	Phase   string
 	Type    string
 	Message string
+	// Unsupported marks an engine gap or private ceiling rather than a
+	// DataWeave-defined script error.
+	Unsupported bool
 }
 
 func (e *EngineError) Error() string { return e.Type + ": " + e.Message }
@@ -88,21 +81,19 @@ func (e *HostError) Error() string {
 }
 func (e *HostError) Unwrap() error { return e.Cause }
 
-// Runtime refers to an explicitly provisioned adapter and locked engine jars.
-// Timeout bounds compilation as well as execution. Zero uses 15 seconds.
+// Runtime executes an explicitly installed, verified native engine.
 type Runtime struct {
-	JavaPath         string
-	ClassPath        []string
-	AdapterDirectory string
-	Timeout          time.Duration
+	Executable string
+	SHA256     string
+	Timeout    time.Duration
 }
 
 func (r Runtime) Execute(ctx context.Context, request Request) (Result, error) {
-	if r.JavaPath == "" || r.AdapterDirectory == "" || len(r.ClassPath) == 0 {
-		return Result{}, &HostError{Kind: "toolchain", Detail: "DataWeave Java toolchain is not configured"}
+	if r.Executable == "" || r.SHA256 == "" {
+		return Result{}, &HostError{Kind: "toolchain", Detail: "DataWeave native toolchain is not configured"}
 	}
-	if err := verifyClassPath(r.ClassPath); err != nil {
-		return Result{}, &HostError{Kind: "toolchain", Detail: "DataWeave classpath verification failed", Cause: err}
+	if err := VerifyExecutable(r.Executable, r.SHA256); err != nil {
+		return Result{}, &HostError{Kind: "toolchain", Detail: "DataWeave executable verification failed", Cause: err}
 	}
 	payload, err := encodeRequest(request)
 	if err != nil {
@@ -114,9 +105,9 @@ func (r Runtime) Execute(ctx context.Context, request Request) (Result, error) {
 	}
 	ctx, cancel := context.WithTimeout(ctx, timeout)
 	defer cancel()
-	classPath := append(append([]string(nil), r.ClassPath...), r.AdapterDirectory)
-	cmd := exec.CommandContext(ctx, r.JavaPath, "-Xmx256m", "-Dfile.encoding=UTF-8", "-cp", strings.Join(classPath, string(os.PathListSeparator)), "Adapter")
+	cmd := exec.CommandContext(ctx, r.Executable)
 	cmd.Env = isolatedEnvironment()
+	cmd.WaitDelay = time.Second
 	cmd.Stdin = bytes.NewReader(payload)
 	var stdout, stderr boundedBuffer
 	stdout.limit = maxFieldBytes + (1 << 20)
@@ -134,9 +125,9 @@ func (r Runtime) Execute(ctx context.Context, request Request) (Result, error) {
 		return Result{}, &HostError{Kind: "output-limit", Detail: "DataWeave process output exceeds byte limit"}
 	}
 	if err != nil {
-		return Result{}, &HostError{Kind: "process", Detail: "DataWeave process failed: " + stderr.String(), Cause: err}
+		return Result{}, &HostError{Kind: "process", Detail: "DataWeave process failed: " + stderr.buf.String(), Cause: err}
 	}
-	result, err := decodeResult(stdout.Bytes())
+	result, err := decodeResult(stdout.buf.Bytes())
 	var engineError *EngineError
 	var hostError *HostError
 	if err != nil && !errors.As(err, &engineError) && !errors.As(err, &hostError) {
@@ -147,47 +138,9 @@ func (r Runtime) Execute(ctx context.Context, request Request) (Result, error) {
 	return result, err
 }
 
-// CompileAdapter builds the owned Java host against a separately verified engine
-// classpath. Provisioners should publish the completed directory atomically.
-func CompileAdapter(ctx context.Context, javac string, classPath []string, outputDir string) error {
-	if javac == "" || len(classPath) == 0 {
-		return errors.New("DataWeave Java compiler is not configured")
-	}
-	if err := os.MkdirAll(outputDir, 0700); err != nil {
-		return err
-	}
-	source := filepath.Join(outputDir, "Adapter.java")
-	if err := os.WriteFile(source, adapterSource, 0600); err != nil {
-		return err
-	}
-	formatSource := filepath.Join(outputDir, "OwnedApexFormat.java")
-	if err := os.WriteFile(formatSource, apexFormatSource, 0600); err != nil {
-		return err
-	}
-	descriptor := filepath.Join(outputDir, filepath.FromSlash(apexFormatServicePath))
-	if err := os.MkdirAll(filepath.Dir(descriptor), 0700); err != nil {
-		return err
-	}
-	if err := os.WriteFile(descriptor, []byte(apexFormatService), 0600); err != nil {
-		return err
-	}
-	cmd := exec.CommandContext(ctx, javac, "--release", "17", "-cp", strings.Join(classPath, string(os.PathListSeparator)), "-d", outputDir, source, formatSource)
-	cmd.Env = isolatedEnvironment()
-	var output boundedBuffer
-	output.limit = 64 << 10
-	cmd.Stdout, cmd.Stderr = &output, &output
-	if err := cmd.Run(); err != nil {
-		return fmt.Errorf("compile DataWeave adapter: %w: %s", err, output.String())
-	}
-	if output.exceeded {
-		return errors.New("DataWeave compiler output exceeds byte limit")
-	}
-	return nil
-}
-
 func isolatedEnvironment() []string {
-	// Java launcher options, classpaths, credentials and user home settings are not
-	// inherited. Windows requires SystemRoot to load the platform Java libraries.
+	// Withhold project, user and credential settings from the helper.
+	// Windows needs SystemRoot to load platform libraries.
 	env := []string{"LANG=C.UTF-8"}
 	if root := os.Getenv("SystemRoot"); root != "" {
 		env = append(env, "SystemRoot="+root)
@@ -205,7 +158,7 @@ func encodeRequest(request Request) ([]byte, error) {
 		return nil, errors.New("too many DataWeave inputs")
 	}
 	var out bytes.Buffer
-	binary.Write(&out, binary.BigEndian, uint32(5))
+	binary.Write(&out, binary.BigEndian, protocolVersion)
 	for _, s := range []string{request.Name, request.Source, request.APIVersion} {
 		if err := writeField(&out, []byte(s)); err != nil {
 			return nil, err
@@ -224,6 +177,12 @@ func encodeRequest(request Request) ([]byte, error) {
 		}
 		data := value.Data
 		mode := byte(0)
+		if value.Blob {
+			if value.Typed != nil || value.MIMEType != "" {
+				return nil, errors.New("Blob input cannot specify typed or MIME metadata")
+			}
+			mode = 2
+		}
 		if value.Typed != nil {
 			if len(value.Data) > 0 || value.MIMEType != "" {
 				return nil, errors.New("typed DataWeave input cannot also specify raw bytes or MIME type")
@@ -309,7 +268,7 @@ func decodeResult(data []byte) (Result, error) {
 	if err != nil {
 		return Result{}, err
 	}
-	if status > 2 {
+	if status > responseUnsupportedEngineError {
 		return Result{}, errors.New("invalid DataWeave response status")
 	}
 	first, err := readField(in)
@@ -326,7 +285,7 @@ func decodeResult(data []byte) (Result, error) {
 		}
 		return Result{}, &HostError{Kind: string(first), Detail: string(second)}
 	}
-	if status == 1 {
+	if status == 1 || status == responseUnsupportedEngineError {
 		message, err := readField(in)
 		if err != nil {
 			return Result{}, err
@@ -334,7 +293,12 @@ func decodeResult(data []byte) (Result, error) {
 		if in.Len() != 0 {
 			return Result{}, errors.New("trailing DataWeave error bytes")
 		}
-		return Result{}, &EngineError{Phase: string(first), Type: string(second), Message: string(message)}
+		return Result{}, &EngineError{
+			Phase:       string(first),
+			Type:        string(second),
+			Message:     string(message),
+			Unsupported: status == responseUnsupportedEngineError,
+		}
 	}
 	value, err := readField(in)
 	if err != nil {
@@ -356,19 +320,19 @@ func decodeResult(data []byte) (Result, error) {
 }
 
 type boundedBuffer struct {
-	bytes.Buffer
+	buf      bytes.Buffer
 	limit    int
 	exceeded bool
 }
 
 func (b *boundedBuffer) Write(p []byte) (int, error) {
-	remaining := b.limit - b.Len()
+	remaining := b.limit - b.buf.Len()
 	if len(p) > remaining {
 		if remaining > 0 {
-			b.Buffer.Write(p[:remaining])
+			b.buf.Write(p[:remaining])
 		}
 		b.exceeded = true
 		return len(p), nil
 	}
-	return b.Buffer.Write(p)
+	return b.buf.Write(p)
 }

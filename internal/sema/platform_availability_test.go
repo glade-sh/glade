@@ -13,8 +13,19 @@ import (
 )
 
 func TestGeneratedPlatformAvailabilitySurface(t *testing.T) {
-	if semaPlatformExactUnavailable("50.0", "apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)") {
-		t.Error("scalar EventBus.publishWithAccessLevel is unavailable at API 50.0")
+	// Saved classes in apex_release_gates and event_trigger_parent_visibility
+	// call these signatures at API 50.0.
+	for _, signature := range []string{
+		"apex:system.eventbus.publishwithaccesslevel(sobject,accesslevel)",
+		"apex:system.eventbus.publishwithaccesslevel(list<sobject>,accesslevel)",
+		"apex:system.system.purgeoldasyncjobs(date,integer)",
+		"apex:invocable.action.createcustomaction(string,string,string,string)",
+		"apex:invocable.action.getversion()",
+		"apex:invocable.action.getdescribe()",
+	} {
+		if semaPlatformExactUnavailable("50.0", signature) {
+			t.Errorf("%s is unavailable at API 50.0", signature)
+		}
 	}
 	symbols := make(map[string]typesys.TypeSymbol)
 	for _, symbol := range typesys.StandardPlatformSymbolView() {
@@ -189,6 +200,19 @@ func generatedPlatformParametersEqual(member typesys.MemberSymbol, parameters []
 }
 
 func generatedPlatformSurfaceUnavailable(id, owner, member, version string) bool {
+	// Anonymous and saved Apex both use these types and exact setters throughout
+	// APIs 50–68 in g2p_payment_adapter_neighbors/org.tsv:344-381 (bank) and
+	// g2p_payment_adapter_neighbors/org.tsv:382-419 (sale).
+	switch id {
+	case "apex:commercepayments.bankpaymentmethodresponse",
+		"apex:commercepayments.banktype",
+		"apex:commercepayments.bankpaymentmethodresponse.setbanktype(commercepayments.banktype)",
+		"apex:commercepayments.retrycategory",
+		"apex:commercepayments.retrydecision",
+		"apex:commercepayments.saleresponse.setretrycategory(commercepayments.retrycategory)",
+		"apex:commercepayments.saleresponse.setretrydecision(commercepayments.retrydecision)":
+		return !semaVersionAllows(version, apexversion.Range{Since: 50})
+	}
 	// credential_mock_visibility observes these exact references at the source
 	// floor, independently of the generated API-66 release introduction.
 	switch id {

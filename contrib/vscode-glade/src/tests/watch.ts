@@ -23,7 +23,7 @@ export class GladeTestWatch implements vscode.Disposable {
     }
     const args = watchArgs(project);
     this.output.show(true);
-    this.output.appendLine(`$ glade ${args.join(" ")}`);
+    this.output.appendLine("$ glade test --daemon --watch");
     let child: ChildProcessWithoutNullStreams;
     try {
       child = spawn(resolveGladeExecutable(), args, { cwd: project.projectRoot, shell: false });

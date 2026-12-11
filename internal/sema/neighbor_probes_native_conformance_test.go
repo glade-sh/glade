@@ -1,7 +1,6 @@
 package sema
 
 import (
-	"encoding/csv"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -11,6 +10,7 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -40,22 +40,20 @@ func TestNeighborProbeDiagnosticsNativeConformance(t *testing.T) {
 
 func testNeighborProbeDiagnostics(t *testing.T, table, token string) {
 	t.Helper()
-	f, err := os.Open(table)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer f.Close()
-	reader := csv.NewReader(f)
-	reader.Comma = '\t'
-	rows, err := reader.ReadAll()
-	if err != nil || len(rows) < 2 {
-		t.Fatalf("read %s: %v (%d rows)", table, err, len(rows))
-	}
+	rows := testutil.ReadCaptureTSV(t, table)
 	native := filepath.ToSlash(filepath.Join("internal/sema", table))
 	for i, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			t.Logf("NATIVE %s %s:%d %s %s", row[5], native, i+2, row[2], row[1])
-			versionDir := filepath.Join(filepath.Dir(table), "v"+strings.TrimSuffix(row[1], ".0"))
+			versionDir := testutil.NeighborProbeProject(t, table, row[0], row[1])
+			if strings.HasPrefix(row[0], "G6-27-") {
+				switch row[1] {
+				case "50.0", "62.0", "67.0", "68.0":
+				default:
+					// The same probe source is replayed at each added API.
+					versionDir = filepath.Join(filepath.Dir(versionDir), "v50")
+				}
+			}
 			var result Result
 			if row[2] == "anonymous" {
 				source, err := os.ReadFile(filepath.Join(versionDir, "run.apex"))

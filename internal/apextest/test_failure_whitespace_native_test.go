@@ -22,11 +22,25 @@ func TestFailureWhitespaceNative(t *testing.T) {
 		}
 		rows = append(rows, row)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := copyPermsetMutingProject(t, filepath.Join(dir, "project"), api)
-			index := loadTestIndex(t, root)
 			className := "ReportShapeV" + strings.TrimSuffix(api, ".0")
+			if api != "62.0" && api != "67.0" {
+				classes := filepath.Join(root, "force-app", "main", "default", "classes")
+				for _, suffix := range []string{".cls", ".cls-meta.xml"} {
+					path := filepath.Join(classes, "ReportShapeV62"+suffix)
+					body, err := os.ReadFile(path)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if err := os.Remove(path); err != nil {
+						t.Fatal(err)
+					}
+					writeFile(t, filepath.Join(classes, className+suffix), strings.ReplaceAll(string(body), "ReportShapeV62", className))
+				}
+			}
+			index := loadTestIndex(t, root)
 			run := Run(index, Options{SelectedClasses: []string{className}, NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 {
 				t.Fatalf("expected one suite: %+v", run.Summary())

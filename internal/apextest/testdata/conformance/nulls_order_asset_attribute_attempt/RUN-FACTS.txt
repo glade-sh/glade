@@ -1,0 +1,4 @@
+The API 50.0–68.0 comparison used one Developer scratch org and the checked-in isolated test and helper, with class metadata set to each source API.
+Communities was enabled before the AssetAttribute deployment. LiveMessage settings deployment was unavailable. Controls at API 62.0 and 67.0 exactly reproduced the archived observations in this scratch org.
+At API 50.0–56.0 the helper failed deployment at 170:180 and 170:406. The test class also reported that its dependency was invalid and needed recompilation. The observation records the two helper diagnostics in source order.
+At API 64.0 the batched test returned an Internal Salesforce Error. A synchronous rerun returned the captured Attribute Value Store DML error instead. Neither run reached the ordering queries.

@@ -13,8 +13,8 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// The rows in testdata/conformance/stdlib_surrogate_c14 (captured 2026-11-07
-// at API 62.0 and 67.0): Apex strings are UTF-16, so substring, left, right,
+// The rows in testdata/conformance/stdlib_surrogate_c14 show that Apex strings
+// are UTF-16. As a result, substring, left, right,
 // mid and abbreviate can cut inside a surrogate pair and leave a lone
 // surrogate that length, getChars, concatenation and the other String members
 // then treat as one unit. probe.apex emits one JSON object; each key is a row.
@@ -37,16 +37,17 @@ func TestStdlibSurrogateC14NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 173 {
+	if err != nil || len(rows) != 1635 {
 		t.Fatalf("invalid native observations: %v (%d rows)", err, len(rows))
 	}
 	observed := map[string]map[string]any{}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range conformanceAPIs50Through68() {
 		program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
 		if err != nil {
 			t.Fatal(err)
 		}
 		org := storage.NewOrgState()
+		org.APIVersion = api
 		machine := vm.New(nil)
 		machine.SetOrg(&org)
 		var captured string
@@ -88,7 +89,9 @@ func TestStdlibSurrogateC14NativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if seen["62.0"] != 86 || seen["67.0"] != 86 {
-		t.Fatalf("capture shape changed: %v", seen)
+	for _, api := range conformanceAPIs50Through68() {
+		if seen[api] != 86 {
+			t.Fatalf("API %s has %d observations, want 86", api, seen[api])
+		}
 	}
 }

@@ -42,6 +42,28 @@ func TestMissingDescribeWithUnrelatedSourceDependency(t *testing.T) {
 	}
 }
 
+func TestMissingDescribeWithUnrelatedHelperDependency(t *testing.T) {
+	root := t.TempDir()
+	depRoot := filepath.Join(root, "pkg")
+	depFile := filepath.Join(depRoot, "Helper.cls")
+	writeFile(t, depFile, "global class Helper {}")
+	dep := project.Project{Root: depRoot, Namespace: "pkg", ApexFiles: []string{depFile}}
+	testFile := filepath.Join(root, "DescribeTest.cls")
+	writeFile(t, testFile, `@IsTest private class DescribeTest {
+		@IsTest static void check() { Object value = Schema.SObjectType.UnknownGate__c; }
+	}`)
+	proj := project.Project{
+		Root: root, SourceAPIVersion: "67.0", ApexFiles: []string{testFile},
+		ManagedPackageDependencies: []project.ManagedPackageDependency{{
+			Namespace: "pkg", SourceRoot: depRoot, Project: &dep, Status: "loaded",
+		}},
+	}
+	run := Run(typesys.Build(proj, schema.Schema{}), Options{NoDiskCache: true, Parallelism: 1})
+	if run.Summary().CompileErrors != 1 || !strings.Contains(firstRunProblem(run), "Variable does not exist: UnknownGate__c") {
+		t.Fatalf("summary = %+v, problem = %s", run.Summary(), firstRunProblem(run))
+	}
+}
+
 func TestMissingDescribeInCastCallReceiver(t *testing.T) {
 	root := t.TempDir()
 	testFile := filepath.Join(root, "DescribeTest.cls")

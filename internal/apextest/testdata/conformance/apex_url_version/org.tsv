@@ -7,3 +7,48 @@ KnowledgeControl	58.0	istest	true	Failed	probe=Fail System.AssertException: Asse
 KnowledgeControl	59.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	59.0	n/a	n/a
 KnowledgeControl	64.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	64.0	n/a	n/a
 KnowledgeControl	65.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	65.0	n/a	n/a
+AccessControl	50.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	50.0	n/a	n/a
+KnowledgeControl	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	50.0	n/a	n/a
+UrlControl	50.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	50.0	n/a	n/a
+AccessControl	51.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	51.0	n/a	n/a
+KnowledgeControl	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	51.0	n/a	n/a
+UrlControl	51.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	51.0	n/a	n/a
+AccessControl	52.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	52.0	n/a	n/a
+KnowledgeControl	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	52.0	n/a	n/a
+UrlControl	52.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	52.0	n/a	n/a
+AccessControl	53.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	53.0	n/a	n/a
+KnowledgeControl	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	53.0	n/a	n/a
+UrlControl	53.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	53.0	n/a	n/a
+AccessControl	54.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	54.0	n/a	n/a
+KnowledgeControl	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	54.0	n/a	n/a
+UrlControl	54.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	54.0	n/a	n/a
+AccessControl	55.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	55.0	n/a	n/a
+KnowledgeControl	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	55.0	n/a	n/a
+UrlControl	55.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	55.0	n/a	n/a
+AccessControl	56.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	56.0	n/a	n/a
+KnowledgeControl	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	56.0	n/a	n/a
+UrlControl	56.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	56.0	n/a	n/a
+AccessControl	57.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	57.0	n/a	n/a
+KnowledgeControl	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	57.0	n/a	n/a
+UrlControl	57.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: URL_OBS|true	57.0	n/a	n/a
+AccessControl	60.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	60.0	n/a	n/a
+KnowledgeControl	60.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	60.0	n/a	n/a
+UrlControl	60.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	60.0	n/a	n/a
+AccessControl	61.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	61.0	n/a	n/a
+KnowledgeControl	61.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	61.0	n/a	n/a
+UrlControl	61.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	61.0	n/a	n/a
+AccessControl	62.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	62.0	n/a	n/a
+KnowledgeControl	62.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	62.0	n/a	n/a
+UrlControl	62.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	62.0	n/a	n/a
+AccessControl	63.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run()	63.0	n/a	n/a
+KnowledgeControl	63.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	63.0	n/a	n/a
+UrlControl	63.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	63.0	n/a	n/a
+AccessControl	66.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run(); override methods require at least one of the following global, public, protected	66.0	n/a	n/a
+KnowledgeControl	66.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	66.0	n/a	n/a
+UrlControl	66.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	66.0	n/a	n/a
+AccessControl	67.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run(); override methods require at least one of the following global, public, protected	67.0	n/a	n/a
+KnowledgeControl	67.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	67.0	n/a	n/a
+UrlControl	67.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	67.0	n/a	n/a
+AccessControl	68.0	istest	false	false	AccessControl: Cannot reduce the visibility of method: void AccessControl.Sub.run(); override methods require at least one of the following global, public, protected	68.0	n/a	n/a
+KnowledgeControl	68.0	istest	true	Failed	probe=Fail System.AssertException: Assertion Failed: CONTROL_OBS|ran	68.0	n/a	n/a
+UrlControl	68.0	istest	false	false	UrlControl: Method was removed after version 58.0: getSalesforceBaseUrl	68.0	n/a	n/a

@@ -1,0 +1,533 @@
+id	api	route	stage	observation
+applicable	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	50.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	50.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	50.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	50.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	50.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	50.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	51.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	51.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	51.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	51.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	51.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	51.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	52.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	52.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	52.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	52.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	52.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	52.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	53.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	53.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	53.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	53.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	53.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	53.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	54.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	54.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	54.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	54.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	54.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	54.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	55.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	55.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	55.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	55.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	55.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	55.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	56.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	56.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	56.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	56.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	56.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	56.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	57.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	57.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	57.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	57.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	57.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	57.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	58.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	58.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	58.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	58.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	58.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	58.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	59.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	59.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	59.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	59.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	59.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	59.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	60.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	60.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	60.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	60.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	60.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	60.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	61.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	61.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	61.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	61.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	61.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	61.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	62.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	62.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	62.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	62.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	62.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	62.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	63.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	63.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	63.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	63.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	63.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	63.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	64.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	64.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	64.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	64.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	64.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	64.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	65.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	65.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	65.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	65.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	65.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	65.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	66.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	66.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	66.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	66.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	66.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	66.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	67.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	67.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	67.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	67.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	67.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	67.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+missing	68.0	apex-soap	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	68.0	apex-soap	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	68.0	apex-soap	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+applicable	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+blockWidens	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+classWidens	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|22
+enclosing	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|9
+inapplicable	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+missing	68.0	tooling-rest	compile	Method does not exist or incorrect signature: void pick(Integer) from the type Caller
+mutate	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|7/7
+qualifiedLocal	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedCollision	68.0	tooling-rest	exception	System.AssertException: Assertion Failed: OBS|11
+savedQualified	68.0	tooling-rest	compile	Method does not exist or incorrect signature: void collision(Integer) from the type anon
+anonEnumCall	50.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	50.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	50.0	anonymous	success	""
+ordinaryEnumCall	50.0	apex-soap	success	""
+anonClass	50.0	anonymous	compile	Type name already in use: anon
+anonClass	50.0	apex-soap	compile	Type name already in use: anon
+anonInterface	50.0	anonymous	compile	Type name already in use: anon
+anonInterface	50.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	51.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	51.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	51.0	anonymous	success	""
+ordinaryEnumCall	51.0	apex-soap	success	""
+anonClass	51.0	anonymous	compile	Type name already in use: anon
+anonClass	51.0	apex-soap	compile	Type name already in use: anon
+anonInterface	51.0	anonymous	compile	Type name already in use: anon
+anonInterface	51.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	52.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	52.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	52.0	anonymous	success	""
+ordinaryEnumCall	52.0	apex-soap	success	""
+anonClass	52.0	anonymous	compile	Type name already in use: anon
+anonClass	52.0	apex-soap	compile	Type name already in use: anon
+anonInterface	52.0	anonymous	compile	Type name already in use: anon
+anonInterface	52.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	53.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	53.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	53.0	anonymous	success	""
+ordinaryEnumCall	53.0	apex-soap	success	""
+anonClass	53.0	anonymous	compile	Type name already in use: anon
+anonClass	53.0	apex-soap	compile	Type name already in use: anon
+anonInterface	53.0	anonymous	compile	Type name already in use: anon
+anonInterface	53.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	54.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	54.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	54.0	anonymous	success	""
+ordinaryEnumCall	54.0	apex-soap	success	""
+anonClass	54.0	anonymous	compile	Type name already in use: anon
+anonClass	54.0	apex-soap	compile	Type name already in use: anon
+anonInterface	54.0	anonymous	compile	Type name already in use: anon
+anonInterface	54.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	55.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	55.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	55.0	anonymous	success	""
+ordinaryEnumCall	55.0	apex-soap	success	""
+anonClass	55.0	anonymous	compile	Type name already in use: anon
+anonClass	55.0	apex-soap	compile	Type name already in use: anon
+anonInterface	55.0	anonymous	compile	Type name already in use: anon
+anonInterface	55.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	56.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	56.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	56.0	anonymous	success	""
+ordinaryEnumCall	56.0	apex-soap	success	""
+anonClass	56.0	anonymous	compile	Type name already in use: anon
+anonClass	56.0	apex-soap	compile	Type name already in use: anon
+anonInterface	56.0	anonymous	compile	Type name already in use: anon
+anonInterface	56.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	57.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	57.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	57.0	anonymous	success	""
+ordinaryEnumCall	57.0	apex-soap	success	""
+anonClass	57.0	anonymous	compile	Type name already in use: anon
+anonClass	57.0	apex-soap	compile	Type name already in use: anon
+anonInterface	57.0	anonymous	compile	Type name already in use: anon
+anonInterface	57.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	58.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	58.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	58.0	anonymous	success	""
+ordinaryEnumCall	58.0	apex-soap	success	""
+anonClass	58.0	anonymous	compile	Type name already in use: anon
+anonClass	58.0	apex-soap	compile	Type name already in use: anon
+anonInterface	58.0	anonymous	compile	Type name already in use: anon
+anonInterface	58.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	59.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	59.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	59.0	anonymous	success	""
+ordinaryEnumCall	59.0	apex-soap	success	""
+anonClass	59.0	anonymous	compile	Type name already in use: anon
+anonClass	59.0	apex-soap	compile	Type name already in use: anon
+anonInterface	59.0	anonymous	compile	Type name already in use: anon
+anonInterface	59.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	60.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	60.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	60.0	anonymous	success	""
+ordinaryEnumCall	60.0	apex-soap	success	""
+anonClass	60.0	anonymous	compile	Type name already in use: anon
+anonClass	60.0	apex-soap	compile	Type name already in use: anon
+anonInterface	60.0	anonymous	compile	Type name already in use: anon
+anonInterface	60.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	61.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	61.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	61.0	anonymous	success	""
+ordinaryEnumCall	61.0	apex-soap	success	""
+anonClass	61.0	anonymous	compile	Type name already in use: anon
+anonClass	61.0	apex-soap	compile	Type name already in use: anon
+anonInterface	61.0	anonymous	compile	Type name already in use: anon
+anonInterface	61.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	62.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	62.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	62.0	anonymous	success	""
+ordinaryEnumCall	62.0	apex-soap	success	""
+anonClass	62.0	anonymous	compile	Type name already in use: anon
+anonClass	62.0	apex-soap	compile	Type name already in use: anon
+anonInterface	62.0	anonymous	compile	Type name already in use: anon
+anonInterface	62.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	63.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	63.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	63.0	anonymous	success	""
+ordinaryEnumCall	63.0	apex-soap	success	""
+anonClass	63.0	anonymous	compile	Type name already in use: anon
+anonClass	63.0	apex-soap	compile	Type name already in use: anon
+anonInterface	63.0	anonymous	compile	Type name already in use: anon
+anonInterface	63.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	64.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	64.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	64.0	anonymous	success	""
+ordinaryEnumCall	64.0	apex-soap	success	""
+anonClass	64.0	anonymous	compile	Type name already in use: anon
+anonClass	64.0	apex-soap	compile	Type name already in use: anon
+anonInterface	64.0	anonymous	compile	Type name already in use: anon
+anonInterface	64.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	65.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	65.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	65.0	anonymous	success	""
+ordinaryEnumCall	65.0	apex-soap	success	""
+anonClass	65.0	anonymous	compile	Type name already in use: anon
+anonClass	65.0	apex-soap	compile	Type name already in use: anon
+anonInterface	65.0	anonymous	compile	Type name already in use: anon
+anonInterface	65.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	66.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	66.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	66.0	anonymous	success	""
+ordinaryEnumCall	66.0	apex-soap	success	""
+anonClass	66.0	anonymous	compile	Type name already in use: anon
+anonClass	66.0	apex-soap	compile	Type name already in use: anon
+anonInterface	66.0	anonymous	compile	Type name already in use: anon
+anonInterface	66.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	67.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	67.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	67.0	anonymous	success	""
+ordinaryEnumCall	67.0	apex-soap	success	""
+anonClass	67.0	anonymous	compile	Type name already in use: anon
+anonClass	67.0	apex-soap	compile	Type name already in use: anon
+anonInterface	67.0	anonymous	compile	Type name already in use: anon
+anonInterface	67.0	apex-soap	compile	Type name already in use: anon
+anonEnumCall	68.0	anonymous	compile	Type name already in use: anon
+anonEnumCall	68.0	apex-soap	compile	Type name already in use: anon
+ordinaryEnumCall	68.0	anonymous	success	""
+ordinaryEnumCall	68.0	apex-soap	success	""
+anonClass	68.0	anonymous	compile	Type name already in use: anon
+anonClass	68.0	apex-soap	compile	Type name already in use: anon
+anonInterface	68.0	anonymous	compile	Type name already in use: anon
+anonInterface	68.0	apex-soap	compile	Type name already in use: anon

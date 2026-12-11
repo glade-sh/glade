@@ -1,0 +1,33 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-02T15:10:27Z, 2026-12-02T15:10:33Z, 2026-12-02T15:10:39Z, 2026-12-02T15:10:46Z, 2026-12-02T15:10:58Z, 2026-12-02T15:11:09Z, 2026-12-02T15:11:22Z, 2026-12-02T15:11:35Z, 2026-12-02T15:11:48Z, 2026-12-02T15:12:00Z, 2026-12-02T15:12:13Z, 2026-12-02T15:12:28Z, 2026-12-02T15:12:42Z, 2026-12-02T15:12:57Z, 2026-12-02T15:13:11Z, 2026-12-02T15:13:27Z, 2026-12-02T15:13:45Z, 2026-12-02T15:13:57Z, 2026-12-02T15:14:10Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org with Field Service ran synthetic Apex and CSV fixtures.
+Each saved probe and test class used the source API of its row. The anonymous
+route called the saved method through Tooling executeAnonymous at that API.
+The istest route called the same method from a synchronous saved test. A
+terminal assertion returned the observation and rolled back each transaction.
+The repository capture-conformance driver wrapper collected the versioned runs.
+Deletion of the disposable org was verified against ActiveScratchOrg in its Dev Hub.
+
+The pair case compares the IDs on two constructed WorkOrders, attempts both
+inserts with allOrNone=false and counts stored records with the supplied stem.
+The parent case attempts that same pair, then inserts a WorkPlan with the short
+stem as its only parent reference. The live case inserts a WorkOrder, supplies
+its short ID and an alternate suffix in separate WorkPlan inserts, and queries
+WorkOrderId after every successful save. "expected" denotes the original
+WorkOrder ID. <stem> and <supplied> stand for the input short and full IDs.
+The imported case loads the same pair from CSV and, if that succeeds, tries
+a second CSV with the short parent key. <east> denotes the first CSV key.
+At 50.0 through 53.0, deploying the parent and live helper failed before
+either invocation. Each deploy row covers both planned calls to that method.
+
+NOT-CAPTURABLE: two persisted WorkOrders sharing these 15 characters.
+Ordinary DML rejected both supplied primary keys and stored zero matching
+orders. Test.loadData rejected the first CSV key on every source API.
+NOT-CAPTURABLE: WorkOrderId on a WorkPlan saved under two such parents.
+The parents could not be seeded. At 54.0 through 68.0 the attempted short
+parent produced an access error and no saved ID. A blank WorkOrderId for an
+ambiguous imported storage fixture remains a Glade-only observation.

@@ -11,10 +11,12 @@ import (
 	"github.com/glade-sh/glade/internal/vm"
 )
 
-// Native observations at both APIs are in testdata/conformance/receiver_exception_details/org.tsv.
+var receiverExceptionNativeAPIs = []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+
+// Native observations are in testdata/conformance/receiver_exception_details/org.tsv.
 func TestReceiverExceptionDetailsNative(t *testing.T) {
 	const dir = "testdata/conformance/receiver_exception_details/project"
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range receiverExceptionNativeAPIs {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			if err := filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
@@ -70,7 +72,7 @@ func TestReceiverMissingDependencyNativeDiagnostic(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range receiverExceptionNativeAPIs {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"classes","default":true}],"sourceApiVersion":"`+api+`"}`)

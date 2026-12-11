@@ -35,23 +35,25 @@ func TestDataWeaveProjectPreservesSourceAndComponentVersion(t *testing.T) {
 		t.Fatalf("missing script: %+v", first.DataWeaveResources)
 	}
 	script := first.DataWeaveResources[0]
-	if script.Name != "Owned" || script.Namespace != "owned" || script.Content != source || script.APIVersion != "53.0" || script.ContentPath != p.DataWeaveFiles[0] || script.MetadataPath != p.DataWeaveMetas[0] {
+	if script.Name != "Owned" || script.Namespace != "owned" || script.Content != source || script.APIVersion != "53.0" || script.IsGlobal || script.ContentPath != p.DataWeaveFiles[0] || script.MetadataPath != p.DataWeaveMetas[0] {
 		t.Fatalf("script changed: %+v", script)
 	}
 	const changed = "%dw 2.0\noutput application/json\n---\n3 + 9\n"
 	writeFile(t, p.DataWeaveFiles[0], changed)
+	writeFile(t, p.DataWeaveMetas[0], `<DataWeaveResource><apiVersion>53.0</apiVersion><isGlobal>true</isGlobal></DataWeaveResource>`)
 	second, err := LoadProject(p)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if second.DataWeaveResources[0].Content != changed || first.DataWeaveResources[0].Content != source {
-		t.Fatal("same-name source update was stale or changed previous registry")
+	if second.DataWeaveResources[0].Content != changed || first.DataWeaveResources[0].Content != source ||
+		!second.DataWeaveResources[0].IsGlobal || first.DataWeaveResources[0].IsGlobal {
+		t.Fatal("same-name source or visibility update was stale or changed the previous registry")
 	}
 	org := storage.OrgState{Objects: map[string]storage.ObjectState{}}
 	if err := ApplyProject(&org, p); err != nil {
 		t.Fatal(err)
 	}
-	if org.Metadata.DataWeaveResources[0].Content != changed {
+	if org.Metadata.DataWeaveResources[0].Content != changed || !org.Metadata.DataWeaveResources[0].IsGlobal {
 		t.Fatal("ApplyProject lost actual source")
 	}
 }
@@ -84,6 +86,7 @@ func TestDataWeaveDependenciesKeepNamespacesAndSourcesSeparate(t *testing.T) {
 	depB := dataWeaveProject(t, "oldB", "66.0", "65.0", "oldB__literal remains unchanged")
 	depB.NamespaceRemaps = []namespaceremap.Rule{{From: "oldB", To: "b"}}
 	depA := dataWeaveProject(t, "a", "64.0", "63.0", "dependency A source")
+	writeFile(t, depA.DataWeaveMetas[0], `<DataWeaveResource><apiVersion>63.0</apiVersion><isGlobal>true</isGlobal></DataWeaveResource>`)
 	local.ManagedPackageDependencies = []project.ManagedPackageDependency{{Namespace: "oldB", Status: "loaded", Project: &depB}, {Namespace: "a", Status: "loaded", Project: &depA}}
 	r, err := LoadProjectWithDependencies(local)
 	if err != nil {
@@ -94,7 +97,7 @@ func TestDataWeaveDependenciesKeepNamespacesAndSourcesSeparate(t *testing.T) {
 	}
 	want := []struct{ namespace, source, api string }{{"a", "dependency A source", "63.0"}, {"b", "oldB__literal remains unchanged", "65.0"}, {"local", "local exact source", "67.0"}}
 	for i, s := range r.DataWeaveResources {
-		if s.Name != "Owned" || s.Namespace != want[i].namespace || s.Content != want[i].source || s.APIVersion != want[i].api {
+		if s.Name != "Owned" || s.Namespace != want[i].namespace || s.Content != want[i].source || s.APIVersion != want[i].api || s.IsGlobal != (s.Namespace == "a") {
 			t.Fatalf("dependency %d: %+v", i, s)
 		}
 	}

@@ -8,6 +8,9 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/typesys"
 )
 
 // NATIVE rows: testdata/conformance/commerce_calculator_executor_defaults/org.tsv,
@@ -58,6 +61,30 @@ func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 			}
 			return string(body)
 		}
+		loadIndex := func(t *testing.T, api string) typesys.Index {
+			t.Helper()
+			dir := t.TempDir()
+			writeFile(t, filepath.Join(dir, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+			writeFile(t, filepath.Join(dir, "config/project-scratch-def.json"), read("project-scratch-def.json"))
+			if body, err := os.ReadFile(filepath.Join(root, "assign-permsets.txt")); err == nil {
+				writeFile(t, filepath.Join(dir, "glade.yml"), "test:\n  permissionSets: ["+strings.Join(strings.Fields(string(body)), ", ")+"]\n")
+			}
+			err := filepath.WalkDir(filepath.Join(root, "project/force-app"), func(path string, entry fs.DirEntry, err error) error {
+				if err != nil || entry.IsDir() {
+					return err
+				}
+				name, err := filepath.Rel(filepath.Join(root, "project"), path)
+				if err != nil {
+					return err
+				}
+				writeFile(t, filepath.Join(dir, name), strings.ReplaceAll(read(filepath.Join("project", name)), "__API__", api))
+				return nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			return loadTestIndex(t, dir)
+		}
 		rowsFile := f.rowsFile
 		if rowsFile == "" {
 			rowsFile = "org.tsv"
@@ -67,10 +94,51 @@ func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 			if len(cols) >= 3 && cols[2] == "anonymous" {
 				continue // asserted through exec in internal/gladecli
 			}
-			if len(cols) < 9 || cols[2] != "istest" || cols[3] != "true" {
+			if len(cols) == 9 && cols[2] == "deploy" && cols[3] == "false" && cols[4] == "false" {
+				t.Run(f.dir+"/"+cols[1]+"/deploy", func(t *testing.T) {
+					index := loadIndex(t, cols[1])
+					if f.dir == "commerce_inventory_request_getters" {
+						// deploy-org.tsv records 10:330 for both companions at APIs 50.0–61.0.
+						run := Run(index, Options{SelectedClasses: []string{f.class}, SelectedMethod: "sizes", NoDiskCache: true, Parallelism: 1})
+						if len(run.ExcludedClasses) != 2 {
+							t.Fatalf("want two exclusions, got %+v", run.ExcludedClasses)
+						}
+						for i, class := range []string{"R5Inv", f.class} {
+							if got := run.ExcludedClasses[i]; got.ClassName != class || got.Line != 10 || got.Column != 330 {
+								t.Errorf("want %s excluded at 10:330, got %+v", class, got)
+							}
+						}
+					}
+					result := sema.Analyze(index)
+					for _, item := range result.Diagnostics {
+						if item.NativeMessage == cols[5] || item.Message == cols[5] {
+							return
+						}
+					}
+					t.Fatalf("NATIVE %s/%s %s deploy: want %q, Glade diagnostics %+v", f.dir, rowsFile, cols[1], cols[5], result.Diagnostics)
+				})
+				continue
+			}
+			if len(cols) < 9 || cols[2] != "istest" || (cols[3] != "true" && cols[3] != "false") {
 				t.Fatalf("invalid native row in %s: %s", f.dir, row)
 			}
 			api := cols[1]
+			if cols[3] == "false" {
+				if cols[4] != "n/a" || cols[5] == "" || cols[6] != "n/a" {
+					t.Fatalf("invalid native compilation row in %s: %s", f.dir, row)
+				}
+				t.Run(f.dir+"/"+api+"/compile", func(t *testing.T) {
+					index := loadIndex(t, api)
+					var messages []string
+					for _, diagnostic := range sema.Analyze(index).Diagnostics {
+						messages = append(messages, diagnostic.Message)
+					}
+					if !strings.Contains(strings.Join(messages, "\n"), cols[5]) {
+						t.Fatalf("NATIVE %s/%s %s compile: want %q; Glade diagnostics %v", f.dir, rowsFile, api, cols[5], messages)
+					}
+				})
+				continue
+			}
 			text := strings.ReplaceAll(cols[5], "&#124;", "|")
 			wants := map[string]string{}
 			locs := outcome.FindAllStringSubmatchIndex(text, -1)
@@ -87,27 +155,7 @@ func TestCommerceCalculatorCartShapesNativeConformance(t *testing.T) {
 					t.Fatalf("%s %s: native outcome lacks %s: %s", f.dir, api, method, text)
 				}
 				t.Run(f.dir+"/"+api+"/"+method, func(t *testing.T) {
-					dir := t.TempDir()
-					writeFile(t, filepath.Join(dir, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-					writeFile(t, filepath.Join(dir, "config/project-scratch-def.json"), read("project-scratch-def.json"))
-					if body, err := os.ReadFile(filepath.Join(root, "assign-permsets.txt")); err == nil {
-						writeFile(t, filepath.Join(dir, "glade.yml"), "test:\n  permissionSets: ["+strings.Join(strings.Fields(string(body)), ", ")+"]\n")
-					}
-					err := filepath.WalkDir(filepath.Join(root, "project/force-app"), func(path string, entry fs.DirEntry, err error) error {
-						if err != nil || entry.IsDir() {
-							return err
-						}
-						name, err := filepath.Rel(filepath.Join(root, "project"), path)
-						if err != nil {
-							return err
-						}
-						writeFile(t, filepath.Join(dir, name), strings.ReplaceAll(read(filepath.Join("project", name)), "__API__", api))
-						return nil
-					})
-					if err != nil {
-						t.Fatal(err)
-					}
-					index := loadTestIndex(t, dir)
+					index := loadIndex(t, api)
 					run := Run(index, Options{SelectedClasses: []string{f.class}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
 					if run.Summary().Total != 1 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem == nil {
 						t.Fatalf("unexpected test selection: %+v", run.Summary())

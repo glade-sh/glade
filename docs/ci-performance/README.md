@@ -57,7 +57,7 @@ installation. It is a planning range, not a confidence interval.
 
 ## Local comparison
 
-Current builds pin Go 1.27.4. The measurements below retain their recorded toolchain.
+Current builds pin Go 1.27.5. The measurements below retain their recorded toolchain.
 
 [measurements.tsv](measurements.tsv) records bounded local comparisons of the
 integration tip before schema/lazy-index changes and the current integration

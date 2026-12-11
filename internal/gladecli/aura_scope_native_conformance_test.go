@@ -139,10 +139,11 @@ func TestAuraScopeOutsideCapture(t *testing.T) {
 // annotation-neighbors/org.tsv captures the String method at API 56.
 // g2p_annotations/org.tsv captures the parameterless void method at API 62.
 func TestAuraScopeSavedMethodSignatures(t *testing.T) {
+	const combination = "Invalid combination of values for properties cacheable and scope on AuraEnabled"
 	for _, tc := range []struct{ api, method, message string }{
 		{"56.0", "public static String probe() { return 'ok'; }", "Invalid combination of values for properties cacheable and scope on AuraEnabled"},
 		{"62.0", "public static void probe(Integer value) {}", ""},
-		{"62.0", "public static void probe() {}", "Invalid combination of values for properties cacheable and scope on AuraEnabled"},
+		{"62.0", "public static void probe() {}", combination},
 	} {
 		t.Run(tc.api+tc.method, func(t *testing.T) {
 			root := t.TempDir()

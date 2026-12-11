@@ -40,7 +40,13 @@ test("bootstrap stub reports ERROR when Lightning Out app is missing", async (t)
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
+    const errors = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     await page.goto(`${server.baseURL}/diagnostics.html`, { waitUntil: "networkidle" });
+    assert.ok(errors.includes("[glade] Lightning Out app not found"));
+    assert.ok(errors.every((message) => !message.includes("c:missingOut")));
     await page.waitForTimeout(50);
     assert.deepEqual(await page.evaluate(() => window.__useDiagnostic), {
       cmpIsNull: true,
@@ -54,7 +60,7 @@ test("bootstrap stub reports ERROR when Lightning Out app is missing", async (t)
   }
 });
 
-test("bootstrap stub reports ERROR when Lightning component alias is missing", async (t) => {
+test("bootstrap stub reports ERROR for missing aliases and unqualified component names", async (t) => {
   const config = {
     namespace: "c",
     outApps: ["c:lightningout"],
@@ -82,7 +88,13 @@ test("bootstrap stub reports ERROR when Lightning component alias is missing", a
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
+    const errors = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     await page.goto(`${server.baseURL}/missing-component.html`, { waitUntil: "networkidle" });
+    assert.ok(errors.includes("[glade] Lightning component not found"));
+    assert.ok(errors.every((message) => !message.includes("c:missingWidget")));
     await page.waitForTimeout(50);
     assert.deepEqual(await page.evaluate(() => window.__componentDiagnostic), {
       cmpIsNull: true,
@@ -90,6 +102,16 @@ test("bootstrap stub reports ERROR when Lightning component alias is missing", a
       errorMessage: "GLADELWC081 Lightning Out dependency missing: c:missingWidget",
       argCount: 3,
     });
+    // This page has only loaded the bootstrap. Read the callback arguments
+    // in the same turn to verify its synchronous, pre-runtime behavior.
+    const badName = await page.evaluate(() => {
+      let result;
+      window.$Lightning.createComponent("badName", {}, "host", function(...args) {
+        result = args;
+      });
+      return result;
+    });
+    assert.deepEqual(badName, [null, "ERROR", "Bad Lightning component name: badName"]);
   } finally {
     await browser.close();
     await server.close();
@@ -133,7 +155,13 @@ test("runtime reports ERROR when Lightning component alias is missing after use"
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
+    const warnings = [];
+    page.on("console", (message) => {
+      if (message.type() === "warning") warnings.push(message.text());
+    });
     await page.goto(`${server.baseURL}/runtime-missing-component.html`, { waitUntil: "networkidle" });
+    assert.ok(warnings.includes("[glade] unknown LWC component"));
+    assert.ok(warnings.every((message) => !message.includes("c:missingWidget")));
     assert.deepEqual(await page.evaluate(() => window.__runtimeComponentDiagnostic), {
       cmpIsNull: true,
       status: "ERROR",
@@ -181,7 +209,13 @@ test("runtime reports ERROR when Lightning Out app is missing after load", async
   const browser = await chromium.launch({ headless: true });
   try {
     const page = await browser.newPage();
+    const errors = [];
+    page.on("console", (message) => {
+      if (message.type() === "error") errors.push(message.text());
+    });
     await page.goto(`${server.baseURL}/runtime-missing-app.html`, { waitUntil: "networkidle" });
+    assert.ok(errors.includes("[glade] Lightning Out app not found"));
+    assert.ok(errors.every((message) => !message.includes("c:missingOut")));
     assert.deepEqual(await page.evaluate(() => window.__runtimeUseDiagnostic), {
       cmpIsNull: true,
       status: "ERROR",

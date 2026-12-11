@@ -8,7 +8,7 @@ runs: four fresh 1-day scratch orgs on four campaign Dev Hubs, each deleted and 
   anonymous and istest rows agree except where a debug log drops control characters (Ml2Probe MLm) and the
   anonymous API 67 query-row counters (NsProbe67 NS rows count each row twice; the istest rows match API 62)
 cases: 1346 rows in org.tsv, 31 rows in compile.tsv
-follow-up run (RpModeProbe, PjIdProbe, SjAliasProbe, MlUnicodeProbe; the last 140 rows of org.tsv):
+follow-up run (RpModeProbe, PjIdProbe, SjAliasProbe, MlUnicodeProbe; the final 140 rows of the November capture):
   one fresh 1-day scratch org, started 2026-11-16T04:47Z, finished 2026-11-16T04:51Z, deleted and verified gone
   an earlier run of the RpModeProbe cases on another fresh org (2026-11-16T04:35Z) returned the same 96 rows
   RpModeProbe: master-detail updates under explicit user and system mode, after an insert of the same record,
@@ -20,3 +20,26 @@ follow-up run (RpModeProbe, PjIdProbe, SjAliasProbe, MlUnicodeProbe; the last 14
 sf: @salesforce/cli/2.157.8
 setup: GlProbeAll permission set assigned to the running user; custom objects deployed from project/
 hub: campaign Dev Hub (scratch Developer edition org, 1 day, deleted after the run)
+
+API 50.0 through 61.0 capture
+  one fresh 1-day Developer scratch org, created 2026-12-06T18:20:54Z, deleted and verified gone 2026-12-06T18:28:33Z
+  deployed the fixture project and assigned GlProbeAll. Saved the API 62.0 probe
+    and wrapper sources at each requested version with versioned class names.
+    OrgLimits uses the OlProbe66 source, the earliest copy in the fixture.
+  anonymous used sf apex run at the same API as the saved probe class.
+    Rolled back the synthetic NsProbe, RpProbe and RpModeProbe records after
+    logging results so the next invocation started with fresh fixture data.
+  istest used sf apex run test on the corresponding versioned wrappers.
+  captured 5,152 outcomes across both routes. The MLm debug log omits the same
+    two control characters as the November run. The istest outcome retains them.
+  NsProbe could not deploy at 50.0 through 60.0 because static SOQL child
+    subqueries may be only one level from the root object. It ran at 61.0.
+  EhProbe could not deploy at 50.0 through 61.0 because getCustomHeaders and
+    setCustomHeaders are unavailable in those saved classes.
+  RP2 at 61.0 repeated its first capture result, "Field Master__c is not editable".
+    The 62.0 control in this org returned the same error on both routes. The
+    November 62.0 capture returned "ok parent=m1" on both routes.
+  retained 4,742 matching outcomes. Glade differs on PI3/PI4 and the
+    unimplemented charset cases SA2-SA5 and SJ9 at 50.0 through 61.0,
+    and on the standard-field relationship orders RO1-RO11 at 50.0
+    through 60.0. Both routes for those cases are omitted.

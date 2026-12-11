@@ -110,7 +110,7 @@ var developerAPI68PermissionFieldsHidden = map[string]struct{}{
 }
 
 // AddStandardAPI68PermissionFields extends the caller's describe delta with
-// permission field membership observed in plain Developer Apex.
+// permission field membership observed on the Developer inventory routes.
 func AddStandardAPI68PermissionFields(fields map[string]Field, profile, object string) {
 	if !StandardAPI68HasPermissionInventory(profile, object) {
 		return
@@ -126,6 +126,11 @@ func StandardAPI68PermissionFieldHidden(profile, object, field string) bool {
 	if !StandardAPI68HasPermissionInventory(profile, object) {
 		return false
 	}
+	// The plain Developer baseline already omits this field; the Person
+	// Accounts baseline retains it before the API 68 inventory projection.
+	if profile == "P2" && strings.EqualFold(field, "PermissionsViewProductLimits") {
+		return true
+	}
 	if strings.EqualFold(object, "PermissionSet") && strings.EqualFold(field, "PermissionsManageProfilesAndPerms") {
 		return true
 	}
@@ -135,7 +140,7 @@ func StandardAPI68PermissionFieldHidden(profile, object, field string) bool {
 
 // StandardAPI68HasPermissionInventory reports an exact captured shape.
 func StandardAPI68HasPermissionInventory(profile, object string) bool {
-	return profile == "P0" && (strings.EqualFold(object, "Profile") || strings.EqualFold(object, "PermissionSet"))
+	return (profile == "P0" || profile == "P2") && (strings.EqualFold(object, "Profile") || strings.EqualFold(object, "PermissionSet"))
 }
 
 var developerAPI68PermissionFieldDefinitions = sync.OnceValue(func() map[string]map[string]Field {

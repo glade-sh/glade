@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -85,21 +86,58 @@ func TestImplicitListNarrowingOrgConformance(t *testing.T) {
 						t.Fatal(err)
 					}
 					records := strings.Split(strings.TrimSpace(string(native)), "\n")
-					if len(records) != 3 || records[0] != "api\troute\tcase\tpayload" {
+					if len(records) < 3 || (route == "isTest" && len(records) != 3) || records[0] != "api\troute\tcase\tpayload" {
 						t.Fatal("incomplete assignment/return observations")
 					}
 					found := false
+					counts := map[string]int{}
+					seen := map[string]bool{}
 					for _, line := range records[1:] {
 						record := strings.Split(line, "\t")
-						if len(record) != 4 || record[0] != api || record[1] != route {
+						if len(record) != 4 || record[1] != route || (route == "isTest" && record[0] != api) {
 							t.Fatal("invalid native assignment/return observation")
 						}
-						if record[2] == row.ID {
-							var got, want any
-							if json.Unmarshal([]byte(record[3]), &got) != nil || json.Unmarshal(cell.Expected.Value, &want) != nil || !reflect.DeepEqual(got, want) {
-								t.Fatal("fresh native observation differs from matrix")
-							}
-							found = true
+						captureAPI := record[0]
+						majorText, minor, valid := strings.Cut(captureAPI, ".")
+						major, err := strconv.Atoi(majorText)
+						key := captureAPI + "/" + record[2]
+						if !valid || err != nil || minor != "0" || major < 50 || major > 68 || seen[key] {
+							t.Fatalf("invalid or repeated assignment/return observation %s", key)
+						}
+						seen[key] = true
+						counts[captureAPI]++
+						if record[2] != row.ID {
+							continue
+						}
+						if captureAPI != api {
+							t.Run("additional/"+family+"/"+api+"/"+key, func(t *testing.T) {
+								want := cell.Expected
+								want.Value = json.RawMessage(record[3])
+								index := implicitListNarrowingIndex(t, api, data.ObjectsByAPI[api], cell.Classes)
+								diagnostics := append(append([]diagnostic.Diagnostic{}, index.Diagnostics...), sema.Analyze(index).Diagnostics...)
+								analysis := sema.AnalyzeAnonymous(index, cell.Anonymous, captureAPI)
+								diagnostics = append(diagnostics, analysis.Diagnostics...)
+								program, compileErr := vm.CompileAnonymousWithOptions(cell.Anonymous, vm.CompileOptions{APIVersion: captureAPI})
+								stubDispatchCompile(t, want, diagnostics, compileErr)
+								org := orgFromIndex(index)
+								org.APIVersion = captureAPI
+								runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+								_, execErr := runner.execute(program)
+								if local, matches := implicitListNarrowingOutcome(data.MarkerPrefix+row.ID+"|", want, execErr); !matches {
+									t.Fatalf("native payload <%s>; local <%s>", want.Value, local)
+								}
+							})
+							continue
+						}
+						var got, want any
+						if json.Unmarshal([]byte(record[3]), &got) != nil || json.Unmarshal(cell.Expected.Value, &want) != nil || !reflect.DeepEqual(got, want) {
+							t.Fatal("fresh native observation differs from matrix")
+						}
+						found = true
+					}
+					for captureAPI, count := range counts {
+						if count != 2 || !seen[captureAPI+"/"+row.ID] {
+							t.Fatalf("incomplete assignment/return observations for %s", captureAPI)
 						}
 					}
 					if !found {

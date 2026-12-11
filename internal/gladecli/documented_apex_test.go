@@ -15,7 +15,10 @@ import (
 	"github.com/glade-sh/glade/internal/testreport"
 )
 
-const localTestingDoc = "docs/LOCAL_TESTING.md"
+const (
+	localTestingDoc = "docs/LOCAL_TESTING.md"
+	apiGapsDoc      = "docs/conformance/v040-apiver-gaps.md"
+)
 
 var docCodeFence = regexp.MustCompile("^ {0,3}(`{3,}|~{3,})(.*)$")
 
@@ -30,21 +33,26 @@ func TestDocumentedApexExamples(t *testing.T) {
 	t.Setenv("GLADE_ROOT", "")
 
 	// An Apex fence without a dedicated check runs as an anonymous program.
-	special := map[string][]func(*testing.T, string){
-		"docs/APEX_LANGUAGE_COMPATIBILITY.md": {checkDocumentedApexRejection},
-		"docs/CONFIG.md":                      {runDocumentedHeapCalibration},
-		localTestingDoc: {func(t *testing.T, source string) {
+	type example struct {
+		path   string
+		number int
+	}
+	special := map[example]func(*testing.T, string){
+		{"docs/APEX_LANGUAGE_COMPATIBILITY.md", 1}: checkDocumentedApexRejection,
+		{"docs/CONFIG.md", 1}:                      runDocumentedHeapCalibration,
+		{localTestingDoc, 1}: func(t *testing.T, source string) {
 			runDocumentedPermissionCheck(t, source, fixturePath)
-		}},
-		"docs/conformance/v040-apiver-gaps.md": {
-			runDocumentedToolingProbe,
-			func(t *testing.T, source string) {
-				queryFile := filepath.Join(root, "internal/server/testdata/conformance/rest-api-window/query.soql")
-				runDocumentedQueryCallouts(t, source, queryFile)
-			},
+		},
+		{apiGapsDoc, 1}: func(t *testing.T, source string) {
+			checkDocumentedAccountCount(t, source)
+			runDocumentedToolingProbe(t, source)
+		},
+		{apiGapsDoc, 2}: func(t *testing.T, source string) {
+			queryFile := filepath.Join(root, "internal/server/testdata/conformance/rest-api-window/query.soql")
+			runDocumentedQueryCallouts(t, source, queryFile)
 		},
 	}
-	seen := make(map[string]int)
+	seen := make(map[example]bool)
 	checkFile := func(path string) error {
 		raw, err := os.ReadFile(filepath.Join(root, filepath.FromSlash(path)))
 		if err != nil {
@@ -57,7 +65,7 @@ func TestDocumentedApexExamples(t *testing.T) {
 		}
 		var fence, language string
 		var source strings.Builder
-		var start int
+		var start, number int
 		for lineIndex, line := range strings.Split(string(raw), "\n") {
 			match := docCodeFence.FindStringSubmatch(line)
 			if fence == "" {
@@ -70,14 +78,16 @@ func TestDocumentedApexExamples(t *testing.T) {
 			}
 			if match != nil && strings.HasPrefix(match[1], fence) && strings.TrimSpace(match[2]) == "" {
 				if strings.EqualFold(language, "apex") {
+					number++
+					key := example{path, number}
 					code := strings.TrimSpace(source.String())
 					t.Run(fmt.Sprintf("%s:%d", path, start), func(t *testing.T) {
 						if code == "" {
 							t.Fatal("empty Apex example")
 						}
-						if checks, n := special[path], seen[path]; n < len(checks) {
-							seen[path]++
-							checks[n](t, code)
+						if check := special[key]; check != nil {
+							seen[key] = true
+							check(t, code)
 							return
 						}
 						var stdout, stderr bytes.Buffer
@@ -114,9 +124,9 @@ func TestDocumentedApexExamples(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for path, checks := range special {
-		if seen[path] != len(checks) {
-			t.Errorf("%s: checked %d of %d expected Apex examples", path, seen[path], len(checks))
+	for key := range special {
+		if !seen[key] {
+			t.Errorf("%s: missing Apex example %d", key.path, key.number)
 		}
 	}
 }
@@ -209,6 +219,21 @@ func runDocumentedPermissionCheck(t *testing.T, source, fixturePath string) {
 	writeTestFile(t, filepath.Join(metadata, "classes", className+".cls"),
 		"@IsTest private class "+className+" {\n @IsTest static void permitsConfiguredUser() {\n"+source+"\n }\n}\n")
 	runDocumentedPassingTest(t, []string{"test", "--project", root, "--class", className, "--json", "--no-progress", "--no-cache", "--no-serve"})
+}
+
+func checkDocumentedAccountCount(t *testing.T, source string) {
+	t.Helper()
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"68.0","packageDirectories":[{"path":"force-app","default":true}]}`)
+	var stdout, stderr bytes.Buffer
+	if exit := Run(t.Context(), []string{"exec", "--project", root, "--json", "--", source}, &stdout, &stderr); exit != 0 {
+		t.Fatalf("anonymous count query exited %d: %s%s", exit, stdout.String(), stderr.String())
+	}
+	var data struct{ Debug []string }
+	decodeCLIEnvelopeData(t, stdout.Bytes(), "exec", &data)
+	if len(data.Debug) != 1 || data.Debug[0] != "0" {
+		t.Fatalf("expected count 0 in a clean org, got %q", data.Debug)
+	}
 }
 
 func runDocumentedPassingTest(t *testing.T, args []string) {

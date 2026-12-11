@@ -28,6 +28,10 @@ type Options struct {
 	APIVersion string
 	// CodeUnit is the code-unit label. Defaults to "execute_anonymous_apex".
 	CodeUnit string
+	// AnonymousSource supplies the submitted Apex for a SOAP Debugonly log.
+	AnonymousSource string
+	// LimitCaps supplies the effective transaction caps for a SOAP profile.
+	LimitCaps *vm.LimitCaps
 	// User identity rendered on the USER_INFO line. Neutral local-runner
 	// defaults are used when empty.
 	UserID    string
@@ -66,6 +70,13 @@ func escapeLogPipes(message string) string {
 	return strings.ReplaceAll(message, "|", escapedLogPipe)
 }
 
+func encodeLogMessage(message string, debugOnly bool) string {
+	if debugOnly {
+		return strings.ReplaceAll(message, "|", escapedLogPipe)
+	}
+	return escapeLogPipes(message)
+}
+
 // Format renders the result of an anonymous Apex execution as a
 // Salesforce-style debug log. runErr is the error returned by execution (nil on
 // success). Apex failures with a source location include the throw and fatal
@@ -97,24 +108,49 @@ func Format(result *vm.Result, runErr error, opts Options) string {
 	c := &clock{}
 	fault := locatedApexFault(runErr)
 
-	b.WriteString(opts.APIVersion + " " + headerCategories)
-	if fault != nil {
-		b.WriteString(exceptionEscapeHeaderSuffix)
+	debugOnly := opts.AnonymousSource != ""
+	if debugOnly {
+		b.WriteString(opts.APIVersion + " APEX_CODE,DEBUG;APEX_PROFILING,INFO\n")
+		source := normalizeLogNewlines(opts.AnonymousSource)
+		for line := range strings.SplitSeq(strings.TrimSuffix(source, "\n"), "\n") {
+			b.WriteString("Execute Anonymous: " + line + "\n")
+		}
+	} else {
+		b.WriteString(opts.APIVersion + " " + headerCategories)
+		if fault != nil {
+			b.WriteString(exceptionEscapeHeaderSuffix)
+		}
+		b.WriteString(debugEscapeHeaderSuffix + "\n")
 	}
-	b.WriteString(debugEscapeHeaderSuffix + "\n")
 	writeLine(&b, c, fmt.Sprintf("USER_INFO|[EXTERNAL]|%s|%s|%s|%s", opts.UserID, opts.Username, opts.TimeZone, opts.GMTOffset))
 	writeLine(&b, c, "EXECUTION_STARTED")
 	writeLine(&b, c, "CODE_UNIT_STARTED|[EXTERNAL]|"+opts.CodeUnit)
 
-	emitBody(&b, c, result)
+	emitBody(&b, c, result, debugOnly)
 
 	if fault != nil {
-		writeApexFailure(&b, c, fault)
+		writeApexFailure(&b, c, fault, debugOnly)
 	} else if runErr != nil {
 		writeLine(&b, c, "FATAL_ERROR|"+sanitize(runErr.Error()))
 	}
 
-	writeLimitBlock(&b, c, result)
+	usage, caps := result.Limits, result.LimitCaps
+	defaultCaps, _ := vm.LimitCapsForProfile("default")
+	if debugOnly {
+		caps = defaultCaps
+		if opts.LimitCaps != nil {
+			caps = *opts.LimitCaps
+		}
+	} else {
+		if result.LimitMode == "" {
+			caps = defaultCaps
+		}
+		// The anonymous logs in email_field_case.json capture the synchronous heap cap at other versions.
+		if caps == defaultCaps && opts.APIVersion != "62.0" && opts.APIVersion != "67.0" && opts.APIVersion != "68.0" {
+			caps.HeapSize = 6_000_000
+		}
+	}
+	writeLimitBlock(&b, c, usage, caps)
 	writeLine(&b, c, "CODE_UNIT_FINISHED|"+opts.CodeUnit)
 	writeLine(&b, c, "EXECUTION_FINISHED")
 	return b.String()
@@ -129,10 +165,10 @@ func locatedApexFault(runErr error) *vm.RuntimeError {
 	return fault
 }
 
-func writeApexFailure(b *strings.Builder, c *clock, fault *vm.RuntimeError) {
+func writeApexFailure(b *strings.Builder, c *clock, fault *vm.RuntimeError, debugOnly bool) {
 	// Native writes a multiline exception message across raw log lines; the
 	// parser reads the continuation lines back before the first stack frame.
-	message := escapeLogPipes(exceptionLogText(fault.Type + ": " + fault.ExceptionMessage()))
+	message := encodeLogMessage(normalizeLogNewlines(fault.Type+": "+fault.ExceptionMessage()), debugOnly)
 	writeLine(b, c, fmt.Sprintf("EXCEPTION_THROWN|[%d]|%s", fault.Stack[0].Line, message))
 	writeLine(b, c, "FATAL_ERROR|"+message)
 	b.WriteByte('\n')
@@ -142,23 +178,48 @@ func writeApexFailure(b *strings.Builder, c *clock, fault *vm.RuntimeError) {
 
 // emitBody walks the trace stream and interleaves debug events at their
 // recorded trace positions, rendering each into the recognizable SF events.
-func emitBody(b *strings.Builder, c *clock, result *vm.Result) {
+func emitBody(b *strings.Builder, c *clock, result *vm.Result, debugOnly bool) {
 	debugByPos := groupDebugByPos(result.DebugEvents)
 
 	emitDebugAt := func(pos int) {
 		for _, d := range debugByPos[pos] {
+			if debugOnly && (d.Level == "FINE" || d.Level == "FINER" || d.Level == "FINEST") {
+				continue
+			}
 			line := d.Line
+			if debugOnly && d.CallLine > 0 {
+				line = d.CallLine
+			}
 			if line == 0 {
 				line = nearestLine(result.Trace, pos)
 			}
-			message := escapeLogPipes(sanitize(d.Message))
+			message := encodeLogMessage(sanitize(d.Message), debugOnly)
 			writeLine(b, c, fmt.Sprintf("USER_DEBUG|[%d]|%s|%s", line, levelOrDefault(d.Level), message))
 		}
 	}
 
 	for i := range result.Trace {
 		emitDebugAt(i)
-		emitTraceEvent(b, c, result.Trace[i])
+		event := result.Trace[i]
+		if !debugOnly {
+			emitTraceEvent(b, c, event)
+			continue
+		}
+		switch event.Name {
+		case "apex.log.code_unit_started":
+			unit := argString(event.Args, "name")
+			if id := argString(event.Args, "id"); id != "" {
+				unit = id + "|" + unit
+			}
+			writeLine(b, c, "CODE_UNIT_STARTED|[EXTERNAL]|"+unit)
+		case "apex.log.code_unit_finished":
+			limits, hasLimits := event.Args["limits"].(vm.Limits)
+			caps, hasCaps := event.Args["caps"].(vm.LimitCaps)
+			if hasLimits && hasCaps {
+				writeLimitBlock(b, c, limits, caps)
+			}
+			writeLine(b, c, "CODE_UNIT_FINISHED|"+argString(event.Args, "name"))
+		}
 	}
 	emitDebugAt(len(result.Trace))
 }
@@ -166,6 +227,21 @@ func emitBody(b *strings.Builder, c *clock, result *vm.Result) {
 func emitTraceEvent(b *strings.Builder, c *clock, e trace.Event) {
 	name := e.Name
 	switch {
+	case e.Category == "apex.trigger" || e.Category == "apex.trigger.finished":
+		trigger := argString(e.Args, trace.ArgEntryPoint)
+		if namespace := argString(e.Args, trace.ArgNamespace); namespace != "" {
+			trigger = namespace + "." + trigger
+		}
+		timing := titleOp(argString(e.Args, "timing"))
+		object := strings.TrimSuffix(argString(e.Args, trace.ArgObject), "__c")
+		operation := titleOp(argString(e.Args, trace.ArgOperation))
+		unit := fmt.Sprintf("%s on %s trigger event %s%s|__sfdc_trigger/%s",
+			trigger, object, timing, operation, trigger)
+		if e.Category == "apex.trigger" {
+			writeLine(b, c, "CODE_UNIT_STARTED|[EXTERNAL]|"+unit)
+		} else {
+			writeLine(b, c, "CODE_UNIT_FINISHED|"+unit)
+		}
 	case name == "apex.soql" || name == "apex.soql.stub" || name == "apex.sosl":
 		line := argInt(e.Args, "line")
 		query := argString(e.Args, "query")
@@ -196,26 +272,25 @@ func groupDebugByPos(events []vm.DebugEvent) map[int][]vm.DebugEvent {
 	return out
 }
 
-func writeLimitBlock(b *strings.Builder, c *clock, result *vm.Result) {
-	l := result.Limits
+func writeLimitBlock(b *strings.Builder, c *clock, l vm.Limits, caps vm.LimitCaps) {
 	type govLimit struct {
 		label string
 		used  int
 		cap   int
 	}
 	limits := []govLimit{
-		{"Number of SOQL queries", l.Queries, 100},
-		{"Number of query rows", l.QueryRows, 50000},
-		{"Number of SOSL queries", 0, 20},
-		{"Number of DML statements", l.DMLStatements, 150},
-		{"Number of Publish Immediate DML", 0, 150},
-		{"Number of DML rows", l.DMLRows, 10000},
-		{"Maximum CPU time", l.CPUTimeMS, 10000},
-		{"Maximum heap size", l.HeapSize, 6000000},
-		{"Number of callouts", l.Callouts, 100},
-		{"Number of Email Invocations", l.EmailInvokes, 10},
-		{"Number of future calls", l.FutureCalls, 50},
-		{"Number of queueable jobs added to the queue", l.QueueableJobs, 50},
+		{"Number of SOQL queries", l.Queries, caps.Queries},
+		{"Number of query rows", l.QueryRows, caps.QueryRows},
+		{"Number of SOSL queries", l.SOSLQueries, caps.SOSLQueries},
+		{"Number of DML statements", l.DMLStatements, caps.DMLStatements},
+		{"Number of Publish Immediate DML", l.PublishImmediateDML, caps.PublishImmediateDML},
+		{"Number of DML rows", l.DMLRows, caps.DMLRows},
+		{"Maximum CPU time", l.CPUTimeMS, caps.CPUTimeMS},
+		{"Maximum heap size", l.HeapSize, caps.HeapSize},
+		{"Number of callouts", l.Callouts, caps.Callouts},
+		{"Number of Email Invocations", l.EmailInvokes, caps.EmailInvokes},
+		{"Number of future calls", l.FutureCalls, caps.FutureCalls},
+		{"Number of queueable jobs added to the queue", l.QueueableJobs, caps.QueueableJobs},
 		{"Number of Mobile Apex push calls", 0, 10},
 	}
 
@@ -293,9 +368,8 @@ func firstObject(objects []string) string {
 	return objects[0]
 }
 
-// exceptionLogText keeps the line breaks of an exception message and writes
-// each as a single newline.
-func exceptionLogText(s string) string {
+// normalizeLogNewlines preserves each line break as a single newline.
+func normalizeLogNewlines(s string) string {
 	s = strings.ReplaceAll(s, "\r\n", "\n")
 	return strings.ReplaceAll(s, "\r", "\n")
 }

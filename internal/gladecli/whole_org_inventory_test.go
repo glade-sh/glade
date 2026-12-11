@@ -68,7 +68,8 @@ func TestWholeOrgInventoryNativeConformance(t *testing.T) {
 	} {
 		t.Run(shape, func(t *testing.T) {
 			h := newFinanceInventoryProject(t, definition)
-			for _, api := range []string{"62.0", "67.0", "68.0"} {
+			for major := 50; major <= 68; major++ {
+				api := fmt.Sprintf("%d.0", major)
 				base := "/services/data/v" + api
 				var global struct{ SObjects []struct{ Name string } }
 				readFinanceInventory(t, h, base+"/sobjects/", &global)

@@ -1,0 +1,238 @@
+{
+  "objects": [
+    {
+      "name": "TimeSheetEntry",
+      "fields": [
+        {
+          "byteLength": 765,
+          "cascadeDelete": false,
+          "createable": true,
+          "custom": false,
+          "defaultValue": "WorkTime",
+          "defaultedOnCreate": true,
+          "digits": 0,
+          "externalId": false,
+          "filterable": true,
+          "groupable": true,
+          "idLookup": false,
+          "label": "Category",
+          "length": 255,
+          "name": "Category",
+          "namePointing": false,
+          "nillable": true,
+          "picklistValues": [
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Drive Time",
+              "validFor": null,
+              "value": "DriveTime"
+            },
+            {
+              "active": true,
+              "defaultValue": true,
+              "label": "Work Time",
+              "validFor": null,
+              "value": "WorkTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Break Time",
+              "validFor": null,
+              "value": "BreakTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Meal Time",
+              "validFor": null,
+              "value": "MealTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Meeting Time",
+              "validFor": null,
+              "value": "MeetingTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Spread Time",
+              "validFor": null,
+              "value": "SpreadTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Idle Time",
+              "validFor": null,
+              "value": "IdleTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Mandatory Break Time",
+              "validFor": null,
+              "value": "MandatoryBreakTime"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Between Shifts",
+              "validFor": null,
+              "value": "BetweenShifts"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Vacation",
+              "validFor": null,
+              "value": "Vacation"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Unpaid Vacation",
+              "validFor": null,
+              "value": "UnpaidVacation"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Other-Auto",
+              "validFor": null,
+              "value": "OtherAuto"
+            },
+            {
+              "active": true,
+              "defaultValue": false,
+              "label": "Other-Manual",
+              "validFor": null,
+              "value": "OtherManual"
+            }
+          ],
+          "precision": 0,
+          "referenceTo": [],
+          "relationshipName": null,
+          "relationshipOrder": null,
+          "restrictedDelete": false,
+          "restrictedPicklist": true,
+          "scale": 0,
+          "soapType": "xsd:string",
+          "sortable": true,
+          "type": "picklist",
+          "unique": false,
+          "updateable": true
+        },
+        {
+          "byteLength": 18,
+          "cascadeDelete": false,
+          "createable": true,
+          "custom": false,
+          "defaultValue": null,
+          "defaultedOnCreate": false,
+          "digits": 0,
+          "externalId": false,
+          "filterable": true,
+          "groupable": true,
+          "idLookup": false,
+          "label": "Reference Record ID",
+          "length": 18,
+          "name": "ReferenceRecordId",
+          "namePointing": true,
+          "nillable": true,
+          "picklistValues": [],
+          "precision": 0,
+          "referenceTo": [
+            "ResourceAbsence",
+            "Shift"
+          ],
+          "relationshipName": "ReferenceRecord",
+          "relationshipOrder": null,
+          "restrictedDelete": false,
+          "restrictedPicklist": false,
+          "scale": 0,
+          "soapType": "tns:ID",
+          "sortable": true,
+          "type": "reference",
+          "unique": false,
+          "updateable": true
+        }
+      ]
+    },
+    {
+      "name": "PermissionSet",
+      "fields": [
+        {
+          "byteLength": 0,
+          "cascadeDelete": false,
+          "createable": true,
+          "custom": false,
+          "defaultValue": null,
+          "defaultedOnCreate": false,
+          "digits": 0,
+          "externalId": false,
+          "filterable": true,
+          "groupable": false,
+          "idLookup": false,
+          "label": "Bypass Agentic Validation",
+          "length": 0,
+          "name": "PermissionsAllowDirectAgenticWriteMode",
+          "namePointing": false,
+          "nillable": false,
+          "picklistValues": [],
+          "precision": 0,
+          "referenceTo": [],
+          "relationshipName": null,
+          "relationshipOrder": null,
+          "restrictedDelete": false,
+          "restrictedPicklist": false,
+          "scale": 0,
+          "soapType": "xsd:boolean",
+          "sortable": false,
+          "type": "boolean",
+          "unique": false,
+          "updateable": true
+        }
+      ]
+    },
+    {
+      "name": "Profile",
+      "fields": [
+        {
+          "byteLength": 0,
+          "cascadeDelete": false,
+          "createable": true,
+          "custom": false,
+          "defaultValue": null,
+          "defaultedOnCreate": false,
+          "digits": 0,
+          "externalId": false,
+          "filterable": true,
+          "groupable": false,
+          "idLookup": false,
+          "label": "Bypass Agentic Validation",
+          "length": 0,
+          "name": "PermissionsAllowDirectAgenticWriteMode",
+          "namePointing": false,
+          "nillable": false,
+          "picklistValues": [],
+          "precision": 0,
+          "referenceTo": [],
+          "relationshipName": null,
+          "relationshipOrder": null,
+          "restrictedDelete": false,
+          "restrictedPicklist": false,
+          "scale": 0,
+          "soapType": "xsd:boolean",
+          "sortable": false,
+          "type": "boolean",
+          "unique": false,
+          "updateable": true
+        }
+      ]
+    }
+  ]
+}

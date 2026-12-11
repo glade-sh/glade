@@ -327,6 +327,7 @@ run_json_with_heartbeat() {
 	set -m
 	(
 		register_dispatch_group || exit 1
+		source "${script_dir}/go-test-cache.sh" || exit 1
 		set +e
 		local -a test_command=(go)
 		if [[ "${CI_LOCAL_RELEASE_METRICS:-0}" == "1" && "${label}" == "go test local-release "* ]]; then
@@ -751,12 +752,16 @@ validate_local_release_package_summary() {
 	local summary_path="$4"
 	local package_metadata_path="$5"
 	shift 5
-	python3 - "${lane}" "${label}" "${events_path}" "${summary_path}" "${package_metadata_path}" "${repo_root}" "${script_dir}/ci-apex-native-gaps.json" "$@" <<'PY'
+	local cli_ui_goos=""
+	if [[ "${lane}" == "gladecli" && "${label}" == "cli-ui" ]]; then
+		cli_ui_goos="$("${CI_GO_COMMAND:-go}" env GOOS)" || return
+	fi
+	python3 - "${lane}" "${label}" "${events_path}" "${summary_path}" "${package_metadata_path}" "${repo_root}" "${script_dir}/ci-apex-native-gaps.json" "${cli_ui_goos}" "$@" <<'PY'
 import json
 import os
 import sys
 
-lane, label, events_path, summary_path, package_metadata_path, repo_root, apex_gaps_path, *arguments = sys.argv[1:]
+lane, label, events_path, summary_path, package_metadata_path, repo_root, apex_gaps_path, cli_ui_goos, *arguments = sys.argv[1:]
 module = "github.com/glade-sh/glade"
 expected = []
 for argument in arguments:
@@ -766,47 +771,119 @@ for argument in arguments:
         expected.append(module + argument[1:])
     else:
         expected.append(argument)
-# DataWeave is explicitly deferred by the offline surface scope. Keep only
-# these optional installation/engine checks visible as deferred when their
-# explicit prerequisites are absent. Configured inputs must execute normally.
+# The installed qualification in ci-dataweave.sh supplies the engine. In default Go runs,
+# defer only these checks when their explicit prerequisites are absent.
 import re
-engine_inputs = ("GLADE_DATAWEAVE_TEST_CLASSPATH", "GLADE_DATAWEAVE_TEST_JAVA_HOME")
-installation_inputs = ("GLADE_DATAWEAVE_TEST_ENGINE", "GLADE_DATAWEAVE_TEST_JAVA_HOME")
+dataweave_helper = (("GLADE_DATAWEAVE_TEST_EXECUTABLE",), "set GLADE_DATAWEAVE_TEST_EXECUTABLE to the built glade-dataweave helper")
+dataweave_home = (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain")
 deferred_dataweave = {
-    (module + "/internal/gladecli", "TestDataWeaveToolchainCLIInstalledJSON"): (installation_inputs, "explicit Java17 JDK and verified DataWeave engine required"),
-    (module + "/internal/gladehome", "TestDataWeaveInstallExecuteAndTamper"): (installation_inputs, "explicit Java17 JDK and verified DataWeave engine required"),
-    (module + "/internal/dataweave", "TestOfficialEngineSourceAndDenials"): (engine_inputs, "explicit DataWeave engine and Java17 test toolchain required"),
-    (module + "/internal/dataweave", "TestOfficialEngineExplicitProjectModules"): (engine_inputs, "explicit DataWeave engine and Java17 test toolchain required"),
-    (module + "/internal/dataweave", "TestOfficialEngineTypedApexInputsAndOutput"): (engine_inputs, "explicit DataWeave engine and Java17 test toolchain required"),
-    (module + "/internal/dataweave", "TestOfficialEngineUnprovedJavaOutputIsHostError"): (engine_inputs, "explicit DataWeave engine and Java17 test toolchain required"),
-    (module + "/internal/dataweave", "TestOfficialEngineQueryRelationshipWriterBoundary"): (engine_inputs, "query relationship contract requires explicit real DataWeave toolchain; configured acceptance must execute this test"),
-    (module + "/internal/dataweave", "TestOfficialEngineExtendedTypedValues"): (engine_inputs, "explicit DataWeave engine and Java17 test toolchain required"),
-    (module + "/internal/dataweave", "TestVerifyEngineRequiresExactSourceOffers"): (("GLADE_DATAWEAVE_TEST_INSTALLED_ENGINE",), "explicit provisioned engine required"),
-    (module + "/internal/dataweave", "TestPinnedEngineInstallation"): (("GLADE_DATAWEAVE_TEST_INSTALL_DIRECTORY",), "explicit engine installation destination required"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceSourceNames"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceChangedSource"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceBuiltinImports"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceRestrictedWordsInLiterals"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceLocalFunctionShadow"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceReadURLDeadBranch"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceEnvironmentDeadBranch"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceReadURLAlias"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceEnvironmentAlias"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveSourceProjectModule"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveTypedAdmitted"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunC5BulkTypedProof"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunC5LegacyAdmitted"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunC5QueryProvenanceAdmitted"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestExecDataWeaveScriptResultCarriers"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestNestedSOQLAPIVersion66"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestNestedSOQLAPIVersion65ThrowsDataWeaveScriptException"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestExecDataWeaveScriptErrorThrowsScriptException"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestExecDataWeaveExcelOutputErrorThrowsScriptException"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestExecDataWeaveMultipleInputsReturnsXMLString"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/vm", "TestExecDataWeaveRecipeConversionsReturnStructuredValues"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
-    (module + "/internal/apextest", "TestRunDataWeaveScriptResourceExecutesRuntimeStub"): (("GLADE_DATAWEAVE_APEX_TEST_HOME",), "requires explicitly installed DataWeave toolchain"),
+    (module + "/internal/dataweave", "TestNativeEngineVersion"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineSourceAndDenials"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineExplicitProjectModules"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineResourceLanguageLevel"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineTypedApexInputsAndOutput"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineUnprovedJavaOutputIsHostError"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineQueryRelationshipWriterBoundary"): dataweave_helper,
+    (module + "/internal/dataweave", "TestNativeEngineExtendedTypedValues"): dataweave_helper,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceSourceNames"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceChangedSource"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceBuiltinImports"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceRestrictedWordsInLiterals"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceLocalFunctionShadow"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceReadURLDeadBranch"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceEnvironmentDeadBranch"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceReadURLAlias"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceEnvironmentAlias"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveSourceProjectModule"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveTypedAdmitted"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveTypedCsvVersionMatrix"): dataweave_home,
+    (module + "/internal/apextest", "TestRunDataWeaveResourceNamespaceVisibility"): dataweave_home,
+    (module + "/internal/apextest", "TestRunC5BulkTypedProof"): dataweave_home,
+    (module + "/internal/apextest", "TestRunC5LegacyAdmitted"): dataweave_home,
+    (module + "/internal/apextest", "TestRunC5QueryProvenanceAdmitted"): dataweave_home,
+    (module + "/internal/vm", "TestExecDataWeaveScriptResultCarriers"): dataweave_helper,
+    (module + "/internal/vm", "TestNestedSOQLAPIVersion66"): dataweave_helper,
+    (module + "/internal/vm", "TestNestedSOQLAPIVersion65ThrowsDataWeaveScriptException"): dataweave_helper,
+    (module + "/internal/vm", "TestExecDataWeaveScriptErrorThrowsScriptException"): dataweave_helper,
+    (module + "/internal/vm", "TestExecDataWeaveExcelOutputErrorThrowsScriptException"): dataweave_helper,
+    (module + "/internal/vm", "TestExecDataWeaveMultipleInputsReturnsXMLString"): dataweave_helper,
+    (module + "/internal/vm", "TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder"): dataweave_helper,
+    (module + "/internal/vm", "TestExecDataWeaveRecipeConversionsReturnStructuredValues"): dataweave_helper,
+    (module + "/internal/vm", "TestDataWeaveRejectedOverloadIsUncatchable"): dataweave_helper,
+    (module + "/internal/apextest", "TestRunDataWeaveScriptResourceExecutesRuntimeStub"): dataweave_home,
 }
+# The cli-ui lane still runs these tests. Defer only complete test identities
+# with the skip reason expected on the platform where the test ran.
+linux_stdout_skips = dict.fromkeys((
+    "TestCommandJSONArtifactAliasedToStdoutPipe",
+    "TestCommandJSONGeneratedArtifactAliasedToStdout/test_shard-000.txt/symlink",
+    "TestCommandJSONGeneratedArtifactAliasedToStdout/dev_latest.json/symlink",
+    "TestCommandJSONGeneratedArtifactAliasedToStdout/dev_last-failed.json/symlink",
+    "TestCommandJSONGeneratedArtifactAliasedToStdout/init_glade.yml/symlink",
+), "requires Linux /dev/stdout semantics")
+unicode_case_skip = "fixture filesystem distinguishes these Unicode spellings"
+case_sensitive_skip = "fixture requires a case-sensitive directory"
+windows_permissions_skip = "Unix permission bits are not available on Windows"
+windows_shell_skip = "shell helper uses sh"
+cli_ui_platform_skips = {
+    "linux": {
+        "TestCPURiskReadOnlyRejectsProjectCaseAlias": "fixture filesystem is case-sensitive",
+        "TestCPURiskLateJUnitAliasPreservesFirstReport/Unicode_case_fold": unicode_case_skip,
+    },
+    "darwin": {
+        **linux_stdout_skips,
+        "TestCLIOutputContractDevTestStdoutWriteFailureProgress":
+            "opening /dev/full: open /dev/full: no such file or directory",
+        "TestCPURiskDistinctOutputsInWriteAndSearchOnlyDirectory": case_sensitive_skip,
+        "TestCPURiskLateJUnitAliasPreservesFirstReport/Unicode_case_fold": unicode_case_skip,
+    },
+    "windows": {
+        **linux_stdout_skips,
+        "TestCLIOutputContractDevTestStdoutWriteFailureProgress":
+            "opening /dev/full: open /dev/full: The system cannot find the path specified.",
+        "TestCPURiskDistinctOutputsInWriteAndSearchOnlyDirectory": case_sensitive_skip,
+        "TestCPURiskLateJUnitAliasPreservesFirstReport/Unicode_case_fold": unicode_case_skip,
+        "TestCase340OrgAuthCapturesHelperOutputSafely": "fake helper requires a shell",
+        "TestEnrolledOrgCapabilityAuthenticatesStatusAndLogin/auth": "sf fixture uses a POSIX executable script",
+        "TestPathFlagsAcceptDashPrefixedValues": "shell helpers use sh",
+        "TestJSONKeepsChildProcessDiagnosticsOnStderr": "shell helpers use sh",
+        "TestPluginsListJSONIncludesLinkedExecutableEditorMetadata": windows_shell_skip,
+        "TestPluginsListJSONCancellationCleansUpLinkedExecutableDescendant": windows_shell_skip,
+        "TestPluginsListJSONTimeoutBeforePIDWriteDoesNotRequirePIDFile": windows_shell_skip,
+        "TestPluginsDoctorJSON": windows_shell_skip,
+        "TestPluginsLinkListsPlugin": windows_shell_skip,
+        "TestCompatDispatchesToLinkedPlugin": windows_shell_skip,
+        "TestLinkedPluginReceivesConfiguredSettings": windows_shell_skip,
+        "TestRunDBImportSFListsObjects": windows_shell_skip,
+        "TestRunDBImportSFSeedsDatabase": windows_shell_skip,
+        "TestCommandJSONOptionsPassThroughToInstalledPlugin": windows_shell_skip,
+        "TestJSONSpelledPathOperandsStayOperands": "shell helpers use sh",
+        "TestOpenDBStoreCreatesPrivateFiles": windows_permissions_skip,
+        "TestOpenDBStorePreservesExistingFiles": windows_permissions_skip,
+        "TestWriteDebugLogCreatesPrivateFiles": windows_permissions_skip,
+        "TestWriteDebugLogPreservesExistingPermissions": windows_permissions_skip,
+        "TestRunCheckArtifactPermissionsAreRestricted": windows_permissions_skip,
+        "TestRunTestPerfJSONCreatesPrivateArtifact": windows_permissions_skip,
+        "TestRunTestPerfJSONPreservesExistingArtifactPermissions": windows_permissions_skip,
+        "TestHomebrewRuntimeCLI": "Homebrew launcher uses a POSIX shell",
+        "TestLocalServersSoak/shutdown-waiting-for-disk": "blocking FIFO fixture requires Darwin or Linux",
+        "TestOrgAuthMasksIssuedTokenInCapturedOutput": "fake helper requires a shell",
+        "TestOrgAuthStartFailureMasksConfigDirValue": "fake helper requires a shell",
+        "TestUpdateMasksInstallerTokens/GLADE_GITHUB_TOKEN": "fake installer requires a shell",
+        "TestUpdateMasksInstallerTokens/GH_TOKEN": "fake installer requires a shell",
+        "TestUpdateMasksInstallerTokens/GITHUB_TOKEN": "fake installer requires a shell",
+        "TestHelperReturnsWhenItExitsWhileAChildHoldsItsOutput": "fake installer requires a shell",
+        "TestHelperDeliversFinalOutputToSlowWriter": "fake installer requires a shell",
+        "TestHelperReturnsWhileAChildKeepsWritingItsOutput": "fake installer requires a shell",
+        "TestReleaseBuildUsesTMPDIRAndCleansWorkdirAfterEarlyFailure": "requires POSIX shell and mktemp",
+        "TestHomeProjectRoutesCompletedReadOnlyHome": "chmod does not enforce directory write permissions on Windows",
+        "TestHomeCLIStatusRoutesCompletedReadOnlyHome": "chmod does not enforce directory write permissions on Windows",
+        "TestHomeProjectRoutesTwoProcessesPendingInstall": "the copy interleaving uses the Unix cp fast path",
+        "TestHomeCLIStatusRoutesTwoProcessesPendingInstall": "the copy interleaving uses the Unix cp fast path",
+        "TestHomeTestDaemonIndependentOfPendingInstall": "the copy interleaving uses the Unix cp fast path",
+        "TestToolchainInstallProjectTwoProcessesColdShare": "the copy interleaving uses the Unix cp fast path",
+    },
+}.get(cli_ui_goos, {})
 # These exact subtests validate captured native rows but deliberately do not
 # replay an unsupported bind boundary. See the left_member rows and local_replay
 # flag in internal/soql/testdata/soql_safe_navigation_bind/case-table.tsv and
@@ -825,6 +902,17 @@ if not isinstance(apex_gaps, list) or len(apex_gaps) != len(set(apex_gaps)) or a
     raise ValueError("invalid Apex native gap inventory")
 native_boundaries.update({(module + "/internal/apextest", name):
     "captured native observation has a known local gap" for name in apex_gaps})
+# The REST query capture replay in internal/server follows the same exact-leaf
+# rule. An absent inventory registers nothing, so every such skip is rejected.
+server_gaps_path = os.path.join(os.path.dirname(apex_gaps_path), "ci-server-native-gaps.json")
+server_gaps = []
+if os.path.exists(server_gaps_path):
+    with open(server_gaps_path, encoding="utf-8") as f:
+        server_gaps = json.load(f)
+if not isinstance(server_gaps, list) or len(server_gaps) != len(set(server_gaps)) or any(not isinstance(x, str) or "/" not in x for x in server_gaps):
+    raise ValueError("invalid server native gap inventory")
+native_boundaries.update({(module + "/internal/server", name):
+    "captured native observation has a known local gap" for name in server_gaps})
 summary = {"version": 1, "lane": lane, "label": label, "valid": False,
            "expected": sorted(expected), "passed": [], "errors": [], "deferred": []}
 try:
@@ -883,6 +971,14 @@ try:
                 if action == "fail":
                     failed_tests.append(f"{package}/{test}")
                 if action == "skip":
+                    platform_cause = cli_ui_platform_skips.get(test) if package == module + "/internal/gladecli" else None
+                    if platform_cause:
+                        platform_pattern = r"\s+\S+_test\.go:\d+: " + re.escape(platform_cause) + r"\s*$"
+                        if any(re.fullmatch(platform_pattern, line)
+                                for output in test_output.get(identity, ()) for line in output.splitlines()):
+                            summary["deferred"].append({"package": package, "test": test,
+                                "skipReason": platform_cause, "reason": f"platform prerequisite unavailable on {cli_ui_goos}"})
+                            continue
                     # These are individual Linux PR-lane prerequisites, not
                     # successful tests. Keep the emitting site, identity and
                     # condition narrow so other skips still reject the result.
@@ -962,7 +1058,7 @@ try:
                     completed = r"(?:TestHomeProjectRoutesCompletedReadOnlyHome/(?:absent|inaccessible|read-only)/" + project_consumers + r"|TestHomeCLIStatusRoutesCompletedReadOnlyHome/(?:absent|inaccessible|read-only)/" + cli_consumers + ")/" + case_leaf
                     pending = r"(?:TestHomeProjectRoutesTwoProcessesPendingInstall/install_then_" + project_consumers + r"|TestHomeCLIStatusRoutesTwoProcessesPendingInstall/install_then_" + cli_consumers + ")/" + case_leaf
                     reason = None
-                    if lane == "gladecli-ci" and package == module + "/internal/gladecli":
+                    if (lane == "gladecli-ci" or cli_ui_goos == "linux") and package == module + "/internal/gladecli":
                         if re.fullmatch(completed, test):
                             reason = r"\s+readonly\.go:\d+: case alias requires a case-insensitive filesystem\s*$"
                         elif re.fullmatch(pending, test):
@@ -996,7 +1092,7 @@ try:
                     if missing and observed_cause:
                         summary["deferred"].append({"package": package, "test": test,
                             "skipReason": cause,
-                            "reason": "DataWeave is deferred; missing explicit prerequisites: " + ", ".join(missing)})
+                            "reason": "DataWeave test is deferred; missing explicit prerequisites: " + ", ".join(missing)})
                     else:
                         skipped_tests.append(f"{package}/{test}")
                         packages_with_unexpected_skips.add(package)
@@ -1145,8 +1241,10 @@ run_vet() {
 }
 
 # Apex release shards: the count is one of the cishard routes (2, 6, 12 or 16).
+# The default matches the Required CI Apex matrix, so a local shard carries
+# the same share of the package that the 90m shard timeout is calibrated for.
 local_release_apex_shards() {
-	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-6}"
+	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-16}"
 	case "${requested}" in
 		2|6|12|16)
 			printf '%s\n' "${requested}"
@@ -1168,6 +1266,7 @@ local_release_apex_shards() {
 #   LOCAL_GO_TEST_JOBS            explicit job count (warns when it oversubscribes)
 #   GOMAXPROCS                    explicit per-shard value (used for sizing)
 #   CI_LOCAL_RELEASE_APEX_TIMEOUT explicit per-shard timeout, like 120m
+#   CI_LOCAL_RELEASE_CLIUI_TIMEOUT explicit cli-ui lane timeout, like 120m (default 90m)
 #   LOCAL_RELEASE_CPUS            CPU count to use instead of the host's
 # A host with fewer CPUs than cores_per_shard keeps one job and scales the
 # timeout by cores_per_shard/cpus instead of failing.
@@ -1368,6 +1467,17 @@ run_local_release_apex() {
 	validate_local_release_apex_coverage "${artifact_root}" "${shards}" "${summary_path}"
 }
 
+# The full internal/gladecli package takes about 60 minutes at GOMAXPROCS=2,
+# so the cli-ui lane defaults to 90m and can be raised per host.
+local_release_cliui_timeout() {
+	local timeout="${CI_LOCAL_RELEASE_CLIUI_TIMEOUT:-90m}"
+	if [[ ! "${timeout}" =~ ^[1-9][0-9]*m$ ]]; then
+		echo "[ci] CI_LOCAL_RELEASE_CLIUI_TIMEOUT must look like 90m" >&2
+		return 2
+	fi
+	printf '%s\n' "${timeout}"
+}
+
 run_local_release() {
 	local_release_jobs >/dev/null
 	local artifact_root="${CI_LOCAL_RELEASE_ARTIFACT_DIR:-ci-artifacts/local-release}"
@@ -1375,7 +1485,9 @@ run_local_release() {
 	printf '[ci] local release lanes: jobs=1 artifact_dir=%s\n' "${artifact_root}"
 	run_vet
 	run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
-	run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
+	local cliui_timeout
+	cliui_timeout="$(local_release_cliui_timeout)" || return 2
+	run_local_release_lane "gladecli" "cli-ui" "${cliui_timeout}" "${artifact_root}"
 	run_local_release_lane "sema" "sema" 30m "${artifact_root}"
 	# The full package runs on one host as parallel cishard shards, each with
 	# the Apex CI discovery, planning and result validation, and the union is
@@ -1397,7 +1509,9 @@ run_selected_local_release_lane() {
 			run_local_release_lane "repoguard" "guard" 30m "${artifact_root}"
 			;;
 		cli-ui)
-			run_local_release_lane "gladecli" "cli-ui" 30m "${artifact_root}"
+			local cliui_timeout
+			cliui_timeout="$(local_release_cliui_timeout)" || return 2
+			run_local_release_lane "gladecli" "cli-ui" "${cliui_timeout}" "${artifact_root}"
 			;;
 		sema)
 			run_local_release_lane "sema" "sema" 30m "${artifact_root}"
@@ -1836,7 +1950,7 @@ run_apextest_matrix_shard() {
 	# About 280 measured-plan Apex minutes plus 25% test growth
 	# estimates 58 minutes per CI shard, or 87 with a 1.5x margin.
 	# Allow 90 minutes for cold history and runner variance.
-	# Local release runs use the six-shard default (CI_LOCAL_RELEASE_APEX_SHARDS).
+	# Local release runs default to the CI count of sixteen (CI_LOCAL_RELEASE_APEX_SHARDS).
 	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/apextest" "./internal/apextest" "apextest" "${label}" "${CI_APEXTEST_ARTIFACT_DIR:-ci-artifacts/apextest-${artifact_suffix}}" "${history_path}" "0" "${mode}" "${shard_count}"
 }
 

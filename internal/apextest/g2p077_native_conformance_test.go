@@ -304,6 +304,8 @@ func g2p077Exact(native, glade g2p077Result) bool {
 	return native.Obs == glade.Obs
 }
 
+// The archived observations and both independent API 50.0–68.0 passes are
+// replayed from org.tsv. Each subtest cites the specific row it checks.
 func TestG2P077CaseFieldGrants(t *testing.T) {
 	g2p077Check(t, "g2p_case_grants", g2p077Access{Sets: []string{"PsCaseRO", "PsCaseRW"}, Groups: []string{"PgCase"}}, nil)
 }

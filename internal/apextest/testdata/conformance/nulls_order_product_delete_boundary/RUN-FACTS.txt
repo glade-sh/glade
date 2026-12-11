@@ -1,0 +1,4 @@
+A Developer scratch org ran each ProductDeleteProbe as an Apex test at API 50.0 through 68.0.
+The deployed classes used the saved probe body and the corresponding class metadata API version.
+The deliberate CAPTURE assertion returned the four saved lookup counts and both delete outcomes.
+The repeated API 62.0 and 67.0 controls matched the existing observations.

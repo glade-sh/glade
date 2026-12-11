@@ -1,0 +1,5 @@
+API: 62.0, 67.0
+Route: Metadata API dry-run validation and named Apex tests.
+Capture date: 2026-11-09
+Outcome: At both API versions, the matching overload compiled and its named test passed. Its metadata validation failed with a coverage warning. The type control validated and its named test passed. The mismatched overload was rejected during validation.
+Case count: 3 per API version (6 case and API combinations, 18 captured rows).

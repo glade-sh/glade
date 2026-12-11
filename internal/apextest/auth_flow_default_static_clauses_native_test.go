@@ -21,8 +21,8 @@ func TestAuthFlowDefaultStaticClauseQueryNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 73 {
-		t.Fatalf("native observations=%d, want 72", len(rows)-1)
+	if len(rows) != 229 {
+		t.Fatalf("native observations=%d, want 228", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		row := row

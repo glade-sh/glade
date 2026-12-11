@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -70,6 +71,89 @@ func flowCriteriaProject(t *testing.T, fixture, api string) string {
 // pinned maps a case id to the Glade observation kept for a row Glade does not
 // match yet; the row stays in org.tsv and the reason is logged.
 func runFlowCriteriaFixture(t *testing.T, name string, wantRows int, pinned map[string]string) {
+	t.Helper()
+	runFlowCriteriaFixtureProjects(t, name, wantRows, pinned, nil)
+}
+
+// RunFlowRoad541Matrix lets the external test exercise the Metadata REST server
+// before replaying each criteria case through its captured Apex route.
+func RunFlowRoad541Matrix(t *testing.T, deploy func(t *testing.T, root, id, api string) string) {
+	t.Run("criteria", func(t *testing.T) {
+		const name = "flow_road541_matrix/criteria"
+		fixture := filepath.Join("testdata", "conformance", name)
+		projects := map[string]string{}
+		for major := 50; major <= 68; major++ {
+			src := "api67"
+			if major == 62 || major == 63 {
+				src = "api" + strconv.Itoa(major)
+			}
+			api := strconv.Itoa(major) + ".0"
+			root := t.TempDir()
+			copyTree(t, filepath.Join(fixture, src), root, api)
+			projects[api] = root
+		}
+		// The capture redeployed only accepted components before running Apex.
+		// Keep the original files available to each check-only deploy request.
+		deployed := make(map[string]string)
+		removed := make(map[string]bool)
+		for _, row := range readNativeTSV(t, filepath.Join(fixture, "org.tsv")) {
+			rejection, ok := strings.CutPrefix(row["outcome"], "Deploy error: ")
+			if !ok {
+				continue
+			}
+			member, _, ok := strings.Cut(rejection, ": ")
+			api := row["api"]
+			if !ok || projects[api] == "" {
+				t.Fatalf("invalid captured deployment failure: %s/%s", api, rejection)
+			}
+			if deployed[api] == "" {
+				deployed[api] = t.TempDir()
+				copyTreePlain(t, projects[api], deployed[api])
+			}
+			path := filepath.Join(deployed[api], "force-app/main/default/flows", member+".flow-meta.xml")
+			if !removed[path] {
+				if err := os.Remove(path); err != nil {
+					t.Fatal(err)
+				}
+				removed[path] = true
+			}
+		}
+		// Fifteen cases at each full capture, plus the two parent-reference cases at 63.
+		runFlowCriteriaFixtureProjects(t, name, 18*15+2, nil, func(t *testing.T, id, api string) (string, string) {
+			root, ok := projects[api]
+			if !ok {
+				t.Fatalf("unexpected criteria API %q", api)
+			}
+			result := deploy(t, root, id, api)
+			// RUN-FACTS also captures CritEA with a 68.0 Flow and an older manifest.
+			if id == "ea_anonymous" {
+				switch api {
+				case "68.0":
+					if got := deploy(t, projects["50.0"], id, api); got != result {
+						t.Fatalf("50.0 Flow with 68.0 manifest: %q, want %q", got, result)
+					}
+				case "50.0", "51.0", "57.0", "58.0", "60.0", "61.0":
+					if got := deploy(t, projects["68.0"], id, api); got != result {
+						t.Fatalf("68.0 Flow with %s manifest: %q, want %q", api, got, result)
+					}
+				}
+			}
+			if deployed[api] != "" {
+				root = deployed[api]
+			}
+			return root, result
+		})
+	})
+	for _, c := range []struct {
+		name string
+		rows int
+	}{{"lookup", 8}, {"relationship", 4}} {
+		t.Run(c.name, func(t *testing.T) { runFlowCriteriaFixture(t, "flow_road541_matrix/"+c.name, c.rows, nil) })
+	}
+}
+
+func runFlowCriteriaFixtureProjects(t *testing.T, name string, wantRows int, pinned map[string]string, prepare func(t *testing.T, id, api string) (root, deploymentError string)) {
+	t.Helper()
 	fixture := filepath.Join("testdata", "conformance", name)
 	readTSV := func(path string) [][]string {
 		file, err := os.Open(path)
@@ -156,15 +240,28 @@ func runFlowCriteriaFixture(t *testing.T, name string, wantRows int, pinned map[
 	var lastAPI string
 	for _, entry := range replay {
 		row := entry.fields
-		if row[1] != lastAPI {
+		if prepare == nil && row[1] != lastAPI {
 			root := filepath.Join(fixture, "api"+strings.TrimSuffix(row[1], ".0"))
-			if name == "flow_criteria_shapes" {
+			if name == "flow_criteria_shapes" || name == "flow_metadata_formula_lookup" || name == "flow_record_type_decision" {
 				root = flowCriteriaProject(t, fixture, row[1])
 			}
 			index = loadTestIndex(t, root)
 			lastAPI = row[1]
 		}
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
+			if prepare != nil {
+				root, rejected := prepare(t, row[0], row[1])
+				if rejected != "" || strings.HasPrefix(row[5], "Deploy error:") {
+					if rejected != row[5] || !strings.EqualFold(row[3], "false") || row[8] != "n/a" {
+						t.Fatalf("deployment %q; native compiled=%s, outcome=%q, residue=%s", rejected, row[3], row[5], row[8])
+					}
+					return
+				}
+				if row[1] != lastAPI {
+					index = loadTestIndex(t, root)
+					lastAPI = row[1]
+				}
+			}
 			if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 				for _, diag := range append(index.Diagnostics, analysis.Diagnostics...) {
 					if diag.Severity == diagnostic.Error {
@@ -238,7 +335,7 @@ func TestFlowCriteriaShapesNativeConformance(t *testing.T) {
 // testdata/conformance/flow_record_type_decision/org.tsv, anonymous and
 // @IsTest at 62.0 and 67.0.
 func TestFlowRecordTypeDecisionNativeConformance(t *testing.T) {
-	runFlowCriteriaFixture(t, "flow_record_type_decision", 4, nil)
+	runFlowCriteriaFixture(t, "flow_record_type_decision", 38, nil)
 }
 
 // NATIVE before-save Get Records of custom metadata filtered by a text formula
@@ -246,5 +343,5 @@ func TestFlowRecordTypeDecisionNativeConformance(t *testing.T) {
 // testdata/conformance/flow_metadata_formula_lookup/org.tsv, anonymous and
 // @IsTest at 62.0 and 67.0.
 func TestFlowMetadataFormulaLookupNativeConformance(t *testing.T) {
-	runFlowCriteriaFixture(t, "flow_metadata_formula_lookup", 4, nil)
+	runFlowCriteriaFixture(t, "flow_metadata_formula_lookup", 38, nil)
 }

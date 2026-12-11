@@ -16,6 +16,7 @@ import (
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/testreport"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -50,20 +51,39 @@ func readPlatformTransactionCases(t *testing.T) []platformTransactionCase {
 
 func readPlatformTransactionNative(t *testing.T, family, api, route string, cases []platformTransactionCase) map[string]map[string]any {
 	t.Helper()
-	dir := filepath.Join(platformTransactionFixture, family, "api"+strings.TrimSuffix(api, ".0"), "native", route)
-	receipt, err := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
+	if family != "cdc" && family != "assignment_rules" {
+		return readLegacyPlatformTransactionNative(t, family, api, route, cases)
+	}
+	dir := filepath.Join(platformTransactionFixture, family)
+	raw, err := testutil.ReadNativeTSVForAPI(filepath.Join(dir, route+"-versioned.tsv"), api)
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, required := range []string{"api=" + api + "\n", "family=" + family + "\n", "context=" + route + "\n", "native_complete=true\n", "deployment_success=true\n"} {
-		if !strings.Contains(string(receipt), required) {
-			t.Fatalf("incomplete native capture: %s", required)
+	observations := parsePlatformTransactionRows(t, raw, family, route, cases)
+	facts, err := testutil.ReadNativeTSVForAPI(filepath.Join(dir, "versioned-run-facts.tsv"), api)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(facts), fmt.Sprintf("\n%s\t%d\t", route, len(observations))) {
+		t.Fatal("native capture count does not match run facts")
+	}
+	if api == "62.0" || api == "67.0" {
+		if old := readLegacyPlatformTransactionNative(t, family, api, route, cases); !reflect.DeepEqual(old, observations) {
+			t.Fatalf("%s %s %s: control observations differ", family, api, route)
 		}
 	}
-	raw, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
+	return observations
+}
+
+func platformTransactionAPIs(family string) []string {
+	if family != "cdc" && family != "assignment_rules" {
+		return []string{"62.0", "67.0"}
 	}
+	return captureSourceAPIs()
+}
+
+func parsePlatformTransactionRows(t *testing.T, raw []byte, family, route string, cases []platformTransactionCase) map[string]map[string]any {
+	t.Helper()
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
 	if lines[0] != "id\tgroup\troute\tstatus\tvalue" {
 		t.Fatal("invalid native header")
@@ -89,7 +109,30 @@ func readPlatformTransactionNative(t *testing.T, family, api, route string, case
 			}
 		}
 	}
-	if len(observations) != count || !strings.Contains(string(receipt), fmt.Sprintf("rows=%d\n", count)) {
+	if len(observations) != count {
+		t.Fatal("unexpected native rows")
+	}
+	return observations
+}
+
+func readLegacyPlatformTransactionNative(t *testing.T, family, api, route string, cases []platformTransactionCase) map[string]map[string]any {
+	t.Helper()
+	dir := filepath.Join(platformTransactionFixture, family, "api"+strings.TrimSuffix(api, ".0"), "native", route)
+	receipt, err := os.ReadFile(filepath.Join(dir, "RUN-FACTS.txt"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, required := range []string{"api=" + api + "\n", "family=" + family + "\n", "context=" + route + "\n", "native_complete=true\n", "deployment_success=true\n"} {
+		if !strings.Contains(string(receipt), required) {
+			t.Fatalf("incomplete native capture: %s", required)
+		}
+	}
+	raw, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	observations := parsePlatformTransactionRows(t, raw, family, route, cases)
+	if !strings.Contains(string(receipt), fmt.Sprintf("rows=%d\n", len(observations))) {
 		t.Fatal("unexpected native rows")
 	}
 	verifyPlatformCaptureSetup(t, string(receipt))
@@ -127,7 +170,7 @@ func readPlatformTransactionNative(t *testing.T, family, api, route string, case
 func TestPlatformTransactionPathNativeRows(t *testing.T) {
 	cases := readPlatformTransactionCases(t)
 	for _, family := range platformTransactionFamilies {
-		for _, api := range []string{"62.0", "67.0"} {
+		for _, api := range platformTransactionAPIs(family) {
 			for _, route := range []string{"anonymous", "istest"} {
 				t.Run(family+"/"+api+"/"+route, func(t *testing.T) { readPlatformTransactionNative(t, family, api, route, cases) })
 			}
@@ -223,7 +266,7 @@ func TestPlatformTransactionPathsNativeConformance(t *testing.T) {
 	cases := readPlatformTransactionCases(t)
 	for _, family := range platformTransactionFamilies {
 		t.Run(family, func(t *testing.T) {
-			for _, api := range []string{"62.0", "67.0"} {
+			for _, api := range platformTransactionAPIs(family) {
 				t.Run(api, func(t *testing.T) {
 					anonymous := readPlatformTransactionNative(t, family, api, "anonymous", cases)
 					named := readPlatformTransactionNative(t, family, api, "istest", cases)
@@ -277,7 +320,8 @@ func TestPlatformTransactionPathsNativeConformance(t *testing.T) {
 								if err := machine.RegisterMethod(methods[key]); err != nil {
 									t.Fatal(err)
 								}
-								// Subscriber triggers (CDC rows C02/C03, istest/org.tsv:3-4).
+								// CDC rows C02/C03 in cdc/istest-versioned.tsv and the
+								// archived istest/org.tsv rows 3–4 exercise subscriber triggers.
 								triggers, triggerErrors := compileProjectTriggers(index)
 								if len(triggerErrors) > 0 {
 									t.Fatalf("compile triggers: %v", triggerErrors)

@@ -33,3 +33,25 @@ func TestEnterpriseAdministratorContactDoNotCallNativeConformance(t *testing.T) 
 		})
 	}
 }
+
+func TestEnterpriseContactDoNotCallPreservesExplicitGrantCheck(t *testing.T) {
+	org := storage.NewOrgState()
+	org.APIVersion = "58.0"
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionEnterprise})
+	storage.EnsureStandardObject(&org, "Contact")
+	storage.EnsureDeterministicPlatformData(&org)
+	users := org.Objects["User"].Records
+	admin := users[storage.DefaultUserID].Clone()
+	admin.ID = "005000000000091"
+	users[admin.ID] = admin
+
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.SetCurrentUser(admin)
+	if got := machine.currentUserProfileName(machine.fieldPermissionPrincipal()); got != "System Administrator" {
+		t.Fatal("expected a System Administrator")
+	}
+	if machine.currentUserFieldPermission("Contact", "DoNotCall", "isAccessible") {
+		t.Fatal("an additional administrator received field access without a grant")
+	}
+}

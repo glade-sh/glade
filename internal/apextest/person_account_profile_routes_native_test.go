@@ -8,15 +8,21 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 func TestPersonAccountProfileRoutesNativeConformance(t *testing.T) {
 	t.Cleanup(EnableDiskCacheForTesting())
 	t.Cleanup(InvalidateRuntimeCaches)
+	apis := []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0",
+		"57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0",
+		"64.0", "65.0", "66.0", "67.0", "68.0",
+	}
 	for _, fixture := range []profileRoutesNativeFixture{
-		{"person_accounts_enabled", "../../testdata/conformance/person_account_profile_routes", "ProfileRoutesProbeTest", "routes-anonymous.apex", "PROFILEROUTES|", 112, 448, 16},
-		{"person_accounts_disabled", "../../testdata/conformance/person_account_profile_disabled", "BusinessDefaultsProbeTest", "anonymous.apex", "BUSINESSDEFAULTS|", 4, 16, 4},
+		{"person_accounts_enabled", "../../testdata/conformance/person_account_profile_routes", "ProfileRoutesProbeTest", "routes-anonymous.apex", "PROFILEROUTES|", 112, 448, 16, apis},
+		{"person_accounts_disabled", "../../testdata/conformance/person_account_profile_disabled", "BusinessDefaultsProbeTest", "anonymous.apex", "BUSINESSDEFAULTS|", 4, 16, 4, apis},
 	} {
 		t.Run(fixture.name, func(t *testing.T) {
 			runProfileRoutesNativeConformance(t, fixture)
@@ -27,6 +33,7 @@ func TestPersonAccountProfileRoutesNativeConformance(t *testing.T) {
 type profileRoutesNativeFixture struct {
 	name, path, testClass, anonymousFile, debugPrefix string
 	anonymousRows, namedRows, methods                 int
+	apis                                              []string
 }
 
 func runProfileRoutesNativeConformance(t *testing.T, capture profileRoutesNativeFixture) {
@@ -56,11 +63,17 @@ func runProfileRoutesNativeConformance(t *testing.T, capture profileRoutesNative
 		}
 		want[key][row[2]] = row[3] + "|" + row[4]
 	}
-	if len(want) != 4 {
-		t.Fatalf("native API/route groups=%d, want 4", len(want))
+	if groups := 2 * len(capture.apis); len(want) != groups {
+		t.Fatalf("native API/route groups=%d, want %d", len(want), groups)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range capture.apis {
 		t.Run(api, func(t *testing.T) {
+			legacyProfileRoutes := capture.testClass == "ProfileRoutesProbeTest" && !apexversion.AtLeast(api, 58)
+			testRowSeparator := ";"
+			if legacyProfileRoutes {
+				// The legacy SecurityException message contains a semicolon.
+				testRowSeparator = "\n"
+			}
 			root := t.TempDir()
 			err := filepath.WalkDir(fixture, func(path string, entry os.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
@@ -77,6 +90,14 @@ func runProfileRoutesNativeConformance(t *testing.T, capture profileRoutesNative
 				source := readFixtureFile(t, path)
 				if strings.HasSuffix(rel, ".cls-meta.xml") {
 					source = strings.ReplaceAll(strings.ReplaceAll(source, "62.0", api), "67.0", api)
+				}
+				if legacyProfileRoutes && strings.HasSuffix(rel, "/ProfileRoutesProbe.cls") {
+					// Legacy user-mode failures can throw outside DmlException.
+					// Observe the exception without aborting the remaining cases.
+					source = strings.Replace(source, "\n    rows.add(", "\n    catch (SecurityException e) {value=e.getTypeName()+'|'+e.getMessage();}\n    rows.add(", 1)
+				}
+				if legacyProfileRoutes && strings.HasSuffix(rel, "/ProfileRoutesProbeTest.cls") {
+					source = strings.ReplaceAll(source, ",';')", `, '\n')`)
 				}
 				writeFile(t, filepath.Join(root, rel), source)
 				return nil
@@ -98,8 +119,8 @@ func runProfileRoutesNativeConformance(t *testing.T, capture profileRoutesNative
 				}
 				seen := map[string]bool{}
 				for _, row := range observed {
-					// Error messages are retained in diagnostics.tsv. Status and field
-					// identity, or selected record type and account kind, are the oracle.
+					// Compare the row status and field, the selected record type and
+					// account kind, or a legacy SecurityException type and message.
 					parts := strings.SplitN(row, "|", 4)
 					if len(parts) < 3 {
 						t.Errorf("malformed observation %q", row)
@@ -159,7 +180,7 @@ func runProfileRoutesNativeConformance(t *testing.T, capture profileRoutesNative
 							if !ok {
 								t.Fatalf("unexpected failure: %+v", c.Problem)
 							}
-							observed = append(observed, strings.Split(payload, ";")...)
+							observed = append(observed, strings.Split(payload, testRowSeparator)...)
 						}
 					}
 					if methods != capture.methods {

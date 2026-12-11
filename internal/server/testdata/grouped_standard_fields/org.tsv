@@ -27,3 +27,55 @@ inline	68.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: 
 dynamic	68.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	92896e86f33535ed0d862c0e78a1c5d7b702421cf9cebcbb39111dceff78a4ff
 count	68.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	87a3a3ba21ec1a2b3cbb65737cc6149e24c0a9e83341d24f771473025d02d4c7
 min	68.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	4cb842e82919581a92186e2058377abb93c3c14072b4c2398cebb62c2ba864cf
+inline	50.0	Tooling GET executeAnonymous	false	false	"
+SELECT FIELDS(STANDARD) FROM Account WHERE
+       ^
+ERROR at Row:1:Column:8
+The SOQL FIELDS function is not supported in this version of the API"	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	50.0	Tooling GET executeAnonymous	true	false	ReceiptSignalException: caught System.QueryException The SOQL FIELDS function is not supported in this version of the API	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	50.0	Tooling GET executeAnonymous	true	false	ReceiptSignalException: caught System.QueryException The SOQL FIELDS function is not supported in this version of the API	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	50.0	Tooling GET executeAnonymous	true	false	ReceiptSignalException: caught System.QueryException The SOQL FIELDS function is not supported in this version of the API	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	51.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	51.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	51.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	51.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	52.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	52.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	52.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	52.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	53.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	53.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	53.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	53.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	54.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	54.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	54.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	54.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	55.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	55.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	55.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	55.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	56.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	56.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	56.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	56.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	57.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	57.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	57.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	57.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	58.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	58.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	58.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	58.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	59.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	59.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	59.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	59.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	60.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	60.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	60.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	60.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6
+inline	61.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-C010	7ead23d8ccb358a473675aa8e338dc9014a049686cee423577dc1a7bce40eb48
+dynamic	61.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: IsDeleted	A31-R207	a5f57363622e2b059902171ecca1a2d0a4255b95baafcf0548d09cbbd1fee69a
+count	61.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R208	e594451e6323753e2abb78d8751c64417c3af9206659b19e2762aa468726ae83
+min	61.0	Tooling GET executeAnonymous	true	false	System.UnexpectedException: Field must be grouped or aggregated: Id	A31-R209	8e899038543d32aa8a713d5cf5af1b3673085e491ebb8a42b942a2239859c8a6

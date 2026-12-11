@@ -74,6 +74,13 @@ func TestPartnerLeadNamedAccessNativeConformance(t *testing.T) {
 						return err
 					}
 					write(filepath.Join("force-app/main/default", rel), data)
+					if row[1] != "59.0" && row[1] != "67.0" && strings.Contains(rel, "RouteProjection59") {
+						name := "RouteProjection" + strings.TrimSuffix(row[1], ".0")
+						path := strings.Replace(rel, "RouteProjection59", name, 1)
+						source := strings.ReplaceAll(string(data), "RouteProjection59", name)
+						source = strings.ReplaceAll(source, "59.0", row[1])
+						write(filepath.Join("force-app/main/default", path), []byte(source))
+					}
 					return nil
 				}); err != nil {
 					t.Fatal(err)

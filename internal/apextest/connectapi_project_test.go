@@ -1,6 +1,9 @@
 package apextest
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 // Native rows call.NamedCredentials.* and call.UserProfiles.* (APIs 62/67):
 // a data-siloed test reaches no ConnectApi service. With SeeAllData=true the
@@ -62,5 +65,72 @@ func TestRunProjectConnectApiManagedContentUsesBuiltinDispatch(t *testing.T) {
 	run := project.run()
 	if got := run.Summary(); got.Total != 2 || got.Passed != 2 {
 		t.Fatalf("summary = %#v cases=%#v problem=%q", got, run.Suites[0].Cases, firstRunProblem(run))
+	}
+}
+
+func TestRunProjectSfsqlquerySqlStatementMockPage(t *testing.T) {
+	const service = `
+public class MockSqlService {
+  public static sfsqlquery.SqlRowIterator execute() {
+    return sfsqlquery.SqlStatement.create('select label, number from LocalFixture', 'default')
+      .withWorkloadName('owned-test').execute();
+  }
+}
+`
+	const testClass = `
+@isTest private class MockSqlServiceTest {
+  @isTest static void readsMockPage() {
+    sfsqlquery.SqlTester.clearMocks();
+    ConnectApi.QuerySqlMetadataItem label = new ConnectApi.QuerySqlMetadataItem();
+    label.name = 'label';
+    ConnectApi.QuerySqlMetadataItem numberColumn = new ConnectApi.QuerySqlMetadataItem();
+    numberColumn.name = 'number';
+    sfsqlquery.SqlTester.setMockMetadata(new List<ConnectApi.QuerySqlMetadataItem>{label, numberColumn});
+    ConnectApi.QuerySqlRow first = new ConnectApi.QuerySqlRow();
+    first.row = new List<Object>{'first', 7};
+    ConnectApi.QuerySqlRow second = new ConnectApi.QuerySqlRow();
+    second.row = new List<Object>{'second', null};
+    sfsqlquery.SqlTester.setMockRows(new List<ConnectApi.QuerySqlRow>{first, second});
+
+    sfsqlquery.SqlRowIterator rows = MockSqlService.execute();
+    System.assertEquals(new List<String>{'label', 'number'}, rows.getColumnNames());
+    System.assertEquals('number', rows.getMetadata().get(1).name);
+    System.assert(rows.hasNext());
+    sfsqlquery.Row firstRow = rows.next();
+    System.assertEquals('first', firstRow.getObject('label'));
+    System.assertEquals(7, firstRow.getObject(1));
+    System.assert(rows.hasNext());
+    sfsqlquery.Row secondRow = rows.next();
+    System.assertEquals('second', secondRow.getObject('label'));
+    System.assertEquals(null, secondRow.getObject('number'));
+    System.assertEquals(false, rows.hasNext());
+  }
+
+  @isTest static void readsEmptyMockPage() {
+    sfsqlquery.SqlTester.clearMocks();
+    ConnectApi.QuerySqlMetadataItem column = new ConnectApi.QuerySqlMetadataItem();
+    column.name = 'label';
+    sfsqlquery.SqlTester.setMockMetadata(new List<ConnectApi.QuerySqlMetadataItem>{column});
+    sfsqlquery.SqlTester.setMockRows(new List<ConnectApi.QuerySqlRow>());
+    sfsqlquery.SqlRowIterator rows = MockSqlService.execute();
+    System.assertEquals('label', rows.getColumnNames().get(0));
+    System.assertEquals(false, rows.hasNext());
+  }
+}
+`
+	for _, version := range []string{"67.0", "68.0"} {
+		t.Run(version, func(t *testing.T) {
+			project := newSalesforceSurfaceProject(t, `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"65.0"}`)
+			project.writeClass("MockSqlService", service)
+			project.writeClass("MockSqlServiceTest", testClass)
+			meta := `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>` + version + `</apiVersion><status>Active</status></ApexClass>`
+			for _, class := range []string{"MockSqlService", "MockSqlServiceTest"} {
+				writeFile(t, filepath.Join(project.root, "force-app/main/classes", class+".cls-meta.xml"), meta)
+			}
+			run := project.run()
+			if got := run.Summary(); got.Total != 2 || got.Passed != 2 {
+				t.Fatalf("API %s summary = %#v, first problem = %q", version, got, firstRunProblem(run))
+			}
+		})
 	}
 }

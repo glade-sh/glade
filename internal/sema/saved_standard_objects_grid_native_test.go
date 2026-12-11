@@ -22,18 +22,22 @@ const (
 func TestSavedStandardObjectGatesRespectProjectTypes(t *testing.T) {
 	cases := []struct {
 		name       string
+		api        string
 		definition string
 		member     string
 		body       string
 	}{
-		{"AttributePicklistValue", gridFlowDefinition, "public Id PicklistId;", "AttributePicklistValue pv = new AttributePicklistValue(); Id id = pv.PicklistId;"},
-		{"RegulatoryTrxnFee", gridPublicSectorDefinition, "", "RegulatoryTrxnFee fee; fee = new RegulatoryTrxnFee();"},
-		{"WebCartAdjustmentBasis", gridCartDefinition, "", "WebCartAdjustmentBasis basis; basis = new WebCartAdjustmentBasis();"},
-		{"PermissionSetAssignment", gridFlowDefinition, "public Boolean IsRevoked; public Date ExpirationDate;", `PermissionSetAssignment a = new PermissionSetAssignment(); a.IsRevoked = true; a.ExpirationDate = Date.today(); Boolean revoked = a.IsRevoked;`},
-		{"FlowInterview", gridFlowDefinition, "public String InterviewStatus;", `FlowInterview interview = new FlowInterview();
+		{"AttributePicklistValue", "50.0", gridFlowDefinition, "public Id PicklistId;", "AttributePicklistValue pv = new AttributePicklistValue(); Id id = pv.PicklistId;"},
+		{"RegulatoryTrxnFee", "50.0", gridPublicSectorDefinition, "", "RegulatoryTrxnFee fee; fee = new RegulatoryTrxnFee();"},
+		{"WebCartAdjustmentBasis", "50.0", gridCartDefinition, "", "WebCartAdjustmentBasis basis; basis = new WebCartAdjustmentBasis();"},
+		{"PermissionSetAssignment", "50.0", gridFlowDefinition, "public Boolean IsRevoked; public Date ExpirationDate;", `PermissionSetAssignment a = new PermissionSetAssignment(); a.IsRevoked = true; a.ExpirationDate = Date.today(); Boolean revoked = a.IsRevoked;`},
+		{"FlowInterview", "50.0", gridFlowDefinition, "public String InterviewStatus;", `FlowInterview interview = new FlowInterview();
 			String status = interview.InterviewStatus;
 			List<FlowInterview> interviews = new List<FlowInterview>{interview};
 			status = interviews[0].InterviewStatus;`},
+		{"WebStore", "56.0", `{"edition":"Developer","features":["B2BCommerce","Communities"],"settings":{"commerceSettings":{"commerceEnabled":true},"communitiesSettings":{"enableNetworksEnabled":true}}}`,
+			"public Boolean OptionsSplitShipmentEnabled;",
+			"WebStore store = new WebStore(); store.OptionsSplitShipmentEnabled = false; Boolean split = store.OptionsSplitShipmentEnabled;"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -47,7 +51,7 @@ func TestSavedStandardObjectGatesRespectProjectTypes(t *testing.T) {
 				t.Fatal(err)
 			}
 			writeSemaFile(t, filepath.Join(config, "project-scratch-def.json"), tc.definition)
-			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: "50.0", ApexFiles: []string{class, probe}}, schema.Schema{})
+			index := typesys.Build(project.Project{Root: root, SourceAPIVersion: tc.api, ApexFiles: []string{class, probe}}, schema.Schema{})
 			if result := Analyze(index); len(result.Diagnostics) != 0 {
 				t.Fatalf("project type %s: unexpected diagnostics %+v", tc.name, result.Diagnostics)
 			}

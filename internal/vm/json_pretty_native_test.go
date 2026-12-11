@@ -51,7 +51,7 @@ func TestJSONPrettyArraysNative(t *testing.T) {
 				}
 			})
 		}
-		wantCount := 2
+		wantCount := 19
 		if fixture == "json_circular_references" {
 			wantCount = 4
 		}

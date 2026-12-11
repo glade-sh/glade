@@ -27,7 +27,7 @@ func TestEventPublishListProfilesNativeConformance(t *testing.T) {
 }
 
 // automated_process_user_mode: WITH USER_MODE reads and Database USER_MODE
-// writes in Automated Process contexts at 62.0, 66.0, 67.0 and 68.0. The isTest
+// writes in Automated Process contexts. The isTest
 // route observes the event trigger (Automated Process), the platform event flow
 // and the test-started queueable and future jobs. Async work enqueued from an
 // event trigger does not run inside an Apex test natively, so the job set is
@@ -38,7 +38,7 @@ func TestAutomatedProcessUserModeNativeConformance(t *testing.T) {
 		if diffs := observationDiffs("", got, want); len(diffs) != 0 {
 			t.Fatalf("native/Glade differences: %s", strings.Join(diffs, "; "))
 		}
-	}, "62.0", "66.0", "67.0", "68.0")
+	}, "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 // observationDiffs lists the paths where Glade's observation differs from the
@@ -131,7 +131,7 @@ func TestAutomatedProcessDeliverNativeConformance(t *testing.T) {
 }
 
 // cdc_async_chain: Change Data Capture trigger delivery and async work at
-// 62.0, 66.0, 67.0 and 68.0. Each row is one test method of CdcProbeTest. The
+// 50.0 through 68.0. Each row is one test method of CdcProbeTest. The
 // job set is compared exactly, so jobs that natively do not run must be absent
 // and a chained enqueue must report the native stack-depth AsyncException.
 func TestCDCAsyncChainNativeConformance(t *testing.T) {
@@ -141,7 +141,7 @@ func TestCDCAsyncChainNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(body)), "\n")
-	if len(lines) != 1+4*9 || lines[0] != "source_api\tscenario\tobservation" {
+	if len(lines) != 1+19*9 || lines[0] != "source_api\tscenario\tobservation" {
 		t.Fatalf("incomplete native matrix: %d lines", len(lines))
 	}
 	for _, line := range lines[1:] {

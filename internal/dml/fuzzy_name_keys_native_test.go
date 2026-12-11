@@ -7,6 +7,7 @@ import (
 	"maps"
 	"math"
 	"os"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -118,10 +119,23 @@ var fuzzyNameKeysResiduals = map[string][2]float64{
 
 func fuzzyNameKeysData(t *testing.T) (map[string]fuzzyNameKeysCase, map[string]string) {
 	t.Helper()
-	return fuzzyNameKeysDataFrom(t, fuzzyNameKeysDir)
+	return fuzzyNameKeysDataForAPIs(t, fuzzyNameKeysDir, fuzzyNameKeysAPIs())
+}
+
+func fuzzyNameKeysAPIs() []string {
+	var apis []string
+	for version := 50; version <= 68; version++ {
+		apis = append(apis, strconv.Itoa(version)+".0")
+	}
+	return apis
 }
 
 func fuzzyNameKeysDataFrom(t *testing.T, dir string) (map[string]fuzzyNameKeysCase, map[string]string) {
+	t.Helper()
+	return fuzzyNameKeysDataForAPIs(t, dir, []string{"62.0", "67.0"})
+}
+
+func fuzzyNameKeysDataForAPIs(t *testing.T, dir string, apis []string) (map[string]fuzzyNameKeysCase, map[string]string) {
 	t.Helper()
 	raw, err := os.ReadFile(dir + "cases.json")
 	if err != nil {
@@ -149,8 +163,8 @@ func fuzzyNameKeysDataFrom(t *testing.T, dir string) (map[string]fuzzyNameKeysCa
 	seen := map[string]bool{}
 	count := map[string]int{}
 	for _, row := range rows[1:] {
-		key := strings.Join(row[:5], "/")
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "istest") || (row[2] != "1" && row[2] != "2") {
+		key := strings.Join([]string{row[0], row[1], row[2], row[4]}, "/")
+		if seen[key] || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "istest") || (row[2] != "1" && row[2] != "2") {
 			t.Fatalf("invalid or duplicate observation %s", key)
 		}
 		seen[key] = true
@@ -166,8 +180,8 @@ func fuzzyNameKeysDataFrom(t *testing.T, dir string) (map[string]fuzzyNameKeysCa
 		count[method]++
 	}
 	for method := range cases {
-		if count[method] != 8 {
-			t.Fatalf("%s: %d observations, want 8", method, count[method])
+		if want := len(apis) * 4; count[method] != want {
+			t.Fatalf("%s: %d observations, want %d", method, count[method], want)
 		}
 	}
 	return cases, observations
@@ -193,7 +207,11 @@ func fuzzyNameKeysRecord(c fuzzyNameKeysCase, value string) storage.Record {
 }
 
 func fuzzyNameKeysOrg(c fuzzyNameKeysCase, action string, values ...string) (*storage.OrgState, []storage.ID) {
-	org := &storage.OrgState{APIVersion: "67.0", Objects: map[string]storage.ObjectState{}}
+	return fuzzyNameKeysOrgAtAPI("67.0", c, action, values...)
+}
+
+func fuzzyNameKeysOrgAtAPI(api string, c fuzzyNameKeysCase, action string, values ...string) (*storage.OrgState, []storage.ID) {
+	org := &storage.OrgState{APIVersion: api, Objects: map[string]storage.ObjectState{}}
 	storage.EnsureStandardObject(org, c.Object)
 	state := org.Objects[c.Object]
 	state.Definition.DuplicateRules = append(state.Definition.DuplicateRules, fuzzyNameKeysRule(c, action))
@@ -249,11 +267,20 @@ func (c fuzzyNameKeysCount) String() string {
 }
 
 // NATIVE fuzzy_name_keys/org.tsv: custom FirstName and LastName rules at API
-// 62.0 and 67.0, anonymous and @IsTest, two repeats. Every ordered pair of
+// 50.0 through 68.0, anonymous and @IsTest, two repeats. Every ordered pair of
 // every panel, and every op of every pair case, goes through the shared
 // duplicate-rule matcher and the DML engine.
 func TestFuzzyNameKeysNativeRows(t *testing.T) {
 	cases, observations := fuzzyNameKeysData(t)
+	for _, api := range fuzzyNameKeysAPIs() {
+		t.Run(api, func(t *testing.T) {
+			checkFuzzyNameKeysNativeRows(t, api, cases, observations)
+		})
+	}
+}
+
+func checkFuzzyNameKeysNativeRows(t *testing.T, api string, cases map[string]fuzzyNameKeysCase, observations map[string]string) {
+	t.Helper()
 	names := make([]string, 0, len(cases))
 	for name := range cases {
 		names = append(names, name)
@@ -298,7 +325,7 @@ func TestFuzzyNameKeysNativeRows(t *testing.T) {
 			switch c.Kind {
 			case "panel":
 				native := fuzzyNameKeysPanel(t, observations[name], len(c.Values))
-				org, ids := fuzzyNameKeysOrg(c, "Allow", c.Values...)
+				org, ids := fuzzyNameKeysOrgAtAPI(api, c, "Allow", c.Values...)
 				index := map[storage.ID]int{}
 				for i, id := range ids {
 					index[id] = i
@@ -339,7 +366,7 @@ func TestFuzzyNameKeysNativeRows(t *testing.T) {
 				for i, pair := range c.Pairs {
 					stored, candidate := pair[0], pair[1]
 					key := fmt.Sprintf("%s/%s=>%s", name, candidate, stored)
-					org, _ := fuzzyNameKeysOrg(c, "Allow", stored)
+					org, _ := fuzzyNameKeysOrgAtAPI(api, c, "Allow", stored)
 					result, _ := FindDuplicateMatches(org, fuzzyNameKeysRule(c, "Allow"), fuzzyNameKeysRecord(c, candidate), nil)
 					got := 0.0
 					if len(result.Matches) == 1 && len(result.Matches[0].Records) == 1 {
@@ -356,7 +383,7 @@ func TestFuzzyNameKeysNativeRows(t *testing.T) {
 							if find != "find=-" || dml != "0:S+1:S" {
 								t.Fatalf("%s bulk: %s", key, entry)
 							}
-							if gotDML := fuzzyNameKeysDML(t, c, op, stored, candidate); gotDML != dml {
+							if gotDML := fuzzyNameKeysDML(t, api, c, op, stored, candidate); gotDML != dml {
 								t.Errorf("%s %s: native dml=%s glade dml=%s", key, op, dml, gotDML)
 							}
 							continue
@@ -375,7 +402,7 @@ func TestFuzzyNameKeysNativeRows(t *testing.T) {
 						if native != got {
 							continue // the find residual above covers the save outcome
 						}
-						if gotDML := fuzzyNameKeysDML(t, c, op, stored, candidate); gotDML != fuzzyNameKeysNativeDML(dml) {
+						if gotDML := fuzzyNameKeysDML(t, api, c, op, stored, candidate); gotDML != fuzzyNameKeysNativeDML(dml) {
 							t.Errorf("%s %s: native dml=%s glade dml=%s", key, op, dml, gotDML)
 						}
 					}
@@ -430,9 +457,9 @@ func fuzzyNameKeysNativeDML(dml string) string {
 
 // fuzzyNameKeysDML runs one op of a pair case through the DML engine with
 // the rule at Alert: A is stored, then B is saved by the op.
-func fuzzyNameKeysDML(t *testing.T, c fuzzyNameKeysCase, op, stored, candidate string) string {
+func fuzzyNameKeysDML(t *testing.T, api string, c fuzzyNameKeysCase, op, stored, candidate string) string {
 	t.Helper()
-	org, _ := fuzzyNameKeysOrg(c, "Allow", stored)
+	org, _ := fuzzyNameKeysOrgAtAPI(api, c, "Allow", stored)
 	engine := NewEngine(org)
 	engine.Options.EnforceDuplicateRules = true
 	var results []Result
@@ -456,7 +483,7 @@ func fuzzyNameKeysDML(t *testing.T, c fuzzyNameKeysCase, op, stored, candidate s
 		results = engine.Update([]storage.Record{updated})
 	case "bulk":
 		// Both records in one statement; neither is stored first.
-		org, _ = fuzzyNameKeysOrg(c, "Allow")
+		org, _ = fuzzyNameKeysOrgAtAPI(api, c, "Allow")
 		engine = NewEngine(org)
 		engine.Options.EnforceDuplicateRules = true
 		results = engine.Insert([]storage.Record{fuzzyNameKeysRecord(c, stored), fuzzyNameKeysRecord(c, candidate)})

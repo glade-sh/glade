@@ -1,1 +1,21 @@
 Salesforce ran these observations in a fresh plain Developer scratch org with the default administrator and en_US locale. Source and transport APIs matched at 62.0 and 67.0. The 30 rows cover direct anonymous execution, an anonymous caller invoking the version-matched helper and a named test invoking the helper. Picklist values and field facets describe this org configuration. The native evidence commit is 9742e839d9a82ccbf2c1745af086b845ee8573f0.
+
+On 2026-12-06 Salesforce ran the same cases at source and transport APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0 in a plain Developer scratch org with the default administrator. The retained helper and test sources were deployed with their class names and metadata API versions matched to each run. Direct and helper-based anonymous cases returned their observations in StandardResultException, which was deployed at API 62.0. Named cases returned the observations in the actual value of the assertion failure.
+
+Salesforce native run
+
+Source API versions: 50.0, 62.0
+Run API versions: 50.0
+Captured at: 2026-12-07T11:21:32.139898Z
+Observed outcomes: org.tsv
+
+A fresh plain Developer scratch org reproduced all fifteen retained API 50.0 observations. Salesforce Tooling confirmed that the helper and named caller were saved at API 50.0 and StandardResultException at API 62.0. Eight observations came from anonymous exception payloads and seven from named test assertion actuals. Scratch org deletion was verified on the Dev Hub.
+
+2026-12-02 recapture
+Added 255 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Same plain Developer scratch org and source/transport APIs as the main describe matrix. Each version used the retained eight anonymous programs and seven named tests. Both the direct and helper calls retained their original execution contexts.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Deployed StandardProbe, StandardTest and StandardResultException at the specified API. Ran the retained anonymous programs with the helper class suffix matched to the source version and ran the seven named test methods. Both routes retained their exception payloads.
+The independent run matched all 255 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

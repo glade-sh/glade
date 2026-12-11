@@ -11,3 +11,105 @@ source_api	case	observation
 67.0	stub_static_factory_async	{"names":["mock"]}
 67.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
 67.0	stub_platform_type_rejection	{"callbackCount":0,"errorType":"System.TypeException","errorMessage":"Test.createStub() can only be invoked on user defined types."}
+50.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+50.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+50.0	stub_static_factory	{"value":"mock"}
+50.0	stub_static_factory_async	{"names":["mock"]}
+50.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+50.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+51.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+51.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+51.0	stub_static_factory	{"value":"mock"}
+51.0	stub_static_factory_async	{"names":["mock"]}
+51.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+51.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+52.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+52.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+52.0	stub_static_factory	{"value":"mock"}
+52.0	stub_static_factory_async	{"names":["mock"]}
+52.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+52.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+53.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+53.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+53.0	stub_static_factory	{"value":"mock"}
+53.0	stub_static_factory_async	{"names":["mock"]}
+53.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+53.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+54.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+54.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+54.0	stub_static_factory	{"value":"mock"}
+54.0	stub_static_factory_async	{"names":["mock"]}
+54.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+54.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+55.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+55.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+55.0	stub_static_factory	{"value":"mock"}
+55.0	stub_static_factory_async	{"names":["mock"]}
+55.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+55.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+56.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+56.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+56.0	stub_static_factory	{"value":"mock"}
+56.0	stub_static_factory_async	{"names":["mock"]}
+56.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+56.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+57.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+57.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+57.0	stub_static_factory	{"value":"mock"}
+57.0	stub_static_factory_async	{"names":["mock"]}
+57.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+57.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+58.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+58.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+58.0	stub_static_factory	{"value":"mock"}
+58.0	stub_static_factory_async	{"names":["mock"]}
+58.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+58.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+59.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+59.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+59.0	stub_static_factory	{"value":"mock"}
+59.0	stub_static_factory_async	{"names":["mock"]}
+59.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+59.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+60.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+60.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+60.0	stub_static_factory	{"value":"mock"}
+60.0	stub_static_factory_async	{"names":["mock"]}
+60.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+60.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+61.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+61.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+61.0	stub_static_factory	{"value":"mock"}
+61.0	stub_static_factory_async	{"names":["mock"]}
+61.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+61.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+63.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+63.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+63.0	stub_static_factory	{"value":"mock"}
+63.0	stub_static_factory_async	{"names":["mock"]}
+63.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+63.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+64.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+64.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+64.0	stub_static_factory	{"value":"mock"}
+64.0	stub_static_factory_async	{"names":["mock"]}
+64.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+64.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+65.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+65.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+65.0	stub_static_factory	{"value":"mock"}
+65.0	stub_static_factory_async	{"names":["mock"]}
+65.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+65.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+66.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+66.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+66.0	stub_static_factory	{"value":"mock"}
+66.0	stub_static_factory_async	{"names":["mock"]}
+66.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+66.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}
+68.0	direct_edit_share	{"storedName":"changed","updateSucceeded":true,"visibleCount":1}
+68.0	json_loose_date	{"errorMessage":"Invalid format: \"2024-2-29 00:00:00\" is malformed at \" 00:00:00\"","errorType":"System.JSONException"}
+68.0	stub_static_factory	{"value":"mock"}
+68.0	stub_static_factory_async	{"names":["mock"]}
+68.0	stub_map_values_list_sobject	{"argumentType":"List<SObject>","callbackCount":1}
+68.0	stub_platform_type_rejection	{"callbackCount":0,"errorMessage":"Test.createStub() can only be invoked on user defined types.","errorType":"System.TypeException"}

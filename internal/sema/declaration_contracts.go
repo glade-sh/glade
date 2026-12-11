@@ -21,7 +21,7 @@ func (a *Analyzer) checkDeclarationContracts(index typesys.Index, state *semaTyp
 		}
 		diagnostics = append(diagnostics, declarationIdentityDiagnostics(typ)...)
 		if declarationFromParsedSource(typ) {
-			diagnostics = append(diagnostics, declarationModifierDiagnostics(typ)...)
+			diagnostics = append(diagnostics, declarationModifierDiagnostics(index, typ, a.sources)...)
 			diagnostics = append(diagnostics, capturedAbstractRedeclarationDiagnostics(views, typ, memberModifierDiagnostics(views, typ), a.sources)...)
 			diagnostics = append(diagnostics, lifecycleGlobalFieldDiagnostics(index, typ)...)
 		}
@@ -31,7 +31,7 @@ func (a *Analyzer) checkDeclarationContracts(index typesys.Index, state *semaTyp
 }
 
 func declarationFromParsedSource(typ typesys.TypeSymbol) bool {
-	if typ.LocalName == "" || typ.File == "" {
+	if typ.LocalName == "" || typ.File == "" || typ.IsDataWeaveScriptResource() {
 		return false
 	}
 	// Flow interview symbols are synthesized from metadata, not Apex declarations.
@@ -56,7 +56,7 @@ func declarationIdentityDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnos
 	return nil
 }
 
-func declarationModifierDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnostic {
+func declarationModifierDiagnostics(index typesys.Index, typ typesys.TypeSymbol, sources *semaSources) []diagnostic.Diagnostic {
 	var diagnostics []diagnostic.Diagnostic
 	mods := typ.Modifiers
 	if typ.Kind == apexast.DeclarationClass && typ.NestingDepth > 0 && hasModifier(mods, "protected") {
@@ -75,6 +75,11 @@ func declarationModifierDiagnostics(typ typesys.TypeSymbol) []diagnostic.Diagnos
 				message = "Top-level type must have public or global visibility"
 			}
 			d := declarationContractDiagnostic(typ, typ.Range, message)
+			if typ.Kind == apexast.DeclarationClass && hasPrivate && typ.RequestedAPIVersion == retiringClassAPIVersion {
+				if metadata, _ := index.ApexMetadataForType(typ); metadata.SavedAPIVersion == retiringClassAPIVersion {
+					sources.markRetiringClassName(typ, &d)
+				}
+			}
 			if typ.Kind == apexast.DeclarationClass && !hasAnyAccessModifier(mods) {
 				// Native source_boundary/case131 default-access twins, API 62/67.
 				d.NativeMessage = "Top-level type must have public or global visibility"

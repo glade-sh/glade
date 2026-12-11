@@ -31,3 +31,275 @@ permissions	67.0	Minimum Access - Salesforce	Standard	false	false
 permissions	67.0	Standard Platform User	Standard	false	false
 permissions	67.0	Standard User	Standard	false	false
 permissions	67.0	System Administrator	Standard	true	true
+profile	50.0	Chatter External User	CsnOnly	false	false
+profile	50.0	Chatter Free User	CsnOnly	false	false
+profile	50.0	Customer Community Login User	CspLitePortal	false	false
+profile	50.0	Marketing User	Standard	false	false
+profile	50.0	Minimum Access - Salesforce	Standard	false	false
+profile	50.0	Standard Platform User	Standard	false	false
+profile	50.0	Standard User	Standard	false	false
+profile	50.0	System Administrator	Standard	true	true
+permissions	50.0	Chatter External User	CsnOnly	false	false
+permissions	50.0	Chatter Free User	CsnOnly	false	false
+permissions	50.0	Customer Community Login User	CspLitePortal	false	false
+permissions	50.0	Marketing User	Standard	false	false
+permissions	50.0	Minimum Access - Salesforce	Standard	false	false
+permissions	50.0	Standard Platform User	Standard	false	false
+permissions	50.0	Standard User	Standard	false	false
+permissions	50.0	System Administrator	Standard	true	true
+profile	51.0	Chatter External User	CsnOnly	false	false
+profile	51.0	Chatter Free User	CsnOnly	false	false
+profile	51.0	Customer Community Login User	CspLitePortal	false	false
+profile	51.0	Marketing User	Standard	false	false
+profile	51.0	Minimum Access - Salesforce	Standard	false	false
+profile	51.0	Standard Platform User	Standard	false	false
+profile	51.0	Standard User	Standard	false	false
+profile	51.0	System Administrator	Standard	true	true
+permissions	51.0	Chatter External User	CsnOnly	false	false
+permissions	51.0	Chatter Free User	CsnOnly	false	false
+permissions	51.0	Customer Community Login User	CspLitePortal	false	false
+permissions	51.0	Marketing User	Standard	false	false
+permissions	51.0	Minimum Access - Salesforce	Standard	false	false
+permissions	51.0	Standard Platform User	Standard	false	false
+permissions	51.0	Standard User	Standard	false	false
+permissions	51.0	System Administrator	Standard	true	true
+profile	52.0	Chatter External User	CsnOnly	false	false
+profile	52.0	Chatter Free User	CsnOnly	false	false
+profile	52.0	Customer Community Login User	CspLitePortal	false	false
+profile	52.0	Marketing User	Standard	false	false
+profile	52.0	Minimum Access - Salesforce	Standard	false	false
+profile	52.0	Standard Platform User	Standard	false	false
+profile	52.0	Standard User	Standard	false	false
+profile	52.0	System Administrator	Standard	true	true
+permissions	52.0	Chatter External User	CsnOnly	false	false
+permissions	52.0	Chatter Free User	CsnOnly	false	false
+permissions	52.0	Customer Community Login User	CspLitePortal	false	false
+permissions	52.0	Marketing User	Standard	false	false
+permissions	52.0	Minimum Access - Salesforce	Standard	false	false
+permissions	52.0	Standard Platform User	Standard	false	false
+permissions	52.0	Standard User	Standard	false	false
+permissions	52.0	System Administrator	Standard	true	true
+profile	53.0	Chatter External User	CsnOnly	false	false
+profile	53.0	Chatter Free User	CsnOnly	false	false
+profile	53.0	Customer Community Login User	CspLitePortal	false	false
+profile	53.0	Marketing User	Standard	false	false
+profile	53.0	Minimum Access - Salesforce	Standard	false	false
+profile	53.0	Standard Platform User	Standard	false	false
+profile	53.0	Standard User	Standard	false	false
+profile	53.0	System Administrator	Standard	true	true
+permissions	53.0	Chatter External User	CsnOnly	false	false
+permissions	53.0	Chatter Free User	CsnOnly	false	false
+permissions	53.0	Customer Community Login User	CspLitePortal	false	false
+permissions	53.0	Marketing User	Standard	false	false
+permissions	53.0	Minimum Access - Salesforce	Standard	false	false
+permissions	53.0	Standard Platform User	Standard	false	false
+permissions	53.0	Standard User	Standard	false	false
+permissions	53.0	System Administrator	Standard	true	true
+profile	54.0	Chatter External User	CsnOnly	false	false
+profile	54.0	Chatter Free User	CsnOnly	false	false
+profile	54.0	Customer Community Login User	CspLitePortal	false	false
+profile	54.0	Marketing User	Standard	false	false
+profile	54.0	Minimum Access - Salesforce	Standard	false	false
+profile	54.0	Standard Platform User	Standard	false	false
+profile	54.0	Standard User	Standard	false	false
+profile	54.0	System Administrator	Standard	true	true
+permissions	54.0	Chatter External User	CsnOnly	false	false
+permissions	54.0	Chatter Free User	CsnOnly	false	false
+permissions	54.0	Customer Community Login User	CspLitePortal	false	false
+permissions	54.0	Marketing User	Standard	false	false
+permissions	54.0	Minimum Access - Salesforce	Standard	false	false
+permissions	54.0	Standard Platform User	Standard	false	false
+permissions	54.0	Standard User	Standard	false	false
+permissions	54.0	System Administrator	Standard	true	true
+profile	55.0	Chatter External User	CsnOnly	false	false
+profile	55.0	Chatter Free User	CsnOnly	false	false
+profile	55.0	Customer Community Login User	CspLitePortal	false	false
+profile	55.0	Marketing User	Standard	false	false
+profile	55.0	Minimum Access - Salesforce	Standard	false	false
+profile	55.0	Standard Platform User	Standard	false	false
+profile	55.0	Standard User	Standard	false	false
+profile	55.0	System Administrator	Standard	true	true
+permissions	55.0	Chatter External User	CsnOnly	false	false
+permissions	55.0	Chatter Free User	CsnOnly	false	false
+permissions	55.0	Customer Community Login User	CspLitePortal	false	false
+permissions	55.0	Marketing User	Standard	false	false
+permissions	55.0	Minimum Access - Salesforce	Standard	false	false
+permissions	55.0	Standard Platform User	Standard	false	false
+permissions	55.0	Standard User	Standard	false	false
+permissions	55.0	System Administrator	Standard	true	true
+profile	56.0	Chatter External User	CsnOnly	false	false
+profile	56.0	Chatter Free User	CsnOnly	false	false
+profile	56.0	Customer Community Login User	CspLitePortal	false	false
+profile	56.0	Marketing User	Standard	false	false
+profile	56.0	Minimum Access - Salesforce	Standard	false	false
+profile	56.0	Standard Platform User	Standard	false	false
+profile	56.0	Standard User	Standard	false	false
+profile	56.0	System Administrator	Standard	true	true
+permissions	56.0	Chatter External User	CsnOnly	false	false
+permissions	56.0	Chatter Free User	CsnOnly	false	false
+permissions	56.0	Customer Community Login User	CspLitePortal	false	false
+permissions	56.0	Marketing User	Standard	false	false
+permissions	56.0	Minimum Access - Salesforce	Standard	false	false
+permissions	56.0	Standard Platform User	Standard	false	false
+permissions	56.0	Standard User	Standard	false	false
+permissions	56.0	System Administrator	Standard	true	true
+profile	57.0	Chatter External User	CsnOnly	false	false
+profile	57.0	Chatter Free User	CsnOnly	false	false
+profile	57.0	Customer Community Login User	CspLitePortal	false	false
+profile	57.0	Marketing User	Standard	false	false
+profile	57.0	Minimum Access - Salesforce	Standard	false	false
+profile	57.0	Standard Platform User	Standard	false	false
+profile	57.0	Standard User	Standard	false	false
+profile	57.0	System Administrator	Standard	true	true
+permissions	57.0	Chatter External User	CsnOnly	false	false
+permissions	57.0	Chatter Free User	CsnOnly	false	false
+permissions	57.0	Customer Community Login User	CspLitePortal	false	false
+permissions	57.0	Marketing User	Standard	false	false
+permissions	57.0	Minimum Access - Salesforce	Standard	false	false
+permissions	57.0	Standard Platform User	Standard	false	false
+permissions	57.0	Standard User	Standard	false	false
+permissions	57.0	System Administrator	Standard	true	true
+profile	58.0	Chatter External User	CsnOnly	false	false
+profile	58.0	Chatter Free User	CsnOnly	false	false
+profile	58.0	Customer Community Login User	CspLitePortal	false	false
+profile	58.0	Marketing User	Standard	false	false
+profile	58.0	Minimum Access - Salesforce	Standard	false	false
+profile	58.0	Standard Platform User	Standard	false	false
+profile	58.0	Standard User	Standard	false	false
+profile	58.0	System Administrator	Standard	true	true
+permissions	58.0	Chatter External User	CsnOnly	false	false
+permissions	58.0	Chatter Free User	CsnOnly	false	false
+permissions	58.0	Customer Community Login User	CspLitePortal	false	false
+permissions	58.0	Marketing User	Standard	false	false
+permissions	58.0	Minimum Access - Salesforce	Standard	false	false
+permissions	58.0	Standard Platform User	Standard	false	false
+permissions	58.0	Standard User	Standard	false	false
+permissions	58.0	System Administrator	Standard	true	true
+profile	59.0	Chatter External User	CsnOnly	false	false
+profile	59.0	Chatter Free User	CsnOnly	false	false
+profile	59.0	Customer Community Login User	CspLitePortal	false	false
+profile	59.0	Marketing User	Standard	false	false
+profile	59.0	Minimum Access - Salesforce	Standard	false	false
+profile	59.0	Standard Platform User	Standard	false	false
+profile	59.0	Standard User	Standard	false	false
+profile	59.0	System Administrator	Standard	true	true
+permissions	59.0	Chatter External User	CsnOnly	false	false
+permissions	59.0	Chatter Free User	CsnOnly	false	false
+permissions	59.0	Customer Community Login User	CspLitePortal	false	false
+permissions	59.0	Marketing User	Standard	false	false
+permissions	59.0	Minimum Access - Salesforce	Standard	false	false
+permissions	59.0	Standard Platform User	Standard	false	false
+permissions	59.0	Standard User	Standard	false	false
+permissions	59.0	System Administrator	Standard	true	true
+profile	60.0	Chatter External User	CsnOnly	false	false
+profile	60.0	Chatter Free User	CsnOnly	false	false
+profile	60.0	Customer Community Login User	CspLitePortal	false	false
+profile	60.0	Marketing User	Standard	false	false
+profile	60.0	Minimum Access - Salesforce	Standard	false	false
+profile	60.0	Standard Platform User	Standard	false	false
+profile	60.0	Standard User	Standard	false	false
+profile	60.0	System Administrator	Standard	true	true
+permissions	60.0	Chatter External User	CsnOnly	false	false
+permissions	60.0	Chatter Free User	CsnOnly	false	false
+permissions	60.0	Customer Community Login User	CspLitePortal	false	false
+permissions	60.0	Marketing User	Standard	false	false
+permissions	60.0	Minimum Access - Salesforce	Standard	false	false
+permissions	60.0	Standard Platform User	Standard	false	false
+permissions	60.0	Standard User	Standard	false	false
+permissions	60.0	System Administrator	Standard	true	true
+profile	61.0	Chatter External User	CsnOnly	false	false
+profile	61.0	Chatter Free User	CsnOnly	false	false
+profile	61.0	Customer Community Login User	CspLitePortal	false	false
+profile	61.0	Marketing User	Standard	false	false
+profile	61.0	Minimum Access - Salesforce	Standard	false	false
+profile	61.0	Standard Platform User	Standard	false	false
+profile	61.0	Standard User	Standard	false	false
+profile	61.0	System Administrator	Standard	true	true
+permissions	61.0	Chatter External User	CsnOnly	false	false
+permissions	61.0	Chatter Free User	CsnOnly	false	false
+permissions	61.0	Customer Community Login User	CspLitePortal	false	false
+permissions	61.0	Marketing User	Standard	false	false
+permissions	61.0	Minimum Access - Salesforce	Standard	false	false
+permissions	61.0	Standard Platform User	Standard	false	false
+permissions	61.0	Standard User	Standard	false	false
+permissions	61.0	System Administrator	Standard	true	true
+profile	63.0	Chatter External User	CsnOnly	false	false
+profile	63.0	Chatter Free User	CsnOnly	false	false
+profile	63.0	Customer Community Login User	CspLitePortal	false	false
+profile	63.0	Marketing User	Standard	false	false
+profile	63.0	Minimum Access - Salesforce	Standard	false	false
+profile	63.0	Standard Platform User	Standard	false	false
+profile	63.0	Standard User	Standard	false	false
+profile	63.0	System Administrator	Standard	true	true
+permissions	63.0	Chatter External User	CsnOnly	false	false
+permissions	63.0	Chatter Free User	CsnOnly	false	false
+permissions	63.0	Customer Community Login User	CspLitePortal	false	false
+permissions	63.0	Marketing User	Standard	false	false
+permissions	63.0	Minimum Access - Salesforce	Standard	false	false
+permissions	63.0	Standard Platform User	Standard	false	false
+permissions	63.0	Standard User	Standard	false	false
+permissions	63.0	System Administrator	Standard	true	true
+profile	64.0	Chatter External User	CsnOnly	false	false
+profile	64.0	Chatter Free User	CsnOnly	false	false
+profile	64.0	Customer Community Login User	CspLitePortal	false	false
+profile	64.0	Marketing User	Standard	false	false
+profile	64.0	Minimum Access - Salesforce	Standard	false	false
+profile	64.0	Standard Platform User	Standard	false	false
+profile	64.0	Standard User	Standard	false	false
+profile	64.0	System Administrator	Standard	true	true
+permissions	64.0	Chatter External User	CsnOnly	false	false
+permissions	64.0	Chatter Free User	CsnOnly	false	false
+permissions	64.0	Customer Community Login User	CspLitePortal	false	false
+permissions	64.0	Marketing User	Standard	false	false
+permissions	64.0	Minimum Access - Salesforce	Standard	false	false
+permissions	64.0	Standard Platform User	Standard	false	false
+permissions	64.0	Standard User	Standard	false	false
+permissions	64.0	System Administrator	Standard	true	true
+profile	65.0	Chatter External User	CsnOnly	false	false
+profile	65.0	Chatter Free User	CsnOnly	false	false
+profile	65.0	Customer Community Login User	CspLitePortal	false	false
+profile	65.0	Marketing User	Standard	false	false
+profile	65.0	Minimum Access - Salesforce	Standard	false	false
+profile	65.0	Standard Platform User	Standard	false	false
+profile	65.0	Standard User	Standard	false	false
+profile	65.0	System Administrator	Standard	true	true
+permissions	65.0	Chatter External User	CsnOnly	false	false
+permissions	65.0	Chatter Free User	CsnOnly	false	false
+permissions	65.0	Customer Community Login User	CspLitePortal	false	false
+permissions	65.0	Marketing User	Standard	false	false
+permissions	65.0	Minimum Access - Salesforce	Standard	false	false
+permissions	65.0	Standard Platform User	Standard	false	false
+permissions	65.0	Standard User	Standard	false	false
+permissions	65.0	System Administrator	Standard	true	true
+profile	66.0	Chatter External User	CsnOnly	false	false
+profile	66.0	Chatter Free User	CsnOnly	false	false
+profile	66.0	Customer Community Login User	CspLitePortal	false	false
+profile	66.0	Marketing User	Standard	false	false
+profile	66.0	Minimum Access - Salesforce	Standard	false	false
+profile	66.0	Standard Platform User	Standard	false	false
+profile	66.0	Standard User	Standard	false	false
+profile	66.0	System Administrator	Standard	true	true
+permissions	66.0	Chatter External User	CsnOnly	false	false
+permissions	66.0	Chatter Free User	CsnOnly	false	false
+permissions	66.0	Customer Community Login User	CspLitePortal	false	false
+permissions	66.0	Marketing User	Standard	false	false
+permissions	66.0	Minimum Access - Salesforce	Standard	false	false
+permissions	66.0	Standard Platform User	Standard	false	false
+permissions	66.0	Standard User	Standard	false	false
+permissions	66.0	System Administrator	Standard	true	true
+profile	68.0	Chatter External User	CsnOnly	false	false
+profile	68.0	Chatter Free User	CsnOnly	false	false
+profile	68.0	Customer Community Login User	CspLitePortal	false	false
+profile	68.0	Marketing User	Standard	false	false
+profile	68.0	Minimum Access - Salesforce	Standard	false	false
+profile	68.0	Standard Platform User	Standard	false	false
+profile	68.0	Standard User	Standard	false	false
+profile	68.0	System Administrator	Standard	true	true
+permissions	68.0	Chatter External User	CsnOnly	false	false
+permissions	68.0	Chatter Free User	CsnOnly	false	false
+permissions	68.0	Customer Community Login User	CspLitePortal	false	false
+permissions	68.0	Marketing User	Standard	false	false
+permissions	68.0	Minimum Access - Salesforce	Standard	false	false
+permissions	68.0	Standard Platform User	Standard	false	false
+permissions	68.0	Standard User	Standard	false	false
+permissions	68.0	System Administrator	Standard	true	true

@@ -33,15 +33,7 @@ func (node pdfPagesNode) dictionary() []byte {
 
 // Reserve indirect references in page order. A Pages node's Count includes
 // all descendant pages; its Kids array contains only its direct children.
-func pdfPageReferences(count int, hasText, savedBlob bool) ([]pdfPageRef, []pdfPagesNode, int) {
-	firstContent := 2
-	if hasText {
-		firstContent++
-	}
-	fanout := count
-	if savedBlob {
-		fanout = 10
-	}
+func pdfPageReferences(count, firstContent, fanout int) ([]pdfPageRef, []pdfPagesNode, int) {
 	pages := make([]pdfPageRef, count)
 	var nodes []pdfPagesNode
 	next := firstContent + 1

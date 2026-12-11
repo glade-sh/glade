@@ -1,0 +1,5 @@
+Captured 2026-12-04 04:54 UTC on one fresh Enterprise Edition scratch org.
+
+The saved Apex class template G2UserDelete50.cls was deployed once per Apex class API version from 50.0 through 68.0, replacing the class name suffix with the API major. The Salesforce Apex test runner executed atomicDelete synchronously for each saved class. The method inserts an inactive Standard User and an Account. Its assertion reports the atomic Account delete success flag and the result or caught exception for Database.delete on the inactive User through the same SObject overload. Both deletes use allOrNone=true.
+
+After capture, the Dev Hub reported the scratch registration Deleted and returned no matching active scratch org.

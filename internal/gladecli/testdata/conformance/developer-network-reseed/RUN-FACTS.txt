@@ -1,0 +1,27 @@
+Salesforce native run
+
+Source API versions: 50.0, 67.0
+Captured at: 2026-12-07T10:46:27Z, 2026-12-07T10:46:29Z, 2026-12-07T10:47:01Z, 2026-12-07T10:47:03Z
+Observed outcomes: org.tsv
+
+Use plain Developer and setting-only Developer scratch orgs. The latter uses
+internal/apextest/testdata/conformance/org_network_setting/shapes/setting-only.json.
+With neither org containing a deployed Network, execute probe.apex directly
+through Tooling executeAnonymous at each row API. The orgs were deleted.
+
+The SQLite save, load and reseed are local operations. The post-reseed URL
+prefix assertion uses the deployed Network observation at
+internal/apextest/testdata/conformance/network_configuration/org.tsv:94 (API 67.0,
+anonymous). The fixture's remaining describe expectations use this capture's
+setting-network rows.
+
+NEIGHBOR PROBES
+
+NEEDS-CAPTURE API 50.0 Tooling executeAnonymous after deploying Synthetic Portal
+with UrlPathPrefix synthetic in a Networks-enabled Developer scratch org.
+The standalone Network metadata from network_configuration was rejected during
+Metadata API 67.0 setup with "Required field is missing: changePasswordTemplate".
+A single retry on a different campaign Dev Hub returned the same component
+error. Both scratch orgs were deleted. Capture the post-deployment row with the
+site's required template metadata and verify Network.syntheticPrefix. The
+setting-only API 50.0 row captures the schema and empty query separately.

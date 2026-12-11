@@ -24,7 +24,7 @@ func TestQueryWithBindsDiagnosticNativeConformance(t *testing.T) {
 	reader := csv.NewReader(oracle)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 3 {
+	if err != nil || len(rows) != 20 {
 		t.Fatalf("read G2-24 native rows: %v, %v", rows, err)
 	}
 	for _, row := range rows[1:] {

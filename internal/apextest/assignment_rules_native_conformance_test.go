@@ -17,7 +17,7 @@ import (
 
 func TestAssignmentRulesNativeRowsAPIRoutes(t *testing.T) {
 	cases := readPlatformTransactionCases(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range platformTransactionAPIs("assignment_rules") {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				rows := readPlatformTransactionNative(t, "assignment_rules", api, route, cases)
@@ -31,7 +31,7 @@ func TestAssignmentRulesNativeRowsAPIRoutes(t *testing.T) {
 
 func TestAssignmentRulesNativeConformanceAPIRoutes(t *testing.T) {
 	cases := readPlatformTransactionCases(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range platformTransactionAPIs("assignment_rules") {
 		t.Run(api, func(t *testing.T) {
 			anonymous := readPlatformTransactionNative(t, "assignment_rules", api, "anonymous", cases)
 			named := readPlatformTransactionNative(t, "assignment_rules", api, "istest", cases)

@@ -15,6 +15,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/glade-sh/glade/internal/automation"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/storage"
@@ -193,7 +194,7 @@ func TestUnsupportedAPIVersionRouting(t *testing.T) {
 					case "30.0":
 						status, code, message = http.StatusGone, "GONE", nativeRetiredRESTVersionMessage
 					case "69.0":
-						message = nativeUnservedRESTVersionMessage
+						message = nativeRESTResourceNotFoundMessage
 					}
 				}
 				assertSalesforceError(t, rec, status, code, message)
@@ -565,7 +566,11 @@ func TestQueryExplainReturnsUnsupportedFeature(t *testing.T) {
 
 	wrongMethod := httptest.NewRecorder()
 	handler.ServeHTTP(wrongMethod, httptest.NewRequest(http.MethodPost, serverTestDataPath+"/query?explain=SELECT%20Id%20FROM%20Account", nil))
-	assertSalesforceError(t, wrongMethod, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "method not allowed")
+	// NATIVE query-method internal/apextest/testdata/conformance/g2p_rest_queries/org.tsv:394 POST-query 65.0
+	assertSalesforceError(t, wrongMethod, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "HTTP Method 'POST' not allowed. Allowed are HEAD,GET")
+	if got := wrongMethod.Header().Get("Allow"); got != "HEAD,GET" {
+		t.Fatalf("Allow = %q, want HEAD,GET", got)
+	}
 }
 
 func TestSObjectRecordGETFieldProjection(t *testing.T) {
@@ -1144,7 +1149,9 @@ func TestQueryMoreMethodBoundary(t *testing.T) {
 	}
 	recorder := httptest.NewRecorder()
 	handler.ServeHTTP(recorder, httptest.NewRequest(http.MethodPatch, serverTestDataPath+"/query/gladeql000001-1", nil))
-	if recorder.Code != http.StatusMethodNotAllowed || recorder.Header().Get("Allow") != http.MethodGet {
+	// NATIVE query-method internal/apextest/testdata/conformance/g2p_rest_queries/org.tsv:407 PATCH-query/{locator} 65.0
+	assertSalesforceError(t, recorder, http.StatusMethodNotAllowed, "METHOD_NOT_ALLOWED", "HTTP Method 'PATCH' not allowed. Allowed are HEAD,GET")
+	if recorder.Header().Get("Allow") != "HEAD,GET" {
 		t.Fatalf("method boundary status=%d allow=%q body=%s", recorder.Code, recorder.Header().Get("Allow"), recorder.Body.String())
 	}
 }
@@ -1234,7 +1241,7 @@ func TestSObjectCRUDMissingAndDeletedEdges(t *testing.T) {
 
 	missingGet := httptest.NewRecorder()
 	handler.ServeHTTP(missingGet, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/sobjects/Account/001000000000999", nil))
-	assertSalesforceError(t, missingGet, http.StatusNotFound, "NOT_FOUND", "record not found")
+	assertSalesforceError(t, missingGet, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
 
 	missingPatch := httptest.NewRecorder()
 	handler.ServeHTTP(missingPatch, httptest.NewRequest(http.MethodPatch, serverTestDataPath+"/sobjects/Account/001000000000999", strings.NewReader(`{"Name":"Missing"}`)))
@@ -1263,7 +1270,7 @@ func TestSObjectCRUDMissingAndDeletedEdges(t *testing.T) {
 	}
 	getDeleted := httptest.NewRecorder()
 	handler.ServeHTTP(getDeleted, httptest.NewRequest(http.MethodGet, serverTestDataPath+"/sobjects/Account/"+string(created.ID), nil))
-	assertSalesforceError(t, getDeleted, http.StatusNotFound, "NOT_FOUND", "record not found")
+	assertSalesforceError(t, getDeleted, http.StatusNotFound, "NOT_FOUND", "The requested resource does not exist")
 
 	patchDeleted := httptest.NewRecorder()
 	handler.ServeHTTP(patchDeleted, httptest.NewRequest(http.MethodPatch, serverTestDataPath+"/sobjects/Account/"+string(created.ID), strings.NewReader(`{"Name":"Deleted"}`)))
@@ -3879,6 +3886,181 @@ func TestMetadataRESTDeployJobLifecycleValidatesLocalMetadata(t *testing.T) {
 	}
 }
 
+func TestMetadataDeploySelectedFlowNativeRejections(t *testing.T) {
+	const fixtures = "../apextest/testdata/conformance"
+	for _, tc := range []struct {
+		source, member, manifestAPI, problem string
+	}{
+		// r6flow_expiry/RUN-FACTS.txt:10, Flow 62.0, manifest 50.0, transport 67.0.
+		{"r6flow_expiry/api62/force-app/main/default", "R6_Permission", "50.0", "Property 'customErrors' not valid in version 50.0"},
+		// api68_native/flow/org.tsv:5.
+		{"api68_native/flow/src/vflow67user/force-app/main/default", "CapFlow67User", "67.0", `We can't save the "CapFlow67User" flow. The Explicit User Mode run mode requires API version 68 or later. Select API version 68 or later, or choose a different run mode.`},
+	} {
+		t.Run(tc.member, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.CopyFS(filepath.Join(root, "force-app/main/default"), os.DirFS(filepath.Join(fixtures, tc.source))); err != nil {
+				t.Fatal(err)
+			}
+			writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}],"sourceApiVersion":"67.0"}`)
+			manifest := fmt.Sprintf("<Package><types><members>%s</members><name>Flow</name></types><version>%s</version></Package>", tc.member, tc.manifestAPI)
+			writeServerTestFile(t, filepath.Join(root, "manifest/package.xml"), manifest)
+			p, err := project.Load(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			source, err := NewSourceMetadataFromProject(p)
+			if err != nil {
+				t.Fatal(err)
+			}
+			org := storage.NewOrgState()
+			handler := NewWithSource(&org, source)
+			t.Cleanup(func() { handler.Close() })
+			rec := httptest.NewRecorder()
+			handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/data/v67.0/metadata/deployRequest", strings.NewReader(`{"deployOptions":{"checkOnly":true}}`)))
+			var job struct {
+				Status                                          string
+				Success, Done, CheckOnly                        bool
+				NumberComponentsTotal, NumberComponentsDeployed int
+				ComponentErrors                                 []metadataDeployFailure
+			}
+			if err := json.Unmarshal(rec.Body.Bytes(), &job); err != nil || rec.Code != http.StatusOK {
+				t.Fatalf("deploy HTTP %d: %s", rec.Code, rec.Body)
+			}
+			if job.Status != "Failed" || job.Success || !job.Done || !job.CheckOnly || job.NumberComponentsDeployed != 0 || job.NumberComponentsTotal != 1 || len(job.ComponentErrors) != 1 {
+				t.Fatalf("expected one rejected Flow, got %+v", job)
+			}
+			failure := job.ComponentErrors[0]
+			if failure.ComponentType != "Flow" || failure.FullName != tc.member || failure.Success || failure.Problem != tc.problem {
+				t.Errorf("component failure %+v, want %s: %s", failure, tc.member, tc.problem)
+			}
+		})
+	}
+}
+
+func TestMetadataDeploySelectedFlowNativeSubflowRejections(t *testing.T) {
+	const fixture = "../dml/testdata/conformance/flow_value_boundaries"
+	data, err := os.ReadFile(filepath.Join(fixture, "api50/deployment-rejection.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var native struct {
+		API, Outcome string
+		Failures     []struct{ ComponentType, FullName, Problem string }
+	}
+	if err := json.Unmarshal(data, &native); err != nil || native.API != "50.0" || native.Outcome != "deploy-rejected" || len(native.Failures) != 6 {
+		t.Fatal("invalid native Flow deployment capture")
+	}
+	seen := make(map[string]bool, len(native.Failures))
+	var members strings.Builder
+	for _, failure := range native.Failures {
+		if failure.ComponentType != "Flow" || failure.FullName == "" || failure.Problem == "" || seen[failure.FullName] {
+			t.Fatalf("invalid native Flow deployment rejection: %+v", failure)
+		}
+		seen[failure.FullName] = true
+		fmt.Fprintf(&members, "<members>%s</members>", failure.FullName)
+	}
+
+	root := t.TempDir()
+	const sourceRoot = "force-app/main/default"
+	if err := os.CopyFS(filepath.Join(root, sourceRoot), os.DirFS(filepath.Join(fixture, "project", sourceRoot))); err != nil {
+		t.Fatal(err)
+	}
+	writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}],"sourceApiVersion":"67.0"}`)
+	writeServerTestFile(t, filepath.Join(root, "manifest/package.xml"), "<Package><types>"+members.String()+"<name>Flow</name></types><version>"+native.API+"</version></Package>")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	source, err := NewSourceMetadataFromProject(p)
+	if err != nil {
+		t.Fatal(err)
+	}
+	org := storage.NewOrgState()
+	handler := NewWithSource(&org, source)
+	t.Cleanup(func() { handler.Close() })
+
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/data/v67.0/metadata/deployRequest", strings.NewReader(`{"deployOptions":{"checkOnly":true}}`)))
+	var job struct {
+		Status                                          string
+		Success, Done, CheckOnly                        bool
+		NumberComponentsTotal, NumberComponentsDeployed int
+		ComponentErrors                                 []metadataDeployFailure
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &job); err != nil || rec.Code != http.StatusOK {
+		t.Fatalf("deploy HTTP %d: %s", rec.Code, rec.Body)
+	}
+	if job.Status != "Failed" || job.Success || !job.Done || !job.CheckOnly || job.NumberComponentsDeployed != 0 || job.NumberComponentsTotal != len(native.Failures) || len(job.ComponentErrors) != len(native.Failures) {
+		t.Fatalf("unexpected deployment summary: %+v", job)
+	}
+	for i, failure := range job.ComponentErrors {
+		want := native.Failures[i]
+		if failure.FullName != want.FullName || failure.ComponentType != want.ComponentType || failure.Success || failure.Problem != want.Problem {
+			t.Errorf("Flow failure %d = %+v, want %+v", i+1, failure, want)
+		}
+	}
+}
+
+func TestMetadataDeployFlowStartFilterWithPartialSource(t *testing.T) {
+	const v7 = "../automation/testdata/flow_before_save_formula_refs"
+	const scalar = "../apextest/testdata/conformance/flow_integer_string_assignment/rejected_formula/api67"
+	for _, tc := range []struct{ api, member, flow, field, fullSourceProblem string }{
+		{"62.0", "V7", v7 + "/V7.flow-meta.xml", v7 + "/project/force-app/main/default/objects/Account/fields/Fw1__c.field-meta.xml", ""}, // V7 in org.tsv has Calc__c installed on the target.
+		// The full ScalarObservation source includes a formula field (rejected_formula/org.tsv).
+		{"67.0", "ScalarObservation", scalar + "/flows/ScalarObservation.flow-meta.xml", scalar + "/objects/Account/fields/ScalarText__c.field-meta.xml", `field integrity exception: unknown (When the TriggerType field is set to "RecordBeforeSave", the $Record.ScalarText__c field isn't supported.)`},
+	} {
+		source := SourceMetadata{Project: project.Project{Root: t.TempDir(), SourceAPIVersion: tc.api, FlowFiles: []string{tc.flow}, FieldFiles: []string{tc.field}}}
+		writeServerTestFile(t, filepath.Join(source.Project.Root, "package.xml"), fmt.Sprintf(`<Package><types><members>%s</members><name>Flow</name></types><version>%s</version></Package>`, tc.member, tc.api))
+		var job metadataLocalJob
+		source.selectDeployComponents(&job)
+		if len(job.Failures) != 0 {
+			t.Errorf("selected Flow %s: %v", tc.member, job.Failures)
+		}
+		if tc.fullSourceProblem != "" {
+			idx, err := automation.LoadProject(source.Project)
+			if got := idx.Diagnostics; err != nil || len(got) != 1 || got[0].Severity != "error" || got[0].File != tc.flow || got[0].Message != tc.fullSourceProblem {
+				t.Errorf("compiling %s returned %v (%v), want %s", tc.member, got, err, tc.fullSourceProblem)
+			}
+		}
+	}
+}
+
+func TestMetadataDeployUnreadableSelectedFlow(t *testing.T) {
+	root := t.TempDir()
+	writeServerTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app"}],"sourceApiVersion":"68.0"}`)
+	writeServerTestFile(t, filepath.Join(root, "package.xml"), `<Package><types><members>CritEA</members><members>Missing</members><name>Flow</name></types><version>50.0</version></Package>`)
+	flows := filepath.Join(root, "force-app/main/default/flows")
+	writeServerTestFile(t, filepath.Join(flows, "CritEA.flow-meta.xml"), `<Flow><actionCalls><actionType>emailSimple</actionType><flowTransactionModel>Automatic</flowTransactionModel></actionCalls></Flow>`)
+	missing := filepath.Join(flows, "Missing.flow-meta.xml")
+	writeServerTestFile(t, missing, "<Flow/>")
+	p, err := project.Load(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(missing); err != nil {
+		t.Fatal(err)
+	}
+	org := storage.NewOrgState()
+	handler := NewWithSource(&org, SourceMetadata{Project: p})
+	w := httptest.NewRecorder()
+	handler.ServeHTTP(w, httptest.NewRequest(http.MethodPost, serverTestDataPath+"/metadata/deployRequest", strings.NewReader(`{"deployOptions":{"checkOnly":true}}`)))
+	var job struct {
+		Status                   string
+		NumberComponentsDeployed int
+		ComponentErrors          []struct{ FullName, Problem string }
+	}
+	if err := json.Unmarshal(w.Body.Bytes(), &job); err != nil || w.Code != http.StatusOK {
+		t.Fatalf("deploy returned %d: %s", w.Code, w.Body.String())
+	}
+	problems := map[string]string{}
+	for _, failure := range job.ComponentErrors {
+		problems[failure.FullName] = failure.Problem
+	}
+	if job.Status != "Failed" || job.NumberComponentsDeployed != 0 || len(job.ComponentErrors) != 2 || problems["CritEA"] != "Property 'flowTransactionModel' not valid in version 50.0" || problems["Missing"] == "" {
+		t.Fatalf("deploy status %s, deployed %d, failures %v", job.Status, job.NumberComponentsDeployed, job.ComponentErrors)
+	}
+}
+
 func TestMetadataRESTJobRoutesValidateBodiesMethodsAndUnknownJobs(t *testing.T) {
 	tests := []struct {
 		name          string
@@ -3989,7 +4171,7 @@ func TestApexRestDispatchReturnsStableUnsupportedError(t *testing.T) {
 	org := testOrg()
 	handler := New(&org)
 
-	for _, path := range []string{"/services/apexrest", "/services/apexrest/widgets/42"} {
+	for _, path := range []string{"/services/apexrest", "/services/apexrest/widgets/42", "/services/apexrest/widgets/42?mode=%ZZ"} {
 		for _, method := range []string{http.MethodGet, http.MethodPost, http.MethodPatch, http.MethodPut, http.MethodDelete} {
 			t.Run(method+" "+path, func(t *testing.T) {
 				rec := httptest.NewRecorder()
@@ -4001,6 +4183,14 @@ func TestApexRestDispatchReturnsStableUnsupportedError(t *testing.T) {
 			})
 		}
 	}
+
+	handler.SetProjectIndex(writeApexRestProject(t, map[string]string{
+		"Widgets.cls": `@RestResource(urlMapping='/widgets/*') global class Widgets { @HttpGet global static void read() {} }`,
+	}))
+	handler.runtimeErr = errors.New("invalid project runtime")
+	rec := httptest.NewRecorder()
+	handler.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/services/apexrest/widgets/42?mode=%ZZ", nil))
+	assertSalesforceError(t, rec, http.StatusNotImplemented, "UNSUPPORTED_FEATURE", "Apex REST runtime setup failed: invalid project runtime")
 }
 
 func TestApexRestDispatchRejectsUnsupportedMethodsWithAllowHeader(t *testing.T) {
@@ -5943,7 +6133,7 @@ func TestToolingExecuteAnonymousValidatesBodyEdges(t *testing.T) {
 			contains: []string{
 				`"compiled":false`,
 				`"success":false`,
-				"anonymousBody is required",
+				`"compileProblem":"Unexpected token '\u003cEOF\u003e'."`,
 			},
 		},
 		{

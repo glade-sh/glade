@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -29,10 +30,11 @@ func TestHierarchyQueryBoundaryNativeRouteTwins(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 15 || strings.Join(rows[0], ",") != "source_api,route,observation" {
+	apis := testutil.ApexCaptureAPIs()
+	if len(rows) != 1+2*len(apis)+2 || strings.Join(rows[0], ",") != "source_api,route,observation" {
 		t.Fatal("incomplete native matrix")
 	}
-	for _, api := range []string{"62.0", "63.0", "64.0", "65.0", "66.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")

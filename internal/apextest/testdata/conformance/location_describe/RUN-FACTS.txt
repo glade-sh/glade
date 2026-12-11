@@ -1,0 +1,13 @@
+2026-12-06. Deployed both synthetic Account fields and the fixture permission set. Ran the original anonymous observer and the saved @IsTest assertions at each missing API. Tooling verified the class API versions.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-09
+Observed outcomes: org.tsv
+
+Runs 1 and 2 used one fresh Developer scratch org. Metadata API 68.0 deployed the two Account fields, ProbeAccess and the versioned test classes together. At each API the original anonymous observer ran through Apex SOAP in two separate transactions before assignment and two after assignment to the scratch user. The saved LocationProbe capture method also ran twice in each setup. Tooling confirmed each saved class's API version and empty namespace.
+
+Both runs returned six absent fields before assignment. After assignment they returned the Location field, its two components and the Text field. The two nonexistent components stayed absent. The saved assertions passed in both setups at every API. The original 62.0 and 67.0 controls had an assigned grant. The other original rows did not record assignment and match the unassigned replay.
+
+The Dev Hub reported the scratch org as Deleted and returned zero active scratch records for its creation request.

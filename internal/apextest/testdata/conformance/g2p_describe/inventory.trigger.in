@@ -1,0 +1,23 @@
+trigger G2InventoryTriggerVERSION on Account (before insert) {
+    for (Account input : Trigger.new) {
+        if (input.Name == 'G2InventoryTriggerVERSION') {
+            Map<String, Schema.SObjectField> metadataFields = Schema.getGlobalDescribe().get('G2Inventory__mdt').getDescribe().fields.getMap();
+            List<String> metadataObservationKeys = new List<String>(metadataFields.keySet());
+            metadataObservationKeys.sort();
+            String metadataObservation = String.join(metadataObservationKeys, ',');
+            for (String fieldName : new List<String>{'SystemModstamp', 'DeveloperName', 'G2NoSuchField'}) {
+                metadataObservation += ';' + metadataFields.keySet().contains(fieldName.toLowerCase())
+                    + ',' + metadataFields.containsKey(fieldName) + ',' + (metadataFields.get(fieldName) != null);
+            }
+            Map<String, Schema.SObjectField> networkFields = Schema.getGlobalDescribe().get('Network').getDescribe().fields.getMap();
+            List<String> networkObservationKeys = new List<String>(networkFields.keySet());
+            networkObservationKeys.sort();
+            String networkObservation = String.join(networkObservationKeys, ',');
+            for (String fieldName : new List<String>{'Name', 'G2NoSuchField'}) {
+                networkObservation += ';' + networkFields.keySet().contains(fieldName.toLowerCase())
+                    + ',' + networkFields.containsKey(fieldName) + ',' + (networkFields.get(fieldName) != null);
+            }
+            G2InventoryVERSION.result = metadataObservation + '|' + networkObservation;
+        }
+    }
+}

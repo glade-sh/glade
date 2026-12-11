@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -17,41 +18,43 @@ const pendingBoundaryFixture = pendingWorkFixture + "/boundaries"
 
 func pendingBoundaryNativeRows(t *testing.T, api string) map[string]string {
 	t.Helper()
-	root := filepath.Join(pendingBoundaryFixture, "native", "api"+strings.TrimSuffix(api, ".0"), "istest")
-	facts, err := os.ReadFile(filepath.Join(root, "RUN-FACTS.txt"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	for _, fact := range []string{"api=" + api + "\n", "context=istest\n", "rows=14\n", "native_complete=true\n", "deployment_success=true\n"} {
-		if !strings.Contains(string(facts), fact) {
-			t.Fatalf("missing native fact %q", fact)
-		}
-	}
-	hashes := 0
-	for _, line := range strings.Split(string(facts), "\n") {
-		if !strings.HasPrefix(line, "source_sha256=") {
-			continue
-		}
-		name, want, ok := strings.Cut(strings.TrimPrefix(line, "source_sha256="), "|")
-		if !ok {
-			t.Fatal(line)
-		}
-		raw, err := os.ReadFile(filepath.Join(pendingBoundaryFixture, "project", name))
+	if api == "62.0" || api == "67.0" {
+		root := filepath.Join(pendingBoundaryFixture, "native", "api"+strings.TrimSuffix(api, ".0"), "istest")
+		facts, err := os.ReadFile(filepath.Join(root, "RUN-FACTS.txt"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		if strings.HasSuffix(name, "-meta.xml") {
-			raw = []byte(strings.ReplaceAll(string(raw), "67.0", api))
+		for _, fact := range []string{"api=" + api + "\n", "context=istest\n", "rows=14\n", "native_complete=true\n", "deployment_success=true\n"} {
+			if !strings.Contains(string(facts), fact) {
+				t.Fatalf("missing native fact %q", fact)
+			}
 		}
-		if got := fmt.Sprintf("%x", sha256.Sum256(raw)); got != want {
-			t.Fatalf("native source changed: %s", name)
+		hashes := 0
+		for _, line := range strings.Split(string(facts), "\n") {
+			if !strings.HasPrefix(line, "source_sha256=") {
+				continue
+			}
+			name, want, ok := strings.Cut(strings.TrimPrefix(line, "source_sha256="), "|")
+			if !ok {
+				t.Fatal(line)
+			}
+			raw, err := os.ReadFile(filepath.Join(pendingBoundaryFixture, "project", name))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if strings.HasSuffix(name, "-meta.xml") {
+				raw = []byte(strings.ReplaceAll(string(raw), "67.0", api))
+			}
+			if got := fmt.Sprintf("%x", sha256.Sum256(raw)); got != want {
+				t.Fatalf("native source changed: %s", name)
+			}
+			hashes++
 		}
-		hashes++
+		if hashes != 4 {
+			t.Fatalf("got %d native source hashes", hashes)
+		}
 	}
-	if hashes != 4 {
-		t.Fatalf("got %d native source hashes", hashes)
-	}
-	raw, err := os.ReadFile(filepath.Join(root, "org.tsv"))
+	raw, err := testutil.ReadVersionedNativeTable(filepath.Join(pendingBoundaryFixture, "native"), api, "istest", "id\tvalue", "istest")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -78,7 +81,7 @@ func checkCalloutUncommittedBoundaryNativeRows(t *testing.T) {
 	if len(lines) != 15 || lines[0] != "id\tshape\tcallout\tapis" {
 		t.Fatal("incomplete boundary case table")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api+"/named_istest_boundaries", func(t *testing.T) {
 			rows := pendingBoundaryNativeRows(t, api)
 			for _, line := range lines[1:] {
@@ -96,7 +99,7 @@ func checkCalloutUncommittedBoundaryNativeRows(t *testing.T) {
 }
 
 func checkCalloutUncommittedBoundaryNativeConformance(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api+"/named_istest_and_project_runner_boundaries", func(t *testing.T) {
 			root := t.TempDir()
 			sourceRoot := filepath.Join(pendingBoundaryFixture, "project")

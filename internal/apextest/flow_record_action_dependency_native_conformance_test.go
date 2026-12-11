@@ -32,7 +32,12 @@ func TestFlowRecordActionDependencyNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 13 {
+	apis := []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0",
+		"59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0",
+		"68.0",
+	}
+	if err != nil || len(rows) != 1+4*len(apis) {
 		t.Fatalf("native rows=%d, error=%v", len(rows), err)
 	}
 	native := map[string][]string{}
@@ -53,7 +58,7 @@ func TestFlowRecordActionDependencyNativeConformance(t *testing.T) {
 		{"missing", "deploy-checks/missing.flow-meta.xml", "AbsentFlowAction", "missing_action"},
 		{"noninvocable", "deploy-checks/noninvocable.flow-meta.xml", "PlainFlowAction", "noninvocable_action"},
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		for _, variant := range variants {
 			t.Run(api+"/"+variant.name, func(t *testing.T) {
 				if variant.target == "" {
@@ -68,7 +73,12 @@ func TestFlowRecordActionDependencyNativeConformance(t *testing.T) {
 					}
 				}
 				root := t.TempDir()
-				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
+				// The additional API captures used an API 68 deployment manifest.
+				manifestAPI := "68.0"
+				if api == "62.0" || api == "67.0" {
+					manifestAPI = api
+				}
+				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, manifestAPI))
 				base := filepath.Join(root, "force-app/main/default")
 				flow := strings.ReplaceAll(read(variant.flowFile), "__API__", api)
 				writeFile(t, filepath.Join(base, "flows/HarborFlowControl.flow-meta.xml"), flow)

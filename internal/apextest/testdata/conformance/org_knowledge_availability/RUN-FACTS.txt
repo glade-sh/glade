@@ -1,0 +1,4 @@
+A Developer scratch org deployed the existing Knowledge setting with enableKnowledge true.
+The unchanged anonymous probe ran at APIs 50.0–61.0, 63.0–66.0 and 68.0.
+The setting-only observations matched the API 62.0 and 67.0 rows for every facet.
+The Knowledge scratch feature is required for the feature-only and combined shapes.

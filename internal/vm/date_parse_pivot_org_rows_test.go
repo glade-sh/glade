@@ -3,6 +3,7 @@ package vm
 import (
 	"encoding/csv"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -10,7 +11,7 @@ import (
 )
 
 // The rows in ../apextest/testdata/conformance/date_parse_pivot_c14 (captured
-// 2026-11-07 at API 62.0 and 67.0 under en_US and en_CA admins in
+// at APIs 50.0 through 68.0 under en_US and en_CA users in
 // America/Los_Angeles): Date.parse and Datetime.parse two-digit years pivot at
 // 60 (01..59 are 20yy, 60..99 are 19yy), one- and three-digit years pivot the
 // same way, 100..999 and five-digit years throw, "0" throws and "00" is 2000
@@ -27,7 +28,9 @@ func TestDateParsePivotOrgRows(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 997 {
+	const firstAPI, lastAPI = 50, 68
+	const rowsPerAPI = 498
+	if err != nil || len(rows) != 1+(lastAPI-firstAPI+1)*rowsPerAPI {
 		t.Fatalf("rows=%d err=%v", len(rows), err)
 	}
 	seen := map[string]int{}
@@ -36,7 +39,7 @@ func TestDateParsePivotOrgRows(t *testing.T) {
 			t.Fatalf("invalid row %q", row)
 		}
 		api, locale, method, input, want := row[0], row[1], row[2], row[3], row[4]
-		seen[locale+"/"+method]++
+		seen[api+"/"+locale+"/"+method]++
 		literal := "'" + strings.ReplaceAll(input, "'", "\\'") + "'"
 		var call string
 		switch method {
@@ -66,9 +69,17 @@ func TestDateParsePivotOrgRows(t *testing.T) {
 			}
 		})
 	}
-	for key, want := range map[string]int{"en_US/Date.parse": 242, "en_CA/Date.parse": 242, "en_US/Datetime.parse": 252, "en_CA/Datetime.parse": 252, "en_US/Date.format": 2, "en_CA/Datetime.format": 2} {
-		if seen[key] != want {
-			t.Fatalf("capture shape changed: %v", seen)
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := strconv.Itoa(version) + ".0"
+		for _, locale := range []string{"en_US", "en_CA"} {
+			for method, want := range map[string]int{
+				"Date.parse": 121, "Datetime.parse": 126, "Date.format": 1, "Datetime.format": 1,
+			} {
+				key := api + "/" + locale + "/" + method
+				if got := seen[key]; got != want {
+					t.Errorf("%s: got %d capture rows, want %d", key, got, want)
+				}
+			}
 		}
 	}
 }

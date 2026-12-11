@@ -27,8 +27,10 @@ func TestJSONAliasAllocationNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 49 || strings.Join(rows[0], ",") != "id,api,route,status,observed" {
-		t.Fatalf("expected 48 native cells with their header, got %d rows", len(rows))
+	apis := nativeAPIs50Through68()
+	wantCells := len(apis) * 16
+	if len(rows) != wantCells+1 || strings.Join(rows[0], ",") != "id,api,route,status,observed" {
+		t.Fatalf("expected %d native cells with their header, got %d rows", wantCells, len(rows))
 	}
 	source, err := os.ReadFile(filepath.Join(fixture, "JsonAliasProbe.cls"))
 	if err != nil {
@@ -48,7 +50,7 @@ func TestJSONAliasAllocationNativeConformance(t *testing.T) {
 		}
 	}
 	seen := map[string]bool{}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		for _, route := range []string{"anonymous"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				var body strings.Builder
@@ -108,7 +110,7 @@ func TestJSONAliasAllocationNativeConformance(t *testing.T) {
 			})
 		}
 	}
-	if len(seen) != 48 {
-		t.Fatalf("native coverage=%d, want 48 cells", len(seen))
+	if len(seen) != wantCells {
+		t.Fatalf("native coverage=%d, want %d cells", len(seen), wantCells)
 	}
 }

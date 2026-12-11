@@ -257,6 +257,11 @@ func TestRESTDescribeChildRelationshipOrderConformance(t *testing.T) {
 	rows := readNativeChildRelationshipOrderRows(t, filepath.Join(base, "org.tsv"))
 	nextOrdinal := make(map[string]int)
 	for _, row := range rows {
+		// Backfilled APIs run through the same REST order check.
+		if !slices.Contains(cases.NativeAPIVersions, row.APIVersion) {
+			cases.NativeAPIVersions = append(cases.NativeAPIVersions, row.APIVersion)
+			cases.LocalAPIVersions = append(cases.LocalAPIVersions, row.APIVersion)
+		}
 		scope := row.APIVersion + "|" + row.ParentObject
 		if row.Ordinal != nextOrdinal[scope] {
 			t.Fatalf("native row order for API %s %s has ordinal %d, want %d", row.APIVersion, row.ParentObject, row.Ordinal, nextOrdinal[scope])

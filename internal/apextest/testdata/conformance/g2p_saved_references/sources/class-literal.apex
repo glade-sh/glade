@@ -1,0 +1,1 @@
+Type result = SdPalette.class;

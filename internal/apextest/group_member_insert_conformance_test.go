@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -10,17 +11,19 @@ import (
 )
 
 func TestGroupMemberInsertNativeConformance(t *testing.T) {
+	const firstAPI, lastAPI = 50, 68
 	dir := filepath.Join("testdata", "conformance", "group_member_insert")
 	cases := readNativeTSV(t, filepath.Join(dir, "cases.tsv"))
 	rows := readNativeTSV(t, filepath.Join(dir, "org.tsv"))
-	if len(cases) != 18 || len(rows) != 4*len(cases) {
+	if len(cases) != 18 || len(rows) != (lastAPI-firstAPI+1)*len(cases) {
 		t.Fatalf("incomplete group membership matrix: %d cases, %d native rows", len(cases), len(rows))
 	}
 	anonymous, err := os.ReadFile(filepath.Join(dir, "direct.apex"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "66.0", "67.0", "68.0"} {
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := copyPermsetMutingProject(t, filepath.Join(dir, "project"), api)
 			index := loadTestIndex(t, root)
@@ -33,8 +36,12 @@ func TestGroupMemberInsertNativeConformance(t *testing.T) {
 			}
 			actual := map[string]string{}
 			for _, result := range run.Suites[0].Cases {
-				if result.Problem == nil || !strings.HasSuffix(result.Problem.Type, "AssertException") {
-					t.Errorf("%s: missing assertion observation", result.MethodName)
+				if result.Problem == nil {
+					t.Errorf("%s: missing test observation", result.MethodName)
+					continue
+				}
+				if !strings.HasSuffix(result.Problem.Type, "AssertException") {
+					actual[result.MethodName] = result.Problem.Type + ": " + result.Problem.Message
 					continue
 				}
 				_, value, ok := strings.Cut(result.Problem.Message, "MEMBER_ROW|")

@@ -33,7 +33,7 @@ func TestNamespaceDiagnosticsNativeConformance(t *testing.T) {
 		sources[row[0]] = row[2]
 	}
 	rows := read("org.tsv")
-	if len(rows) != 17 {
+	if len(rows) != 1+19*8 {
 		t.Fatalf("incomplete native matrix: %d", len(rows)-1)
 	}
 	for _, row := range rows[1:] {

@@ -1,3 +1,20 @@
 id	api	route	compiled	success	outcome	class_api	trigger_api	residue
 community_case_dml	62.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	62.0	n/a	n/a
 community_case_dml	67.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	67.0	n/a	n/a
+community_case_dml	50.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	50.0	n/a	n/a
+community_case_dml	51.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	51.0	n/a	n/a
+community_case_dml	52.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	52.0	n/a	n/a
+community_case_dml	53.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	53.0	n/a	n/a
+community_case_dml	54.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	54.0	n/a	n/a
+community_case_dml	55.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	55.0	n/a	n/a
+community_case_dml	56.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	56.0	n/a	n/a
+community_case_dml	57.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.SecurityException	57.0	n/a	n/a
+community_case_dml	58.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	58.0	n/a	n/a
+community_case_dml	59.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	59.0	n/a	n/a
+community_case_dml	60.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	60.0	n/a	n/a
+community_case_dml	61.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	61.0	n/a	n/a
+community_case_dml	63.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	63.0	n/a	n/a
+community_case_dml	64.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	64.0	n/a	n/a
+community_case_dml	65.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	65.0	n/a	n/a
+community_case_dml	66.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	66.0	n/a	n/a
+community_case_dml	68.0	istest	true	Failed	observe=Fail System.AssertException: Assertion Failed: describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException	68.0	n/a	n/a

@@ -20,3 +20,9 @@
 Source APIs 50.0–62.0.
 26 neighbor-g5-8 observations. The running user held JuniperRowAccess and JuniperParentAccess. The anonymous route ran probe.apex within a savepoint and rolled back. The named route deployed JuniperProbeTest at each source API. A count query verified zero fixture residue after each route.
 Salesforce CLI 2.159.7 used one fresh Developer scratch org shared by the five recaptures. Scratch org deletion was verified in the Dev Hub.
+
+## Source API expansion
+
+Captured 2026-12-06 at APIs 50.0–61.0, 63.0–66.0 and 68.0 in one Developer scratch org.
+Each version redeployed the probe classes and trigger at that API and ran the existing anonymous and named cases.
+The anonymous transactions rolled back their synthetic records after logging. The intentional assertions carried the named observations.

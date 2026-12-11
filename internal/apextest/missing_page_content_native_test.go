@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -29,7 +30,11 @@ func TestMissingPageContentNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	if len(rows) != 1+19*3 {
+		t.Fatalf("expected 57 native observations, got %d", len(rows)-1)
+	}
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		t.Run(api, func(t *testing.T) {
 			root := copyPermsetMutingProject(t, filepath.Join("testdata", "conformance", "pdf_rendering", "project"), api)
 			index := loadTestIndex(t, root)
@@ -38,13 +43,22 @@ func TestMissingPageContentNative(t *testing.T) {
 				t.Fatal(err)
 			}
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true})
+			sourceVersion := "62"
+			if api == "67.0" {
+				sourceVersion = "67"
+			}
+			seen := make(map[string]bool, 3)
 			for _, row := range rows[1:] {
 				if row[0] != api {
 					continue
 				}
+				if row[1] != "anonymous" || seen[row[2]] {
+					t.Fatalf("invalid or duplicate native observation: %q", row)
+				}
+				seen[row[2]] = true
 				row := row
 				t.Run(row[2], func(t *testing.T) {
-					source, err := os.ReadFile(filepath.Join(dir, "anon", strings.TrimSuffix(api, ".0")+"-"+row[2]+".apex"))
+					source, err := os.ReadFile(filepath.Join(dir, "anon", sourceVersion+"-"+row[2]+".apex"))
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -84,6 +98,9 @@ func TestMissingPageContentNative(t *testing.T) {
 						t.Fatalf("native=%v; Glade=%v", want, got)
 					}
 				})
+			}
+			if len(seen) != 3 {
+				t.Fatalf("expected three native cases at API %s, got %d", api, len(seen))
 			}
 		})
 	}

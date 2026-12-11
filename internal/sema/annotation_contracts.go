@@ -11,6 +11,7 @@ import (
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/typesys"
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 var (
@@ -239,7 +240,7 @@ func checkAnnotationContracts(index typesys.Index, sources *semaSources) []diagn
 // public static String methods with String and Integer parameters in the rows.
 // The neighbor capture also contains one unannotated Boolean overload.
 func auraCapturedOverloadShape(members []typesys.MemberSymbol) bool {
-	var stringParam, integerParam, booleanParam bool
+	var stringParam, integerParam, stringIntegerParams, booleanParam bool
 	for _, member := range members {
 		if !hasAnnotation(member.Annotations, "AuraEnabled") {
 			if booleanParam || len(member.Annotations) != 0 || !hasModifier(member.Modifiers, "public") || !hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "String") || len(member.Parameters) != 1 || !strings.EqualFold(member.Parameters[0].Type, "Boolean") || len(member.Parameters[0].Annotations) != 0 {
@@ -248,7 +249,16 @@ func auraCapturedOverloadShape(members []typesys.MemberSymbol) bool {
 			booleanParam = true
 			continue
 		}
-		if len(member.Annotations) != 1 || len(member.Annotations[0].Arguments) != 0 || len(member.Modifiers) != 3 || !hasModifier(member.Modifiers, "public") || !hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "String") || len(member.Parameters) != 1 || len(member.Parameters[0].Annotations) != 0 {
+		if len(member.Annotations) != 1 || len(member.Annotations[0].Arguments) != 0 || len(member.Modifiers) != 3 || !hasModifier(member.Modifiers, "public") || !hasModifier(member.Modifiers, "static") || !strings.EqualFold(member.Type, "String") {
+			return false
+		}
+		if len(member.Parameters) == 2 && !stringIntegerParams &&
+			strings.EqualFold(member.Parameters[0].Type, "String") && strings.EqualFold(member.Parameters[1].Type, "Integer") &&
+			len(member.Parameters[0].Annotations) == 0 && len(member.Parameters[1].Annotations) == 0 {
+			stringIntegerParams = true
+			continue
+		}
+		if len(member.Parameters) != 1 || len(member.Parameters[0].Annotations) != 0 {
 			return false
 		}
 		switch {
@@ -266,7 +276,7 @@ func auraCapturedOverloadShape(members []typesys.MemberSymbol) bool {
 			return false
 		}
 	}
-	return stringParam && integerParam
+	return stringParam && (integerParam || stringIntegerParams)
 }
 
 func checkInvocableParameterConstructors(index typesys.Index, owner typesys.TypeSymbol, member typesys.MemberSymbol) []diagnostic.Diagnostic {
@@ -423,7 +433,11 @@ func checkMemberAnnotationContracts(typ typesys.TypeSymbol, member typesys.Membe
 	for _, annotation := range member.Annotations {
 		switch {
 		case strings.EqualFold(annotation.Name, "IsTest"):
-			if member.Kind != apexast.DeclarationMethod || !typ.IsTest || !hasModifier(member.Modifiers, "static") || len(member.Parameters) != 0 || !isTestMethodArgumentsAllowed(typ, annotation) {
+			// API 28 introduced the test-class requirement for saved methods.
+			legacyOwner := apexversion.Before(typ.RequestedAPIVersion, 28)
+			if member.Kind == apexast.DeclarationMethod && !legacyOwner && !hasAnnotation(typ.Annotations, "IsTest") && !hasModifier(typ.Modifiers, vm.AnonymousClassModifier) {
+				diagnostics = append(diagnostics, nativeAnnotationDiagnostic(typ.File, annotation.Range, "Defining type for IsTest methods must be declared as IsTest"))
+			} else if member.Kind != apexast.DeclarationMethod || (!typ.IsTest && !legacyOwner) || !hasModifier(member.Modifiers, "static") || len(member.Parameters) != 0 || !isTestMethodArgumentsAllowed(typ, annotation) {
 				diagnostics = append(diagnostics, annotationContractDiagnostic(typ.File, annotation.Range, "IsTest methods must be static no-argument methods inside an IsTest class"))
 			}
 		case strings.EqualFold(annotation.Name, "TestSetup"):
@@ -727,6 +741,15 @@ func auraEnabledScopeVersionMessage(typ typesys.TypeSymbol, member typesys.Membe
 		return ""
 	}
 	if (member.Kind == apexast.DeclarationField || member.Kind == apexast.DeclarationProperty) && auraEnabledArgumentsAllowed("55.0", annotation) {
+		return message
+	}
+	// The API 50 scope-only captures report the property version before
+	// checking the scope value or the public static method's signature.
+	major, _ := apexversion.Major(typ.EffectiveAPIVersion)
+	if major == 50 && typ.Kind == apexast.DeclarationClass && typ.NestingDepth == 0 && !typ.IsTest &&
+		member.Kind == apexast.DeclarationMethod && hasModifier(member.Modifiers, "public") &&
+		hasModifier(member.Modifiers, "static") && len(annotation.Arguments) == 1 &&
+		strings.EqualFold(annotation.Arguments[0].Name, "scope") {
 		return message
 	}
 	if !typ.IsTest || !annotationAPIVersionAtLeast(typ, 50) ||

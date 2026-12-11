@@ -49,3 +49,428 @@ source_api	case	outcome
 67.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
 67.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
 67.0	with_class	DEBUG|["7"]
+50.0	class_calls_method	DEBUG|["9"]
+50.0	counter	DEBUG|["2"]
+50.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+50.0	early_return	DEBUG|["done"]
+50.0	final_param	DEBUG|["2"]
+50.0	forward	DEBUG|["20"]
+50.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+50.0	method_uses_class	DEBUG|["4"]
+50.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+50.0	modifiers	DEBUG|["pq"]
+50.0	name_clash	DEBUG|["21"]
+50.0	outer_var	DEBUG|["(a, b)"]
+50.0	overload	DEBUG|["intstr"]
+50.0	recursion	DEBUG|["120"]
+50.0	returning	DEBUG|["5"]
+50.0	static	DEBUG|["6"]
+50.0	static_calls_instance	DEBUG|["5"]
+50.0	static_outer_var	DEBUG|["3"]
+50.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+50.0	throws	DEBUG|["caught bad"]
+50.0	var_after	DEBUG|["(a)"]
+50.0	void	DEBUG|["hi x"]
+50.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+50.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+50.0	with_class	DEBUG|["7"]
+51.0	class_calls_method	DEBUG|["9"]
+51.0	counter	DEBUG|["2"]
+51.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+51.0	early_return	DEBUG|["done"]
+51.0	final_param	DEBUG|["2"]
+51.0	forward	DEBUG|["20"]
+51.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+51.0	method_uses_class	DEBUG|["4"]
+51.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+51.0	modifiers	DEBUG|["pq"]
+51.0	name_clash	DEBUG|["21"]
+51.0	outer_var	DEBUG|["(a, b)"]
+51.0	overload	DEBUG|["intstr"]
+51.0	recursion	DEBUG|["120"]
+51.0	returning	DEBUG|["5"]
+51.0	static	DEBUG|["6"]
+51.0	static_calls_instance	DEBUG|["5"]
+51.0	static_outer_var	DEBUG|["3"]
+51.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+51.0	throws	DEBUG|["caught bad"]
+51.0	var_after	DEBUG|["(a)"]
+51.0	void	DEBUG|["hi x"]
+51.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+51.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+51.0	with_class	DEBUG|["7"]
+52.0	class_calls_method	DEBUG|["9"]
+52.0	counter	DEBUG|["2"]
+52.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+52.0	early_return	DEBUG|["done"]
+52.0	final_param	DEBUG|["2"]
+52.0	forward	DEBUG|["20"]
+52.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+52.0	method_uses_class	DEBUG|["4"]
+52.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+52.0	modifiers	DEBUG|["pq"]
+52.0	name_clash	DEBUG|["21"]
+52.0	outer_var	DEBUG|["(a, b)"]
+52.0	overload	DEBUG|["intstr"]
+52.0	recursion	DEBUG|["120"]
+52.0	returning	DEBUG|["5"]
+52.0	static	DEBUG|["6"]
+52.0	static_calls_instance	DEBUG|["5"]
+52.0	static_outer_var	DEBUG|["3"]
+52.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+52.0	throws	DEBUG|["caught bad"]
+52.0	var_after	DEBUG|["(a)"]
+52.0	void	DEBUG|["hi x"]
+52.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+52.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+52.0	with_class	DEBUG|["7"]
+53.0	class_calls_method	DEBUG|["9"]
+53.0	counter	DEBUG|["2"]
+53.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+53.0	early_return	DEBUG|["done"]
+53.0	final_param	DEBUG|["2"]
+53.0	forward	DEBUG|["20"]
+53.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+53.0	method_uses_class	DEBUG|["4"]
+53.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+53.0	modifiers	DEBUG|["pq"]
+53.0	name_clash	DEBUG|["21"]
+53.0	outer_var	DEBUG|["(a, b)"]
+53.0	overload	DEBUG|["intstr"]
+53.0	recursion	DEBUG|["120"]
+53.0	returning	DEBUG|["5"]
+53.0	static	DEBUG|["6"]
+53.0	static_calls_instance	DEBUG|["5"]
+53.0	static_outer_var	DEBUG|["3"]
+53.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+53.0	throws	DEBUG|["caught bad"]
+53.0	var_after	DEBUG|["(a)"]
+53.0	void	DEBUG|["hi x"]
+53.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+53.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+53.0	with_class	DEBUG|["7"]
+54.0	class_calls_method	DEBUG|["9"]
+54.0	counter	DEBUG|["2"]
+54.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+54.0	early_return	DEBUG|["done"]
+54.0	final_param	DEBUG|["2"]
+54.0	forward	DEBUG|["20"]
+54.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+54.0	method_uses_class	DEBUG|["4"]
+54.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+54.0	modifiers	DEBUG|["pq"]
+54.0	name_clash	DEBUG|["21"]
+54.0	outer_var	DEBUG|["(a, b)"]
+54.0	overload	DEBUG|["intstr"]
+54.0	recursion	DEBUG|["120"]
+54.0	returning	DEBUG|["5"]
+54.0	static	DEBUG|["6"]
+54.0	static_calls_instance	DEBUG|["5"]
+54.0	static_outer_var	DEBUG|["3"]
+54.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+54.0	throws	DEBUG|["caught bad"]
+54.0	var_after	DEBUG|["(a)"]
+54.0	void	DEBUG|["hi x"]
+54.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+54.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+54.0	with_class	DEBUG|["7"]
+55.0	class_calls_method	DEBUG|["9"]
+55.0	counter	DEBUG|["2"]
+55.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+55.0	early_return	DEBUG|["done"]
+55.0	final_param	DEBUG|["2"]
+55.0	forward	DEBUG|["20"]
+55.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+55.0	method_uses_class	DEBUG|["4"]
+55.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+55.0	modifiers	DEBUG|["pq"]
+55.0	name_clash	DEBUG|["21"]
+55.0	outer_var	DEBUG|["(a, b)"]
+55.0	overload	DEBUG|["intstr"]
+55.0	recursion	DEBUG|["120"]
+55.0	returning	DEBUG|["5"]
+55.0	static	DEBUG|["6"]
+55.0	static_calls_instance	DEBUG|["5"]
+55.0	static_outer_var	DEBUG|["3"]
+55.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+55.0	throws	DEBUG|["caught bad"]
+55.0	var_after	DEBUG|["(a)"]
+55.0	void	DEBUG|["hi x"]
+55.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+55.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+55.0	with_class	DEBUG|["7"]
+56.0	class_calls_method	DEBUG|["9"]
+56.0	counter	DEBUG|["2"]
+56.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+56.0	early_return	DEBUG|["done"]
+56.0	final_param	DEBUG|["2"]
+56.0	forward	DEBUG|["20"]
+56.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+56.0	method_uses_class	DEBUG|["4"]
+56.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+56.0	modifiers	DEBUG|["pq"]
+56.0	name_clash	DEBUG|["21"]
+56.0	outer_var	DEBUG|["(a, b)"]
+56.0	overload	DEBUG|["intstr"]
+56.0	recursion	DEBUG|["120"]
+56.0	returning	DEBUG|["5"]
+56.0	static	DEBUG|["6"]
+56.0	static_calls_instance	DEBUG|["5"]
+56.0	static_outer_var	DEBUG|["3"]
+56.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+56.0	throws	DEBUG|["caught bad"]
+56.0	var_after	DEBUG|["(a)"]
+56.0	void	DEBUG|["hi x"]
+56.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+56.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+56.0	with_class	DEBUG|["7"]
+57.0	class_calls_method	DEBUG|["9"]
+57.0	counter	DEBUG|["2"]
+57.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+57.0	early_return	DEBUG|["done"]
+57.0	final_param	DEBUG|["2"]
+57.0	forward	DEBUG|["20"]
+57.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+57.0	method_uses_class	DEBUG|["4"]
+57.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+57.0	modifiers	DEBUG|["pq"]
+57.0	name_clash	DEBUG|["21"]
+57.0	outer_var	DEBUG|["(a, b)"]
+57.0	overload	DEBUG|["intstr"]
+57.0	recursion	DEBUG|["120"]
+57.0	returning	DEBUG|["5"]
+57.0	static	DEBUG|["6"]
+57.0	static_calls_instance	DEBUG|["5"]
+57.0	static_outer_var	DEBUG|["3"]
+57.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+57.0	throws	DEBUG|["caught bad"]
+57.0	var_after	DEBUG|["(a)"]
+57.0	void	DEBUG|["hi x"]
+57.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+57.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+57.0	with_class	DEBUG|["7"]
+58.0	class_calls_method	DEBUG|["9"]
+58.0	counter	DEBUG|["2"]
+58.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+58.0	early_return	DEBUG|["done"]
+58.0	final_param	DEBUG|["2"]
+58.0	forward	DEBUG|["20"]
+58.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+58.0	method_uses_class	DEBUG|["4"]
+58.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+58.0	modifiers	DEBUG|["pq"]
+58.0	name_clash	DEBUG|["21"]
+58.0	outer_var	DEBUG|["(a, b)"]
+58.0	overload	DEBUG|["intstr"]
+58.0	recursion	DEBUG|["120"]
+58.0	returning	DEBUG|["5"]
+58.0	static	DEBUG|["6"]
+58.0	static_calls_instance	DEBUG|["5"]
+58.0	static_outer_var	DEBUG|["3"]
+58.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+58.0	throws	DEBUG|["caught bad"]
+58.0	var_after	DEBUG|["(a)"]
+58.0	void	DEBUG|["hi x"]
+58.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+58.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+58.0	with_class	DEBUG|["7"]
+59.0	class_calls_method	DEBUG|["9"]
+59.0	counter	DEBUG|["2"]
+59.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+59.0	early_return	DEBUG|["done"]
+59.0	final_param	DEBUG|["2"]
+59.0	forward	DEBUG|["20"]
+59.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+59.0	method_uses_class	DEBUG|["4"]
+59.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+59.0	modifiers	DEBUG|["pq"]
+59.0	name_clash	DEBUG|["21"]
+59.0	outer_var	DEBUG|["(a, b)"]
+59.0	overload	DEBUG|["intstr"]
+59.0	recursion	DEBUG|["120"]
+59.0	returning	DEBUG|["5"]
+59.0	static	DEBUG|["6"]
+59.0	static_calls_instance	DEBUG|["5"]
+59.0	static_outer_var	DEBUG|["3"]
+59.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+59.0	throws	DEBUG|["caught bad"]
+59.0	var_after	DEBUG|["(a)"]
+59.0	void	DEBUG|["hi x"]
+59.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+59.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+59.0	with_class	DEBUG|["7"]
+60.0	class_calls_method	DEBUG|["9"]
+60.0	counter	DEBUG|["2"]
+60.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+60.0	early_return	DEBUG|["done"]
+60.0	final_param	DEBUG|["2"]
+60.0	forward	DEBUG|["20"]
+60.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+60.0	method_uses_class	DEBUG|["4"]
+60.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+60.0	modifiers	DEBUG|["pq"]
+60.0	name_clash	DEBUG|["21"]
+60.0	outer_var	DEBUG|["(a, b)"]
+60.0	overload	DEBUG|["intstr"]
+60.0	recursion	DEBUG|["120"]
+60.0	returning	DEBUG|["5"]
+60.0	static	DEBUG|["6"]
+60.0	static_calls_instance	DEBUG|["5"]
+60.0	static_outer_var	DEBUG|["3"]
+60.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+60.0	throws	DEBUG|["caught bad"]
+60.0	var_after	DEBUG|["(a)"]
+60.0	void	DEBUG|["hi x"]
+60.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+60.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+60.0	with_class	DEBUG|["7"]
+61.0	class_calls_method	DEBUG|["9"]
+61.0	counter	DEBUG|["2"]
+61.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+61.0	early_return	DEBUG|["done"]
+61.0	final_param	DEBUG|["2"]
+61.0	forward	DEBUG|["20"]
+61.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+61.0	method_uses_class	DEBUG|["4"]
+61.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+61.0	modifiers	DEBUG|["pq"]
+61.0	name_clash	DEBUG|["21"]
+61.0	outer_var	DEBUG|["(a, b)"]
+61.0	overload	DEBUG|["intstr"]
+61.0	recursion	DEBUG|["120"]
+61.0	returning	DEBUG|["5"]
+61.0	static	DEBUG|["6"]
+61.0	static_calls_instance	DEBUG|["5"]
+61.0	static_outer_var	DEBUG|["3"]
+61.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+61.0	throws	DEBUG|["caught bad"]
+61.0	var_after	DEBUG|["(a)"]
+61.0	void	DEBUG|["hi x"]
+61.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+61.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+61.0	with_class	DEBUG|["7"]
+63.0	class_calls_method	DEBUG|["9"]
+63.0	counter	DEBUG|["2"]
+63.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+63.0	early_return	DEBUG|["done"]
+63.0	final_param	DEBUG|["2"]
+63.0	forward	DEBUG|["20"]
+63.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+63.0	method_uses_class	DEBUG|["4"]
+63.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+63.0	modifiers	DEBUG|["pq"]
+63.0	name_clash	DEBUG|["21"]
+63.0	outer_var	DEBUG|["(a, b)"]
+63.0	overload	DEBUG|["intstr"]
+63.0	recursion	DEBUG|["120"]
+63.0	returning	DEBUG|["5"]
+63.0	static	DEBUG|["6"]
+63.0	static_calls_instance	DEBUG|["5"]
+63.0	static_outer_var	DEBUG|["3"]
+63.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+63.0	throws	DEBUG|["caught bad"]
+63.0	var_after	DEBUG|["(a)"]
+63.0	void	DEBUG|["hi x"]
+63.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+63.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+63.0	with_class	DEBUG|["7"]
+64.0	class_calls_method	DEBUG|["9"]
+64.0	counter	DEBUG|["2"]
+64.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+64.0	early_return	DEBUG|["done"]
+64.0	final_param	DEBUG|["2"]
+64.0	forward	DEBUG|["20"]
+64.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+64.0	method_uses_class	DEBUG|["4"]
+64.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+64.0	modifiers	DEBUG|["pq"]
+64.0	name_clash	DEBUG|["21"]
+64.0	outer_var	DEBUG|["(a, b)"]
+64.0	overload	DEBUG|["intstr"]
+64.0	recursion	DEBUG|["120"]
+64.0	returning	DEBUG|["5"]
+64.0	static	DEBUG|["6"]
+64.0	static_calls_instance	DEBUG|["5"]
+64.0	static_outer_var	DEBUG|["3"]
+64.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+64.0	throws	DEBUG|["caught bad"]
+64.0	var_after	DEBUG|["(a)"]
+64.0	void	DEBUG|["hi x"]
+64.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+64.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+64.0	with_class	DEBUG|["7"]
+65.0	class_calls_method	DEBUG|["9"]
+65.0	counter	DEBUG|["2"]
+65.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+65.0	early_return	DEBUG|["done"]
+65.0	final_param	DEBUG|["2"]
+65.0	forward	DEBUG|["20"]
+65.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+65.0	method_uses_class	DEBUG|["4"]
+65.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+65.0	modifiers	DEBUG|["pq"]
+65.0	name_clash	DEBUG|["21"]
+65.0	outer_var	DEBUG|["(a, b)"]
+65.0	overload	DEBUG|["intstr"]
+65.0	recursion	DEBUG|["120"]
+65.0	returning	DEBUG|["5"]
+65.0	static	DEBUG|["6"]
+65.0	static_calls_instance	DEBUG|["5"]
+65.0	static_outer_var	DEBUG|["3"]
+65.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+65.0	throws	DEBUG|["caught bad"]
+65.0	var_after	DEBUG|["(a)"]
+65.0	void	DEBUG|["hi x"]
+65.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+65.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+65.0	with_class	DEBUG|["7"]
+66.0	class_calls_method	DEBUG|["9"]
+66.0	counter	DEBUG|["2"]
+66.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+66.0	early_return	DEBUG|["done"]
+66.0	final_param	DEBUG|["2"]
+66.0	forward	DEBUG|["20"]
+66.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+66.0	method_uses_class	DEBUG|["4"]
+66.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+66.0	modifiers	DEBUG|["pq"]
+66.0	name_clash	DEBUG|["21"]
+66.0	outer_var	DEBUG|["(a, b)"]
+66.0	overload	DEBUG|["intstr"]
+66.0	recursion	DEBUG|["120"]
+66.0	returning	DEBUG|["5"]
+66.0	static	DEBUG|["6"]
+66.0	static_calls_instance	DEBUG|["5"]
+66.0	static_outer_var	DEBUG|["3"]
+66.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+66.0	throws	DEBUG|["caught bad"]
+66.0	var_after	DEBUG|["(a)"]
+66.0	void	DEBUG|["hi x"]
+66.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+66.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+66.0	with_class	DEBUG|["7"]
+68.0	class_calls_method	DEBUG|["9"]
+68.0	counter	DEBUG|["2"]
+68.0	duplicate	COMPILE|2|9|Method already defined: d Integer anon.d() from the type anon
+68.0	early_return	DEBUG|["done"]
+68.0	final_param	DEBUG|["2"]
+68.0	forward	DEBUG|["20"]
+68.0	generic	DEBUG|["(0, 1, 2){a=0, b=1}"]
+68.0	method_uses_class	DEBUG|["4"]
+68.0	missing_return	COMPILE|1|9|Missing return statement required return type: Integer
+68.0	modifiers	DEBUG|["pq"]
+68.0	name_clash	DEBUG|["21"]
+68.0	outer_var	DEBUG|["(a, b)"]
+68.0	overload	DEBUG|["intstr"]
+68.0	recursion	DEBUG|["120"]
+68.0	returning	DEBUG|["5"]
+68.0	static	DEBUG|["6"]
+68.0	static_calls_instance	DEBUG|["5"]
+68.0	static_outer_var	DEBUG|["3"]
+68.0	this_call	COMPILE|2|26|This cannot be referenced in a static context
+68.0	throws	DEBUG|["caught bad"]
+68.0	var_after	DEBUG|["(a)"]
+68.0	void	DEBUG|["hi x"]
+68.0	void_value	COMPILE|2|8|Illegal assignment from void to Object
+68.0	webservice	COMPILE|1|27|Defining type for webService methods must be declared as global
+68.0	with_class	DEBUG|["7"]

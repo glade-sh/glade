@@ -24,6 +24,8 @@ const (
 	// NATIVE apextest/testdata/conformance/source_boundary/heap/org.tsv isTest,
 	// queueable, and anonymous rows.
 	stackLeadHeapLimit
+	// Unsampled allocation faults in a saved helper retain the saved caller.
+	stackLeadHeapWithCallers
 	// A put, putAll, or remove on a getPopulatedFieldsAsMap() result.
 	// NATIVE apextest/testdata/conformance/source_boundary/observations/org.tsv
 	// isTest mutation rows.
@@ -41,6 +43,7 @@ var stackLeadRules = [...]struct {
 	stackLeadAssertEntry:             {line: "External entry point", frames: true},
 	stackLeadTestState:               {line: "(System Code)", frames: true},
 	stackLeadHeapLimit:               {line: "External entry point"},
+	stackLeadHeapWithCallers:         {line: "External entry point", frames: true},
 	stackLeadPopulatedFieldsMutation: {line: "External entry point", namedOnly: true},
 }
 

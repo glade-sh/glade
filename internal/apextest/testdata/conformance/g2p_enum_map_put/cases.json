@@ -1,0 +1,34 @@
+{
+  "string-key-anonymous": {
+    "route": "anonymous",
+    "source": "Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\nInteger prior = palette.put('Amber', 4);\n",
+    "classes": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "65.0"
+  },
+  "enum-key-anonymous": {
+    "route": "anonymous",
+    "source": "Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\nInteger prior = palette.put(NeighborG3EnumInput.Hue.Amber, 4);\n",
+    "classes": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "65.0"
+  },
+  "string-key-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\n        Integer prior = palette.put('Amber', 4);\n    }\n}\n",
+    "classes": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "65.0"
+  },
+  "enum-key-istest": {
+    "route": "istest",
+    "source": "@IsTest public class SourceProbe {\n    @IsTest static void runProbe() {\n        Map<NeighborG3EnumInput.Hue,Integer> palette = new Map<NeighborG3EnumInput.Hue,Integer>();\n        Integer prior = palette.put(NeighborG3EnumInput.Hue.Amber, 4);\n    }\n}\n",
+    "classes": {
+      "NeighborG3EnumInput": "public class NeighborG3EnumInput { public enum Hue { Amber } public static String key() { return 'Amber'; } }\n"
+    },
+    "dependencyAPI": "65.0"
+  }
+}

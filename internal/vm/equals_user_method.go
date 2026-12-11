@@ -1,6 +1,10 @@
 package vm
 
-import "strings"
+import (
+	"strings"
+
+	"github.com/glade-sh/glade/internal/apexversion"
+)
 
 // E23E013-020: only a directly declared instance equals(Object) on a
 // source class returning Boolean or another source class participates here.
@@ -68,11 +72,11 @@ func (vm *VM) equalsUserSetKey(stored, lookup Value, result *Result) (bool, erro
 	return vm.apexCollectionElementEquals(stored, lookup, result)
 }
 
-// E23E020 observes the same instance through Object: a non-Boolean user
-// declaration does not replace Object.equals. Distinct-instance and Boolean
-// Object-view dispatch are outside this capture and keep their existing path.
+// E23E020 keeps Object.equals for a same-instance call with a non-Boolean
+// declaration. Before API 61, an Object-typed exception also uses Object.equals
+// instead of the custom Boolean method (apex_release_gates EQ6).
 func (vm *VM) equalsUserObjectView(receiverName string, receiver Value, method string, args []Value) bool {
-	if !strings.EqualFold(method, "equals") || len(args) != 1 || !valueIdentityEqual(receiver, args[0]) {
+	if !strings.EqualFold(method, "equals") || len(args) != 1 {
 		return false
 	}
 	view := vm.declaredReceiverType(receiverName)
@@ -83,7 +87,13 @@ func (vm *VM) equalsUserObjectView(receiverName string, receiver Value, method s
 		return false
 	}
 	declaration, found := vm.equalsUserObjectDeclaration(receiver)
-	return found && !strings.EqualFold(declaration.ReturnType, "Boolean")
+	if !found {
+		return false
+	}
+	if strings.EqualFold(declaration.ReturnType, "Boolean") {
+		return isExceptionType(receiver.Type) && apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 61)
+	}
+	return valueIdentityEqual(receiver, args[0])
 }
 
 // E23E019 captures a pair: equals(Object) returns a user class and

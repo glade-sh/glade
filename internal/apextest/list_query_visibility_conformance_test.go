@@ -3,7 +3,7 @@ package apextest
 import "testing"
 
 func TestRunAsListQueryVisibilityNativeConformance(t *testing.T) {
-	runNativeObservationProject(t, "list_query_visibility", "QueryProbeVisibilityTest", []string{"62.0", "67.0"}, 1)
+	runNativeObservationProject(t, "list_query_visibility", "QueryProbeVisibilityTest", nativeAPIs50Through68(), 1)
 }
 
 func TestSeeAllDataListQueryNativeObservation(t *testing.T) {

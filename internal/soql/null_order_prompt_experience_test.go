@@ -42,6 +42,7 @@ func TestPromptExperienceContextNullsNativeOrdering(t *testing.T) {
 			continue
 		}
 		checked++
+		org.APIVersion = row[0]
 		result, err := ParseAndExecute(org, "SELECT Marker__c FROM "+object+" ORDER BY "+field+" "+row[1])
 		if err != nil {
 			t.Fatalf("%s %s: %v", row[0], row[1], err)
@@ -54,7 +55,7 @@ func TestPromptExperienceContextNullsNativeOrdering(t *testing.T) {
 			t.Errorf("%s %s: got %s native %s", row[0], row[1], got.String(), row[2])
 		}
 	}
-	if checked != 12 {
-		t.Fatalf("checked %d ordering rows, want 12", checked)
+	if checked != 66 {
+		t.Fatalf("checked %d ordering rows, want 66", checked)
 	}
 }

@@ -16,7 +16,8 @@ import (
 )
 
 func TestFlowMergeNativeServerRoute(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			dir := t.TempDir()
 			var paths []string
@@ -31,7 +32,11 @@ func TestFlowMergeNativeServerRoute(t *testing.T) {
 				}
 				paths = append(paths, p)
 			}
-			idx, err := automation.LoadProject(project.Project{FlowFiles: paths})
+			metadataAPI := "67.0"
+			if api == "62.0" {
+				metadataAPI = api
+			}
+			idx, err := automation.LoadProject(project.Project{SourceAPIVersion: metadataAPI, FlowFiles: paths})
 			if err != nil {
 				t.Fatal(err)
 			}

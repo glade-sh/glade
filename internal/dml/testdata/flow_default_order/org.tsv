@@ -15,3 +15,139 @@ api	route	case	observation
 67.0	istest	explicit_true	true|
 67.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
 67.0	istest	rejection_twin	false|flow rejected false
+50.0	anonymous	omitted	true|
+50.0	anonymous	explicit_true	true|
+50.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+50.0	anonymous	rejection_twin	false|flow rejected false
+50.0	istest	omitted	true|
+50.0	istest	explicit_true	true|
+50.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+50.0	istest	rejection_twin	false|flow rejected false
+51.0	anonymous	omitted	true|
+51.0	anonymous	explicit_true	true|
+51.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+51.0	anonymous	rejection_twin	false|flow rejected false
+51.0	istest	omitted	true|
+51.0	istest	explicit_true	true|
+51.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+51.0	istest	rejection_twin	false|flow rejected false
+52.0	anonymous	omitted	true|
+52.0	anonymous	explicit_true	true|
+52.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+52.0	anonymous	rejection_twin	false|flow rejected false
+52.0	istest	omitted	true|
+52.0	istest	explicit_true	true|
+52.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+52.0	istest	rejection_twin	false|flow rejected false
+53.0	anonymous	omitted	true|
+53.0	anonymous	explicit_true	true|
+53.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+53.0	anonymous	rejection_twin	false|flow rejected false
+53.0	istest	omitted	true|
+53.0	istest	explicit_true	true|
+53.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+53.0	istest	rejection_twin	false|flow rejected false
+54.0	anonymous	omitted	true|
+54.0	anonymous	explicit_true	true|
+54.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+54.0	anonymous	rejection_twin	false|flow rejected false
+54.0	istest	omitted	true|
+54.0	istest	explicit_true	true|
+54.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+54.0	istest	rejection_twin	false|flow rejected false
+55.0	anonymous	omitted	true|
+55.0	anonymous	explicit_true	true|
+55.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+55.0	anonymous	rejection_twin	false|flow rejected false
+55.0	istest	omitted	true|
+55.0	istest	explicit_true	true|
+55.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+55.0	istest	rejection_twin	false|flow rejected false
+56.0	anonymous	omitted	true|
+56.0	anonymous	explicit_true	true|
+56.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+56.0	anonymous	rejection_twin	false|flow rejected false
+56.0	istest	omitted	true|
+56.0	istest	explicit_true	true|
+56.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+56.0	istest	rejection_twin	false|flow rejected false
+57.0	anonymous	omitted	true|
+57.0	anonymous	explicit_true	true|
+57.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+57.0	anonymous	rejection_twin	false|flow rejected false
+57.0	istest	omitted	true|
+57.0	istest	explicit_true	true|
+57.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+57.0	istest	rejection_twin	false|flow rejected false
+58.0	anonymous	omitted	true|
+58.0	anonymous	explicit_true	true|
+58.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+58.0	anonymous	rejection_twin	false|flow rejected false
+58.0	istest	omitted	true|
+58.0	istest	explicit_true	true|
+58.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+58.0	istest	rejection_twin	false|flow rejected false
+59.0	anonymous	omitted	true|
+59.0	anonymous	explicit_true	true|
+59.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+59.0	anonymous	rejection_twin	false|flow rejected false
+59.0	istest	omitted	true|
+59.0	istest	explicit_true	true|
+59.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+59.0	istest	rejection_twin	false|flow rejected false
+60.0	anonymous	omitted	true|
+60.0	anonymous	explicit_true	true|
+60.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+60.0	anonymous	rejection_twin	false|flow rejected false
+60.0	istest	omitted	true|
+60.0	istest	explicit_true	true|
+60.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+60.0	istest	rejection_twin	false|flow rejected false
+61.0	anonymous	omitted	true|
+61.0	anonymous	explicit_true	true|
+61.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+61.0	anonymous	rejection_twin	false|flow rejected false
+61.0	istest	omitted	true|
+61.0	istest	explicit_true	true|
+61.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+61.0	istest	rejection_twin	false|flow rejected false
+63.0	anonymous	omitted	true|
+63.0	anonymous	explicit_true	true|
+63.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+63.0	anonymous	rejection_twin	false|flow rejected false
+63.0	istest	omitted	true|
+63.0	istest	explicit_true	true|
+63.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+63.0	istest	rejection_twin	false|flow rejected false
+64.0	anonymous	omitted	true|
+64.0	anonymous	explicit_true	true|
+64.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+64.0	anonymous	rejection_twin	false|flow rejected false
+64.0	istest	omitted	true|
+64.0	istest	explicit_true	true|
+64.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+64.0	istest	rejection_twin	false|flow rejected false
+65.0	anonymous	omitted	true|
+65.0	anonymous	explicit_true	true|
+65.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+65.0	anonymous	rejection_twin	false|flow rejected false
+65.0	istest	omitted	true|
+65.0	istest	explicit_true	true|
+65.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+65.0	istest	rejection_twin	false|flow rejected false
+66.0	anonymous	omitted	true|
+66.0	anonymous	explicit_true	true|
+66.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+66.0	anonymous	rejection_twin	false|flow rejected false
+66.0	istest	omitted	true|
+66.0	istest	explicit_true	true|
+66.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+66.0	istest	rejection_twin	false|flow rejected false
+68.0	anonymous	omitted	true|
+68.0	anonymous	explicit_true	true|
+68.0	anonymous	explicit_null	false|Probe Flag: value not of required type:<space>
+68.0	anonymous	rejection_twin	false|flow rejected false
+68.0	istest	omitted	true|
+68.0	istest	explicit_true	true|
+68.0	istest	explicit_null	false|Probe Flag: value not of required type:<space>
+68.0	istest	rejection_twin	false|flow rejected false

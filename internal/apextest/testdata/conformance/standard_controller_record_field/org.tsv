@@ -5,3 +5,51 @@ api	case	route	outcome
 67.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
 59.0	id-extension	visualforce-deploy	Pass
 67.0	id-extension	visualforce-deploy	Pass
+50.0	id	metadata-deploy	Pass
+50.0	id-extension	visualforce-deploy	Pass
+50.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+51.0	id	metadata-deploy	Pass
+51.0	id-extension	visualforce-deploy	Pass
+51.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+52.0	id	metadata-deploy	Pass
+52.0	id-extension	visualforce-deploy	Pass
+52.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+53.0	id	metadata-deploy	Pass
+53.0	id-extension	visualforce-deploy	Pass
+53.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+54.0	id	metadata-deploy	Pass
+54.0	id-extension	visualforce-deploy	Pass
+54.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+55.0	id	metadata-deploy	Pass
+55.0	id-extension	visualforce-deploy	Pass
+55.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+56.0	id	metadata-deploy	Pass
+56.0	id-extension	visualforce-deploy	Pass
+56.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+57.0	id	metadata-deploy	Pass
+57.0	id-extension	visualforce-deploy	Pass
+57.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+58.0	id	metadata-deploy	Pass
+58.0	id-extension	visualforce-deploy	Pass
+58.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+60.0	id	metadata-deploy	Pass
+60.0	id-extension	visualforce-deploy	Pass
+60.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+61.0	id	metadata-deploy	Pass
+61.0	id-extension	visualforce-deploy	Pass
+61.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+63.0	id	metadata-deploy	Pass
+63.0	id-extension	visualforce-deploy	Pass
+63.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+64.0	id	metadata-deploy	Pass
+64.0	id-extension	visualforce-deploy	Pass
+64.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+65.0	id	metadata-deploy	Pass
+65.0	id-extension	visualforce-deploy	Pass
+65.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+66.0	id	metadata-deploy	Pass
+66.0	id-extension	visualforce-deploy	Pass
+66.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c
+68.0	id	metadata-deploy	Pass
+68.0	id-extension	visualforce-deploy	Pass
+68.0	unknown	metadata-deploy	Variable does not exist: NoSuchThing__c

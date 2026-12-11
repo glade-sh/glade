@@ -61,11 +61,21 @@ func pluginSubprocessEnv(environ []string) []string {
 		"WINDIR":                          true,
 		"COMSPEC":                         true,
 		"PATHEXT":                         true,
+		"GLADE_PDF_COMMAND":               true,
+		"GLADE_VISUALFORCE_HTML_USER_ID":  true,
+		"GLADE_HOME":                      true,
+		"GLADE_ROOT":                      true,
+		"GLADE_LWC_DEPS_DIR":              true,
+		"GLADE_SIBLING_DEPENDENCIES":      true,
+		"GLADE_STANDARD_DUPLICATE_RULES":  true,
+		"GLADE_ALLOW_PROJECT_TOOLCHAIN":   true,
+		"GLADE_DATAWEAVE_APEX_TEST_HOME":  true,
+		"GLADE_CORPUS_PACKAGE_CONFIG":     true,
+		"GLADE_SHARD_COUNT":               true,
+		"GLADE_SHARD_INDEX":               true,
 		"GLADE_SALESFORCE_DOCS_SOURCE":    true,
 		"GLADE_LWC_DOCS_SOURCE":           true,
 		"GLADE_LWC_PLAYWRIGHT_MODULE_DIR": true,
-		"GLADE_SIBLING_DEPENDENCIES":      true,
-		"GLADE_STANDARD_DUPLICATE_RULES":  true,
 	}
 	out := make([]string, 0, len(environ))
 	for _, entry := range environ {

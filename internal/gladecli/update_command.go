@@ -11,6 +11,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/flagparse"
+	"github.com/glade-sh/glade/internal/redact"
 )
 
 //go:embed update_installer.sh
@@ -50,9 +51,8 @@ func runUpdate(ctx context.Context, args []string, stdout, stderr io.Writer) err
 
 	cmd := exec.CommandContext(ctx, "sh", "-c", updateInstaller)
 	cmd.Env = append(os.Environ(), "GLADE_INSTALL_DIR="+filepath.Dir(executable))
-	cmd.Stdout = stdout
-	cmd.Stderr = stderr
-	return cmd.Run()
+	r := redact.New()
+	return r.DiagnosticError(runCapturedHelperWith(ctx, cmd, stdout, stderr, r.DiagnosticStream(stdout), r.DiagnosticStream(stderr)))
 }
 
 func isHomebrewUpdateExecutable(executable string) bool {

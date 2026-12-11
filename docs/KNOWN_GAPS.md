@@ -52,18 +52,19 @@ See the [known limitations](https://glade.sh/guide/known-limitations) for a guid
 
 ## Platform
 
-### `platform.exclusions`: Excluded platforms
+### `platform.hosted-services`: Hosted DataWeave, Slack, and ConnectApi services
 
 - Status: `unsupported`
-- Gap: DataWeave and Slack are excluded and unsupported. ConnectApi types are passive
-  shapes; its hosted services are not implemented (see release policy).
+- Gap: DataWeave scripts that use Salesforce-hosted resources or engine features beyond the local module and format subset require Salesforce. Slack workspace installation, account linking, and message delivery require a connected workspace. Live Chatter, Einstein, CMS, Commerce, and Data Cloud services require Salesforce. See [the release policy](RELEASE_POLICY.md) for local workflows.
 
 ## SOQL
 
 ### `soql.default-order.scope`: Default order without ORDER BY
 
 - Status: `unsupported`
-- Gap: Only the captured shapes return index order: an Account query whose entire WHERE clause is a Name prefix LIKE (ascending Name), and an Account to Contacts child subquery whose entire WHERE clause is a LastName prefix LIKE (descending LastName). Compound filters, other child objects, Name on children, GROUP BY, custom objects and describe order keep Id order and are not fitted.
+- Gap: A default index order for custom-object Id queries remains unresolved. The captured Account query with a lone Name prefix LIKE uses ascending Name for covered projections. The Account-to-Contacts subquery with a lone LastName prefix LIKE uses descending LastName. Compound filters and GROUP BY remain outside those rules.
+- All custom-object Id reads and child subqueries in `custom_query_describe_order` followed the explicit Id control under each insert permutation. On local custom metadata, an unfiltered, unwindowed DeveloperName projection uses case-sensitive DeveloperName order.
+- For local custom objects, the by-name record-type map lists sorted labels followed by Master. Child relationships visit child type, then field. The replay includes all 27 unnamed relationships from the Developer scratch orgs. Global describe visits the captured local custom object keys in deployment order before the custom metadata key. List custom setting `getAll()` visits keys in insertion order.
 
 ## Security
 

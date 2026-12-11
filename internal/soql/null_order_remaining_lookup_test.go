@@ -41,6 +41,7 @@ func TestRemainingLookupNullsNativeOrdering(t *testing.T) {
 		t.Run(strings.Join(row[:3], "/"), func(t *testing.T) {
 			object, field := row[1], row[2]
 			org := storage.NewOrgState()
+			org.APIVersion = row[0]
 			definition := storage.ObjectDefinition{APIName: object, Fields: map[string]storage.Field{"Id": {APIName: "Id", Type: storage.FieldID}, "Marker__c": {APIName: "Marker__c", Type: storage.FieldString}, field: {APIName: field, Type: storage.FieldReference, ReferenceTo: []string{"Account"}}}}
 			state := storage.ObjectState{Definition: definition, Records: map[storage.ID]storage.Record{}}
 			for i, label := range []string{"N", "L", "H"} {
@@ -67,7 +68,7 @@ func TestRemainingLookupNullsNativeOrdering(t *testing.T) {
 			}
 		})
 	}
-	if checked != 22 {
-		t.Fatalf("classified observations=%d, want 22", checked)
+	if checked != 182 {
+		t.Fatalf("classified observations=%d, want 182", checked)
 	}
 }

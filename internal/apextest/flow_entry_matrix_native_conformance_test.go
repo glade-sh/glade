@@ -32,7 +32,8 @@ func TestFlowEntryMatrixNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 313 || strings.Join(rows[0], "\t") != "source_api\troute\tphase\tevent\tentry_mode\toperator\tdml_route\tobservation" {
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	if err != nil || len(rows) != 1+156*len(apis) || strings.Join(rows[0], "\t") != "source_api\troute\tphase\tevent\tentry_mode\toperator\tdml_route\tobservation" {
 		t.Fatalf("incomplete native matrix: %d rows, %v", len(rows), err)
 	}
 	type stages = map[string][]int
@@ -54,13 +55,17 @@ func TestFlowEntryMatrixNativeConformance(t *testing.T) {
 		want[key][cell] = value
 	}
 	groups := []string{"before_create_always", "before_update_always", "after_create_always", "after_update_always", "before_update_changed", "after_update_changed"}
-	if len(want) != 24 {
-		t.Fatalf("native route groups=%d, want 24", len(want))
+	if len(want) != 2*len(groups)*len(apis) {
+		t.Fatalf("native route groups=%d, want %d", len(want), 2*len(groups)*len(apis))
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
-			projectDirectory := filepath.Join(directory, "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := api
+			if api != "62.0" && api != "67.0" {
+				sourceAPI = "62.0"
+			}
+			projectDirectory := filepath.Join(directory, "api"+strings.TrimSuffix(sourceAPI, ".0"))
 			err := filepath.WalkDir(projectDirectory, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil {
 					return err
@@ -79,18 +84,24 @@ func TestFlowEntryMatrixNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(name), sha256.Sum256(body))) {
+				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", sourceAPI, filepath.ToSlash(name), sha256.Sum256(body))) {
 					t.Fatalf("native source changed: %s", name)
 				}
-				writeFile(t, filepath.Join(root, name), string(body))
+				sourceBody := string(body)
+				if sourceAPI != api {
+					sourceBody = strings.NewReplacer(
+						"<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>",
+						`"sourceApiVersion": "62.0"`, `"sourceApiVersion": "`+api+`"`,
+					).Replace(sourceBody)
+				}
+				writeFile(t, filepath.Join(root, name), sourceBody)
 				return nil
 			})
 			if err != nil {
 				t.Fatal(err)
 			}
-			if api == "67.0" {
-				// ORG-RUN.txt: CedarEntryCapture was deployed and assigned after the
-				// API 62 captures, for the API 67 object and field access.
+			if api != "62.0" {
+				// CedarEntryCapture was assigned during the API 67 and extension captures.
 				writeCapturedAssignments(t, root, "CedarEntryCapture")
 			}
 			index := loadTestIndex(t, root)

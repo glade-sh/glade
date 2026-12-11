@@ -1,0 +1,4 @@
+Captured on 2026-12-07 in a Developer scratch org.
+Replayed the original anonymous and @IsTest cases. Apex and flow metadata used each captured source API.
+Synthetic class, flow and object names were versioned to permit additive deployment.
+Replayed the invalid field as anonymous Apex and in a deployment rejected by Salesforce.

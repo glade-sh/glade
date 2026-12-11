@@ -44,3 +44,243 @@ null_routes	68.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerE
 null_routes	68.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
 null_routes	68.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
 null_routes	68.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	50.0	anonymous		pass	ok
+missing_declared_type	50.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	50.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	50.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	50.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	50.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	50.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	50.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	50.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	50.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	50.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	50.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	50.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	50.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	50.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	51.0	anonymous		pass	ok
+missing_declared_type	51.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	51.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	51.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	51.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	51.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	51.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	51.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	51.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	51.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	51.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	51.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	51.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	51.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	51.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	52.0	anonymous		pass	ok
+missing_declared_type	52.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	52.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	52.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	52.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	52.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	52.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	52.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	52.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	52.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	52.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	52.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	52.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	52.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	52.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	53.0	anonymous		pass	ok
+missing_declared_type	53.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	53.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	53.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	53.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	53.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	53.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	53.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	53.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	53.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	53.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	53.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	53.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	53.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	53.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	54.0	anonymous		pass	ok
+missing_declared_type	54.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	54.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	54.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	54.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	54.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	54.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	54.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	54.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	54.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	54.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	54.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	54.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	54.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	54.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	55.0	anonymous		pass	ok
+missing_declared_type	55.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	55.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	55.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	55.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	55.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	55.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	55.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	55.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	55.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	55.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	55.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	55.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	55.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	55.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	56.0	anonymous		pass	ok
+missing_declared_type	56.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	56.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	56.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	56.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	56.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	56.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	56.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	56.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	56.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	56.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	56.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	56.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	56.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	56.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	57.0	anonymous		pass	ok
+missing_declared_type	57.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	57.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	57.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	57.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	57.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	57.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	57.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	57.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	57.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	57.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	57.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	57.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	57.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	57.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	58.0	anonymous		pass	ok
+missing_declared_type	58.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	58.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	58.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	58.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	58.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	58.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	58.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	58.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	58.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	58.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	58.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	58.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	58.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	58.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	59.0	anonymous		pass	ok
+missing_declared_type	59.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	59.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	59.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	59.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	59.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	59.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	59.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	59.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	59.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	59.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	59.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	59.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	59.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	59.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	60.0	anonymous		pass	ok
+missing_declared_type	60.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	60.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	60.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	60.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	60.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	60.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	60.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	60.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	60.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	60.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	60.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	60.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	60.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	60.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	61.0	anonymous		pass	ok
+missing_declared_type	61.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	61.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	61.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	61.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	61.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	61.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	61.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	61.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	61.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	61.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	61.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	61.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	61.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	61.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	63.0	anonymous		pass	ok
+missing_declared_type	63.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	63.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	63.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	63.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	63.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	63.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	63.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	63.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	63.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	63.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	63.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	63.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	63.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	63.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	64.0	anonymous		pass	ok
+missing_declared_type	64.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	64.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	64.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	64.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	64.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	64.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	64.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	64.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	64.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	64.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	64.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	64.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	64.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	64.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	65.0	anonymous		pass	ok
+missing_declared_type	65.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	65.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	65.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	65.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	65.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	65.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	65.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	65.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	65.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	65.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	65.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	65.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	65.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	65.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok
+known_static_receiver	66.0	anonymous		pass	ok
+missing_declared_type	66.0	anonymous		compile_error	Invalid type: HarborUnavailableDepot
+missing_qualified_receiver	66.0	anonymous		compile_error	Variable does not exist: HarborUninstalled.Depot
+missing_static_receiver	66.0	anonymous		compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	66.0	deploy-checkonly	HarborInvalidCallRoot	compile_error	Variable does not exist: HarborUnavailableDepot
+call-root	66.0	deploy-checkonly	HarborInvalidCallDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidCallRoot : Variable does not exist: HarborUnavailableDepot
+direct	66.0	deploy-checkonly	HarborMissingQualifiedCallTest	compile_error	Variable does not exist: HarborUninstalled.Depot
+direct	66.0	deploy-checkonly	HarborMissingCallTest	compile_error	Variable does not exist: HarborUnavailableDepot
+type-root	66.0	deploy-checkonly	HarborInvalidTypeRoot	compile_error	Invalid type: HarborUnavailableDepot
+type-root	66.0	deploy-checkonly	HarborInvalidTypeDependentTest	compile_error	Dependent class is invalid and needs recompilation:\n Class HarborInvalidTypeRoot : Invalid type: HarborUnavailableDepot
+compile_control	66.0	istest	HarborCompileControlTest.callsAvailableReceiver	pass	ok
+null_routes	66.0	istest	HarborNullRoutesTest.missingFieldToken	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	66.0	istest	HarborNullRoutesTest.missingMapValue	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	66.0	istest	HarborNullRoutesTest.missingReflectiveType	fail	NullPointerException: Attempt to de-reference a null object
+null_routes	66.0	istest	HarborNullRoutesTest.presentFieldAndType	pass	ok

@@ -25,3 +25,224 @@ REJECTION	67.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 wi
 REJECTION	67.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
 REJECTION	67.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
 FEATURE	67.0	disabled	anonymous	PASS	PASS
+ADJACENT	50.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	50.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	50.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	50.0	disabled	anonymous	PASS	PASS
+CONTROL	50.0	disabled	istest	PASS	PASS
+CONTROL	50.0	disabled	named	PASS	PASS
+FEATURE	50.0	disabled	anonymous	PASS	PASS
+READ	50.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	50.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	50.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	50.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	50.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	50.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	51.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	51.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	51.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	51.0	disabled	anonymous	PASS	PASS
+CONTROL	51.0	disabled	istest	PASS	PASS
+CONTROL	51.0	disabled	named	PASS	PASS
+FEATURE	51.0	disabled	anonymous	PASS	PASS
+READ	51.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	51.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	51.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	51.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	51.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	51.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	52.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	52.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	52.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	52.0	disabled	anonymous	PASS	PASS
+CONTROL	52.0	disabled	istest	PASS	PASS
+CONTROL	52.0	disabled	named	PASS	PASS
+FEATURE	52.0	disabled	anonymous	PASS	PASS
+READ	52.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	52.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	52.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	52.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	52.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	52.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	53.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	53.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	53.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	53.0	disabled	anonymous	PASS	PASS
+CONTROL	53.0	disabled	istest	PASS	PASS
+CONTROL	53.0	disabled	named	PASS	PASS
+FEATURE	53.0	disabled	anonymous	PASS	PASS
+READ	53.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	53.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	53.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	53.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	53.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	53.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	54.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	54.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	54.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	54.0	disabled	anonymous	PASS	PASS
+CONTROL	54.0	disabled	istest	PASS	PASS
+CONTROL	54.0	disabled	named	PASS	PASS
+FEATURE	54.0	disabled	anonymous	PASS	PASS
+READ	54.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	54.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	54.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	54.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	54.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	54.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	55.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	55.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	55.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	55.0	disabled	anonymous	PASS	PASS
+CONTROL	55.0	disabled	istest	PASS	PASS
+CONTROL	55.0	disabled	named	PASS	PASS
+FEATURE	55.0	disabled	anonymous	PASS	PASS
+READ	55.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	55.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	55.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	55.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	55.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	55.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	56.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	56.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	56.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	56.0	disabled	anonymous	PASS	PASS
+CONTROL	56.0	disabled	istest	PASS	PASS
+CONTROL	56.0	disabled	named	PASS	PASS
+FEATURE	56.0	disabled	anonymous	PASS	PASS
+READ	56.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	56.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	56.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	56.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	56.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	56.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	57.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	57.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	57.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	57.0	disabled	anonymous	PASS	PASS
+CONTROL	57.0	disabled	istest	PASS	PASS
+CONTROL	57.0	disabled	named	PASS	PASS
+FEATURE	57.0	disabled	anonymous	PASS	PASS
+READ	57.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	57.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	57.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	57.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	57.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	57.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	58.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	58.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	58.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	58.0	disabled	anonymous	PASS	PASS
+CONTROL	58.0	disabled	istest	PASS	PASS
+CONTROL	58.0	disabled	named	PASS	PASS
+FEATURE	58.0	disabled	anonymous	PASS	PASS
+READ	58.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	58.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	58.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	58.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	58.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	58.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	59.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	59.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	59.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	59.0	disabled	anonymous	PASS	PASS
+CONTROL	59.0	disabled	istest	PASS	PASS
+CONTROL	59.0	disabled	named	PASS	PASS
+FEATURE	59.0	disabled	anonymous	PASS	PASS
+READ	59.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	59.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	59.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	59.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	59.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	59.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	60.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	60.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	60.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	60.0	disabled	anonymous	PASS	PASS
+CONTROL	60.0	disabled	istest	PASS	PASS
+CONTROL	60.0	disabled	named	PASS	PASS
+FEATURE	60.0	disabled	anonymous	PASS	PASS
+READ	60.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	60.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	60.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	60.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	60.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	60.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	61.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	61.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	61.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	61.0	disabled	anonymous	PASS	PASS
+CONTROL	61.0	disabled	istest	PASS	PASS
+CONTROL	61.0	disabled	named	PASS	PASS
+FEATURE	61.0	disabled	anonymous	PASS	PASS
+READ	61.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	61.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	61.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	61.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	61.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	61.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	63.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	63.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	63.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	63.0	disabled	anonymous	PASS	PASS
+CONTROL	63.0	disabled	istest	PASS	PASS
+CONTROL	63.0	disabled	named	PASS	PASS
+FEATURE	63.0	disabled	anonymous	PASS	PASS
+READ	63.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	63.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	63.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	63.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	63.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	63.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	64.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	64.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	64.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	64.0	disabled	anonymous	PASS	PASS
+CONTROL	64.0	disabled	istest	PASS	PASS
+CONTROL	64.0	disabled	named	PASS	PASS
+FEATURE	64.0	disabled	anonymous	PASS	PASS
+READ	64.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	64.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	64.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	64.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	64.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	64.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	65.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	65.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	65.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	65.0	disabled	anonymous	PASS	PASS
+CONTROL	65.0	disabled	istest	PASS	PASS
+CONTROL	65.0	disabled	named	PASS	PASS
+FEATURE	65.0	disabled	anonymous	PASS	PASS
+READ	65.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	65.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	65.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	65.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	65.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	65.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	66.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	66.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	66.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	66.0	disabled	anonymous	PASS	PASS
+CONTROL	66.0	disabled	istest	PASS	PASS
+CONTROL	66.0	disabled	named	PASS	PASS
+FEATURE	66.0	disabled	anonymous	PASS	PASS
+READ	66.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	66.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	66.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	66.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	66.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	66.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c
+ADJACENT	68.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: LastName
+ADJACENT	68.0	disabled	istest	REJECTED	Variable does not exist: LastName
+ADJACENT	68.0	disabled	named	REJECTED	Variable does not exist: LastName
+CONTROL	68.0	disabled	anonymous	PASS	PASS
+CONTROL	68.0	disabled	istest	PASS	PASS
+CONTROL	68.0	disabled	named	PASS	PASS
+FEATURE	68.0	disabled	anonymous	PASS	PASS
+READ	68.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: FirstName
+READ	68.0	disabled	istest	REJECTED	Variable does not exist: FirstName
+READ	68.0	disabled	named	REJECTED	Variable does not exist: FirstName
+REJECTION	68.0	disabled	anonymous	REJECTED	Compilation failed at Ln 1, Col 45 with the error:; Variable does not exist: DefinitelyAbsent__c
+REJECTION	68.0	disabled	istest	REJECTED	Variable does not exist: DefinitelyAbsent__c
+REJECTION	68.0	disabled	named	REJECTED	Variable does not exist: DefinitelyAbsent__c

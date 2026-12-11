@@ -436,11 +436,14 @@ func semaCapturedQualifiedReceiverAbsent(currentType, receiver, version string, 
 	if shadow, known := model.lookupName("System"); known && !shadow.platform && !shadow.dependency && semaSourceTypeInCallingScope(model, currentType, shadow) {
 		return false
 	}
-	for _, fact := range []struct{ receiver, versions string }{
-		// qualified_receiver_widening/org.tsv:22,50 and its ORG-RUN.txt.
-		{"System.Database.Bogus", "|62.0|67.0|"},
+	for _, fact := range []struct {
+		receiver string
+		versions apexversion.Range
+	}{
+		// testdata/qualified_receiver_widening/org.tsv covers every API in this range.
+		{"System.Database.Bogus", apexversion.Range{Since: 50, Until: 69}},
 	} {
-		if strings.EqualFold(receiver, fact.receiver) && (version == "" || strings.Contains(fact.versions, "|"+version+"|")) {
+		if strings.EqualFold(receiver, fact.receiver) && (version == "" || fact.versions.Allows(version)) {
 			return true
 		}
 	}
@@ -539,7 +542,7 @@ func semaPageReceiverPathKnown(receiver string) bool {
 	return ok && strings.EqualFold(root, "Page") && name != "" && !strings.Contains(name, ".")
 }
 
-func semaKnownSObjectFieldTokenPath(receiver string, model *semaTypeMemberView) bool {
+func semaSObjectFieldTokenPath(receiver string) (string, string) {
 	parts := strings.Split(strings.TrimSpace(receiver), ".")
 	schemaQualified := len(parts) > 0 && strings.EqualFold(parts[0], "Schema")
 	if schemaQualified {
@@ -559,10 +562,13 @@ func semaKnownSObjectFieldTokenPath(receiver string, model *semaTypeMemberView) 
 		objectName = parts[1]
 	case len(parts) == 4 && strings.EqualFold(parts[0], "SObjectType") && strings.EqualFold(parts[2], "fields"):
 		objectName, fieldName = parts[1], parts[3]
-	default:
-		return false
 	}
-	if !semaSObjectExistsInModel(objectName, model) {
+	return objectName, fieldName
+}
+
+func semaKnownSObjectFieldTokenPath(receiver string, model *semaTypeMemberView) bool {
+	objectName, fieldName := semaSObjectFieldTokenPath(receiver)
+	if objectName == "" || !semaSObjectExistsInModel(objectName, model) {
 		return false
 	}
 	if fieldName == "" {

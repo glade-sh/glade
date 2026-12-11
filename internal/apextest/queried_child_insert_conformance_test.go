@@ -2,8 +2,10 @@ package apextest
 
 import (
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -19,10 +21,21 @@ func TestQueriedChildInsertNativeConformance(t *testing.T) {
 	}
 	cases := readNativeTSV(t, filepath.Join(family, "cases.tsv"))
 	rows := readNativeTSV(t, filepath.Join(family, "org.tsv"))
-	if len(cases) != 9 || len(rows) != 194 {
-		t.Fatalf("incomplete capture: %d cases and %d observations", len(cases), len(rows))
+	if len(cases) != 9 {
+		t.Fatalf("incomplete case definitions: %d", len(cases))
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	captured := map[string]int{}
+	for _, row := range rows {
+		captured[row["api"]]++
+	}
+	if captured["62.0"] != 68 || captured["67.0"] != 63 || captured["68.0"] != 63 {
+		t.Fatal("incomplete original observations")
+	}
+	for _, api := range slices.Sorted(maps.Keys(captured)) {
+		caseAPI := api
+		if api < "67.0" {
+			caseAPI = "62.0"
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -35,8 +48,9 @@ func TestQueriedChildInsertNativeConformance(t *testing.T) {
 			var tests strings.Builder
 			tests.WriteString("@IsTest private class DynamicChildProbeTest {\n")
 			bodies := make(map[string]string)
+			seen := 0
 			for _, c := range cases {
-				if c["api"] != api {
+				if c["api"] != caseAPI {
 					continue
 				}
 				var body strings.Builder
@@ -52,6 +66,7 @@ func TestQueriedChildInsertNativeConformance(t *testing.T) {
 				if n == 0 || strconv.Itoa(n) != c["rows"] {
 					t.Fatalf("%s: found %d rows, expected %s", c["method"], n, c["rows"])
 				}
+				seen += n
 				fmt.Fprintf(&body, "System.assertEquals(%d,DynamicChildProbe.observed.size());\n", n)
 				bodies[c["method"]] = body.String()
 				fmt.Fprintf(&tests, "@IsTest static void %s() {\n%s}\n", c["method"], body.String())

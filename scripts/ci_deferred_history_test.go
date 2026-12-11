@@ -63,8 +63,7 @@ func TestCIRelease2ApexHistoryRetainsValidatedDeferredOutcomes(t *testing.T) {
 	args = append(args, output)
 	cmd := exec.Command("bash", args...)
 	deferredInputs := []string{
-		"GLADE_DATAWEAVE_TEST_CLASSPATH", "GLADE_DATAWEAVE_TEST_JAVA_HOME", "GLADE_DATAWEAVE_TEST_ENGINE",
-		"GLADE_DATAWEAVE_TEST_INSTALLED_ENGINE", "GLADE_DATAWEAVE_TEST_INSTALL_DIRECTORY", "GLADE_DATAWEAVE_APEX_TEST_HOME",
+		"GLADE_DATAWEAVE_TEST_EXECUTABLE", "GLADE_DATAWEAVE_APEX_TEST_HOME",
 	}
 	for _, variable := range os.Environ() {
 		name, _, _ := strings.Cut(variable, "=")

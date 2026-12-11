@@ -23,7 +23,8 @@ func TestActiveVersionSelectionNativeConformance(t *testing.T) {
 		want[key] = row[4]
 	}
 
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
 		root := t.TempDir()
 		copyTree(t, filepath.Join(fixture, "project"), root, api)
 		index := loadTestIndex(t, root)
@@ -70,8 +71,8 @@ func TestActiveVersionSelectionNativeConformance(t *testing.T) {
 			checkActiveVersionObservation(t, want, [4]string{api, "anonymous", "effectiveCutoff", "1"}, got, false)
 		})
 	}
-	if len(want) != 24 {
-		t.Fatalf("expected 24 native observations, got %d", len(want))
+	if len(want) != 19*8 {
+		t.Fatalf("expected %d native observations, got %d", 19*8, len(want))
 	}
 }
 

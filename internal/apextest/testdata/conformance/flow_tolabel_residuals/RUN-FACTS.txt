@@ -1,0 +1,11 @@
+Native recapture on 2026-12-06 UTC (cap50-012).
+One Developer Edition scratch org shared by this batch.
+The original project metadata and Cedar_Probe_Access grant were deployed.
+The Cedar flows and common Apex helpers kept their original API versions.
+The named route used the original flows and grouped test methods with the
+probe and test class source versions set to the reported API. Tooling
+query verified both ApexClass versions. The anonymous route executed the
+two original sources with their fixed helpers. Both routes used the
+reported API for the Tooling request and extracted the SENTINEL assertion.
+Captured 68 rows at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+The 62.0 and 67.0 controls matched every archived value, which was preserved.

@@ -1,0 +1,7 @@
+2026-12-06, Developer scratch org, batch cap50-042.
+Recaptured all REST and UI API cases from native-run.md at the missing APIs
+from 50.0 to 68.0. Deployed the objects first and captured noProfileDefault,
+then deployed Admin profile visibility and default and captured profileDefault.
+Read RecordType.DeveloperName after each successful write and masked record
+identifiers. The new responses match the retained 62.0 and 67.0 captures after
+normalizing the API version in composite Location headers.

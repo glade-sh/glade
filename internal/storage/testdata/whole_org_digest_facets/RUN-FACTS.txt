@@ -33,3 +33,52 @@ three sf org delete scratch results matched its creation identity. A fresh
 sf org list completed with zero warnings, zero scratch orgs, and none of those
 identities anywhere in the result. A Dev Hub query by each creation's
 ScratchOrgInfo record ID independently returned Status=Deleted (3 of 3).
+
+At APIs 62.0 and 67.0, the standard_describe_profiles FinanceTransaction
+captures contain 54 fields on P0 and 55 on PU, with the Master record type
+and five supported scopes. The P0 and PU captures also contain 15 fields for
+OutgoingEmail and five for OutgoingEmailRelation. The direct describe tests
+replay the default responses before and after local schema installation.
+
+The P11/fls-delta.tsv REST rows at both APIs add Account.AccountNumber after
+the read grant is assigned. The local Enterprise describe test checks
+visibility before assignment, after assignment and after revocation.
+
+API 50.0–68.0 follow-up
+Captured the same REST global and per-object describe and Tooling
+FieldDefinition cases in one Developer scratch org. Communities, ServiceCloud
+and Knowledge were provisioned for other fixtures in the batch. The Developer
+observations ran with multicurrency and Order Management disabled. Order
+Management observations ran after enabling its setting. That setting was
+disabled before enabling multicurrency for the final set. The original APIs
+were recaptured for each configuration to verify that the recorded facets
+matched. English FieldDefinition data types were verified after the scratch
+admin’s language was restored.
+At APIs 50.0–54.0 the Order Management Tooling data type labels for five
+noncurrency FinanceTransaction fields were rechecked in English after
+multicurrency had been enabled. Membership and nillability were already
+captured under Order Management alone and the REST facets were unchanged.
+
+NEIGHBOR PROBES
+
+- NEEDS-CAPTURE API 50.0 REST catalog and direct describes. Use the P0
+  Developer baseline and the exact PU feature union in
+  internal/apextest/testdata/conformance/standard_describe_profiles/profiles/.
+  In each scratch org, capture GET /services/data/v50.0/sobjects/ and direct
+  GET /services/data/v50.0/sobjects/<object>/describe for FinanceTransaction,
+  OutgoingEmail and OutgoingEmailRelation. Keep HTTP status and full describe
+  metadata, including fields, capabilities, child relationships, record
+  types and supported scopes. Use the P0 and PU api62 and api67 default
+  REST exports as controls for the same shapes and requests.
+- NEEDS-CAPTURE API 50.0 Enterprise AccountNumber visibility. Use the P11
+  Enterprise definition and Account.AccountNumber read grant from that
+  profile's setup. Capture GET /services/data/v50.0/sobjects/Account/describe
+  as the same user before assignment, after assignment and after revocation.
+  P11/fls-delta.tsv lines 2 and 76 record the grant delta at APIs 62.0 and 67.0.
+
+The historical API 50.0 rows in standard_describe_profiles/P0/org.tsv use
+anonymous Apex and saved source. The whole-org follow-up above records
+inventory facets in its Developer configurations. The exact P0 and PU
+full-metadata probes and the P11 grant sequence listed here remain pending.
+The branch history contains no failed capture for those exact requests,
+and no retry was made.

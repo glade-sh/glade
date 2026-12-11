@@ -1,0 +1,12 @@
+Captured 2026-11-30 on a Salesforce Developer Edition scratch org.
+
+Deploy ZebraReview__c, then AlphaReview__c, in separate metadata deployments.
+Both are deployed custom objects with a text Name field. Deploy a custom
+metadata type Cfg__mdt afterward. No custom records are needed.
+
+Run probe.apex as anonymous Apex using API 62.0 and 67.0. The four
+KEY_REVIEW messages give the initial filtered key order, the removal result
+and holder membership, the live view's order, and a second keySet() order.
+
+At each API, place the probe in a saved @IsTest method and assert the exact
+four observations. Both test methods passed. org.tsv records both routes.

@@ -26,7 +26,7 @@ func recordTypeSeedSchemaReady(org *OrgState) bool {
 				break
 			}
 		}
-		if !found {
+		if !found && (name != "IsPersonType" || recordTypeSeedIncludesPersonField(org)) {
 			return false
 		}
 	}

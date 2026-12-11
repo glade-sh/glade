@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -15,11 +16,11 @@ import (
 // Native rows: testdata/conformance/standard_object_shape_compile/org.tsv. A
 // plain Developer scratch org (no features) rejects every static reference to
 // a standard object that needs a feature the org lacks, at compile time, in
-// anonymous Apex and named classes, API 62.0 and 67.0. Glade rejects the same
+// anonymous Apex and named classes, API 50.0 through 68.0. Glade rejects the same
 // references when the project declares a shape without the feature; the
 // declared shape here is a scratch definition that lists one unrelated
 // feature. Dynamic SOQL, global describe and Type.forName stay run-time
-// answers. Column numbers are not reproduced; the test compares messages.
+// answers. The test compares messages and checks the b30 receiver position.
 const standardObjectShapeDir = "testdata/conformance/standard_object_shape_compile"
 
 func standardObjectShapeProject(t *testing.T, api string, features []string, classes map[string]string) typesys.Index {
@@ -62,14 +63,6 @@ func readStandardObjectShapeRows(t *testing.T) []nestedVisibilityRow {
 	return rows
 }
 
-// standardObjectShapeCarried rows are not reproduced yet. b30 chains a
-// describe call on the absent object's token; native names "X.SObjectType"
-// while the rejection Glade makes for `X.SObjectType` alone names "X"
-// (b07, b35). One row each shape; no other chain is captured.
-var standardObjectShapeCarried = map[string]string{
-	"b30": "describe call chained on an absent object's SObjectType token",
-}
-
 // standardObjectShapeBaseClasses are the shared owned classes of the rows
 // (classes/*.cls): NsHolder declares nested types named like gated standard
 // objects, NsOuter declares private and default nested types.
@@ -92,37 +85,46 @@ func standardObjectShapeBaseClasses(t *testing.T) map[string]string {
 
 func TestStandardObjectShapeCompileNativeConformance(t *testing.T) {
 	rows := readStandardObjectShapeRows(t)
-	if len(rows) != 320 {
-		t.Fatalf("org.tsv rows=%d, want 320", len(rows))
+	const firstAPI, lastAPI, rowsPerAPI = 50, 68, 160
+	wantRows := (lastAPI - firstAPI + 1) * rowsPerAPI
+	if len(rows) != wantRows {
+		t.Fatalf("org.tsv rows=%d, want %d", len(rows), wantRows)
+	}
+	rowsByAPI := make(map[string][]nestedVisibilityRow, lastAPI-firstAPI+1)
+	for _, row := range rows {
+		rowsByAPI[row.API] = append(rowsByAPI[row.API], row)
 	}
 	declared := []string{"EnableSetPasswordInApi"}
-	for _, api := range []string{"62.0", "67.0"} {
-		api := api
+	for version := firstAPI; version <= lastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		apiRows := rowsByAPI[api]
+		if len(apiRows) != rowsPerAPI {
+			t.Fatalf("API %s org.tsv rows=%d, want %d", api, len(apiRows), rowsPerAPI)
+		}
 		t.Run(api, func(t *testing.T) {
 			base := standardObjectShapeBaseClasses(t)
 			index := standardObjectShapeProject(t, api, declared, base)
 			org := orgFromIndex(index)
 			org.APIVersion = api
-			for _, row := range rows {
-				if row.API != api {
-					continue
-				}
-				if reason, carried := standardObjectShapeCarried[row.Case]; carried {
-					t.Logf("carried %s %s: %s; native %q", row.Case, api, reason, row.Observed)
-					continue
-				}
+			for _, row := range apiRows {
 				source, err := os.ReadFile(filepath.Join(standardObjectShapeDir, row.Source))
 				if err != nil {
 					t.Fatal(err)
 				}
 				switch row.Route {
 				case "anonymous":
-					errs := subscriberErrors(sema.AnalyzeAnonymous(index, string(source), api).Diagnostics)
+					diagnostics := sema.AnalyzeAnonymous(index, string(source), api).Diagnostics
+					errs := subscriberErrors(diagnostics)
 					switch row.Compile {
 					case "COMPILE_ERROR":
 						m := nestedVisibilityPattern.FindStringSubmatch(row.Observed)
 						if !slices.Contains(errs, m[3]) {
 							t.Errorf("%s anonymous %s: Glade %q; native %q", row.Case, api, errs, m[3])
+						} else if row.Case == "b30" {
+							d := diagnostics[0]
+							if d.Range == nil || fmt.Sprintf("line %d col %d: %s", d.Range.Start.Line, d.Range.Start.Column, nativeDiagnosticText(d)) != row.Observed {
+								t.Errorf("%s anonymous %s: Glade %v %q; native %q", row.Case, api, d.Range, nativeDiagnosticText(d), row.Observed)
+							}
 						}
 					default:
 						if len(errs) > 0 {
@@ -207,4 +209,16 @@ func TestStandardObjectShapeCompileGateScope(t *testing.T) {
 			}
 		})
 	}
+
+	t.Run("schema-shadow", func(t *testing.T) {
+		index := standardObjectShapeProject(t, "67.0", []string{"EnableSetPasswordInApi"}, map[string]string{
+			"Schema":     "public class Schema { public static TokenOwner ProductCatalog = new TokenOwner(); }",
+			"TokenOwner": "public class TokenOwner { public FakeToken SObjectType = new FakeToken(); }",
+			"FakeToken":  "public class FakeToken { public String getDescribe() { return 'ok'; } }",
+		})
+		const source = "Object value = Schema.ProductCatalog.SObjectType.getDescribe();"
+		if errs := subscriberErrors(sema.AnalyzeAnonymous(index, source, "67.0").Diagnostics); len(errs) != 0 {
+			t.Fatalf("project-defined Schema receiver rejected: %q", errs)
+		}
+	})
 }

@@ -33,7 +33,7 @@ func TestFeatureManagementEmptyPermissionNativeConformance(t *testing.T) {
 			t.Fatalf("invalid native observation %v", row)
 		}
 	}
-	if len(bodies) != 7 || len(rows) != 42 {
+	if len(bodies) != 7 || len(rows) != 266 {
 		t.Fatalf("incomplete capture: %d cases, %d observations", len(bodies), len(rows))
 	}
 	want := func(t *testing.T, api, route, id string) observation {
@@ -45,7 +45,7 @@ func TestFeatureManagementEmptyPermissionNativeConformance(t *testing.T) {
 		}
 		return observation
 	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"} {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			class := "EmptyPermissionNative" + strings.TrimSuffix(api, ".0") + "B"
 			var source strings.Builder

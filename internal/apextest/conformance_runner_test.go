@@ -4,8 +4,11 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
+	"maps"
+	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -205,6 +208,18 @@ func (r *conformanceRunner) newMachine() *vm.VM {
 // the Objects map, and it normalizes every object name twice per row.
 func (r *conformanceRunner) newOrg() storage.OrgState {
 	return r.org.CloneRuntimeOrg()
+}
+
+// initializedTestOrg builds the named-route seed from a private clone. Rows
+// clone this template after initialization so each has its own records, indexes,
+// ID sequences and transactions with the same primed schema generation.
+func (r *conformanceRunner) initializedTestOrg() storage.RuntimeTemplate {
+	seed := r.newOrg()
+	now, today := seed.Now, seed.Today
+	initializeTestOrg(&seed)
+	// SetOrg installed the initialization VM's clock. Each row supplies its own.
+	seed.Now, seed.Today = now, today
+	return storage.RuntimeTemplate{Org: seed, RuntimeSchemaStamp: seed.RuntimeSchemaStamp}
 }
 
 func (r *conformanceRunner) execute(program ir.Program, configure ...func(*vm.VM)) (vm.Result, error) {
@@ -425,6 +440,9 @@ System.debug(observed);`},
 				methods, methodErrors := compileTestMethods(cases)
 				programs, programErrors := compileTestInvokePrograms(cases)
 				runtimeMethods := indexTestRuntimeMethods(methods)
+				preparedOrg := namedRunner.initializedTestOrg()
+				preparedBase := namedRunner.base.CloneRuntimeFrozenShared(nil)
+				preparedBase.PrimeMetadataSchema(&preparedOrg.Org)
 				for _, name := range []string{"dirty", "clean", "dirty", "clean"} {
 					for _, tc := range cases {
 						if tc.MethodName != name {
@@ -451,15 +469,23 @@ System.debug(observed);`},
 						if requestErr != nil || string(encodeVars(requestGot)) != string(encodeVars(want)) || !reflect.DeepEqual(requestGot.Debug, want.Debug) {
 							t.Fatalf("%s named request differs: error=%v vars=%s debug=%q; fresh vars=%s debug=%q", name, requestErr, encodeVars(requestGot), requestGot.Debug, encodeVars(want), want.Debug)
 						}
-						ordinary := func(base *vm.VM, seed storage.OrgState) testreport.Case {
-							initializeTestOrg(&seed)
+						runNamed := func(base *vm.VM, seed storage.OrgState) testreport.Case {
 							return runCase(context.Background(), tc, methods[key], runtimeMethods[testMethodSourceKey(tc.ClassName, tc.File)], methodErrors[key], programs[key], programErrors[key], base, nil, nil, nil, seed, 0, Options{NoDiskCache: true, Parallelism: 1}, false, nil, newRunPerfCounters(false))
 						}
-						gotCase := ordinary(namedRunner.base, namedRunner.newOrg())
-						wantCase := ordinary(freshNamed(), org.Clone())
+						seed := namedRunner.newOrg()
+						initializeTestOrg(&seed)
+						gotCase := runNamed(namedRunner.base, seed)
+						freshSeed := org.Clone()
+						initializeTestOrg(&freshSeed)
+						wantCase := runNamed(freshNamed(), freshSeed)
 						gotCase.DurationMS, wantCase.DurationMS = 0, 0
 						if gotCase.Status != testreport.StatusPass || !reflect.DeepEqual(gotCase, wantCase) {
 							t.Fatalf("%s runner case=%#v fresh=%#v", name, gotCase, wantCase)
+						}
+						preparedCase := runNamed(preparedBase, preparedOrg.CloneRuntimeOrg())
+						preparedCase.DurationMS = 0
+						if !reflect.DeepEqual(preparedCase, wantCase) {
+							t.Fatalf("%s prepared case=%#v fresh=%#v", name, preparedCase, wantCase)
 						}
 					}
 				}
@@ -867,4 +893,40 @@ System.debug(Limits.getDmlStatements());`},
 			}
 		})
 	}
+}
+
+// The native runs deploy a copy of the original saved callers at each captured API.
+func stageCapturedVersionedClasses(t *testing.T, root, classPrefix string, rows []byte) []string {
+	t.Helper()
+	captured := make(map[string]bool)
+	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
+		api, _, _ := strings.Cut(line, "\t")
+		captured[api] = true
+	}
+	if !captured["62.0"] || !captured["67.0"] {
+		t.Fatal("missing original captures for 62.0 and 67.0")
+	}
+	classes := filepath.Join(root, "force-app", "main", "default", "classes")
+	apis := slices.Sorted(maps.Keys(captured))
+	for _, api := range apis {
+		if api == "62.0" || api == "67.0" {
+			continue
+		}
+		original := "62.0"
+		if api > "67.0" {
+			original = "67.0"
+		}
+		from := classPrefix + strings.TrimSuffix(original, ".0")
+		to := classPrefix + strings.TrimSuffix(api, ".0")
+		for _, suffix := range []string{".cls", ".cls-meta.xml", "Test.cls", "Test.cls-meta.xml"} {
+			body, err := os.ReadFile(filepath.Join(classes, from+suffix))
+			if err != nil {
+				t.Fatal(err)
+			}
+			copy := strings.NewReplacer(from, to, "api="+original, "api="+api,
+				"<apiVersion>"+original+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>").Replace(string(body))
+			writeFile(t, filepath.Join(classes, to+suffix), copy)
+		}
+	}
+	return apis
 }

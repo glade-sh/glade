@@ -121,7 +121,8 @@ func TestCase349ExternalPreflightPreservesInputValidation(t *testing.T) {
 // Exercise the connected DML route, including the native before-trigger boundary.
 // Rows: testdata/conformance/case349_external/org.tsv:5-6,8-9,11-12 and API67 twins.
 func TestCase349ExternalUpsertTriggerBoundary(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, tc := range []struct {
 			name, key, assignment, status string
 			hits                          int
@@ -262,7 +263,8 @@ func TestCase349AccountAllOrNoneCollectsFieldFailures(t *testing.T) {
 // Supplemental routes for the native all-or-none batch rows at
 // testdata/conformance/case349_external/org.tsv:56-67.
 func TestCase349AccountMixedBatchNativeRoutes(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		for _, op := range []string{"insert", "update", "upsert"} {
 			t.Run(api+"/"+op, func(t *testing.T) {
 				org := testDataOrg()

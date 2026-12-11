@@ -1,0 +1,2 @@
+Captured 2026-12-02 UTC in the non-default Enterprise scratch org defined in shape.json. Each synthetic saved Apex class used the apiVersion in cases.tsv. Metadata API deployment returned component success or the native component problems, line and column. Declaration-only targets and Account and unknown-type controls were submitted separately from the scalar and typed-list DML cases.
+The Dev Hub verified deletion of the non-default Enterprise scratch org on 2026-12-02 UTC.

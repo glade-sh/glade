@@ -26,7 +26,7 @@ func TestScheduleDrainNamedAndCachedParallelRunnerNativeRoutes(t *testing.T) {
 	r := csv.NewReader(f)
 	r.Comma = '\t'
 	rows, err := r.ReadAll()
-	if err != nil || len(rows) != 17 {
+	if err != nil || len(rows) != 153 {
 		t.Fatalf("native rows: count=%d error=%v", len(rows), err)
 	}
 	classes := map[string]string{}
@@ -41,7 +41,7 @@ func TestScheduleDrainNamedAndCachedParallelRunnerNativeRoutes(t *testing.T) {
 		}
 		classes[strings.TrimSuffix(filepath.Base(path), ".cls")] = string(body)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			index := nativeBoundaryIndex(t, api, classes, nil)
 			analysis := sema.Analyze(index)

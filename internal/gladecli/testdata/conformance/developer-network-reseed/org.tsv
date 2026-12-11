@@ -1,0 +1,5 @@
+source_api	phase	route	observation
+50.0	plain-network	anonymous	{"Network.available":false,"NetworkMember.available":false}
+50.0	setting-network	anonymous	{"Network.SelfRegProfileId.present":true,"Network.SelfRegProfileId.relationshipName":null,"Network.available":true,"Network.keyPrefix":"0DB","Network.syntheticPrefix":null,"NetworkMember.available":true,"NetworkMember.keyPrefix":"0DO"}
+67.0	plain-network	anonymous	{"Network.available":false,"NetworkMember.available":false}
+67.0	setting-network	anonymous	{"Network.SelfRegProfileId.present":true,"Network.SelfRegProfileId.relationshipName":null,"Network.available":true,"Network.keyPrefix":"0DB","Network.syntheticPrefix":null,"NetworkMember.available":true,"NetworkMember.keyPrefix":"0DO"}

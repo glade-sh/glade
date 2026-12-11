@@ -1,9 +1,11 @@
 package apextest
 
 import (
+	"maps"
 	"slices"
 	"strings"
 
+	"github.com/glade-sh/glade/internal/apexast"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -16,40 +18,64 @@ import (
 // cannot preempt a blocking compile error (same rule as
 // CheckAnonymousProjectReferences).
 func CheckAnonymousDependentClass(index typesys.Index, source string, deferDiagnostic func(diagnostic.Diagnostic) bool) *diagnostic.Diagnostic {
-	sources := newSourceCache()
-	sources.expectedDigestLookup = index.SourceDigest
-	sources.configureNamespaceRemaps(index.Types, index.Triggers)
-	return checkAnonymousDependentClass(index, source, deferDiagnostic, nil, sources)
+	return checkAnonymousDependentClass(SemanticAnalysisIndex(index), source, deferDiagnostic, SavedClassValidity{})
 }
 
-func checkAnonymousDependentClass(index typesys.Index, source string, deferDiagnostic func(diagnostic.Diagnostic) bool, artifacts *typesys.BuildArtifacts, sources *sourceCache) *diagnostic.Diagnostic {
-	if len(index.Types) == 0 {
-		return nil
-	}
+func checkAnonymousDependentClass(index typesys.Index, body string, deferDiagnostic func(diagnostic.Diagnostic) bool, validity SavedClassValidity) *diagnostic.Diagnostic {
 	units := newCompileGateUnits(index)
-	if len(compileGateMentions(source, units.fileOf)) == 0 {
-		return nil
-	}
-	wrapped := "public class __GladeAnonymousDependent { public static void execute() {\n" + source + "\n} }"
-	references := compileGateReferences("__GladeAnonymousDependent.cls", wrapped, units)
+	references := anonymousCompileReferences(body, units)
 	if len(references) == 0 {
 		return nil
 	}
-	// The native dependent-class rows (R5G3-51 transitive) report the root
-	// class's failing call at the method token; saved-source diagnostics keep
-	// their ordinary range.
-	analyzer := sema.NewAnalyzer()
-	analyzer.SetNativeCallTokenRanges(true)
-	analysis := analyzer.AnalyzeWithOptions(index, sema.AnalyzeOptions{
-		Diagnostics: true, SuppressPerformanceDiagnostics: true, BuildArtifacts: artifacts,
-	})
+	sources := newSavedSources(index)
+	sources.capturedSource = index.CapturedSource()
+	options := savedClassAnalyzeOptions()
+	if validity.rawSources != nil {
+		maps.Copy(sources.rawFiles, validity.rawSources)
+		options.CapturedSource = sources.savedRawSource
+	}
+	analysis := analyzeAnonymousSavedClasses(index, options)
 	if !analysis.HasErrors() {
 		return nil
 	}
-	diagnostics := analysis.Diagnostics
-	if deferDiagnostic != nil {
-		diagnostics = slices.DeleteFunc(slices.Clone(diagnostics), deferDiagnostic)
+	reached, err := anonymousReachableFiles(units, references, sources)
+	if err != nil {
+		return nil
 	}
+	diagnostics := anonymousReachedDiagnostics(reached, analysis.Diagnostics, deferDiagnostic)
+	units.order = slices.DeleteFunc(units.order, func(file string) bool { return !reached[file] })
+	return anonymousDependentDiagnostic(index, units, references, diagnostics, sources, validity.Invalidations, true)
+}
+
+func anonymousCompileReferences(body string, units compileGateUnits) []string {
+	if len(compileGateMentions(body, units.fileOf)) == 0 {
+		return nil
+	}
+	wrapped := "class __GladeAnonymousCompile { static void execute() {\n" + body + "\n} }"
+	file := apexast.ParseSourceAST("__GladeAnonymousCompile.cls", wrapped)
+	for _, node := range file.Nodes {
+		if node.Kind == "class_declaration" {
+			// The wrapper is a parsing aid and has no project class scope.
+			file.Nodes = node.Children
+			return compileGateReferencesInAST(file, wrapped, units)
+		}
+	}
+	return nil
+}
+
+func anonymousSavedDiagnostics(index typesys.Index, artifacts *typesys.BuildArtifacts) []diagnostic.Diagnostic {
+	options := savedClassAnalyzeOptions()
+	options.BuildArtifacts = artifacts
+	return analyzeAnonymousSavedClasses(SemanticAnalysisIndex(index), options).Diagnostics
+}
+
+func analyzeAnonymousSavedClasses(index typesys.Index, options sema.AnalyzeOptions) sema.Result {
+	analyzer := sema.NewAnalyzer()
+	analyzer.SetNativeCallTokenRanges(true)
+	return analyzer.AnalyzeWithOptions(index, options)
+}
+
+func anonymousDependentDiagnostic(index typesys.Index, units compileGateUnits, references []string, diagnostics []diagnostic.Diagnostic, sources *sourceCache, invalidations map[string]bool, reportDirectMethod bool) *diagnostic.Diagnostic {
 	byFile, ok := units.attribute(diagnostics)
 	if !ok || len(byFile) == 0 {
 		return nil
@@ -63,35 +89,51 @@ func checkAnonymousDependentClass(index typesys.Index, source string, deferDiagn
 	if !gate.exclude(index, units, byFile, sources) {
 		return nil
 	}
+	var directProblem *diagnostic.Diagnostic
 	for _, reference := range references {
-		entryIndex, excluded := gate.classEntry[reference]
+		entry, excluded := gate.excludedType(units, reference)
 		if !excluded {
 			continue
 		}
-		entry := gate.excluded[entryIndex]
-		if strings.EqualFold(entry.Root, reference) {
-			// A directly referenced invalid class keeps the saved-source diagnostic.
-			continue
-		}
-		rootFile := units.fileOf[strings.ToLower(entry.Root)]
-		var rootRange *diagnostic.Range
-		for _, problem := range byFile[rootFile] {
-			message := problem.NativeMessage
-			if message == "" {
-				message = problem.Message
-			}
-			if message == gate.excluded[gate.classEntry[strings.ToLower(entry.Root)]].Message {
-				rootRange = problem.Range
-				break
-			}
-		}
-		return &diagnostic.Diagnostic{
+		direct := strings.EqualFold(entry.Root, reference)
+		root, _ := gate.excludedType(units, strings.ToLower(entry.Root))
+		problem := &diagnostic.Diagnostic{
 			Severity: diagnostic.Error,
 			Code:     "GLADESEMA_DEPENDENT_CLASS",
 			Message:  compileGateDependentPrefix + entry.ClassName + " : " + entry.Message,
-			File:     rootFile,
-			Range:    rootRange,
+			File:     root.File,
+		}
+		var cause diagnostic.Diagnostic
+		for _, d := range byFile[root.File] {
+			message := d.NativeMessage
+			if message == "" {
+				message = d.Message
+			}
+			if message == root.Message {
+				cause = d
+				problem.Range = cause.Range
+				if cause.Code == "GLADESEMA009" {
+					problem.NativePosition = cause.NativePosition
+				}
+				break
+			}
+		}
+		if !direct {
+			return problem
+		}
+		if directProblem != nil {
+			continue
+		}
+		savedSignature := units.types[reference].Namespace == "" &&
+			(gate.signatureInvalidations[entry.File] || invalidations[entry.File])
+		methodToken := cause.Code == "GLADESEMA009" && cause.HasNativeTokenRange
+		if savedSignature || reportDirectMethod && methodToken {
+			if methodToken {
+				problem.Code = cause.Code
+				problem.HasNativeTokenRange = true
+			}
+			directProblem = problem
 		}
 	}
-	return nil
+	return directProblem
 }

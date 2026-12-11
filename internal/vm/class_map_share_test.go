@@ -364,7 +364,12 @@ func TestSameClassValueDetectsEveryClassField(t *testing.T) {
 	for i := 0; i < classType.NumField(); i++ {
 		changed := base
 		field := reflect.ValueOf(&changed).Elem().Field(i)
+		if !field.CanSet() {
+			field = reflect.NewAt(field.Type(), unsafe.Pointer(field.UnsafeAddr())).Elem()
+		}
 		switch field.Kind() {
+		case reflect.Struct:
+			field.Set(reflect.ValueOf(savedClassHeap{SavedLineBytes: 1}))
 		case reflect.String:
 			field.SetString(field.String() + "x")
 		case reflect.Bool:
@@ -374,8 +379,7 @@ func TestSameClassValueDetectsEveryClassField(t *testing.T) {
 		case reflect.Map:
 			field.Set(reflect.MakeMap(field.Type()))
 		case reflect.Pointer:
-			// Class.lazy is unexported; reflect cannot set it directly.
-			reflect.NewAt(field.Type(), unsafe.Pointer(field.UnsafeAddr())).Elem().Set(reflect.New(field.Type().Elem()))
+			field.Set(reflect.New(field.Type().Elem()))
 		default:
 			t.Fatalf("Class.%s has kind %s; teach sameClassValue to compare it", classType.Field(i).Name, field.Kind())
 		}

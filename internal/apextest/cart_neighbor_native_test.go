@@ -141,13 +141,19 @@ func TestCartNeighborNative(t *testing.T) {
 					}
 				}
 			}
+			for _, setup := range run.SetupResults {
+				k := key{setup.ClassName, setup.MethodName}
+				if _, ok := results[k]; ok {
+					t.Fatalf("duplicate Glade result %v", k)
+				}
+				results[k] = string(setup.Status)
+			}
 			for _, r := range runtimeRows {
 				if r.phase == "setup" {
 					// A thrown setup exception prevents invocation of the consuming test.
 					if !setupPassed[r.class] || r.outcome != "Pass" {
 						t.Errorf("%s: setup outcome differs", r.citation)
 					}
-					continue
 				}
 				k := key{r.class, r.method}
 				if got, ok := results[k]; !ok || !cartNativeOutcomeEqual(got, r.outcome) {

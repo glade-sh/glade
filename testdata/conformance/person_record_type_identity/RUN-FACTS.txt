@@ -1,0 +1,25 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+Developer scratch org with Person Accounts. Deployed the record types, Identity profile, IdentityAccess permission set, and IdentityProbeTest at the source API.
+
+Assigned IdentityAccess to the capture principal. Ran anonymous.apex and the saved test. The test service used API 67.0 to retrieve results.
+
+Validated the rejected label and absent namespace references with distinct synthetic component names and labels.
+
+The API 62.0 and 67.0 controls reproduced the existing observations.
+
+Salesforce native capture, 2026-12-02 09:27 UTC through 2026-12-02 09:51 UTC.
+One fresh Developer scratch org with Person Accounts enabled.
+Captured API 50.0 through 61.0, 63.0 through 66.0, and 68.0.
+Each probe class and its anonymous entry point used the target API.
+Deployed force-app, profile-source and permission-source separately. The capture
+user held IdentityAccess so the six developer identities were visible. Ran
+anonymous.apex and IdentityProbeTest.identity. Validated each rejected profile
+and permission set in a separate metadata deployment.
+All 19 APIs returned the same developer identity, DML and rejection outcomes.
+Added 340 scrubbed native rows.
+Scratch org deletion verified against the Dev Hub after capture.

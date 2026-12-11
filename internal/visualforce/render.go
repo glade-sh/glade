@@ -261,7 +261,13 @@ func renderApexOutput(node *MarkupNode, ctx *RenderContext, outputField bool) (s
 			if binding.ControllerRecord && !binding.Authorized {
 				return "", nil
 			}
-			return "<span" + componentIDAttr(node, ctx) + ">" + renderFieldOutput(ctx, binding) + "</span>", nil
+			attrs := componentIDAttr(node, ctx)
+			if attrs == "" && binding.standardRelationship {
+				if id := visualforceComponentClientID(node, ctx); id != "" {
+					attrs = ` id="` + html.EscapeString(id) + `"`
+				}
+			}
+			return "<span" + attrs + ">" + renderFieldOutput(ctx, binding) + "</span>", nil
 		}
 	}
 	value := raw

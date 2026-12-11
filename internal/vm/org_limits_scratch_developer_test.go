@@ -3,110 +3,134 @@ package vm
 import (
 	"io"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
 
-// The OrgLimits map of a scratch Developer org (no features): every key
-// System.OrgLimits.getMap lists with its native cap, byte-identical at API
-// 62.0, 67.0 and 68.0 — the map is a property of the org shape, not of the
-// API version. The TestHeapLimitsOrgConformance fixture observes platform
-// limit behavior identical at the same three versions, and round 2's
-// org-limits-concurrent capture counted these same 75 keys at 62.0/63.0.
-// The elastic async entries stay absent: apex_release_gates/org.tsv
-// OlProbe66/OL1 OlProbe67/OL1 OlProbe67/OL2 (anonymous istest 66.0 67.0).
-// NATIVE OrgLimits full map scratch developer org org_limits_keys/org.tsv ol-keys anonymous 62.0 67.0 68.0
+// NATIVE OrgLimits full map scratch Developer org org_limits_keys/org.tsv ol-keys anonymous 50.0–68.0
 func TestOrgLimitsScratchDeveloperMap(t *testing.T) {
 	raw, err := os.ReadFile("testdata/conformance/org_limits_keys/org.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	if len(lines) != 4 || !strings.HasPrefix(lines[0], "id\tapi\troute\tcompiled\tsuccess\toutcome\t") {
+	if len(lines) != 20 || !strings.HasPrefix(lines[0], "id\tapi\troute\tcompiled\tsuccess\toutcome\t") {
 		t.Fatalf("incomplete native matrix: %d lines", len(lines))
 	}
-	var want map[string]int
-	var wantOrder []string
+	captured := make(map[string]bool, 19)
+	var baseline map[string]int
+	var baselineOrder []string
 	for _, line := range lines[1:] {
 		columns := strings.Split(line, "\t")
-		if len(columns) != 9 || columns[2] != "anonymous" || columns[3] != "True" || columns[4] != "True" {
+		if len(columns) != 9 || columns[0] != "ol-keys" || columns[2] != "anonymous" || columns[3] != "True" || columns[4] != "True" {
 			t.Fatalf("unexpected native row %q", columns)
 		}
+		api := columns[1]
+		if captured[api] {
+			t.Fatalf("duplicate native API %s", api)
+		}
+		captured[api] = true
 		marker := strings.TrimPrefix(columns[5], "OLK|keys=")
-		count, caps, ok := strings.Cut(marker, "|caps=")
-		if !ok || columns[8] != "0" {
+		countText, caps, ok := strings.Cut(marker, "|caps=")
+		count, err := strconv.Atoi(countText)
+		if !ok || err != nil || columns[8] != "0" {
 			t.Fatalf("unexpected native row %q", columns)
 		}
-		if count != "75" {
-			t.Fatalf("native row lists %s keys, want 75", count)
-		}
-		row := make(map[string]int)
+		want := make(map[string]int)
 		var order []string
 		for _, entry := range strings.Split(caps, ",") {
 			name, text, ok := strings.Cut(entry, "=")
-			if !ok {
-				t.Fatalf("native cap entry %q", entry)
-			}
 			value, err := strconv.Atoi(text)
-			if err != nil {
+			if !ok || err != nil {
 				t.Fatalf("native cap entry %q", entry)
 			}
-			if _, duplicate := row[name]; duplicate {
+			if _, duplicate := want[name]; duplicate {
 				t.Fatalf("native row lists %s twice", name)
 			}
-			row[name] = value
+			want[name] = value
 			order = append(order, name)
 		}
-		if len(row) != 75 {
-			t.Fatalf("native row lists %d keys, want 75", len(row))
+		if len(want) != count || !slices.IsSorted(order) {
+			t.Fatalf("API %s: native row lists %d keys, marker reports %d, sorted=%t", api, len(want), count, slices.IsSorted(order))
 		}
-		if want == nil {
-			want, wantOrder = row, order
-			continue
-		}
-		for _, name := range wantOrder {
-			if row[name] != want[name] {
-				t.Fatalf("native rows disagree on %s: %d vs %d", name, row[name], want[name])
+		fullSnapshot := api == "62.0" || api == "67.0" || api == "68.0"
+		if fullSnapshot {
+			if count != 75 {
+				t.Fatalf("native row lists %d keys, want 75", count)
+			}
+			if baseline == nil {
+				baseline, baselineOrder = want, order
+			} else {
+				if !slices.Equal(order, baselineOrder) {
+					t.Fatal("native rows disagree on key order")
+				}
+				for _, name := range order {
+					if want[name] != baseline[name] {
+						t.Fatalf("native rows disagree on %s: %d vs %d", name, want[name], baseline[name])
+					}
+				}
 			}
 		}
-		if strings.Join(order, ",") != strings.Join(wantOrder, ",") {
-			t.Fatal("native rows disagree on key order")
-		}
-	}
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
 		t.Run(api, func(t *testing.T) {
 			machine := New(io.Discard)
 			machine.currentMethod = Method{APIVersion: api}
-			observed := make(map[string]int)
-			for _, limit := range machine.orgLimitValues() {
-				name := limit.Fields["name"].String()
-				if _, duplicate := observed[name]; duplicate {
-					t.Fatalf("API %s lists %s twice", api, name)
-				}
-				observed[name] = int(limit.Fields["limit"].Int)
+			mapped, err := machine.call("OrgLimits.getMap", nil, nil, &Result{})
+			if err != nil {
+				t.Fatal(err)
 			}
-			if len(observed) != len(want) {
-				missing := make([]string, 0)
-				extra := make([]string, 0)
-				for _, name := range wantOrder {
-					if _, ok := observed[name]; !ok {
-						missing = append(missing, name)
+			var values []Value
+			for _, value := range mapped.Map {
+				values = append(values, value)
+			}
+			checkOrgLimitCaps(t, values, want)
+			if api == "56.0" || api == "57.0" {
+				// NATIVE org_limits_keys/RUN-FACTS.txt PermissionSets getAll control.
+				all, err := machine.call("OrgLimits.getAll", nil, nil, &Result{})
+				if err != nil {
+					t.Fatal(err)
+				}
+				var permissions []Value
+				for _, limit := range all.List {
+					if limit.Fields["name"].String() == "PermissionSets" {
+						permissions = append(permissions, limit)
 					}
 				}
-				for name := range observed {
-					if _, ok := want[name]; !ok {
-						extra = append(extra, name)
-					}
-				}
-				t.Fatalf("API %s lists %d keys, native lists %d (missing %v extra %v)",
-					api, len(observed), len(want), missing, extra)
+				checkOrgLimitCaps(t, permissions, map[string]int{"PermissionSets": want["PermissionSets"]})
 			}
-			for _, name := range wantOrder {
-				if observed[name] != want[name] {
-					t.Errorf("%s@%s: native cap %d, glade %d", name, api, want[name], observed[name])
-				}
+			if fullSnapshot {
+				checkOrgLimitCaps(t, machine.orgLimitValues(), want)
 			}
 		})
+	}
+	for major := 50; major <= 68; major++ {
+		api := strconv.Itoa(major) + ".0"
+		if !captured[api] {
+			t.Errorf("missing native API %s", api)
+		}
+	}
+}
+
+func checkOrgLimitCaps(t *testing.T, limits []Value, want map[string]int) {
+	t.Helper()
+	observed := make(map[string]bool)
+	for _, limit := range limits {
+		name := limit.Fields["name"].String()
+		if observed[name] {
+			t.Fatalf("Glade lists %s twice", name)
+		}
+		observed[name] = true
+		native, ok := want[name]
+		if !ok {
+			t.Errorf("Glade lists %s, missing in native", name)
+		} else if got := int(limit.Fields["limit"].Int); got != native {
+			t.Errorf("%s: native cap %d, Glade %d", name, native, got)
+		}
+	}
+	for name := range want {
+		if !observed[name] {
+			t.Errorf("native lists %s, missing in Glade", name)
+		}
 	}
 }

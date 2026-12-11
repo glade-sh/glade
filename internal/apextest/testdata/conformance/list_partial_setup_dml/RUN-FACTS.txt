@@ -1,0 +1,1 @@
+December 6, 2026 UTC. Developer scratch org. The retained setup-object partial-DML cases ran at each new endpoint API in anonymous Apex and in the versioned saved test class. The matrix and operations assertions supplied two JSON parts for the isTest route.

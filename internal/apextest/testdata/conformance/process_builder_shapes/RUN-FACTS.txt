@@ -1,0 +1,12 @@
+Follow-up capture 2026-12-06
+
+In a Developer scratch org, deployed the synthetic process, flow, trigger and Apex metadata at deployment API 67.0 and assigned Fern_Access. Replayed every existing case at source APIs 50.0–61.0, 63.0–66.0, and 68.0 with versioned saved Apex callers. Named rows came from the synchronous test assertion. Anonymous rows came from debug output before transaction rollback. Preserved the assertion truncation and normalized runtime error IDs as documented in the original capture.
+
+API 50.0 through 68.0 recapture
+One disposable Developer scratch org with Person Accounts and active flow deployment enabled.
+Scratch org ready 2026-12-02 00:15 UTC. Last observation saved 2026-12-02 00:35 UTC.
+APIs recaptured: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+New rows: 1224
+The versioned probe class and test used the recorded source API. Synchronous tests returned their assertion messages. Anonymous Apex ran at each versioned endpoint.
+Deletion verified against the owned ActiveScratchOrg record in the Dev Hub.
+On 2026-12-02 a repeat of the anonymous flow2fail case at APIs 50.0 and 55.0 matched the complete stored payload, including its final space after decoding the debug log's pipe escapes.

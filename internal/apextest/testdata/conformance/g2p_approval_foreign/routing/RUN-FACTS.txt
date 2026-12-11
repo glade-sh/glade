@@ -1,0 +1,7 @@
+Native approval submission observations
+Captured 2026-12-02 on one disposable Developer Edition scratch org.
+The fixture deployed the six ApprovalProcess definitions, custom object, and Apex locking setting from ../project/.
+Execute anonymous ran the generated group bodies via the versioned Salesforce CLI Apex SOAP service. Saved tests compiled at that API and ran through its synchronous Tooling test endpoint. Initial runs used sf apex run and sf apex run test; subsequent runs used their ExecuteService and SyncTests implementations from the installed Salesforce CLI to avoid repeating CLI startup. Each row is one variant/mode in cases.tsv. The capture accepted only complete marked outputs and canonicalized JSON object key order. The body replaces only its own dynamic target ID in messages and projects actor IDs as equality with the running user.
+apis=62.0,50.0,67.0,68.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0
+rows=380
+body_sha256=765b4a84a00ffad65ad38420d30a0524c8acff5b3d3f98d1e0d9e35386237cf4

@@ -1,0 +1,31 @@
+ledger_row	status	evidence
+233	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_edges/org.tsv:794
+234	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_edges/external_id_upsert_length/org.tsv:39
+235	ANSWERED-EXISTING	internal/apextest/testdata/conformance/dml_write_edges/neighbor-g5-10/org.tsv:2
+236	ANSWERED-EXISTING	internal/apextest/testdata/conformance/custom_lookup_missing_insert/neighbor-g5-11/org.tsv:2
+237	ANSWERED-EXISTING	internal/server/testdata/conformance/missing_lookup_http/org.tsv:2
+238	ANSWERED-EXISTING	internal/server/testdata/conformance/missing_lookup_http/org.tsv:11
+239	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_text/org.tsv:14
+240	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_text/org.tsv:19
+241	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_text/org.tsv:14
+242	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_text/org.tsv:19
+243	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_keys/org.tsv:62
+244	ANSWERED-EXISTING	internal/server/testdata/conformance/external_key_length_http/org.tsv:2
+245	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_keys/org.tsv:64
+246	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_keys/org.tsv:66, internal/apextest/testdata/conformance/g2p_keys/org.tsv:91
+247	ANSWERED-EXISTING	internal/apextest/testdata/conformance/external_id_upsert_length/neighbor-g5-21/org.tsv:2
+248	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_process_upsert/org.tsv:52
+249	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_process_upsert/org.tsv:53
+250	ANSWERED-EXISTING	internal/apextest/testdata/conformance/content_child/neighbor_g5/G5-23/org.tsv:2
+251	ANSWERED-EXISTING	internal/apextest/testdata/conformance/content_child/neighbor_g5/G5-24/org.tsv:2
+252	ANSWERED-EXISTING	internal/apextest/testdata/conformance/content_child/neighbor_g5/G5-25/org.tsv:2
+253	ANSWERED-EXISTING	internal/apextest/testdata/conformance/content_child/neighbor_g5/G5-26/org.tsv:2
+254	ANSWERED-EXISTING	internal/apextest/testdata/conformance/content_child/neighbor_g5/G5-27/org.tsv:2
+255	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_json_supplement/org.tsv:1101
+256	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_json_supplement/org.tsv:1124
+257	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_json/org.tsv:2142
+258	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_json/org.tsv:1958
+259	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_json/org.tsv:1943
+260	CAPTURED-MATCH	internal/apextest/testdata/conformance/g2p_json/org.tsv:1978
+external-id-insert-width	CAPTURED-FIXED	internal/apextest/testdata/conformance/g2p_keys/org.tsv:65, internal/apextest/testdata/conformance/nulls_order_field_service_validation/padded_key/org.tsv:3, internal/apextest/testdata/conformance/nulls_order_field_service_validation/padded_key/org.tsv:5
+external-id-lone-surrogate-width	OPEN	Five-unit inline DMLOptions and SQLite round trip; no native capture

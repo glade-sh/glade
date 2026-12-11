@@ -50,12 +50,18 @@ func TestFlowOperandsFactoryTypedActionAndSaveNativeRoutes(t *testing.T) {
 		}
 		want[key][parts[2]] = value
 	}
-	if len(want) != 4 {
+	if len(want) != 38 {
 		t.Fatal("native API/context matrix is incomplete")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
-			project := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := "67.0"
+			if api == "62.0" {
+				sourceAPI = api
+			}
+			sourceDir := "api" + strings.TrimSuffix(sourceAPI, ".0")
+			project := filepath.Join(fixture, sourceDir)
 			root := t.TempDir()
 			err := filepath.WalkDir(project, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil {
@@ -79,6 +85,9 @@ func TestFlowOperandsFactoryTypedActionAndSaveNativeRoutes(t *testing.T) {
 				if err != nil {
 					return err
 				}
+				if api != sourceAPI && name != "anonymous.apex" {
+					body = []byte(strings.ReplaceAll(string(body), sourceAPI, api))
+				}
 				writeFile(t, filepath.Join(root, name), string(body))
 				return nil
 			})
@@ -93,7 +102,7 @@ func TestFlowOperandsFactoryTypedActionAndSaveNativeRoutes(t *testing.T) {
 				t.Run(route, func(t *testing.T) {
 					var message string
 					if route == "anonymous" {
-						name := "api" + strings.TrimSuffix(api, ".0") + "/anonymous.apex"
+						name := sourceDir + "/anonymous.apex"
 						body := read(name)
 						if !strings.Contains(capture, fmt.Sprintf("source_sha256:%s=%x\n", name, sha256.Sum256(body))) {
 							t.Fatal("anonymous source changed")

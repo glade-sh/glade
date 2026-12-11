@@ -47,3 +47,411 @@ ExtReturnOnlyV035	67.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REA
 ExtStaticReceiverV035	67.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
 ExtForNameOnlyV035Test.observe	62.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
 ExtForNameOnlyV035Test.observe	67.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+A01_local	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	50.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	50.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	50.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	50.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	51.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	51.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	51.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	51.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	52.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	52.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	52.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	52.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	53.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	53.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	53.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	53.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	54.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	54.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	54.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	54.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	55.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	55.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	55.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	55.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	56.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	56.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	56.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	56.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	57.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	57.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	57.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	57.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	58.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	58.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	58.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	58.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	59.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	59.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	59.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	59.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	60.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	60.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	60.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	60.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	61.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	61.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	61.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	61.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	63.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	63.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	63.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	63.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	64.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	64.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	64.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	64.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	65.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	65.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	65.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	65.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	66.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	66.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	66.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	66.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+A01_local	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A01_local.apex
+A02_new	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 12: Invalid type: MissingNsV035.Thing	anon/A02_new.apex
+A03_cast	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	anon/A03_cast.apex
+A04_instanceof	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 2 col 13: Invalid type: MissingNsV035.Thing	anon/A04_instanceof.apex
+A05_static_receiver	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Variable does not exist: MissingNsV035.Thing	anon/A05_static_receiver.apex
+A06_generic_arg	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Thing	anon/A06_generic_arg.apex
+A07_forname_dotted	68.0	no_package_scratch	anonymous	ok	ok	forNameDottedNull|true	anon/A07_forname_dotted.apex
+A08_forname_two_arg	68.0	no_package_scratch	anonymous	ok	ok	forNameTwoArgNull|true	anon/A08_forname_two_arg.apex
+A09_system_control	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: System.NotATypeV035	anon/A09_system_control.apex
+A10_nested	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: MissingNsV035.Outer.Inner	anon/A10_nested.apex
+A11_lowercase	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 1: Invalid type: missingnsv035.thing	anon/A11_lowercase.apex
+A12_static_field_receiver	68.0	no_package_scratch	anonymous	COMPILE_ERROR	NOT_REACHED	line 1 col 13: Variable does not exist: MissingNsV035.Thing	anon/A12_static_field_receiver.apex
+A13_forname_newinstance	68.0	no_package_scratch	anonymous	ok	ok	forNameNewInstance|System.NullPointerException	anon/A13_forname_newinstance.apex
+ExtForNameOnlyV035Test.observe	59.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	54.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	58.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	55.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	51.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	53.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	66.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	65.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	61.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	64.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	57.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	52.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	60.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	68.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	50.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	63.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtForNameOnlyV035Test.observe	56.0	no_package_scratch	istest	Fail	ran	true|true|System.NullPointerException	controls/ExtForNameOnlyV035Test.cls
+ExtCastOnlyV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtCastOnlyV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 49: Invalid type: MissingNsV035.Thing	named/ExtCastOnlyV035.cls
+ExtExtendsV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtExtendsV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 37: Invalid type: MissingNsV035.Base	named/ExtExtendsV035.cls
+ExtFieldOnlyV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtFieldOnlyV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtFieldOnlyV035.cls
+ExtGenericFieldV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtGenericFieldV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 12: Invalid type: MissingNsV035.Thing	named/ExtGenericFieldV035.cls
+ExtImplementsV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtImplementsV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 1 col 43: Invalid type: MissingNsV035.Contract	named/ExtImplementsV035.cls
+ExtLocalOnlyV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtLocalOnlyV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Invalid type: MissingNsV035.Thing	named/ExtLocalOnlyV035.cls
+ExtNewOnlyV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtNewOnlyV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 41: Invalid type: MissingNsV035.Thing	named/ExtNewOnlyV035.cls
+ExtParamOnlyV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtParamOnlyV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 54: Invalid type: MissingNsV035.Thing	named/ExtParamOnlyV035.cls
+ExtReturnOnlyV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtReturnOnlyV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 39: Invalid type: MissingNsV035.Thing	named/ExtReturnOnlyV035.cls
+ExtStaticReceiverV035	50.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	51.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	52.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	53.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	54.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	55.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	56.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	57.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	58.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	59.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	60.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	61.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	63.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	64.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	65.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	66.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls
+ExtStaticReceiverV035	68.0	no_package_scratch	istest-checkonly	COMPILE_ERROR	NOT_REACHED	line 2 col 32: Variable does not exist: MissingNsV035.Thing	named/ExtStaticReceiverV035.cls

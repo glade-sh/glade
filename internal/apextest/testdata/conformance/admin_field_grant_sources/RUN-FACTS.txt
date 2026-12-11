@@ -1,0 +1,1 @@
+2026-12-06 follow-up: captured API 50.0 through 61.0 and 63.0 through 66.0 in a temporary Developer Edition scratch org. Replayed the synthetic custom object probes before deployment of the permission set, after deployment, with assignment, and with the equivalent Admin profile field grant. The mixed-list case used a matching saved-class API.

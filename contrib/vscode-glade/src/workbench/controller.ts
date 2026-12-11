@@ -12,7 +12,7 @@ import {
   sortEntries,
   workbenchTreeRows,
 } from "./model";
-import { readWorkbenchEntries, writeWorkbenchEntries } from "./store";
+import { readWorkbenchEntries, WorkbenchSchemaError, writeWorkbenchEntries } from "./store";
 
 export class WorkbenchController {
   private project?: GladeProjectContext;
@@ -38,8 +38,9 @@ export class WorkbenchController {
     try {
       this.entries = readWorkbenchEntries(this.project.projectRoot, "soql");
     } catch (error) {
-      const message = error instanceof Error ? error.message : String(error);
-      this.output.appendLine(`Glade Workbench store failed: ${message}`);
+      this.output.appendLine(error instanceof WorkbenchSchemaError
+        ? `Glade Workbench store failed: ${error.message}`
+        : "Glade Workbench store could not be read");
       this.entries = [];
     }
     this.emitRows();
@@ -82,7 +83,7 @@ export class WorkbenchController {
       void vscode.window.showInformationMessage("Open a SOQL scratch buffer or select a SOQL query to run.");
       return;
     }
-    await this.runSoqlQuery("Scratch", "scratch-soql", query, false);
+    await this.runSoqlQuery("scratch-soql", query);
   }
 
   async describe(objectName?: string): Promise<void> {
@@ -94,7 +95,7 @@ export class WorkbenchController {
     const environment = configuredActiveEnvironment(project);
     const args = describeArgs(project.projectRoot, environment.dbPath, objectName);
     this.output.show(true);
-    this.output.appendLine(`$ glade ${args.map(shellQuote).join(" ")}`);
+    this.output.appendLine("$ glade db describe");
     const result = await runGlade(args, { cwd: project.projectRoot });
     if (result.code !== 0) {
       throw new Error(result.stderr.trim() || result.stdout.trim() || `glade db describe exited with code ${result.code}`);
@@ -113,24 +114,24 @@ export class WorkbenchController {
   }
 
   private async runSoql(entry: WorkbenchEntry): Promise<void> {
-    await this.runSoqlQuery(entry.name, entry.id, entry.body, true, entry);
+    await this.runSoqlQuery(entry.id, entry.body, entry);
   }
 
-  private async runSoqlQuery(label: string, resultBaseName: string, queryText: string, markSaved: boolean, entry?: WorkbenchEntry): Promise<void> {
+  private async runSoqlQuery(resultBaseName: string, queryText: string, entry?: WorkbenchEntry): Promise<void> {
     const project = this.requireProject();
     const environment = configuredActiveEnvironment(project);
     const args = queryArgs(project.projectRoot, environment.dbPath, queryText);
     this.output.show(true);
-    this.output.appendLine(`$ glade ${args.map(shellQuote).join(" ")}`);
+    this.output.appendLine("$ glade db query");
     const result = await runGlade(args, { cwd: project.projectRoot });
     if (result.code !== 0) {
       throw new Error(result.stderr.trim() || result.stdout.trim() || `glade db query exited with code ${result.code}`);
     }
     const query = parseQueryOutput(result.stdout);
-    this.output.appendLine(`SOQL ${label}: ${query.totalSize} row(s)`);
+    this.output.appendLine(`SOQL returned ${query.totalSize} row(s)`);
     const filePath = this.writeResultFile(resultBaseName, soqlResultText(query), "csv");
     this.lastResultPath = filePath;
-    if (markSaved && entry) {
+    if (entry) {
       this.markRun(entry);
     }
     await vscode.commands.executeCommand("vscode.open", vscode.Uri.file(filePath));
@@ -212,11 +213,4 @@ function csvCell(value: unknown): string {
 
 function safeFileName(value: string): string {
   return value.replace(/[^A-Za-z0-9_.-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64) || "result";
-}
-
-function shellQuote(value: string): string {
-  if (/^[A-Za-z0-9_./:=+-]+$/.test(value)) {
-    return value;
-  }
-  return `'${value.replace(/'/g, "'\\''")}'`;
 }

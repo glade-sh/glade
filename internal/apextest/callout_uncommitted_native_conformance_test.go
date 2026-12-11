@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -17,17 +18,35 @@ const pendingWorkFixture = "testdata/conformance/callout_uncommitted_work"
 
 func pendingWorkNativeRows(t *testing.T, api, route string) map[string]string {
 	t.Helper()
-	root := filepath.Join(pendingWorkFixture, "native", "api"+strings.TrimSuffix(api, ".0"), route)
-	facts, err := os.ReadFile(filepath.Join(root, "RUN-FACTS.txt"))
+	root := filepath.Join(pendingWorkFixture, "native")
+	facts, err := os.ReadFile(filepath.Join(root, route+"-run-facts.txt"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	var receipt string
+	for _, run := range strings.Split(string(facts), "\n\n") {
+		if strings.HasPrefix(run, "api="+api+"\n") {
+			receipt = run + "\n"
+		}
+	}
 	for _, fact := range []string{"api=" + api + "\n", "context=" + route + "\n", "rows=17\n", "native_complete=true\n", "deployment_success=true\n"} {
-		if !strings.Contains(string(facts), fact) {
+		if !strings.Contains(receipt, fact) {
 			t.Fatalf("missing native fact %q", fact)
 		}
 	}
-	raw, err := os.ReadFile(filepath.Join(root, "org.tsv"))
+	if api == "62.0" || api == "67.0" {
+		root := filepath.Join(pendingWorkFixture, "native", "api"+strings.TrimSuffix(api, ".0"), route)
+		facts, err := os.ReadFile(filepath.Join(root, "RUN-FACTS.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for _, fact := range []string{"api=" + api + "\n", "context=" + route + "\n", "rows=17\n", "native_complete=true\n", "deployment_success=true\n"} {
+			if !strings.Contains(string(facts), fact) {
+				t.Fatalf("missing native fact %q", fact)
+			}
+		}
+	}
+	raw, err := testutil.ReadVersionedNativeTable(filepath.Join(pendingWorkFixture, "native"), api, route, "id\tvalue", "anonymous", "istest")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -55,7 +74,7 @@ func TestCalloutUncommittedNativeRows(t *testing.T) {
 	if len(lines) != 18 || lines[0] != "id\tshape\troutes\tapis" {
 		t.Fatal("incomplete callout case table")
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		for _, route := range []string{"anonymous", "istest"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
 				rows := pendingWorkNativeRows(t, api, route)
@@ -102,8 +121,9 @@ func pendingWorkProject(t *testing.T, api string) string {
 }
 
 func TestCalloutUncommittedNativeConformance(t *testing.T) {
+	t.Run("rollback_source_versions", checkRollbackSourceVersions)
 	t.Run("test_boundaries", checkCalloutUncommittedBoundaryNativeConformance)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range testutil.NativeCaptureAPIs() {
 		t.Run(api, func(t *testing.T) {
 			root := pendingWorkProject(t, api)
 			index := loadTestIndex(t, root)
@@ -232,5 +252,60 @@ func TestCalloutUncommittedFutureNativeConformance(t *testing.T) {
 				})
 			}
 		})
+	}
+}
+
+func checkRollbackSourceVersions(t *testing.T) {
+	t.Helper()
+	dir := filepath.Join(pendingWorkFixture, "native", "rollback_controls")
+	rows := readReleaseGateTSV(t, filepath.Join(dir, "observations.tsv"), "api,helper_api,request_api,shape,route,case,observation")
+	shapes := map[string]string{
+		"developer":     `{"edition":"Developer"}`,
+		"developer_cdc": `{"edition":"Developer","features":["ChangeDataCapture"],"settings":{"lightningExperienceSettings":{"enableS1DesktopEnabled":true}}}`,
+	}
+	seen := map[[3]string]bool{}
+	for _, row := range rows {
+		if row[4] != "tooling_saved_test" {
+			continue
+		}
+		testAPI, helperAPI, shape := row[0], row[1], row[3]
+		key := [3]string{testAPI, helperAPI, shape}
+		if row[2] != testAPI || shapes[shape] == "" || row[5] != "callAfterRollback" || row[6] == "" || seen[key] {
+			t.Fatalf("invalid or repeated saved helper control %v", row)
+		}
+		seen[key] = true
+		t.Run(strings.Join(key[:], "/"), func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), shapes[shape])
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, testAPI))
+			for name, api := range map[string]string{"NvRollbackLegacy": helperAPI, "NvRollbackLegacyTest": testAPI} {
+				body, err := os.ReadFile(filepath.Join(dir, name+".cls"))
+				if err != nil {
+					t.Fatal(err)
+				}
+				file := filepath.Join(root, "force-app/main/default/classes", name+".cls")
+				writeFile(t, file, string(body))
+				writeFile(t, file+"-meta.xml", `<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>`+api+`</apiVersion><status>Active</status></ApexClass>`)
+			}
+			index := loadTestIndex(t, root)
+			run := Run(index, Options{SelectedClasses: []string{"NvRollbackLegacyTest"}, SelectedMethod: "probe", NoDiskCache: true, Parallelism: 1})
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
+				t.Fatalf("expected one rollback control at %v, got %+v", key, run.Summary())
+			}
+			problem := run.Suites[0].Cases[0].Problem
+			if problem == nil || problem.Type != "System.AssertException" || problem.Message != "Assertion Failed: OBS|"+row[6] {
+				t.Fatalf("native %q, Glade %+v", row[6], problem)
+			}
+		})
+	}
+	for shape := range shapes {
+		for _, pair := range [][2]string{{"50.0", "50.0"}, {"50.0", "62.0"}, {"62.0", "50.0"}, {"59.0", "59.0"}, {"59.0", "62.0"}, {"60.0", "60.0"}} {
+			if !seen[[3]string{pair[0], pair[1], shape}] {
+				t.Fatalf("missing saved helper capture for %v in %s", pair, shape)
+			}
+		}
+	}
+	if len(seen) != 12 {
+		t.Fatalf("got %d saved helper controls, want 12", len(seen))
 	}
 }

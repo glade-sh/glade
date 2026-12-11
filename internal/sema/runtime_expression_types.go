@@ -50,7 +50,7 @@ func RuntimeExpressionTypeResolver(index typesys.Index) vm.ExpressionTypeResolve
 		}
 		if model == nil {
 			analyzer = NewAnalyzer()
-			model = buildSemaTypeMemberView(index)
+			model = buildSemaTypeMemberState(index, nil, newSemaSourcesWithCaptured(nil, index.CapturedSource(), nil)).view()
 		}
 		bodyModel := model
 		if semaSourceUnitHasDuplicate(model, typ) {

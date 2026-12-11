@@ -49,14 +49,18 @@ def copy_go_distribution_notices(destination):
     return notices
 
 
-def recorded_licenses(source_root):
+def recorded_licenses(source_root, local_windows):
     records = {}
     for line in (source_root / "third_party/licenses/go.tsv").read_text(encoding="utf-8").splitlines():
         if not line or line.startswith("#"):
             continue
         module, version, replacement, license_id, scope = line.split("\t")
-        if scope != "Outside release matrix" and license_id and license_id != "UNKNOWN":
-            records[module, version, replacement] = license_id
+        if scope == "Outside release matrix":
+            if not local_windows:
+                continue
+        elif not license_id or license_id == "UNKNOWN":
+            continue
+        records[module, version, replacement] = license_id
     return records
 
 
@@ -123,14 +127,15 @@ def replacement_source(replacement, source_root):
     return module_cache_path(target, replacement[1]), {"module": target, "version": replacement[1]}
 
 
-def main(binary_arg, source_root_arg, output_arg):
+def main(binary_arg, source_root_arg, output_arg, local=False):
     binary, source_root, output = (Path(value).resolve() for value in (binary_arg, source_root_arg, output_arg))
     if not binary.is_file() or not source_root.is_dir() or output.exists():
         raise SystemExit("binary and source root must exist; notice destination must be new")
     output.mkdir(parents=True)
 
     go_notice_files = copy_go_distribution_notices(output / "go")
-    licenses = recorded_licenses(source_root)
+    local_windows = local and command("go", "env", "GOOS") == "windows"
+    licenses = recorded_licenses(source_root, local_windows)
 
     linked = linked_modules(binary)
     if not any(item["module"] == PARSER_MODULE for item in linked):
@@ -148,6 +153,9 @@ def main(binary_arg, source_root_arg, output_arg):
             else:
                 effective = replacement_detail["module"] + "@" + replacement_detail["version"]
         license_id = licenses.get((module, version, effective))
+        if local_windows and license_id == "UNKNOWN":
+            # The Windows-only dependency has no redistributable notice on record.
+            continue
         if not license_id:
             raise SystemExit(f"linked module has no recorded release license: {module}@{version} ({effective})")
         if module == PARSER_MODULE:
@@ -178,6 +186,18 @@ def main(binary_arg, source_root_arg, output_arg):
             "noticeFiles": [str(relative / name) for name in files],
         })
 
+    pdf_assets = source_root / "internal/vm/pdfassets"
+    if (pdf_assets / "unicode.woff2").is_file():
+        relative = Path("data/pdf-font")
+        files = copy_notices(pdf_assets, output / relative, required=("LICENSE-OFL.txt", "NOTICE.md"))
+        components.append({
+            "module": "github.com/google/fonts/ofl/notosansjp",
+            "version": "295d98a7a0c17c68f1341eaeea354e7960ea70d3",
+            "kind": "embedded-font",
+            "license": "OFL-1.1",
+            "noticeFiles": [str(relative / name) for name in files],
+        })
+
     # internal/stablemath is a modified copy of Go standard library source
     # (BSD-3, Copyright The Go Authors) compiled into the binary. Its license
     # is shipped alongside the Go distribution license and must be present.
@@ -203,6 +223,6 @@ def main(binary_arg, source_root_arg, output_arg):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 4:
-        raise SystemExit("usage: release-go-notices.py <binary> <source-root> <notice-output>")
-    main(*sys.argv[1:])
+    if len(sys.argv) < 4 or sys.argv[4:] not in ([], ["--local"]):
+        raise SystemExit("usage: release-go-notices.py <binary> <source-root> <notice-output> [--local]")
+    main(*sys.argv[1:4], local=bool(sys.argv[4:]))

@@ -35,7 +35,7 @@ func TestAdminOptionalFieldAPIMatrixNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	apis := []string{"62.0", "66.0", "67.0", "68.0"}
+	apis := conformanceAPIs50Through68()
 	if len(rows) != 1+len(apis)*9 || strings.Join(rows[0], ",") != "source_api,method,observation" {
 		t.Fatal("incomplete native matrix")
 	}

@@ -1,0 +1,4 @@
+Capture batch cap50-119. APIs 61.0–68.0.
+The three Apex sources ran through Execute Anonymous. Saved wrappers used
+explicit class API metadata, and those that compiled then ran anonymously.
+The org-reported class API was verified for each successful deployment.

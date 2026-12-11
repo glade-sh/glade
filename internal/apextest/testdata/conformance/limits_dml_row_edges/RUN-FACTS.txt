@@ -16,3 +16,4 @@ sf: @salesforce/cli/2.156.8
 hub: campaign Dev Hub (scratch org, 1 days, deleted after the run)
 mode: live
 case table sha256: 84818974a3a3c94fbb003216cf09e055ab298cf2abe7fce1fde7c15a99bb7fe5
+2026-12-06. Ran the original anonymous and saved-test DML row boundary cases at all added API versions. The saved class API versions were verified with Tooling. The synthetic Accounts from the successful anonymous case were removed after each run.

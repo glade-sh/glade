@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -24,11 +25,18 @@ func TestSOSLOrderAccessConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 37 {
+	if err != nil || len(rows) < 37 {
 		t.Fatalf("native capture: %d rows, error %v", len(rows), err)
 	}
 	schema := filepath.Join("testdata", "conformance", "api67_sosl_locator_matching", "project", "force-app", "main", "default")
-	for _, api := range []string{"62.0", "67.0"} {
+	apis := []string{"62.0", "67.0"}
+	for _, row := range rows[1:] {
+		if !slices.Contains(apis, row[0]) {
+			apis = append(apis, row[0])
+		}
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			metadata := filepath.Join(root, "force-app", "main", "default")
@@ -70,10 +78,15 @@ func TestSOSLOrderAccessConformance(t *testing.T) {
 			}
 			org := orgFromIndex(index)
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true})
+			seen := map[string]bool{}
 			for _, row := range rows[1:] {
 				if row[0] != api {
 					continue
 				}
+				if seen[row[2]] || (row[1] != "anonymous" && row[1] != "istest") {
+					t.Fatalf("invalid or duplicate %s row %v", api, row)
+				}
+				seen[row[2]] = true
 				t.Run(row[2], func(t *testing.T) {
 					actual, ok := observed[row[2]]
 					if row[1] == "anonymous" {
@@ -96,6 +109,9 @@ func TestSOSLOrderAccessConformance(t *testing.T) {
 						t.Errorf("native %q; Glade %q", row[3], actual)
 					}
 				})
+			}
+			if len(seen) != 18 {
+				t.Fatalf("observed %d native rows, want 18", len(seen))
 			}
 		})
 	}

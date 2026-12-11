@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -19,7 +20,8 @@ func TestTier2AsyncUserModeNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSuffix(string(table), "\n"), "\n")
-	if len(lines) != 53 || lines[0] != "id\tapi\troute\tchannel\tentry\tobservation_json" {
+	addedAPIs := []string{"51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "59.0", "60.0", "61.0", "62.0", "63.0", "66.0", "67.0", "68.0"}
+	if len(lines) != 53+24*len(addedAPIs) || lines[0] != "id\tapi\troute\tchannel\tentry\tobservation_json" {
 		t.Fatalf("invalid native table, %d lines", len(lines))
 	}
 	type expectedCase struct {
@@ -28,6 +30,7 @@ func TestTier2AsyncUserModeNativeConformance(t *testing.T) {
 	}
 	type suiteKey struct{ api, class string }
 	rows := map[suiteKey]map[string]expectedCase{}
+	counts := map[string]int{}
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 6)
 		if len(cells) != 6 || cells[2] != "istest" || cells[3] != "exception" {
@@ -47,6 +50,7 @@ func TestTier2AsyncUserModeNativeConformance(t *testing.T) {
 			want[0].Method != method || want[0].Status != "fail" || want[0].Type != "System.AssertException" {
 			t.Fatalf("%s/%s: invalid native transport: %s (%v)", cells[0], cells[1], cells[5], err)
 		}
+		counts[cells[1]]++
 		key := suiteKey{api: cells[1], class: class}
 		if rows[key] == nil {
 			rows[key] = map[string]expectedCase{}
@@ -61,7 +65,19 @@ func TestTier2AsyncUserModeNativeConformance(t *testing.T) {
 		{"BeProbeTest", "batch_event_async"},
 		{"CdcProbeTest", "cdc_async_chain"},
 	}
-	for _, api := range []string{"50.0", "58.0", "64.0", "65.0"} {
+	wantCounts := map[string]int{"50.0": 22, "58.0": 22, "64.0": 4, "65.0": 4}
+	for _, api := range addedAPIs {
+		wantCounts[api] = 24
+	}
+	apis := make([]string, 0, len(wantCounts))
+	for api, count := range wantCounts {
+		if counts[api] != count {
+			t.Fatalf("API %s has %d of %d native rows", api, counts[api], count)
+		}
+		apis = append(apis, api)
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		for _, project := range projects {
 			key := suiteKey{api, project.class}
 			expected := rows[key]

@@ -24,7 +24,7 @@ func TestStandardFieldOrderNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 52 {
+	if err != nil || len(rows) != 307 {
 		t.Fatalf("native rows: %d, %v", len(rows), err)
 	}
 	// These historical membership captures have no corresponding order row.
@@ -49,9 +49,14 @@ func TestStandardFieldOrderNativeConformance(t *testing.T) {
 			rows = append(rows, []string{api, object, field, "absent", "absent"})
 		}
 	}
-	if len(rows) != 54 {
+	if len(rows) != 309 {
 		t.Fatalf("missing historical membership rows: %d", len(rows))
 	}
+	// API 61.0 field positions from g3fix_058_field_names/discovery/org.tsv.
+	rows = append(rows,
+		[]string{"61.0", "WorkOrder", "PostWorkSummary", "70:preworkbriefprompttemplate:-", "70:preworkbriefprompttemplate:-"},
+		[]string{"61.0", "AssetAttribute", "AttributeName", "2:externalid:attributevalue", "2:externalid:attributevalue"},
+	)
 	source, err := os.ReadFile(filepath.Join(dir, "probe.cls"))
 	if err != nil {
 		t.Fatal(err)
@@ -63,6 +68,9 @@ func TestStandardFieldOrderNativeConformance(t *testing.T) {
 	for _, api := range slices.Sorted(maps.Keys(byVersion)) {
 		t.Run(api, func(t *testing.T) {
 			var cases strings.Builder
+			if api == "61.0" {
+				cases.WriteString("System.assertEquals('BundleMemberFieldName', Schema.getGlobalDescribe().get('ApptBundleAggrPolicy').getDescribe().fields.getMap().get('bundlememberfieldname').getDescribe().getName());\n")
+			}
 			for _, row := range byVersion[api] {
 				fmt.Fprintf(&cases, "observations.put('%s.%s', observe('%s', '%s'));\n", row[1], row[2], row[1], row[2])
 			}

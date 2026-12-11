@@ -5,3 +5,14 @@ project/force-app/main/default/classes/LocaleRestrictionProbe.cls-meta.xml sha25
 project/force-app/main/default/classes/LocaleRestrictionProbeTest.cls sha256=bb7f6858a9175a9489841a4f92011e00bd641a29b167780d2a3cd2668c092343
 project/force-app/main/default/classes/LocaleRestrictionProbeTest.cls-meta.xml sha256=5aff0ac805ee45a1c43975d09e14b8c91527eb2f1fc25702c4ba9ec9b5ddae86
 project/sfdx-project.json sha256=3f6415903c25e013895eb93fa7fbec23956f74b06460f5266f9d0ac53b80ddbc
+
+Captured 2026-12-06 UTC in a shared Enterprise scratch org. The anonymous and isTest routes used the listed API for the saved probe class, and the test itself was also saved at that API. Added APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Initial concurrent runs encountered admin locks. Serial reruns completed both execution routes at every added API. The differing case observations are retained here because concurrent user writes affected the inputs to the DML comparison.
+api	route	case	concurrent	serial
+52.0	anonymous	af	[false]	[true,"af"]
+52.0	anonymous	am	[false]	[true,"am"]
+52.0	anonymous	NotAnAllowedValue	UNABLE_TO_LOCK_ROW	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST
+56.0	isTest	af	[false]	[true,"af"]
+56.0	isTest	am	[false]	[true,"am"]
+56.0	isTest	NotAnAllowedValue	UNABLE_TO_LOCK_ROW	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST
+65.0	isTest	NotAnAllowedValue	UNABLE_TO_LOCK_ROW	INVALID_OR_NULL_FOR_RESTRICTED_PICKLIST

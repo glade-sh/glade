@@ -6,6 +6,7 @@ import (
 	"math"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -115,7 +116,12 @@ func fuzzyRule(row fuzzyNativeRow) storage.DuplicateRule {
 // confidences.
 func fuzzyGladeMatches(t *testing.T, row fuzzyNativeRow) (map[[2]int]float64, string) {
 	t.Helper()
-	org := storage.OrgState{APIVersion: "67.0", Objects: map[string]storage.ObjectState{}}
+	return fuzzyGladeMatchesAtVersion(t, "67", row)
+}
+
+func fuzzyGladeMatchesAtVersion(t *testing.T, api string, row fuzzyNativeRow) (map[[2]int]float64, string) {
+	t.Helper()
+	org := storage.OrgState{APIVersion: api + ".0", Objects: map[string]storage.ObjectState{}}
 	storage.EnsureStandardObject(&org, row.Object)
 	state := org.Objects[row.Object]
 	if state.Records == nil {
@@ -148,10 +154,11 @@ func fuzzyGladeMatches(t *testing.T, row fuzzyNativeRow) (map[[2]int]float64, st
 }
 
 // The native Datacloud.FindDuplicates verdicts and match confidences for
-// custom fuzzy matching rules (every pair of probe values per method, API 62.0
-// and 67.0) are reproduced by the shared duplicate-rule matcher. The bounds in
-// cases.json are the measured agreement of the fitted scorers; unmeasured
-// behavior is listed in docs/DUPLICATE_FUZZY_MATCHING.md. A keyboard row
+// custom fuzzy matching rules are replayed through the shared duplicate-rule
+// matcher at each row's API version. New API captures reuse the same case
+// bounds from API 67.0. The bounds in cases.json are the measured agreement
+// of the fitted scorers. See docs/DUPLICATE_FUZZY_MATCHING.md for unmeasured
+// behavior. A keyboard row
 // whose max_conf_mae rose with its newly recovered pairs keeps the
 // origin/main bound over the pairs origin/main matched (legacy_max_conf_mae).
 func TestFuzzyMatchingNativeRows(t *testing.T) {
@@ -171,7 +178,7 @@ func TestFuzzyMatchingNativeRows(t *testing.T) {
 	if lines[0] != "api\troute\tid\tvalue" {
 		t.Fatal("invalid native row header")
 	}
-	seen := 0
+	explicitBoundsSeen := 0
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 4)
 		if len(cells) != 4 {
@@ -181,15 +188,24 @@ func TestFuzzyMatchingNativeRows(t *testing.T) {
 		if err := json.Unmarshal([]byte(cells[3]), &row); err != nil {
 			t.Fatalf("%s: %v", cells[2], err)
 		}
-		name := cells[0] + "/" + cells[2]
+		api, id := cells[0], cells[2]
+		name := api + "/" + id
+		version, err := strconv.Atoi(api)
+		if err != nil || version < 50 || version > 68 || strconv.Itoa(version) != api {
+			t.Fatalf("%s: invalid API version", name)
+		}
 		bound, ok := cases.Bounds[name]
+		if ok {
+			explicitBoundsSeen++
+		} else if api != "62" && api != "67" {
+			bound, ok = cases.Bounds["67/"+id]
+		}
 		if !ok {
 			t.Errorf("%s: no bound in cases.json", name)
 			continue
 		}
-		seen++
 		t.Run(name, func(t *testing.T) {
-			got, engine := fuzzyGladeMatches(t, row)
+			got, engine := fuzzyGladeMatchesAtVersion(t, api, row)
 			if got == nil {
 				t.Fatalf("custom fuzzy rule is not enforced (%s)", engine)
 			}
@@ -241,7 +257,7 @@ func TestFuzzyMatchingNativeRows(t *testing.T) {
 			}
 		})
 	}
-	if seen != len(cases.Bounds) {
-		t.Errorf("native rows %d; bounds %d", seen, len(cases.Bounds))
+	if explicitBoundsSeen != len(cases.Bounds) {
+		t.Errorf("native rows with explicit bounds %d; bounds %d", explicitBoundsSeen, len(cases.Bounds))
 	}
 }

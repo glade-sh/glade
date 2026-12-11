@@ -1,0 +1,38 @@
+native_complete=true
+recapture_started_utc=2026-12-01T22:09:11.000Z
+recapture_finished_utc=2026-12-01T22:22:37Z
+recaptured_source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0
+existing_source_apis=66.0,67.0,68.0
+scratch_edition=Developer
+scratch_orgs_created=1
+scratch_deletion_verified=true
+salesforce_cli=2.159.7
+route=saved Apex tests, synchronous
+methods_per_api=36
+observations_per_api=254
+new_observations=4064
+org_tsv_sha256=2dae77f67977a6624df38016164bc403a79e6cdbe76ab33f7e362b0aa5edad24
+
+For each source API, deploy the API 66 variant in project/ with its class
+and trigger metadata apiVersion set to that source API. Omit the API 67
+and 68 variants. Keep the Apex bodies, trigger selector, GlCfg and GlFmt
+(API 62.0), object definitions, profile, and permission sets as supplied.
+Run all methods of GlT66 with sf apex run test --synchronous. Each method
+reports observations through its final RESULT assertion. Split the message
+on the double-semicolon delimiter, normalize whitespace and scrub record
+IDs as in the conformance test. Row indices start at zero within each method.
+
+Independent recapture
+
+Capture date (UTC): 2026-12-06
+Route: synchronous @IsTest, GlT66
+Source APIs captured: 50.0 through 65.0, inclusive
+Setup: deployed the checked-in project into one Developer Edition scratch org.
+For each new version, changed only the apiVersion in the 14 API 66 Apex
+class sidecars and the GlTrg66 trigger sidecar. Verified the deployed versions
+with Tooling API queries before running the test class. GlCfg and GlFmt
+retained their API 62.0 versions. The trigger dispatch key stayed at 66.
+Cases: 36 test methods and 254 observations per version. Each test intentionally
+fails with RESULT followed by its ordered observations. The TSV records each
+method name, zero-based observation index, and observation. The API 66.0
+control replay matched the existing 254 rows.

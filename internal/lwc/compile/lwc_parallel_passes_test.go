@@ -34,8 +34,8 @@ func TestLWCParallelPassesMatchNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(caseRows) != 2 || len(orgRows) != len(caseRows) {
-		t.Fatalf("case/native row count = %d/%d; want two matching API rows", len(caseRows), len(orgRows))
+	if len(caseRows) != 2 || len(orgRows) != 19 {
+		t.Fatalf("case/native row count = %d/%d; want two original case rows and 19 native API rows", len(caseRows), len(orgRows))
 	}
 	for index := range caseRows {
 		if caseRows[index] != orgRows[index] {
@@ -53,16 +53,16 @@ func TestLWCParallelPassesMatchNative(t *testing.T) {
 
 	t.Setenv("GLADE_LWC_BROWSER_API_PARALLEL", "")
 	t.Setenv("GLADE_LWC_BROWSER_CONCURRENCY", "")
-	parallel := browserAPIParallelism(len(caseRows))
-	versions := make([]string, len(caseRows))
-	for pass, row := range caseRows {
+	parallel := browserAPIParallelism(len(orgRows))
+	versions := make([]string, len(orgRows))
+	for pass, row := range orgRows {
 		versions[pass] = row.api
 	}
 	if _, err := gladehome.EnsureRoot(); err != nil {
 		t.Fatal(err)
 	}
 	got := runBrowserPasses(t, versions, parallel, func(t *testing.T, pass int) localCompilePass {
-		row := caseRows[pass]
+		row := orgRows[pass]
 		result := localCompilePass{nativeCompilePass: row}
 		root, err := os.MkdirTemp("", "glade-lwc-native-pass-")
 		if err != nil {
@@ -106,8 +106,8 @@ func TestLWCParallelPassesMatchNative(t *testing.T) {
 	})
 
 	for index, result := range got {
-		if result.api != caseRows[index].api {
-			t.Fatalf("pass %d returned API %s, want %s", index, result.api, caseRows[index].api)
+		if result.api != orgRows[index].api {
+			t.Fatalf("pass %d returned API %s, want %s", index, result.api, orgRows[index].api)
 		}
 		l07CheckCompilerEnvironment(t, result.err)
 		if result.err != nil && result.actual == "" {

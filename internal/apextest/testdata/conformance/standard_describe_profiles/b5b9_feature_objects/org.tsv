@@ -1490,3 +1490,581 @@ api	profile	route	case	result
 67.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	true
 67.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	true
 67.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	true
+50.0	developer	anonymous	custom-metadata-map	true
+50.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+50.0	developer	anonymous	custom-metadata-absent	false
+50.0	developer	anonymous	partition-count	0
+50.0	developer	anonymous	builder-empty-size	0|32|32
+50.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+50.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+50.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+50.0	developer	anonymous	delay-0	accepted
+50.0	developer	anonymous	delay-1	accepted
+50.0	developer	anonymous	delay-10	accepted
+50.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+50.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+50.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+50.0	developer	anonymous	depth-1	accepted
+50.0	developer	anonymous	depth-2	accepted
+50.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+50.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+50.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+50.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+51.0	developer	anonymous	custom-metadata-map	true
+51.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+51.0	developer	anonymous	custom-metadata-absent	false
+51.0	developer	anonymous	partition-count	0
+51.0	developer	anonymous	builder-empty-size	0|32|32
+51.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+51.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+51.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+51.0	developer	anonymous	delay-0	accepted
+51.0	developer	anonymous	delay-1	accepted
+51.0	developer	anonymous	delay-10	accepted
+51.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+51.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+51.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+51.0	developer	anonymous	depth-1	accepted
+51.0	developer	anonymous	depth-2	accepted
+51.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+51.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+51.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+51.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+52.0	developer	anonymous	custom-metadata-map	true
+52.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+52.0	developer	anonymous	custom-metadata-absent	false
+52.0	developer	anonymous	partition-count	0
+52.0	developer	anonymous	builder-empty-size	0|32|32
+52.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+52.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+52.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+52.0	developer	anonymous	delay-0	accepted
+52.0	developer	anonymous	delay-1	accepted
+52.0	developer	anonymous	delay-10	accepted
+52.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+52.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+52.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+52.0	developer	anonymous	depth-1	accepted
+52.0	developer	anonymous	depth-2	accepted
+52.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+52.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+52.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+52.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+53.0	developer	anonymous	custom-metadata-map	true
+53.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+53.0	developer	anonymous	custom-metadata-absent	false
+53.0	developer	anonymous	partition-count	0
+53.0	developer	anonymous	builder-empty-size	0|32|32
+53.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+53.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+53.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+53.0	developer	anonymous	delay-0	accepted
+53.0	developer	anonymous	delay-1	accepted
+53.0	developer	anonymous	delay-10	accepted
+53.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+53.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+53.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+53.0	developer	anonymous	depth-1	accepted
+53.0	developer	anonymous	depth-2	accepted
+53.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+53.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+53.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+53.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+54.0	developer	anonymous	custom-metadata-map	true
+54.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+54.0	developer	anonymous	custom-metadata-absent	false
+54.0	developer	anonymous	partition-count	0
+54.0	developer	anonymous	builder-empty-size	0|32|32
+54.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+54.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+54.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+54.0	developer	anonymous	delay-0	accepted
+54.0	developer	anonymous	delay-1	accepted
+54.0	developer	anonymous	delay-10	accepted
+54.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+54.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+54.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+54.0	developer	anonymous	depth-1	accepted
+54.0	developer	anonymous	depth-2	accepted
+54.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+54.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+54.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+54.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+55.0	developer	anonymous	custom-metadata-map	true
+55.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+55.0	developer	anonymous	custom-metadata-absent	false
+55.0	developer	anonymous	partition-count	0
+55.0	developer	anonymous	builder-empty-size	0|32|32
+55.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+55.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+55.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+55.0	developer	anonymous	delay-0	accepted
+55.0	developer	anonymous	delay-1	accepted
+55.0	developer	anonymous	delay-10	accepted
+55.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+55.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+55.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+55.0	developer	anonymous	depth-1	accepted
+55.0	developer	anonymous	depth-2	accepted
+55.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+55.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+55.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+55.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+56.0	developer	anonymous	custom-metadata-map	true
+56.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+56.0	developer	anonymous	custom-metadata-absent	false
+56.0	developer	anonymous	partition-count	0
+56.0	developer	anonymous	builder-empty-size	0|32|32
+56.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+56.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+56.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+56.0	developer	anonymous	delay-0	accepted
+56.0	developer	anonymous	delay-1	accepted
+56.0	developer	anonymous	delay-10	accepted
+56.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+56.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+56.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+56.0	developer	anonymous	depth-1	accepted
+56.0	developer	anonymous	depth-2	accepted
+56.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+56.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+56.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+56.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+57.0	developer	anonymous	custom-metadata-map	true
+57.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+57.0	developer	anonymous	custom-metadata-absent	false
+57.0	developer	anonymous	partition-count	0
+57.0	developer	anonymous	builder-empty-size	0|32|32
+57.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+57.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+57.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+57.0	developer	anonymous	delay-0	accepted
+57.0	developer	anonymous	delay-1	accepted
+57.0	developer	anonymous	delay-10	accepted
+57.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+57.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+57.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+57.0	developer	anonymous	depth-1	accepted
+57.0	developer	anonymous	depth-2	accepted
+57.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+57.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+57.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+57.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+58.0	developer	anonymous	custom-metadata-map	true
+58.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+58.0	developer	anonymous	custom-metadata-absent	false
+58.0	developer	anonymous	partition-count	0
+58.0	developer	anonymous	builder-empty-size	0|32|32
+58.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+58.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+58.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+58.0	developer	anonymous	delay-0	accepted
+58.0	developer	anonymous	delay-1	accepted
+58.0	developer	anonymous	delay-10	accepted
+58.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+58.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+58.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+58.0	developer	anonymous	depth-1	accepted
+58.0	developer	anonymous	depth-2	accepted
+58.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+58.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+58.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+58.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+59.0	developer	anonymous	custom-metadata-map	true
+59.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+59.0	developer	anonymous	custom-metadata-absent	false
+59.0	developer	anonymous	partition-count	0
+59.0	developer	anonymous	builder-empty-size	0|32|32
+59.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+59.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+59.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+59.0	developer	anonymous	delay-0	accepted
+59.0	developer	anonymous	delay-1	accepted
+59.0	developer	anonymous	delay-10	accepted
+59.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+59.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+59.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+59.0	developer	anonymous	depth-1	accepted
+59.0	developer	anonymous	depth-2	accepted
+59.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+59.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+59.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+59.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+60.0	developer	anonymous	custom-metadata-map	true
+60.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+60.0	developer	anonymous	custom-metadata-absent	false
+60.0	developer	anonymous	partition-count	0
+60.0	developer	anonymous	builder-empty-size	0|32|32
+60.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+60.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+60.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+60.0	developer	anonymous	delay-0	accepted
+60.0	developer	anonymous	delay-1	accepted
+60.0	developer	anonymous	delay-10	accepted
+60.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+60.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+60.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+60.0	developer	anonymous	depth-1	accepted
+60.0	developer	anonymous	depth-2	accepted
+60.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+60.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+60.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+60.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+61.0	developer	anonymous	custom-metadata-map	true
+61.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+61.0	developer	anonymous	custom-metadata-absent	false
+61.0	developer	anonymous	partition-count	0
+61.0	developer	anonymous	builder-empty-size	0|32|32
+61.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+61.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+61.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+61.0	developer	anonymous	delay-0	accepted
+61.0	developer	anonymous	delay-1	accepted
+61.0	developer	anonymous	delay-10	accepted
+61.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+61.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+61.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+61.0	developer	anonymous	depth-1	accepted
+61.0	developer	anonymous	depth-2	accepted
+61.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	false
+61.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	false
+61.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+61.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+68.0	developer	anonymous	custom-metadata-map	true
+68.0	developer	anonymous	custom-metadata-value	Owned example|Owned example
+68.0	developer	anonymous	custom-metadata-absent	false
+68.0	developer	anonymous	partition-count	0
+68.0	developer	anonymous	builder-empty-size	0|32|32
+68.0	developer	anonymous	builder-value	'owned'_42_<synthetic-record-id>
+68.0	developer	anonymous	duplicate	System.DuplicateMessageException|Attempt to enqueue job with duplicate queueable signature
+68.0	developer	anonymous	delay--1	System.InvalidParameterValueException|Delay must be greater than or equal to 0 minutes
+68.0	developer	anonymous	delay-0	accepted
+68.0	developer	anonymous	delay-1	accepted
+68.0	developer	anonymous	delay-10	accepted
+68.0	developer	anonymous	delay-11	System.InvalidParameterValueException|Delay must be less than or equal to 10 minutes
+68.0	developer	anonymous	depth--1	System.InvalidParameterValueException|System.InvalidParameterValueException: Stack depth must be greater than 0
+68.0	developer	anonymous	depth-0	System.AsyncException|Maximum stack depth has been reached.
+68.0	developer	anonymous	depth-1	accepted
+68.0	developer	anonymous	depth-2	accepted
+68.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultAccountId	true
+68.0	authflow-bisect	anonymous	AuthProvider.FlowDefaultProfileId	true
+68.0	developer	anonymous	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+68.0	developer	named	unqualified-builder	Invalid type: QueueableDuplicateSignature.Builder
+51.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+51.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+50.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+50.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+50.0	npc-reference-disabled	istest	PaymentInstrument	absent
+50.0	npc-reference-disabled	istest	Account	present
+61.0	developer	istest	customMetadata	pass
+61.0	developer	istest	delayBoundary	pass
+61.0	developer	istest	delayLower	pass
+61.0	developer	istest	delayUpper	pass
+61.0	developer	istest	depthBoundary	pass
+61.0	developer	istest	depthNegative	pass
+61.0	developer	istest	depthZero	pass
+61.0	developer	istest	signature	pass
+57.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+57.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+55.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+55.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+55.0	npc-reference-disabled	istest	PaymentInstrument	absent
+55.0	npc-reference-disabled	istest	Account	present
+51.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+51.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+51.0	npc-reference-disabled	istest	PaymentInstrument	absent
+51.0	npc-reference-disabled	istest	Account	present
+53.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+53.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+53.0	npc-reference-disabled	istest	PaymentInstrument	absent
+53.0	npc-reference-disabled	istest	Account	present
+51.0	developer	istest	customMetadata	pass
+51.0	developer	istest	delayBoundary	pass
+51.0	developer	istest	delayLower	pass
+51.0	developer	istest	delayUpper	pass
+51.0	developer	istest	depthBoundary	pass
+51.0	developer	istest	depthNegative	pass
+51.0	developer	istest	depthZero	pass
+51.0	developer	istest	signature	pass
+53.0	developer	istest	customMetadata	pass
+53.0	developer	istest	delayBoundary	pass
+53.0	developer	istest	delayLower	pass
+53.0	developer	istest	delayUpper	pass
+53.0	developer	istest	depthBoundary	pass
+53.0	developer	istest	depthNegative	pass
+53.0	developer	istest	depthZero	pass
+53.0	developer	istest	signature	pass
+50.0	developer	istest	customMetadata	pass
+50.0	developer	istest	delayBoundary	pass
+50.0	developer	istest	delayLower	pass
+50.0	developer	istest	delayUpper	pass
+50.0	developer	istest	depthBoundary	pass
+50.0	developer	istest	depthNegative	pass
+50.0	developer	istest	depthZero	pass
+50.0	developer	istest	signature	pass
+60.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+60.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+60.0	npc-reference-disabled	istest	PaymentInstrument	absent
+60.0	npc-reference-disabled	istest	Account	present
+54.0	developer	istest	customMetadata	pass
+54.0	developer	istest	delayBoundary	pass
+54.0	developer	istest	delayLower	pass
+54.0	developer	istest	delayUpper	pass
+54.0	developer	istest	depthBoundary	pass
+54.0	developer	istest	depthNegative	pass
+54.0	developer	istest	depthZero	pass
+54.0	developer	istest	signature	pass
+55.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+55.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+60.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+60.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+58.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+58.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+58.0	npc-reference-disabled	istest	PaymentInstrument	absent
+58.0	npc-reference-disabled	istest	Account	present
+59.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+59.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+54.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+54.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+54.0	npc-reference-disabled	istest	PaymentInstrument	absent
+54.0	npc-reference-disabled	istest	Account	present
+59.0	developer	istest	customMetadata	pass
+59.0	developer	istest	delayBoundary	pass
+59.0	developer	istest	delayLower	pass
+59.0	developer	istest	delayUpper	pass
+59.0	developer	istest	depthBoundary	pass
+59.0	developer	istest	depthNegative	pass
+59.0	developer	istest	depthZero	pass
+59.0	developer	istest	signature	pass
+58.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+58.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+68.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	true
+68.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	true
+57.0	developer	istest	customMetadata	pass
+57.0	developer	istest	delayBoundary	pass
+57.0	developer	istest	delayLower	pass
+57.0	developer	istest	delayUpper	pass
+57.0	developer	istest	depthBoundary	pass
+57.0	developer	istest	depthNegative	pass
+57.0	developer	istest	depthZero	pass
+57.0	developer	istest	signature	pass
+68.0	developer	istest	customMetadata	pass
+68.0	developer	istest	delayBoundary	pass
+68.0	developer	istest	delayLower	pass
+68.0	developer	istest	delayUpper	pass
+68.0	developer	istest	depthBoundary	pass
+68.0	developer	istest	depthNegative	pass
+68.0	developer	istest	depthZero	pass
+68.0	developer	istest	signature	pass
+52.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+52.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+52.0	npc-reference-disabled	istest	PaymentInstrument	absent
+52.0	npc-reference-disabled	istest	Account	present
+55.0	developer	istest	customMetadata	pass
+55.0	developer	istest	delayBoundary	pass
+55.0	developer	istest	delayLower	pass
+55.0	developer	istest	delayUpper	pass
+55.0	developer	istest	depthBoundary	pass
+55.0	developer	istest	depthNegative	pass
+55.0	developer	istest	depthZero	pass
+55.0	developer	istest	signature	pass
+54.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+54.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+56.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+56.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+56.0	npc-reference-disabled	istest	PaymentInstrument	absent
+56.0	npc-reference-disabled	istest	Account	present
+59.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+59.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+59.0	npc-reference-disabled	istest	PaymentInstrument	absent
+59.0	npc-reference-disabled	istest	Account	present
+68.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+68.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+68.0	npc-reference-disabled	istest	PaymentInstrument	absent
+68.0	npc-reference-disabled	istest	Account	present
+52.0	developer	istest	customMetadata	pass
+52.0	developer	istest	delayBoundary	pass
+52.0	developer	istest	delayLower	pass
+52.0	developer	istest	delayUpper	pass
+52.0	developer	istest	depthBoundary	pass
+52.0	developer	istest	depthNegative	pass
+52.0	developer	istest	depthZero	pass
+52.0	developer	istest	signature	pass
+56.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+56.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+56.0	developer	istest	customMetadata	pass
+56.0	developer	istest	delayBoundary	pass
+56.0	developer	istest	delayLower	pass
+56.0	developer	istest	delayUpper	pass
+56.0	developer	istest	depthBoundary	pass
+56.0	developer	istest	depthNegative	pass
+56.0	developer	istest	depthZero	pass
+56.0	developer	istest	signature	pass
+53.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+53.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+61.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+61.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+60.0	developer	istest	customMetadata	pass
+60.0	developer	istest	delayBoundary	pass
+60.0	developer	istest	delayLower	pass
+60.0	developer	istest	delayUpper	pass
+60.0	developer	istest	depthBoundary	pass
+60.0	developer	istest	depthNegative	pass
+60.0	developer	istest	depthZero	pass
+60.0	developer	istest	signature	pass
+58.0	developer	istest	customMetadata	pass
+58.0	developer	istest	delayBoundary	pass
+58.0	developer	istest	delayLower	pass
+58.0	developer	istest	delayUpper	pass
+58.0	developer	istest	depthBoundary	pass
+58.0	developer	istest	depthNegative	pass
+58.0	developer	istest	depthZero	pass
+58.0	developer	istest	signature	pass
+52.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+52.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+61.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+61.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+61.0	npc-reference-disabled	istest	PaymentInstrument	absent
+61.0	npc-reference-disabled	istest	Account	present
+50.0	authflow-bisect	istest	AuthProvider.FlowDefaultProfileId	false
+50.0	authflow-bisect	istest	AuthProvider.FlowDefaultAccountId	false
+57.0	npc-reference-disabled	istest	GiftCommitmentSchedule	absent
+57.0	npc-reference-disabled	istest	OutreachSourceCode	absent
+57.0	npc-reference-disabled	istest	PaymentInstrument	absent
+57.0	npc-reference-disabled	istest	Account	present
+50.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+51.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+52.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+53.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+54.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+55.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+56.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+57.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+58.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+59.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+60.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+61.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+68.0	cache-deployed	anonymous	OwnedPartition	OwnedPartition|OwnedPartition|false
+50.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+51.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+52.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+53.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+54.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+55.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+56.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+57.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+58.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+59.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+60.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+61.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+68.0	cache-deployed	istest	OwnedPartition	OwnedPartition|OwnedPartition|false
+50.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+50.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+50.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+50.0	npc-reference-disabled	anonymous	Account	present
+51.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+51.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+51.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+51.0	npc-reference-disabled	anonymous	Account	present
+52.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+52.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+52.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+52.0	npc-reference-disabled	anonymous	Account	present
+53.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+53.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+53.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+53.0	npc-reference-disabled	anonymous	Account	present
+54.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+54.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+54.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+54.0	npc-reference-disabled	anonymous	Account	present
+55.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+55.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+55.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+55.0	npc-reference-disabled	anonymous	Account	present
+56.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+56.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+56.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+56.0	npc-reference-disabled	anonymous	Account	present
+57.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+57.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+57.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+57.0	npc-reference-disabled	anonymous	Account	present
+58.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+58.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+58.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+58.0	npc-reference-disabled	anonymous	Account	present
+59.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+59.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+59.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+59.0	npc-reference-disabled	anonymous	Account	present
+60.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+60.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+60.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+60.0	npc-reference-disabled	anonymous	Account	present
+61.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+61.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+61.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+61.0	npc-reference-disabled	anonymous	Account	present
+68.0	npc-reference-disabled	anonymous	GiftCommitmentSchedule	absent
+68.0	npc-reference-disabled	anonymous	OutreachSourceCode	absent
+68.0	npc-reference-disabled	anonymous	PaymentInstrument	absent
+68.0	npc-reference-disabled	anonymous	Account	present
+50.0	docgen	anonymous	DocumentTemplateContentDoc	object-absent
+50.0	docgen	istest	DocumentTemplateContentDoc	object-absent
+50.0	docgen	anonymous	DocumentGenerationProcess	object-absent
+50.0	docgen	istest	DocumentGenerationProcess	object-absent
+50.0	docgen-isolated	anonymous	DocumentTemplateContentDoc	object-absent
+50.0	docgen-isolated	istest	DocumentTemplateContentDoc	object-absent
+50.0	docgen-isolated	anonymous	DocumentGenerationProcess	object-absent
+50.0	docgen-isolated	istest	DocumentGenerationProcess	object-absent
+50.0	docgen-isolated	anonymous	DocumentTemplate	object-absent
+50.0	docgen-isolated	istest	DocumentTemplate	object-absent
+50.0	docgen-isolated	anonymous	DocumentTemplateSection	object-absent
+50.0	docgen-isolated	istest	DocumentTemplateSection	object-absent
+50.0	docgen-isolated	anonymous	DocumentTemplateToken	object-absent
+50.0	docgen-isolated	istest	DocumentTemplateToken	object-absent
+50.0	fundraising-enabled	anonymous	GiftTransaction	object-absent
+50.0	fundraising-enabled	istest	GiftTransaction	object-absent
+50.0	fundraising-enabled	anonymous	GiftCommitment	object-absent
+50.0	fundraising-enabled	istest	GiftCommitment	object-absent
+50.0	fundraising-enabled	anonymous	RegulatoryCode	present
+50.0	fundraising-enabled	istest	RegulatoryCode	present
+50.0	fundraising-isolated	anonymous	GiftTransaction	object-absent
+50.0	fundraising-isolated	istest	GiftTransaction	object-absent
+50.0	fundraising-isolated	anonymous	GiftCommitment	object-absent
+50.0	fundraising-isolated	istest	GiftCommitment	object-absent
+50.0	fundraising-isolated	anonymous	RegulatoryCode	object-absent
+50.0	fundraising-isolated	istest	RegulatoryCode	object-absent
+50.0	fundraising-license-only	anonymous	GiftTransaction	object-absent
+50.0	fundraising-license-only	istest	GiftTransaction	object-absent
+50.0	fundraising-license-only	anonymous	GiftCommitment	object-absent
+50.0	fundraising-license-only	istest	GiftCommitment	object-absent
+50.0	fundraising-license-only	anonymous	RegulatoryCode	object-absent
+50.0	fundraising-license-only	istest	RegulatoryCode	object-absent
+50.0	npc-reference-enabled	anonymous	GiftCommitmentSchedule	object-absent
+50.0	npc-reference-enabled	istest	GiftCommitmentSchedule	object-absent
+50.0	npc-reference-enabled	anonymous	OutreachSourceCode	object-absent
+50.0	npc-reference-enabled	istest	OutreachSourceCode	object-absent
+50.0	npc-reference-enabled	anonymous	PaymentInstrument	object-absent
+50.0	npc-reference-enabled	istest	PaymentInstrument	object-absent
+50.0	npc-reference-license-only	anonymous	GiftCommitmentSchedule	object-absent
+50.0	npc-reference-license-only	istest	GiftCommitmentSchedule	object-absent
+50.0	npc-reference-license-only	anonymous	OutreachSourceCode	object-absent
+50.0	npc-reference-license-only	istest	OutreachSourceCode	object-absent
+50.0	npc-reference-license-only	anonymous	PaymentInstrument	object-absent
+50.0	npc-reference-license-only	istest	PaymentInstrument	object-absent
+50.0	npc-reference-license-only	anonymous	Account	present
+50.0	npc-reference-license-only	istest	Account	present
+50.0	publicsector-isolated	anonymous	RegulatoryCode.IsActive	present
+50.0	publicsector-isolated	istest	RegulatoryCode.IsActive	present
+50.0	reg-shapes	anonymous	RegulatoryCode.fields	createdbyid,createddate,description,effectivefrom,effectiveto,id,isactive,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,parentcodeid,regulatoryauthorityid,subject,systemmodstamp,type
+50.0	reg-bisect	anonymous	RegulatoryCode.ExternalUrl	false
+50.0	reg-shapes	istest	RegulatoryCode.fields	createdbyid,createddate,description,effectivefrom,effectiveto,id,isactive,isdeleted,lastmodifiedbyid,lastmodifieddate,lastreferenceddate,lastvieweddate,name,parentcodeid,regulatoryauthorityid,subject,systemmodstamp,type
+50.0	reg-bisect	istest	RegulatoryCode.ExternalUrl	false
+50.0	docgen-isolated	anonymous-compile	DocumentGenerationProcess	Invalid type: DocumentGenerationProcess
+50.0	docgen-isolated	saved-compile	DocumentGenerationProcess	Invalid type: DocumentGenerationProcess
+50.0	fundraising-isolated	anonymous-compile	GiftTransaction	Invalid type: GiftTransaction
+50.0	fundraising-isolated	saved-compile	GiftTransaction	Invalid type: GiftTransaction
+50.0	publicsector-isolated	anonymous-compile	RegulatoryCode.ExternalUrl	Variable does not exist: ExternalUrl
+50.0	publicsector-isolated	saved-compile	RegulatoryCode.ExternalUrl	Variable does not exist: ExternalUrl

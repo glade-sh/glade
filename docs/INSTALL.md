@@ -52,6 +52,17 @@ For a bash login shell, use `~/.bash_profile` if it does not already load
 `glade doctor` is project-aware. Run it after initializing Glade inside a
 Salesforce DX project, as shown in [First Project Run](#first-project-run).
 
+Projects that execute DataWeave scripts can install the native Go helper:
+
+```bash
+glade toolchain install dataweave
+glade toolchain status dataweave
+```
+
+The release binary verifies the downloaded helper before installing it. No JDK
+is required. See [DataWeave scripts](LOCAL_TESTING.md#dataweave-scripts) for
+installation from a source checkout.
+
 ## Security verification
 
 The installer requires a unique, valid SHA-256 entry for the selected archive.

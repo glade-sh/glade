@@ -19,11 +19,12 @@ func TestDescribeRecordJSONNativeConformance(t *testing.T) {
 		}
 		native[key] = row["observation"]
 	}
-	if len(native) != 12 {
-		t.Fatalf("got %d native rows, want 12", len(native))
+	apis := nativeAPIs50Through68()
+	if want := 4 * len(apis); len(native) != want {
+		t.Fatalf("got %d native rows, want %d", len(native), want)
 	}
 	source := readTestFile(t, filepath.Join(fixture, "probe.apex"))
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for _, api := range apis {
 		root := t.TempDir()
 		writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+api+`","packageDirectories":[{"path":"force-app","default":true}]}`)
 		class := "DescribeProjection" + strings.TrimSuffix(api, ".0") + "Test"

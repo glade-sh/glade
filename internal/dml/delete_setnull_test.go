@@ -178,3 +178,64 @@ func TestDeleteSetNullAlternateSpellingBudget(t *testing.T) {
 		t.Errorf("clearing %d alternate spellings took %s, budget %s", parentCount, alternate, budget)
 	}
 }
+
+func TestDeleteRelationshipsResolveImportedLookupIDs(t *testing.T) {
+	const short storage.ID = "001000000000061"
+	long := storage.ID(storage.ID18(string(short)))
+	for _, tc := range []struct {
+		name           string
+		field          string
+		parentID       storage.ID
+		referenceID    storage.ID
+		hasExactParent bool
+		wantRelated    bool
+	}{
+		{"lowercase stored field", "parent__c", short, short, false, true},
+		{"checksum reference to short parent", "Parent__c", short, long, false, true},
+		{"short reference to checksum parent", "Parent__c", long, short, false, true},
+		{"reference belongs to another exact parent", "parent__c", short, long, true, false},
+		{"different checksum suffix", "Parent__c", short, short + "555", false, false},
+	} {
+		for _, cascade := range []bool{false, true} {
+			name := "restriction"
+			if cascade {
+				name = "cascade"
+			}
+			t.Run(tc.name+"/"+name, func(t *testing.T) {
+				org := setNullBorrowerOrg()
+				parents := org.Objects["Account"]
+				for _, id := range []storage.ID{tc.parentID, tc.referenceID} {
+					if id != tc.parentID && !tc.hasExactParent {
+						continue
+					}
+					parents.PutRecord(id, storage.Record{Object: "Account", ID: id, Fields: map[string]storage.Value{
+						"Name": storage.StringValue("Imported account"),
+					}})
+				}
+				org.Objects["Account"] = parents
+				children := org.Objects["Borrower__c"]
+				children.Definition.Relations = []storage.Relationship{{
+					Field: "Parent__c", ParentObjects: []string{"Account"},
+					RestrictedDelete: !cascade, CascadeDelete: cascade,
+				}}
+				const childID storage.ID = "a00000000000061"
+				children.PutRecord(childID, storage.Record{Object: "Borrower__c", ID: childID, Fields: map[string]storage.Value{
+					tc.field: storage.IDValue(tc.referenceID),
+				}})
+				org.Objects["Borrower__c"] = children
+				engine := NewEngine(&org)
+				result := engine.Delete([]storage.Record{{Object: "Account", ID: tc.parentID}})[0]
+				if tc.wantRelated && !cascade {
+					if result.Success || result.StatusCode != "DELETE_FAILED" {
+						t.Errorf("restricted delete = %+v, want DELETE_FAILED", result)
+					}
+				} else if !result.Success {
+					t.Errorf("delete = %+v, want success", result)
+				}
+				if got := org.Objects["Borrower__c"].Records[childID].System.IsDeleted; got != (tc.wantRelated && cascade) {
+					t.Errorf("child deleted=%t, want %t", got, tc.wantRelated && cascade)
+				}
+			})
+		}
+	}
+}

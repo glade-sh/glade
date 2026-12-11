@@ -11,13 +11,33 @@ import (
 // internal/storage/testdata/whole_org_digest_facets/org.tsv records REST and
 // Tooling inventories on these three Developer scratch definitions.
 func (s *Server) hasFinanceInventory(version string) bool {
-	switch version {
-	case "v62.0", "v67.0", "v68.0":
-	default:
+	if capturedRESTMajor(version) == 0 {
 		return false
 	}
 	profile, _ := storage.StandardDescribeCaptureProfile(s.Org.ResolvedFeaturesReadOnly())
 	return profile == "P0" || profile == "P1" || (profile == "P8" && s.Org.HasFeatureReadOnly("OrderManagementEnabled"))
+}
+
+// The inventory probes describe the three standard objects and a local
+// currency-bearing custom object. Other object describes use normal routing.
+func (s *Server) financeInventoryObject(name string) bool {
+	switch name {
+	case "Account", "Opportunity", "FinanceTransaction":
+		return true
+	}
+	if !strings.HasSuffix(name, "__c") || storage.IsKnownStandardObject(name) || storage.IsNamespacedCustomFieldName(name) {
+		return false
+	}
+	object, ok := s.Org.Objects[name]
+	if !ok || storage.IsCustomSettingDefinition(object.Definition) {
+		return false
+	}
+	for _, field := range object.Definition.Fields {
+		if field.DisplayType == "CURRENCY" {
+			return true
+		}
+	}
+	return false
 }
 
 // A metadata read can describe a catalog object before the first stored row.

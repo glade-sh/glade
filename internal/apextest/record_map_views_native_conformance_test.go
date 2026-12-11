@@ -8,6 +8,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -24,13 +25,14 @@ func TestRecordMapViewsNativeConformance(t *testing.T) {
 	defer file.Close()
 	reader := csv.NewReader(file)
 	reader.Comma, reader.LazyQuotes = '\t', true
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 || strings.Join(rows[0], "\t") != "source_api\troute\tobservation" {
+	if err != nil || len(rows) != 1+2*len(apis) || strings.Join(rows[0], "\t") != "source_api\troute\tobservation" {
 		t.Fatalf("native rows=%d err=%v", len(rows), err)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 3 || (row[0] != "62.0" && row[0] != "67.0") || (row[1] != "anonymous" && row[1] != "isTest") {
+		if len(row) != 3 || !slices.Contains(apis, row[0]) || (row[1] != "anonymous" && row[1] != "isTest") {
 			t.Fatal("invalid native row")
 		}
 		api, route := row[0], row[1]

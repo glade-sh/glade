@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -14,11 +15,12 @@ import (
 )
 
 func TestSchemaReferenceGateFeatureNativeReceiverRoutes(t *testing.T) {
+	type featureCase struct {
+		API, Query, Apex string
+		Enabled          bool
+	}
 	var data struct {
-		Features []struct {
-			API, Query, Apex string
-			Enabled          bool
-		}
+		Features []featureCase
 	}
 	raw, err := os.ReadFile("../sema/testdata/schema_relationship_gate/cases.json")
 	if err != nil {
@@ -42,8 +44,22 @@ func TestSchemaReferenceGateFeatureNativeReceiverRoutes(t *testing.T) {
 		t.Fatal(err)
 	}
 	oracle := map[string]bool{}
+	var recaptured []string
 	for _, row := range rows[1:] {
 		oracle[strings.Join(row[:3], "/")] = row[3] == "true"
+		if row[0] != "62.0" && row[0] != "67.0" && !slices.Contains(recaptured, row[0]) {
+			recaptured = append(recaptured, row[0])
+		}
+	}
+	baseline := append([]featureCase(nil), data.Features...)
+	for _, api := range recaptured {
+		for _, c := range baseline {
+			if c.API == "67.0" {
+				replace := strings.NewReplacer("67.0", api, "67", strings.TrimSuffix(api, ".0")).Replace
+				c.API, c.Query, c.Apex = api, replace(c.Query), replace(c.Apex)
+				data.Features = append(data.Features, c)
+			}
+		}
 	}
 	for _, c := range data.Features {
 		for route, source := range map[string]string{"query": c.Query, "apex": c.Apex} {

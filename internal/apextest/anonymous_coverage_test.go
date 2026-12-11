@@ -24,7 +24,7 @@ func TestAnonymousDependentClassNativeDiagnostic(t *testing.T) {
 	reader := csv.NewReader(capture)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 8 {
+	if err != nil || len(rows) != 20 {
 		t.Fatalf("read transitive Salesforce capture: %d rows, %v", len(rows), err)
 	}
 	source, err := os.ReadFile(filepath.Join(fixture, "transitive.anonymous.apex"))
@@ -83,7 +83,8 @@ func TestPrepareToolingRejectsMalformedAnonymousTypesNative(t *testing.T) {
 	reader := csv.NewReader(capture)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 25 {
+	const expectedRows = 1 + (68-50+1)*2*3 // Header, APIs, routes, and invalid declarations.
+	if err != nil || len(rows) != expectedRows {
 		t.Fatalf("read anonymous type Salesforce capture: %d rows, %v", len(rows), err)
 	}
 

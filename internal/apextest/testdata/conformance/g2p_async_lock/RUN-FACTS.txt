@@ -1,0 +1,33 @@
+Salesforce scratch orgs, captured 2026-12-02. The default shape used the
+Developer edition with no added features. The featured shape used the
+Enterprise edition with PublicSectorAccess, B2BCommerce, Communities,
+MultiCurrency, OrderManagement and OrderSaveBehaviorBoth. The featured
+org had Apex approval lock/unlock disabled. The 2026-12-02 captures ran as the
+scratch administrator.
+
+Anonymous rows used Tooling executeAnonymous at the URL API in the row.
+GateCallback was deployed at source API 50.0. Each compiler probe used
+a fresh anonymous block. The generic-list compile control reaches the
+same overload with an empty-list guard that prevents execution. Each
+missing-row lock verified zero matching rows first. Stored Account,
+missing ID and successful row lookup were independent controls.
+
+Runtime rows used one new Account in a List<SObject>, a callback
+instance, and USER_MODE. Named tests also used SYSTEM_MODE. Each
+version-specific test class was deployed at its row's source API.
+The capture used Tooling runTestsSynchronous and the named methods
+recorded all observations before Test.startTest(). Limits are deltas.
+A tagged assertion carried the ordered observations. Synchronous
+partial-list inserts were tested as success controls on both routes.
+The Dev Hub verified deletion of the non-default Enterprise scratch org on 2026-12-02 UTC.
+The Dev Hub also verified deletion of the default Developer scratch org. Existing default API 60.0 inline compile evidence is in ../async_callback_validation/anonymous/org.tsv:60.
+
+On 2026-12-04 UTC the six API 61.0 lock blocks also ran in a fresh Developer scratch
+org as a separately authenticated Standard User. The profile query confirmed
+PermissionsModifyAllData=false. The Dev Hub returned one matching ActiveScratchOrg
+before deletion and none afterward.
+
+On 2026-12-04 UTC, SELECT NamespacePrefix FROM NamespaceRegistry via REST SOQL
+returned zero records on each of the eight configured Dev Hubs. A namespaced
+scratch org requires a namespace linked to its Dev Hub. No such org could be
+created for the directly typed callback probe at APIs 50.0 through 68.0.

@@ -1,1 +1,6 @@
 native_complete=true
+capture_date=2026-12-06
+captured_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+capture_org=Developer Edition scratch org
+capture_runtime=Original anonymous block and LFActivityProbeTest.probe with the classes saved at each API and LFProbe assigned
+capture_metadata=Validated the retained formula field, default, workflow and flow components and deployed the validation rule at each Metadata API version

@@ -1,4 +1,4 @@
-source_apis=62.0,67.0
+source_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,istest
 source_sha256:62.0:anonymous-after_create_always.apex=0ca58733af1f195c9a49a2c6ffe8a303605b4b0e763f7ba6537293e1e57ac20c
 source_sha256:62.0:anonymous-after_update_always.apex=d6ddfdd8772b671a02113cc06ad3f775d8c33f0089429461f08e883e8bf8a66a
@@ -97,3 +97,8 @@ source_sha256:67.0:force-app/main/default/objects/CedarEntry__c/fields/Value__c.
 source_sha256:67.0:force-app/main/default/permissionsets/CedarEntryCapture.permissionset-meta.xml=4ac8a332e24432691a9078eb881b05c9361c5d465968ed29e48ff6bdc9263980
 source_sha256:67.0:sfdx-project.json=11e79f003eb508b9c23e091c8a08ea51f6d69aeac0d7b0fb07b1f61c9656a451
 native_complete=true
+additional_capture_date=2026-12-06
+additional_capture_apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,63.0,64.0,65.0,66.0,68.0
+additional_capture_project=API 62 sources with Apex and Flow apiVersion and project sourceApiVersion set to the observed API
+additional_capture_transport=Metadata API 68.0 with the project manifest and Apex request APIs set to source_api
+additional_capture_permissions=CedarEntryCapture assigned to the scratch admin

@@ -12,7 +12,11 @@ import (
 func replayTier2LookupCapture(t *testing.T, family, cluster, classesDir, helper string) {
 	t.Helper()
 	base := filepath.Join("testdata/conformance", family)
-	rows := readNativeTSV(t, filepath.Join(base, cluster, "org.tsv"))
+	replayTier2LookupRows(t, filepath.Join(base, classesDir), helper, readNativeTSV(t, filepath.Join(base, cluster, "org.tsv")))
+}
+
+func replayTier2LookupRows(t *testing.T, classesDir, helper string, rows []map[string]string) {
+	t.Helper()
 	if len(rows) == 0 {
 		t.Fatal("missing native rows")
 	}
@@ -20,7 +24,7 @@ func replayTier2LookupCapture(t *testing.T, family, cluster, classesDir, helper 
 		class, method, _ := strings.Cut(row["entry"], ".")
 		api := row["api"]
 		t.Run(api+"/"+class+"."+method, func(t *testing.T) {
-			got := runTier2LookupMethod(t, filepath.Join(base, classesDir), api, class, method, helper)
+			got := runTier2LookupMethod(t, classesDir, api, class, method, helper)
 			var native []struct {
 				Message string
 			}

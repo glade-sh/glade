@@ -51,8 +51,8 @@ func (vm *VM) unpopulatedStandardCheckboxGetIsNull(receiver Value, field string)
 	return vm.observedStandardCheckboxField(receiver, field, false)
 }
 
-// Saved Apex tests observe the same raw null across API 50–68. Anonymous
-// captures cover API 62, 67 and 68. Field availability is checked by get
+// Saved Apex tests and saved methods invoked from anonymous Apex observe
+// the same raw null across API 50–68. Field availability is checked by get
 // before it reaches this value-defaulting path.
 func (vm *VM) observedStandardCheckboxField(receiver Value, field string, checkStored bool) bool {
 	major, known := apexversion.Major(vm.currentSourceExecutionPolicy().APIVersion)
@@ -72,8 +72,12 @@ func (vm *VM) observedStandardCheckboxField(receiver Value, field string, checkS
 			if major >= 56 && major < 62 {
 				return false
 			}
-		} else if vm.testContext == nil || vm.testContext.Draining || vm.currentAsyncKind != "" || vm.currentTrigger || isLoadedSObjectDefault(receiver, field) {
-			return false
+		} else {
+			savedFromAnonymous := vm.anonymousEntry && !vm.currentMethod.anonymousLocal && vm.testContext == nil
+			activeTest := vm.testContext != nil && !vm.testContext.Draining
+			if (!savedFromAnonymous && !activeTest) || vm.currentAsyncKind != "" || vm.currentTrigger || isLoadedSObjectDefault(receiver, field) {
+				return false
+			}
 		}
 	}
 	definition, fieldDef, ok := vm.sObjectFieldDefinition(receiver.Type, field)

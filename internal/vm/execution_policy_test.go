@@ -480,7 +480,7 @@ func TestSystemModeDMLStillHonorsWithSharing(t *testing.T) {
 
 	row := Object("Widget__c")
 	row.Fields["Id"] = String("a00000000000002")
-	if err := machine.enforceDMLRecordAccess("update", row, "", false); err == nil {
+	if err := machine.enforceDMLRecordAccess("update", row, "", false, false, false); err == nil {
 		t.Fatal("system-mode DML unexpectedly bypassed with-sharing record access")
 	}
 }

@@ -51,7 +51,8 @@ func writeRecordKeyPrefixProject(t *testing.T, root, api string, classes ...stri
 			if err != nil {
 				t.Fatal(err)
 			}
-			writeFile(t, filepath.Join(root, "force-app/main/default/classes", className+ext), string(body))
+			fixtureAPI := strings.TrimPrefix(className, "PrefixCapture") + ".0"
+			writeFile(t, filepath.Join(root, "force-app/main/default/classes", className+ext), strings.ReplaceAll(string(body), "<apiVersion>"+fixtureAPI+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>"))
 		}
 	}
 }
@@ -61,9 +62,6 @@ func TestRecordKeyPrefixNativeRowsLocalRunner(t *testing.T) {
 	seen := map[string]bool{}
 	for _, row := range readRecordKeyPrefixRows(t) {
 		api, method, route := row[0], row[1], row[2]
-		if route != "IsTest" {
-			continue
-		}
 		key := api + "/" + method
 		if seen[key] {
 			t.Fatalf("duplicate native row %s", key)
@@ -71,7 +69,28 @@ func TestRecordKeyPrefixNativeRowsLocalRunner(t *testing.T) {
 		seen[key] = true
 		t.Run(key, func(t *testing.T) {
 			root := t.TempDir()
-			className := "PrefixCapture" + strings.TrimSuffix(api, ".0")
+			if route == "anonymous" {
+				source := readFixtureFile(t, filepath.Join(recordKeyPrefixFixture, "anonymous.apex"))
+				program, err := vm.CompileAnonymousWithOptions(source, vm.CompileOptions{APIVersion: api})
+				if err != nil {
+					t.Fatal(err)
+				}
+				writeRecordKeyPrefixProject(t, root, api)
+				index := loadTestIndex(t, root)
+				org := orgFromIndex(index)
+				org.APIVersion = api
+				if _, err := newConformanceRunner(t, index, conformanceRunnerOptions{Org: &org, LinkProject: true}).execute(program); err != nil {
+					t.Fatalf("native anonymous route: %v", err)
+				}
+				return
+			}
+			if route != "IsTest" {
+				t.Fatalf("invalid native route %q", route)
+			}
+			className := "PrefixCapture62"
+			if api == "67.0" || api == "68.0" {
+				className = "PrefixCapture" + strings.TrimSuffix(api, ".0")
+			}
 			writeRecordKeyPrefixProject(t, root, api, className)
 			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{className}, SelectedMethod: method, NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 || run.Suites[0].Cases[0].Problem != nil {
@@ -79,7 +98,7 @@ func TestRecordKeyPrefixNativeRowsLocalRunner(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 9 {
+	if len(seen) != 19*3+17 {
 		t.Fatalf("incomplete native matrix: %v", seen)
 	}
 }

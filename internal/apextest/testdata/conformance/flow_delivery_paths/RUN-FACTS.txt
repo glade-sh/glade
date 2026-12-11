@@ -34,3 +34,8 @@ source_sha256:67.0:force-app/main/default/triggers/CedarChangeObserver.trigger-m
 source_sha256:67.0:force-app/main/default/triggers/CedarHeaderObserver.trigger=8751a9650961faa1edd190aa1440b11d9b175b4d8813e0d365648967e0ac28b2
 source_sha256:67.0:force-app/main/default/triggers/CedarHeaderObserver.trigger-meta.xml=14ea83a9ae4d9213280344a2f60a06fbc2c2888c4f63029ebc6d1487970cba40
 source_sha256:67.0:sfdx-project.json=2bc58206d0b9c401181c61264ca1a7084dff5c8afdec3c0d7edeea86a65d9484
+
+Batch cap50-096 reran the existing cases in one Developer scratch org.
+APIs added: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0.
+
+Remaining APIs added in batch cap50-096: 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.

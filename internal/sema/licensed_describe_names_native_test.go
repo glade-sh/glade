@@ -35,7 +35,7 @@ func licensedDescribeKnownGap(route, id string) bool {
 	return false
 }
 
-// Native rows: licensed_describe_names/org.tsv (source API 62.0 and 67.0).
+// Native rows: licensed_describe_names/org.tsv (source APIs 50.0 through 68.0).
 func TestLicensedDescribeNamesCompileLikeAbsentNames(t *testing.T) {
 	raw, err := os.ReadFile(filepath.Join(licensedDescribeNamesDir, "cases.json"))
 	if err != nil {

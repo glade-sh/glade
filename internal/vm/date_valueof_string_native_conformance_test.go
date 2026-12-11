@@ -18,12 +18,17 @@ func TestDateValueOfExplicitStringNativeConformance(t *testing.T) {
 	r := csv.NewReader(f)
 	r.Comma = '\t'
 	rows, err := r.ReadAll()
-	if err != nil || len(rows) != 7 {
+	if err != nil || len(rows) != 1+19*2 {
 		t.Fatalf("invalid native matrix: %v", err)
 	}
-	for _, row := range rows[1:] {
+	for index, row := range rows[1:] {
 		if len(row) != 3 {
 			t.Fatalf("invalid native row: %v", row)
+		}
+		api := fmt.Sprintf("%d.0", 50+index/2)
+		route := []string{"anonymous", "istest"}[index%2]
+		if row[0] != api || row[1] != route {
+			t.Fatalf("expected %s/%s, got %v", api, route, row)
 		}
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {
 			source := fmt.Sprintf(`Datetime d = Datetime.newInstance(2022,6,15,23,45,0); System.assertEquals('%s', String.valueOf(Date.valueOf(d)));`, row[2])

@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -11,7 +12,13 @@ import (
 func TestCommunityCaseDMLNativeConformance(t *testing.T) {
 	const base = "testdata/conformance/community_case_dml"
 	rows := readNativeTSV(t, filepath.Join(base, "org.tsv"))
-	for _, api := range []string{"62.0", "67.0"} {
+	versions := []string{"62.0", "67.0"}
+	for _, row := range rows {
+		if api := row["api"]; !slices.Contains(versions, api) {
+			versions = append(versions, api)
+		}
+	}
+	for _, api := range versions {
 		api := api
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
@@ -42,7 +49,7 @@ func TestCommunityCaseDMLNativeConformance(t *testing.T) {
 	}
 }
 
-// API 68 has no matching native row. Preserve the pre-existing local result.
+// API 68 also retains an explicit check of the observed permission and DML results.
 func TestCommunityCaseDMLUncapturedAPI(t *testing.T) {
 	const base = "testdata/conformance/community_case_dml"
 	const api = "68.0"
@@ -59,7 +66,7 @@ func TestCommunityCaseDMLUncapturedAPI(t *testing.T) {
 		t.Fatalf("expected asserted observation: %+v", run.Summary())
 	}
 	got := run.Suites[0].Cases[0].Problem.Message
-	if !strings.Contains(got, "describe=true,true,true,true|insert=ok|update=ok|delete=ok") {
-		t.Fatalf("uncaptured API 68 local observation changed: %s", got)
+	if !strings.Contains(got, "describe=true,true,true,false|insert=ok|update=ok|delete=System.TypeException") {
+		t.Fatalf("API 68 observation differs from Salesforce: %s", got)
 	}
 }

@@ -17,3 +17,18 @@ residue: every check queries ALL ROWS (records in the recycle bin count); after 
 residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
 residue rows: n/a=4
 permission sets assigned: PsCaseRO PsCaseRW PgCase 
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-07T09:29:59Z, 2026-12-07T09:37:48Z
+Observed outcomes: org.tsv
+
+Follow-up capture: 2026-12-07T09:29:59Z through 2026-12-07T09:37:48Z on one fresh Developer scratch org.
+Salesforce CLI 2.159.7 deployed the original synthetic project and assigned PsCaseRO, PsCaseRW, and PgCase.
+The two passes each redeployed CsT, CapState, and CaseCapTrig at every source API, 50.0 through 68.0 in ascending order, using Metadata API 68.0.
+Tooling API queries verified the saved class and trigger versions before each independent synchronous CsT.t run at the selected API.
+The four fields in the assertion payload exercise no grant, read-only, read/write, and muted permissions.
+Original observations are in org.tsv:2–5. Pass 1 is in org.tsv:6–24. Pass 2 is in org.tsv:25–43.
+Updated cases.tsv sha256: 6e989a1e4e211a1f.
+The Dev Hub verified deletion of the scratch org at 2026-12-07T09:37:55Z.

@@ -27,12 +27,12 @@ func TestRuntimeInputNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 17 {
-		t.Fatalf("native matrix has %d rows; want header plus 16", len(rows))
+	if len(rows) != 153 {
+		t.Fatalf("native matrix has %d rows; want header plus 152", len(rows))
 	}
 	for _, group := range []string{"trigger_prefix", "trigger_boundary", "null", "flow", "profile"} {
 		t.Run(group, func(t *testing.T) {
-			for _, api := range []string{"62.0", "67.0"} {
+			for _, api := range nativeAPIs50Through68() {
 				t.Run(api, func(t *testing.T) {
 					root := invocableFlowObservedProject(t, fixture)
 					err := filepath.WalkDir(filepath.Join(root, "force-app"), func(path string, entry os.DirEntry, walkErr error) error {
@@ -55,7 +55,12 @@ func TestRuntimeInputNativeConformance(t *testing.T) {
 					if err != nil {
 						t.Fatal(err)
 					}
-					if err := os.WriteFile(filepath.Join(root, "sfdx-project.json"), []byte(strings.ReplaceAll(string(raw), "62.0", api)), 0600); err != nil {
+					// The recaptures deployed row-specific components under a 68.0 manifest.
+					manifestAPI := "68.0"
+					if api == "62.0" || api == "67.0" {
+						manifestAPI = api
+					}
+					if err := os.WriteFile(filepath.Join(root, "sfdx-project.json"), []byte(strings.ReplaceAll(string(raw), "62.0", manifestAPI)), 0600); err != nil {
 						t.Fatal(err)
 					}
 					index := loadTestIndex(t, root)

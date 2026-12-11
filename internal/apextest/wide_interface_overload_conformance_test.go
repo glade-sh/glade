@@ -30,7 +30,12 @@ func runNativeProjectRoutes(t *testing.T, family, class string, apis []string, m
 
 func runNativeProjectRouteCounts(t *testing.T, family, class string, apis []string, methods, anonymousMethods int) {
 	t.Helper()
-	t.Run("named", func(t *testing.T) { runNativeObservationProject(t, family, class, apis, methods) })
+	runNativeProjectRouteVersions(t, family, class, apis, apis, methods, anonymousMethods)
+}
+
+func runNativeProjectRouteVersions(t *testing.T, family, class string, namedAPIs, anonymousAPIs []string, methods, anonymousMethods int) {
+	t.Helper()
+	t.Run("named", func(t *testing.T) { runNativeObservationProject(t, family, class, namedAPIs, methods) })
 	t.Run("anonymous", func(t *testing.T) {
 		dir := filepath.Join("testdata/conformance", family)
 		file, err := os.Open(filepath.Join(dir, "anonymous.tsv"))
@@ -44,14 +49,14 @@ func runNativeProjectRouteCounts(t *testing.T, family, class string, apis []stri
 		if err != nil {
 			t.Fatal(err)
 		}
-		if len(rows) != 1+len(apis)*anonymousMethods || strings.Join(rows[0], ",") != "source_api,method,observation" {
+		if len(rows) != 1+len(anonymousAPIs)*anonymousMethods || strings.Join(rows[0], ",") != "source_api,method,observation" {
 			t.Fatal("incomplete anonymous native observations")
 		}
 		source, err := os.ReadFile(filepath.Join(dir, "anonymous.apex"))
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, api := range apis {
+		for _, api := range anonymousAPIs {
 			runConformanceAPIVersion(t, api, func(t *testing.T) {
 				root := t.TempDir()
 				project := filepath.Join(dir, "project")

@@ -1,0 +1,1 @@
+public class G2LowerVERSION { public static Map<String,Schema.SObjectField> inventory(String name) { return Schema.getGlobalDescribe().get(name).getDescribe().fields.getMap(); } }

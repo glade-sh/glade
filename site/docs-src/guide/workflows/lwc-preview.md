@@ -107,6 +107,28 @@ Open an explicit record page target:
 glade dev lwc --project . --target record-page --object Account --record 001000000000001 --page Account_Record_Page --open
 ```
 
+## Try a local Account feed
+
+From a Glade source checkout, start the sample record page with its seeded Account:
+
+```bash
+glade dev lwc --project testdata/local-tests/chatter-record-feed --context chatterRecord --port 8080 --open
+```
+
+After the local preview confirmation, open
+`/lwc/preview/record/Account/001000000000001AAA?page=Account_Chatter`.
+Enter a plain-text message and choose **Post**. Refresh the page to see the
+same saved feed item. The sample uses Apex `ConnectApi.ChatterFeeds` for
+both calls.
+
+To keep demo data across server restarts, seed a local SQLite database and
+start the shell with that database:
+
+```bash
+glade db seed --project testdata/local-tests/chatter-record-feed --db .glade/chatter-demo.sqlite testdata/local-tests/chatter-record-feed/data/accounts.json
+glade dev lwc --project testdata/local-tests/chatter-record-feed --db .glade/chatter-demo.sqlite --context chatterRecord --port 8080 --open
+```
+
 ## API versions
 
 Explicit LWC bundle API versions must be whole versions from 59.0 through 68.0.

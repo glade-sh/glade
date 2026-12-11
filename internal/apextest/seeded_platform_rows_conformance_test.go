@@ -8,7 +8,8 @@ import (
 )
 
 func TestSeededPlatformRowsNativeConformance(t *testing.T) {
-	runOrgFeatureObservations(t, "seeded_platform_rows", "SeededRows", 12, nil)
+	apis := nativeAPIs50Through68()
+	runOrgFeatureObservationsAt(t, "seeded_platform_rows", "SeededRows", 6*len(apis), nil, apis)
 }
 
 // The triage Apex requires MultiCurrency: native plain-org queries reject

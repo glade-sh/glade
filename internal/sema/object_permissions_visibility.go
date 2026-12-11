@@ -4,6 +4,7 @@ import (
 	"strings"
 
 	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/diagnostic"
 )
 
 // Saved Apex gains the field at API 63. Case289 ST1-ST4 also compile in
@@ -21,6 +22,23 @@ func objectPermissionsQueryField(object, field string) string {
 		return field[len(prefix):]
 	}
 	return field
+}
+
+// Keep the editor range on the field occurrence and the anonymous compile
+// position on the opening bracket, as recorded by the Case289 SOQL rows.
+func (ctx queryTextContext) objectPermissionsFieldDiagnostic(message, token string, offset int) diagnostic.Diagnostic {
+	item := ctx.diagnostic("GLADESEMA_QUERY_FIELD", message, token, offset)
+	if offset >= 0 {
+		item.NativeMessage = fieldsVersionLocalExcerpt(ctx.queryText, offset, message)
+		item.HasNativeTokenRange = true
+		if ctx.file == "" {
+			position := ctx.locator.position(ctx.openingBracket)
+			item.NativePosition = &position
+			item.NativeMessage = "\n" + item.NativeMessage
+		}
+		item.Message = item.NativeMessage
+	}
+	return item
 }
 
 // semaObjectPermissionsHiddenFieldPath finds the hidden static field in a dotted

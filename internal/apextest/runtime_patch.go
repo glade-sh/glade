@@ -531,7 +531,11 @@ func tryRuntimePatchTransitionContext(ctx context.Context, previous, current typ
 	}
 
 	ambientStarted := time.Now()
-	currentOrg := orgFromIndexLazy(current, sources)
+	currentOrg, orgErr := orgFromIndexWithError(current, sources)
+	if orgErr != nil && !isEmailServiceRejection(orgErr) {
+		return currentKey, runtimeCacheEntry{}, runtimePatchOutcome{}, false, nil
+	}
+	currentOrg = currentOrg.Clone()
 	// A fallback cache hit also needs the registrations captured by this
 	// caller. A full build collects its own pages.
 	currentPageNames, pageRegistry := collectVisualforcePageNames(current, nil, sources, func(publish func()) {
@@ -697,7 +701,11 @@ func buildRuntimePatchTransition(previous, current typesys.Index, digests *types
 		return currentKey, runtimeCacheEntry{}, runtimePatchOutcome{}, false
 	}
 	ambientStarted := time.Now()
-	currentOrg := orgFromIndexLazy(current, sources)
+	currentOrg, orgErr := orgFromIndexWithError(current, sources)
+	if orgErr != nil && !isEmailServiceRejection(orgErr) {
+		return currentKey, runtimeCacheEntry{}, runtimePatchOutcome{}, false
+	}
+	currentOrg = currentOrg.Clone()
 	currentPageNames, pageRegistry := collectVisualforcePageNames(current, nil, sources, func(func()) {})
 	currentAmbientFingerprint, ambientOK := runtimePatchAmbientFingerprint(currentOrg, currentPageNames)
 	if counters != nil {

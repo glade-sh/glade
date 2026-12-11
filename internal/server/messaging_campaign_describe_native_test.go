@@ -12,7 +12,7 @@ import (
 )
 
 func TestMessagingCampaignRESTDescribeNativeRows(t *testing.T) {
-	f, err := os.Open("../apextest/testdata/conformance/messaging_campaign_presence/routes.tsv")
+	f, err := os.Open("../apextest/testdata/conformance/messaging_campaign_presence/native-routes/org.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -57,13 +57,13 @@ func TestMessagingCampaignRESTDescribeNativeRows(t *testing.T) {
 			}
 		})
 	}
-	if checked != 4 {
+	if checked != 6 {
 		t.Fatalf("native routes=%d", checked)
 	}
 }
 
 func TestMessagingCampaignRESTSupportedVersionsNativeRows(t *testing.T) {
-	f, err := os.Open("../apextest/testdata/conformance/messaging_campaign_presence/rest-versions.tsv")
+	f, err := os.Open("../apextest/testdata/conformance/messaging_campaign_presence/native-rest-versions/org.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -74,7 +74,7 @@ func TestMessagingCampaignRESTSupportedVersionsNativeRows(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 6 {
+	if len(rows) != 7 {
 		t.Fatalf("native rows=%d", len(rows)-1)
 	}
 	org := storage.NewOrgState()

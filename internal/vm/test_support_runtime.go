@@ -517,7 +517,21 @@ func (vm *VM) testLoadData(args []Value, result *Result) (Value, error) {
 		chunk := out
 		chunk.Ref = 0
 		chunk.List = out.List[start:min(start+loadDataChunkSize, len(out.List))]
-		if _, err := vm.applyDML("insert", chunk, true, "", dml.Options{}, result); err != nil {
+		inserted, err := vm.applyDML("insert", chunk, true, "", dml.Options{}, result)
+		if err == nil {
+			for _, row := range inserted {
+				if row.Success || row.Error == "" {
+					continue
+				}
+				message := row.Error
+				if row.StatusCode == "INSUFFICIENT_ACCESS_ON_CROSS_REFERENCE_ENTITY" {
+					message = "Script-thrown exception"
+				}
+				err = newExceptionError("System.SObjectException", message)
+				break
+			}
+		}
+		if err != nil {
 			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 				return Null, rollbackErr
 			}
@@ -822,6 +836,9 @@ func (vm *VM) testLoadDataFieldValue(objectName, fieldName, raw string) (Value, 
 		// not the Name of a parent record.
 		if validateApexIDShape(raw) != nil {
 			return Null, testLoadDataCSVError{"Invalid ID value on line {line}: " + raw}
+		}
+		if storage.ID(raw).HasInvalidChecksum() {
+			return Null, newExceptionError("System.HandledException", fmt.Sprintf(`Invalid parameter value "%s" for parameter "id".`, raw))
 		}
 		return platformScalar("Id", raw), nil
 	case storage.FieldDate:

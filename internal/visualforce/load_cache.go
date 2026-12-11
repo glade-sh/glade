@@ -20,6 +20,7 @@ import (
 //
 // A cache belongs to one call chain and is never shared across goroutines.
 type loadCache struct {
+	retained   map[string]Page // Definitions retained during registration against the full declaration set.
 	sources    memo[*expressionValidationSources]
 	components memo[struct{}]
 	alternates memo[struct{}]
@@ -115,10 +116,10 @@ func (c *loadCache) alternativeRenderingProject(p project.Project) error {
 // copy them into a fresh Index before building lookups.
 func (c *loadCache) strictIndex(p project.Project, fallbackAPIVersion string, renderPage *string) (parsedIndex, error) {
 	if c == nil || renderPage != nil {
-		return parseStrictIndex(p, fallbackAPIVersion, renderPage, renderPage != nil)
+		return parseStrictIndex(p, fallbackAPIVersion, renderPage, renderPage != nil, nil)
 	}
 	return c.parsed.get(pageFilesKey(p)+"\x01"+fallbackAPIVersion, func() (parsedIndex, error) {
-		return parseStrictIndex(p, fallbackAPIVersion, nil, true)
+		return parseStrictIndex(p, fallbackAPIVersion, nil, true, c.retained)
 	})
 }
 
@@ -128,9 +129,10 @@ type rejectedRenderPageError struct{ error }
 
 func (e rejectedRenderPageError) Unwrap() error { return e.error }
 
-func parseStrictIndex(p project.Project, fallbackAPIVersion string, renderPage *string, useAccepted bool) (parsedIndex, error) {
+func parseStrictIndex(p project.Project, fallbackAPIVersion string, renderPage *string, useAccepted bool, retained map[string]Page) (parsedIndex, error) {
 	var parsed parsedIndex
 	var target string
+	var rejectedTarget, pageErr error
 	if renderPage != nil && *renderPage != "" {
 		target = lookupKey(pageLookupName(*renderPage))
 		if !slices.ContainsFunc(p.VisualforcePageFiles, func(path string) bool {
@@ -140,22 +142,27 @@ func parseStrictIndex(p project.Project, fallbackAPIVersion string, renderPage *
 		}
 	}
 	for _, path := range p.VisualforcePageFiles {
-		page, err := parsePageFile(path, fallbackAPIVersion, p)
-		if err != nil {
-			if useAccepted {
+		page, ok := retained[path]
+		var err error
+		if !ok {
+			page, err = parsePageFile(path, fallbackAPIVersion, p)
+			if err != nil && useAccepted {
 				if accepted, ok := previouslyAcceptedPage(p, page, err); ok {
-					parsed.pages = append(parsed.pages, accepted)
-					if parsed.retainedFiles == nil {
-						parsed.retainedFiles = make(map[string]bool)
-					}
-					parsed.retainedFiles[path] = true
-					continue
+					page, err = accepted, nil
 				}
 			}
+		}
+		if page.retained {
+			if parsed.retainedFiles == nil {
+				parsed.retainedFiles = make(map[string]bool)
+			}
+			parsed.retainedFiles[path] = true
+		}
+		if err != nil {
 			var featureErr pageAPIFeatureError
-			if renderPage != nil && (errors.As(err, &featureErr) || target != "" && isProcessingInstructionError(err)) {
-				if lookupKey(nameFromPath(path, ".page")) == target {
-					return parsedIndex{}, rejectedRenderPageError{err}
+			if renderPage != nil && (errors.As(err, &featureErr) || target != "" && pageSourceCanRetain(err) && !isMismatchedEndTag(err)) {
+				if rejectedTarget == nil && lookupKey(nameFromPath(path, ".page")) == target {
+					rejectedTarget = err
 				}
 				// Keep rejected declarations for reporting include failures and
 				// validating references in unrelated siblings.
@@ -165,9 +172,16 @@ func parseStrictIndex(p project.Project, fallbackAPIVersion string, renderPage *
 				parsed.rejectedPages[path] = page
 				continue
 			}
-			return parsedIndex{}, err
+			pageErr = err
+			break
 		}
 		parsed.pages = append(parsed.pages, page)
+	}
+	if rejectedTarget != nil && !slices.ContainsFunc(parsed.pages, func(page Page) bool { return lookupKey(page.Name) == target }) {
+		return parsedIndex{}, rejectedRenderPageError{rejectedTarget}
+	}
+	if pageErr != nil {
+		return parsedIndex{}, pageErr
 	}
 	for _, path := range p.VisualforceComponentFiles {
 		component, err := parseComponentFile(path, fallbackAPIVersion, p)

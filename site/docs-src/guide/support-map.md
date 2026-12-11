@@ -75,14 +75,17 @@ above lists the checks that ran for a specific release.
 
 The supported window is **Apex 62.0-68.0, LWC and Visualforce 59.0-67.0**.
 Apex source API below 62.0 is unsupported, even when the loader preserves the
-version. HTTP Execute Anonymous admits source API 65.0, 66.0, 67.0, and 68.0.
+version. Execute Anonymous admits Tooling GET at API 38.0–68.0, Tooling POST at 65.0–68.0, and native Apex SOAP at 38.0–68.0. Legacy SOAP has its own routing rules.
 Explicit LWC bundle versions must be whole versions from 59.0 through 68.0;
 unversioned bundles use compiler default 68.0. The supported LWC window still
 ends at 67.0. Local HTTP endpoints
 separately support 60.0, 65.0, 66.0, 67.0, and 68.0 (default 65.0).
-DataWeave and Slack are excluded and unsupported. ConnectApi types are passive
-shapes; its hosted services are not implemented. Do not change
-project metadata merely to avoid a version error. See the
+
+Glade supports local [DataWeave script execution in Apex tests](/reference/cli#glade-toolchain),
+[plain-text Account feeds through ConnectApi](/guide/workflows/lwc-preview#try-a-local-account-feed),
+and [project Apex Slack apps](/guide/local-api-server#preview-an-apex-slack-app).
+Hosted ConnectApi services require Salesforce. Do not change project metadata
+merely to avoid a version error. See the
 [quickstart version box](/guide/quickstart#api-versions-are-separate-contracts)
 and [known limitations](/guide/known-limitations).
 

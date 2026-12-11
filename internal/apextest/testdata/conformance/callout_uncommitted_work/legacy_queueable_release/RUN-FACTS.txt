@@ -1,0 +1,7 @@
+
+Follow-up capture on 2026-12-06 used one Salesforce scratch org.
+API versions: 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0.
+Routes: istest_stoptest.
+Rows appended: 9.
+Saved Apex component versions and anonymous request versions matched each captured API.
+Salesforce Apex test result retrieval used API 68.0. Scratch edition: Enterprise.

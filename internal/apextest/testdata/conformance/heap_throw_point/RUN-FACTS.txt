@@ -1,0 +1,2805 @@
+Saved Apex test heap checkpoints, 2026-12-02
+
+The release grid and an independent scratch capture agree byte for byte on all
+228 assertion messages (12 methods at 19 API versions). The original Glade
+revision 481bd978734143cf23a5b74ae4d25d65e2d151eb differed on all 228.
+The adjacent historical org.tsv stays authoritative for its own run. At APIs
+62 and 67 its 168 overlapping readings exceed both captures by 816 bytes.
+The historical run did not record the source of this additional allocation.
+
+Replay the five classes in project/force-app/main/default/classes. Deploy
+with both the project and each ApexClass metadata API set to the API under
+test. Repeat for each integer API from 50.0 through 68.0. For sync-class use
+sf apex run test --class-names <class> --synchronous --api-version <api>.
+For validate use sf project deploy start --dry-run --test-level
+RunSpecifiedTests with the named test classes. sync-method selects one test,
+sync-coverage enables coverage, and async-method runs a selected saved test
+asynchronously. Read its ApexTestResult after completion. Class, method,
+coverage and deployment-validation routes produced the same checkpoints.
+Repeat and trace controls also agreed at APIs 62 and 67. One scratch org
+was used and its deletion was verified from the creating Dev Hub.
+
+saved_tests/org.tsv contains full messages, intentional failures and explicit
+passing controls. HeapRouteDecisionTest and HeapSeedControlTest include
+accept/reject pairs. HeapPositionSmallTest varies only source positions.
+HeapRouteControlTest varies Test initialization, entry route, job fields and
+whether the callback forwards its arguments. HeapEntrySmallTest records 175
+bytes with one executable line at API 62 (180 at API 67). HeapLimitProbe
+has method declarations on lines 16 and 66. The two large test classes each
+have 30 distinct test-body lines, occupying 85 bytes as a comma-separated
+list. The helper contributes another 5 bytes. An API 62 blob checkpoint starts
+at 276 bytes synchronously, 395 in a future and 433 in a queueable.
+
+The release grid maps native payload digests in
+advisor/oracle/fold11-heap/u1-heap-baseline/comparison.tsv to outcomes.jsonl
+in the same directory. Compare each entire failure message with sync-class.
+The original heap growth test also compares the delta to the historical
+strict-limit exception. saved_tests/org.tsv includes those six exception
+outcomes at every API. Local replay uses the same five class sources and API
+versions through the saved Apex test runner with its disk cache disabled.
+
+Synthetic control sources for replay follow. Each BEGIN line names a separate
+Apex class. Preserve line breaks from the first source line through END.
+
+
+BEGIN HeapEntryLinesTest.cls
+@IsTest private class HeapEntryLinesTest {
+@IsTest static void first() {Integer n=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+n);}
+public static Integer unused() {
+Integer v=1;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+return v;
+}
+}
+END
+
+BEGIN HeapEntryMethodsTest.cls
+@IsTest private class HeapEntryMethodsTest {
+@IsTest static void first() {Integer n=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+n);}
+static void y() {} static void z() {}
+}
+END
+
+BEGIN HeapEntrySmallTest.cls
+@IsTest private class HeapEntrySmallTest {
+@IsTest static void first() {Integer n=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+n);}
+
+}
+END
+
+BEGIN HeapEntryStepsTest.cls
+@IsTest private class HeapEntryStepsTest {
+@IsTest static void first() {Integer n=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+n);}
+public static Integer unused() { Integer v=1; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; return v; }
+}
+END
+
+BEGIN HeapPositionAfter16.cls
+public class HeapPositionAfter16 {
+public static void touch() {}
+public static void more(){Integer n=0;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+}
+}
+END
+
+BEGIN HeapPositionBefore16.cls
+public class HeapPositionBefore16 {
+public static void more(){Integer n=0;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+}
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionGap0.cls
+public class HeapPositionGap0 {
+public static void touch() {}public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap1.cls
+public class HeapPositionGap1 {
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap101.cls
+public class HeapPositionGap101 {
+public static void touch() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap8.cls
+public class HeapPositionGap8 {
+public static void touch() {}
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionOneLine9.cls
+public class HeapPositionOneLine9 {
+public static void touch() {} public static void k0() {} public static void k1() {} public static void k2() {} public static void k3() {} public static void k4() {} public static void k5() {} public static void k6() {} public static void k7() {}
+}
+END
+
+BEGIN HeapPositionSingle0.cls
+public class HeapPositionSingle0 {
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle101.cls
+public class HeapPositionSingle101 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle7.cls
+public class HeapPositionSingle7 {
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle8.cls
+public class HeapPositionSingle8 {
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSmallTest.cls
+@IsTest private class HeapPositionSmallTest {
+@IsTest static void checkSingle0() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle0.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle7() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle7.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle8() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle8.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle101() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle101.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap0() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap0.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap1() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap1.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap8() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap8.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap101() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap101.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart101() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart101.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkBefore16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionBefore16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkAfter16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionAfter16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+}
+END
+
+BEGIN HeapPositionSpread9.cls
+public class HeapPositionSpread9 {
+public static void touch() {}
+
+
+public static void k0() {}
+
+
+public static void k1() {}
+
+
+public static void k2() {}
+
+
+public static void k3() {}
+
+
+public static void k4() {}
+
+
+public static void k5() {}
+
+
+public static void k6() {}
+
+
+public static void k7() {}
+}
+END
+
+BEGIN HeapPositionStart101.cls
+public class HeapPositionStart101 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapRouteBare.cls
+public class HeapRouteBare implements Queueable {
+    public void execute(QueueableContext context) {HeapRouteMeter.bare();}
+}
+END
+
+BEGIN HeapRouteControlTest.cls
+@IsTest private class HeapRouteControlTest {
+@IsTest static void direct() {HeapRouteMeter.bare(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void directArgs() {HeapRouteMeter.withArgs('blob',42); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void afterStart() {Test.startTest(); HeapRouteMeter.bare(); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void afterStop() {Test.startTest(); Test.stopTest(); HeapRouteMeter.bare(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void isTesting() {Test.isRunningTest(); HeapRouteMeter.bare(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueBare() {Test.startTest(); System.enqueueJob(new HeapRouteBare()); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureBare() {Test.startTest(); HeapRouteFuture.bare(); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueNullHeld() {Test.startTest(); System.enqueueJob(new HeapRoutePayload(null,null,false)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureNullHeld() {Test.startTest(); HeapRouteFuture.given(null,null,false); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueNullSent() {Test.startTest(); System.enqueueJob(new HeapRoutePayload(null,null,true)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureNullSent() {Test.startTest(); HeapRouteFuture.given(null,null,true); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueSmallHeld() {Test.startTest(); System.enqueueJob(new HeapRoutePayload('blob',42,false)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureSmallHeld() {Test.startTest(); HeapRouteFuture.given('blob',42,false); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueSmallSent() {Test.startTest(); System.enqueueJob(new HeapRoutePayload('blob',42,true)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureSmallSent() {Test.startTest(); HeapRouteFuture.given('blob',42,true); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueLongHeld() {Test.startTest(); System.enqueueJob(new HeapRoutePayload('x'.repeat(99),42,false)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureLongHeld() {Test.startTest(); HeapRouteFuture.given('x'.repeat(99),42,false); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void queueLongSent() {Test.startTest(); System.enqueueJob(new HeapRoutePayload('x'.repeat(99),42,true)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+@IsTest static void futureLongSent() {Test.startTest(); HeapRouteFuture.given('x'.repeat(99),42,true); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapRouteMeter.last);}
+}
+END
+
+BEGIN HeapRouteDecisionTest.cls
+@IsTest private class HeapRouteDecisionTest {
+  @IsTest static void acceptSample() {System.assert(Limits.getHeapSize() > 0);}
+  @IsTest static void rejectSample() {System.assert(false,'HEAPCONTROL|rejected');}
+}
+END
+
+BEGIN HeapRouteFuture.cls
+public class HeapRouteFuture {
+    @future public static void bare() {HeapRouteMeter.bare();}
+    @future public static void given(String s,Integer i,Boolean forward) {
+        if(forward) HeapRouteMeter.withArgs(s,i);
+        else HeapRouteMeter.bare();
+    }
+}
+END
+
+BEGIN HeapRouteMeter.cls
+public class HeapRouteMeter {
+    public static Integer last;
+    public static void bare() {last=Limits.getHeapSize();}
+    public static void withArgs(String s,Integer i) {last=Limits.getHeapSize();}
+}
+END
+
+BEGIN HeapRoutePayload.cls
+public class HeapRoutePayload implements Queueable {
+    public String data; public Integer amount; public Boolean forwarded;
+    public HeapRoutePayload(String v,Integer n,Boolean f) {data=v;amount=n;forwarded=f;}
+    public void execute(QueueableContext context) {
+        if(forwarded) HeapRouteMeter.withArgs(data,amount);
+        else HeapRouteMeter.bare();
+    }
+}
+END
+
+BEGIN HeapSeedControlTest.cls
+@IsTest private class HeapSeedControlTest {
+    static Integer read() { return Limits.getHeapSize(); }
+    @IsTest static void acceptSample() { System.assert(Limits.getHeapSize() >= 0); }
+    @IsTest static void rejectSample() { System.assert(false,'HEAPCONTROL|rejected'); }
+    @IsTest static void directSample() { Integer n=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+n); }
+    @IsTest static void sameClass() { Integer n=read(); System.assert(false,'HEAPCONTROL|'+n); }
+    @IsTest static void plainClass() { Integer n=HeapSeedPlain.read(); System.assert(false,'HEAPCONTROL|'+n); }
+    @IsTest static void shapedClass() { Integer n=HeapSeedShape.read(); System.assert(false,'HEAPCONTROL|'+n); }
+    @IsTest static void sameScope() {
+        Integer before=0; Integer after=0; Limits.getHeapSize(); before=Limits.getHeapSize();
+        after=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(after-before));
+    }
+    @IsTest static void loadOther() {
+        Integer before=0; Integer after=0; Limits.getHeapSize(); before=Limits.getHeapSize();
+        HeapSeedPlain.touch(); after=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(after-before));
+    }
+    @IsTest static void sampleSync() { HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|'+HeapSeedMeter.last); }
+    @IsTest static void sampleFuture() { Test.startTest(); HeapSeedJob.later('blob',50000000); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapSeedMeter.last); }
+    @IsTest static void sampleQueue() { Test.startTest(); System.enqueueJob(new HeapSeedJob('blob',50000000)); Test.stopTest(); System.assert(false,'HEAPCONTROL|'+HeapSeedMeter.last); }
+}
+END
+
+BEGIN HeapSeedJob.cls
+public class HeapSeedJob implements Queueable {
+    private String kind;
+    private Integer target;
+    public HeapSeedJob(String kind, Integer target) { this.kind = kind; this.target = target; }
+    public void execute(QueueableContext context) { HeapSeedMeter.sample(kind, target); }
+    @future public static void later(String kind, Integer target) { HeapSeedMeter.sample(kind, target); }
+}
+END
+
+BEGIN HeapSeedMeter.cls
+public class HeapSeedMeter {
+    public static Integer last;
+    public static void touch() {}
+    public static Integer read() { return Limits.getHeapSize(); }
+    public static void sample(String kind, Integer target) { last = Limits.getHeapSize(); }
+}
+END
+
+BEGIN HeapSeedPlain.cls
+public class HeapSeedPlain {
+    public static void touch() {}
+    public static Integer read() { return Limits.getHeapSize(); }
+}
+END
+
+BEGIN HeapSeedShape.cls
+public class HeapSeedShape {
+    public static Integer a; public static Integer b; public static Integer c; public static Integer d;
+    public static Integer e; public static Integer f; public static Integer g; public static Integer h;
+    public static String unused() { return 'abcdefghijklmnopqrstuvwxyz0123456789'; }
+    public static Integer read() { return Limits.getHeapSize(); }
+}
+END
+
+Single-version exploratory sources
+
+BEGIN HeapEntryEqualArgsTest.cls
+@IsTest private class HeapEntryEqualArgsTest {
+@IsTest static void blobSync() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void mapSync() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void listSync() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void blobQueueable() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void mapQueueable() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void listQueueable() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void blobFuture() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void mapFuture() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void listFuture() {HeapSeedMeter.sample('blob',50000000);}
+}
+END
+
+BEGIN HeapEntryEqualBareTest.cls
+@IsTest private class HeapEntryEqualBareTest {
+@IsTest static void blobSync() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void mapSync() {}
+@IsTest static void listSync() {}
+@IsTest static void blobQueueable() {}
+@IsTest static void mapQueueable() {}
+@IsTest static void listQueueable() {}
+@IsTest static void blobFuture() {}
+@IsTest static void mapFuture() {}
+@IsTest static void listFuture() {}
+}
+END
+
+BEGIN HeapEntryEqualFullTest.cls
+@IsTest private class HeapEntryEqualFullTest {
+@IsTest static void blobSync() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void mapSync() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void listSync() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void blobQueueable() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void mapQueueable() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void listQueueable() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void blobFuture() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void mapFuture() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void listFuture() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+}
+END
+
+BEGIN HeapEntryEqualOpsTest.cls
+@IsTest private class HeapEntryEqualOpsTest {
+@IsTest static void blobSync() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void mapSync() {Integer n=1; n++;}
+@IsTest static void listSync() {Integer n=1; n++;}
+@IsTest static void blobQueueable() {Integer n=1; n++;}
+@IsTest static void mapQueueable() {Integer n=1; n++;}
+@IsTest static void listQueueable() {Integer n=1; n++;}
+@IsTest static void blobFuture() {Integer n=1; n++;}
+@IsTest static void mapFuture() {Integer n=1; n++;}
+@IsTest static void listFuture() {Integer n=1; n++;}
+}
+END
+
+BEGIN HeapEntryEqualRefsTest.cls
+@IsTest private class HeapEntryEqualRefsTest {
+@IsTest static void blobSync() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void mapSync() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void listSync() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void blobQueueable() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void mapQueueable() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void listQueueable() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void blobFuture() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void mapFuture() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void listFuture() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+}
+END
+
+BEGIN HeapEntryOtherArgsTest.cls
+@IsTest private class HeapEntryOtherArgsTest {
+@IsTest static void apple() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void bread() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void cream() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void drink() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void eggs() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void fruit() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void grape() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void herbs() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void ice() {HeapSeedMeter.sample('blob',50000000);}
+}
+END
+
+BEGIN HeapEntryOtherBareTest.cls
+@IsTest private class HeapEntryOtherBareTest {
+@IsTest static void apple() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void bread() {}
+@IsTest static void cream() {}
+@IsTest static void drink() {}
+@IsTest static void eggs() {}
+@IsTest static void fruit() {}
+@IsTest static void grape() {}
+@IsTest static void herbs() {}
+@IsTest static void ice() {}
+}
+END
+
+BEGIN HeapEntryOtherFullTest.cls
+@IsTest private class HeapEntryOtherFullTest {
+@IsTest static void apple() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void bread() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void cream() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void drink() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void eggs() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void fruit() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void grape() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void herbs() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void ice() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+}
+END
+
+BEGIN HeapEntryOtherOpsTest.cls
+@IsTest private class HeapEntryOtherOpsTest {
+@IsTest static void apple() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void bread() {Integer n=1; n++;}
+@IsTest static void cream() {Integer n=1; n++;}
+@IsTest static void drink() {Integer n=1; n++;}
+@IsTest static void eggs() {Integer n=1; n++;}
+@IsTest static void fruit() {Integer n=1; n++;}
+@IsTest static void grape() {Integer n=1; n++;}
+@IsTest static void herbs() {Integer n=1; n++;}
+@IsTest static void ice() {Integer n=1; n++;}
+}
+END
+
+BEGIN HeapEntryOtherRefsTest.cls
+@IsTest private class HeapEntryOtherRefsTest {
+@IsTest static void apple() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void bread() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void cream() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void drink() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void eggs() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void fruit() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void grape() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void herbs() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void ice() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+}
+END
+
+BEGIN HeapEntrySeqArgsTest.cls
+@IsTest private class HeapEntrySeqArgsTest {
+@IsTest static void a0() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void a1() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a2() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a3() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a4() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a5() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a6() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a7() {HeapSeedMeter.sample('blob',50000000);}
+@IsTest static void a8() {HeapSeedMeter.sample('blob',50000000);}
+}
+END
+
+BEGIN HeapEntrySeqBareTest.cls
+@IsTest private class HeapEntrySeqBareTest {
+@IsTest static void a0() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void a1() {}
+@IsTest static void a2() {}
+@IsTest static void a3() {}
+@IsTest static void a4() {}
+@IsTest static void a5() {}
+@IsTest static void a6() {}
+@IsTest static void a7() {}
+@IsTest static void a8() {}
+}
+END
+
+BEGIN HeapEntrySeqFullTest.cls
+@IsTest private class HeapEntrySeqFullTest {
+@IsTest static void a0() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void a1() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a2() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a3() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a4() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a5() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a6() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a7() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+@IsTest static void a8() {HeapSeedMeter.sample('blob',50000000); System.assert(false,'HEAPCONTROL|x');}
+}
+END
+
+BEGIN HeapEntrySeqOpsTest.cls
+@IsTest private class HeapEntrySeqOpsTest {
+@IsTest static void a0() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void a1() {Integer n=1; n++;}
+@IsTest static void a2() {Integer n=1; n++;}
+@IsTest static void a3() {Integer n=1; n++;}
+@IsTest static void a4() {Integer n=1; n++;}
+@IsTest static void a5() {Integer n=1; n++;}
+@IsTest static void a6() {Integer n=1; n++;}
+@IsTest static void a7() {Integer n=1; n++;}
+@IsTest static void a8() {Integer n=1; n++;}
+}
+END
+
+BEGIN HeapEntrySeqRefsTest.cls
+@IsTest private class HeapEntrySeqRefsTest {
+@IsTest static void a0() {Integer z=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+z);}
+@IsTest static void a1() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a2() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a3() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a4() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a5() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a6() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a7() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+@IsTest static void a8() {HeapSeedPlain.touch(); HeapSeedMeter.touch();}
+}
+END
+
+BEGIN HeapLayoutBranch.cls
+public class HeapLayoutBranch {
+public static void touch() {}
+public static Integer unused(Integer n) { if(n>0) return 1; return 0; }
+}
+END
+
+BEGIN HeapLayoutEmpty.cls
+public class HeapLayoutEmpty {
+public static void touch() {}
+
+}
+END
+
+BEGIN HeapLayoutEmptyMethod.cls
+public class HeapLayoutEmptyMethod {
+public static void touch() {}
+public static void unused() {}
+}
+END
+
+BEGIN HeapLayoutInstance.cls
+public class HeapLayoutInstance {
+public static void touch() {}
+public Integer v0;
+public Integer v1;
+public Integer v2;
+public Integer v3;
+public Integer v4;
+public Integer v5;
+public Integer v6;
+public Integer v7;
+public Integer v8;
+public Integer v9;
+public Integer v10;
+public Integer v11;
+public Integer v12;
+}
+END
+
+BEGIN HeapLayoutLongValue.cls
+public class HeapLayoutLongValue {
+public static void touch() {}
+public static String unused() { return 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'; }
+}
+END
+
+BEGIN HeapLayoutLoop.cls
+public class HeapLayoutLoop {
+public static void touch() {}
+public static Integer unused(Integer n) { while(n>0){n--;} return n; }
+}
+END
+
+BEGIN HeapLayoutManyLines.cls
+public class HeapLayoutManyLines {
+public static void touch() {}
+public static Integer unused() {
+Integer v=1;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+v++;
+return v;
+}
+}
+END
+
+BEGIN HeapLayoutManySteps.cls
+public class HeapLayoutManySteps {
+public static void touch() {}
+public static Integer unused() { Integer v=1; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; v++; return v; }
+}
+END
+
+BEGIN HeapLayoutMultiLine.cls
+public class HeapLayoutMultiLine {
+public static void touch() {}
+public static Integer unused() {
+Integer v=1;
+v++;
+return v;
+}
+}
+END
+
+BEGIN HeapLayoutOneReturn.cls
+public class HeapLayoutOneReturn {
+public static void touch() {}
+public static Integer unused() {return 8;}
+}
+END
+
+BEGIN HeapLayoutParams.cls
+public class HeapLayoutParams {
+public static void touch() {}
+public static void unused(String word,Integer count,Boolean again) {}
+}
+END
+
+BEGIN HeapLayoutReadTest.cls
+@IsTest private class HeapLayoutReadTest {
+@IsTest static void checkEmpty() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutEmpty.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkEmptyMethod() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutEmptyMethod.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkTwoEmpty() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutTwoEmpty.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkParams() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutParams.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneReturn() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutOneReturn.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkThreeSteps() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutThreeSteps.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkMultiLine() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutMultiLine.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkManySteps() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutManySteps.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkManyLines() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutManyLines.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkBranch() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutBranch.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkLoop() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutLoop.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStatics() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutStatics.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkInstance() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutInstance.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkLongValue() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutLongValue.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkShortValue() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutShortValue.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpacing() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapLayoutSpacing.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkNoop() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize();  a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkProbe() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); Integer retained=HeapLimitProbe.startHeap; a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkMeter() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); Integer retained=HeapSeedMeter.last; a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+}
+END
+
+BEGIN HeapLayoutShortValue.cls
+public class HeapLayoutShortValue {
+public static void touch() {}
+public static String unused() { return 'a'; }
+}
+END
+
+BEGIN HeapLayoutSpacing.cls
+public class HeapLayoutSpacing {
+public static void touch() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+}
+END
+
+BEGIN HeapLayoutStatics.cls
+public class HeapLayoutStatics {
+public static void touch() {}
+public static Integer v0;
+public static Integer v1;
+public static Integer v2;
+public static Integer v3;
+public static Integer v4;
+public static Integer v5;
+public static Integer v6;
+public static Integer v7;
+public static Integer v8;
+public static Integer v9;
+public static Integer v10;
+public static Integer v11;
+public static Integer v12;
+}
+END
+
+BEGIN HeapLayoutThreeSteps.cls
+public class HeapLayoutThreeSteps {
+public static void touch() {}
+public static Integer unused() { Integer v=1; v++; return v; }
+}
+END
+
+BEGIN HeapLayoutTwoEmpty.cls
+public class HeapLayoutTwoEmpty {
+public static void touch() {}
+public static void unused() {} public static void other() {}
+}
+END
+
+BEGIN HeapMemberActual.cls
+public class HeapMemberActual {
+public static void blobSync() {}
+public static void mapSync() {}
+public static void listSync() {}
+public static void blobQueueable() {}
+public static void mapQueueable() {}
+public static void listQueueable() {}
+public static void blobFuture() {}
+public static void mapFuture() {}
+public static void listFuture() {}
+}
+END
+
+BEGIN HeapMemberActualRev.cls
+public class HeapMemberActualRev {
+public static void listFuture() {}
+public static void mapFuture() {}
+public static void blobFuture() {}
+public static void listQueueable() {}
+public static void mapQueueable() {}
+public static void blobQueueable() {}
+public static void listSync() {}
+public static void mapSync() {}
+public static void blobSync() {}
+}
+END
+
+BEGIN HeapMemberAnnFuture.cls
+public class HeapMemberAnnFuture {
+public static void first() {} @future public static void next() {}
+}
+END
+
+BEGIN HeapMemberAnnPlain.cls
+public class HeapMemberAnnPlain {
+public static void first() {}  public static void next() {}
+}
+END
+
+BEGIN HeapMemberCall2.cls
+public class HeapMemberCall2 {
+public static void first() {} public static void next() {HeapSeedMeter.touch(); HeapSeedPlain.touch();}
+}
+END
+
+BEGIN HeapMemberCalls.cls
+public class HeapMemberCalls {
+public static void first() {} public static void next() {HeapSeedMeter.touch();}
+}
+END
+
+BEGIN HeapMemberCaps.cls
+public class HeapMemberCaps {
+public static void BLOBSYNC() {}
+public static void MAPSYNC() {}
+public static void LISTSYNC() {}
+public static void BLOBQUEUEABLE() {}
+public static void MAPQUEUEABLE() {}
+public static void LISTQUEUEABLE() {}
+public static void BLOBFUTURE() {}
+public static void MAPFUTURE() {}
+public static void LISTFUTURE() {}
+}
+END
+
+BEGIN HeapMemberConstant.cls
+public class HeapMemberConstant {
+public static void first() {} public static void next() {String foo='alphabet';}
+}
+END
+
+BEGIN HeapMemberDistinct.cls
+public class HeapMemberDistinct {
+public static void apple() {}
+public static void bread() {}
+public static void cream() {}
+public static void drink() {}
+public static void eggs() {}
+public static void fruit() {}
+public static void grape() {}
+public static void herbs() {}
+public static void ice() {}
+}
+END
+
+BEGIN HeapMemberEmptyBody.cls
+public class HeapMemberEmptyBody {
+public static void first() {} public static void next() {}
+}
+END
+
+BEGIN HeapMemberFieldOne.cls
+public class HeapMemberFieldOne {
+public Integer val; public static void first() {} public static void next() {}
+}
+END
+
+BEGIN HeapMemberFiveIdx.cls
+public class HeapMemberFiveIdx {
+public static void alpha() {}
+public static void bravo() {}
+public static void charlie() {}
+public static void delta() {}
+public static void echo() {}
+}
+END
+
+BEGIN HeapMemberFuture.cls
+public class HeapMemberFuture {
+public static void first() {} public static void next() {Test.startTest(); Test.stopTest();}
+}
+END
+
+BEGIN HeapMemberJob.cls
+public class HeapMemberJob {
+public static void execute() {}
+public static void later() {}
+}
+END
+
+BEGIN HeapMemberLong.cls
+public class HeapMemberLong {
+public static void veryLongMethodNameNumber0() {}
+public static void veryLongMethodNameNumber1() {}
+public static void veryLongMethodNameNumber2() {}
+public static void veryLongMethodNameNumber3() {}
+public static void veryLongMethodNameNumber4() {}
+public static void veryLongMethodNameNumber5() {}
+public static void veryLongMethodNameNumber6() {}
+public static void veryLongMethodNameNumber7() {}
+public static void veryLongMethodNameNumber8() {}
+}
+END
+
+BEGIN HeapMemberManyFields.cls
+public class HeapMemberManyFields {
+public static Integer val0; public static Integer val1; public static Integer val2; public static Integer val3; public static Integer val4; public static Integer val5; public static Integer val6; public static Integer val7; public static Integer val8; public static Integer val9; public static Integer val10; public static Integer val11; public static Integer val12; public static void first() {} public static void next() {}
+}
+END
+
+BEGIN HeapMemberMeter.cls
+public class HeapMemberMeter {
+public static void touch() {}
+public static void read() {}
+public static void sample() {}
+}
+END
+
+BEGIN HeapMemberNoField.cls
+public class HeapMemberNoField {
+ public static void first() {} public static void next() {}
+}
+END
+
+BEGIN HeapMemberOneP.cls
+public class HeapMemberOneP {
+public static void first() {} public static void next(String k) {}
+}
+END
+
+BEGIN HeapMemberParams.cls
+public class HeapMemberParams {
+public static void first() {} public static void next(String k,Integer n) {}
+}
+END
+
+BEGIN HeapMemberReadTest.cls
+@IsTest private class HeapMemberReadTest {
+@IsTest static void checkSeq1() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq1.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq2() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq2.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq3() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq3.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq4() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq4.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq5() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq5.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq6() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq6.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq7() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq7.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq8() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq8.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq9() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq9.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq10() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq10.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq11() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq11.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq12() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq12.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq13() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq13.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq14() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq14.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq15() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq15.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSeq16() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSeq16.a0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort1() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort1.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort2() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort2.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort3() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort3.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort4() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort4.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort8() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort8.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort9() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort9.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort12() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort12.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShort16() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShort16.a(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkActual() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberActual.blobSync(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkActualRev() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberActualRev.listFuture(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkShift() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberShift.zblobSync(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkLong() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberLong.veryLongMethodNameNumber0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkDistinct() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberDistinct.apple(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkTwoNames() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberTwoNames.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkFiveIdx() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberFiveIdx.alpha(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkCaps() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberCaps.BLOBSYNC(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkSameLengths() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberSameLengths.xxxxxxxx0(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkThreeKnown() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberThreeKnown.grow(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkMeter() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberMeter.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkJob() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberJob.execute(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkParams() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberParams.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkOneP() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberOneP.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkZeroP() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberZeroP.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkCalls() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberCalls.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkCall2() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberCall2.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkConstant() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberConstant.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkTwo() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberTwo.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkFuture() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberFuture.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkEmptyBody() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberEmptyBody.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkAnnFuture() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberAnnFuture.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkAnnPlain() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberAnnPlain.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkStaticOne() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberStaticOne.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkFieldOne() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberFieldOne.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkManyFields() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberManyFields.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+@IsTest static void checkNoField() { Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapMemberNoField.first(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b)); }
+}
+END
+
+BEGIN HeapMemberSameLengths.cls
+public class HeapMemberSameLengths {
+public static void xxxxxxxx0() {}
+public static void xxxxxxx1() {}
+public static void xxxxxxxx2() {}
+public static void xxxxxxxxxxxxx3() {}
+public static void xxxxxxxxxxxx4() {}
+public static void xxxxxxxxxxxxx5() {}
+public static void xxxxxxxxxx6() {}
+public static void xxxxxxxxx7() {}
+public static void xxxxxxxxxx8() {}
+}
+END
+
+BEGIN HeapMemberSeq1.cls
+public class HeapMemberSeq1 {
+public static void a0() {}
+}
+END
+
+BEGIN HeapMemberSeq10.cls
+public class HeapMemberSeq10 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+}
+END
+
+BEGIN HeapMemberSeq11.cls
+public class HeapMemberSeq11 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+public static void a10() {}
+}
+END
+
+BEGIN HeapMemberSeq12.cls
+public class HeapMemberSeq12 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+public static void a10() {}
+public static void a11() {}
+}
+END
+
+BEGIN HeapMemberSeq13.cls
+public class HeapMemberSeq13 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+public static void a10() {}
+public static void a11() {}
+public static void a12() {}
+}
+END
+
+BEGIN HeapMemberSeq14.cls
+public class HeapMemberSeq14 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+public static void a10() {}
+public static void a11() {}
+public static void a12() {}
+public static void a13() {}
+}
+END
+
+BEGIN HeapMemberSeq15.cls
+public class HeapMemberSeq15 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+public static void a10() {}
+public static void a11() {}
+public static void a12() {}
+public static void a13() {}
+public static void a14() {}
+}
+END
+
+BEGIN HeapMemberSeq16.cls
+public class HeapMemberSeq16 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+public static void a9() {}
+public static void a10() {}
+public static void a11() {}
+public static void a12() {}
+public static void a13() {}
+public static void a14() {}
+public static void a15() {}
+}
+END
+
+BEGIN HeapMemberSeq2.cls
+public class HeapMemberSeq2 {
+public static void a0() {}
+public static void a1() {}
+}
+END
+
+BEGIN HeapMemberSeq3.cls
+public class HeapMemberSeq3 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+}
+END
+
+BEGIN HeapMemberSeq4.cls
+public class HeapMemberSeq4 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+}
+END
+
+BEGIN HeapMemberSeq5.cls
+public class HeapMemberSeq5 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+}
+END
+
+BEGIN HeapMemberSeq6.cls
+public class HeapMemberSeq6 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+}
+END
+
+BEGIN HeapMemberSeq7.cls
+public class HeapMemberSeq7 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+}
+END
+
+BEGIN HeapMemberSeq8.cls
+public class HeapMemberSeq8 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+}
+END
+
+BEGIN HeapMemberSeq9.cls
+public class HeapMemberSeq9 {
+public static void a0() {}
+public static void a1() {}
+public static void a2() {}
+public static void a3() {}
+public static void a4() {}
+public static void a5() {}
+public static void a6() {}
+public static void a7() {}
+public static void a8() {}
+}
+END
+
+BEGIN HeapMemberShift.cls
+public class HeapMemberShift {
+public static void zblobSync() {}
+public static void zmapSync() {}
+public static void zlistSync() {}
+public static void zblobQueueable() {}
+public static void zmapQueueable() {}
+public static void zlistQueueable() {}
+public static void zblobFuture() {}
+public static void zmapFuture() {}
+public static void zlistFuture() {}
+}
+END
+
+BEGIN HeapMemberShort1.cls
+public class HeapMemberShort1 {
+public static void a() {}
+}
+END
+
+BEGIN HeapMemberShort12.cls
+public class HeapMemberShort12 {
+public static void a() {}
+public static void b() {}
+public static void c() {}
+public static void d() {}
+public static void e() {}
+public static void f() {}
+public static void g() {}
+public static void h() {}
+public static void i() {}
+public static void j() {}
+public static void k() {}
+public static void l() {}
+}
+END
+
+BEGIN HeapMemberShort16.cls
+public class HeapMemberShort16 {
+public static void a() {}
+public static void b() {}
+public static void c() {}
+public static void d() {}
+public static void e() {}
+public static void f() {}
+public static void g() {}
+public static void h() {}
+public static void i() {}
+public static void j() {}
+public static void k() {}
+public static void l() {}
+public static void m() {}
+public static void n() {}
+public static void o() {}
+public static void p() {}
+}
+END
+
+BEGIN HeapMemberShort2.cls
+public class HeapMemberShort2 {
+public static void a() {}
+public static void b() {}
+}
+END
+
+BEGIN HeapMemberShort3.cls
+public class HeapMemberShort3 {
+public static void a() {}
+public static void b() {}
+public static void c() {}
+}
+END
+
+BEGIN HeapMemberShort4.cls
+public class HeapMemberShort4 {
+public static void a() {}
+public static void b() {}
+public static void c() {}
+public static void d() {}
+}
+END
+
+BEGIN HeapMemberShort8.cls
+public class HeapMemberShort8 {
+public static void a() {}
+public static void b() {}
+public static void c() {}
+public static void d() {}
+public static void e() {}
+public static void f() {}
+public static void g() {}
+public static void h() {}
+}
+END
+
+BEGIN HeapMemberShort9.cls
+public class HeapMemberShort9 {
+public static void a() {}
+public static void b() {}
+public static void c() {}
+public static void d() {}
+public static void e() {}
+public static void f() {}
+public static void g() {}
+public static void h() {}
+public static void i() {}
+}
+END
+
+BEGIN HeapMemberStaticOne.cls
+public class HeapMemberStaticOne {
+public static Integer val; public static void first() {} public static void next() {}
+}
+END
+
+BEGIN HeapMemberThreeKnown.cls
+public class HeapMemberThreeKnown {
+public static void grow() {}
+public static void marker() {}
+}
+END
+
+BEGIN HeapMemberTwo.cls
+public class HeapMemberTwo {
+public static void first() {} public static void next() {Integer j=0; j++;}
+}
+END
+
+BEGIN HeapMemberTwoNames.cls
+public class HeapMemberTwoNames {
+public static void first() {}
+public static void other() {}
+}
+END
+
+BEGIN HeapMemberZeroP.cls
+public class HeapMemberZeroP {
+public static void first() {} public static void next() {}
+}
+END
+
+BEGIN HeapPositionAfter1.cls
+public class HeapPositionAfter1 {
+public static void touch() {}
+public static void more(){Integer n=0;
+n++;
+}
+}
+END
+
+BEGIN HeapPositionAfter5.cls
+public class HeapPositionAfter5 {
+public static void touch() {}
+public static void more(){Integer n=0;
+n++;
+n++;
+n++;
+n++;
+n++;
+}
+}
+END
+
+BEGIN HeapPositionAfter64.cls
+public class HeapPositionAfter64 {
+public static void touch() {}
+public static void more(){Integer n=0;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+}
+}
+END
+
+BEGIN HeapPositionBefore1.cls
+public class HeapPositionBefore1 {
+public static void more(){Integer n=0;
+n++;
+}
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionBefore5.cls
+public class HeapPositionBefore5 {
+public static void more(){Integer n=0;
+n++;
+n++;
+n++;
+n++;
+n++;
+}
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionBefore64.cls
+public class HeapPositionBefore64 {
+public static void more(){Integer n=0;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+n++;
+}
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionGap12.cls
+public class HeapPositionGap12 {
+public static void touch() {}
+
+
+
+
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap16.cls
+public class HeapPositionGap16 {
+public static void touch() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap2.cls
+public class HeapPositionGap2 {
+public static void touch() {}
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap31.cls
+public class HeapPositionGap31 {
+public static void touch() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap5.cls
+public class HeapPositionGap5 {
+public static void touch() {}
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap64.cls
+public class HeapPositionGap64 {
+public static void touch() {}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap7.cls
+public class HeapPositionGap7 {
+public static void touch() {}
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionGap9.cls
+public class HeapPositionGap9 {
+public static void touch() {}
+
+
+
+
+
+
+
+
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionOneLine13.cls
+public class HeapPositionOneLine13 {
+public static void touch() {} public static void k0() {} public static void k1() {} public static void k2() {} public static void k3() {} public static void k4() {} public static void k5() {} public static void k6() {} public static void k7() {} public static void k8() {} public static void k9() {} public static void k10() {} public static void k11() {}
+}
+END
+
+BEGIN HeapPositionOneLine18.cls
+public class HeapPositionOneLine18 {
+public static void touch() {} public static void k0() {} public static void k1() {} public static void k2() {} public static void k3() {} public static void k4() {} public static void k5() {} public static void k6() {} public static void k7() {} public static void k8() {} public static void k9() {} public static void k10() {} public static void k11() {} public static void k12() {} public static void k13() {} public static void k14() {} public static void k15() {} public static void k16() {}
+}
+END
+
+BEGIN HeapPositionOneLine2.cls
+public class HeapPositionOneLine2 {
+public static void touch() {} public static void k0() {}
+}
+END
+
+BEGIN HeapPositionOneLine3.cls
+public class HeapPositionOneLine3 {
+public static void touch() {} public static void k0() {} public static void k1() {}
+}
+END
+
+BEGIN HeapPositionOneLine6.cls
+public class HeapPositionOneLine6 {
+public static void touch() {} public static void k0() {} public static void k1() {} public static void k2() {} public static void k3() {} public static void k4() {}
+}
+END
+
+BEGIN HeapPositionReadTest.cls
+@IsTest private class HeapPositionReadTest {
+@IsTest static void checkGap0() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap0.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart0() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart0.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle0() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle0.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap1() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap1.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart1() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart1.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle1() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle1.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap2() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap2.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart2() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart2.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle2() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle2.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap5() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap5.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart5() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart5.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle5() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle5.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap7() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap7.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart7() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart7.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle7() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle7.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap8() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap8.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart8() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart8.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle8() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle8.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap12() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap12.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart12() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart12.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle12() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle12.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap31() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap31.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart31() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart31.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle31() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle31.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap64() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap64.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart64() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart64.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle64() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle64.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkGap101() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionGap101.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkStart101() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionStart101.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSingle101() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSingle101.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine2() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine2.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread2() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread2.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine3() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine3.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread3() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread3.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine6() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine6.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread6() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread6.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread9() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread9.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine13() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine13.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread13() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread13.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkOneLine18() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionOneLine18.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkSpread18() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionSpread18.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkBefore1() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionBefore1.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkAfter1() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionAfter1.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkBefore5() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionBefore5.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkAfter5() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionAfter5.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkBefore16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionBefore16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkAfter16() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionAfter16.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkBefore64() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionBefore64.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+@IsTest static void checkAfter64() {Integer b=0; Integer a=0; Limits.getHeapSize(); b=Limits.getHeapSize(); HeapPositionAfter64.touch(); a=Limits.getHeapSize(); System.assert(false,'HEAPCONTROL|'+(a-b));}
+}
+END
+
+BEGIN HeapPositionSingle1.cls
+public class HeapPositionSingle1 {
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle12.cls
+public class HeapPositionSingle12 {
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle16.cls
+public class HeapPositionSingle16 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle2.cls
+public class HeapPositionSingle2 {
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle31.cls
+public class HeapPositionSingle31 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle5.cls
+public class HeapPositionSingle5 {
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle64.cls
+public class HeapPositionSingle64 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSingle9.cls
+public class HeapPositionSingle9 {
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+}
+END
+
+BEGIN HeapPositionSpread13.cls
+public class HeapPositionSpread13 {
+public static void touch() {}
+
+
+public static void k0() {}
+
+
+public static void k1() {}
+
+
+public static void k2() {}
+
+
+public static void k3() {}
+
+
+public static void k4() {}
+
+
+public static void k5() {}
+
+
+public static void k6() {}
+
+
+public static void k7() {}
+
+
+public static void k8() {}
+
+
+public static void k9() {}
+
+
+public static void k10() {}
+
+
+public static void k11() {}
+}
+END
+
+BEGIN HeapPositionSpread18.cls
+public class HeapPositionSpread18 {
+public static void touch() {}
+
+
+public static void k0() {}
+
+
+public static void k1() {}
+
+
+public static void k2() {}
+
+
+public static void k3() {}
+
+
+public static void k4() {}
+
+
+public static void k5() {}
+
+
+public static void k6() {}
+
+
+public static void k7() {}
+
+
+public static void k8() {}
+
+
+public static void k9() {}
+
+
+public static void k10() {}
+
+
+public static void k11() {}
+
+
+public static void k12() {}
+
+
+public static void k13() {}
+
+
+public static void k14() {}
+
+
+public static void k15() {}
+
+
+public static void k16() {}
+}
+END
+
+BEGIN HeapPositionSpread2.cls
+public class HeapPositionSpread2 {
+public static void touch() {}
+
+
+public static void k0() {}
+}
+END
+
+BEGIN HeapPositionSpread3.cls
+public class HeapPositionSpread3 {
+public static void touch() {}
+
+
+public static void k0() {}
+
+
+public static void k1() {}
+}
+END
+
+BEGIN HeapPositionSpread6.cls
+public class HeapPositionSpread6 {
+public static void touch() {}
+
+
+public static void k0() {}
+
+
+public static void k1() {}
+
+
+public static void k2() {}
+
+
+public static void k3() {}
+
+
+public static void k4() {}
+}
+END
+
+BEGIN HeapPositionStart0.cls
+public class HeapPositionStart0 {
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart1.cls
+public class HeapPositionStart1 {
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart12.cls
+public class HeapPositionStart12 {
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart16.cls
+public class HeapPositionStart16 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart2.cls
+public class HeapPositionStart2 {
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart31.cls
+public class HeapPositionStart31 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart5.cls
+public class HeapPositionStart5 {
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart64.cls
+public class HeapPositionStart64 {
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart7.cls
+public class HeapPositionStart7 {
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart8.cls
+public class HeapPositionStart8 {
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+BEGIN HeapPositionStart9.cls
+public class HeapPositionStart9 {
+
+
+
+
+
+
+
+
+
+public static void touch() {}
+public static void more() {}
+}
+END
+
+December 6, 2026 UTC. Developer scratch org. Ran the saved HeapLimitCheckpointTest and HeapLimitThrowTest methods for List, Map, and Blob on synchronous, Future, and Queueable routes at each missing source API. The methods use the existing 50 MB checkpoint and 60 MB continuation targets. The rows preserve the full returned test messages.

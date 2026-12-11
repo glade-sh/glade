@@ -4,6 +4,7 @@ import (
 	"encoding/csv"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 )
@@ -17,12 +18,13 @@ func TestDispatchFollowupsNativeConformance(t *testing.T) {
 	reader := csv.NewReader(strings.NewReader(string(raw)))
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) < 2 {
-		t.Fatalf("native rows: %v", err)
+	apis := nativeAPIs50Through68()
+	if want := 1 + 7*len(apis); err != nil || len(rows) != want {
+		t.Fatalf("native rows: got %d, want %d: %v", len(rows), want, err)
 	}
 	seen := map[string]bool{}
 	for _, row := range rows[1:] {
-		if len(row) != 6 || (row[0] != "62.0" && row[0] != "67.0") || row[4] == "" || (row[5] != "true" && row[5] != "false") {
+		if len(row) != 6 || !slices.Contains(apis, row[0]) || row[4] == "" || (row[5] != "true" && row[5] != "false") {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		key := row[0] + "/" + row[1]

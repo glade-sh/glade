@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/csv"
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -47,7 +48,8 @@ func TestG12GovernorDefaultsNativeConformance(t *testing.T) {
 	}
 
 	rows := readTSV("org.tsv")
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			index := flowRefsIndex(t, api, sources, nil)
 			heapIndex := flowRefsIndex(t, api, sources, nil)
@@ -79,7 +81,7 @@ func TestG12GovernorDefaultsNativeConformance(t *testing.T) {
 				}
 				seen++
 				t.Run(name, func(t *testing.T) {
-					result := check(t, class, method, vm.LimitModeStrict)
+					result := check(t, class, method, "")
 					if result.Status != testreport.StatusFail || result.Problem == nil {
 						t.Fatalf("want native result %q, got %+v", want, result)
 					}
@@ -107,6 +109,25 @@ func TestG12GovernorDefaultsNativeConformance(t *testing.T) {
 				}
 			})
 		})
+	}
+}
+
+func TestApexTestRunsWithExplicitPermissiveLimits(t *testing.T) {
+	const source = `@IsTest private class PermissiveGovernorTest {
+		@IsTest static void queryPastLimit() {
+			for (Integer i = 0; i < 101; i++) {
+				List<Contact> rows = [SELECT Id FROM Contact LIMIT 1];
+			}
+			System.assertEquals(101, Limits.getQueries());
+		}
+	}`
+	index := flowRefsIndex(t, "67.0", map[string]string{"PermissiveGovernorTest": source}, nil)
+	report := Run(index, Options{NoDiskCache: true, Parallelism: 1, LimitMode: vm.LimitModePermissive})
+	if len(report.Suites) != 1 || len(report.Suites[0].Cases) != 1 {
+		t.Fatalf("expected one test case, got %+v", report.Summary())
+	}
+	if result := report.Suites[0].Cases[0]; result.Status != testreport.StatusPass {
+		t.Fatalf("permissive limit mode blocked the 101st query: %+v", result)
 	}
 }
 

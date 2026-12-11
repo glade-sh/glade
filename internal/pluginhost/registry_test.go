@@ -4,6 +4,7 @@ import (
 	"context"
 	"crypto/sha256"
 	"fmt"
+	"io"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -11,6 +12,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestRegistryURLDefaultsAndEnvOverride(t *testing.T) {
@@ -55,6 +57,46 @@ func TestFetchRegistryRejectsOversizedDocument(t *testing.T) {
 	if err == nil || !strings.Contains(err.Error(), "plugin registry exceeds") {
 		t.Fatalf("FetchRegistry() error = %v, want registry size rejection", err)
 	}
+}
+
+func TestFetchRegistryChunkedResponse(t *testing.T) {
+	// Put the complete value just below the cap. The first excess byte
+	// then tests the size check independently of a 16 MiB transfer deadline.
+	const tailBytes = 64 << 10
+	padding := strings.Repeat(" ", int(maxPluginRegistryBytes))
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path == "/oversized" {
+			io.WriteString(w, padding[:len(padding)-tailBytes])
+		}
+		io.WriteString(w, `{"version":2}`)
+		w.(http.Flusher).Flush()
+		if r.URL.Path == "/truncated" {
+			panic(http.ErrAbortHandler)
+		}
+		if r.URL.Path == "/open" {
+			<-r.Context().Done()
+			return
+		}
+		io.WriteString(w, padding[len(padding)-tailBytes:])
+	}))
+	defer server.Close()
+
+	for _, path := range []string{"open", "truncated"} {
+		t.Run(path, func(t *testing.T) {
+			ctx, cancel := context.WithTimeout(t.Context(), 150*time.Millisecond)
+			defer cancel()
+			idx, err := FetchRegistry(ctx, server.URL+"/"+path)
+			if err != nil || idx.Version != 2 || ctx.Err() != nil {
+				t.Fatalf("version %d, error %v, caller %v", idx.Version, err, ctx.Err())
+			}
+		})
+	}
+	t.Run("oversized", func(t *testing.T) {
+		_, err := FetchRegistry(t.Context(), server.URL+"/oversized")
+		if err == nil || !strings.Contains(err.Error(), "plugin registry exceeds") {
+			t.Fatalf("oversized registry: %v", err)
+		}
+	})
 }
 
 func TestCopyWithByteLimitStopsBeforeOverflow(t *testing.T) {

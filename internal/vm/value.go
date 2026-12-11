@@ -30,11 +30,26 @@ const (
 	exceptionOwnTraceCaller
 )
 
+// A field map retains the membership policy of its source API when passed to another caller.
+type sobjectFieldMapPolicy uint8
+
+const (
+	omitMetadataSystemModstamp sobjectFieldMapPolicy = 1 << iota
+	completeFieldInventory
+)
+
+type numericValueOrigin uint8
+
+const (
+	ordinaryNumberOrigin numericValueOrigin = iota
+	scaleZeroNumberOrigin
+	heapSampleOrigin // This and subsequent values encode heap read ordinals.
+)
+
 // Value groups its byte-sized flags around aligned fields. Its exported fields retain their wire order.
 type Value struct {
-	// C10: a recovered Number(18,0) Double token read rejects boxed Long casts.
-	// Keep this authority local to that captured read, not arbitrary Doubles.
-	scaleZeroNumberTokenDouble bool
+	// Origin retained for special Number(18,0) casts and explicit heap samples.
+	numericOrigin numericValueOrigin
 	// A Datetime keeps the calendar week term of the locale it was built under
 	// (native dth_loc_*: the hash follows the construction-time user, across a
 	// runAs boundary in both directions). The term is (firstDay<<1)^(minDays<<4),
@@ -47,6 +62,8 @@ type Value struct {
 	// source classes may share a platform DTO's short name.
 	platformHTTPDTO bool
 	projectClass    bool
+	// Preserves locally authored Lightning wire fields for CMS topic fixtures.
+	cmsTopicFixtureObject bool
 	// Resolved class-instance provenance includes dependency classes and stays
 	// separate from project-only display ownership. Schema records leave it false.
 	classInstance bool
@@ -73,7 +90,10 @@ type Value struct {
 	soqlProjection      *soqlProjectionMetadata
 	jsonGeneratorBuffer *jsonGeneratorBuffer
 	// Projection-only anonymous callers for captured exception text boundaries.
-	exceptionAnonymousCallerLine int
+	exceptionAnonymousCallerLine int32
+	// A measured view can render a captured spelling while sharing the raw token.
+	// Zero is the ordinary view.
+	inventoryDisplayName uint16
 	// Aliases of a cart Optional share its presence check independently of Fields.
 	optionalChecked *bool
 
@@ -127,8 +147,7 @@ type Value struct {
 	fieldsShared                   bool
 	globalDescribeEntriesCanonical bool
 	nativeListElement              bool
-	// The field map keeps the omission from the source API that built it.
-	omitMetadataSystemModstamp bool
+	sobjectFieldMapPolicy          sobjectFieldMapPolicy
 
 	// Set history belongs to this collection, not to its mutable elements.
 	setInsertionHashes []setInsertionHash
@@ -426,7 +445,8 @@ func (v Value) writeText(w *textWriter) {
 		}
 		if strings.EqualFold(v.Type, "Schema.SObjectType") {
 			if objectName, ok := v.Fields["object"]; ok && objectName.Kind == ValueString {
-				w.WriteString(objectName.Text)
+				name, _ := v.measuredTokenSpelling(objectName.Text)
+				w.WriteString(name)
 				return
 			}
 		}
@@ -1892,7 +1912,7 @@ func mapKey(v Value) string {
 			return key
 		}
 	}
-	if v.Kind == ValueString && strings.EqualFold(v.Type, "Id") && looksLikeID(v.Text) {
+	if v.Kind == ValueString && strings.EqualFold(v.Type, "Id") && (looksLikeID(v.Text) || canonicalLegacyUnicodeID(v.Text)) {
 		return string(ValueObject) + ":Id:" + canonicalIDMapKey(v.Text)
 	}
 	if v.Kind == ValueObject && v.Type != "" && v.Text != "" {

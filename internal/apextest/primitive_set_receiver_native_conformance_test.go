@@ -12,6 +12,11 @@ import (
 
 func TestPrimitiveSetReceiverNativeConformance(t *testing.T) {
 	runInnerTypeNativeConformanceWithComparison(t, "primitive_set_receiver", "CollectionWalkProbeTest", func(t *testing.T, got, want any) {
+		for i, id := range want.(map[string]any)["idAfter"].([]any) {
+			if id == "{account-two}" {
+				want.(map[string]any)["idAfter"].([]any)[i] = "001" + "000000000002"
+			}
+		}
 		// Compare Id identity; rendering a short Id as eighteen characters is
 		// independent of membership and iteration order.
 		for _, observation := range []any{got, want} {
@@ -26,7 +31,7 @@ func TestPrimitiveSetReceiverNativeConformance(t *testing.T) {
 		if !reflect.DeepEqual(got, want) {
 			t.Fatalf("native=%v; Glade=%v", want, got)
 		}
-	}, "62.0", "67.0")
+	}, "50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0")
 }
 
 func TestPrimitiveSetIterationNativeRoutes(t *testing.T) {

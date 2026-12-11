@@ -3,6 +3,8 @@ import * as path from "path";
 
 import { WorkbenchEntry, WorkbenchEntryKind, assertWorkbenchEntryKind } from "./model";
 
+export class WorkbenchSchemaError extends Error {}
+
 interface WorkbenchStoreFile {
   version: 1;
   entries: WorkbenchEntry[];
@@ -22,12 +24,16 @@ export function readWorkbenchEntries(projectRoot: string, kind: string): Workben
   if (!fs.existsSync(filePath)) {
     return [];
   }
-  const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as Partial<WorkbenchStoreFile>;
+  const parsed = JSON.parse(fs.readFileSync(filePath, "utf8")) as Partial<WorkbenchStoreFile> | null;
+  if (parsed === null || typeof parsed !== "object" || Array.isArray(parsed)) {
+    throw new WorkbenchSchemaError("workbench store must be an object");
+  }
   if (parsed.version !== 1) {
-    throw new Error(`unsupported workbench store version: ${String(parsed.version)}`);
+    const detail = Number.isSafeInteger(parsed.version) ? `: ${parsed.version}` : "";
+    throw new WorkbenchSchemaError(`unsupported workbench store version${detail}`);
   }
   if (!Array.isArray(parsed.entries)) {
-    throw new Error("workbench store entries must be an array");
+    throw new WorkbenchSchemaError("workbench store entries must be an array");
   }
   return parsed.entries.map((entry, index) => normalizeEntry(entry, kind as WorkbenchEntryKind, index));
 }
@@ -44,11 +50,11 @@ export function writeWorkbenchEntries(projectRoot: string, kind: string, entries
 
 function normalizeEntry(value: unknown, kind: WorkbenchEntryKind, index: number): WorkbenchEntry {
   if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error(`workbench entry ${index} must be an object`);
+    throw new WorkbenchSchemaError(`workbench entry ${index} must be an object`);
   }
   const entry = value as Partial<WorkbenchEntry>;
   if (entry.kind !== kind) {
-    throw new Error(`workbench entry ${index} kind must be ${kind}`);
+    throw new WorkbenchSchemaError(`workbench entry ${index} kind must be ${kind}`);
   }
   const id = requiredString(entry.id, index, "id");
   const name = requiredString(entry.name, index, "name");
@@ -56,7 +62,7 @@ function normalizeEntry(value: unknown, kind: WorkbenchEntryKind, index: number)
   const createdAt = requiredString(entry.createdAt, index, "createdAt");
   const updatedAt = requiredString(entry.updatedAt, index, "updatedAt");
   if (entry.lastRunAt !== undefined && typeof entry.lastRunAt !== "string") {
-    throw new Error(`workbench entry ${index} lastRunAt must be a string`);
+    throw new WorkbenchSchemaError(`workbench entry ${index} lastRunAt must be a string`);
   }
   return {
     id,
@@ -71,7 +77,7 @@ function normalizeEntry(value: unknown, kind: WorkbenchEntryKind, index: number)
 
 function requiredString(value: unknown, index: number, field: string): string {
   if (typeof value !== "string" || !value) {
-    throw new Error(`workbench entry ${index} ${field} is required`);
+    throw new WorkbenchSchemaError(`workbench entry ${index} ${field} is required`);
   }
   return value;
 }

@@ -11,7 +11,7 @@ import (
 
 func TestOracleStaticModuleNativeConformance(t *testing.T) {
 	// The measured 65 and 66 rows pin the exact native API boundary at 66.
-	replayOracleFamily(t, "lwc-static-module-diagnostic", "moduleAvailability", 4)
+	replayOracleFamily(t, "lwc-static-module-diagnostic", "moduleAvailability", 19)
 }
 
 func TestOracleStaticModuleOriginalBoundary(t *testing.T) {

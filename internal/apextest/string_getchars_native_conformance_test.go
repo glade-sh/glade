@@ -31,7 +31,8 @@ func TestStringGetCharsNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	for _, api := range []string{"62.0", "67.0", "68.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			var named strings.Builder
 			named.WriteString("@IsTest private class GetCharsNativeTest {\n")

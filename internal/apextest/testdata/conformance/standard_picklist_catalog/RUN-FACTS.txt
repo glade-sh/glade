@@ -1,0 +1,5 @@
+Salesforce Developer scratch org with default features and no namespace. No metadata deployed.
+Ran observe.apex through anonymous Apex at each API from 50.0 through 68.0.
+Each CATALOG observation records the field and the counts of custom and standard picklist entries.
+UNAVAILABLE means the org did not expose the object or field to describe.
+Recaptures at 62.0 and 67.0 matched their existing rows.

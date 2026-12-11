@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/glade-sh/glade/internal/flagparse"
+	"github.com/glade-sh/glade/internal/redact"
 	"io"
 	"os"
 	"os/exec"
@@ -141,14 +142,14 @@ func runEditorDoctor(args []string, w io.Writer, deps editorCommandDeps) error {
 	report.Editor.Command = editorCommandName(editor)
 	editorPath, err := resolveEditorCommand(editor, deps)
 	if err != nil {
-		report.Editor.Error = err.Error()
+		report.Editor.Error = redact.New().DiagnosticText(err.Error())
 	} else {
 		report.Editor.Path = editorPath
 		report.Editor.OK = true
 	}
 	report.Glade.Command = "glade"
 	if gladePath, err := deps.lookPath("glade"); err != nil {
-		report.Glade.Error = err.Error()
+		report.Glade.Error = redact.New().DiagnosticText(err.Error())
 	} else {
 		report.Glade.Path = gladePath
 		report.Glade.OK = true
@@ -166,7 +167,7 @@ func runEditorDoctor(args []string, w io.Writer, deps editorCommandDeps) error {
 	if report.Editor.OK {
 		fmt.Fprintf(w, "editor: %s (%s)\n", editorCommandName(editor), report.Editor.Path)
 	} else {
-		fmt.Fprintf(w, "editor: %s (missing: %s)\n", editor, report.Editor.Error)
+		fmt.Fprintf(w, "editor: %s (missing: %s)\n", redact.New().DiagnosticText(editor), report.Editor.Error)
 	}
 	if report.Glade.OK {
 		fmt.Fprintf(w, "glade: %s\n", report.Glade.Path)

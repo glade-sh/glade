@@ -23,7 +23,7 @@ func TestReceiverAnalysisRefresh(t *testing.T) {
 	}{
 		{"67.0", "", false},
 		{"67.0", "\n", true},
-		{"68.0", "\n", false},
+		{"68.0", "\n", true},
 		{"67.0", "", false},
 	} {
 		writeSemaFile(t, path, "public class RefreshProbe { public static void f() {} public static void run() { RefreshProbe."+tc.separator+"f(); } }")

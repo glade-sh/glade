@@ -1,0 +1,18 @@
+2026-12-02 UTC. Fresh Developer Edition scratch org, API 68.0 Metadata API deployment.
+RunSpecifiedTests executed the two saved test classes at each of 19 source
+versions, 50.0 through 68.0. Each assertion transported its observed outcome.
+The deployment ran 266 test methods and rolled back on their intentional
+assertions. Only the text after the verified assertion marker appears in org.tsv.
+
+G2PDirect, G2PHelper and G2PTrigger use the row's API version. G2PCaller is
+saved at API 68.0. For each version the capture appended the API major to all
+four component names and references, including the trigger guard values.
+Each method ran in test isolation. The direct and helper options methods
+inserted their own Account. The Contact before-insert trigger used the test
+Account's Id on the triggering Contact. The recorded seeded-Id comparison
+was performed in Apex. No Salesforce record identifiers were retained.
+
+After capture the Dev Hub confirmed deletion of the scratch org.
+
+TestSOQLFieldsAndQueryOptionsNeighbors records existing SOQL behavior.
+The integration-base implementation at 481bd9787 passes these observations.

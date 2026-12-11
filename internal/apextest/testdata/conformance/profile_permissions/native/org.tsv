@@ -15,3 +15,139 @@ api	profile	CustomizeApplication	ModifyAllData	AuthorApex	ViewAllData	EditPublic
 67.0	Standard Platform User	0	0	0	0	0	0	0
 67.0	Standard User	0	0	0	0	0	0	0
 67.0	System Administrator	1	1	1	1	1	1	1
+50.0	Chatter External User	0	0	0	0	0	0	0
+50.0	Chatter Free User	0	0	0	0	0	0	0
+50.0	Customer Community Login User	0	0	0	0	0	0	0
+50.0	Marketing User	0	0	0	0	1	0	0
+50.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+50.0	Standard Platform User	0	0	0	0	0	0	0
+50.0	Standard User	0	0	0	0	0	0	0
+50.0	System Administrator	1	1	1	1	1	1	1
+51.0	Chatter External User	0	0	0	0	0	0	0
+51.0	Chatter Free User	0	0	0	0	0	0	0
+51.0	Customer Community Login User	0	0	0	0	0	0	0
+51.0	Marketing User	0	0	0	0	1	0	0
+51.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+51.0	Standard Platform User	0	0	0	0	0	0	0
+51.0	Standard User	0	0	0	0	0	0	0
+51.0	System Administrator	1	1	1	1	1	1	1
+52.0	Chatter External User	0	0	0	0	0	0	0
+52.0	Chatter Free User	0	0	0	0	0	0	0
+52.0	Customer Community Login User	0	0	0	0	0	0	0
+52.0	Marketing User	0	0	0	0	1	0	0
+52.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+52.0	Standard Platform User	0	0	0	0	0	0	0
+52.0	Standard User	0	0	0	0	0	0	0
+52.0	System Administrator	1	1	1	1	1	1	1
+53.0	Chatter External User	0	0	0	0	0	0	0
+53.0	Chatter Free User	0	0	0	0	0	0	0
+53.0	Customer Community Login User	0	0	0	0	0	0	0
+53.0	Marketing User	0	0	0	0	1	0	0
+53.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+53.0	Standard Platform User	0	0	0	0	0	0	0
+53.0	Standard User	0	0	0	0	0	0	0
+53.0	System Administrator	1	1	1	1	1	1	1
+54.0	Chatter External User	0	0	0	0	0	0	0
+54.0	Chatter Free User	0	0	0	0	0	0	0
+54.0	Customer Community Login User	0	0	0	0	0	0	0
+54.0	Marketing User	0	0	0	0	1	0	0
+54.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+54.0	Standard Platform User	0	0	0	0	0	0	0
+54.0	Standard User	0	0	0	0	0	0	0
+54.0	System Administrator	1	1	1	1	1	1	1
+55.0	Chatter External User	0	0	0	0	0	0	0
+55.0	Chatter Free User	0	0	0	0	0	0	0
+55.0	Customer Community Login User	0	0	0	0	0	0	0
+55.0	Marketing User	0	0	0	0	1	0	0
+55.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+55.0	Standard Platform User	0	0	0	0	0	0	0
+55.0	Standard User	0	0	0	0	0	0	0
+55.0	System Administrator	1	1	1	1	1	1	1
+56.0	Chatter External User	0	0	0	0	0	0	0
+56.0	Chatter Free User	0	0	0	0	0	0	0
+56.0	Customer Community Login User	0	0	0	0	0	0	0
+56.0	Marketing User	0	0	0	0	1	0	0
+56.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+56.0	Standard Platform User	0	0	0	0	0	0	0
+56.0	Standard User	0	0	0	0	0	0	0
+56.0	System Administrator	1	1	1	1	1	1	1
+57.0	Chatter External User	0	0	0	0	0	0	0
+57.0	Chatter Free User	0	0	0	0	0	0	0
+57.0	Customer Community Login User	0	0	0	0	0	0	0
+57.0	Marketing User	0	0	0	0	1	0	0
+57.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+57.0	Standard Platform User	0	0	0	0	0	0	0
+57.0	Standard User	0	0	0	0	0	0	0
+57.0	System Administrator	1	1	1	1	1	1	1
+58.0	Chatter External User	0	0	0	0	0	0	0
+58.0	Chatter Free User	0	0	0	0	0	0	0
+58.0	Customer Community Login User	0	0	0	0	0	0	0
+58.0	Marketing User	0	0	0	0	1	0	0
+58.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+58.0	Standard Platform User	0	0	0	0	0	0	0
+58.0	Standard User	0	0	0	0	0	0	0
+58.0	System Administrator	1	1	1	1	1	1	1
+59.0	Chatter External User	0	0	0	0	0	0	0
+59.0	Chatter Free User	0	0	0	0	0	0	0
+59.0	Customer Community Login User	0	0	0	0	0	0	0
+59.0	Marketing User	0	0	0	0	1	0	0
+59.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+59.0	Standard Platform User	0	0	0	0	0	0	0
+59.0	Standard User	0	0	0	0	0	0	0
+59.0	System Administrator	1	1	1	1	1	1	1
+60.0	Chatter External User	0	0	0	0	0	0	0
+60.0	Chatter Free User	0	0	0	0	0	0	0
+60.0	Customer Community Login User	0	0	0	0	0	0	0
+60.0	Marketing User	0	0	0	0	1	0	0
+60.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+60.0	Standard Platform User	0	0	0	0	0	0	0
+60.0	Standard User	0	0	0	0	0	0	0
+60.0	System Administrator	1	1	1	1	1	1	1
+61.0	Chatter External User	0	0	0	0	0	0	0
+61.0	Chatter Free User	0	0	0	0	0	0	0
+61.0	Customer Community Login User	0	0	0	0	0	0	0
+61.0	Marketing User	0	0	0	0	1	0	0
+61.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+61.0	Standard Platform User	0	0	0	0	0	0	0
+61.0	Standard User	0	0	0	0	0	0	0
+61.0	System Administrator	1	1	1	1	1	1	1
+63.0	Chatter External User	0	0	0	0	0	0	0
+63.0	Chatter Free User	0	0	0	0	0	0	0
+63.0	Customer Community Login User	0	0	0	0	0	0	0
+63.0	Marketing User	0	0	0	0	1	0	0
+63.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+63.0	Standard Platform User	0	0	0	0	0	0	0
+63.0	Standard User	0	0	0	0	0	0	0
+63.0	System Administrator	1	1	1	1	1	1	1
+64.0	Chatter External User	0	0	0	0	0	0	0
+64.0	Chatter Free User	0	0	0	0	0	0	0
+64.0	Customer Community Login User	0	0	0	0	0	0	0
+64.0	Marketing User	0	0	0	0	1	0	0
+64.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+64.0	Standard Platform User	0	0	0	0	0	0	0
+64.0	Standard User	0	0	0	0	0	0	0
+64.0	System Administrator	1	1	1	1	1	1	1
+65.0	Chatter External User	0	0	0	0	0	0	0
+65.0	Chatter Free User	0	0	0	0	0	0	0
+65.0	Customer Community Login User	0	0	0	0	0	0	0
+65.0	Marketing User	0	0	0	0	1	0	0
+65.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+65.0	Standard Platform User	0	0	0	0	0	0	0
+65.0	Standard User	0	0	0	0	0	0	0
+65.0	System Administrator	1	1	1	1	1	1	1
+66.0	Chatter External User	0	0	0	0	0	0	0
+66.0	Chatter Free User	0	0	0	0	0	0	0
+66.0	Customer Community Login User	0	0	0	0	0	0	0
+66.0	Marketing User	0	0	0	0	1	0	0
+66.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+66.0	Standard Platform User	0	0	0	0	0	0	0
+66.0	Standard User	0	0	0	0	0	0	0
+66.0	System Administrator	1	1	1	1	1	1	1
+68.0	Chatter External User	0	0	0	0	0	0	0
+68.0	Chatter Free User	0	0	0	0	0	0	0
+68.0	Customer Community Login User	0	0	0	0	0	0	0
+68.0	Marketing User	0	0	0	0	1	0	0
+68.0	Minimum Access - Salesforce	0	0	0	0	0	0	0
+68.0	Standard Platform User	0	0	0	0	0	0	0
+68.0	Standard User	0	0	0	0	0	0	0
+68.0	System Administrator	1	1	1	1	1	1	1

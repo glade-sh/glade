@@ -15,7 +15,7 @@ import (
 func TestProtectedOverrideAccessNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "apex_access_modifier_boundary")
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api,residue")
-	matchedSaved, matchedAnonymous := 0, 0
+	matchedSaved, matchedAnonymous, matchedControl := 0, 0, 0
 	for _, row := range rows {
 		if row[0] == "AccessAnonymous" {
 			matchedAnonymous++
@@ -43,22 +43,28 @@ func TestProtectedOverrideAccessNativeConformance(t *testing.T) {
 			})
 			continue
 		}
-		if row[0] != "AccessTest" {
+		var classNames []string
+		var subtest, compiled, success string
+		switch row[0] {
+		case "AccessTest":
+			matchedSaved++
+			classNames = []string{"AccessBase", "AccessChild", "AccessTest"}
+			subtest, compiled, success = "istest/"+row[1], "false", "false"
+		case "AccessControl":
+			matchedControl++
+			classNames = []string{"AccessControl"}
+			subtest, compiled, success = "istest/control/"+row[1], "true", "Failed"
+		default:
 			continue
 		}
-		matchedSaved++
-		t.Run("istest/"+row[1], func(t *testing.T) {
-			if row[2] != "istest" || row[3] != "false" || row[4] != "false" || row[6] != row[1] {
+		t.Run(subtest, func(t *testing.T) {
+			if row[2] != "istest" || row[3] != compiled || row[4] != success || row[6] != row[1] {
 				t.Fatalf("unexpected native row: %v", row)
-			}
-			class, want, ok := strings.Cut(row[5], ": ")
-			if !ok || class != "AccessChild" {
-				t.Fatalf("unexpected native diagnostic: %q", row[5])
 			}
 			root := t.TempDir()
 			api := row[1]
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
-			for _, name := range []string{"AccessBase", "AccessChild", "AccessTest"} {
+			for _, name := range classNames {
 				source, err := os.ReadFile(filepath.Join(dir, "source", name+".cls"))
 				if err != nil {
 					t.Fatal(err)
@@ -73,6 +79,20 @@ func TestProtectedOverrideAccessNativeConformance(t *testing.T) {
 				t.Fatalf("expected one selected test: %+v", run)
 			}
 			got := run.Suites[0].Cases[0]
+			if row[0] == "AccessControl" {
+				if got.Status != testreport.StatusFail || got.Problem == nil {
+					t.Fatalf("expected the control assertion to fail, got %s (%+v)", got.Status, got.Problem)
+				}
+				outcome := got.MethodName + "=Fail " + got.Problem.Type + ": " + got.Problem.Message
+				if outcome != row[5] {
+					t.Fatalf("control outcome = %q, want %q", outcome, row[5])
+				}
+				return
+			}
+			class, want, ok := strings.Cut(row[5], ": ")
+			if !ok || class != "AccessChild" {
+				t.Fatalf("unexpected native diagnostic: %q", row[5])
+			}
 			if got.Status != testreport.StatusCompileError || got.Problem == nil {
 				t.Fatalf("expected a compile error, got %s (%+v)", got.Status, got.Problem)
 			}
@@ -85,7 +105,8 @@ func TestProtectedOverrideAccessNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if matchedSaved != 5 || matchedAnonymous != 5 {
-		t.Fatalf("expected five protected override rows per route, got %d istest and %d anonymous", matchedSaved, matchedAnonymous)
+	if matchedSaved != 19 || matchedAnonymous != 19 || matchedControl != 16 {
+		t.Fatalf("expected 19 protected override rows per route and 16 control rows, got %d istest, %d anonymous, and %d control",
+			matchedSaved, matchedAnonymous, matchedControl)
 	}
 }

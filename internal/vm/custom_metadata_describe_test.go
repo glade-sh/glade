@@ -143,3 +143,29 @@ System.assertEquals(%t, fields.get('SystemModstamp') != null, 'get');
 		})
 	}
 }
+
+func TestCustomMetadataTokenDescribePreservesConfiguredStamp(t *testing.T) {
+	const name = "Setting__mdt"
+	const label = "Configured Stamp"
+	org := storage.NewOrgState()
+	org.Objects[name] = storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: name,
+		Fields: map[string]storage.Field{
+			"SystemModstamp": {APIName: "SystemModstamp", Label: label, Type: storage.FieldDateTime},
+		},
+	}}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.currentMethod = Method{ClassName: "StampProducer", APIVersion: "56.0"}
+	fields := describeShareFieldMapOf(t, machine, name)
+	token := fields.Map[mapKey(String("SystemModstamp"))]
+
+	machine.currentMethod = Method{ClassName: "StampConsumer", APIVersion: "55.0"}
+	option := Value{Kind: ValueObject, Type: "Schema.FieldDescribeOptions", Text: "DEFAULT"}
+	for _, args := range [][]Value{nil, {option}} {
+		desc, _, _, _, err := machine.callSObjectFieldDescribe(token, args, &Result{}, false)
+		if err != nil || desc.Fields["label"].Text != label {
+			t.Errorf("configured SystemModstamp.getDescribe(%v): label %q, error %v", args, desc.Fields["label"].Text, err)
+		}
+	}
+}

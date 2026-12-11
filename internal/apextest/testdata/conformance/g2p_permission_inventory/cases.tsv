@@ -1,0 +1,6 @@
+id	apis	route	source	ledger_rows
+InventoryVisible	50.0-68.0	istest-seealldata	InventoryVisible.cls	1115,1116,1117
+InventorySetup	50.0-68.0	testsetup	InventorySetup.cls	1115,1116,1117
+InventorySecond	50.0-68.0	istest-runas	InventorySecond.cls	1115,1116,1117
+InventoryDefault	50.0-68.0	istest	InventoryDefault.cls	1115,1116,1117
+InventoryDetails	68.0	istest	InventoryDetails.cls	1115,1116,1117

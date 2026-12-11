@@ -2,12 +2,19 @@ package apextest
 
 import (
 	"bytes"
+	"compress/zlib"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"encoding/xml"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
+	"regexp"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -23,6 +30,40 @@ func TestPageReferenceContentTestContextNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	type pagePDFObservation struct {
+		Header           string     `json:"head_hex"`
+		RepeatFontOrders [][]string `json:"repeat_font_orders"`
+		StreamDigest     string     `json:"stream_sha256"`
+		Size             int
+		Info             struct {
+			Fonts    []string
+			ObjCount int
+			Producer string
+		}
+	}
+	const repeatFile = "page-content-pdf-repeat.tsv"
+	repeatRows, err := readTSV(filepath.Join(fixture, repeatFile))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(repeatRows) != 5 {
+		t.Fatalf("native PageReference PDF repeats = %d, want 4", len(repeatRows)-1)
+	}
+	repeats := make(map[[2]string]pagePDFObservation)
+	for _, row := range repeatRows[1:] {
+		var repeat pagePDFObservation
+		if len(row) != 4 || row[1] != "anonymous" || json.Unmarshal([]byte(row[3]), &repeat) != nil ||
+			repeat.StreamDigest == "" || len(repeat.RepeatFontOrders) != 2 {
+			t.Fatalf("invalid PageReference PDF repeat in %s", repeatFile)
+		}
+		repeats[[2]string{row[0], row[2]}] = repeat
+	}
+	if len(repeats) != 4 {
+		t.Fatal("duplicate PageReference PDF repeat")
+	}
+	baseFont := regexp.MustCompile(`/BaseFont/([^/>\s]+)`)
+	object := regexp.MustCompile(`(?m)^\d+ 0 obj`)
+	stream := regexp.MustCompile(`/Length (\d+)>>stream\n`)
 	for _, api := range []string{"62.0", "67.0"} {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
@@ -52,7 +93,11 @@ func TestPageReferenceContentTestContextNativeConformance(t *testing.T) {
 			}
 			var methods strings.Builder
 			methods.WriteString("@IsTest private class PageContentContextTest {\n")
-			anonymous := map[string]string{}
+			type anonymousProbe struct {
+				code string
+				pdf  *pagePDFObservation
+			}
+			anonymous := map[string]anonymousProbe{}
 			count := 0
 			for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n")[1:] {
 				row := strings.SplitN(line, "\t", 4)
@@ -68,10 +113,24 @@ func TestPageReferenceContentTestContextNativeConformance(t *testing.T) {
 					page = "PdfProbeHtmlPage"
 				}
 				var native string
+				var nativePDF *pagePDFObservation
 				if row[1] == "isTest" {
 					if json.Unmarshal([]byte(row[3]), &native) != nil || native != "System.VisualforceException|Methods defined as TestMethod do not support getContent call" {
 						t.Fatalf("invalid native exception: %s", line)
 					}
+				} else if row[1] == "anonymous" && pdf {
+					nativePDF = new(pagePDFObservation)
+					if err := json.Unmarshal([]byte(row[3]), nativePDF); err != nil || nativePDF.Size == 0 || nativePDF.Header == "" || len(nativePDF.Info.Fonts) == 0 || nativePDF.Info.Producer == "" || nativePDF.Info.ObjCount == 0 {
+						t.Fatalf("invalid native PDF observation: %s", line)
+					}
+					repeat, ok := repeats[[2]string{api, row[2]}]
+					if !ok || repeat.Header != nativePDF.Header || repeat.Size != nativePDF.Size ||
+						repeat.Info.ObjCount != nativePDF.Info.ObjCount || repeat.Info.Producer != nativePDF.Info.Producer ||
+						!slices.Equal(repeat.Info.Fonts, nativePDF.Info.Fonts) {
+						t.Fatalf("repeat of %s/%s differs from the original native observations", api, row[2])
+					}
+					nativePDF.RepeatFontOrders = repeat.RepeatFontOrders
+					nativePDF.StreamDigest = repeat.StreamDigest
 				} else if row[1] == "anonymous" {
 					// Native PDF-page getContent succeeds; converting its bytes to
 					// String is the separately captured StringException.
@@ -97,7 +156,10 @@ func TestPageReferenceContentTestContextNativeConformance(t *testing.T) {
 						name := row[2] + "_" + entry + "_" + route
 						if row[1] == "anonymous" {
 							if route != "trigger" {
-								anonymous[name] = "Blob body = " + call + "; System.assert(body.size() > 0);"
+								anonymous[name] = anonymousProbe{
+									code: "Blob body = " + call + "; System.assert(body.size() > 0);",
+									pdf:  nativePDF,
+								}
 							}
 							continue
 						}
@@ -132,19 +194,66 @@ func TestPageReferenceContentTestContextNativeConformance(t *testing.T) {
 				t.Errorf("project route matrix: %+v", summary)
 			}
 			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true})
-			for name, code := range anonymous {
+			for name, probe := range anonymous {
 				t.Run("anonymous/"+name, func(t *testing.T) {
 					machine := runner.newMachine()
 					machine.RegisterPageReference("PdfProbePage")
 					machine.RegisterPageReference("PdfProbeHtmlPage")
 					visualforce.SetVMRenderEnvironment(machine, p)
 					t.Cleanup(func() { visualforce.ClearVMRenderEnvironment(machine) })
-					program, err := vm.CompileAnonymousWithOptions(code, vm.CompileOptions{APIVersion: api})
+					program, err := vm.CompileAnonymousWithOptions(probe.code, vm.CompileOptions{APIVersion: api})
 					if err != nil {
 						t.Fatal(err)
 					}
-					if _, err := machine.Execute(program); err != nil {
+					result, err := machine.Execute(program)
+					if err != nil {
 						t.Fatal(err)
+					}
+					if want := probe.pdf; want != nil {
+						pdf := result.Vars["body"].Fields["value"].Text
+						if len(pdf) != want.Size {
+							t.Errorf("PDF size = %d, native %d", len(pdf), want.Size)
+						}
+						if !strings.HasPrefix(hex.EncodeToString([]byte(pdf[:min(len(pdf), 16)])), want.Header) {
+							t.Error("PDF header differs from native")
+						}
+						if !strings.Contains(pdf, "/Producer("+want.Info.Producer) {
+							t.Error("PDF producer differs from native")
+						}
+						if got := len(object.FindAllStringIndex(pdf, -1)); got != want.Info.ObjCount {
+							t.Errorf("PDF object count = %d, native %d", got, want.Info.ObjCount)
+						}
+						var fonts []string
+						for _, match := range baseFont.FindAllStringSubmatch(pdf, -1) {
+							fonts = append(fonts, match[1])
+						}
+						// Repeat native renders of each linked page produced both Times
+						// dictionary orders. Compare only sequences observed on this row.
+						if !slices.Equal(fonts, want.Info.Fonts) && !slices.ContainsFunc(want.RepeatFontOrders, func(order []string) bool {
+							return slices.Equal(fonts, order)
+						}) {
+							t.Errorf("PDF fonts = %v, native %v, repeat captures %v", fonts, want.Info.Fonts, want.RepeatFontOrders)
+						}
+						m := stream.FindStringSubmatchIndex(pdf)
+						if m == nil {
+							t.Fatal("PDF has no page stream")
+						}
+						length, err := strconv.Atoi(pdf[m[2]:m[3]])
+						if err != nil || length > len(pdf)-m[1] {
+							t.Fatal("PDF page stream length is invalid")
+						}
+						raw, err := zlib.NewReader(strings.NewReader(pdf[m[1] : m[1]+length]))
+						if err != nil {
+							t.Fatal(err)
+						}
+						defer raw.Close()
+						commands, err := io.ReadAll(raw)
+						if err != nil {
+							t.Fatal(err)
+						}
+						if got := fmt.Sprintf("%x", sha256.Sum256(commands)); got != want.StreamDigest {
+							t.Errorf("page commands SHA-256 = %s, native %s\n%s", got, want.StreamDigest, commands)
+						}
 					}
 				})
 			}
@@ -161,8 +270,8 @@ func TestPageReferenceContentUncaughtNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("expected four native rows, got %d", len(rows)-1)
+	if len(rows) != 1+19*2 {
+		t.Fatalf("expected 38 native rows, got %d", len(rows)-1)
 	}
 	type observation struct {
 		Outcome string
@@ -183,7 +292,11 @@ func TestPageReferenceContentUncaughtNativeConformance(t *testing.T) {
 		}
 		native[row[0]][row[1]] = want
 	}
-	for _, api := range []string{"55.0", "64.0"} {
+	for version := 50; version <= 68; version++ {
+		api := strconv.Itoa(version) + ".0"
+		if len(native[api]) != 2 {
+			t.Fatalf("expected two native routes at API %s, got %d", api, len(native[api]))
+		}
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))

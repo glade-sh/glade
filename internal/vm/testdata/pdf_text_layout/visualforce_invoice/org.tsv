@@ -1,0 +1,23 @@
+source_api	route	markup	margin_pt	inline_family	page_count	clip_top_left	word_font	word_draws
+62.0	htmlPage.getContentAsPDF	invoice	36	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	htmlPage.getContentAsPDF	invoice	36	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	htmlPage.getContentAsPDF	invoice	400	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	htmlPage.getContentAsPDF	invoice	400	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	htmlPage.getContentAsPDF	twins	400	Helvetica	2	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	pdfPage.getContent	invoice	36	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	pdfPage.getContent	invoice	36	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	pdfPage.getContent	invoice	400	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	pdfPage.getContent	invoice	400	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	pdfPage.getContent	twins	400	Helvetica	2	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	pdfPage.getContentAsPDF	twins	400	Helvetica	2	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	htmlPage.getContentAsPDF	invoice	36	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	htmlPage.getContentAsPDF	invoice	36	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	htmlPage.getContentAsPDF	invoice	400	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	htmlPage.getContentAsPDF	invoice	400	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	htmlPage.getContentAsPDF	twins	400	Helvetica	2	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	pdfPage.getContent	invoice	36	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	pdfPage.getContent	invoice	36	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	pdfPage.getContent	invoice	400	Helvetica	1	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	pdfPage.getContent	invoice	400	Helvetica,sans-serif	1	36 756	Helvetica	mmmmmmmmmmmmmmmmmmmmmmmmmm|mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	pdfPage.getContent	twins	400	Helvetica	2	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	pdfPage.getContentAsPDF	twins	400	Helvetica	2	36 756	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmm mmmmmmmmmmmmmmmmmmmmmmmmmmmmmm

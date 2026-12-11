@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
@@ -13,11 +14,11 @@ import (
 )
 
 // Native rows for the parent-to-child relationship query depth boundary
-// (soql_child_depth_levels, anonymous route, captured at 60.0, 61.0 and
-// 62.0): at API 60.0 a child-relationship subquery chain more than one
+// (soql_child_depth_levels, anonymous route, captured at 50.0–68.0):
+// before API 61.0 a child-relationship subquery chain more than one
 // level away from the root rejects with "SOQL statements cannot query
 // aggregate relationships more than 1 level away from the root entity
-// object." and at 61.0 and 62.0 the same chains compile and run, including
+// object." Starting at API 61.0 the same chains compile and run, including
 // the docs' five-level chain (Account > Contacts > Assets > WorkOrders >
 // WorkOrderLineItems). The rejection above five levels is captured
 // separately at 62.0/67.0 (apex_release_gates compile rows). The capture
@@ -26,15 +27,22 @@ import (
 func TestSoqlChildDepthLevelsNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "soql_child_depth_levels")
 	rows := readReleaseGateTSV(t, filepath.Join(dir, "org.tsv"), "id,api,route,compiled,success,outcome,class_api,trigger_api,residue")
-	if len(rows) != 12 {
+	const cases, minAPI, maxAPI = 4, 50, 68
+	if len(rows) != cases*(maxAPI-minAPI+1) {
 		t.Fatalf("incomplete native matrix: %d rows", len(rows))
 	}
+	observed := make(map[string]bool, len(rows))
 	for _, row := range rows {
 		id, api, route, compiled, outcome := row[0], row[1], row[2], row[3], row[5]
 		if route != "anonymous" || row[8] != "0" {
 			t.Fatalf("unexpected native row %q", row)
 		}
-		t.Run(id+"@"+api, func(t *testing.T) {
+		key := id + "@" + api
+		if observed[key] {
+			t.Fatalf("duplicate native row %s", key)
+		}
+		observed[key] = true
+		t.Run(key, func(t *testing.T) {
 			source, err := os.ReadFile(filepath.Join(dir, id+".apex"))
 			if err != nil {
 				t.Fatal(err)
@@ -66,6 +74,14 @@ func TestSoqlChildDepthLevelsNativeConformance(t *testing.T) {
 				t.Fatalf("native %s@%s %q; Glade debug=%v", id, api, outcome, result.Debug)
 			}
 		})
+	}
+	for level := 2; level <= 5; level++ {
+		for api := minAPI; api <= maxAPI; api++ {
+			key := fmt.Sprintf("depth%d@%d.0", level, api)
+			if !observed[key] {
+				t.Errorf("missing native row %s", key)
+			}
+		}
 	}
 }
 

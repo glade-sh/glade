@@ -1,6 +1,7 @@
 package storage
 
 import (
+	"errors"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/schema"
@@ -307,6 +308,33 @@ func TestApplyCustomMetadataRecordsSetsLanguageToOrgDefault(t *testing.T) {
 	}
 }
 
+func TestCustomMetadataRecordRequiresNamedPackage(t *testing.T) {
+	const local = "GmLocal__mdt"
+	const qualified = "gmghost__GmLocal__mdt"
+	org := NewOrgState()
+	org.Objects[local] = ObjectState{Definition: ObjectDefinition{APIName: local}}
+	records := []schema.CustomMetadataRecord{{ObjectName: qualified, DeveloperName: "Sample", File: "gmghost__GmLocal.Sample.md-meta.xml"}}
+
+	err := ApplyCustomMetadataRecords(&org, records)
+	var unsupported UnsupportedMetadataError
+	if !errors.As(err, &unsupported) || unsupported.File != records[0].File || unsupported.Message != "Custom metadata type gmghost__GmLocal__mdt is not available in this organization." {
+		t.Fatalf("unexpected record error: %v", err)
+	}
+	if len(org.Objects) != 1 || len(org.Objects[local].Records) != 0 {
+		t.Fatal("rejected record altered the local inventory")
+	}
+
+	// A namespace-only dependency has no local type inventory. Its record
+	// still belongs to the explicitly named type.
+	if err := ApplyCustomMetadataRecords(&org, records, "gmghost"); err != nil {
+		t.Fatal(err)
+	}
+	record := onlyRecord(t, org.Objects[qualified].Records)
+	if record.Object != qualified || record.Fields["DeveloperName"].String != "Sample" || len(org.Objects[local].Records) != 0 {
+		t.Fatalf("record materialized on the wrong type: %s", record.Object)
+	}
+}
+
 func TestApplyCustomMetadataRecordsCanonicalNameRouteTwins(t *testing.T) {
 	for _, namespace := range []string{"", "sprout"} {
 		for _, qualified := range []bool{false, true} {
@@ -452,5 +480,104 @@ func TestResolveCustomMetadataRecordIDRawIDBoundary(t *testing.T) {
 				t.Fatalf("id = %q, want %q", got, tc.raw)
 			}
 		})
+	}
+}
+
+func TestApplyCustomMetadataRecordsCoalescesCaseVariants(t *testing.T) {
+	for _, names := range [][2]string{
+		{"Feature__mdt", "feature__mdt"},
+		{"Pkg__Feature__mdt", "pkg__feature__mdt"},
+	} {
+		t.Run(names[0], func(t *testing.T) {
+			org := NewOrgState()
+			if err := ApplyCustomMetadataRecords(&org, []schema.CustomMetadataRecord{
+				{ObjectName: names[1], DeveloperName: "Second"},
+				{ObjectName: names[0], DeveloperName: "First"},
+			}, "pkg"); err != nil {
+				t.Fatal(err)
+			}
+			if len(org.Objects) != 1 {
+				t.Fatalf("case variants created %d custom metadata types, want 1", len(org.Objects))
+			}
+			state := org.Objects[names[0]]
+			if len(state.Records) != 2 {
+				t.Fatalf("%s contains %d records, want 2", names[0], len(state.Records))
+			}
+			for id, record := range state.Records {
+				if string(id[:3]) != state.Definition.KeyPrefix || record.Object != names[0] {
+					t.Fatalf("record points to the wrong type: id=%s object=%s", id, record.Object)
+				}
+			}
+		})
+	}
+}
+
+func TestResolveCustomMetadataRecordIDRespectsPackagedTarget(t *testing.T) {
+	org := NewOrgState()
+	org.Objects["Parent__mdt"] = ObjectState{
+		Definition: ObjectDefinition{APIName: "Parent__mdt", KeyPrefix: "m09"},
+		Records: map[ID]Record{
+			"m09000000000001": {ID: "m09000000000001", Fields: map[string]Value{"DeveloperName": StringValue("LocalOnly")}},
+		},
+	}
+	org.Objects["pkg__Parent__mdt"] = ObjectState{
+		Definition: ObjectDefinition{APIName: "pkg__Parent__mdt", KeyPrefix: "m0A"},
+		Records: map[ID]Record{
+			"m0A000000000001": {ID: "m0A000000000001", Fields: map[string]Value{"QualifiedApiName": StringValue("pkg__Packaged")}},
+		},
+	}
+	for _, tc := range []struct {
+		raw  string
+		want ID
+	}{
+		{raw: "m09000000000001"},
+		{raw: "LocalOnly"},
+		{raw: "m0A000000000001", want: "m0A000000000001"},
+		{raw: "pkg__Parent.pkg__Packaged", want: "m0A000000000001"},
+	} {
+		t.Run(tc.raw, func(t *testing.T) {
+			got, ok := resolveCustomMetadataRecordID(org, tc.raw, []string{"PKG__parent__mdt"})
+			if got != tc.want || ok != (tc.want != "") {
+				t.Fatalf("resolveCustomMetadataRecordID(%q) = %q, %t, want %q, %t", tc.raw, got, ok, tc.want, tc.want != "")
+			}
+		})
+	}
+}
+
+func TestApplyCustomMetadataRecordsPrefersQualifiedRelationshipType(t *testing.T) {
+	org := NewOrgState()
+	org.Namespace = "pkg"
+	for _, name := range []string{"pkg__Parent__mdt", "parent__mdt", "Child__mdt"} {
+		def := ObjectDefinition{APIName: name}
+		if name == "Child__mdt" {
+			def.Fields = map[string]Field{
+				"Parent__c": {APIName: "Parent__c", Type: FieldReference, ReferenceTo: []string{"pkg__parent__mdt"}},
+			}
+		}
+		EnsureStandardObjectFields(&def)
+		org.Objects[name] = ObjectState{Definition: def}
+	}
+	packaged := org.Objects["pkg__Parent__mdt"]
+	const parentID ID = "m0A000000000001"
+	packaged.Definition.KeyPrefix = "m0A"
+	packaged.Records = map[ID]Record{
+		parentID: {ID: parentID, Object: "pkg__Parent__mdt", Fields: map[string]Value{"DeveloperName": StringValue("PackagedOnly")}},
+	}
+	org.Objects["pkg__Parent__mdt"] = packaged
+	err := ApplyCustomMetadataRecords(&org, []schema.CustomMetadataRecord{
+		{ObjectName: "Child__mdt", DeveloperName: "Child", Values: []schema.CustomMetadataValue{{Field: "Parent__c", Value: "PackagedOnly"}}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	children := org.Objects["Child__mdt"].Records
+	if len(children) != 1 {
+		t.Fatalf("loaded %d children, want 1", len(children))
+	}
+	for _, child := range children {
+		parent := org.Objects["pkg__Parent__mdt"].Records[child.Fields["Parent__c"].ID]
+		if parent.Fields["DeveloperName"].String != "PackagedOnly" {
+			t.Fatalf("child relationship does not identify the packaged parent: %v", child.Fields["Parent__c"])
+		}
 	}
 }

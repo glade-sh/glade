@@ -29,6 +29,38 @@
       ]
     }
   ],
+  "Contract": [
+    {
+      "apiName": "Pricebook2Id",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "Pricebook2",
+      "referenceTo": [
+        "Pricebook2"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    }
+  ],
+  "DevopsRequestInfo": [
+    {
+      "apiName": "ParentRequestInfoId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "ParentRequestInfo",
+      "referenceTo": [
+        "DevopsRequestInfo"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    }
+  ],
   "MessagingChannel": [
     {
       "apiName": "FallbackQueueId",
@@ -61,6 +93,22 @@
       ]
     }
   ],
+  "MessagingSession": [
+    {
+      "apiName": "LeadId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "Lead",
+      "referenceTo": [
+        "Lead"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": true,
+      "defaultedOnCreate": false
+    }
+  ],
   "OutboundEngmtContentRsrc": [
     {
       "apiName": "ResourceReferenceRecordId",
@@ -90,6 +138,22 @@
       "referenceTo": [
         "PayGroup"
       ]
+    }
+  ],
+  "WorkDemographic": [
+    {
+      "apiName": "HistoricalWorkloadId",
+      "type": "REFERENCE",
+      "displayType": "REFERENCE",
+      "length": 18,
+      "relationshipName": "HistoricalWorkload",
+      "referenceTo": [
+        "Workload"
+      ],
+      "nillable": true,
+      "createable": true,
+      "updateable": false,
+      "defaultedOnCreate": false
     }
   ]
 }

@@ -10,3 +10,201 @@ api_version	route	case	exception	message
 61.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
 61.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
 61.0	anonymous	stored Account with preference enabled	(none)	(none)
+50.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+50.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	anonymous	stored Account with preference enabled	(none)	(none)
+50.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+50.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+50.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+51.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	anonymous	stored Account with preference enabled	(none)	(none)
+51.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+51.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+51.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+52.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	anonymous	stored Account with preference enabled	(none)	(none)
+52.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+52.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+52.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+53.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	anonymous	stored Account with preference enabled	(none)	(none)
+53.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+53.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+53.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+54.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	anonymous	stored Account with preference enabled	(none)	(none)
+54.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+54.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+54.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+55.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	anonymous	stored Account with preference enabled	(none)	(none)
+55.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+55.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+55.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+56.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	anonymous	stored Account with preference enabled	(none)	(none)
+56.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+56.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+56.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+57.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	anonymous	stored Account with preference enabled	(none)	(none)
+57.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+57.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+57.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+58.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	anonymous	stored Account with preference enabled	(none)	(none)
+58.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+58.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+58.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+59.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	anonymous	stored Account with preference enabled	(none)	(none)
+59.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+59.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+59.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+60.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	anonymous	stored Account with preference enabled	(none)	(none)
+60.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+60.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+60.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+62.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	anonymous	stored Account with preference enabled	(none)	(none)
+62.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+62.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+62.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+63.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	anonymous	stored Account with preference enabled	(none)	(none)
+63.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+63.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+63.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+64.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	anonymous	stored Account with preference enabled	(none)	(none)
+64.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+64.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+64.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+65.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	anonymous	stored Account with preference enabled	(none)	(none)
+65.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+65.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+65.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+66.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	anonymous	stored Account with preference enabled	(none)	(none)
+66.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+66.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+66.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+67.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	anonymous	stored Account with preference enabled	(none)	(none)
+67.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+67.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+67.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	anonymous	Account without an ID	System.StringException	Invalid id at index 0: null
+68.0	anonymous	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	anonymous	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	anonymous	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	anonymous	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	anonymous	stored Account with preference enabled	(none)	(none)
+68.0	istest	Account without an ID	System.StringException	Invalid id at index 0: null
+68.0	istest	missing Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	istest	missing Contact	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	istest	missing Lead	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.
+68.0	istest	stored Account	System.UnexpectedException	Apex approval lock/unlock api preference not enabled.

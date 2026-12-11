@@ -44,7 +44,8 @@ func TestStandardInsertFieldGrantsNative(t *testing.T) {
 			if fixturePath == "person_contact_alias" {
 				copyTreePlain(t, filepath.Join(project, "config"), filepath.Join(root, "config"))
 			}
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"sourceApiVersion":"`+nativeRuntimeReplayManifestAPI(api)+`","packageDirectories":[{"path":"force-app","default":true}]}`)
+			// The native capture deploys the fixture metadata before varying the saved Apex API.
+			copyTreePlain(t, filepath.Join(project, "sfdx-project.json"), filepath.Join(root, "sfdx-project.json"))
 			classes := filepath.Join(root, "force-app/main/default/classes")
 			if method == "probe" {
 				fixture, _, _ := strings.Cut(fixturePath, "/")

@@ -85,3 +85,31 @@ func TestPaymentRequestRuntimeGuardByArgumentType(t *testing.T) {
 		}
 	}
 }
+
+func TestPaymentNotificationContextOverloadApplicability(t *testing.T) {
+	for _, tc := range []struct {
+		name, declaration, arg string
+		applicable             bool
+	}{
+		{"null literal", "", "null", true},
+		{"request null", "commercepayments.PaymentGatewayNotificationRequest req = null;", "req", true},
+		{"map null", "Map<String,String> headers = null;", "headers", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			source := tc.declaration + " try { new commercepayments.PaymentGatewayNotificationContext(" + tc.arg +
+				"); } catch (System.UnsupportedOperationException e) { System.debug('caught'); }"
+			program, err := CompileAnonymousWithOptions(source, CompileOptions{APIVersion: "67.0"})
+			if err != nil {
+				t.Fatal(err)
+			}
+			result, err := New(nil).Execute(program)
+			if tc.applicable {
+				if err != nil || len(result.Debug) != 1 || result.Debug[0] != "caught" {
+					t.Fatalf("applicable overload: debug=%v err=%v", result.Debug, err)
+				}
+			} else if err == nil || !strings.Contains(err.Error(), "constructor expects") {
+				t.Fatalf("expected constructor signature error, got %v", err)
+			}
+		})
+	}
+}

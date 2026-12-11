@@ -3,3 +3,37 @@ CONTEXT_ANON	62.0	anonymous	True	False	System.UnsupportedOperationException: com
 CONTEXT_ANON	67.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	67.0	n/a	0
 CONTEXT_TEST	62.0	istest	true	Passed	dispatch=Pass	62.0	n/a	n/a
 CONTEXT_TEST	67.0	istest	true	Passed	dispatch=Pass	67.0	n/a	n/a
+CONTEXT_ANON	50.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	50.0	n/a	0
+CONTEXT_TEST	50.0	istest	true	Passed	dispatch=Pass	50.0	n/a	n/a
+CONTEXT_ANON	51.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	51.0	n/a	0
+CONTEXT_TEST	51.0	istest	true	Passed	dispatch=Pass	51.0	n/a	n/a
+CONTEXT_ANON	52.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	52.0	n/a	0
+CONTEXT_TEST	52.0	istest	true	Passed	dispatch=Pass	52.0	n/a	n/a
+CONTEXT_ANON	53.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	53.0	n/a	0
+CONTEXT_TEST	53.0	istest	true	Passed	dispatch=Pass	53.0	n/a	n/a
+CONTEXT_ANON	54.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	54.0	n/a	0
+CONTEXT_TEST	54.0	istest	true	Passed	dispatch=Pass	54.0	n/a	n/a
+CONTEXT_ANON	55.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	55.0	n/a	0
+CONTEXT_TEST	55.0	istest	true	Passed	dispatch=Pass	55.0	n/a	n/a
+CONTEXT_ANON	56.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	56.0	n/a	0
+CONTEXT_TEST	56.0	istest	true	Passed	dispatch=Pass	56.0	n/a	n/a
+CONTEXT_ANON	57.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	57.0	n/a	0
+CONTEXT_TEST	57.0	istest	true	Passed	dispatch=Pass	57.0	n/a	n/a
+CONTEXT_ANON	58.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	58.0	n/a	0
+CONTEXT_TEST	58.0	istest	true	Passed	dispatch=Pass	58.0	n/a	n/a
+CONTEXT_ANON	59.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	59.0	n/a	0
+CONTEXT_TEST	59.0	istest	true	Passed	dispatch=Pass	59.0	n/a	n/a
+CONTEXT_ANON	60.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	60.0	n/a	0
+CONTEXT_TEST	60.0	istest	true	Passed	dispatch=Pass	60.0	n/a	n/a
+CONTEXT_ANON	61.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	61.0	n/a	0
+CONTEXT_TEST	61.0	istest	true	Passed	dispatch=Pass	61.0	n/a	n/a
+CONTEXT_ANON	63.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	63.0	n/a	0
+CONTEXT_TEST	63.0	istest	true	Passed	dispatch=Pass	63.0	n/a	n/a
+CONTEXT_ANON	64.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	64.0	n/a	0
+CONTEXT_TEST	64.0	istest	true	Passed	dispatch=Pass	64.0	n/a	n/a
+CONTEXT_ANON	65.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	65.0	n/a	0
+CONTEXT_TEST	65.0	istest	true	Passed	dispatch=Pass	65.0	n/a	n/a
+CONTEXT_ANON	66.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	66.0	n/a	0
+CONTEXT_TEST	66.0	istest	true	Passed	dispatch=Pass	66.0	n/a	n/a
+CONTEXT_ANON	68.0	anonymous	True	False	System.UnsupportedOperationException: commercepayments.AuthorizationRequest cannot be constructed directly outside of a test	68.0	n/a	0
+CONTEXT_TEST	68.0	istest	true	Passed	dispatch=Pass	68.0	n/a	n/a

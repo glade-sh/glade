@@ -115,7 +115,7 @@ func writeCapturedDateCompositeVersionError(w http.ResponseWriter, version strin
 	major := canonicalRESTMajor(version)
 	switch {
 	case major < 34:
-		writeSalesforceError(w, errUnknownEndpoint, nativeUnservedRESTVersionMessage)
+		writeSalesforceError(w, errUnknownEndpoint, nativeRESTResourceNotFoundMessage)
 	case major < 37:
 		writeJSON(w, http.StatusForbidden, []salesforceError{{
 			ErrorCode: "API_DISABLED_FOR_ORG",

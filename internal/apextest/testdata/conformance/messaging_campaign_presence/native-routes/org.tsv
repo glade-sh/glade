@@ -19,3 +19,13 @@ api	route	result
 67.0	anonymous	success
 67.0	dynamic-query	success
 67.0	rest-describe	present
+68.0	named-valid	accept
+68.0	named-invalid	reject
+68.0	anonymous	success
+68.0	dynamic-query	success
+68.0	rest-describe	present
+60.0	named-valid	reject
+60.0	named-invalid	reject
+60.0	anonymous	reject
+60.0	dynamic-query	error
+60.0	rest-describe	absent

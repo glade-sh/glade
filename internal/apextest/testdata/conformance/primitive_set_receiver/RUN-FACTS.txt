@@ -1,0 +1,5 @@
+Captured on 2026-12-06 in a Developer scratch org.
+Added all missing source APIs between 50.0 and 68.0. Existing 62.0 and 67.0 rows are the baseline.
+The anonymous route ran anonymous.apex with the versioned CollectionWalkProbe class.
+The isTest route ran CollectionWalkProbeTest.observe. Both class metadata versions matched each source API.
+{account-two} is the second synthetic Account ID literal in the probe, a fixed test value.

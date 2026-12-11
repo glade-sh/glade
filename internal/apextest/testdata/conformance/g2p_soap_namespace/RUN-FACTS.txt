@@ -1,0 +1,18 @@
+2026-12-03 UTC. Developer scratch org. Apex SOAP executeAnonymous at APIs
+50.0 through 68.0. Each request used an Apex SessionHeader. The route column
+identifies /services/Soap/s/<api> (short) or /services/Soap/s/<api>/<org>
+(qualified). The operation column holds the exact body payload. The result
+column records result fields or the SOAP fault code.
+
+On both routes, Apex-namespaced operations ran the same assertion with either
+an Apex-namespaced or an unqualified apexcode child. Partner-namespaced and
+unqualified operations returned a SOAP Client fault on both routes. The short
+rows replay both outcomes. A follow-up scratch run captured 42 qualified
+negative rows for the additional API versions (50.0–59.0 and 61.0–64.0),
+plus the API 62.0 partner-namespaced Account insert. All returned a SOAP Client
+fault.
+Glade's qualified route retains the legacy operation forms at local API
+versions. The legacy API 60.0 request returns the existing source-version
+diagnostic.
+
+The scratch org delete commands returned success.

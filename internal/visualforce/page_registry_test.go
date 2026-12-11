@@ -170,6 +170,13 @@ func TestLateRenderRetainsNewerPageDefinition(t *testing.T) {
 			render(older, "OlderMarker")
 			writeFile(t, file+"-meta.xml", "<ApexPage><apiVersion>64.0</apiVersion></ApexPage>")
 			render(load(), "NewerMarker")
+
+			// A rejected replacement at the member's new path retains the same definition.
+			file = filepath.Join(root, "moved", "Child.page")
+			p.VisualforcePageFiles[0] = file
+			writeChild("RejectedMarker")
+			writeFile(t, file+"-meta.xml", "<ApexPage><apiVersion>64.0</apiVersion></ApexPage>")
+			render(load(), "NewerMarker")
 		})
 	}
 }

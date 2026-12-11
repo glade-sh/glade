@@ -28,14 +28,16 @@ const (
 	// ProtocolVersionV1 is the wire version the V1 frame codec speaks. The
 	// codec rejects every other version, so a client and a daemon from
 	// different builds fail at ping rather than on one run. Version 2 added
-	// run.excludedClasses, the classes the dependency-scoped compile gate
-	// excluded; a version 1 strict decoder rejects that field. Version 3 adds
+	// run.excludedClasses, the run's compile-gate exclusions. A version 1
+	// strict decoder rejects that field. Version 3 adds
 	// timeoutSource so timeout diagnostics retain the client setting. The
 	// run.siblingDependencyScan field is always sent, so a strict decoder from an
 	// older daemon rejects every run instead of serving it in the wrong mode.
 	// Version 4 changes the default REST API version for test runs from
 	// 65.0 to 68.0 when run.runtimeRestApiVersion is omitted.
-	ProtocolVersionV1     = 4
+	// Version 5 carries named @TestSetup results in the run response
+	// and toolingApiVersion in run requests and reports.
+	ProtocolVersionV1     = 5
 	MaxProtocolFrameBytes = 8 << 20
 )
 
@@ -67,6 +69,7 @@ type RequestV1 struct {
 
 type RunRequestV1 struct {
 	RuntimeRESTAPIVersion string           `json:"runtimeRestApiVersion,omitempty"`
+	ToolingAPIVersion     string           `json:"toolingApiVersion,omitempty"`
 	Filter                string           `json:"filter"`
 	ChangedSince          string           `json:"changedSince"`
 	SelectedClasses       []string         `json:"selectedClasses"`
@@ -149,6 +152,7 @@ type ClassShardV1 struct {
 // response decoder strict without rejecting output produced by its encoder.
 type testReportRunV1Wire struct {
 	RuntimeRESTAPIVersion string                        `json:"runtimeRestApiVersion,omitempty"`
+	ToolingAPIVersion     string                        `json:"toolingApiVersion,omitempty"`
 	Name                  string                        `json:"name,omitempty"`
 	DurationMS            int64                         `json:"durationMs,omitempty"`
 	Dependencies          []typesys.DependencyInfo      `json:"dependencies,omitempty"`
@@ -170,6 +174,8 @@ type responseV1Wire struct {
 	Run       *testReportRunV1Wire `json:"run,omitempty"`
 	Selection *watch.TestSelection `json:"selection,omitempty"`
 	ShardPlan *ClassShardPlanV1    `json:"shardPlan,omitempty"`
+
+	SetupResults []testreport.Case `json:"setupResults,omitempty"`
 }
 
 // A warm server executes its own semantics and runtime. A wire-compatible
@@ -220,6 +226,13 @@ func EncodeResponseV1(w io.Writer, response ResponseV1) error {
 	if err := validateProtocolVersionV1(response.Version); err != nil {
 		return err
 	}
+	// Setup outcomes travel to the CLI separately from the saved method report.
+	if response.Run != nil && len(response.Run.SetupResults) != 0 {
+		return encodeProtocolV1Frame(w, struct {
+			ResponseV1
+			SetupResults []testreport.Case `json:"setupResults"`
+		}{response, response.Run.SetupResults})
+	}
 	return encodeProtocolV1Frame(w, response)
 }
 
@@ -246,10 +259,12 @@ func DecodeResponseV1(r io.Reader) (ResponseV1, error) {
 	if wire.Run != nil {
 		response.Run = &testreport.Run{
 			RuntimeRESTAPIVersion: wire.Run.RuntimeRESTAPIVersion,
+			ToolingAPIVersion:     wire.Run.ToolingAPIVersion,
 			Name:                  wire.Run.Name,
 			DurationMS:            wire.Run.DurationMS,
 			Dependencies:          wire.Run.Dependencies,
 			Suites:                wire.Run.Suites,
+			SetupResults:          wire.SetupResults,
 			ExcludedClasses:       wire.Run.ExcludedClasses,
 			Coverage:              wire.Run.Coverage,
 		}

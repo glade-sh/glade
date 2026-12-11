@@ -93,7 +93,7 @@ func applyFieldDefaults(org *storage.OrgState, definition storage.ObjectDefiniti
 		if record.ExplicitNulls != nil && record.ExplicitNulls[name] {
 			continue
 		}
-		if definition.APIName == "CaseShare" && name == "RowCause" {
+		if name == "RowCause" && (definition.APIName == "AccountShare" || definition.APIName == "CaseShare") {
 			record.Fields[name] = storage.StringValue("Manual")
 			continue
 		}
@@ -175,7 +175,7 @@ func (e *Engine) applyDefaultRecordTypeID(objectName string, definition storage.
 		}
 		return
 	}
-	if record.ExplicitNulls != nil && record.ExplicitNulls["RecordTypeId"] {
+	if record.HasExplicitNull("RecordTypeId") {
 		return
 	}
 	if id := ApexProfileRecordTypeDefault(e.Org, definition, e.Options.ApexRecordTypeInsertProfile); id != "" {

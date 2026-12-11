@@ -35,7 +35,8 @@ func TestSchemaFieldMapOriginalMutationConformance(t *testing.T) {
 	for _, row := range rows[1:] {
 		expected[row[0]+"/"+row[1]+"/"+row[2]] = row[3]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		var named strings.Builder
 		named.WriteString("@IsTest private class FieldMapOriginalProbe {\n")
 		for i := 48; i <= 55; i++ {

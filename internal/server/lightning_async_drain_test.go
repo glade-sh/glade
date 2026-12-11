@@ -1,10 +1,13 @@
 package server
 
 import (
+	"encoding/csv"
 	"encoding/json"
 	"fmt"
+	"maps"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"sort"
 	"strings"
@@ -41,6 +44,15 @@ const asyncDrainController = `public with sharing class AsyncCtrl {
         Integer seen = [SELECT count() FROM Account WHERE Name = :('D-' + tag)];
         insert new Account(Name = 'F-' + tag, Description = 'seesAction=' + seen);
     }
+    public class EventQ implements Queueable {
+        String tag;
+        public EventQ(String t) { tag = t; }
+        public void execute(QueueableContext qc) {
+            pubEvent(tag);
+            throw new IllegalArgumentException('event-job-fail');
+        }
+    }
+    @AuraEnabled public static String enqFailingEventJob(String tag) { System.enqueueJob(new EventQ(tag)); return 'ret'; }
     static void act(String tag) { insert new Account(Name = 'D-' + tag, Description = 'action'); }
     @AuraEnabled public static String enqQueueable(String tag) { act(tag); System.enqueueJob(new Q(tag, false, false)); return 'ret'; }
     @AuraEnabled public static String enqChain(String tag) { act(tag); System.enqueueJob(new Q(tag, false, true)); return 'ret'; }
@@ -100,6 +112,11 @@ func newAsyncDrainHost(t *testing.T, api string) asyncDrainHost {
 // force-app/main/default, to the async drain fixture.
 func newAsyncDrainHostWithFiles(t *testing.T, api string, extra map[string]string) asyncDrainHost {
 	t.Helper()
+	return newAsyncDrainHostWithController(t, api, extra, asyncDrainController)
+}
+
+func newAsyncDrainHostWithController(t *testing.T, api string, extra map[string]string, controller string) asyncDrainHost {
+	t.Helper()
 	root := t.TempDir()
 	for name, content := range extra {
 		writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default", name), content)
@@ -108,7 +125,7 @@ func newAsyncDrainHostWithFiles(t *testing.T, api string, extra map[string]strin
 		return fmt.Sprintf(`<%s xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></%s>`, kind, api, kind)
 	}
 	writeLightningFixtureFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes/AsyncCtrl.cls"), asyncDrainController)
+	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes/AsyncCtrl.cls"), controller)
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/classes/AsyncCtrl.cls-meta.xml"), meta("ApexClass"))
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/triggers/AsyncEvtTrg.trigger"), asyncDrainTrigger)
 	writeLightningFixtureFile(t, filepath.Join(root, "force-app/main/default/triggers/AsyncEvtTrg.trigger-meta.xml"), meta("ApexTrigger"))
@@ -276,5 +293,120 @@ func TestLightningActionBatchAndScheduleStayUnsupported(t *testing.T) {
 				})
 			}
 		}
+	}
+}
+
+func TestLightningActionAsyncDrainNativeRows(t *testing.T) {
+	oracle, err := os.Open("testdata/lightning_action_async_drain/org.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer oracle.Close()
+	reader := csv.NewReader(oracle)
+	reader.Comma = '\t'
+	rows, err := reader.ReadAll()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(rows) == 0 || strings.Join(rows[0], ",") != "api,resource,observation" {
+		t.Fatal("missing native row header")
+	}
+
+	// The Salesforce controller reported governor usage and publish success.
+	controller, _, _ := strings.Cut(asyncDrainController, "    // Not captured:")
+	controller = strings.ReplaceAll(controller, "return 'ret';", "return usage();")
+	controller = strings.Replace(controller,
+		"EventBus.publish(new AsyncEvt__e(Tag__c = tag)); return usage(); }\n    @AuraEnabled public static String allAsync",
+		"return 'ret pub=' + EventBus.publish(new AsyncEvt__e(Tag__c = tag)).isSuccess(); }\n    @AuraEnabled public static String allAsync", 1)
+	controller += `    static String usage() {
+        return 'ret q=' + Limits.getQueueableJobs() + '/' + Limits.getLimitQueueableJobs()
+             + ' f=' + Limits.getFutureCalls() + '/' + Limits.getLimitFutureCalls();
+    }
+}`
+
+	seen := map[string]map[string]bool{}
+	hosts := map[string]asyncDrainHost{}
+	for _, row := range rows[1:] {
+		api := row[0]
+		method, ok := strings.CutPrefix(row[1], "lightning_action_async_")
+		if capturedRESTMajor(api) == 0 || !ok || seen[api][method] {
+			t.Fatalf("invalid or duplicate native action row %q/%q", api, row[1])
+		}
+		if seen[api] == nil {
+			seen[api] = map[string]bool{}
+			host := newAsyncDrainHostWithController(t, api, nil, controller)
+			// A local override uses Glade's configured-limit diagnostics.
+			// The native route used Salesforce's default limits.
+			host.handler.LimitCaps = vm.LimitCaps{}
+			t.Cleanup(func() { host.handler.Close() })
+			hosts[api] = host
+		}
+		seen[api][method] = true
+		host := hosts[api]
+		t.Run(api+"/"+method, func(t *testing.T) {
+			var want struct {
+				State         string
+				Route         string
+				Return        *string
+				Error         []string
+				CommittedRows map[string]int
+			}
+			if err := json.Unmarshal([]byte(row[2]), &want); err != nil {
+				t.Fatal(err)
+			}
+			if want.Route != "aura_apex_action" || want.CommittedRows == nil {
+				t.Fatalf("invalid native action observation %s", row[2])
+			}
+
+			tag := "native-" + method
+			params := map[string]any{"tag": tag}
+			invoke := method
+			switch method {
+			case "enqMany50", "enqMany51", "futMany50", "futMany51":
+				var n int
+				if _, err := fmt.Sscanf(method[len(method)-2:], "%d", &n); err != nil {
+					t.Fatal(err)
+				}
+				invoke = method[:len(method)-2]
+				params["n"] = n
+			}
+			out := host.call(t, "lightning", invoke, params, method == "enqCacheable")
+			switch want.State {
+			case "SUCCESS":
+				if len(want.Error) != 0 || want.Return == nil || out.Error != nil || out.Data != *want.Return {
+					t.Errorf("Glade response = %+v error = %+v, Salesforce observation = %s", out.Data, out.Error, row[2])
+				}
+			case "ERROR":
+				if want.Return != nil || len(want.Error) != 1 || out.Data != nil || out.Error == nil || out.Error.Message != want.Error[0] {
+					t.Errorf("Glade response = %+v error = %+v, Salesforce error = %v", out.Data, out.Error, want.Error)
+				}
+			default:
+				t.Fatalf("unknown native action state %q", want.State)
+			}
+			committed := map[string]int{}
+			for _, account := range host.accounts() {
+				kind, name, _ := strings.Cut(account, "-")
+				actualTag, description, _ := strings.Cut(name, ":")
+				if actualTag != tag && actualTag != tag+"c" && !strings.HasPrefix(actualTag, tag+"-") {
+					continue
+				}
+				key := kind + ":" + description
+				if params["n"] != nil {
+					key = kind
+				}
+				committed[key]++
+			}
+			if !maps.Equal(committed, want.CommittedRows) {
+				t.Errorf("Glade committed = %v, Salesforce committed = %v", committed, want.CommittedRows)
+			}
+		})
+	}
+	for api, cases := range seen {
+		if len(cases) != 16 {
+			t.Errorf("API %s has %d native action cases, want 16", api, len(cases))
+		}
+	}
+	if seen["62.0"] == nil || seen["67.0"] == nil {
+		t.Error("missing retained native action versions")
 	}
 }

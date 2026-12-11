@@ -39,8 +39,8 @@ func userSelfUpdateObservation(t *testing.T, message string) any {
 }
 
 // TestUserSelfUpdateNativeConformance replays the laneC1 capture of a runAs
-// Standard User updating its own User record (C1SelfUpdate, API 62.0 and
-// 67.0) and the anonymous administrator control.
+// Standard User updating its own User record and the anonymous administrator
+// control.
 func TestUserSelfUpdateNativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "user_self_update")
 	f, err := os.Open(filepath.Join(dir, "org.tsv"))
@@ -55,14 +55,15 @@ func TestUserSelfUpdateNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 65 || strings.Join(rows[0], ",") != "source_api,route,method,outcome,message" {
+	apis := conformanceAPIs50Through68()
+	if len(rows) != 1+32*len(apis) || strings.Join(rows[0], ",") != "source_api,route,method,outcome,message" {
 		t.Fatalf("incomplete native matrix: %d rows", len(rows))
 	}
 	anonymous, err := os.ReadFile(filepath.Join(dir, "anon", "admin_self.apex"))
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := copyPermsetMutingProject(t, filepath.Join(dir, "project"), api)
 			index := loadTestIndex(t, root)

@@ -1941,3 +1941,22 @@ func TestSupportedRESTAPIVersion(t *testing.T) {
 		}
 	}
 }
+
+func TestResolveFieldNamePrefersTheRequestedNamespaceAcrossCase(t *testing.T) {
+	definition := ObjectDefinition{Fields: map[string]Field{
+		"Count__c":        {APIName: "Count__c"},
+		"alpha__Count__c": {APIName: "alpha__Count__c"},
+	}}
+	for _, tc := range []struct{ namespace, input, want string }{
+		{"alpha", "ALPHA__Count__c", "alpha__Count__c"},
+		{"alpha", "alpha__count__c", "alpha__Count__c"},
+		{"alpha", "count__c", "alpha__Count__c"},
+		{"", "count__c", "Count__c"},
+	} {
+		for range 64 {
+			if got, ok := ResolveFieldName(definition, tc.namespace, tc.input); !ok || got != tc.want {
+				t.Fatalf("namespace %q resolving %q: got %q, want %q", tc.namespace, tc.input, got, tc.want)
+			}
+		}
+	}
+}

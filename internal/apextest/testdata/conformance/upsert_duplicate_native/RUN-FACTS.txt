@@ -1,0 +1,32 @@
+Observed outcomes: versioned-istest.tsv
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Capture dates (UTC): 2026-12-02 to 2026-12-02
+
+The Developer scratch org used the fixture Contact external-ID field, exact-email matching rule and both active duplicate rules. The current user held the Case197Probe permission set. Case197Probe.cls ran its 24 test methods at each source API. The initial check-only deployments used RunSpecifiedTests. Later packed deployments verified the saved class API with Tooling and used runTestsSynchronous. The fixture assertion provided the status, creation flag and Contact count.
+
+Independent observations in versioned.tsv
+
+Versioned Salesforce scratch org observations. Each digest covers the API and route slice with its header.
+Case197Probe.cls deployed for validation with RunSpecifiedTests at the recorded API. Matching and duplicate rules active and Case197Probe permission set assigned.
+Named observations use Metadata API validation.
+
+api	route	rows	capture_finished_utc	sha256
+50.0	istest	24	2026-12-02T19:37:06+00:00	9bf5a576499e2abc1e30cbfd90420dc3db4d46a2f7e9a07d5270ab7d5d5e06fe
+51.0	istest	24	2026-12-02T19:41:13+00:00	18314b9c06e51c0a6872f5c207dd1edace58c02a0cc9618d50f1da4a26f0378e
+52.0	istest	24	2026-12-02T19:57:37+00:00	acd2dc5352268fdf0d6e250e7ad497a7325cb0b96d58cbab59ca111f411c5ee9
+53.0	istest	24	2026-12-02T20:10:18+00:00	3aa7ffadcb585df0ffeb00546051d33424f4d55058c6d8b1b802931d29b90b50
+54.0	istest	24	2026-12-02T20:23:46+00:00	acaedb31414c1fb25ee06a356afdba3d94074ce43badb2f1c66245200fb9bfb0
+55.0	istest	24	2026-12-02T20:32:24+00:00	b9c8a652c90b6478f27d7509b1452f626f3c07c0bbb4c9eaa6b903c72e994639
+56.0	istest	24	2026-12-02T20:46:31+00:00	0d774d6912d0c190f8b96aa9e088e8e69d4f9ad6f265e65e616529a4defc1429
+57.0	istest	24	2026-12-02T20:46:47+00:00	c8aed33fec67a184701dbe930de37c68c82f3a026c42f60f96f849e77ce34134
+58.0	istest	24	2026-12-02T20:47:05+00:00	33c2a18b9fa5212d3b66a8bf080e79e8bb8e42fc5cb55074111c4101007a2401
+59.0	istest	24	2026-12-02T20:47:26+00:00	1dca1b3125964fd73cd9da00913da4f3c681783a3aa4569df30d4a4c085f44e0
+60.0	istest	24	2026-12-02T20:47:46+00:00	39a3042eb6aba0003fb10dc139e63c61b5c2cf19ec56f776c8cde814984383e5
+61.0	istest	24	2026-12-02T20:48:06+00:00	0e3c2b863dfab080f24001eaccab5cf98111c93467716aaa0b9dd61cce23fd73
+62.0	istest	24	2026-12-02T20:48:29+00:00	fa7775792f2d7d667720697ec47fae0d3c3953e00133e23cdf3138aac58ed453
+63.0	istest	24	2026-12-02T20:48:47+00:00	20cc08713a5462df54c903ad843d9220892ab5244451d6851f5cea2df24b3332
+64.0	istest	24	2026-12-02T20:49:31+00:00	f0c948e1b8dc5c756e1a58cb4e581538cb9643d169b5457fa0cbc1246bc2c3aa
+65.0	istest	24	2026-12-02T20:49:53+00:00	acd384054270328affc439108f3e5da1e172d9b924936fdd4d554e25fbca247e
+66.0	istest	24	2026-12-02T20:50:04+00:00	2946de9237315dd8a6ae0574530b2a939d7216e61250569a3bd28bd316a0d393
+67.0	istest	24	2026-12-02T20:50:23+00:00	d4c7c125db8cd9a78ee4c156704b0caa2b2ed76cac7d9d04624c452b4376bdaa
+68.0	istest	24	2026-12-02T19:34:24+00:00	6e74e8b692cf04bd2095c4d11a359c44a8a6ffc8ee77070a0e60d95cef446cd8

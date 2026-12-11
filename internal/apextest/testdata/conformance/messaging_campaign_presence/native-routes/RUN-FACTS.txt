@@ -1,1 +1,5 @@
 Exact copy of ../routes.tsv; source capture and scratch deletion details are recorded in ../ORG-RUN.txt. Capture source and project metadata are in the parent fixture.
+
+December 6, 2026 UTC. At API 68.0, compiled the retained named valid and invalid field assignments, ran the retained anonymous assignment and dynamic SOQL, and checked CampaignId in the REST describe. Used one Developer scratch org with LiveAgent and LiveMessage.
+
+At API 60.0 in the same capture org, the three Apex field assignments were rejected during compilation, the dynamic query raised QueryException for the missing column, and the REST describe omitted CampaignId.

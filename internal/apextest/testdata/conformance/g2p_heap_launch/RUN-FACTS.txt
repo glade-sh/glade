@@ -1,0 +1,23 @@
+2026-12-03 UTC. Disposable Developer scratch org. Synchronous saved Apex.
+All classes and Tooling launch requests use API 67.0.
+
+Generate H060EOne67 and H060COne67 using the API 67 rows and templates in
+../g2p_heap_class_boundary exactly as specified there. Deploy those two
+unchanged classes and the separate H060ESample67.cls included here.
+H060ESample67 reads Limits.getHeapSize() on entry to exercise and immediately
+before and after the conditional access to H060COne67.marker. Its intentional
+assertion writes all three absolute readings in bytes.
+
+Use sf apex run test --synchronous --class-names H060EOne67 to run the
+18 original methods. Then submit each of n00, c02, c06, and n08 separately
+with --tests H060EOne67.METHOD. Finally run H060ESample67 by class. Retain
+each test's outcome, exception message and stack. Separate frames by a
+vertical bar and represent a passing method's absent stack as <null>.
+
+Both submission routes passed at the four shared payloads. At 52322475
+the cold read passed in both launches (org.tsv:7 and :21). The earlier
+December 2 capture failed at the read at that payload
+(../g2p_heap_class_boundary/org.tsv:313). The sample controls with zero
+or one 100000-character list entry both started at 209 bytes. The cold
+read added nine bytes, including the preceding sample's Integer. The
+short-circuit arm added eight.

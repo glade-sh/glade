@@ -221,7 +221,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16 # v6.5.0
         with:
-          go-version: "1.27.4"
+          go-version: "1.27.5"
           cache: false
       - name: Resolve Go cache paths
         id: go-cache-paths
@@ -235,9 +235,9 @@ jobs:
           path: |
             ${{ steps.go-cache-paths.outputs.gomod }}
             ${{ steps.go-cache-paths.outputs.gobuild }}
-          key: release-v1-go-${{ runner.os }}-${{ matrix.archive }}-1.27.4-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          key: release-v1-go-${{ runner.os }}-${{ matrix.archive }}-1.27.5-${{ hashFiles('go.sum') }}-${{ github.sha }}
           restore-keys: |
-            release-v1-go-${{ runner.os }}-${{ matrix.archive }}-1.27.4-${{ hashFiles('go.sum') }}-
+            release-v1-go-${{ runner.os }}-${{ matrix.archive }}-1.27.5-${{ hashFiles('go.sum') }}-
       - name: Download shared release payload
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
@@ -302,6 +302,7 @@ jobs:
           name: glade-release-platform-${{ matrix.artifact }}
           path: |
             dist/glade_*
+            dist/glade-dataweave_*
             dist/release-manifest-${{ matrix.artifact }}.json
           if-no-files-found: error
           retention-days: 7
@@ -381,6 +382,7 @@ jobs:
             dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sha256 \
             dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sbom.json \
             dist/glade_${{ github.ref_name }}_${{ matrix.archive }}.tar.gz.sigstore.json \
+            dist/glade-dataweave_${{ github.ref_name }}_${{ matrix.archive }} \
             dist/release-manifest-${{ matrix.artifact }}.json
 
   publish:
@@ -408,6 +410,7 @@ jobs:
             --pattern 'glade_*.tar.gz.sha256' \
             --pattern 'glade_*.tar.gz.sbom.json' \
             --pattern 'glade_*.tar.gz.sigstore.json' \
+            --pattern 'glade-dataweave_*' \
             --pattern 'release-manifest-*.json' \
             --clobber
       - name: Download Required CI approval
@@ -524,6 +527,10 @@ jobs:
           expected_assets="$(printf '%s\n' \
             "SHA256SUMS.txt" \
             "glade-release-artifacts-$GITHUB_REF_NAME.tar.gz" \
+            "glade-dataweave_${GITHUB_REF_NAME}_darwin_amd64" \
+            "glade-dataweave_${GITHUB_REF_NAME}_darwin_arm64" \
+            "glade-dataweave_${GITHUB_REF_NAME}_linux_amd64" \
+            "glade-dataweave_${GITHUB_REF_NAME}_linux_arm64" \
             "glade_${GITHUB_REF_NAME}_darwin_amd64.tar.gz" \
             "glade_${GITHUB_REF_NAME}_darwin_amd64.tar.gz.sbom.json" \
             "glade_${GITHUB_REF_NAME}_darwin_amd64.tar.gz.sha256" \

@@ -102,10 +102,11 @@ func (vm *VM) validateExplicitAccessLevel(accessLevel Value) error {
 	return nil
 }
 
-// locator_system_precedence captures simple projections, COUNT and an Id bind
-// at APIs 62–67. Syntax errors precede the anonymous SYSTEM_MODE rejection.
+// Anonymous SYSTEM_MODE rejection follows syntax checks for bound locators.
+// locator_system_precedence covers simple projections, COUNT and Id binds
+// at APIs 50–68. auth_flow_default_query_bind_callers also covers simple projections.
 func (vm *VM) boundLocatorSystemModeCapturedShape(raw string) bool {
-	if vm == nil || !(apexversion.Range{Since: 62, Until: 68}).Allows(vm.currentMethod.APIVersion) {
+	if vm == nil || !(apexversion.Range{Since: 50, Until: 69}).Allows(vm.currentMethod.APIVersion) {
 		return false
 	}
 	query, err := soql.Parse(raw)

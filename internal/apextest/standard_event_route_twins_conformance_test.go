@@ -15,8 +15,12 @@ import (
 
 // Replay the exact owned sources, including the project runner's @IsTest route.
 func TestStandardEventRouteTwinsNativeConformance(t *testing.T) {
-	runStandardEventRouteNativeConformance(t, "org.tsv", 6, func(_ int, api, route string) bool {
-		return (api == "62.0" || api == "67.0") && (route == "anonymous" || route == "namedAnonymous" || route == "isTest")
+	const firstAPI, lastAPI = 50, 68
+	runStandardEventRouteNativeConformance(t, "org.tsv", 3*(lastAPI-firstAPI+1), func(_ int, api, route string) bool {
+		version, ok := strings.CutSuffix(api, ".0")
+		major, err := strconv.Atoi(version)
+		return ok && err == nil && major >= firstAPI && major <= lastAPI &&
+			(route == "anonymous" || route == "namedAnonymous" || route == "isTest")
 	})
 }
 

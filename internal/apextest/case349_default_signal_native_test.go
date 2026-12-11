@@ -27,7 +27,11 @@ func TestCase349DefaultPersonSignalNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 649 {
+	apis := conformanceAPIs50Through68()
+	modes := []string{"main", "explicitbusiness", "person"}
+	const casesPerMode = 54
+	wantPairs := len(apis) * len(modes) * casesPerMode
+	if len(rows)-1 != 2*wantPairs {
 		t.Fatalf("native matrix rows = %d", len(rows)-1)
 	}
 	paired := make(map[string]map[string]any)
@@ -57,17 +61,24 @@ func TestCase349DefaultPersonSignalNative(t *testing.T) {
 			paired[key] = projection
 		}
 	}
-	if len(paired) != 324 {
+	if len(paired) != wantPairs {
 		t.Fatalf("native route pairs = %d", len(paired))
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			base := filepath.Join(root, "force-app/main/default")
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
 			writeFile(t, filepath.Join(root, "config/project-scratch-def.json"), `{"edition":"Developer","features":["PersonAccounts"]}`)
-			for _, obj := range []string{"Account/recordTypes/Business_Default.recordType-meta.xml", "PersonAccount/recordTypes/Patient.recordType-meta.xml"} {
-				writeFile(t, filepath.Join(base, "objects", obj), readFixtureFile(t, filepath.Join("../../testdata/conformance/person_account_followups/force-app/main/default/objects", obj)))
+			fixture := "../../testdata/conformance/person_account_followups/force-app/main/default"
+			for _, path := range []string{
+				"objects/Account/recordTypes/Business_Default.recordType-meta.xml",
+				"objects/Account/recordTypes/Business_Alternate.recordType-meta.xml",
+				"objects/PersonAccount/recordTypes/Patient.recordType-meta.xml",
+				"objects/PersonAccount/recordTypes/Provider.recordType-meta.xml",
+				"profiles/Admin.profile-meta.xml",
+			} {
+				writeFile(t, filepath.Join(base, path), readFixtureFile(t, filepath.Join(fixture, path)))
 			}
 			meta := fmt.Sprintf(`<ApexClass xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexClass>`, api)
 			writeFile(t, filepath.Join(base, "classes/DefaultSignalEvents.cls"), `public class DefaultSignalEvents { public static List<Boolean> values = new List<Boolean>(); }`)
@@ -75,7 +86,7 @@ func TestCase349DefaultPersonSignalNative(t *testing.T) {
 			writeFile(t, filepath.Join(base, "triggers/DefaultSignalObserver.trigger"), `trigger DefaultSignalObserver on Account (before insert, before update) { for (Account a : Trigger.new) DefaultSignalEvents.values.add(a.IsPersonAccount); }`)
 			writeFile(t, filepath.Join(base, "triggers/DefaultSignalObserver.trigger-meta.xml"), fmt.Sprintf(`<ApexTrigger xmlns="http://soap.sforce.com/2006/04/metadata"><apiVersion>%s</apiVersion><status>Active</status></ApexTrigger>`, api))
 			sources := map[string]string{}
-			for _, mode := range []string{"main", "explicitbusiness", "person"} {
+			for _, mode := range modes {
 				var source strings.Builder
 				if mode == "person" {
 					source.WriteString("Id personType=Account.SObjectType.getDescribe().getRecordTypeInfosByDeveloperName().get('Patient').getRecordTypeId();\n")
@@ -165,12 +176,12 @@ func TestCase349DefaultPersonSignalNative(t *testing.T) {
 						}
 					}
 				}
-				if count != 54 {
+				if count != casesPerMode {
 					t.Fatalf("%s native rows = %d", mode, count)
 				}
-				if mode == "main" {
+				if mode == "main" && (api == "62.0" || api == "67.0") {
 					// Additional native malformed-email rows establish the early
-					// validation boundary beyond the original text-false input.
+					// validation boundary beyond the original text-false input at 62.0 and 67.0.
 					for i, value := range []string{"x", "x@y"} {
 						fmt.Fprintf(&source, "DefaultSignalEvents.values.clear(); Account invalid%d=new Account(Name='Business',PersonEmail='%s'); Database.SaveResult invalidResult%d=Database.insert(invalid%d,false); System.assertEquals(false,invalidResult%d.isSuccess()); System.assertEquals('INVALID_EMAIL_ADDRESS',String.valueOf(invalidResult%d.getErrors()[0].getStatusCode())); System.assertEquals(0,DefaultSignalEvents.values.size());\n", i, value, i, i, i, i)
 					}
@@ -187,7 +198,7 @@ func TestCase349DefaultPersonSignalNative(t *testing.T) {
 			if len(index.Triggers) != 1 {
 				t.Fatalf("observer trigger count %d", len(index.Triggers))
 			}
-			for _, mode := range []string{"main", "explicitbusiness", "person"} {
+			for _, mode := range modes {
 				t.Run(mode, func(t *testing.T) {
 					t.Run("anonymous", func(t *testing.T) {
 						org := orgFromIndex(index)

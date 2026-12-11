@@ -11,12 +11,6 @@ package storage
 func (o OrgState) CloneCopyOnWrite() OrgState {
 	out := o.CloneObjectsShallow(0)
 	out.Metadata.FeatureParameters = append([]FeatureParameterMetadata(nil), o.Metadata.FeatureParameters...)
-	if o.IDSequences != nil {
-		out.IDSequences = make(map[string]uint64, len(o.IDSequences))
-		for object, sequence := range o.IDSequences {
-			out.IDSequences[object] = sequence
-		}
-	}
 	if o.Transactions != nil {
 		out.Transactions = make([]TransactionFrame, len(o.Transactions))
 		for i, transaction := range o.Transactions {

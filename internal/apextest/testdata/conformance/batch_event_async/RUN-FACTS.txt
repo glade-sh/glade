@@ -1,0 +1,28 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-06
+Observed outcomes: org.tsv
+
+The Developer scratch org deployed the batch classes, event and change-event
+triggers, custom objects, and CDC channel member from the project. Class and
+trigger metadata pinned each source API. The matching Tooling API ran all 80
+named BeProbeTest methods and collected their OBS assertion payloads.
+
+In d_cdc_batch, the child batch ran as the test runner through API 58.0 and
+as Automated Process from API 59.0. The explicit-delivery field restriction
+was observed on both sides of that boundary.
+
+Used one fresh Developer Edition scratch org, verified at 2026-12-02 02:35 UTC.
+Last observations for this file were recorded at 2026-12-02 02:53 UTC.
+The Dev Hub verified deletion after capture.
+Recaptured source APIs 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Added 1360 native rows.
+Used Salesforce CLI metadata deployment and synchronous named Apex tests.
+
+BeProbeTest contains 80 named methods. The project source API and the metadata API
+on all probe classes and triggers matched each listed version. The checked-in
+ChangeEvents channel member selected Cdc__ChangeEvent, including for methods
+that call deliver() without enabling CDC in test code. No additional permission
+sets were assigned. The observation is the JSON following OBS| in the native
+assertion failure.

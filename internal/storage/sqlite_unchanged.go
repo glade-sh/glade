@@ -183,6 +183,7 @@ func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
 	if err != nil {
 		return false, err
 	}
+	developerGrants := sqlitePersonAccountAdministratorGrants(org.Features)
 	count := 0
 	for rows.Next() {
 		var name string
@@ -206,7 +207,8 @@ func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
 		if err != nil {
 			break
 		}
-		if !bytes.Equal(raw, expected) {
+		if !bytes.Equal(raw, expected) &&
+			!(developerGrants && sqliteLegacyAdministratorGrantsMatch(name, id, raw, expected)) {
 			rows.Close()
 			return false, nil
 		}
@@ -228,4 +230,21 @@ func sqliteRecordRowsMatch(tx *sql.Tx, org OrgState) (bool, error) {
 	}
 
 	return true, nil
+}
+
+// Compare a read-only legacy seed using the same defaults as Load.
+func sqliteLegacyAdministratorGrantsMatch(object string, id ID, raw, expected []byte) bool {
+	if object != "Profile" && object != "PermissionSet" {
+		return false
+	}
+	var stored Record
+	if json.Unmarshal(raw, &stored) != nil || stored.Object != object || stored.ID != id {
+		return false
+	}
+	canonical, err := json.Marshal(stored)
+	if err != nil || !bytes.Equal(canonical, raw) || !restoreAdministratorGrants(&stored) {
+		return false
+	}
+	projected, err := json.Marshal(stored)
+	return err == nil && bytes.Equal(projected, expected)
 }

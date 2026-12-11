@@ -41,7 +41,12 @@ func TestFlowScalarSubflowNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 51 {
+	apis := []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0",
+		"59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0",
+		"68.0",
+	}
+	if err != nil || len(rows) != 1+25*len(apis) {
 		t.Fatalf("native rows=%d: %v", len(rows), err)
 	}
 	native := map[string]map[string]any{}
@@ -59,9 +64,13 @@ func TestFlowScalarSubflowNativeConformance(t *testing.T) {
 		}
 		native[key] = value
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
-			source := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := api
+			if sourceAPI != "62.0" && sourceAPI != "67.0" {
+				sourceAPI = "62.0"
+			}
+			source := filepath.Join(fixture, "api"+strings.TrimSuffix(sourceAPI, ".0"))
 			root := t.TempDir()
 			err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil || entry.IsDir() {
@@ -75,11 +84,16 @@ func TestFlowScalarSubflowNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				pin := fmt.Sprintf("source_sha256:api%s/%s=%x\n", strings.TrimSuffix(api, ".0"), filepath.ToSlash(rel), sha256.Sum256(body))
+				pin := fmt.Sprintf("source_sha256:api%s/%s=%x\n", strings.TrimSuffix(sourceAPI, ".0"), filepath.ToSlash(rel), sha256.Sum256(body))
 				if !strings.Contains(string(capture), pin) {
 					t.Fatalf("native source changed: %s", rel)
 				}
-				writeFile(t, filepath.Join(root, rel), string(body))
+				projectSource := string(body)
+				if sourceAPI != api {
+					projectSource = strings.ReplaceAll(projectSource, "<apiVersion>"+sourceAPI+"</apiVersion>", "<apiVersion>"+api+"</apiVersion>")
+					projectSource = strings.ReplaceAll(projectSource, "\"sourceApiVersion\": \""+sourceAPI+"\"", "\"sourceApiVersion\": \""+api+"\"")
+				}
+				writeFile(t, filepath.Join(root, rel), projectSource)
 				return nil
 			})
 			if err != nil {

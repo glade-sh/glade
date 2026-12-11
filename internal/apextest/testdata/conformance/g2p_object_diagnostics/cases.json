@@ -1,0 +1,15 @@
+[
+  {"probe":347,"name":"Chained","body":"Object stamp = Date.today();\nInteger result = stamp.addDays(2).day();"},
+  {"probe":347,"name":"Standalone","body":"Object stamp = Date.today();\nstamp.addDays(2);"},
+  {"probe":347,"name":"DateCalls","body":"Date stamp = Date.today();\nstamp.addDays(2);\nInteger result = stamp.addDays(2).day();"},
+  {"probe":348,"name":"SecondCall","body":"Date valid = Date.today();\nObject stamp = valid;\nList<Object> parts = new List<Object>{valid.addDays(2), stamp.addDays(2)};"},
+  {"probe":348,"name":"DatePair","body":"Date early = Date.today();\nDate late = early;\nList<Object> parts = new List<Object>{early.addDays(2), late.addDays(2)};"},
+  {"probe":349,"name":"ChainMember","body":"Object holder = Date.today();\nLong result = holder.lastDate.getTime();"},
+  {"probe":349,"name":"KnownMember","body":"Account holder = new Account(Name = 'glade');\nInteger result = holder.Name.length();"},
+  {"probe":350,"name":"DirectMember","body":"Object holder = new Account();\nObject result = holder.Name;"},
+  {"probe":350,"name":"SafeMember","body":"Object holder = new Account();\nObject result = holder?.Name;"},
+  {"probe":350,"name":"WriteMember","body":"Object holder = new Account();\nholder.Name = 'glade';"},
+  {"probe":350,"name":"KnownFields","body":"Account holder = new Account();\nholder.Name = 'glade';\nObject a = holder.Name;\nObject b = holder?.Name;"},
+  {"probe":348,"name":"FirstCall","body":"Object bad = Date.today();\nDate good = Date.today();\nList<Object> items = new List<Object>{bad.addDays(2), good.addDays(2)};"},
+  {"probe":350,"name":"RepeatedSafeMember","body":"Account good = new Account();\nObject bad = good;\nList<Object> xs = new List<Object>{good?.Name, bad?.Name};"}
+]

@@ -536,6 +536,9 @@ func cloneDiagnostics(items []diagnostic.Diagnostic) []diagnostic.Diagnostic {
 			r := *out[i].Range
 			out[i].Range = &r
 		}
+		if out[i].SavedCallRange != nil {
+			out[i].SavedCallRange = new(*out[i].SavedCallRange)
+		}
 		if out[i].NativeLine != nil {
 			n := *out[i].NativeLine
 			out[i].NativeLine = &n

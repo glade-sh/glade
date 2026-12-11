@@ -9,3 +9,11 @@ Values: common first names and nicknames as test-data shapes; no person is descr
 The same observations are also stored with the Title panels of the run (fuzzy_title_variant, group c9s).
 org.tsv sha256: 27bf654999464d6883a1dbb0384b69b312c2617a7ead3d665f926af30da6aebe
 cases.json sha256: 23f82931c9917ac14f22be81f73b30905a68ea1367fdb1a90c6f6cdd0d3835d1
+
+Follow-up, 2026-12-07 UTC. One Developer Edition scratch org used the standard
+Contact duplicate rule. Both c9s panels and the three-value canary ran through
+anonymous Apex and deployed @IsTest at each new API, twice per route.
+Tooling readback confirmed each saved test class's API version.
+Added APIs: 50.0–61.0, 63.0–66.0, and 68.0.
+The follow-up observations agree with the original captures on both routes.
+Updated org.tsv sha256: e7c157cbddd6b8a25a8f979bababc69934e2080269fbd7283bd80996514fc2ed

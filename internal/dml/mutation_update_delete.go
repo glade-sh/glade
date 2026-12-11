@@ -26,6 +26,7 @@ func (e *Engine) updateOne(record storage.Record) error {
 type updateInput struct {
 	generatedContactRelation bool
 	productConflict          bool
+	ordinaryUpdate           bool
 }
 
 func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (updateErr error) {
@@ -58,7 +59,9 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 		delete(record.ExplicitNulls, "IsDirect")
 	}
 	applyUpdateNullRecordTypeDefault(object.Definition, &record)
-	stripImplicitReadOnlyDefaultFields(object.Definition, e.Org.Namespace, &record, false)
+	if err := prepareFieldWriteabilityCheck(object.Definition, e.Org.Namespace, &record, record.Fields, false); err != nil {
+		return err
+	}
 	if err := e.validateObjectID(object.Definition, record); err != nil {
 		return err
 	}
@@ -102,6 +105,15 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	if err := validateWorkOrderLineProductWrite(record, &existing, input.productConflict); err != nil {
 		return err
 	}
+	revoked, _ := record.GetField("IsRevoked")
+	revokingAssignment := objectName == "PermissionSetAssignment" && revoked.Boolean
+	if e.Options.AnonymousAssignmentRevoke && revokingAssignment {
+		// Revocation leaves the stored grantee and permission source intact.
+		for _, name := range []string{"AssigneeId", "PermissionSetId", "PermissionSetGroupId"} {
+			delete(record.Fields, name)
+			delete(record.ExplicitNulls, name)
+		}
+	}
 	stripUnchangedNonUpdateableFields(object.Definition, e.Org.Namespace, &record, existing, nullsFromFields)
 	if err := validateFieldWriteability(object.Definition, e.Org.Namespace, record, false); err != nil {
 		return err
@@ -111,7 +123,7 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 		record.Fields["IsDirect"] = direct
 	}
 	normalizeUserNameFields(objectName, object.Definition, &record)
-	if err := e.applyStringLengthRules(object.Definition, &record); err != nil {
+	if err := e.applyStringLengthRules(object.Definition, &record, false, false); err != nil {
 		return err
 	}
 	if err := validateFields(object.Definition, e.Org.Namespace, record, existing); err != nil {
@@ -136,28 +148,7 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	if record.System.OwnerID != "" {
 		finalRecord.System.OwnerID = record.System.OwnerID
 	}
-	if finalRecord.Fields == nil {
-		finalRecord.Fields = make(map[string]storage.Value)
-	}
-	if finalRecord.ExplicitNulls == nil {
-		finalRecord.ExplicitNulls = make(map[string]bool)
-	}
-	for field, value := range record.Fields {
-		deleteCaseInsensitiveFieldAlias(object.Definition, e.Org.Namespace, finalRecord.Fields, field)
-		deleteCaseInsensitiveNullAlias(object.Definition, e.Org.Namespace, finalRecord.ExplicitNulls, field)
-		finalRecord.Fields[field] = value.Clone()
-		delete(finalRecord.ExplicitNulls, field)
-		delete(finalRecord.InsertDefaults, field)
-	}
-	for field, isNull := range record.ExplicitNulls {
-		if isNull {
-			deleteCaseInsensitiveFieldAlias(object.Definition, e.Org.Namespace, finalRecord.Fields, field)
-			deleteCaseInsensitiveNullAlias(object.Definition, e.Org.Namespace, finalRecord.ExplicitNulls, field)
-			delete(finalRecord.Fields, field)
-			finalRecord.ExplicitNulls[field] = true
-			delete(finalRecord.InsertDefaults, field)
-		}
-	}
+	overlayUpdateFields(&finalRecord, record, object.Definition, e.Org.Namespace)
 	if record.ParentRelationships != nil {
 		finalRecord.ParentRelationships = make(map[string]storage.Record, len(record.ParentRelationships))
 		for name, parent := range record.ParentRelationships {
@@ -199,7 +190,11 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	e.applyOrderItemDerivedFields(&finalRecord)
 	e.applyWorkOrderLineProduct(&finalRecord, &existing)
 	e.applyRegulatoryCodeActive(&finalRecord)
-	e.applyOpportunityLineItemDerivedFields(&finalRecord, record, existing)
+	derivedPrice, bothPricesChanged := e.applyOpportunityLineItemDerivedFields(&finalRecord, record, existing)
+	if input.ordinaryUpdate && bothPricesChanged {
+		return dmlError{code: "INVALID_FIELD", fields: []string{"UnitPrice"},
+			message: "Cannot change both 'UnitPrice' and 'TotalPrice' in update call", retryPartialTriggers: true}
+	}
 	e.applyQuoteLineItemDerivedFields(&finalRecord)
 	e.applyQuoteDerivedFields(&finalRecord)
 	priorRecord := e.priorRecordForValidation(record.ID, existing)
@@ -263,11 +258,20 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 	stripStoredCalculatedFields(object.Definition, &existing)
 	e.applyOrderItemDerivedFields(&existing)
 	e.applyWorkOrderLineProduct(&existing, &oldRecord)
-	e.applyOpportunityLineItemDerivedFields(&existing, record, oldRecord)
+	if derivedPrice != "" {
+		existing.Fields[derivedPrice] = finalRecord.Fields[derivedPrice]
+	}
 	e.applyQuoteLineItemDerivedFields(&existing)
 	e.applyQuoteDerivedFields(&existing)
 	materializeEmailMessageName(&existing)
 	e.applyFeedLastEditor(object.Definition, &existing, oldRecord)
+	if len(existing.FeedItemBodySegments) != 0 {
+		priorBody, hadBody := oldRecord.GetField("Body")
+		body, hasBody := existing.GetField("Body")
+		if hadBody != hasBody || hasBody && !storage.ValuesEqual(priorBody, body) {
+			existing.FeedItemBodySegments = nil
+		}
+	}
 	existing.System.LastModifiedDate = stamp
 	existing.System.SystemModstamp = stamp
 	existing.System.LastModifiedByID = e.systemUserID()
@@ -325,6 +329,31 @@ func (e *Engine) updateOneWithInput(record storage.Record, input updateInput) (u
 		e.ChangeObserver("UPDATE", oldRecord, e.Org.Objects[objectName].Records[storedID])
 	}
 	return nil
+}
+
+func overlayUpdateFields(target *storage.Record, record storage.Record, definition storage.ObjectDefinition, namespace string) {
+	if target.Fields == nil {
+		target.Fields = make(map[string]storage.Value)
+	}
+	if target.ExplicitNulls == nil {
+		target.ExplicitNulls = make(map[string]bool)
+	}
+	for field, value := range record.Fields {
+		deleteCaseInsensitiveFieldAlias(definition, namespace, target.Fields, field)
+		deleteCaseInsensitiveNullAlias(definition, namespace, target.ExplicitNulls, field)
+		target.Fields[field] = value.Clone()
+		delete(target.ExplicitNulls, field)
+		delete(target.InsertDefaults, field)
+	}
+	for field, isNull := range record.ExplicitNulls {
+		if isNull {
+			deleteCaseInsensitiveFieldAlias(definition, namespace, target.Fields, field)
+			deleteCaseInsensitiveNullAlias(definition, namespace, target.ExplicitNulls, field)
+			delete(target.Fields, field)
+			target.ExplicitNulls[field] = true
+			delete(target.InsertDefaults, field)
+		}
+	}
 }
 
 func (e *Engine) priorRecordForValidation(id storage.ID, fallback storage.Record) storage.Record {
@@ -430,7 +459,7 @@ func (e *Engine) deleteOneWithContext(record storage.Record, ctx *deleteContext)
 		return lockedRecordError()
 	}
 	seen := make(map[string]bool)
-	if !hasActiveBeforeDeleteFlow(object.Definition) && len(e.cascadeDeleteRelations(objectName, ctx)) == 0 {
+	if !hasActiveBeforeDeleteFlow(object.Definition) && len(e.cascadeDeleteRelations(objectName, ctx)) == 0 && e.linkedEmailTask(stored) == "" {
 		return e.deleteRecord(objectName, storedID, seen, ctx, nil)
 	}
 	// A Flow can write records before rejecting the delete, and a child can
@@ -529,6 +558,11 @@ func (e *Engine) deleteRecord(objectName string, id storage.ID, seen map[string]
 	e.clearDeletedParentReferences(objectName, storedID, ctx)
 	if err := e.cascadeDeleteChildren(objectName, storedID, seen, ctx); err != nil {
 		return err
+	}
+	if task := e.linkedEmailTask(stored); task != "" {
+		if err := e.deleteRecord("Task", task, seen, ctx, &cascadeDeleteParent{object: objectName, id: storedID}); err != nil {
+			return err
+		}
 	}
 	if objectName == "PermissionSetGroupComponent" {
 		e.markPermissionSetGroupComponentChanged(stored)

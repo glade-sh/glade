@@ -1,0 +1,2 @@
+Native capture on 2026-12-06 covered APIs 50.0–61.0 and 63.0–66.0.
+Salesforce compiled each direct @IsTest body at the indicated class API. The same Commerce-enabled scratch org was used before and after enabling contract pricing with Commerce settings metadata.

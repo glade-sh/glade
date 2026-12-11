@@ -3,8 +3,6 @@ package dataweave
 import (
 	"context"
 	"errors"
-	"os"
-	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
@@ -34,16 +32,9 @@ func TestTypedExtendedProtocolRoundTrip(t *testing.T) {
 	}
 }
 
-func TestOfficialEngineExtendedTypedValues(t *testing.T) {
-	cp, javaHome := os.Getenv("GLADE_DATAWEAVE_TEST_CLASSPATH"), os.Getenv("GLADE_DATAWEAVE_TEST_JAVA_HOME")
-	if cp == "" || javaHome == "" {
-		t.Skip("explicit DataWeave engine and Java17 test toolchain required")
-	}
-	rt := Runtime{JavaPath: filepath.Join(javaHome, "bin", "java"), ClassPath: filepath.SplitList(cp), AdapterDirectory: t.TempDir()}
+func TestNativeEngineExtendedTypedValues(t *testing.T) {
+	rt := requireDataWeaveExecutable(t)
 	ctx := context.Background()
-	if err := CompileAdapter(ctx, filepath.Join(javaHome, "bin", "javac"), rt.ClassPath, rt.AdapterDirectory); err != nil {
-		t.Fatal(err)
-	}
 	for _, tc := range []struct {
 		input      TypedValue
 		expr, want string

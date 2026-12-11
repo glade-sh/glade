@@ -17,3 +17,5 @@ residue: every check queries ALL ROWS (records in the recycle bin count); after 
 residue: before every anonymous run the state is settled; records found there taint that row (tainted:arrived-before-run); a run that committed is judged by its limits block: no block, async or e-mail counters above 0, or DML rows with nothing found are tainted, never 0
 residue rows: cleaned=2, n/a=4
 permission sets assigned: R5OG 
+
+Capture 2026-12-06. API versions 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0. Existing synthetic cases replayed in one campaign scratch org.

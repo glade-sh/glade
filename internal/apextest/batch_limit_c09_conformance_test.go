@@ -17,7 +17,25 @@ import (
 
 func TestBatchLimitC09NativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "batch_limit_c09")
-	file, err := os.Open(filepath.Join(dir, "org.tsv"))
+	t.Run("template62", func(t *testing.T) {
+		runBatchLimitC09NativeRows(t, dir, "execute-template62.tsv", "62",
+			map[[3]string]bool{{"68.0", "Batch.execute", "case0"}: true})
+	})
+	expected := make(map[[3]string]bool)
+	for _, api := range batchProbeAPIs() {
+		for _, phase := range []string{"Batch.start", "Batch.execute", "Batch.finish"} {
+			expected[[3]string{api, phase, "case0"}] = true
+		}
+		if api != "62.0" { // The original 62.0 capture contains only case0.
+			expected[[3]string{api, "Batch.execute", "case1"}] = true
+		}
+	}
+	runBatchLimitC09NativeRows(t, dir, "org.tsv", "", expected)
+}
+
+func runBatchLimitC09NativeRows(t *testing.T, dir, table, template string, expected map[[3]string]bool) {
+	t.Helper()
+	file, err := os.Open(filepath.Join(dir, table))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,10 +44,15 @@ func TestBatchLimitC09NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 8 {
+	if err != nil || len(rows) != 1+len(expected) || !reflect.DeepEqual(rows[0], []string{"source_api", "context", "method", "observation"}) {
 		t.Fatalf("invalid native rows: %v", err)
 	}
 	for _, row := range rows[1:] {
+		key := [3]string{row[0], row[1], row[2]}
+		if !expected[key] {
+			t.Fatalf("unexpected or duplicate native row: %v", key)
+		}
+		delete(expected, key)
 		row := row
 		t.Run(row[0]+"/"+row[1]+"/"+row[2], func(t *testing.T) {
 			api := strings.TrimSuffix(row[0], ".0")
@@ -39,18 +62,7 @@ func TestBatchLimitC09NativeConformance(t *testing.T) {
 				t.Fatal("unknown batch phase")
 			}
 			root := t.TempDir()
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+row[0]+`"}`)
-			entries, err := os.ReadDir(filepath.Join(dir, api+"-"+phase))
-			if err != nil {
-				t.Fatal(err)
-			}
-			for _, entry := range entries {
-				body, err := os.ReadFile(filepath.Join(dir, api+"-"+phase, entry.Name()))
-				if err != nil {
-					t.Fatal(err)
-				}
-				writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", entry.Name()), string(body))
-			}
+			writeBatchLimitProject(t, dir, root, row[0], phase, phaseCode, template)
 			index := loadTestIndex(t, root)
 			analysis := sema.Analyze(index)
 			if index.HasErrors() || analysis.HasErrors() {
@@ -82,6 +94,36 @@ func TestBatchLimitC09NativeConformance(t *testing.T) {
 			}
 		})
 	}
+	if len(expected) != 0 {
+		t.Fatalf("missing native rows: %v", expected)
+	}
+}
+
+func writeBatchLimitProject(t *testing.T, fixture, root, api, phase, phaseCode, template string) {
+	t.Helper()
+	major := strings.TrimSuffix(api, ".0")
+	if template == "" {
+		template = "62"
+		if api >= "67.0" {
+			template = "67"
+		}
+	}
+	source := filepath.Join(fixture, template+"-"+phase)
+	entries, err := os.ReadDir(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	oldName := template + "C" + phaseCode + "C09"
+	newName := major + "C" + phaseCode + "C09"
+	replace := strings.NewReplacer(oldName, newName, "C09_"+template+"_", "C09_"+major+"_", template+".0", api)
+	for _, entry := range entries {
+		body, err := os.ReadFile(filepath.Join(source, entry.Name()))
+		if err != nil {
+			t.Fatal(err)
+		}
+		writeFile(t, filepath.Join(root, "force-app", "main", "default", "classes", replace.Replace(entry.Name())), replace.Replace(string(body)))
+	}
+	writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"namespace":"","sourceApiVersion":"`+api+`"}`)
 }
 
 // Native scratch controls at source APIs 50.0 and 68.0 observed the callout

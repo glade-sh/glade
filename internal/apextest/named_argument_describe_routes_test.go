@@ -1,10 +1,15 @@
 package apextest
 
 import (
+	"encoding/json"
 	"fmt"
+	"os"
 	"path/filepath"
+	"reflect"
+	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -65,6 +70,62 @@ func TestNamedArgumentDescribeProjectAndRequest(t *testing.T) {
 					t.Fatalf("request route: %v", err)
 				}
 			}
+		})
+	}
+}
+
+func TestNamedArgumentDescribeTernaryNativeConformance(t *testing.T) {
+	const fixture = "testdata/conformance/named_argument_describe"
+	rows := readNativeTSV(t, filepath.Join(fixture, "org.tsv"))
+	source, err := os.ReadFile(filepath.Join(fixture, "probe.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	observed := make(map[string]string)
+	for _, row := range rows {
+		if row["case"] == "ternary_boundary" {
+			api := row["source_api"]
+			if _, found := observed[api]; found {
+				t.Fatalf("duplicate ternary observation at %s", api)
+			}
+			observed[api] = row["observation"]
+		}
+	}
+	if len(observed) != 19 {
+		t.Fatalf("native ternary rows = %d, want 19", len(observed))
+	}
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
+		t.Run(api, func(t *testing.T) {
+			native, ok := observed[api]
+			if !ok {
+				t.Fatalf("missing ternary observation at %s", api)
+			}
+			index := namespaceFamilyProject(t, "", api, nil)
+			if analysis := sema.AnalyzeAnonymous(index, string(source), api); analysis.HasErrors() {
+				t.Fatalf("native compiled; Glade=%v", analysis.Diagnostics)
+			}
+			program, err := vm.CompileAnonymousWithOptions(string(source), vm.CompileOptions{APIVersion: api})
+			if err != nil {
+				t.Fatal(err)
+			}
+			org := orgFromIndex(index)
+			org.APIVersion = api
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+			result, err := runner.execute(program)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, msg := range result.Debug {
+				if _, got, found := strings.Cut(msg, "CASE375|"); found {
+					var actual, expected map[string]any
+					if json.Unmarshal([]byte(got), &actual) != nil || json.Unmarshal([]byte(native), &expected) != nil || !reflect.DeepEqual(actual, expected) {
+						t.Fatalf("native=%s; Glade=%s", native, got)
+					}
+					return
+				}
+			}
+			t.Fatalf("missing native observation in Glade debug: %v", result.Debug)
 		})
 	}
 }

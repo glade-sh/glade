@@ -1,6 +1,7 @@
 package apextest
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -11,12 +12,6 @@ import (
 )
 
 const activityAccountFixture = "testdata/conformance/activity_account_derivation"
-
-// activityAccountKnownGaps lists captured rows Glade does not match for a
-// reason outside activity AccountId derivation.
-var activityAccountKnownGaps = map[string]string{
-	"U10 after What Account deleted": "deleting an Account a Draft Contract references fails locally (DELETE_FAILED); native deletes it",
-}
 
 func activityAccountNativeRows(t *testing.T) map[string]map[string][][2]string {
 	t.Helper()
@@ -57,16 +52,6 @@ func activityAccountProject(t *testing.T, api string) string {
 			return err
 		}
 		text := version.ReplaceAllString(string(raw), api)
-		if filepath.Base(rel) == "LFActivityProbe2.cls" {
-			// U10 is a known gap that throws locally; drop that probe block so
-			// the probe returns the other rows.
-			start := strings.Index(text, "        Task t10 =")
-			end := strings.Index(text, "        return out;")
-			if start < 0 || end < start {
-				return os.ErrInvalid
-			}
-			text = text[:start] + text[end:]
-		}
 		writeFile(t, filepath.Join(root, rel), text)
 		return nil
 	})
@@ -79,8 +64,7 @@ func activityAccountProject(t *testing.T, api string) string {
 }
 
 // TestActivityAccountDerivationNativeConformance replays the
-// activity_account_derivation capture (fresh Developer scratch org, API 62.0
-// and 67.0): Task and Event AccountId from WhatId (Account, Opportunity,
+// activity_account_derivation capture (Developer scratch org, APIs 50.0–68.0): Task and Event AccountId from WhatId (Account, Opportunity,
 // Contract, custom master-detail child) or a Contact WhoId, its recompute on
 // update and after a parent account change, $ObjectType in a validation rule
 // and in FormulaEval, on the anonymous and isTest routes.
@@ -90,7 +74,8 @@ func TestActivityAccountDerivationNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for major := 50; major <= 68; major++ {
+		api := fmt.Sprintf("%d.0", major)
 		t.Run(api, func(t *testing.T) {
 			root := activityAccountProject(t, api)
 			index := loadTestIndex(t, root)
@@ -110,17 +95,14 @@ func TestActivityAccountDerivationNativeConformance(t *testing.T) {
 			}
 			matched := 0
 			for _, row := range native[api]["anonymous"] {
-				if _, gap := activityAccountKnownGaps[row[0]]; gap {
-					continue
-				}
 				if observed, ok := got[row[0]]; !ok || observed != row[1] {
 					t.Errorf("anonymous %s: native <%s> glade <%s> (present=%t)", row[0], row[1], observed, ok)
 					continue
 				}
 				matched++
 			}
-			if matched != 42 {
-				t.Errorf("matched anonymous rows = %d; want 42 (run error: %v)", matched, runErr)
+			if matched != 43 {
+				t.Errorf("matched anonymous rows = %d; want 43 (run error: %v)", matched, runErr)
 			}
 
 			run := Run(index, Options{SelectedClasses: []string{"LFActivityProbeTest"}, NoDiskCache: true, Parallelism: 1})
@@ -142,11 +124,11 @@ func TestActivityAccountDerivationNativeConformance(t *testing.T) {
 				id, observation, _ := strings.Cut(line, "|")
 				gotTest[id] = observation
 			}
+			if len(native[api]["istest"]) != 40 || len(gotTest) != 40 {
+				t.Fatalf("isTest rows = %d native, %d Glade; want 40 each", len(native[api]["istest"]), len(gotTest))
+			}
 			for _, row := range native[api]["istest"] {
-				if _, gap := activityAccountKnownGaps[row[0]]; gap {
-					continue
-				}
-				if gotTest[row[0]] != row[1] {
+				if observed, ok := gotTest[row[0]]; !ok || observed != row[1] {
 					t.Errorf("isTest %s: native <%s> glade <%s>", row[0], row[1], gotTest[row[0]])
 				}
 			}

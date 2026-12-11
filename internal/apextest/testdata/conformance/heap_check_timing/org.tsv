@@ -1,0 +1,377 @@
+id	api	route	compiled	success	outcome	reported_location	samples
+methodBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001314,cleared@36=501270,done@6=1
+methodOverSix	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001316,cleared@36=501272,done@12=1
+methodOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=9001368,cleared@36=501277,done@18=1
+methodOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001866	External entry point / Class.HeapTimingTest.methodOverHard: line 23, column 1	limit@11=10000000,before@33=51501876
+staticInitBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001330,cleared@12=501286,done@30=1
+staticInitOverSix	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001332,cleared@12=501288,done@36=1
+staticInitOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=9001384,cleared@12=501293,done@42=1
+staticInitOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001882	External entry point / Class.HeapTimingTest.staticInitOverHard: line 47, column 1	limit@11=10000000,before@9=51501892
+loopBodyBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001316,cleared@65=501280,done@54=1
+loopBodyOverSix	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001318,cleared@65=501282,done@60=1
+loopBodyOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=9001370,cleared@65=501287,done@66=1
+loopBodyOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.loopBodyOverHard: line 71, column 1	limit@11=10000000,before@60=51501878
+constructorBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001329,cleared@23=501285,done@78=1
+constructorOverSix	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001331,cleared@23=501287,done@84=1
+constructorOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=9001383,cleared@23=501292,done@90=1
+constructorOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001881	External entry point / Class.HeapTimingTest.constructorOverHard: line 95, column 1	limit@11=10000000,before@20=51501891
+sampleBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001314,live@48=5501316,cleared@50=501270,done@102=1
+sampleOverSix	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001316,live@48=6251318,cleared@50=501272,done@108=1
+sampleOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=9001368,live@48=10251370,cleared@50=501277,done@114=1
+sampleNearHard	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=51501876,live@48=52101878,cleared@50=501273,done@120=1
+sampleOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001866	External entry point / Class.HeapTimingTest.sampleOverHard: line 125, column 1	limit@11=10000000,before@46=51501876
+loopEdgeBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=5001316,live@78=5501326,nextIteration@80=5501335,cleared@84=501280,done@132=1
+loopEdgeOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=9001370,live@78=10251380,nextIteration@80=10251389,cleared@84=501287,done@138=1
+loopEdgeNearHard	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=51501878,live@78=52101888,nextIteration@80=52101897,cleared@84=501283,done@144=1
+loopEdgeOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.loopEdgeOverHard: line 149, column 1	limit@11=10000000,before@74=51501878
+queryBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=5001313,live@95=5501315,afterQuery@97=5501329,cleared@99=501277,done@156=1
+queryOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=9001367,live@95=10251369,afterQuery@97=10251383,cleared@99=501284,done@162=1
+queryNearHard	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=51501875,live@95=52101877,afterQuery@97=52101891,cleared@99=501280,done@168=1
+queryOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001865	External entry point / Class.HeapTimingTest.queryOverHard: line 173, column 1	limit@11=10000000,before@93=51501875
+dmlBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=5001311,live@111=5501313,afterInsert@114=5501375,cleared@117=501322,done@180=1
+dmlOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=9001365,live@111=10251367,afterInsert@114=10251429,cleared@117=501329,done@186=1
+dmlNearHard	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=51501873,live@111=52101875,afterInsert@114=52101937,cleared@117=501325,done@192=1
+dmlOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001863	External entry point / Class.HeapTimingTest.dmlOverHard: line 197, column 1	limit@11=10000000,before@109=51501873
+methodExitBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=5001318,live@128=5501320,callerLive@204=5001314,callerCleared@206=1268,done@207=1
+methodExitOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=9001372,live@128=10251374,callerLive@213=9751368,callerCleared@215=1275,done@216=1
+methodExitNearHard	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=51501880,live@128=52101882,callerLive@222=51601876,callerCleared@224=1271,done@225=1
+methodExitOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001870	External entry point / Class.HeapTimingTest.methodExitOverHard: line 230, column 1	limit@11=10000000,before@126=51501880
+clearBeforeReturnBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=5001325,live@140=5501327,cleared@142=501281,done@241=1
+clearBeforeReturnOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=9001379,live@140=10251381,cleared@142=501288,done@248=1
+clearBeforeReturnOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001877	External entry point / Class.HeapTimingTest.clearBeforeReturnOverHard: line 253, column 1	limit@11=10000000,before@138=51501887
+transactionExitBelow	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@265=5001323,live@267=5501325,done@269=1
+transactionExitOverReported	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@279=9001377,live@281=10251379,done@283=1
+transactionExitNearHard	62.0	istest	true	true	SUCCESS		limit@11=10000000,before@293=51501885,live@295=52101887,done@297=1
+transactionExitOverHard	62.0	istest	true	false	System.LimitException: Apex heap size too large: 53001875	External entry point	limit@11=10000000,before@307=51501885
+describeSmall	62.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1397,afterGlobal@9=34072,mapHeap@19=67188,mapHeap@19=68254,entries@22=10,afterMaps@23=68256,read@320=2840,done@321=1
+describeFull	62.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1397,afterGlobal@9=34071,mapHeap@19=67187,mapHeap@19=194186,mapHeap@19=323901,entries@22=2000,afterMaps@23=323903,read@330=298303,done@331=1
+describeHardControl	62.0	istest	true	false	System.LimitException: Apex heap size too large: 52824530	External entry point / Class.HeapTimingTest.describeHardControl: line 336, column 1	limit@11=10000000,objects@8=1397,afterGlobal@9=34078,mapHeap@19=67194,mapHeap@19=194193,mapHeap@19=323908,entries@22=2000,afterMaps@23=323910,beforeBallast@30=51324513,beforeBallast@30=51824520,beforeBallast@30=52324527
+methodBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000592,cleared@36=500548,done@3=1
+methodOverSix	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000594,cleared@36=500550,done@3=1
+methodOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=9000646,cleared@36=500555,done@3=1
+methodOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@33=51501154
+staticInitBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000603,cleared@12=500559,done@3=1
+staticInitOverSix	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000605,cleared@12=500561,done@3=1
+staticInitOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=9000657,cleared@12=500566,done@3=1
+staticInitOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001155	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,before@9=51501165
+loopBodyBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000594,cleared@65=500558,done@3=1
+loopBodyOverSix	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000596,cleared@65=500560,done@3=1
+loopBodyOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=9000648,cleared@65=500565,done@3=1
+loopBodyOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@60=51501156
+constructorBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000607,cleared@23=500563,done@3=1
+constructorOverSix	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000609,cleared@23=500565,done@3=1
+constructorOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=9000661,cleared@23=500570,done@3=1
+constructorOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001159	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@20=51501169
+sampleBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000592,live@48=5500594,cleared@50=500548,done@3=1
+sampleOverSix	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000594,live@48=6250596,cleared@50=500550,done@3=1
+sampleOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=9000646,live@48=10250648,cleared@50=500555,done@3=1
+sampleNearHard	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=51501154,live@48=52101156,cleared@50=500551,done@3=1
+sampleOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@46=51501154
+loopEdgeBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=5000594,live@78=5500604,nextIteration@80=5500613,cleared@84=500558,done@3=1
+loopEdgeOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=9000648,live@78=10250658,nextIteration@80=10250667,cleared@84=500565,done@3=1
+loopEdgeNearHard	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=51501156,live@78=52101166,nextIteration@80=52101175,cleared@84=500561,done@3=1
+loopEdgeOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@74=51501156
+queryBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=5000591,live@95=5500593,afterQuery@97=5500607,cleared@99=500555,done@3=1
+queryOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=9000645,live@95=10250647,afterQuery@97=10250661,cleared@99=500562,done@3=1
+queryNearHard	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=51501153,live@95=52101155,afterQuery@97=52101169,cleared@99=500558,done@3=1
+queryOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001143	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@93=51501153
+dmlBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=5000589,live@111=5500591,afterInsert@114=5500653,cleared@117=500600,done@3=1
+dmlOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=9000643,live@111=10250645,afterInsert@114=10250707,cleared@117=500607,done@3=1
+dmlNearHard	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=51501151,live@111=52101153,afterInsert@114=52101215,cleared@117=500603,done@3=1
+dmlOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001141	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@109=51501151
+methodExitBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=5000602,live@128=5500604,callerLive@3=5000593,callerCleared@5=547,done@6=1
+methodExitOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=9000656,live@128=10250658,callerLive@3=9750647,callerCleared@5=554,done@6=1
+methodExitNearHard	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=51501164,live@128=52101166,callerLive@3=51601155,callerCleared@5=550,done@6=1
+methodExitOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@126=51501164
+clearBeforeReturnBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=5000605,live@140=5500607,cleared@142=500561,done@4=1
+clearBeforeReturnOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=9000659,live@140=10250661,cleared@142=500568,done@4=1
+clearBeforeReturnOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001157	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@138=51501167
+transactionExitBelow	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=5000612,live@9=5500614,done@11=1
+transactionExitOverReported	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=9000666,live@9=10250668,done@11=1
+transactionExitNearHard	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=51501174,live@9=52101176,done@11=1
+transactionExitOverHard	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001164	line=-1, column=-1 / External entry point	limit@11=10000000,before@7=51501174
+describeSmall	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=1309,afterGlobal@9=30990,mapHeap@19=61743,mapHeap@19=62809,entries@22=10,afterMaps@23=62811,read@6=2121,done@7=1
+describeFull	62.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=1309,afterGlobal@9=30989,mapHeap@19=61742,mapHeap@19=188909,mapHeap@19=316920,entries@22=2000,afterMaps@23=316922,read@6=295472,done@7=1
+describeHardControl	62.0	anonymous	true	false	System.LimitException: Apex heap size too large: 52817549	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,objects@8=1309,afterGlobal@9=30996,mapHeap@19=61749,mapHeap@19=188916,mapHeap@19=316927,entries@22=2000,afterMaps@23=316929,beforeBallast@30=51317532,beforeBallast@30=51817539,beforeBallast@30=52317546
+methodBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001324,cleared@36=501280,done@6=1
+methodOverSix	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001326,cleared@36=501282,done@12=1
+methodOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=9001378,cleared@36=501287,done@18=1
+methodOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.methodOverHard: line 23, column 1	limit@11=10000000,before@33=51501886
+staticInitBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001340,cleared@12=501296,done@30=1
+staticInitOverSix	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001342,cleared@12=501298,done@36=1
+staticInitOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=9001394,cleared@12=501303,done@42=1
+staticInitOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001892	External entry point / Class.HeapTimingTest.staticInitOverHard: line 47, column 1	limit@11=10000000,before@9=51501902
+loopBodyBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001326,cleared@65=501290,done@54=1
+loopBodyOverSix	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001328,cleared@65=501292,done@60=1
+loopBodyOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=9001380,cleared@65=501297,done@66=1
+loopBodyOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001886	External entry point / Class.HeapTimingTest.loopBodyOverHard: line 71, column 1	limit@11=10000000,before@60=51501888
+constructorBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001348,cleared@23=501304,done@78=1
+constructorOverSix	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001350,cleared@23=501306,done@84=1
+constructorOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=9001402,cleared@23=501311,done@90=1
+constructorOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001900	External entry point / Class.HeapTimingTest.constructorOverHard: line 95, column 1	limit@11=10000000,before@20=51501910
+sampleBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001324,live@48=5501326,cleared@50=501280,done@102=1
+sampleOverSix	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001326,live@48=6251328,cleared@50=501282,done@108=1
+sampleOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=9001378,live@48=10251380,cleared@50=501287,done@114=1
+sampleNearHard	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=51501886,live@48=52101888,cleared@50=501283,done@120=1
+sampleOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.sampleOverHard: line 125, column 1	limit@11=10000000,before@46=51501886
+loopEdgeBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=5001326,live@78=5501336,nextIteration@80=5501345,cleared@84=501290,done@132=1
+loopEdgeOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=9001380,live@78=10251390,nextIteration@80=10251399,cleared@84=501297,done@138=1
+loopEdgeNearHard	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=51501888,live@78=52101898,nextIteration@80=52101907,cleared@84=501293,done@144=1
+loopEdgeOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001886	External entry point / Class.HeapTimingTest.loopEdgeOverHard: line 149, column 1	limit@11=10000000,before@74=51501888
+queryBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=5001323,live@95=5501325,afterQuery@97=5501339,cleared@99=501287,done@156=1
+queryOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=9001377,live@95=10251379,afterQuery@97=10251393,cleared@99=501294,done@162=1
+queryNearHard	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=51501885,live@95=52101887,afterQuery@97=52101901,cleared@99=501290,done@168=1
+queryOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001875	External entry point / Class.HeapTimingTest.queryOverHard: line 173, column 1	limit@11=10000000,before@93=51501885
+dmlBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=5001321,live@111=5501323,afterInsert@114=5501385,cleared@117=501332,done@180=1
+dmlOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=9001375,live@111=10251377,afterInsert@114=10251439,cleared@117=501339,done@186=1
+dmlNearHard	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=51501883,live@111=52101885,afterInsert@114=52101947,cleared@117=501335,done@192=1
+dmlOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001873	External entry point / Class.HeapTimingTest.dmlOverHard: line 197, column 1	limit@11=10000000,before@109=51501883
+methodExitBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=5001328,live@128=5501330,callerLive@204=5001319,callerCleared@206=1273,done@207=1
+methodExitOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=9001382,live@128=10251384,callerLive@213=9751373,callerCleared@215=1280,done@216=1
+methodExitNearHard	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=51501890,live@128=52101892,callerLive@222=51601881,callerCleared@224=1276,done@225=1
+methodExitOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001880	External entry point / Class.HeapTimingTest.methodExitOverHard: line 230, column 1	limit@11=10000000,before@126=51501890
+clearBeforeReturnBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=5001335,live@140=5501337,cleared@142=501291,done@241=1
+clearBeforeReturnOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=9001371,live@140=10251381,cleared@142=501298,done@248=1
+clearBeforeReturnOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001887	External entry point / Class.HeapTimingTest.clearBeforeReturnOverHard: line 253, column 1	limit@11=10000000,before@138=51501897
+transactionExitBelow	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@265=5001328,live@267=5501330,done@269=1
+transactionExitOverReported	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@279=9001382,live@281=10251384,done@283=1
+transactionExitNearHard	67.0	istest	true	true	SUCCESS		limit@11=10000000,before@293=51501890,live@295=52101892,done@297=1
+transactionExitOverHard	67.0	istest	true	false	System.LimitException: Apex heap size too large: 53001880	External entry point	limit@11=10000000,before@307=51501890
+describeSmall	67.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1531,afterGlobal@9=37751,mapHeap@19=74536,mapHeap@19=75602,entries@22=10,afterMaps@23=75604,read@320=2845,done@321=1
+describeFull	67.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1531,afterGlobal@9=37750,mapHeap@19=74535,mapHeap@19=203783,mapHeap@19=336769,entries@22=2000,afterMaps@23=336771,read@330=304524,done@331=1
+describeHardControl	67.0	istest	true	false	System.LimitException: Apex heap size too large: 52837398	External entry point / Class.HeapTimingTest.describeHardControl: line 336, column 1	limit@11=10000000,objects@8=1531,afterGlobal@9=37757,mapHeap@19=74542,mapHeap@19=203790,mapHeap@19=336776,entries@22=2000,afterMaps@23=336778,beforeBallast@30=51337381,beforeBallast@30=51837388,beforeBallast@30=52337395
+methodBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000597,cleared@36=500553,done@3=1
+methodOverSix	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000599,cleared@36=500555,done@3=1
+methodOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=9000651,cleared@36=500560,done@3=1
+methodOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001149	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@33=51501159
+staticInitBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000608,cleared@12=500564,done@3=1
+staticInitOverSix	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000610,cleared@12=500566,done@3=1
+staticInitOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=9000662,cleared@12=500571,done@3=1
+staticInitOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001160	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,before@9=51501170
+loopBodyBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000599,cleared@65=500563,done@3=1
+loopBodyOverSix	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000601,cleared@65=500565,done@3=1
+loopBodyOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=9000653,cleared@65=500570,done@3=1
+loopBodyOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001159	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@60=51501161
+constructorBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000621,cleared@23=500577,done@3=1
+constructorOverSix	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000623,cleared@23=500579,done@3=1
+constructorOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=9000675,cleared@23=500584,done@3=1
+constructorOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001173	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@20=51501183
+sampleBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000597,live@48=5500599,cleared@50=500553,done@3=1
+sampleOverSix	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000599,live@48=6250601,cleared@50=500555,done@3=1
+sampleOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=9000651,live@48=10250653,cleared@50=500560,done@3=1
+sampleNearHard	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=51501159,live@48=52101161,cleared@50=500556,done@3=1
+sampleOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001149	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@46=51501159
+loopEdgeBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=5000599,live@78=5500609,nextIteration@80=5500618,cleared@84=500563,done@3=1
+loopEdgeOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=9000653,live@78=10250663,nextIteration@80=10250672,cleared@84=500570,done@3=1
+loopEdgeNearHard	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=51501161,live@78=52101171,nextIteration@80=52101180,cleared@84=500566,done@3=1
+loopEdgeOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001159	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@74=51501161
+queryBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=5000596,live@95=5500598,afterQuery@97=5500612,cleared@99=500560,done@3=1
+queryOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=9000650,live@95=10250652,afterQuery@97=10250666,cleared@99=500567,done@3=1
+queryNearHard	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=51501158,live@95=52101160,afterQuery@97=52101174,cleared@99=500563,done@3=1
+queryOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001148	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@93=51501158
+dmlBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=5000594,live@111=5500596,afterInsert@114=5500658,cleared@117=500605,done@3=1
+dmlOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=9000648,live@111=10250650,afterInsert@114=10250712,cleared@117=500612,done@3=1
+dmlNearHard	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=51501156,live@111=52101158,afterInsert@114=52101220,cleared@117=500608,done@3=1
+dmlOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001146	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@109=51501156
+methodExitBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=5000607,live@128=5500609,callerLive@3=5000593,callerCleared@5=547,done@6=1
+methodExitOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=9000661,live@128=10250663,callerLive@3=9750647,callerCleared@5=554,done@6=1
+methodExitNearHard	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=51501169,live@128=52101171,callerLive@3=51601155,callerCleared@5=550,done@6=1
+methodExitOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001159	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@126=51501169
+clearBeforeReturnBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=5000610,live@140=5500612,cleared@142=500566,done@4=1
+clearBeforeReturnOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=9000664,live@140=10250666,cleared@142=500573,done@4=1
+clearBeforeReturnOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001162	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@138=51501172
+transactionExitBelow	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=5000612,live@9=5500614,done@11=1
+transactionExitOverReported	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=9000666,live@9=10250668,done@11=1
+transactionExitNearHard	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=51501174,live@9=52101176,done@11=1
+transactionExitOverHard	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001164	line=-1, column=-1 / External entry point	limit@11=10000000,before@7=51501174
+describeSmall	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=1531,afterGlobal@9=37027,mapHeap@19=73812,mapHeap@19=74878,entries@22=10,afterMaps@23=74880,read@6=2121,done@7=1
+describeFull	67.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=1531,afterGlobal@9=37026,mapHeap@19=73811,mapHeap@19=203059,mapHeap@19=336045,entries@22=2000,afterMaps@23=336047,read@6=303800,done@7=1
+describeHardControl	67.0	anonymous	true	false	System.LimitException: Apex heap size too large: 52836674	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,objects@8=1531,afterGlobal@9=37033,mapHeap@19=73818,mapHeap@19=203066,mapHeap@19=336052,entries@22=2000,afterMaps@23=336054,beforeBallast@30=51336657,beforeBallast@30=51836664,beforeBallast@30=52336671
+methodBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001314,cleared@36=501270,done@6=1
+methodOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001316,cleared@36=501272,done@12=1
+methodOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=9001368,cleared@36=501277,done@18=1
+methodOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001866	External entry point / Class.HeapTimingTest.methodOverHard: line 23, column 1	limit@11=10000000,before@33=51501876
+staticInitBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001330,cleared@12=501286,done@30=1
+staticInitOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001332,cleared@12=501288,done@36=1
+staticInitOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=9001384,cleared@12=501293,done@42=1
+staticInitOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001882	External entry point / Class.HeapTimingTest.staticInitOverHard: line 47, column 1	limit@11=10000000,before@9=51501892
+loopBodyBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001316,cleared@65=501280,done@54=1
+loopBodyOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001318,cleared@65=501282,done@60=1
+loopBodyOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=9001370,cleared@65=501287,done@66=1
+loopBodyOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.loopBodyOverHard: line 71, column 1	limit@11=10000000,before@60=51501878
+constructorBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001329,cleared@23=501285,done@78=1
+constructorOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001331,cleared@23=501287,done@84=1
+constructorOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=9001383,cleared@23=501292,done@90=1
+constructorOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001881	External entry point / Class.HeapTimingTest.constructorOverHard: line 95, column 1	limit@11=10000000,before@20=51501891
+sampleBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001314,live@48=5501316,cleared@50=501270,done@102=1
+sampleOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001316,live@48=6251318,cleared@50=501272,done@108=1
+sampleOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=9001368,live@48=10251370,cleared@50=501277,done@114=1
+sampleNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=51501876,live@48=52101878,cleared@50=501273,done@120=1
+sampleOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001866	External entry point / Class.HeapTimingTest.sampleOverHard: line 125, column 1	limit@11=10000000,before@46=51501876
+loopEdgeBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=5001316,live@78=5501326,nextIteration@80=5501335,cleared@84=501280,done@132=1
+loopEdgeOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=9001370,live@78=10251380,nextIteration@80=10251389,cleared@84=501287,done@138=1
+loopEdgeNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=51501878,live@78=52101888,nextIteration@80=52101897,cleared@84=501283,done@144=1
+loopEdgeOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.loopEdgeOverHard: line 149, column 1	limit@11=10000000,before@74=51501878
+queryBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=5001313,live@95=5501315,afterQuery@97=5501329,cleared@99=501277,done@156=1
+queryOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=9001367,live@95=10251369,afterQuery@97=10251383,cleared@99=501284,done@162=1
+queryNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=51501875,live@95=52101877,afterQuery@97=52101891,cleared@99=501280,done@168=1
+queryOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001865	External entry point / Class.HeapTimingTest.queryOverHard: line 173, column 1	limit@11=10000000,before@93=51501875
+dmlBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=5001311,live@111=5501313,afterInsert@114=5501375,cleared@117=501322,done@180=1
+dmlOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=9001365,live@111=10251367,afterInsert@114=10251429,cleared@117=501329,done@186=1
+dmlNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=51501873,live@111=52101875,afterInsert@114=52101937,cleared@117=501325,done@192=1
+dmlOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001863	External entry point / Class.HeapTimingTest.dmlOverHard: line 197, column 1	limit@11=10000000,before@109=51501873
+methodExitBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=5001318,live@128=5501320,callerLive@204=5001314,callerCleared@206=1268,done@207=1
+methodExitOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=9001372,live@128=10251374,callerLive@213=9751368,callerCleared@215=1275,done@216=1
+methodExitNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=51501880,live@128=52101882,callerLive@222=51601876,callerCleared@224=1271,done@225=1
+methodExitOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001870	External entry point / Class.HeapTimingTest.methodExitOverHard: line 230, column 1	limit@11=10000000,before@126=51501880
+clearBeforeReturnBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=5001317,live@140=5501319,cleared@142=501273,done@241=1
+clearBeforeReturnOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=9001379,live@140=10251381,cleared@142=501288,done@248=1
+clearBeforeReturnOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001808	External entry point / Class.HeapTimingTest.clearBeforeReturnOverHard: line 253, column 1	limit@11=10000000,before@138=51501818
+transactionExitBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@265=5001323,live@267=5501325,done@269=1
+transactionExitOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@279=9001377,live@281=10251379,done@283=1
+transactionExitNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@293=51501885,live@295=52101887,done@297=1
+transactionExitOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001875	External entry point	limit@11=10000000,before@307=51501885
+describeSmall	50.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1003,afterGlobal@9=23155,mapHeap@19=45354,mapHeap@19=46359,entries@22=10,afterMaps@23=46361,read@320=2762,done@321=1
+describeFull	50.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1003,afterGlobal@9=23154,mapHeap@19=45353,mapHeap@19=164981,mapHeap@19=285767,entries@22=2000,afterMaps@23=285769,read@330=278510,done@331=1
+describeHardControl	50.0	istest	true	false	System.LimitException: Apex heap size too large: 52786396	External entry point / Class.HeapTimingTest.describeHardControl: line 336, column 1	limit@11=10000000,objects@8=1003,afterGlobal@9=23161,mapHeap@19=45360,mapHeap@19=164988,mapHeap@19=285774,entries@22=2000,afterMaps@23=285776,beforeBallast@30=51286379,beforeBallast@30=51786386,beforeBallast@30=52286393
+methodBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000572,cleared@36=500528,done@3=1
+methodOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000581,cleared@36=500537,done@3=1
+methodOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=9000646,cleared@36=500555,done@3=1
+methodOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@33=51501154
+staticInitBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000603,cleared@12=500559,done@3=1
+staticInitOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000585,cleared@12=500541,done@3=1
+staticInitOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=9000657,cleared@12=500566,done@3=1
+staticInitOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001155	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,before@9=51501165
+loopBodyBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000574,cleared@65=500538,done@3=1
+loopBodyOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000596,cleared@65=500560,done@3=1
+loopBodyOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=9000628,cleared@65=500545,done@3=1
+loopBodyOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@60=51501156
+constructorBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000607,cleared@23=500563,done@3=1
+constructorOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000596,cleared@23=500552,done@3=1
+constructorOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=9000661,cleared@23=500570,done@3=1
+constructorOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001135	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@20=51501145
+sampleBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000592,live@48=5500594,cleared@50=500548,done@3=1
+sampleOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000574,live@48=6250576,cleared@50=500530,done@3=1
+sampleOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=9000646,live@48=10250648,cleared@50=500555,done@3=1
+sampleNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=51501154,live@48=52101156,cleared@50=500551,done@3=1
+sampleOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@46=51501154
+loopEdgeBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=5000574,live@78=5500584,nextIteration@80=5500593,cleared@84=500538,done@3=1
+loopEdgeOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=9000648,live@78=10250658,nextIteration@80=10250667,cleared@84=500565,done@3=1
+loopEdgeNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=51501156,live@78=52101166,nextIteration@80=52101175,cleared@84=500561,done@3=1
+loopEdgeOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@74=51501156
+queryBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=5000571,live@95=5500573,afterQuery@97=5500587,cleared@99=500535,done@3=1
+queryOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=9000645,live@95=10250647,afterQuery@97=10250661,cleared@99=500562,done@3=1
+queryNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=51501133,live@95=52101135,afterQuery@97=52101149,cleared@99=500538,done@3=1
+queryOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001143	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@93=51501153
+dmlBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=5000589,live@111=5500591,afterInsert@114=5500653,cleared@117=500600,done@3=1
+dmlOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=9000623,live@111=10250625,afterInsert@114=10250687,cleared@117=500587,done@3=1
+dmlNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=51501151,live@111=52101153,afterInsert@114=52101215,cleared@117=500603,done@3=1
+dmlOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001141	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@109=51501151
+methodExitBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=5000602,live@128=5500604,callerLive@3=5000593,callerCleared@5=547,done@6=1
+methodExitOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=9000656,live@128=10250658,callerLive@3=9750647,callerCleared@5=554,done@6=1
+methodExitNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=51501164,live@128=52101166,callerLive@3=51601155,callerCleared@5=550,done@6=1
+methodExitOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001134	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@126=51501144
+clearBeforeReturnBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=5000605,live@140=5500607,cleared@142=500561,done@4=1
+clearBeforeReturnOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=9000659,live@140=10250661,cleared@142=500568,done@4=1
+clearBeforeReturnOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001157	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@138=51501167
+transactionExitBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=5000592,live@9=5500594,done@11=1
+transactionExitOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=9000666,live@9=10250668,done@11=1
+transactionExitNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=51501154,live@9=52101156,done@11=1
+transactionExitOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point	limit@11=10000000,before@7=51501154
+describeSmall	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=940,afterGlobal@9=20983,mapHeap@19=41717,mapHeap@19=42738,entries@22=10,afterMaps@23=42740,read@6=1991,done@7=1
+describeFull	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=940,afterGlobal@9=21010,mapHeap@19=41784,mapHeap@19=160824,mapHeap@19=281763,entries@22=2000,afterMaps@23=281765,read@6=277144,done@7=1
+describeHardControl	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 52782392	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,objects@8=940,afterGlobal@9=21017,mapHeap@19=41791,mapHeap@19=160831,mapHeap@19=281770,entries@22=2000,afterMaps@23=281772,beforeBallast@30=51282375,beforeBallast@30=51782382,beforeBallast@30=52282389
+methodBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001314,cleared@36=501270,done@6=1
+methodOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=5001316,cleared@36=501272,done@12=1
+methodOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@33=9001368,cleared@36=501277,done@18=1
+methodOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001866	External entry point / Class.HeapTimingTest.methodOverHard: line 23, column 1	limit@11=10000000,before@33=51501876
+staticInitBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001330,cleared@12=501286,done@30=1
+staticInitOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=5001332,cleared@12=501288,done@36=1
+staticInitOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@9=9001384,cleared@12=501293,done@42=1
+staticInitOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001882	External entry point / Class.HeapTimingTest.staticInitOverHard: line 47, column 1	limit@11=10000000,before@9=51501892
+loopBodyBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001316,cleared@65=501280,done@54=1
+loopBodyOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=5001318,cleared@65=501282,done@60=1
+loopBodyOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@60=9001370,cleared@65=501287,done@66=1
+loopBodyOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.loopBodyOverHard: line 71, column 1	limit@11=10000000,before@60=51501878
+constructorBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001329,cleared@23=501285,done@78=1
+constructorOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=5001331,cleared@23=501287,done@84=1
+constructorOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@20=9001383,cleared@23=501292,done@90=1
+constructorOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001881	External entry point / Class.HeapTimingTest.constructorOverHard: line 95, column 1	limit@11=10000000,before@20=51501891
+sampleBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001314,live@48=5501316,cleared@50=501270,done@102=1
+sampleOverSix	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=5001316,live@48=6251318,cleared@50=501272,done@108=1
+sampleOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=9001368,live@48=10251370,cleared@50=501277,done@114=1
+sampleNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@46=51501876,live@48=52101878,cleared@50=501273,done@120=1
+sampleOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001866	External entry point / Class.HeapTimingTest.sampleOverHard: line 125, column 1	limit@11=10000000,before@46=51501876
+loopEdgeBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=5001316,live@78=5501326,nextIteration@80=5501335,cleared@84=501280,done@132=1
+loopEdgeOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=9001370,live@78=10251380,nextIteration@80=10251389,cleared@84=501287,done@138=1
+loopEdgeNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@74=51501878,live@78=52101888,nextIteration@80=52101897,cleared@84=501283,done@144=1
+loopEdgeOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001876	External entry point / Class.HeapTimingTest.loopEdgeOverHard: line 149, column 1	limit@11=10000000,before@74=51501878
+queryBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=5001313,live@95=5501315,afterQuery@97=5501329,cleared@99=501277,done@156=1
+queryOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=9001367,live@95=10251369,afterQuery@97=10251383,cleared@99=501284,done@162=1
+queryNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@93=51501875,live@95=52101877,afterQuery@97=52101891,cleared@99=501280,done@168=1
+queryOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001865	External entry point / Class.HeapTimingTest.queryOverHard: line 173, column 1	limit@11=10000000,before@93=51501875
+dmlBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=5001311,live@111=5501313,afterInsert@114=5501375,cleared@117=501322,done@180=1
+dmlOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=9001365,live@111=10251367,afterInsert@114=10251429,cleared@117=501329,done@186=1
+dmlNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@109=51501873,live@111=52101875,afterInsert@114=52101937,cleared@117=501325,done@192=1
+dmlOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001863	External entry point / Class.HeapTimingTest.dmlOverHard: line 197, column 1	limit@11=10000000,before@109=51501873
+methodExitBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=5001318,live@128=5501320,callerLive@204=5001314,callerCleared@206=1268,done@207=1
+methodExitOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=9001372,live@128=10251374,callerLive@213=9751368,callerCleared@215=1275,done@216=1
+methodExitNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@126=51501880,live@128=52101882,callerLive@222=51601876,callerCleared@224=1271,done@225=1
+methodExitOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001870	External entry point / Class.HeapTimingTest.methodExitOverHard: line 230, column 1	limit@11=10000000,before@126=51501880
+clearBeforeReturnBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=5001317,live@140=5501319,cleared@142=501273,done@241=1
+clearBeforeReturnOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@138=9001379,live@140=10251381,cleared@142=501288,done@248=1
+clearBeforeReturnOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001808	External entry point / Class.HeapTimingTest.clearBeforeReturnOverHard: line 253, column 1	limit@11=10000000,before@138=51501818
+transactionExitBelow	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@265=5001323,live@267=5501325,done@269=1
+transactionExitOverReported	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@279=9001377,live@281=10251379,done@283=1
+transactionExitNearHard	50.0	istest	true	true	SUCCESS		limit@11=10000000,before@293=51501885,live@295=52101887,done@297=1
+transactionExitOverHard	50.0	istest	true	false	System.LimitException: Apex heap size too large: 53001875	External entry point	limit@11=10000000,before@307=51501885
+describeSmall	50.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1003,afterGlobal@9=23155,mapHeap@19=45354,mapHeap@19=46359,entries@22=10,afterMaps@23=46361,read@320=2762,done@321=1
+describeFull	50.0	istest	true	true	SUCCESS		limit@11=10000000,objects@8=1003,afterGlobal@9=23154,mapHeap@19=45353,mapHeap@19=164981,mapHeap@19=285767,entries@22=2000,afterMaps@23=285769,read@330=278510,done@331=1
+describeHardControl	50.0	istest	true	false	System.LimitException: Apex heap size too large: 52786396	External entry point / Class.HeapTimingTest.describeHardControl: line 336, column 1	limit@11=10000000,objects@8=1003,afterGlobal@9=23161,mapHeap@19=45360,mapHeap@19=164988,mapHeap@19=285774,entries@22=2000,afterMaps@23=285776,beforeBallast@30=51286379,beforeBallast@30=51786386,beforeBallast@30=52286393
+methodBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000579,cleared@36=500535,done@3=1
+methodOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=5000574,cleared@36=500530,done@3=1
+methodOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@33=9000626,cleared@36=500535,done@3=1
+methodOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@33=51501154
+staticInitBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000603,cleared@12=500559,done@3=1
+staticInitOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=5000585,cleared@12=500541,done@3=1
+staticInitOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@9=9000657,cleared@12=500566,done@3=1
+staticInitOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001155	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,before@9=51501165
+loopBodyBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000581,cleared@65=500553,done@3=1
+loopBodyOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=5000596,cleared@65=500560,done@3=1
+loopBodyOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@60=9000648,cleared@65=500565,done@3=1
+loopBodyOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@60=51501156
+constructorBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000594,cleared@23=500550,done@3=1
+constructorOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=5000609,cleared@23=500565,done@3=1
+constructorOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@20=9000637,cleared@23=500546,done@3=1
+constructorOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001159	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@20=51501169
+sampleBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000579,live@48=5500581,cleared@50=500535,done@3=1
+sampleOverSix	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=5000594,live@48=6250596,cleared@50=500550,done@3=1
+sampleOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=9000646,live@48=10250648,cleared@50=500555,done@3=1
+sampleNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@46=51501154,live@48=52101156,cleared@50=500551,done@3=1
+sampleOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001124	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@46=51501134
+loopEdgeBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=5000594,live@78=5500604,nextIteration@80=5500613,cleared@84=500558,done@3=1
+loopEdgeOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=9000648,live@78=10250658,nextIteration@80=10250667,cleared@84=500565,done@3=1
+loopEdgeNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@74=51501156,live@78=52101166,nextIteration@80=52101175,cleared@84=500561,done@3=1
+loopEdgeOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@74=51501156
+queryBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=5000571,live@95=5500573,afterQuery@97=5500587,cleared@99=500535,done@3=1
+queryOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=9000645,live@95=10250647,afterQuery@97=10250661,cleared@99=500562,done@3=1
+queryNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@93=51501153,live@95=52101155,afterQuery@97=52101169,cleared@99=500558,done@3=1
+queryOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001143	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@93=51501153
+dmlBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=5000569,live@111=5500571,afterInsert@114=5500633,cleared@117=500580,done@3=1
+dmlOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=9000643,live@111=10250645,afterInsert@114=10250707,cleared@117=500607,done@3=1
+dmlNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@109=51501151,live@111=52101153,afterInsert@114=52101215,cleared@117=500603,done@3=1
+dmlOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001141	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@109=51501151
+methodExitBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=5000582,live@128=5500584,callerLive@3=5000573,callerCleared@5=527,done@6=1
+methodExitOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=9000656,live@128=10250658,callerLive@3=9750647,callerCleared@5=554,done@6=1
+methodExitNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@126=51501164,live@128=52101166,callerLive@3=51601155,callerCleared@5=550,done@6=1
+methodExitOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001154	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@126=51501164
+clearBeforeReturnBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=5000605,live@140=5500607,cleared@142=500561,done@4=1
+clearBeforeReturnOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@138=9000659,live@140=10250661,cleared@142=500568,done@4=1
+clearBeforeReturnOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001157	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1 / AnonymousBlock: line 2, column 1	limit@11=10000000,before@138=51501167
+transactionExitBelow	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=5000612,live@9=5500614,done@11=1
+transactionExitOverReported	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=9000666,live@9=10250668,done@11=1
+transactionExitNearHard	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,before@7=51501174,live@9=52101176,done@11=1
+transactionExitOverHard	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 53001144	line=-1, column=-1 / External entry point	limit@11=10000000,before@7=51501154
+describeSmall	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=940,afterGlobal@9=20983,mapHeap@19=41717,mapHeap@19=42738,entries@22=10,afterMaps@23=42740,read@6=1991,done@7=1
+describeFull	50.0	anonymous	true	true	SUCCESS		limit@11=10000000,objects@8=940,afterGlobal@9=21010,mapHeap@19=41784,mapHeap@19=160824,mapHeap@19=281763,entries@22=2000,afterMaps@23=281765,read@6=277144,done@7=1
+describeHardControl	50.0	anonymous	true	false	System.LimitException: Apex heap size too large: 52782392	line=-1, column=-1 / External entry point / AnonymousBlock: line 2, column 1	limit@11=10000000,objects@8=940,afterGlobal@9=21017,mapHeap@19=41791,mapHeap@19=160831,mapHeap@19=281770,entries@22=2000,afterMaps@23=281772,beforeBallast@30=51282375,beforeBallast@30=51782382,beforeBallast@30=52282389

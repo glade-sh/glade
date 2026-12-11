@@ -26,8 +26,8 @@ func TestRecordLifecycleNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 5 {
-		t.Fatalf("expected four native observations, got %d", len(rows)-1)
+	if len(rows) != 1+2*19 {
+		t.Fatalf("expected 38 native observations, got %d", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
 		t.Run(row[0]+"/"+row[1], func(t *testing.T) {

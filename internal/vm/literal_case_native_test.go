@@ -15,8 +15,9 @@ func TestLiteralCaseNativeConformance(t *testing.T) {
 	for _, c := range cases {
 		literals[c[0]] = c[1]
 	}
-	if len(rows) != 18 {
-		t.Fatalf("native rows: got %d, want 18", len(rows))
+	const wantRows = 9 * 19
+	if len(rows) != wantRows {
+		t.Fatalf("native rows: got %d, want %d", len(rows), wantRows)
 	}
 	for _, row := range rows {
 		row := row

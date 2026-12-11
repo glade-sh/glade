@@ -1,0 +1,7 @@
+source=Salesforce disposable scratch org
+route=Tooling executeAnonymous at each endpoint version, API 50.0 through 68.0
+metadata=project/force-app; API 50.0 trigger and observation helper
+principal=scratch administrator with RidgeProbeAccess assigned
+transport=An intentional assertion carries ordered observations and rolls back each transaction.
+controls=Valid external IDs, distinct and repeated valid keys, atomic and partial calls, and ASCII and supplementary-character inserts.
+narrowing=Insert ASCII/abcdef, Control/five5, and Unicode/four🚀 into RidgeLegacy__c with Text(8) Token__c. Redeploy length 5. Read all three persisted records and upsert by each original key at every API.

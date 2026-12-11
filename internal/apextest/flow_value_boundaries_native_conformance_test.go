@@ -16,10 +16,57 @@ import (
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/storage"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
 const flowValueBoundaryFixture = "../dml/testdata/conformance/flow_value_boundaries"
+
+func flowVersionedFacts(t *testing.T, fixture, api string) string {
+	t.Helper()
+	facts := testutil.VersionedTSV(t, filepath.Join(fixture, "versioned-facts.tsv"), api)
+	for _, transport := range []string{"tooling_api=" + api, "metadata_transport_api=68.0"} {
+		if !strings.Contains(facts, "\n"+transport+"\n") {
+			t.Fatalf("%s: missing native transport %s", fixture, transport)
+		}
+	}
+	if api == "62.0" || api == "67.0" {
+		original, err := os.ReadFile(filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"), "RUN-FACTS.txt"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Both runs must attest the original deployment, row counts, and source bytes.
+		for fact := range strings.SplitSeq(strings.TrimSpace(facts), "\n") {
+			if fact == "fact" || strings.HasPrefix(fact, "deployment_completed_utc=") || strings.HasPrefix(fact, "tooling_api=") || strings.HasPrefix(fact, "metadata_transport_api=") {
+				continue
+			}
+			if !strings.Contains("\n"+string(original), "\n"+fact+"\n") {
+				t.Fatalf("%s: historical capture did not attest %s", fixture, fact)
+			}
+		}
+	}
+	return facts
+}
+
+// The runner accepts a narrower range of REST versions than the Apex compiler.
+// Keep the historical runner transport for source versions below that range.
+func flowRunnerRESTVersion(api string) string {
+	if storage.IsSupportedRESTAPIVersion(api) {
+		return api
+	}
+	return "67.0"
+}
+
+// Use the same metadata bytes as the versioned native deployment. Earlier
+// metadata schemas use the implicit current transaction for these action calls.
+func flowValueCaptureSource(body []byte, api, facts string) []byte {
+	source := strings.ReplaceAll(string(body), "62.0", api)
+	if strings.Contains(facts, "\nflow_transaction_model=implicit\n") {
+		source = strings.ReplaceAll(source, "<flowTransactionModel>CurrentTransaction</flowTransactionModel>", "")
+	}
+	return []byte(source)
+}
 
 func flowValueBoundaryRead(t *testing.T, path string) string {
 	t.Helper()
@@ -32,8 +79,7 @@ func flowValueBoundaryRead(t *testing.T, path string) string {
 
 func flowValueBoundaryProject(t *testing.T, api string) (string, map[string]any, [][]string) {
 	t.Helper()
-	directory := "api" + strings.TrimSuffix(api, ".0")
-	capture := flowValueBoundaryRead(t, directory+"/RUN-FACTS.txt")
+	capture := flowVersionedFacts(t, flowValueBoundaryFixture, api)
 	for _, fact := range []string{"api=" + api, "native_complete=true", "deployment_success=true"} {
 		if !strings.Contains("\n"+capture, "\n"+fact+"\n") {
 			t.Fatalf("missing native fact: %s", fact)
@@ -48,7 +94,7 @@ func flowValueBoundaryProject(t *testing.T, api string) (string, map[string]any,
 		cases = append(cases, cells)
 	}
 	want := map[string]any{}
-	for _, line := range strings.Split(strings.TrimSpace(flowValueBoundaryRead(t, directory+"/org.tsv")), "\n")[1:] {
+	for _, line := range strings.Split(strings.TrimSpace(testutil.FlowRuntimeRows(t, flowValueBoundaryFixture, api)), "\n")[1:] {
 		cells := strings.SplitN(line, "\t", 3)
 		if len(cells) != 3 {
 			t.Fatal("invalid native row")
@@ -76,7 +122,7 @@ func flowValueBoundaryProject(t *testing.T, api string) (string, map[string]any,
 		if err != nil {
 			return err
 		}
-		body = []byte(strings.ReplaceAll(string(body), "62.0", api))
+		body = flowValueCaptureSource(body, api, capture)
 		rel, err := filepath.Rel(sourceRoot, path)
 		if err != nil {
 			return err
@@ -105,7 +151,8 @@ func flowValueBoundaryCompare(t *testing.T, message string, want any) {
 }
 
 func TestFlowValueBoundariesNativeConformance(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	runVersionedFlowCaptures(t, "flow_value_boundaries", "FlowValueProbeTest", 124)
+	for api := range testutil.FlowCaptureAPIs {
 		t.Run(api, func(t *testing.T) {
 			root, want, rows := flowValueBoundaryProject(t, api)
 			index := loadTestIndex(t, root)
@@ -172,11 +219,11 @@ func TestFlowValueBoundariesNativeConformance(t *testing.T) {
 }
 
 func TestFlowValueBoundariesTestRunnerNativeConformance(t *testing.T) {
-	for _, api := range []string{"62.0", "67.0"} {
+	for api := range testutil.FlowCaptureAPIs {
 		t.Run(api, func(t *testing.T) {
 			root, want, rows := flowValueBoundaryProject(t, api)
 			index := loadTestIndex(t, root)
-			report := Run(index, Options{SelectedClasses: []string{"FlowValueProbeTest"}, RuntimeRESTAPIVersion: "67.0", NoDiskCache: true, Parallelism: 1})
+			report := Run(index, Options{SelectedClasses: []string{"FlowValueProbeTest"}, RuntimeRESTAPIVersion: flowRunnerRESTVersion(api), NoDiskCache: true, Parallelism: 1})
 			count := 0
 			for _, suite := range report.Suites {
 				for _, c := range suite.Cases {

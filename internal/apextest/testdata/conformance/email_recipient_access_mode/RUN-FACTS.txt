@@ -1,0 +1,6 @@
+Captured in a scratch org on 2026-12-02 at Apex APIs 50.0 through 68.0.
+Source commit fc94b159fabe0e613ffe2e2fe3b5cd1409896eb4 (g2p-037, ledger 978).
+The tables preserve these original observations verbatim at every captured API.
+g2p_email/org.tsv lines 2–39 and 154–172 (GpE01, GpE02, GpE09).
+g2p_async/org.tsv lines 2–77 (GpE20, GpE20N, GpE21, GpE21N).
+The async capture assigned the GpLogFls permission set to the test runner.

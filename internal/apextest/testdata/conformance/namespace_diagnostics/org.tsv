@@ -23,3 +23,207 @@ System.AssertException: Assertion Failed: Same value: null"
 platform_type	67.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
 wrong_type	67.0	anonymous	accepted	assertions passed
 wrong_type	67.0	istest	accepted	assertions passed
+platform_static	50.0	anonymous	accepted	assertions passed
+platform_static	50.0	istest	accepted	assertions passed
+platform_type	50.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	50.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	50.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	50.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	50.0	anonymous	accepted	assertions passed
+wrong_type	50.0	istest	accepted	assertions passed
+platform_static	51.0	anonymous	accepted	assertions passed
+platform_static	51.0	istest	accepted	assertions passed
+platform_type	51.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	51.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	51.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	51.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	51.0	anonymous	accepted	assertions passed
+wrong_type	51.0	istest	accepted	assertions passed
+platform_static	52.0	anonymous	accepted	assertions passed
+platform_static	52.0	istest	accepted	assertions passed
+platform_type	52.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	52.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	52.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	52.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	52.0	anonymous	accepted	assertions passed
+wrong_type	52.0	istest	accepted	assertions passed
+platform_static	53.0	anonymous	accepted	assertions passed
+platform_static	53.0	istest	accepted	assertions passed
+platform_type	53.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	53.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	53.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	53.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	53.0	anonymous	accepted	assertions passed
+wrong_type	53.0	istest	accepted	assertions passed
+platform_static	54.0	anonymous	accepted	assertions passed
+platform_static	54.0	istest	accepted	assertions passed
+platform_type	54.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	54.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	54.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	54.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	54.0	anonymous	accepted	assertions passed
+wrong_type	54.0	istest	accepted	assertions passed
+platform_static	55.0	anonymous	accepted	assertions passed
+platform_static	55.0	istest	accepted	assertions passed
+platform_type	55.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	55.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	55.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	55.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	55.0	anonymous	accepted	assertions passed
+wrong_type	55.0	istest	accepted	assertions passed
+platform_static	56.0	anonymous	accepted	assertions passed
+platform_static	56.0	istest	accepted	assertions passed
+platform_type	56.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	56.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	56.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	56.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	56.0	anonymous	accepted	assertions passed
+wrong_type	56.0	istest	accepted	assertions passed
+platform_static	57.0	anonymous	accepted	assertions passed
+platform_static	57.0	istest	accepted	assertions passed
+platform_type	57.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	57.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	57.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	57.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	57.0	anonymous	accepted	assertions passed
+wrong_type	57.0	istest	accepted	assertions passed
+platform_static	58.0	anonymous	accepted	assertions passed
+platform_static	58.0	istest	accepted	assertions passed
+platform_type	58.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	58.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	58.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	58.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	58.0	anonymous	accepted	assertions passed
+wrong_type	58.0	istest	accepted	assertions passed
+platform_static	59.0	anonymous	accepted	assertions passed
+platform_static	59.0	istest	accepted	assertions passed
+platform_type	59.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	59.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	59.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	59.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	59.0	anonymous	accepted	assertions passed
+wrong_type	59.0	istest	accepted	assertions passed
+platform_static	60.0	anonymous	accepted	assertions passed
+platform_static	60.0	istest	accepted	assertions passed
+platform_type	60.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	60.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	60.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	60.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	60.0	anonymous	accepted	assertions passed
+wrong_type	60.0	istest	accepted	assertions passed
+platform_static	61.0	anonymous	accepted	assertions passed
+platform_static	61.0	istest	accepted	assertions passed
+platform_type	61.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	61.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	61.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	61.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	61.0	anonymous	accepted	assertions passed
+wrong_type	61.0	istest	accepted	assertions passed
+platform_static	63.0	anonymous	accepted	assertions passed
+platform_static	63.0	istest	accepted	assertions passed
+platform_type	63.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	63.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	63.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	63.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	63.0	anonymous	accepted	assertions passed
+wrong_type	63.0	istest	accepted	assertions passed
+platform_static	64.0	anonymous	accepted	assertions passed
+platform_static	64.0	istest	accepted	assertions passed
+platform_type	64.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	64.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	64.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	64.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	64.0	anonymous	accepted	assertions passed
+wrong_type	64.0	istest	accepted	assertions passed
+platform_static	65.0	anonymous	accepted	assertions passed
+platform_static	65.0	istest	accepted	assertions passed
+platform_type	65.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	65.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	65.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	65.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	65.0	anonymous	accepted	assertions passed
+wrong_type	65.0	istest	accepted	assertions passed
+platform_static	66.0	anonymous	accepted	assertions passed
+platform_static	66.0	istest	accepted	assertions passed
+platform_type	66.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	66.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	66.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	66.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	66.0	anonymous	accepted	assertions passed
+wrong_type	66.0	istest	accepted	assertions passed
+platform_static	68.0	anonymous	accepted	assertions passed
+platform_static	68.0	istest	accepted	assertions passed
+platform_type	68.0	anonymous	runtime-rejected	"Execution failed at this code:
+
+System.AssertException: Assertion Failed: Same value: null"
+platform_type	68.0	istest	runtime-rejected	System.AssertException: Assertion Failed: Same value: null
+wrong_static	68.0	anonymous	compile-rejected	"Compilation failed at Line 1 column 1 with the error:
+
+Variable does not exist: AbsentNamespace.String"
+wrong_static	68.0	istest	compile-rejected	Variable does not exist: AbsentNamespace.String
+wrong_type	68.0	anonymous	accepted	assertions passed
+wrong_type	68.0	istest	accepted	assertions passed

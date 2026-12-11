@@ -34,8 +34,8 @@ func TestCartOrchestratorVisibilityNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 15 {
-		t.Fatalf("native rows=%d, want 14", len(rows)-1)
+	if len(rows) != 1+19*7 {
+		t.Fatalf("native rows=%d, want 133", len(rows)-1)
 	}
 	checked := 0
 	for _, row := range rows[1:] {
@@ -57,7 +57,7 @@ func TestCartOrchestratorVisibilityNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if checked != 10 || !strings.HasPrefix(rows[0][0], "api") {
+	if checked != 19*5 || !strings.HasPrefix(rows[0][0], "api") {
 		t.Fatalf("invalid capture matrix: %d", checked)
 	}
 }

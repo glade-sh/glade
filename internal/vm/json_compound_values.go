@@ -195,11 +195,8 @@ func (vm *VM) systemAddressFromJSON(typeName string, raw any, input jsonTypedInp
 		case []any:
 			if offset, positioned := jsonArrayInputStart(input); positioned {
 				if !input.root {
-					// The Address reader reports its entry in the enclosing
-					// object before consuming the member name.
-					root := jsonTokenInputStart(input.source, 0)
-					if root < len(input.source) && input.source[root] == '{' {
-						offset = root + 1
+					if cursor, found := jsonAddressEntryCursor(input.source, offset); found {
+						offset = cursor
 					}
 				}
 				// The native Address reader treats CR and CRLF as
@@ -317,4 +314,50 @@ func (vm *VM) jsonTriggerFormulaSObjectValue(value Value) Value {
 		value.Fields[name] = formulaValue
 	}
 	return value
+}
+
+// jsonAddressEntryCursor reports where the native Address reader stands when
+// it meets an array it cannot read: just after the previous sibling (the comma
+// that follows it) or, for the first entry, just inside the enclosing
+// container after any whitespace. NATIVE address array column
+// g2p_json_address_list/org.tsv:90 anonymous 62.0.
+func jsonAddressEntryCursor(source string, offset int) (int, bool) {
+	type frame struct{ start, comma int }
+	var open []frame
+	inString := false
+	for i := 0; i < len(source) && i < offset; i++ {
+		c := source[i]
+		switch {
+		case inString:
+			if c == '\\' {
+				i++
+			} else if c == '"' {
+				inString = false
+			}
+		case c == '"':
+			inString = true
+		case c == '{' || c == '[':
+			open = append(open, frame{start: i, comma: -1})
+		case c == '}' || c == ']':
+			if len(open) > 0 {
+				open = open[:len(open)-1]
+			}
+		case c == ',':
+			if len(open) > 0 {
+				open[len(open)-1].comma = i
+			}
+		}
+	}
+	if len(open) == 0 {
+		return 0, false
+	}
+	top := open[len(open)-1]
+	if top.comma >= 0 {
+		return top.comma, true
+	}
+	cursor := top.start + 1
+	for cursor < offset && strings.IndexByte(" \t\r\n", source[cursor]) >= 0 {
+		cursor++
+	}
+	return cursor, true
 }

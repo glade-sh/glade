@@ -1,0 +1,4 @@
+@IsTest private class @CLASS@ {
+@IsTest static void test() {
+@BODY@}
+}

@@ -49,6 +49,21 @@ described in `cases.tsv`.
 
     bash .claude/skills/capture-conformance/capture-run.sh "$private_dir" "$driver" "$case_module" "$target" "${apis[@]}"
 
+For ordered transactions, pass `--steps` in the driver position and a TSV
+in the case module position. The columns are `action`, `actor`, `observations`,
+and `source`. The runner processes the rows in file order at each API.
+A `deploy` row names an SFDX project directory relative to the table.
+Use `${api}` in the project and class metadata for the current version.
+An `anonymous` row names an Apex file. Each successful request commits before
+the next starts. The `owner` actor uses TARGET. Other actors use authenticated
+targets from `SF_CAPTURE_<ACTOR>` environment variables, in the same org.
+
+A step can emit `BIND|name|recordId` in its debug log for later anonymous
+steps to reference as `${name}`. The private run retains those bindings.
+List the expected `OBS|name|value` names, space-separated, in the `observations` column.
+Each must occur once. The TSV export accepts only boolean or small unsigned
+integer observations. See `internal/vm/testdata/conformance/committed_account_share/steps.tsv`.
+
 Each API gets a private run directory containing the observed rows, the
 driver's raw `ORG-RUN.txt`, and a sanitized `RUN-FACTS.txt`. Export the
 reviewed rows and public facts in the format their consumer expects. To

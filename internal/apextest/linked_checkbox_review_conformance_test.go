@@ -5,8 +5,10 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 )
 
@@ -44,6 +46,11 @@ func TestLinkedCheckboxReviewProjectRoutes(t *testing.T) {
 		rows[rec[0]][rec[1]+"/"+rec[2]] = rec[3:]
 	}
 	for _, api := range []string{"62.0", "67.0"} {
+		if _, ok := rows[api]; !ok {
+			t.Fatalf("missing native rows for %s", api)
+		}
+	}
+	for _, api := range slices.Sorted(maps.Keys(rows)) {
 		t.Run(api, func(t *testing.T) {
 			data := rows[api]
 			value := func(id string, col int) string {

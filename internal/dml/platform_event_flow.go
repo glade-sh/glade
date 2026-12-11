@@ -151,6 +151,10 @@ type flowElementFault struct {
 	// API 67.0 or later, which words an unhandled fault with the fault message
 	// (native rows at 62.0 and 67.0; 63.0 to 66.0 are uncaptured).
 	inTest, current bool
+	// row is the triggering record whose save a record-triggered interview
+	// fails when no connector catches the fault. Only faults that name it fail
+	// one row of any save; the others keep their singleton row error.
+	row storage.ID
 }
 
 func (f *flowElementFault) Error() string { return f.err.Error() }
@@ -221,12 +225,19 @@ func (e *Engine) flowActionError(name string, err error) error {
 		if detail := e.FlowFaultDetail(err); detail != "" && e.recordTriggeredFlow > 0 {
 			// The text stays out of $Flow.FaultMessage, which keeps its earlier
 			// wording; only the unhandled form reports it.
-			inTest := e.flowFaultInTest()
 			code := "APEX_FAILED"
-			// The DML caller determines the status in named Apex tests, even
-			// when the test entry and invocable action use different APIs.
-			if inTest && (apexversion.Range{Since: 50, Until: 51}).Allows(e.SourceAPIVersion) {
-				code = "UNKNOWN_EXCEPTION"
+			inTest := e.flowFaultInTest()
+			if inTest {
+				toolingVersion := ""
+				if e.Org != nil {
+					toolingVersion = e.Org.TestToolingAPIVersion()
+				}
+				switch {
+				case toolingVersion == "50.0":
+					code = "CANNOT_EXECUTE_FLOW_TRIGGER"
+				case toolingVersion == "" && (apexversion.Range{Since: 50, Until: 51}).Allows(e.SourceAPIVersion):
+					code = "UNKNOWN_EXCEPTION"
+				}
 			}
 			return &flowElementFault{err: flowActionFailureError(name, err), verb: flowApexActionVerb, code: code, text: detail, inTest: inTest}
 		}

@@ -31,3 +31,7 @@ api59_text_replay	istest	59.0	profile-grant	1	111111100010|STRING
 api59_text_replay	istest	59.0	default	2	000111100010|STRING
 api59_text_replay	istest	59.0	deployed-unassigned	2	000111100010|STRING
 api59_text_replay	istest	59.0	profile-grant	2	111111100010|STRING
+direct_describe	istest-direct	50.0	default	1	000
+direct_describe	istest-direct	50.0	profile-grant	1	111
+md_describe	istest-direct	50.0	default	1	111
+md_describe	istest-direct	50.0	profile-grant	1	111

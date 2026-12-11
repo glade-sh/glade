@@ -8,8 +8,8 @@ import (
 	"testing"
 )
 
-// NATIVE partner_lead_anonymous_access/org.tsv:2-5 anonymous APIs 62.0 and 67.0.
-// API 68 and the additional selected field preserve the uncaptured base shape.
+// NATIVE partner_lead_anonymous_access/org.tsv covers anonymous APIs 50.0–68.0.
+// The additional selected field exercises the uncaptured projection.
 func TestPartnerLeadAnonymousAccessNativeConformance(t *testing.T) {
 	base := filepath.Join(criteriaSharingFixtures, "partner_lead_anonymous_access")
 	rows := readCriteriaTSV(t, filepath.Join(base, "org.tsv"))
@@ -19,7 +19,23 @@ func TestPartnerLeadAnonymousAccessNativeConformance(t *testing.T) {
 	}{
 		{"62.0", "62.0", false, false},
 		{"67.0", "67.0", false, false},
-		{"68.0-uncaptured", "68.0", false, true},
+		{"50.0", "50.0", false, false},
+		{"51.0", "51.0", false, false},
+		{"52.0", "52.0", false, false},
+		{"53.0", "53.0", false, false},
+		{"54.0", "54.0", false, false},
+		{"55.0", "55.0", false, false},
+		{"56.0", "56.0", false, false},
+		{"57.0", "57.0", false, false},
+		{"58.0", "58.0", false, false},
+		{"59.0", "59.0", false, false},
+		{"60.0", "60.0", false, false},
+		{"61.0", "61.0", false, false},
+		{"63.0", "63.0", false, false},
+		{"64.0", "64.0", false, false},
+		{"65.0", "65.0", false, false},
+		{"66.0", "66.0", false, false},
+		{"68.0", "68.0", false, false},
 		{"67.0-extra-field", "67.0", true, true},
 	} {
 		api := tc.api

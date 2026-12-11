@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -12,23 +13,50 @@ import (
 
 func TestFlowSingletonCustomErrorNativeRoutes(t *testing.T) {
 	const fixture = "testdata/conformance/flow_singleton_custom_error"
-	rows, err := os.ReadFile(filepath.Join(fixture, "org.tsv"))
-	if err != nil {
-		t.Fatal(err)
+	rows, err := readTSV(filepath.Join(fixture, "org.tsv"))
+	if err != nil || len(rows) == 0 {
+		t.Fatalf("native matrix: %d rows, error %v", len(rows), err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	native := map[[3]string]string{}
+	apis := []string{"62.0", "67.0"}
+	knownAPI := map[string]bool{"62.0": true, "67.0": true}
+	for _, row := range rows[1:] {
+		if len(row) != 4 {
+			t.Fatalf("invalid native row: %v", row)
+		}
+		key := [3]string{row[0], row[1], row[2]}
+		if _, exists := native[key]; exists {
+			t.Fatalf("duplicate native row: %v", key)
+		}
+		native[key] = row[3]
+		if !knownAPI[row[0]] {
+			knownAPI[row[0]] = true
+			apis = append(apis, row[0])
+		}
+	}
+	if len(native) != 4*len(apis) {
+		t.Fatalf("native rows: %d, want %d", len(native), 4*len(apis))
+	}
+	slices.Sort(apis)
+	for _, api := range apis {
 		for _, tc := range []struct{ name, file, want string }{
 			{"unconditional", "Unconditional.flow-meta.xml", "FIELD_CUSTOM_VALIDATION_EXCEPTION|plain failure"},
 			{"conditional_no_match", "Conditional.flow-meta.xml", "SUCCESS"},
 		} {
 			t.Run(api+"/"+tc.name, func(t *testing.T) {
 				for _, route := range []string{"anonymous", "istest"} {
-					if !strings.Contains(string(rows), api+"\t"+route+"\t"+tc.name+"\t"+tc.want) {
+					if native[[3]string{api, route, tc.name}] != tc.want {
 						t.Fatalf("missing native %s row", route)
 					}
 				}
 				root := t.TempDir()
-				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
+				// The additional captures used a 68.0 deployment manifest, with
+				// the Flow and Apex test class set to the observed source API.
+				manifestAPI := "68.0"
+				if api == "62.0" || api == "67.0" {
+					manifestAPI = api
+				}
+				writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, manifestAPI))
 				flow, err := os.ReadFile(filepath.Join(fixture, tc.file))
 				if err != nil {
 					t.Fatal(err)

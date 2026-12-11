@@ -1,0 +1,49 @@
+source_api	entry	call	word	result	diagnostic	font	text_runs
+62.0	anonymous	pdfPage.getContent	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+62.0	anonymous	pdfPage.getContent	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	anonymous	pdfPage.getContent	short	pdf	-	Times-Roman	short
+62.0	anonymous	htmlPage.getContentAsPDF	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+62.0	anonymous	htmlPage.getContentAsPDF	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	anonymous	htmlPage.getContentAsPDF	short	pdf	-	Times-Roman	short
+62.0	anonymous	instance.toPdf	a90	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+62.0	anonymous	instance.toPdf	m55	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+62.0	anonymous	instance.toPdf	short	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+62.0	anonymous	Blob.toPdf	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+62.0	anonymous	Blob.toPdf	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	anonymous	Blob.toPdf	short	pdf	-	Times-Roman	short
+62.0	isTest	pdfPage.getContent	a90	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+62.0	isTest	pdfPage.getContent	m55	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+62.0	isTest	pdfPage.getContent	short	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+62.0	isTest	htmlPage.getContentAsPDF	a90	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+62.0	isTest	htmlPage.getContentAsPDF	m55	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+62.0	isTest	htmlPage.getContentAsPDF	short	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+62.0	isTest	instance.toPdf	a90	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+62.0	isTest	instance.toPdf	m55	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+62.0	isTest	instance.toPdf	short	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+62.0	isTest	Blob.toPdf	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+62.0	isTest	Blob.toPdf	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+62.0	isTest	Blob.toPdf	short	pdf	-	Times-Roman	short
+67.0	anonymous	pdfPage.getContent	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+67.0	anonymous	pdfPage.getContent	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	anonymous	pdfPage.getContent	short	pdf	-	Times-Roman	short
+67.0	anonymous	htmlPage.getContentAsPDF	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+67.0	anonymous	htmlPage.getContentAsPDF	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	anonymous	htmlPage.getContentAsPDF	short	pdf	-	Times-Roman	short
+67.0	anonymous	instance.toPdf	a90	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+67.0	anonymous	instance.toPdf	m55	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+67.0	anonymous	instance.toPdf	short	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+67.0	anonymous	Blob.toPdf	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+67.0	anonymous	Blob.toPdf	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	anonymous	Blob.toPdf	short	pdf	-	Times-Roman	short
+67.0	isTest	pdfPage.getContent	a90	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+67.0	isTest	pdfPage.getContent	m55	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+67.0	isTest	pdfPage.getContent	short	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+67.0	isTest	htmlPage.getContentAsPDF	a90	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+67.0	isTest	htmlPage.getContentAsPDF	m55	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+67.0	isTest	htmlPage.getContentAsPDF	short	exception	System.VisualforceException Methods defined as TestMethod do not support getContent call	-	-
+67.0	isTest	instance.toPdf	a90	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+67.0	isTest	instance.toPdf	m55	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+67.0	isTest	instance.toPdf	short	compile-error	Static method cannot be referenced from a non static context: Blob Blob.toPdf(String)	-	-
+67.0	isTest	Blob.toPdf	a90	pdf	-	Times-Roman	aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+67.0	isTest	Blob.toPdf	m55	pdf	-	Times-Roman	mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm
+67.0	isTest	Blob.toPdf	short	pdf	-	Times-Roman	short

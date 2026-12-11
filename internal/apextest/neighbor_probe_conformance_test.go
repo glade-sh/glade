@@ -6,13 +6,13 @@ import (
 )
 
 // neighborProbes replays cases of the g2p_neighbor_probes capture. A trailing *
-// selects every case with that prefix. The GpIdsT rows below API 54 hold an
-// earlier probe source (RUN-FACTS.txt), so they are not compared.
+// selects every case with that prefix. Below API 54, only the compiled API 50
+// GpIdsT follow-up used the checked-in probe source (see RUN-FACTS.txt).
 func neighborProbes(t *testing.T, cases ...string) {
 	t.Helper()
 	access := g2p077Access{Sets: []string{"PsGp"}, Groups: []string{"PgGp"}}
 	g2p077Check(t, "g2p_neighbor_probes", access, func(row g2p077Row) bool {
-		if row.ID == "GpIdsT" && row.API < "54.0" {
+		if row.ID == "GpIdsT" && row.API < "54.0" && (row.API != "50.0" || row.Compiled != "true") {
 			return false
 		}
 		for _, id := range cases {

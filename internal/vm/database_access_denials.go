@@ -27,20 +27,16 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 		id, _ := idValueText(idValue)
 		if op == "undelete" {
 			stored, found := vm.findOrgRecord(objectName, storage.ID(id))
-			if !found || !stored.System.IsDeleted {
+			if !found || !stored.System.IsDeleted || scope == "" && vm.caseUndeleteUsesRowAccess(stored) {
 				continue
 			}
 			userID := vm.currentUserID()
 			if vm.currentUserObjectPermissionWithScope(objectName, "isDeletable", scope) &&
 				vm.currentUserCanWriteRecord(objectName, stored, userID, op) {
 				if explicitAllOrNoneIDList && len(value.List) == 1 && scope == "" && vm.foreignRecycleBinUndeleteDenied(stored, userID) {
-					err := statementDMLException(op, []dml.Result{{
+					return vm.runAsUndeleteException([]dml.Result{{
 						ID: stored.ID, Error: runAsObjectIDDenial, StatusCode: "INSUFFICIENT_ACCESS_OR_READONLY",
-					}}, []string{objectName})
-					if apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
-						return legacyUserModeSecurityException(err, "SecurityException")
-					}
-					return err
+					}}, objectName)
 				}
 				continue
 			}
@@ -114,6 +110,31 @@ func (vm *VM) databaseAccessLevelDenial(op string, value Value, accessLevel Valu
 		return newExceptionError("System.DmlException", message)
 	}
 	return nil
+}
+
+// g2p_undelete/org.tsv observes readable Cases in the recycle bin as
+// DML rows. Missing Delete permission takes precedence in USER_MODE.
+func (vm *VM) caseUndeleteUsesRowAccess(stored storage.Record) bool {
+	return stored.Object == "Case" && stored.System.IsDeleted && !stored.System.RecycleBinEmptied &&
+		vm.explicitRunAsDMLContext() && vm.currentUserObjectPermission("Case", "isAccessible")
+}
+
+func (vm *VM) caseUndeleteTargetUsesRowAccess(record Value) bool {
+	if vm.canonicalSObjectValueType(record) != "Case" || !vm.explicitRunAsDMLContext() {
+		return false
+	}
+	stored, found := vm.findOrgRecord("Case", sObjectIDFromFields(record.Fields))
+	return found && vm.caseUndeleteUsesRowAccess(stored)
+}
+
+func (vm *VM) caseUndeleteRowFailure(stored storage.Record, userID, mode string) dml.Result {
+	if mode == "USER_MODE" && !vm.currentUserObjectPermission("Case", "isDeletable") {
+		return undeleteGrantFailure(stored.ID)
+	}
+	if !vm.currentUserCanWriteRecord("Case", stored, userID, "undelete") {
+		return dml.Result{ID: stored.ID, Error: runAsObjectIDDenial, StatusCode: "INSUFFICIENT_ACCESS_OR_READONLY"}
+	}
+	return dml.Result{}
 }
 
 // sharing_access_follow f_undelete_sh_user: the owner of a private custom

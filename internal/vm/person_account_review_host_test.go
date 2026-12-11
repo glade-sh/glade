@@ -3,8 +3,10 @@ package vm_test
 import (
 	"encoding/csv"
 	"fmt"
+	"maps"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 
@@ -29,12 +31,14 @@ func TestPersonAccountReviewHostNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	want := map[string][]string{}
+	versions := map[string]bool{"62.0": true, "67.0": true}
 	for _, row := range rows[1:] {
+		versions[row[0]] = true
 		if row[1] == "anon" {
 			want[row[0]] = append(want[row[0]], row[2]+"|"+row[3])
 		}
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range slices.Sorted(maps.Keys(versions)) {
 		t.Run(api, func(t *testing.T) {
 			t.Parallel()
 			root := t.TempDir()

@@ -3,6 +3,7 @@ package sema
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -18,12 +19,14 @@ func TestQualifiedReceiverShapesAnonymousNativeConformance(t *testing.T) {
 		t.Fatalf("case table rows=%d, want header plus 54 native cases", len(caseTable))
 	}
 	cases := make(map[string]string, len(caseTable)-1)
+	sources := make(map[string]string)
 	for _, row := range caseTable[1:] {
 		key := row[0] + "/" + row[1]
 		if _, exists := cases[key]; exists {
 			t.Fatalf("duplicate case table row %q", key)
 		}
 		cases[key] = row[3]
+		sources[row[1]] = row[3]
 		source, err := os.ReadFile(filepath.Join(dir, row[1]+".apex"))
 		if err != nil {
 			t.Fatal(err)
@@ -59,14 +62,18 @@ func TestQualifiedReceiverShapesAnonymousNativeConformance(t *testing.T) {
 	index.VisualforcePageNames = []string{"ownedlanding"}
 
 	orgRows := readQualifiedReceiverTSV(t, filepath.Join(dir, "org.tsv"), 4)
-	if len(orgRows) != 55 {
-		t.Fatalf("native rows=%d, want header plus 54 cases", len(orgRows))
+	const apiCount = 68 - 50 + 1
+	if want := apiCount * len(sources); len(orgRows)-1 != want {
+		t.Fatalf("native rows=%d, want %d cases", len(orgRows)-1, want)
 	}
 	seen := make(map[string]bool, len(orgRows)-1)
 	for _, row := range orgRows[1:] {
 		key := row[0] + "/" + row[1]
-		source, exists := cases[key]
-		if !exists {
+		api, err := strconv.Atoi(strings.TrimSuffix(row[0], ".0"))
+		source, exists := sources[row[1]]
+		_, existingAPICase := cases[key]
+		if err != nil || api < 50 || api > 68 || row[0] != strconv.Itoa(api)+".0" ||
+			!exists || ((api == 62 || api == 67) && !existingAPICase) {
 			t.Fatalf("native row %q has no case table entry", key)
 		}
 		if seen[key] {
@@ -98,7 +105,9 @@ func TestQualifiedReceiverShapesAnonymousNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != len(cases) {
-		t.Fatalf("native case coverage=%d, case table coverage=%d", len(seen), len(cases))
+	for key := range cases {
+		if !seen[key] {
+			t.Errorf("missing native case %s", key)
+		}
 	}
 }

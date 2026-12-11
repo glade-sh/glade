@@ -213,7 +213,7 @@ export const editorSupportCatalog = {
       "area": "Blob / PageReference",
       "api": "Blob.toPdf, PageReference.getContent and getContentAsPDF",
       "status": "partial",
-      "notes": "Blob.toPdf and PageReference.getContentAsPDF provide deterministic minimal local PDF stand-ins; Salesforce rendering fidelity is not emulated."
+      "notes": "At API 50.0–68.0, static Blob.toPdf calls in saved Apex classes and direct Execute Anonymous calls create fresh document IDs and render basic text styles, simple tables and the bundled logo. External and data URI images use a placeholder. Embedded Unicode font subsets are unsupported. Other Blob routes use the deterministic local text writer. In supported non-test calls, PageReference.getContent returns HTML unless the page requests PDF. In Apex tests, getContent and getContentAsPDF raise VisualforceException for both HTML and PDF pages. Visualforce PDF output uses the local text writer or the configured pdf.command."
     },
     {
       "id": "[\"Boolean\",\"Boolean.valueOf(Object)\"]",

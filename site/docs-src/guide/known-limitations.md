@@ -5,7 +5,8 @@ canonicalTask: /guide/known-limitations
 
 # Known limitations
 
-Use this list to decide which parts of a project need a Salesforce check.
+Use this list to identify unsupported local workflows and decide which checks
+to run in Salesforce.
 The [support map](/guide/support-map) describes what runs locally and links to
 the checks for each release.
 
@@ -25,15 +26,20 @@ The sections below list the rest.
 ## API versions and hosted services
 
 - Apex source support covers API 62.0-68.0. The LWC and Visualforce preview
-  window is 59.0-67.0. HTTP Execute Anonymous accepts source API 65.0-68.0.
+  window is 59.0-67.0. The native Apex SOAP and Tooling Execute Anonymous GET routes admit API 38.0-68.0, and Tooling POST admits 65.0-68.0. Legacy SOAP has its own routing rules.
   See the [Quickstart version table](/guide/quickstart#api-versions-are-separate-contracts)
   for the HTTP endpoint versions and the LWC compiler's separate version rules.
 - Salesforce handles live OAuth, deployment and retrieval, hosted Tooling
   objects, approval routing, Experience Cloud configuration, and email,
   notification, and event delivery. Local event tests exercise the journal
   and subscribers. They cannot verify delivery timing in an org.
-- DataWeave and Slack are unsupported. ConnectApi types and selected test
-  behaviors are available locally. Hosted ConnectApi services are not implemented.
+- The opt-in DataWeave engine runs scripts that transform CSV to typed Apex records.
+  Check API-specific script syntax and broader formats in Salesforce.
+- ConnectApi supports plain-text Account, Case, and Opportunity record feeds, Apex test registrations,
+  and configured Einstein, CMS, and Commerce cart responses. Live ConnectApi services require Salesforce.
+- The [local Slack preview](/guide/local-api-server#preview-an-apex-slack-app)
+  runs project slash commands, shortcuts, and App Home. Hosted Slack setup and
+  delivery require Salesforce and Slack.
 
 ## Apex and test data
 

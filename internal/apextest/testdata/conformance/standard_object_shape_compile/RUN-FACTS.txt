@@ -1,0 +1,6 @@
+Salesforce Developer scratch org with default features and no namespace.
+Anonymous cases used their original Apex source and the SOAP executeAnonymous API at the row API.
+The two shared classes in classes/ were deployed with the row API in each class sidecar.
+Named cases used a Metadata API check-only deployment with those shared classes and the named cases compiled at the row API. Each compile failure has one row.
+Successful anonymous values came from OBS debug statements. After reaching the SOAP debug-header quota, the remaining values came from a temporary scratch user trace flag.
+The 62.0 and 67.0 reruns matched the existing rows.

@@ -1,0 +1,20 @@
+{
+  "anonymous_source_sha256": {},
+  "anonymous_transport": "Tooling API executeAnonymous",
+  "answer_source": "Salesforce scratch org",
+  "api": "62.0",
+  "captured_utc": "2026-12-02T20:51:40.680236+00:00",
+  "family": "upsert_duplicate_native",
+  "named_source_sha256": "d0238572b1fc179f4450e8f454ec277b1cd7f8a3c5b156b6146a9262f9b23f88",
+  "named_transport": "Metadata API checkOnly RunSpecifiedTests",
+  "output_sha256": {
+    "istest": "fa7775792f2d7d667720697ec47fae0d3c3953e00133e23cdf3138aac58ed453"
+  },
+  "setup_sha256": {
+    "duplicateRules/Contact.Synthetic_Alert.duplicateRule-meta.xml": "503e4778d4e53861be2b49e7028c917c5c9f7512946102726d6b50cdd6753f0d",
+    "duplicateRules/Contact.Synthetic_Block.duplicateRule-meta.xml": "c11bb0ea0111e3e03d90dd2f97916d3d3ce40d256c006cf9fefaf3827e515c26",
+    "matchingRules/Contact.matchingRule-meta.xml": "624988593a1b253b8c4b557e0d84a3344865494c88937988c6f1a948de7971ab",
+    "objects/Contact/fields/RouteKey__c.field-meta.xml": "49b39729a2d15420c1492575e663a10be195faee6cb40450e5342a2e7e9a6410",
+    "permissionsets/Case197Probe.permissionset-meta.xml": "428417b4e93780f1e395df15d8964fb7e623ea090d624b94e02f123c16934eda"
+  }
+}

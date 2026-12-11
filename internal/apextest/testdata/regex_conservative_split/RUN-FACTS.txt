@@ -1,0 +1,4 @@
+The added API 50.0–68.0 captures used a single Developer scratch org.
+Each missing API used a copy of ConservativeSplitProbe and ConservativeSplitProbeTest compiled at that API.
+The anonymous route ran anonymous.apex at the same API and read the SPLIT_ROWS debug lines.
+The isTest route ran the existing 13 methods and read the JSON from the deliberate assertion failures.

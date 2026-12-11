@@ -3,8 +3,6 @@ package apextest
 import (
 	"encoding/json"
 	"fmt"
-	"os"
-	"path/filepath"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/soql"
@@ -28,11 +26,12 @@ type capturedFieldPermissionRow struct {
 
 // Captured selected rows cover both built-in profiles, both routes and APIs.
 func TestProfilePermissionRowsNativeFields(t *testing.T) {
-	const dir = "testdata/conformance/profile_permission_rows/native-payload"
-	for _, api := range []string{"62", "67"} {
+	const dir = "testdata/conformance/profile_permission_rows"
+	captures := readProfilePermissionObservations(t)
+	for _, api := range captures.apis {
 		for _, route := range []string{"anonymous", "test"} {
 			t.Run(api+"/"+route, func(t *testing.T) {
-				data, err := os.ReadFile(filepath.Join(dir, fmt.Sprintf("s0-%s-%s-fields.json", api, route)))
+				data, err := captures.payload(dir, fmt.Sprintf("s0-%s-%s-fields", api, route))
 				if err != nil {
 					t.Fatal(err)
 				}

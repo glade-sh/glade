@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -30,12 +31,13 @@ func TestFeatureParameterSetterIsTestNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 9 || strings.Join(rows[0], ",") != "source_api,route,operation,observation" {
+	if len(rows) != 77 || strings.Join(rows[0], ",") != "source_api,route,operation,observation" {
 		t.Fatalf("incomplete native setter matrix: %v", rows)
 	}
+	apis := conformanceAPIs50Through68()
 	wants := make(map[string]map[string]map[string]any)
 	for _, row := range rows[1:] {
-		if len(row) != 4 || row[1] != "isTest" || (row[0] != "62.0" && row[0] != "67.0") {
+		if len(row) != 4 || row[1] != "isTest" || !slices.Contains(apis, row[0]) {
 			t.Fatalf("invalid native setter row: %v", row)
 		}
 		if wants[row[0]] == nil {
@@ -50,7 +52,7 @@ func TestFeatureParameterSetterIsTestNativeConformance(t *testing.T) {
 		}
 		wants[row[0]][row[2]] = want
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		root := copyFeatureParameterProject(t, fixture, api)
 		index := loadTestIndex(t, root)
 		if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {

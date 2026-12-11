@@ -53,7 +53,7 @@ func TestReportTypeDTONative(t *testing.T) {
 			}
 		})
 	}
-	if rows != 36 {
+	if rows != 19*18 {
 		t.Fatalf("got %d rows", rows)
 	}
 }

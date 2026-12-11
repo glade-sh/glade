@@ -48,6 +48,7 @@ func TestProcessBuilderReviewUserSingleAnonymousNativeConformance(t *testing.T) 
 			t.Fatal(err)
 		}
 	}
+	stageCapturedVersionedClasses(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	loaded, err := project.Load(root)
 	if err != nil {
@@ -141,6 +142,7 @@ func TestProcessBuilderReviewUserSingleNamedNativeConformance(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	apis := stageCapturedVersionedClasses(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
@@ -177,7 +179,7 @@ func TestProcessBuilderReviewUserSingleNamedNativeConformance(t *testing.T) {
 
 		})
 	}
-	if count != 2 {
-		t.Fatalf("got %d rows", count)
+	if count != len(apis) {
+		t.Fatalf("got %d rows, want %d", count, len(apis))
 	}
 }

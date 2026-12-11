@@ -4,10 +4,12 @@ package lsp
 
 import (
 	"context"
+	"encoding/json"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
 	"syscall"
 	"testing"
@@ -319,5 +321,82 @@ func TestRenameDiscardedWhenUneditedBufferGainsReferenceDuringScan(t *testing.T)
 				t.Errorf("rename = %#v, want nil: ZOther gained a reference the edit leaves broken", got)
 			}
 		})
+	}
+}
+
+func TestServeCancelledDiskRequestsRetainSlots(t *testing.T) {
+	if runFIFORequestSubprocess(t) {
+		return
+	}
+	h := NewHandler(sampleIndex(t))
+	c := startServe(t, h)
+	dir := t.TempDir()
+	var firstWriter *os.File
+	for id := 1; id <= maxActiveRequests; id++ {
+		path := filepath.Join(dir, strconv.Itoa(id)+".cls")
+		if err := syscall.Mkfifo(path, 0600); err != nil {
+			t.Fatal(err)
+		}
+		method := "textDocument/references"
+		if id%2 == 0 {
+			method = "textDocument/rename"
+		}
+		c.send(map[string]any{"id": id, "method": method, "params": RenameParams{
+			TextDocument: TextDocumentIdentifier{URI: uriFromPath(path)},
+			Position:     Position{Character: 6},
+			NewName:      "Replacement",
+		}})
+		// Opening a writer succeeds only after the request starts reading the
+		// FIFO. Keep it open so the indexed operation remains blocked at cancel.
+		for {
+			fd, err := syscall.Open(path, syscall.O_WRONLY|syscall.O_NONBLOCK, 0)
+			if err == nil {
+				writer := os.NewFile(uintptr(fd), path)
+				defer writer.Close()
+				if id == 1 {
+					firstWriter = writer
+				}
+				break
+			}
+			if err != syscall.ENXIO {
+				t.Fatal(err)
+			}
+			time.Sleep(time.Millisecond)
+		}
+		c.send(map[string]any{"method": "$/cancelRequest", "params": map[string]any{"id": id}})
+		reply := c.mustNext(time.Second)
+		var rpcErr ResponseError
+		if err := json.Unmarshal(reply["error"], &rpcErr); err != nil || rpcErr.Code != errorCodeRequestCancelled {
+			t.Fatalf("request %d: want cancelled, got %v", id, reply)
+		}
+	}
+	for i, method := range []string{"textDocument/references", "textDocument/rename"} {
+		c.send(map[string]any{"id": maxActiveRequests + 1 + i, "method": method})
+		reply := c.mustNext(time.Second)
+		var rpcErr ResponseError
+		if err := json.Unmarshal(reply["error"], &rpcErr); err != nil || rpcErr.Code != errorCodeServerBusy {
+			t.Fatalf("%s: want server busy, got %s", method, reply["error"])
+		}
+	}
+	// Finishing one operation returns its slot even though its response
+	// already went out. Leave the other operations blocked through shutdown.
+	if err := firstWriter.Close(); err != nil {
+		t.Fatal(err)
+	}
+	for id := maxActiveRequests + 3; ; id++ {
+		c.send(map[string]any{"id": id, "method": "workspace/symbol"})
+		reply := c.mustNext(time.Second)
+		if reply["error"] == nil {
+			break
+		}
+		var rpcErr ResponseError
+		if err := json.Unmarshal(reply["error"], &rpcErr); err != nil || rpcErr.Code != errorCodeServerBusy {
+			t.Fatalf("workspace/symbol: %s", reply["error"])
+		}
+		time.Sleep(time.Millisecond)
+	}
+	c.shutdownAndExit()
+	if err := <-c.served; err != nil {
+		t.Fatal(err)
 	}
 }

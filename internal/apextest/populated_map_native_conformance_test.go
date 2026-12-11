@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
@@ -16,12 +17,13 @@ import (
 
 func TestPopulatedMapNativeConformance(t *testing.T) {
 	const dir = "testdata/conformance/populated_map/"
+	type mapCapture struct {
+		API, Route, ID, ClassName, Method, Source, SourceSHA256, Outcome string
+		Expected                                                         json.RawMessage
+	}
 	var data struct {
 		Classes map[string]string
-		Rows    []struct {
-			API, Route, ID, ClassName, Method, Source, SourceSHA256, Outcome string
-			Expected                                                         json.RawMessage
-		}
+		Rows    []mapCapture
 	}
 	raw, err := os.ReadFile(dir + "cases.json")
 	if err != nil {
@@ -37,11 +39,42 @@ func TestPopulatedMapNativeConformance(t *testing.T) {
 	if len(data.Rows) != 36 || len(data.Classes) != 2 {
 		t.Fatal("incomplete populated-map mutation observations")
 	}
+	apis := []string{"50.0", "51.0", "52.0", "53.0", "54.0", "55.0", "56.0", "57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	templates := map[string]mapCapture{}
+	for _, row := range data.Rows {
+		if row.API == "62.0" {
+			templates[row.Route+"/"+row.ID] = row
+		}
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(native)), "\n")[1:] {
+		fields := strings.SplitN(line, "\t", 6)
+		if len(fields) != 6 || !slices.Contains(apis, fields[0]) {
+			t.Fatalf("invalid native map row %q", line)
+		}
+		api := fields[0]
+		if api == "62.0" || api == "67.0" {
+			continue
+		}
+		row, ok := templates[fields[1]+"/"+fields[2]]
+		if !ok {
+			t.Fatalf("missing source for native map row %q", line)
+		}
+		row.API, row.Outcome, row.Expected, row.SourceSHA256 = api, fields[3], json.RawMessage(fields[4]), fields[5]
+		if row.Route == "isTest" {
+			name := "PopulatedMapProbe" + strings.TrimSuffix(api, ".0")
+			data.Classes[name] = strings.ReplaceAll(data.Classes[row.ClassName], row.ClassName, name)
+			row.ClassName = name
+		}
+		data.Rows = append(data.Rows, row)
+	}
+	if len(data.Rows) != 18*len(apis) {
+		t.Fatalf("incomplete map API matrix: got %d rows", len(data.Rows))
+	}
 	seen := map[string]bool{}
 	for _, row := range data.Rows {
 		t.Run(row.API+"/"+row.Route+"/"+row.ID, func(t *testing.T) {
 			key := row.API + "/" + row.Route + "/" + row.ID
-			if seen[key] || (row.API != "62.0" && row.API != "67.0") {
+			if seen[key] || !slices.Contains(apis, row.API) {
 				t.Fatal("duplicate or uncaptured map cell")
 			}
 			seen[key] = true

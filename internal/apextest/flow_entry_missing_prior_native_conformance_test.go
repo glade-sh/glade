@@ -32,7 +32,8 @@ func TestFlowEntryCreateAndUpdateNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 27 || strings.Join(rows[0], "\t") != "source_api\troute\tcell\tobservation" {
+	apis := []string{"57.0", "58.0", "59.0", "60.0", "61.0", "62.0", "63.0", "64.0", "65.0", "66.0", "67.0", "68.0"}
+	if err != nil || len(rows) != 1+13*len(apis) || strings.Join(rows[0], "\t") != "source_api\troute\tcell\tobservation" {
 		t.Fatalf("native rows=%d: %v", len(rows), err)
 	}
 	native := map[string]map[string]any{}
@@ -54,9 +55,13 @@ func TestFlowEntryCreateAndUpdateNativeConformance(t *testing.T) {
 	if err != nil || !strings.Contains(string(capture), fmt.Sprintf("direct_entry_control_sha256=%x\n", sha256.Sum256(control))) {
 		t.Fatalf("detached direct-interview control: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
-			source := filepath.Join(fixture, "api"+strings.TrimSuffix(api, ".0"))
+			sourceAPI := api
+			if api != "62.0" && api != "67.0" {
+				sourceAPI = "62.0"
+			}
+			source := filepath.Join(fixture, "api"+strings.TrimSuffix(sourceAPI, ".0"))
 			root := t.TempDir()
 			err := filepath.WalkDir(source, func(path string, entry fs.DirEntry, err error) error {
 				if err != nil {
@@ -76,10 +81,17 @@ func TestFlowEntryCreateAndUpdateNativeConformance(t *testing.T) {
 				if err != nil {
 					return err
 				}
-				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", api, filepath.ToSlash(rel), sha256.Sum256(body))) {
+				if !strings.Contains(string(capture), fmt.Sprintf("source_sha256:%s:%s=%x\n", sourceAPI, filepath.ToSlash(rel), sha256.Sum256(body))) {
 					t.Fatalf("native source changed: %s", rel)
 				}
-				writeFile(t, filepath.Join(root, rel), string(body))
+				sourceBody := string(body)
+				if sourceAPI != api {
+					sourceBody = strings.NewReplacer(
+						"<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+"</apiVersion>",
+						`"sourceApiVersion": "62.0"`, `"sourceApiVersion": "`+api+`"`,
+					).Replace(sourceBody)
+				}
+				writeFile(t, filepath.Join(root, rel), sourceBody)
 				return nil
 			})
 			if err != nil {

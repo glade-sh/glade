@@ -25,7 +25,7 @@ func TestCase349BusinessAccountFollowupNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 185 {
+	if len(rows) != 1749 {
 		t.Fatalf("got %d native rows", len(rows)-1)
 	}
 	for _, row := range rows[1:] {
@@ -36,7 +36,8 @@ func TestCase349BusinessAccountFollowupNative(t *testing.T) {
 		t.Run(row[5]+"/"+row[0], func(t *testing.T) {
 			var observation struct {
 				Result struct {
-					Success bool `json:"success"`
+					Success bool    `json:"success"`
+					ID      *string `json:"id"`
 					Errors  struct {
 						Items []struct {
 							Status string `json:"statusCode"`
@@ -66,6 +67,10 @@ func TestCase349BusinessAccountFollowupNative(t *testing.T) {
 			programText := setup + fmt.Sprintf("%s result = Database.%s(a, false);\nSystem.assertEquals(%t, result.isSuccess(), '%s');\n", resultType, row[3], observation.Result.Success, row[0])
 			if !observation.Result.Success {
 				programText += fmt.Sprintf("System.assertEquals('%s', String.valueOf(result.getErrors()[0].getStatusCode()));\n", observation.Result.Errors.Items[0].Status)
+			}
+			programText += fmt.Sprintf("System.assertEquals(%t, result.getId() != null, '%s result Id presence');\n", observation.Result.ID != nil, row[0])
+			if observation.Result.ID != nil {
+				programText += fmt.Sprintf("System.assertEquals(a.Id, result.getId(), '%s result Id');\n", row[0])
 			}
 			program, err := CompileAnonymousWithOptions(programText, CompileOptions{APIVersion: row[5]})
 			if err != nil {

@@ -50,3 +50,19 @@ func TestCheckSavedObjectCallPositionNativeConformance(t *testing.T) {
 		})
 	}
 }
+
+func TestExecObjectFieldPositionNativeConformance(t *testing.T) {
+	const dir = "../apextest/testdata/conformance/g2p_object_diagnostics"
+	// NATIVE SafeMember ../apextest/testdata/conformance/g2p_object_diagnostics/org.tsv:496 anonymous 62.0
+	row := readSemaNativeTSV(t, dir, "org.tsv")[495]
+	if row[1] != "SafeMember" || row[2] != "62.0" || row[3] != "anonymous" {
+		t.Fatalf("unexpected native observation: %q", row)
+	}
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "run.apex"), "Object holder = new Account();\nObject result = holder?.Name;")
+	code, stderr := runNeighborAnonymous(t, row[2], root, "run.apex", "")
+	want := fmt.Sprintf("glade: GLADESEMA027: %s:%s %s\n", row[7], row[8], row[6])
+	if code == 0 || stderr != want {
+		t.Fatalf("exec exit=%d stderr=%q, want rejection %q", code, stderr, want)
+	}
+}

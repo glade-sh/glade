@@ -1,0 +1,10 @@
+Captured 2026-12-06 in a Developer scratch org with the LiveAgent and LiveMessage
+features and settings from scratch-def.json. The saved @IsTest methods m00-m04
+ran with SeeAllData=false. Both the probe and its helper were deployed and checked
+at each source API: 50.0-61.0, 63.0-66.0, and 68.0.
+
+The saved API 67 probe and helper were used with versioned class names. Through
+API 56.0, the helper used legacy system-mode DML syntax. Every run returned the
+same 15 object/field cases, including native setup errors. ActorId ignored
+explicit NULLS placement. The MessagingChannel lookups that reached ordering
+honored it. The earlier 62.0 and 67.0 captures are retained.

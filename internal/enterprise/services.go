@@ -1,25 +1,45 @@
 package enterprise
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strconv"
 	"strings"
+
+	"github.com/glade-sh/glade/internal/connectapifixture"
 )
 
 type ServiceConfig struct {
-	Version           int      `json:"version"`
-	Mode              string   `json:"mode"`
-	CalloutFixtures   []string `json:"calloutFixtures,omitempty"`
-	AsyncDrain        bool     `json:"asyncDrain,omitempty"`
-	AsyncMaxDepth     int      `json:"asyncMaxDepth,omitempty"`
-	PlatformEventsOut string   `json:"platformEventsOut,omitempty"`
+	Version            int      `json:"version"`
+	Mode               string   `json:"mode"`
+	ConnectAPIFixtures []string `json:"connectApiFixtures,omitempty"`
+	connectAPICatalog  *connectapifixture.Catalog
+	CalloutFixtures    []string `json:"calloutFixtures,omitempty"`
+	AsyncDrain         bool     `json:"asyncDrain,omitempty"`
+	AsyncMaxDepth      int      `json:"asyncMaxDepth,omitempty"`
+	PlatformEventsOut  string   `json:"platformEventsOut,omitempty"`
 }
 
 func LoadServiceConfig(path string) (ServiceConfig, error) {
+	return loadServiceConfig(path, false)
+}
+
+// LoadProjectConnectAPIFixtures loads the optional browser-preview fixtures
+// for one project. A missing project config is different from a configured
+// fixture file that cannot be read.
+func LoadProjectConnectAPIFixtures(root string) (*connectapifixture.Catalog, error) {
+	cfg, err := loadServiceConfig(filepath.Join(root, ".glade", "services.yml"), true)
+	return cfg.connectAPICatalog, err
+}
+
+func loadServiceConfig(path string, optional bool) (ServiceConfig, error) {
 	data, err := os.ReadFile(path)
 	if err != nil {
+		if optional && errors.Is(err, os.ErrNotExist) {
+			return ServiceConfig{}, nil
+		}
 		return ServiceConfig{}, err
 	}
 	cfg, err := parseServiceConfigSubset(string(data))
@@ -31,13 +51,18 @@ func LoadServiceConfig(path string) (ServiceConfig, error) {
 	}
 	base := filepath.Dir(path)
 	for _, fixture := range cfg.CalloutFixtures {
-		full := fixture
-		if !filepath.IsAbs(full) {
-			full = filepath.Join(base, filepath.FromSlash(fixture))
-		}
+		full := resolveServiceFixturePath(base, fixture)
 		if _, err := os.Stat(full); err != nil {
 			return ServiceConfig{}, fmt.Errorf("callout fixture %s: %w", fixture, err)
 		}
+	}
+	paths := make([]string, len(cfg.ConnectAPIFixtures))
+	for i, fixture := range cfg.ConnectAPIFixtures {
+		paths[i] = resolveServiceFixturePath(base, fixture)
+	}
+	cfg.connectAPICatalog, err = connectapifixture.Read(paths)
+	if err != nil {
+		return ServiceConfig{}, err
 	}
 	if cfg.AsyncDrain && cfg.AsyncMaxDepth <= 0 {
 		return ServiceConfig{}, fmt.Errorf("asyncMaxDepth must be positive when asyncDrain is true")
@@ -49,6 +74,13 @@ func LoadServiceConfig(path string) (ServiceConfig, error) {
 		return ServiceConfig{}, fmt.Errorf("mode must be strict or permissive")
 	}
 	return cfg, nil
+}
+
+func resolveServiceFixturePath(base, path string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+	return filepath.Join(base, filepath.FromSlash(path))
 }
 
 func ValidateServiceConfig(path string) error {
@@ -78,12 +110,16 @@ func parseServiceConfigSubset(src string) (ServiceConfig, error) {
 			cfg.Version = n
 		case "mode":
 			cfg.Mode = trimServiceScalar(value)
-		case "calloutFixtures":
+		case "calloutFixtures", "connectApiFixtures":
 			values, err := parseServiceInlineList(value)
 			if err != nil {
 				return ServiceConfig{}, fmt.Errorf("services.yml:%d: %w", lineNo+1, err)
 			}
-			cfg.CalloutFixtures = values
+			if key == "connectApiFixtures" {
+				cfg.ConnectAPIFixtures = values
+			} else {
+				cfg.CalloutFixtures = values
+			}
 		case "asyncDrain":
 			b, err := strconv.ParseBool(trimServiceScalar(value))
 			if err != nil {

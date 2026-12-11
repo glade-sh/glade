@@ -1,0 +1,5 @@
+Capture date: 2026-12-06
+Source APIs: 50.0-61.0, 63.0-66.0, 68.0
+Org: Developer scratch org shared by the batch, with Knowledge enabled.
+Metadata: The existing test and support classes, deployed together at each source API. The copied class names incorporate their source API, and both versions were verified through ApexClass.ApiVersion.
+Route: Synchronous saved Apex test for callsLocalDependency. The capture records the test count, failure count, and outcome.

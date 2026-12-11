@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/sema"
+	"github.com/glade-sh/glade/internal/testutil"
 	"github.com/glade-sh/glade/internal/vm"
 )
 
@@ -26,7 +27,17 @@ func TestEmailInsertValidationRoutesNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	const observationsPerRouteRepeat = 26 * 3 * 2
+	apis := testutil.ApexCaptureAPIs()
+	captures := make(map[[3]string][][]string)
+	for _, row := range rows[1:] {
+		key := [3]string{row[0], row[1], row[2]}
+		captures[key] = append(captures[key], row)
+	}
+	if len(captures) != len(apis)*2*2 {
+		t.Fatalf("unexpected native API, route and repeat count: %d", len(captures))
+	}
+	for _, api := range apis {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
@@ -35,20 +46,34 @@ func TestEmailInsertValidationRoutesNativeConformance(t *testing.T) {
 				t.Fatal(err)
 			}
 			writeFile(t, filepath.Join(root, "force-app/main/default/objects/Contact/fields/ProbeEmail__c.field-meta.xml"), string(metadata))
+			for _, route := range []string{"anonymous", "istest"} {
+				for _, repeat := range []string{"1", "2"} {
+					if got := len(captures[[3]string{api, route, repeat}]); got != observationsPerRouteRepeat {
+						t.Fatalf("%s/%s: %d native observations, want %d", route, repeat, got, observationsPerRouteRepeat)
+					}
+				}
+			}
 			anonymous := make(map[int]string)
 			for _, group := range []int{1, 3} {
-				var expected []string
+				var expectedAnonymous, expectedTest []string
 				start := group * 6
 				for i := start; i < start+6; i++ {
 					for k, field := range []string{"Contact.Email", "Lead.Email", "Contact.ProbeEmail__c"} {
 						for mode, operation := range []string{"Database.insert(false)", "insert"} {
 							// Capture rows are ordered by value; each first repeat is a route twin.
-							index := 1 + i*6 + k*2 + mode
-							row := rows[index]
-							if row[0] != "62.0" || row[1] != "anonymous" || row[2] != "1" || row[4] != field || row[5] != operation {
-								t.Fatalf("unexpected native row %d: %v", index, row)
+							index := i*6 + k*2 + mode
+							for _, route := range []string{"anonymous", "istest"} {
+								row := captures[[3]string{api, route, "1"}][index]
+								if row[4] != field || row[5] != operation {
+									t.Fatalf("unexpected native row %d: %v", index, row)
+								}
+								observation := fmt.Sprintf("%d:%d:%d:%s", i, k, mode, row[6])
+								if route == "anonymous" {
+									expectedAnonymous = append(expectedAnonymous, observation)
+								} else {
+									expectedTest = append(expectedTest, observation)
+								}
 							}
-							expected = append(expected, fmt.Sprintf("%d:%d:%d:%s", i, k, mode, row[6]))
 						}
 					}
 				}
@@ -56,13 +81,13 @@ func TestEmailInsertValidationRoutesNativeConformance(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				anonymous[group] = strings.Replace(string(anon), "System.assert(false,'OBSBEGIN'+payload+'OBSEND');", "System.assertEquals("+conformanceApexString(strings.Join(expected, "|"))+",payload);", 1)
+				anonymous[group] = strings.Replace(string(anon), "System.assert(false,'OBSBEGIN'+payload+'OBSEND');", "System.assertEquals("+conformanceApexString(strings.Join(expectedAnonymous, "|"))+",payload);", 1)
 				name := fmt.Sprintf("EmailProbe%d", group)
 				contents, err := os.ReadFile(filepath.Join(base, "force-app/main/default/classes", name+".cls"))
 				if err != nil {
 					t.Fatal(err)
 				}
-				source := strings.Replace(string(contents), "System.assert(false,'OBSBEGIN'+payload+'OBSEND');", "System.assertEquals("+conformanceApexString(strings.Join(expected, "|"))+",payload);", 1)
+				source := strings.Replace(string(contents), "System.assert(false,'OBSBEGIN'+payload+'OBSEND');", "System.assertEquals("+conformanceApexString(strings.Join(expectedTest, "|"))+",payload);", 1)
 				if source == string(contents) {
 					t.Fatal("missing assertion marker")
 				}

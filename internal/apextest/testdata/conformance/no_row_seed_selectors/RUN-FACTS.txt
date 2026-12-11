@@ -1,0 +1,5 @@
+Capture date: 2026-12-06
+Source: Salesforce Developer scratch org
+APIs: 50.0 51.0 52.0 53.0 54.0 55.0 56.0 57.0 58.0 59.0 60.0 61.0 63.0 64.0 65.0 66.0 68.0
+Routes: executeAnonymous and synchronous isTest, using the checked-in probe classes compiled at the listed API.
+Normalization: fixture TSV layout. Salesforce identifiers and connection details excluded.

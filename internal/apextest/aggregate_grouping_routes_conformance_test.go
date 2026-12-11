@@ -3,6 +3,7 @@ package apextest
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -12,8 +13,8 @@ import (
 
 const aggregateGroupingRoutesFixture = "testdata/conformance/aggregate_grouping_routes"
 
-// Native rows: aggregate_grouping_routes org.tsv (one fresh Developer scratch
-// org, API 62.0 and 67.0, named @IsTest methods and anonymous scripts). A
+// Native rows: aggregate_grouping_routes org.tsv (Developer scratch orgs,
+// API 50.0–68.0, named @IsTest methods and anonymous scripts). A
 // selected field that is neither grouped nor aggregated raises the uncatchable
 // UnexpectedException when the dynamic query is evaluated as a value, and a
 // catchable QueryException when Database.query is the iterable of a for loop,
@@ -24,7 +25,9 @@ func TestAggregateGroupingRoutesNativeConformance(t *testing.T) {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(body)), "\n")
-	if len(lines) != 335 || lines[0] != "api\troute\tclass_or_script\tprobe\tobservation" {
+	const casesPerAPI = 167
+	const firstAPI, lastAPI = 50, 68
+	if len(lines) != 1+(lastAPI-firstAPI+1)*casesPerAPI || lines[0] != "api\troute\tclass_or_script\tprobe\tobservation" {
 		t.Fatalf("incomplete aggregate grouping rows: %d", len(lines))
 	}
 	root := t.TempDir()
@@ -46,14 +49,37 @@ func TestAggregateGroupingRoutesNativeConformance(t *testing.T) {
 	}); err != nil {
 		t.Fatal(err)
 	}
-	// ORG-RUN.txt: NpAgg_Access was assigned to the running user.
+	// The native capture varied the class name and metadata version only.
+	classes := []string{"NpAgg62", "NpAgg67", "NpAggLoop62", "NpAggLoop67"}
+	classDir := filepath.Join("force-app", "main", "default", "classes")
+	for _, template := range []string{"NpAgg62", "NpAggLoop62"} {
+		source, err := os.ReadFile(filepath.Join(project, classDir, template+".cls"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		meta, err := os.ReadFile(filepath.Join(project, classDir, template+".cls-meta.xml"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		for version := firstAPI; version <= lastAPI; version++ {
+			if version == 62 || version == 67 {
+				continue
+			}
+			api := strconv.Itoa(version)
+			class := strings.TrimSuffix(template, "62") + api
+			writeFile(t, filepath.Join(root, classDir, class+".cls"), strings.ReplaceAll(string(source), template, class))
+			writeFile(t, filepath.Join(root, classDir, class+".cls-meta.xml"), strings.Replace(string(meta), "<apiVersion>62.0</apiVersion>", "<apiVersion>"+api+".0</apiVersion>", 1))
+			classes = append(classes, class)
+		}
+	}
+	// The native capture assigned NpAgg_Access to the running user.
 	writeCapturedAssignments(t, root, "NpAgg_Access")
 	index := loadTestIndex(t, root)
 	if analysis := sema.Analyze(index); index.HasErrors() || analysis.HasErrors() {
 		t.Fatalf("project compilation: %v %v", index.Diagnostics, analysis.Diagnostics)
 	}
 	named := map[string]string{}
-	run := Run(index, Options{SelectedClasses: []string{"NpAgg62", "NpAgg67", "NpAggLoop62", "NpAggLoop67"}, NoDiskCache: true, Parallelism: 1})
+	run := Run(index, Options{SelectedClasses: classes, NoDiskCache: true, Parallelism: 1})
 	for _, suite := range run.Suites {
 		for _, tc := range suite.Cases {
 			observed := "PASS"

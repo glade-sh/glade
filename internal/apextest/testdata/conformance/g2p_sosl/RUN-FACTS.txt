@@ -1,0 +1,66 @@
+Salesforce native capture, 2026-12-02 UTC
+Owned synthetic Apex and metadata. One fresh Developer Edition scratch org.
+The Communities feature and Quotes were provisioned together. NetworksEnabled
+was off during baseline, saved helper, ordered-label and capability captures.
+The baseline custom object Probe__c had the label Probe Item. This combines
+the feature license needed by the Network probes with the Quotes setting from
+the older entity_definition_sosl fixture. Baseline searches at 62.0 and 67.0
+reproduced the five older sorted membership windows.
+
+The api column records the source API, with every integer version from 50.0
+through 68.0. The anonymous captures used each version's Tooling REST
+executeAnonymous, the familyprobe exception transport, and a reused connection
+from the Salesforce CLI. Each successful case returned a framed JSON value.
+Search.query with IN ALL FIELDS used a per-result group containing ordered
+QualifiedApiName values. The five 1981 membership comparisons explicitly
+sorted names after native LIMIT. Other window rows retained native order.
+Search.find emitted QualifiedApiName, default snippet and Label snippet.
+A miss uses a synthetic absent label. Boolean expressions that aborted the
+transaction were isolated and captured using the native exception message.
+COMPILE, EXC and UNCAUGHT identify compile, caught and uncaught diagnostics.
+
+The saved-anonymous and saved-test routes called the same synthetic class
+at the matching declared source version. The named methods returned sorted
+names from Search.query. Saved-test recorded a separate assertion per term
+via the Metadata API validation test result. The earlier named helper calls
+at 62.0 and 67.0 are retained in entity_definition_sosl/org.tsv lines 2–5.
+The sorted named and inline observations agreed on every checked membership.
+
+Each repeat window at 62.0 and 67.0 used another Apex transaction. Native
+returned the same ordered window for each of the five prefixes and the miss.
+Supplemental projections show that event and template record IDs follow each row's
+position in the returned group, starting at zero. The DurableId identifies the entity. No org, user or instance identifiers are retained.
+
+After enabling NetworksEnabled, one custom object GatePrefix__c was added
+with label Account Gate Item. In those windows the standard Account Brand and
+Account Brand Share labels preceded the custom one. Projections with LIMIT 30
+record the full Account* and acc* groups under the new setting.
+
+Each of the 19 versioned test classes searched with no fixed results, an
+empty Test.setFixedSearchResults list and one newly inserted Account ID.
+All returned the same metadata window. A Standard User inserted inside the
+test, with French language and locale, instead produced an uncatchable
+System.UnexpectedException. Additional same-transaction controls verified
+a successful search as the original administrator outside and inside runAs
+before switching to each newly inserted English or French user, using the
+Standard User or System Administrator profile. Every transient user produced
+the same exception. The class-level error was read from runTestResult.failures
+when the exception prevented the assertion transport from running.
+
+One owned active Standard User was provisioned before the next validation
+deploy, using the remaining Salesforce license in this scratch org. Running
+the tests as this persistent user with French language and locale produced
+metadata rows for the five prefix searches and an empty group for the miss.
+
+The same persistent user was measured with French Standard User, English
+Standard User and French System Administrator settings. Each change was
+committed before starting the validation deploy. Methods asserted the
+active actor's profile, language and locale before each query. The original
+administrator's successful query was checked in the same transaction.
+French QualifiedApiName and Label pairs were transported in two ordered
+pages of up to eight rows per query. This kept the complete payload below
+the 750-character limit for a metadata validation failure message. French
+Standard User results reproduced the independently captured name order.
+The English profile comparison used one page of up to 15 names. Every
+validation deploy used RunSpecifiedTests and rolled back synthetic classes.
+After deletion the Dev Hub returned zero matching ActiveScratchOrg records.

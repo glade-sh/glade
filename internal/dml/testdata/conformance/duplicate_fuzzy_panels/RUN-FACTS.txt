@@ -72,3 +72,11 @@ ids: no record, org or user id, username or alias is stored
 result: 1,159 native matches (self pairs included); all 743 candidate matches are native (466 decided by the candidate score, 276 of them at 93.0 to 93.5); all 849 b770ecf3e8 matches are native too, so the 106 pairs the candidate drops are native matches
 
 correction (flat score, same-column substitution): the dkeyboard predictions above were frozen from the flat score before it charged 0.05 for a substitution of two letters in the same column; rkeyboard found that score matched 7 pairs native does not (93.01 to 93.50). The repaired score keeps the dkeyboard result (0 false matches, hit 154 of 206 native). The highest captured native non-match under the repaired score is 92.50 (tk14), not 92.81.
+
+API coverage extension (2026-12-07 UTC)
+apis: 50.0-61.0, 63.0-66.0 and 68.0; the existing 62.0 and 67.0 captures complete the 50.0-68.0 range
+metadata: original matching and duplicate rules and the FuzzyPanel helper; the helper used API 67.0 except for bkeyboard, which used the run API
+routes: anonymous Apex for all six groups; named @IsTest methods compiled at the run API for bkeyboard and dkeyboard
+probe: two repeats per route and case, with a savepoint and rollback per case; debug frames checked for completeness and deployed Apex class versions verified by readback
+result: 168 observations per API and 2,856 added rows; all observations agree with the earlier captures and both repeats agree for every case
+org: one Developer Edition scratch org, deleted after capture; the alias no longer resolves and the Dev Hub returned no active record for the scratch org

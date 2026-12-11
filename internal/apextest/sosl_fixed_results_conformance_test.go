@@ -12,10 +12,8 @@ import (
 )
 
 // NATIVE fixed search results in async jobs, through a live list reference and
-// across the term rules: sosl_fixed_results/org.tsv, istest 62.0 and 67.0, two
-// scratch orgs with identical cells. The Apex classes under classes/ are the
-// ones the native run deployed (renamed); each method reports its observation
-// through a deliberate assertion message.
+// across the term rules. The Apex classes under classes/ report observations
+// through deliberate assertion messages captured in org.tsv at APIs 50.0–68.0.
 func TestSOSLFixedResultsConformance(t *testing.T) {
 	const dir = "testdata/conformance/sosl_fixed_results"
 	raw, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
@@ -42,7 +40,8 @@ func TestSOSLFixedResultsConformance(t *testing.T) {
 		t.Fatalf("classes: %v %v", classes, err)
 	}
 	message := regexp.MustCompile(`(?s)FU\|(.*)\|END`)
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			for _, class := range classes {

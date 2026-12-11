@@ -44,6 +44,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 		}
 		if resetData || resetPlatform {
 			s.clearBulkIngestJobs()
+			s.clearPreviewState()
 		}
 		if resetPlatform {
 			s.clearRecentUsers()
@@ -70,6 +71,9 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 	case len(parts) == 2 && parts[0] == "visualforce" && parts[1] == "support" && r.Method == http.MethodGet:
 		writeJSON(w, http.StatusOK, visualforceSupportPayload())
 	case len(parts) == 1 && parts[0] == "fixture" && r.Method == http.MethodPost:
+		if writeStagedRejection(w, r) {
+			return
+		}
 		mode, err := requestedFixtureLoadMode(r)
 		if err != nil {
 			writeSalesforceError(w, errInvalidFixture, err.Error())
@@ -88,11 +92,8 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 			writeSalesforceError(w, errMalformedJSON, err.Error())
 			return
 		}
-		next := s.Org.Clone()
-		if mode == fixtureLoadModeReplace {
-			storage.ResetData(&next)
-		}
-		if err := storage.ApplyFixture(&next, fixture); err != nil {
+		next, err := s.prepareFixtureLoad(mode, fixture)
+		if err != nil {
 			writeSalesforceError(w, errInvalidFixture, err.Error())
 			return
 		}
@@ -103,6 +104,7 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 		if mode == fixtureLoadModeReplace {
 			s.clearRecentUsers()
 			s.clearBulkIngestJobs()
+			s.clearPreviewState()
 			revokeServerTokens(s)
 		} else {
 			revokeFixtureUserTokens(s, fixture)
@@ -110,6 +112,8 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 		writeJSON(w, http.StatusOK, map[string]any{"success": true, "mode": mode, "summary": storage.InspectOrg("", *s.Org)})
 	case len(parts) >= 1 && parts[0] == "db-manager":
 		s.handleDBManagerAPI(w, r, parts[1:])
+	case len(parts) >= 1 && parts[0] == "slack":
+		s.handleSlackPreviewAPI(w, r, parts[1:])
 	case len(parts) == 0:
 		writeMethodNotAllowed(w, http.MethodGet)
 	case len(parts) >= 1 && parts[0] == "reset":
@@ -123,6 +127,15 @@ func (s *Server) handleGLADE(w http.ResponseWriter, r *http.Request, parts []str
 	default:
 		writeSalesforceError(w, errUnknownGLADE)
 	}
+}
+
+func (s *Server) prepareFixtureLoad(mode fixtureLoadMode, fixture storage.Fixture) (storage.OrgState, error) {
+	next := s.Org.Clone()
+	if mode == fixtureLoadModeReplace {
+		storage.ResetData(&next)
+	}
+	err := storage.ApplyFixture(&next, fixture)
+	return next, err
 }
 
 type visualforceSupportComponent struct {
@@ -198,6 +211,7 @@ func gladeDiscovery(version string) gladeDiscoveryPayload {
 			"fixture":   base + "/fixture",
 			"inspect":   base + "/inspect",
 			"reset":     base + "/reset",
+			"slack":     base + "/slack",
 			"state":     base + "/state",
 		},
 	}

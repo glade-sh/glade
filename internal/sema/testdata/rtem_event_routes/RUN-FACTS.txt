@@ -1,0 +1,22 @@
+2026-12-06, Developer scratch org, batch cap50-042.
+API 50.0–68.0, preserving the original 62.0 and 67.0 rows.
+Anonymous: Tooling executeAnonymous at each row's REST API, with the source
+from cases.json. Named: Metadata API validation of separate named classes using
+each row's Apex class API. The named bodies wrap the same source in a static
+method. Named compilation does not execute the method. No event metadata was
+deployed.
+
+API 50.0 independent repeat, 2026-12-07 UTC
+
+Two separate Tooling executeAnonymous passes at REST v50.0 and two separate
+Metadata API 68.0 check-only deployments ran on one fresh Developer scratch org
+on a campaign spare Dev Hub. The configured default Dev Hub had no daily scratch
+capacity. Each deployment used API 50.0 ApexClass metadata. Named and @IsTest
+methods were compiled with NoTestRun.
+
+Both passes returned identical results for all 30 route/case pairs. The eight
+anonymous and eight named event-route rows matched org.tsv exactly. The seven
+additional publish cases each ran as a named class and as an @IsTest class.
+Their exact diagnostics, including both invalid-type errors for the inline
+list, are in ../rtem_publish_route_twins/org.tsv and cases.json.
+Salesforce CLI confirmed deletion of the scratch org after the capture.

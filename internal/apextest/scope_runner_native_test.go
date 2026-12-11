@@ -51,18 +51,26 @@ func TestCapturedScopeFamiliesTestRunner(t *testing.T) {
 	}
 
 	rows := map[string]string{}
-	for _, row := range readScopeRunnerTSV(t, filepath.Join(fixture, "org.tsv"), []string{"case", "api", "route", "outcome"}) {
+	captures := readScopeRunnerTSV(t, filepath.Join(fixture, "org.tsv"), []string{"case", "api", "route", "outcome"})
+	if len(captures) != 174 {
+		t.Fatalf("expected 174 captured rows, got %d", len(captures))
+	}
+	for _, row := range captures {
 		if len(row) != 4 || cases[row[0]].class == "" || (row[2] != "metadata-deploy" && row[2] != "istest") || strings.Contains(row[3], "CAPTURE_ERROR") {
 			t.Fatalf("invalid native row: %v", row)
 		}
 		key := strings.Join(row[:3], "/")
-		if _, exists := rows[key]; exists {
-			t.Fatalf("duplicate native row: %s", key)
+		if previous, exists := rows[key]; exists {
+			// Both native deployment captures report the same rejection with different spacing.
+			if row[2] != "metadata-deploy" || previous == row[3] || strings.Join(strings.Fields(previous), " ") != strings.Join(strings.Fields(row[3]), " ") {
+				t.Fatalf("unexpected repeated native row: %s (%q and %q)", key, previous, row[3])
+			}
+			continue
 		}
 		rows[key] = row[3]
 	}
-	if len(rows) != 24 {
-		t.Fatalf("expected 24 captured observations, got %d", len(rows))
+	if len(rows) != 172 {
+		t.Fatalf("expected 172 captured observations, got %d", len(rows))
 	}
 
 	selected := 0
@@ -147,7 +155,7 @@ func TestCapturedScopeFamiliesTestRunner(t *testing.T) {
 			})
 		}
 	}
-	if selected != 15 {
-		t.Fatalf("expected 15 case/API combinations, got %d", selected)
+	if selected != 105 {
+		t.Fatalf("expected 105 case/API combinations, got %d", selected)
 	}
 }

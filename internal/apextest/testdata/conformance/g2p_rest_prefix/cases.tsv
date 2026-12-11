@@ -1,0 +1,38 @@
+case	query	column
+account-Q-default	SELECT Id,Name FROM Account WHERE Name LIKE 'Q%'	Name
+account-Q-id	SELECT Id,Name FROM Account WHERE Name LIKE 'Q%' ORDER BY Id	Name
+account-Q-field	SELECT Id,Name FROM Account WHERE Name LIKE 'Q%' ORDER BY Name	Name
+contacts-Q-default	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Q%') FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+contacts-Q-id	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Q%' ORDER BY Id) FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+contacts-Q-field	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Q%' ORDER BY LastName DESC) FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+account-Qz-default	SELECT Id,Name FROM Account WHERE Name LIKE 'Qz%'	Name
+account-Qz-id	SELECT Id,Name FROM Account WHERE Name LIKE 'Qz%' ORDER BY Id	Name
+account-Qz-field	SELECT Id,Name FROM Account WHERE Name LIKE 'Qz%' ORDER BY Name	Name
+contacts-Qz-default	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Qz%') FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+contacts-Qz-id	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Qz%' ORDER BY Id) FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+contacts-Qz-field	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Qz%' ORDER BY LastName DESC) FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+account-Qzr-default	SELECT Id,Name FROM Account WHERE Name LIKE 'Qzr%'	Name
+account-Qzr-id	SELECT Id,Name FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id	Name
+account-Qzr-field	SELECT Id,Name FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Name	Name
+contacts-Qzr-default	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Qzr%') FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+contacts-Qzr-id	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Qzr%' ORDER BY Id) FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+contacts-Qzr-field	SELECT Name,(SELECT LastName FROM Contacts WHERE LastName LIKE 'Qzr%' ORDER BY LastName DESC) FROM Account WHERE Name = 'WRestPrefixParent'	LastName
+phone-all-default	SELECT Id,Name,Phone FROM Account WHERE Name LIKE 'Qzr%'	Name
+phone-all-id	SELECT Id,Name,Phone FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id	Name
+phone-limit-default	SELECT Id,Name,Phone FROM Account WHERE Name LIKE 'Qzr%' LIMIT 5	Name
+phone-limit-id	SELECT Id,Name,Phone FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id LIMIT 5	Name
+phone-offset-default	SELECT Id,Name,Phone FROM Account WHERE Name LIKE 'Qzr%' LIMIT 5 OFFSET 2	Name
+phone-offset-id	SELECT Id,Name,Phone FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id LIMIT 5 OFFSET 2	Name
+parent-all-default	SELECT Id,Name,Parent.Name FROM Account WHERE Name LIKE 'Qzr%'	Name
+parent-all-id	SELECT Id,Name,Parent.Name FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id	Name
+parent-limit-default	SELECT Id,Name,Parent.Name FROM Account WHERE Name LIKE 'Qzr%' LIMIT 5	Name
+parent-limit-id	SELECT Id,Name,Parent.Name FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id LIMIT 5	Name
+parent-offset-default	SELECT Id,Name,Parent.Name FROM Account WHERE Name LIKE 'Qzr%' LIMIT 5 OFFSET 2	Name
+parent-offset-id	SELECT Id,Name,Parent.Name FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id LIMIT 5 OFFSET 2	Name
+fields-all-default	SELECT FIELDS(STANDARD) FROM Account WHERE Name LIKE 'Qzr%'	Name
+fields-all-id	SELECT FIELDS(STANDARD) FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id	Name
+fields-limit-default	SELECT FIELDS(STANDARD) FROM Account WHERE Name LIKE 'Qzr%' LIMIT 5	Name
+fields-limit-id	SELECT FIELDS(STANDARD) FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id LIMIT 5	Name
+fields-offset-default	SELECT FIELDS(STANDARD) FROM Account WHERE Name LIKE 'Qzr%' LIMIT 5 OFFSET 2	Name
+fields-offset-id	SELECT FIELDS(STANDARD) FROM Account WHERE Name LIKE 'Qzr%' ORDER BY Id LIMIT 5 OFFSET 2	Name
+none	SELECT Id,Name FROM Account WHERE Name LIKE 'QzAbsent%'	Name

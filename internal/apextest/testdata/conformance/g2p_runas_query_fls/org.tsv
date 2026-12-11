@@ -1,0 +1,4 @@
+id	api	route	compiled	success	outcome	class_api	trigger_api	residue
+feed	66.0	istest	true	Failed	observe=Fail System.QueryException: Implementation restriction: FeedItem requires a filter by Id	66.0	n/a	n/a
+feed	67.0	istest	true	Failed	observe=Fail System.QueryException: Implementation restriction: FeedItem requires a filter by Id	67.0	n/a	n/a
+feed	68.0	istest	true	Failed	observe=Fail System.QueryException: Implementation restriction: FeedItem requires a filter by Id	68.0	n/a	n/a

@@ -5,8 +5,6 @@ import (
 	"context"
 	"encoding/binary"
 	"errors"
-	"os"
-	"path/filepath"
 	"testing"
 )
 
@@ -45,16 +43,9 @@ func TestTypedProtocolRejectsAmbiguousOrUnboundedValues(t *testing.T) {
 	}
 }
 
-func TestOfficialEngineTypedApexInputsAndOutput(t *testing.T) {
-	cp, javaHome := os.Getenv("GLADE_DATAWEAVE_TEST_CLASSPATH"), os.Getenv("GLADE_DATAWEAVE_TEST_JAVA_HOME")
-	if cp == "" || javaHome == "" {
-		t.Skip("explicit DataWeave engine and Java17 test toolchain required")
-	}
-	rt := Runtime{JavaPath: filepath.Join(javaHome, "bin", "java"), ClassPath: filepath.SplitList(cp), AdapterDirectory: t.TempDir()}
+func TestNativeEngineTypedApexInputsAndOutput(t *testing.T) {
+	rt := requireDataWeaveExecutable(t)
 	ctx := context.Background()
-	if err := CompileAdapter(ctx, filepath.Join(javaHome, "bin", "javac"), rt.ClassPath, rt.AdapterDirectory); err != nil {
-		t.Fatal(err)
-	}
 	integer := func(n string) TypedValue { return TypedValue{Kind: "integer", Type: "Integer", Text: n} }
 	tests := []struct {
 		name, expression, want string
@@ -106,16 +97,9 @@ func TestOfficialEngineTypedApexInputsAndOutput(t *testing.T) {
 	}
 }
 
-func TestOfficialEngineUnprovedJavaOutputIsHostError(t *testing.T) {
-	cp, javaHome := os.Getenv("GLADE_DATAWEAVE_TEST_CLASSPATH"), os.Getenv("GLADE_DATAWEAVE_TEST_JAVA_HOME")
-	if cp == "" || javaHome == "" {
-		t.Skip("explicit DataWeave engine and Java17 test toolchain required")
-	}
-	rt := Runtime{JavaPath: filepath.Join(javaHome, "bin", "java"), ClassPath: filepath.SplitList(cp), AdapterDirectory: t.TempDir()}
+func TestNativeEngineUnprovedJavaOutputIsHostError(t *testing.T) {
+	rt := requireDataWeaveExecutable(t)
 	ctx := context.Background()
-	if err := CompileAdapter(ctx, filepath.Join(javaHome, "bin", "javac"), rt.ClassPath, rt.AdapterDirectory); err != nil {
-		t.Fatal(err)
-	}
 	for _, source := range []string{"%dw 2.0\noutput application/java\n---\n7", "%dw 2.0\noutput application/json\n---\nwrite(7, \"application/java\")"} {
 		result, err := rt.Execute(ctx, Request{Name: "ownedJavaOutput", APIVersion: "67.0", Source: source})
 		var host *HostError

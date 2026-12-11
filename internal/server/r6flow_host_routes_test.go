@@ -191,7 +191,8 @@ func TestR6FlowCapturedHostRoutes(t *testing.T) {
 						if !strings.Contains(rec.Body.String(), "INVALID_VERSION") {
 							t.Fatalf("SOAP floor: %d %s", rec.Code, rec.Body.String())
 						}
-						return
+						rec = httptest.NewRecorder()
+						srv.ServeHTTP(rec, httptest.NewRequest(http.MethodPost, "/services/Soap/s/"+api+"/00DLOCAL000000001", strings.NewReader(nativeApexSOAPEnvelope("<apex:executeAnonymous><apex:String>"+escaped.String()+"</apex:String></apex:executeAnonymous>"))))
 					}
 					if rec.Code != http.StatusOK {
 						t.Fatalf("SOAP %d: %s", rec.Code, rec.Body.String())

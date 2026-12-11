@@ -1,0 +1,15 @@
+Salesforce Developer scratch-org capture, 2026-12-07.
+APIs added to org.tsv: 60.0, 65.0, 66.0, 68.0.
+Objects: Account, Lead, and Order.
+Captured REST sObject describes before and after deploying and assigning the
+fixture permission set. Ran membership.apex with the anonymous Apex request
+pinned to each API. The 62.0 and 67.0 control recaptures matched org.tsv.
+Replayed the existing synthetic SOQL case in anonymous Apex and in saved
+test classes with matching source API versions. Both routes reported a
+successful query, present Id, missing-field rejection, and type DATE.
+The scratch org was deleted and its removal verified.
+
+APIs 50.0–59.0, 61.0, 63.0, and 64.0 were captured and omitted from org.tsv.
+For Account, Lead, and Order, default and granted REST describe returned 200
+in Salesforce and 404 in Glade. At 50.0 and 64.0, the existing Glade
+REST version-window test pins the Account describe response to 404.

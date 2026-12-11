@@ -18,3 +18,5 @@ residue: before every anonymous run the state is settled; records found there ta
 residue rows: n/a=7
 
 OBS assertion failures intentionally record runtime observations. The top-level omitted-access override of a public method is rejected on both captured versions.
+
+Follow-up capture: Developer scratch org, saved class API set per observation. The AccessTest deploys at APIs 66.0, 67.0, and 68.0 also reported "AccessChild: override methods require at least one of the following global, public, protected" after the primary diagnostic in org.tsv.

@@ -32,7 +32,7 @@ func TestReleaseCheckUsesOneAuthoritativeLocalGoRelease(t *testing.T) {
 			t.Fatalf("release check retains duplicate Go gate %q:\n%s", forbidden, script)
 		}
 	}
-	for _, want := range []string{"git diff --check", "npm run release:check --prefix site", "scripts/smoke.sh"} {
+	for _, want := range []string{"git diff --check", "npm run release:check --prefix site", "scripts/ci-dataweave.sh missing", "scripts/ci-dataweave.sh installed", "scripts/smoke.sh"} {
 		if !strings.Contains(script, want) {
 			t.Fatalf("release check dropped existing gate %q:\n%s", want, script)
 		}

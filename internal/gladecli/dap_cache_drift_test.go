@@ -170,8 +170,8 @@ func loadDAPWithDrift(t *testing.T, root string, seams dapLoadSeams) dapDriftRes
 			userBeforeLoad(attempt)
 		}
 	}
-	org, _, api, index, err := loadDAPStartupStateWithIndexAndSeams(context.Background(), root, seams)
-	return dapDriftResult{attempts: attempts, org: org, api: api, index: index, err: err}
+	org, _, api, index, err := loadDAPStartupStateWithIndexAndSeams(context.Background(), root, seams, nil)
+	return dapDriftResult{attempts: attempts, org: org, api: api, index: index.typeIndex(), err: err}
 }
 
 func objectSharingReasons(index *typesys.Index, name string) []string {
@@ -623,7 +623,7 @@ func TestConcurrentDAPLoadsDoNotInterfere(t *testing.T) {
 					sameRoot.Done()
 					sameRoot.Wait()
 				}
-			}})
+			}}, nil)
 			results[i] = dapDriftResult{attempts: attempts, err: err}
 		}(i, root)
 	}

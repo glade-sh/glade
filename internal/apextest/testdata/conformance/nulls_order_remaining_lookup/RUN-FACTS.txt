@@ -1,0 +1,24 @@
+Salesforce lookup-order capture, 2026-12-06 UTC.
+
+Replayed the existing NullCore62 and NullProbe62 classes and all 201 lookup
+cases in targets.json using @IsTest(SeeAllData=false). The scratch org used
+scratch-def.json. Both the helper and probe classes used the API named in
+each row. At API 50.0 through 56.0 the capture used plain DML, which defaults
+to system mode in these classes. The later APIs used explicit system-mode
+DML as in the original probe.
+
+Tests with missing output were rerun as one lookup per test method. A
+4,000-character Salesforce assertion limit truncated nine polymorphic
+RelatedRecordId observations. The rerun returned three substrings with a
+SHA-256 of the complete assertion JSON. The reassembled JSON matched the
+digest for each API. Salesforce test and record errors are observations.
+
+ContractLineOutcome.RecordsetFilterCriteriaId at API 59.0 returned two
+different validation errors in the same scratch org. Both native results
+are below. The INVALID_INPUT result is also in org.tsv.
+
+Original run
+{"cascadeDelete":false,"custom":false,"filterable":true,"groupable":true,"idLookup":false,"namePointing":false,"parentMode":"created","parentNames":"lo=zz,hi=aa","parentType":"RecordsetFilterCriteria","referenceTo":["RecordsetFilterCriteria"],"relationshipName":"RecordsetFilterCriteria","relationshipOrder":null,"restrictedDelete":false,"skip":"EXC System.DmlException: Insert failed. First exception on row 0; first error: FIELD_INTEGRITY_EXCEPTION, The Recordset Filter Criteria field is required.: [RecordsetFilterCriteriaId]","sortable":true}
+
+Individual rerun
+{"cascadeDelete":false,"custom":false,"filterable":true,"groupable":true,"idLookup":false,"namePointing":false,"parentMode":"created","parentNames":"lo=zz,hi=aa","parentType":"RecordsetFilterCriteria","referenceTo":["RecordsetFilterCriteria"],"relationshipName":"RecordsetFilterCriteria","relationshipOrder":null,"restrictedDelete":false,"skip":"EXC System.DmlException: Insert failed. First exception on row 0; first error: INVALID_INPUT, The selected Contract Line Item is missing this information: Start Date, End Date, Asset Na","sortable":true}

@@ -48,6 +48,7 @@ func TestProcessBuilderReviewAfterProjectionAnonymousNativeConformance(t *testin
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	loaded, err := project.Load(root)
 	if err != nil {
@@ -66,6 +67,7 @@ func TestProcessBuilderReviewAfterProjectionAnonymousNativeConformance(t *testin
 		}
 		seen++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index := processBuilderCaptureIndexForVersion(index, "FernCases", api)
 			org := orgFromIndex(index)
 			if err := applyConfiguredTestPermissions(&org, loaded); err != nil {
 				t.Fatal(err)
@@ -141,6 +143,7 @@ func TestProcessBuilderReviewAfterProjectionNamedNativeConformance(t *testing.T)
 			t.Fatal(err)
 		}
 	}
+	writeProcessBuilderCaptureClassesForRows(t, root, "FernCases", rows)
 	index := loadTestIndex(t, root)
 	count := 0
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
@@ -154,6 +157,7 @@ func TestProcessBuilderReviewAfterProjectionNamedNativeConformance(t *testing.T)
 		}
 		count++
 		t.Run(api+"/"+name, func(t *testing.T) {
+			index := processBuilderCaptureIndexForVersion(index, "FernCases", api)
 			class := "FernCases" + strings.TrimSuffix(api, ".0") + "Test"
 			if name == "lookuphtml" || name == "lookupreject" {
 				replayCapturedAfterSaveWarm(t, index, class, name, want)
@@ -180,7 +184,7 @@ func TestProcessBuilderReviewAfterProjectionNamedNativeConformance(t *testing.T)
 
 		})
 	}
-	if count != 6 {
+	if count != 57 {
 		t.Fatalf("got %d rows", count)
 	}
 }

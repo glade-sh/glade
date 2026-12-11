@@ -43,7 +43,7 @@ func TestQ3InterfaceSortNativeConformance(t *testing.T) {
 			helper := "Q3ListProbe" + version
 			for _, name := range []string{testClass, helper} {
 				for _, ext := range []string{".cls", ".cls-meta.xml"} {
-					b, err := os.ReadFile(filepath.Join(fixture, "listclasses", name+ext))
+					b, err := readVersionedQ3Source(filepath.Join(fixture, "listclasses", name+ext), api)
 					if err != nil {
 						t.Fatal(err)
 					}
@@ -61,7 +61,7 @@ func TestQ3InterfaceSortNativeConformance(t *testing.T) {
 			if route != "anonymous" {
 				t.Fatalf("unknown route %s", route)
 			}
-			b, err := os.ReadFile(filepath.Join(fixture, "listclasses", "anonymous"+version+".apex"))
+			b, err := readVersionedQ3Source(filepath.Join(fixture, "listclasses", "anonymous"+version+".apex"), api)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -77,7 +77,7 @@ func TestQ3InterfaceSortNativeConformance(t *testing.T) {
 			}
 		})
 	}
-	if len(seen) != 4 {
+	if len(seen) != 2*19 {
 		t.Fatalf("missing native rows: %v", seen)
 	}
 }

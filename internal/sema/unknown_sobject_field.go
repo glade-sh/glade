@@ -1,6 +1,8 @@
 package sema
 
 import (
+	"github.com/glade-sh/glade/internal/apexversion"
+	"github.com/glade-sh/glade/internal/typesys"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -29,8 +31,8 @@ import (
 
 // semaUnknownSObjectFieldPath walks a dotted path whose root is a local with
 // an SObject type (or a class field that holds one) and returns the first
-// segment that an SObject on the path provably lacks.
-func (a *Analyzer) semaUnknownSObjectFieldPath(root, path string, scope irSemaScope, model *semaTypeMemberView, currentType string) (missing, owner string, ok bool) {
+// path prefix ending in a segment that an SObject provably lacks.
+func (a *Analyzer) semaUnknownSObjectFieldPath(root, path string, scope irSemaScope, model *semaTypeMemberView, currentType string) (missingPath, owner string, ok bool) {
 	if model == nil || model.state == nil || model.state.base == nil {
 		return "", "", false
 	}
@@ -47,7 +49,8 @@ func (a *Analyzer) semaUnknownSObjectFieldPath(root, path string, scope irSemaSc
 	// A hop through a custom object's lookup reaches a standard parent whose
 	// field list the project may extend partially (relationship_parent_open_field).
 	viaCustom := false
-	for _, part := range strings.Split(path, ".") {
+	parts := strings.Split(path, ".")
+	for i, part := range parts {
 		part = strings.TrimSpace(part)
 		if part == "" || strings.ContainsAny(part, "[]()<> ") || strings.EqualFold(part, "class") || strings.EqualFold(part, "SObjectType") {
 			return "", "", false
@@ -55,6 +58,11 @@ func (a *Analyzer) semaUnknownSObjectFieldPath(root, path string, scope irSemaSc
 		members, _, known := semaLookupTypeMembers(model, current)
 		if !known {
 			return "", "", false
+		}
+		// A field the running user cannot see is unknown, whatever the catalog
+		// lists (schema.Object.WithheldFields).
+		if members.sobject && members.withheldFields[normalizeName(part)] {
+			return strings.Join(parts[:i+1], "."), members.name, true
 		}
 		target, resolved := semaResolveField(model, current, part, make(map[string]bool))
 		if !resolved && members.sobject {
@@ -71,7 +79,7 @@ func (a *Analyzer) semaUnknownSObjectFieldPath(root, path string, scope irSemaSc
 			continue
 		}
 		if members.sobject && !(viaCustom && !strings.Contains(members.name, "__")) && a.semaStandardSObjectLacksField(model, members, part) {
-			return part, members.name, true
+			return strings.Join(parts[:i+1], "."), members.name, true
 		}
 		return "", "", false
 	}
@@ -119,4 +127,39 @@ func (a *Analyzer) semaStandardSObjectLacksField(model *semaTypeMemberView, memb
 		return closed && a.namespace != "" && strings.EqualFold(semaNamespaceFromAPIName(field), a.namespace) &&
 			(semaHasAPISuffixFold(field, "__c") || semaHasAPISuffixFold(field, "__r"))
 	}
+}
+
+func (a *Analyzer) unavailablePermissionToken(typ typesys.TypeSymbol, object, field string, model *semaTypeMemberView) bool {
+	if !strings.EqualFold(object, "Profile") && !strings.EqualFold(object, "PermissionSet") {
+		return false
+	}
+	if !strings.HasPrefix(strings.ToLower(field), "permissions") || strings.Contains(field, ".") || strings.Contains(field, "__") {
+		return false
+	}
+	if !typ.IsTest && !hasAnnotation(typ.Annotations, "IsTest") {
+		return false
+	}
+	api, _ := apexversion.Major(typ.EffectiveAPIVersion)
+	if api < 50 || api > 68 || model == nil || model.state == nil || model.state.base == nil {
+		return false
+	}
+	profile, known := storage.StandardAPI68DescribeProfile(model.state.base.orgShapeFeatures)
+	if !known || profile != "P0" {
+		return false
+	}
+	owner := resolveNestedTypeName(model, typ.Name, object)
+	if members, _, found := semaLookupTypeMembers(model, owner); !found || !members.sobject || !strings.EqualFold(members.name, object) {
+		return false
+	}
+	if _, present, observed := storage.DeveloperPermissionToken(object, field, api); observed {
+		if present {
+			return false
+		}
+		definition := a.standardConstructorDefinition(object, model.state.base.orgShapeFeatures, model)
+		return !storage.StandardFieldPolicyPreservesConfiguredField(definition, field)
+	}
+	if _, found := semaResolveField(model, object, field, make(map[string]bool)); found {
+		return false
+	}
+	return !storage.DeveloperPermissionNameKnown(object, field)
 }

@@ -35,7 +35,7 @@ func TestDottedReceiverLSPNamedTestAndTriggerRoutes(t *testing.T) {
 		sources[row[1]+"/"+row[0]] = row[2]
 	}
 	rows := read("org.tsv")
-	if len(rows) != 25 {
+	if len(rows) != 1+19*len(sources) {
 		t.Fatalf("native rows: %d", len(rows))
 	}
 	for _, row := range rows[1:] {

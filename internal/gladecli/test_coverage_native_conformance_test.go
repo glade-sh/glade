@@ -10,6 +10,7 @@ import (
 	"path/filepath"
 	"reflect"
 	"regexp"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -53,6 +54,19 @@ func readCoverageNativeRows(t *testing.T) []coverageNativeRow {
 		t.Fatal(err)
 	}
 	return rows
+}
+
+func coverageNativeAPIs(rows []coverageNativeRow) []string {
+	seen := map[string]bool{"62.0": true, "67.0": true}
+	for _, row := range rows {
+		seen[row.api] = true
+	}
+	apis := make([]string, 0, len(seen))
+	for api := range seen {
+		apis = append(apis, api)
+	}
+	sort.Strings(apis)
+	return apis
 }
 
 // coverageNativeCapture is one native capture's org: the classes and
@@ -212,7 +226,7 @@ func TestCodeCoverageNativeConformance(t *testing.T) {
 		t.Skip("replays the native coverage timeline step by step (about 3-5 s)")
 	}
 	rows := readCoverageNativeRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range coverageNativeAPIs(rows) {
 		for _, capture := range coverageNativeCaptures {
 			t.Run(api+"/capture"+strings.TrimSuffix(capture.prefix, ":"), func(t *testing.T) {
 				root := writeCoverageNativeProject(t, api, capture)
@@ -427,7 +441,7 @@ func TestCodeCoverageRunSummaryNative(t *testing.T) {
 		{1, "cv1c-one", []string{"--class", "CvShapeCTest", "--method", "one"}, true},
 		{1, "cv1c-all", []string{"--class", "CvShapeCTest"}, true},
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range coverageNativeAPIs(rows) {
 		roots := map[int]string{}
 		for i, capture := range coverageNativeCaptures {
 			roots[i] = writeCoverageNativeProject(t, api, capture)
@@ -543,11 +557,11 @@ func TestDaemonEquivalenceCodeCoverage(t *testing.T) {
 
 const coverageSuiteDir = "../apextest/testdata/native_conformance/test_runner_coverage_suite"
 
-// NATIVE per-test carry-over and trigger rows, test_runner_coverage_suite/org.tsv,
-// API 62.0 and 67.0, repeats r1 and r2: one synchronous run of CovSuiteTest
-// (14 methods). glade test --code-coverage --json reports every native
-// per-test row (115 per run) and every aggregate row with the same covered
-// and uncovered lines.
+// The native capture in test_runner_coverage_suite/org.tsv records per-test
+// carry-over and trigger rows from two synchronous runs of the 14-method
+// CovSuiteTest at each API. glade test --code-coverage --json reports every
+// native per-test row (115 per run) and every aggregate row with the same
+// covered and uncovered lines.
 func TestCodeCoverageSuiteNative(t *testing.T) {
 	f, err := os.Open(filepath.Join(coverageSuiteDir, "org.tsv"))
 	if err != nil {
@@ -577,7 +591,8 @@ func TestCodeCoverageSuiteNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			writeDaemonEquivalenceFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"sourceApiVersion":%q,"packageDirectories":[{"path":"force-app","default":true}]}`, api))
@@ -714,11 +729,11 @@ func writeCoverageCarryProject(t *testing.T, api, set string) string {
 
 // NATIVE per-test carry order and scope, @TestSetup coverage, async work
 // queued in @TestSetup, and trigger rows in synchronous and asynchronous runs,
-// test_runner_coverage_carry/org.tsv per and test rows, API 62.0 and 67.0,
-// repeats r1 and r2. Each native step is one glade run of the same selection.
+// test_runner_coverage_carry/org.tsv per and test rows, repeats r1 and r2.
+// Each native step is one glade run of the same selection.
 func TestCodeCoverageCarryNative(t *testing.T) {
 	if testing.Short() {
-		t.Skip("replays the native coverage timeline step by step (about 3-5 s)")
+		t.Skip("replays the native coverage timeline at every captured API")
 	}
 	f, err := os.Open(filepath.Join(coverageCarryDir, "org.tsv"))
 	if err != nil {
@@ -731,6 +746,7 @@ func TestCodeCoverageCarryNative(t *testing.T) {
 		detail                                                   string
 	}
 	var rows []row
+	apis := []string{"62.0", "67.0"}
 	scanner := bufio.NewScanner(f)
 	scanner.Buffer(make([]byte, 1<<20), 1<<20)
 	n := 0
@@ -744,6 +760,9 @@ func TestCodeCoverageCarryNative(t *testing.T) {
 			t.Fatalf("org.tsv:%d has %d columns", n, len(c))
 		}
 		rows = append(rows, row{n, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]})
+		if !slices.Contains(apis, c[0]) {
+			apis = append(apis, c[0])
+		}
 	}
 	setupClasses := []string{"SetupQTest", "SetupTwoQTest", "SetupChainTest", "SetupFutureTest", "SetupBatchTest", "SetupThrowTest", "SetupStopTest", "SetupNoneTest"}
 	steps := []struct {
@@ -769,7 +788,7 @@ func TestCodeCoverageCarryNative(t *testing.T) {
 		}{class, "main", []string{"--class", class, "--synchronous"}})
 	}
 	facts := regexp.MustCompile(`FACTS .*`)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		roots := map[string]string{"main": writeCoverageCarryProject(t, api, "main"), "f7": writeCoverageCarryProject(t, api, "f7")}
 		for _, step := range steps {
 			t.Run(api+"/"+step.name, func(t *testing.T) {
@@ -790,8 +809,8 @@ func TestCodeCoverageCarryNative(t *testing.T) {
 					}
 				}
 				checked := 0
-				// The first step of a fresh org is a fresh-org run: its sf
-				// summary (from stored aggregates) is this run's coverage.
+				// The first f7 step starts with empty stored aggregates, so
+				// its Salesforce summary is this run's coverage.
 				firstStep := step.name == "f7a-ab-async" || step.name == "f7b-a-sync"
 				for _, repeat := range []string{"r1", "r2"} {
 					wantRows := map[string]bool{}
@@ -904,7 +923,7 @@ func writeCoverageSetupAsyncProject(t *testing.T, api string) string {
 }
 
 // NATIVE async work queued in @TestSetup, test_runner_coverage_setup_async/org.tsv
-// test and per rows, API 62.0 and 67.0, repeats r1 and r2: a platform event is
+// test and per rows, API 50.0-68.0, repeats r1 and r2: a platform event is
 // not delivered before the tests, EventBus deliver() in setup delivers, scheduled
 // Apex runs, a Queueable a batch finish() enqueues runs, and change data capture
 // is not delivered. Each test method reports what it sees through its failure
@@ -935,6 +954,9 @@ func TestCodeCoverageSetupAsyncNative(t *testing.T) {
 		}
 		rows = append(rows, row{n, c[0], c[1], c[2], c[3], c[4], c[5], c[6], c[7], c[8]})
 	}
+	if err := scanner.Err(); err != nil {
+		t.Fatal(err)
+	}
 	classes := []string{"R3EventTest", "R3DeliverTest", "R3SchedTest", "R3BatchChainTest", "R3CdcTest", "R3CdcOnlyTest", "R3NoneTest"}
 	type stepArgs struct {
 		name string
@@ -944,7 +966,8 @@ func TestCodeCoverageSetupAsyncNative(t *testing.T) {
 	for _, class := range classes {
 		steps = append(steps, stepArgs{class, []string{"--class", class, "--synchronous"}})
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		root := writeCoverageSetupAsyncProject(t, api)
 		for _, step := range steps {
 			t.Run(api+"/"+step.name, func(t *testing.T) {
@@ -995,14 +1018,19 @@ func TestCodeCoverageSetupAsyncNative(t *testing.T) {
 
 func TestInvalidatedTestDependencySignatureNativeConformance(t *testing.T) {
 	rows := readCoverageNativeRows(t)
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range coverageNativeAPIs(rows) {
 		t.Run(api, func(t *testing.T) {
 			const testClass = "RunnerCompileProbeTest"
 			root := writeCoverageNativeProject(t, api, coverageNativeCapture{
 				components: []string{"RunnerDependency"},
 				tests:      []string{testClass},
 			})
-			dependency := filepath.Join(root, "force-app", "main", "default", "classes", "RunnerDependency.cls")
+			classes := filepath.Join(root, "force-app", "main", "default", "classes")
+			otherClass := `@IsTest private class OtherDependencyTest {
+				@IsTest static void readsDependency() { RunnerDependency.value(); }
+			}`
+			writeTestFile(t, filepath.Join(classes, "OtherDependencyTest.cls"), otherClass)
+			dependency := filepath.Join(classes, "RunnerDependency.cls")
 			after, err := os.ReadFile(dependency)
 			if err != nil {
 				t.Fatal(err)
@@ -1041,11 +1069,80 @@ func TestInvalidatedTestDependencySignatureNativeConformance(t *testing.T) {
 			}
 
 			writeTestFile(t, dependency, string(after))
-			run, raw, code := runCoverageCLI(t, root, args...)
-			if code != wantCode || len(run.ExcludedClasses) != 1 || run.ExcludedClasses[0].ClassName != testClass ||
-				run.ExcludedClasses[0].Message != wantMessage || run.Summary().CompileErrors != 1 {
-				t.Fatalf("after changing signature: want exit=%d and %q, got exit=%d stdout=%s", wantCode, wantMessage, code, raw)
+			for _, selection := range []struct {
+				name string
+				args []string
+			}{
+				{name: "class", args: []string{"--class", testClass}},
+				{name: "method", args: args},
+				{name: "daemon-class", args: []string{"--daemon", "--class", testClass}},
+				{name: "daemon-method", args: []string{"--daemon", "--class", testClass, "--method", "readsDependency"}},
+			} {
+				t.Run(selection.name, func(t *testing.T) {
+					run, _, code := runCoverageCLI(t, root, selection.args...)
+					if code != wantCode || len(run.ExcludedClasses) != 1 || run.ExcludedClasses[0].ClassName != testClass ||
+						run.ExcludedClasses[0].Message != wantMessage || run.Summary().CompileErrors != 1 {
+						var exclusions []string
+						for _, entry := range run.ExcludedClasses {
+							exclusions = append(exclusions, entry.ClassName+": "+entry.Message)
+						}
+						t.Fatalf("after changing signature: want exit=%d and %q for %s, got exit=%d excluded=%q", wantCode, wantMessage, testClass, code, exclusions)
+					}
+					if summary := run.Summary(); summary.Total != 1 || summary.Passed != 0 {
+						t.Fatalf("selected results = %+v", summary)
+					}
+				})
+			}
+			run, _, _ := runCoverageCLI(t, root)
+			var excluded []string
+			for _, entry := range run.ExcludedClasses {
+				excluded = append(excluded, entry.ClassName)
+			}
+			if want := []string{"OtherDependencyTest", testClass}; !slices.Equal(excluded, want) {
+				t.Fatalf("whole-project exclusions = %v, want %v", excluded, want)
 			}
 		})
+	}
+}
+
+// The sf-SetupPass run rows count seed once in the asynchronous result at
+// APIs 62 and 67. The named setup outcome also appears in the SetupFlags
+// capture in conformance/g2p_cart_neighbors/org.tsv.
+func TestAsyncNamedSetupResultNative(t *testing.T) {
+	rows := readCoverageNativeRows(t)
+	for _, api := range coverageNativeAPIs(rows) {
+		root := writeCoverageNativeProject(t, api, coverageNativeCapture{tests: []string{"SetupPass"}})
+		for _, mode := range []string{"async", "sync"} {
+			t.Run(api+"/"+mode, func(t *testing.T) {
+				args := []string{"--class", "SetupPass"}
+				wantMethods := []string{"first", "second", "seed"}
+				if mode == "sync" {
+					args = append(args, "--code-coverage", "--synchronous")
+					wantMethods = []string{"first", "second"}
+				}
+				data, raw, code := runCoverageCLI(t, root, args...)
+				if len(data.Suites) != 1 || len(data.Suites[0].Cases) != 2 || strings.Contains(raw, `"setupResults"`) {
+					t.Fatal("expected the selected methods in the per-test run data")
+				}
+				var result struct {
+					Tests   []testreport.Case
+					Summary testreport.Summary
+				}
+				if err := json.Unmarshal([]byte(raw), &result); err != nil {
+					t.Fatal(err)
+				}
+				var methods []string
+				for _, row := range result.Tests {
+					if row.ClassName != "SetupPass" || row.Status != testreport.StatusPass || row.Problem != nil {
+						t.Fatalf("unexpected named result %+v", row)
+					}
+					methods = append(methods, row.MethodName)
+				}
+				sort.Strings(methods)
+				if code != 0 || result.Summary.Passed != len(wantMethods) || result.Summary.Total != len(wantMethods) || !reflect.DeepEqual(methods, wantMethods) {
+					t.Fatalf("exit=%d summary=%+v methods=%v, want all of %v passing", code, result.Summary, methods, wantMethods)
+				}
+			})
+		}
 	}
 }

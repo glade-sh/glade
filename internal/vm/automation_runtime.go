@@ -58,7 +58,8 @@ func (vm *VM) approvalLockPreferenceDisabled(op string, args []Value) bool {
 	}
 	version := vm.currentSourceExecutionPolicy().APIVersion
 	if vm.inTopLevelAnonymousSource() {
-		if version != "61.0" {
+		if version != "61.0" && (len(version) != 4 || version[2:] != ".0" || !developerFieldDescribeFeatures(vm.Org.Features) ||
+			!(apexversion.Range{Since: 50, Until: 69}).Allows(version)) {
 			return false
 		}
 	} else {
@@ -78,6 +79,12 @@ func (vm *VM) approvalLockPreferenceDisabled(op string, args []Value) bool {
 		}
 		switch version {
 		case "50.0", "62.0", "67.0", "68.0":
+			// Scalar lock validates a record's missing Id before checking the preference.
+			if op == "lock" && len(args) == 1 && strings.EqualFold(runtimeObjectType(args[0]), "Account") &&
+				developerFieldDescribeFeatures(vm.Org.Features) {
+				_, id, exists := objectFieldValue(args[0], "Id")
+				return exists && id.Kind != ValueNull
+			}
 			return true
 		}
 		if op == "isLocked" || !(apexversion.Range{Since: 51, Until: 67}).Allows(version) {

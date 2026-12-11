@@ -1152,6 +1152,7 @@ clear-cache removes the project-local startup and semantic caches.
 | `--parallelism <n>` | Local worker budget (default GOMAXPROCS, or 1 with --no-parallel-methods). |
 | `--test-timeout <dur>` | Per-test wall-clock cap; overrides GLADE_TEST_TIMEOUT (default 10m; 0 disables). |
 | `--runtime-rest-api-version <version>` | Test org REST context (default 68.0), independent of source API versions. |
+| `--tooling-api-version <version>` | Tooling API request version for named Apex tests (50.0 through 68.0). |
 | `--gc-aggressive` | Follow the soft memory limit instead of heap growth; unlimited memory falls back to GOGC=50 (default limit 4 GiB). |
 | `--limit-mode <mode>` | Use strict or permissive governor limits (default strict). |
 
@@ -1186,6 +1187,8 @@ Install or inspect local runtime toolchains.
 ```text
 glade toolchain install [--from <glade-checkout>]
 glade toolchain status [--json]
+glade toolchain install dataweave [--engine-from <executable-or-directory>] [--json]
+glade toolchain status dataweave [--json]
 ```
 
 **Flags**
@@ -1193,11 +1196,12 @@ glade toolchain status [--json]
 | Flag | Description |
 | --- | --- |
 | `--from <glade-checkout>` | Install from a Glade checkout. Defaults to an auto-discovered checkout. |
-| `--json, -j` | Write toolchain status as JSON. |
+| `--engine-from <executable-or-directory>` | Install a trusted local DataWeave helper. |
+| `--json, -j` | Write toolchain status or DataWeave installation result as JSON. |
 
 **Notes**
 
-DataWeave is unsupported in Glade.
+The native DataWeave helper runs local Apex transformations after an explicit installation.
 The toolchain installs to the Glade data directory, normally ~/.local/share/glade.
 GLADE_HOME selects an active toolchain root; the shell installer also uses it as its destination.
 Without --from, glade toolchain install searches the current directory and its ancestors for a checkout. Use `--from <glade-checkout>` to install from a checkout elsewhere.

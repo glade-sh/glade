@@ -30,3 +30,288 @@ page_api	apex_api	case	route	outcome
 67.0	67.0	sibling_good	metadata-deploy	accepted
 67.0	67.0	sibling_good	vf-getContent	passed
 67.0	67.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+50.0	50.0	modifier_good	metadata-deploy	accepted
+50.0	50.0	modifier_good	vf-getContent	passed
+50.0	50.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+50.0	50.0	comparison_good	metadata-deploy	accepted
+50.0	50.0	comparison_good	vf-getContent	passed
+50.0	50.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+50.0	50.0	override_private	metadata-deploy	accepted
+50.0	50.0	override_private	vf-getContent	passed
+50.0	50.0	override_protected	metadata-deploy	accepted
+50.0	50.0	override_protected	vf-getContent	passed
+50.0	50.0	loop_after	metadata-deploy	accepted
+50.0	50.0	loop_after	vf-getContent	passed
+50.0	50.0	loop_before	metadata-deploy	Duplicate variable: i
+50.0	50.0	sibling_good	metadata-deploy	accepted
+50.0	50.0	sibling_good	vf-getContent	passed
+50.0	50.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+51.0	51.0	modifier_good	metadata-deploy	accepted
+51.0	51.0	modifier_good	vf-getContent	passed
+51.0	51.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+51.0	51.0	comparison_good	metadata-deploy	accepted
+51.0	51.0	comparison_good	vf-getContent	passed
+51.0	51.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+51.0	51.0	override_private	metadata-deploy	accepted
+51.0	51.0	override_private	vf-getContent	passed
+51.0	51.0	override_protected	metadata-deploy	accepted
+51.0	51.0	override_protected	vf-getContent	passed
+51.0	51.0	loop_after	metadata-deploy	accepted
+51.0	51.0	loop_after	vf-getContent	passed
+51.0	51.0	loop_before	metadata-deploy	Duplicate variable: i
+51.0	51.0	sibling_good	metadata-deploy	accepted
+51.0	51.0	sibling_good	vf-getContent	passed
+51.0	51.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+52.0	52.0	modifier_good	metadata-deploy	accepted
+52.0	52.0	modifier_good	vf-getContent	passed
+52.0	52.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+52.0	52.0	comparison_good	metadata-deploy	accepted
+52.0	52.0	comparison_good	vf-getContent	passed
+52.0	52.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+52.0	52.0	override_private	metadata-deploy	accepted
+52.0	52.0	override_private	vf-getContent	passed
+52.0	52.0	override_protected	metadata-deploy	accepted
+52.0	52.0	override_protected	vf-getContent	passed
+52.0	52.0	loop_after	metadata-deploy	accepted
+52.0	52.0	loop_after	vf-getContent	passed
+52.0	52.0	loop_before	metadata-deploy	Duplicate variable: i
+52.0	52.0	sibling_good	metadata-deploy	accepted
+52.0	52.0	sibling_good	vf-getContent	passed
+52.0	52.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+53.0	53.0	modifier_good	metadata-deploy	accepted
+53.0	53.0	modifier_good	vf-getContent	passed
+53.0	53.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+53.0	53.0	comparison_good	metadata-deploy	accepted
+53.0	53.0	comparison_good	vf-getContent	passed
+53.0	53.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+53.0	53.0	override_private	metadata-deploy	accepted
+53.0	53.0	override_private	vf-getContent	passed
+53.0	53.0	override_protected	metadata-deploy	accepted
+53.0	53.0	override_protected	vf-getContent	passed
+53.0	53.0	loop_after	metadata-deploy	accepted
+53.0	53.0	loop_after	vf-getContent	passed
+53.0	53.0	loop_before	metadata-deploy	Duplicate variable: i
+53.0	53.0	sibling_good	metadata-deploy	accepted
+53.0	53.0	sibling_good	vf-getContent	passed
+53.0	53.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+54.0	54.0	modifier_good	metadata-deploy	accepted
+54.0	54.0	modifier_good	vf-getContent	passed
+54.0	54.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+54.0	54.0	comparison_good	metadata-deploy	accepted
+54.0	54.0	comparison_good	vf-getContent	passed
+54.0	54.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+54.0	54.0	override_private	metadata-deploy	accepted
+54.0	54.0	override_private	vf-getContent	passed
+54.0	54.0	override_protected	metadata-deploy	accepted
+54.0	54.0	override_protected	vf-getContent	passed
+54.0	54.0	loop_after	metadata-deploy	accepted
+54.0	54.0	loop_after	vf-getContent	passed
+54.0	54.0	loop_before	metadata-deploy	Duplicate variable: i
+54.0	54.0	sibling_good	metadata-deploy	accepted
+54.0	54.0	sibling_good	vf-getContent	passed
+54.0	54.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+55.0	55.0	modifier_good	metadata-deploy	accepted
+55.0	55.0	modifier_good	vf-getContent	passed
+55.0	55.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+55.0	55.0	comparison_good	metadata-deploy	accepted
+55.0	55.0	comparison_good	vf-getContent	passed
+55.0	55.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+55.0	55.0	override_private	metadata-deploy	accepted
+55.0	55.0	override_private	vf-getContent	passed
+55.0	55.0	override_protected	metadata-deploy	accepted
+55.0	55.0	override_protected	vf-getContent	passed
+55.0	55.0	loop_after	metadata-deploy	accepted
+55.0	55.0	loop_after	vf-getContent	passed
+55.0	55.0	loop_before	metadata-deploy	Duplicate variable: i
+55.0	55.0	sibling_good	metadata-deploy	accepted
+55.0	55.0	sibling_good	vf-getContent	passed
+55.0	55.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+56.0	56.0	modifier_good	metadata-deploy	accepted
+56.0	56.0	modifier_good	vf-getContent	passed
+56.0	56.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+56.0	56.0	comparison_good	metadata-deploy	accepted
+56.0	56.0	comparison_good	vf-getContent	passed
+56.0	56.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+56.0	56.0	override_private	metadata-deploy	accepted
+56.0	56.0	override_private	vf-getContent	passed
+56.0	56.0	override_protected	metadata-deploy	accepted
+56.0	56.0	override_protected	vf-getContent	passed
+56.0	56.0	loop_after	metadata-deploy	accepted
+56.0	56.0	loop_after	vf-getContent	passed
+56.0	56.0	loop_before	metadata-deploy	Duplicate variable: i
+56.0	56.0	sibling_good	metadata-deploy	accepted
+56.0	56.0	sibling_good	vf-getContent	passed
+56.0	56.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+57.0	57.0	modifier_good	metadata-deploy	accepted
+57.0	57.0	modifier_good	vf-getContent	passed
+57.0	57.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+57.0	57.0	comparison_good	metadata-deploy	accepted
+57.0	57.0	comparison_good	vf-getContent	passed
+57.0	57.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+57.0	57.0	override_private	metadata-deploy	accepted
+57.0	57.0	override_private	vf-getContent	passed
+57.0	57.0	override_protected	metadata-deploy	accepted
+57.0	57.0	override_protected	vf-getContent	passed
+57.0	57.0	loop_after	metadata-deploy	accepted
+57.0	57.0	loop_after	vf-getContent	passed
+57.0	57.0	loop_before	metadata-deploy	Duplicate variable: i
+57.0	57.0	sibling_good	metadata-deploy	accepted
+57.0	57.0	sibling_good	vf-getContent	passed
+57.0	57.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+58.0	58.0	modifier_good	metadata-deploy	accepted
+58.0	58.0	modifier_good	vf-getContent	passed
+58.0	58.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+58.0	58.0	comparison_good	metadata-deploy	accepted
+58.0	58.0	comparison_good	vf-getContent	passed
+58.0	58.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+58.0	58.0	override_private	metadata-deploy	accepted
+58.0	58.0	override_private	vf-getContent	passed
+58.0	58.0	override_protected	metadata-deploy	accepted
+58.0	58.0	override_protected	vf-getContent	passed
+58.0	58.0	loop_after	metadata-deploy	accepted
+58.0	58.0	loop_after	vf-getContent	passed
+58.0	58.0	loop_before	metadata-deploy	Duplicate variable: i
+58.0	58.0	sibling_good	metadata-deploy	accepted
+58.0	58.0	sibling_good	vf-getContent	passed
+58.0	58.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+59.0	59.0	modifier_good	metadata-deploy	accepted
+59.0	59.0	modifier_good	vf-getContent	passed
+59.0	59.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+59.0	59.0	comparison_good	metadata-deploy	accepted
+59.0	59.0	comparison_good	vf-getContent	passed
+59.0	59.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+59.0	59.0	override_private	metadata-deploy	accepted
+59.0	59.0	override_private	vf-getContent	passed
+59.0	59.0	override_protected	metadata-deploy	accepted
+59.0	59.0	override_protected	vf-getContent	passed
+59.0	59.0	loop_after	metadata-deploy	accepted
+59.0	59.0	loop_after	vf-getContent	passed
+59.0	59.0	loop_before	metadata-deploy	Duplicate variable: i
+59.0	59.0	sibling_good	metadata-deploy	accepted
+59.0	59.0	sibling_good	vf-getContent	passed
+59.0	59.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+60.0	60.0	modifier_good	metadata-deploy	accepted
+60.0	60.0	modifier_good	vf-getContent	passed
+60.0	60.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+60.0	60.0	comparison_good	metadata-deploy	accepted
+60.0	60.0	comparison_good	vf-getContent	passed
+60.0	60.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+60.0	60.0	override_private	metadata-deploy	accepted
+60.0	60.0	override_private	vf-getContent	passed
+60.0	60.0	override_protected	metadata-deploy	accepted
+60.0	60.0	override_protected	vf-getContent	passed
+60.0	60.0	loop_after	metadata-deploy	accepted
+60.0	60.0	loop_after	vf-getContent	passed
+60.0	60.0	loop_before	metadata-deploy	Duplicate variable: i
+60.0	60.0	sibling_good	metadata-deploy	accepted
+60.0	60.0	sibling_good	vf-getContent	passed
+60.0	60.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+61.0	61.0	modifier_good	metadata-deploy	accepted
+61.0	61.0	modifier_good	vf-getContent	passed
+61.0	61.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+61.0	61.0	comparison_good	metadata-deploy	accepted
+61.0	61.0	comparison_good	vf-getContent	passed
+61.0	61.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+61.0	61.0	override_private	metadata-deploy	accepted
+61.0	61.0	override_private	vf-getContent	passed
+61.0	61.0	override_protected	metadata-deploy	accepted
+61.0	61.0	override_protected	vf-getContent	passed
+61.0	61.0	loop_after	metadata-deploy	accepted
+61.0	61.0	loop_after	vf-getContent	passed
+61.0	61.0	loop_before	metadata-deploy	Duplicate variable: i
+61.0	61.0	sibling_good	metadata-deploy	accepted
+61.0	61.0	sibling_good	vf-getContent	passed
+61.0	61.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+62.0	62.0	modifier_good	metadata-deploy	accepted
+62.0	62.0	modifier_good	vf-getContent	passed
+62.0	62.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+62.0	62.0	comparison_good	metadata-deploy	accepted
+62.0	62.0	comparison_good	vf-getContent	passed
+62.0	62.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+62.0	62.0	override_private	metadata-deploy	accepted
+62.0	62.0	override_private	vf-getContent	passed
+62.0	62.0	override_protected	metadata-deploy	accepted
+62.0	62.0	override_protected	vf-getContent	passed
+62.0	62.0	loop_after	metadata-deploy	accepted
+62.0	62.0	loop_after	vf-getContent	passed
+62.0	62.0	loop_before	metadata-deploy	Duplicate variable: i
+62.0	62.0	sibling_good	metadata-deploy	accepted
+62.0	62.0	sibling_good	vf-getContent	passed
+62.0	62.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+63.0	63.0	modifier_good	metadata-deploy	accepted
+63.0	63.0	modifier_good	vf-getContent	passed
+63.0	63.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+63.0	63.0	comparison_good	metadata-deploy	accepted
+63.0	63.0	comparison_good	vf-getContent	passed
+63.0	63.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+63.0	63.0	override_private	metadata-deploy	accepted
+63.0	63.0	override_private	vf-getContent	passed
+63.0	63.0	override_protected	metadata-deploy	accepted
+63.0	63.0	override_protected	vf-getContent	passed
+63.0	63.0	loop_after	metadata-deploy	accepted
+63.0	63.0	loop_after	vf-getContent	passed
+63.0	63.0	loop_before	metadata-deploy	Duplicate variable: i
+63.0	63.0	sibling_good	metadata-deploy	accepted
+63.0	63.0	sibling_good	vf-getContent	passed
+63.0	63.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+64.0	64.0	modifier_good	metadata-deploy	accepted
+64.0	64.0	modifier_good	vf-getContent	passed
+64.0	64.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+64.0	64.0	comparison_good	metadata-deploy	accepted
+64.0	64.0	comparison_good	vf-getContent	passed
+64.0	64.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+64.0	64.0	override_private	metadata-deploy	accepted
+64.0	64.0	override_private	vf-getContent	passed
+64.0	64.0	override_protected	metadata-deploy	accepted
+64.0	64.0	override_protected	vf-getContent	passed
+64.0	64.0	loop_after	metadata-deploy	accepted
+64.0	64.0	loop_after	vf-getContent	passed
+64.0	64.0	loop_before	metadata-deploy	Duplicate variable: i
+64.0	64.0	sibling_good	metadata-deploy	accepted
+64.0	64.0	sibling_good	vf-getContent	passed
+64.0	64.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+65.0	65.0	modifier_good	metadata-deploy	accepted
+65.0	65.0	modifier_good	vf-getContent	passed
+65.0	65.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+65.0	65.0	comparison_good	metadata-deploy	accepted
+65.0	65.0	comparison_good	vf-getContent	passed
+65.0	65.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+65.0	65.0	override_private	metadata-deploy	override methods require at least one of the following global, public, protected
+65.0	65.0	override_protected	metadata-deploy	accepted
+65.0	65.0	override_protected	vf-getContent	passed
+65.0	65.0	loop_after	metadata-deploy	accepted
+65.0	65.0	loop_after	vf-getContent	passed
+65.0	65.0	loop_before	metadata-deploy	Duplicate variable: i
+65.0	65.0	sibling_good	metadata-deploy	accepted
+65.0	65.0	sibling_good	vf-getContent	passed
+65.0	65.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+66.0	66.0	modifier_good	metadata-deploy	accepted
+66.0	66.0	modifier_good	vf-getContent	passed
+66.0	66.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+66.0	66.0	comparison_good	metadata-deploy	accepted
+66.0	66.0	comparison_good	vf-getContent	passed
+66.0	66.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+66.0	66.0	override_private	metadata-deploy	override methods require at least one of the following global, public, protected
+66.0	66.0	override_protected	metadata-deploy	accepted
+66.0	66.0	override_protected	vf-getContent	passed
+66.0	66.0	loop_after	metadata-deploy	accepted
+66.0	66.0	loop_after	vf-getContent	passed
+66.0	66.0	loop_before	metadata-deploy	Duplicate variable: i
+66.0	66.0	sibling_good	metadata-deploy	accepted
+66.0	66.0	sibling_good	vf-getContent	passed
+66.0	66.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>
+68.0	68.0	modifier_good	metadata-deploy	accepted
+68.0	68.0	modifier_good	vf-getContent	passed
+68.0	68.0	modifier_bad	metadata-deploy	Missing ';' at 'Integer'; Variable does not exist: FINALS
+68.0	68.0	comparison_good	metadata-deploy	accepted
+68.0	68.0	comparison_good	vf-getContent	passed
+68.0	68.0	comparison_bad	metadata-deploy	Comparison arguments must be compatible types: Integer, Boolean
+68.0	68.0	override_private	metadata-deploy	override methods require at least one of the following global, public, protected
+68.0	68.0	override_protected	metadata-deploy	accepted
+68.0	68.0	override_protected	vf-getContent	passed
+68.0	68.0	loop_after	metadata-deploy	accepted
+68.0	68.0	loop_after	vf-getContent	passed
+68.0	68.0	loop_before	metadata-deploy	Duplicate variable: i
+68.0	68.0	sibling_good	metadata-deploy	accepted
+68.0	68.0	sibling_good	vf-getContent	passed
+68.0	68.0	sibling_bad	metadata-deploy	Illegal assignment from Integer to Map<String,Object>

@@ -26,7 +26,7 @@ func TestMessagingChannelDMLNativeConformance(t *testing.T) {
 	reader := csv.NewReader(file)
 	reader.Comma = '\t'
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 82 {
+	if err != nil || len(rows) != 262 {
 		t.Fatalf("MessagingChannel observations: %d rows, %v", len(rows), err)
 	}
 

@@ -47,3 +47,411 @@ fc2cap	62.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|se
 fc2cap	67.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	single run; 62.0 and 67.0 agree
 fc3cap	62.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	single run; 62.0 and 67.0 agree
 fc3cap	67.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	single run; 62.0 and 67.0 agree
+qb	50.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	50.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	50.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	50.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	50.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	50.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	50.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	50.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	50.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	50.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	50.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	50.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	50.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	50.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	50.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	50.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	50.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	50.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	50.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	50.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	50.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	50.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	50.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	50.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	51.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	51.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	51.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	51.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	51.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	51.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	51.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	51.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	51.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	51.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	51.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	51.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	51.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	51.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	51.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	51.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	51.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	51.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	51.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	51.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	51.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	51.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	51.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	51.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	52.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	52.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	52.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	52.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	52.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	52.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	52.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	52.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	52.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	52.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	52.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	52.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	52.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	52.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	52.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	52.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	52.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	52.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	52.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	52.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	52.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	52.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	52.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	52.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	53.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	53.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	53.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	53.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	53.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	53.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	53.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	53.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	53.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	53.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	53.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	53.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	53.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	53.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	53.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	53.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	53.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	53.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	53.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	53.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	53.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	53.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	53.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	53.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	54.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	54.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	54.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	54.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	54.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	54.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	54.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	54.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	54.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	54.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	54.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	54.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	54.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	54.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	54.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	54.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	54.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	54.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	54.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	54.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	54.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	54.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	54.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	54.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	55.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	55.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	55.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	55.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	55.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	55.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	55.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	55.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	55.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	55.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	55.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	55.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	55.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	55.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	55.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	55.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	55.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	55.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	55.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	55.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	55.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	55.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	55.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	55.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	56.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	56.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	56.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	56.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	56.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	56.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	56.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	56.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	56.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	56.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	56.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	56.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	56.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	56.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	56.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	56.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	56.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	56.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	56.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	56.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	56.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	56.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	56.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	56.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	57.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	57.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	57.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	57.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	57.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	57.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	57.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	57.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	57.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	57.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	57.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	57.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	57.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	57.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	57.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	57.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	57.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	57.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	57.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	57.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	57.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	57.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	57.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	57.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	58.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	58.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	58.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	58.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	58.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	58.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	58.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	58.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	58.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	58.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	58.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	58.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	58.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	58.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	58.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	58.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	58.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	58.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	58.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	58.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	58.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	58.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	58.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	58.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	59.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	59.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	59.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	59.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	59.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	59.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	59.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	59.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	59.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	59.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	59.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	59.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	59.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	59.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	59.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	59.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	59.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	59.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	59.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	59.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	59.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	59.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	59.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	59.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	60.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	60.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	60.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	60.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	60.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	60.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	60.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	60.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	60.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	60.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	60.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	60.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	60.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	60.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	60.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	60.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	60.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	60.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	60.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	60.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	60.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	60.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	60.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	60.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	61.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	61.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	61.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	61.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	61.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	61.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	61.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	61.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	61.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	61.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	61.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	61.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	61.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	61.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	61.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	61.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	61.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	61.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	61.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	61.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	61.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	61.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	61.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	61.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	63.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	63.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	63.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	63.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	63.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	63.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	63.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	63.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	63.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	63.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	63.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	63.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	63.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	63.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	63.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	63.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	63.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	63.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	63.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	63.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	63.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	63.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	63.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	63.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	64.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	64.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	64.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	64.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	64.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	64.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	64.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	64.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	64.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	64.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	64.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	64.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	64.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	64.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	64.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	64.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	64.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	64.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	64.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	64.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	64.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	64.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	64.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	64.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	65.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	65.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	65.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	65.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	65.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	65.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	65.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	65.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	65.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	65.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	65.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	65.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	65.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	65.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	65.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	65.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	65.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	65.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	65.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	65.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	65.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	65.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	65.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	65.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	66.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	66.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	66.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	66.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	66.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	66.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	66.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	66.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	66.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	66.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	66.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	66.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	66.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	66.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	66.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	66.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	66.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	66.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	66.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	66.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	66.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	66.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	66.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	66.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation
+qb	68.0	istest	Q(k),Batch(a)	sub=ok|stop=ok|seq=0:k,1:as,2:ax,3:af|createdid=k,as,ax,af	one observation
+qbf	68.0	istest	Q(k),Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+qfb	68.0	istest	Q(k),F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:k,2:as,3:ax,4:af|createdid=f,k,as,ax,af	one observation
+fb	68.0	istest	F(f),Batch(a)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bf	68.0	istest	Batch(a),F(f)	sub=ok|stop=ok|seq=0:f,1:as,2:ax,3:af|createdid=f,as,ax,af	one observation
+bonly	68.0	istest	Batch(a)	sub=ok|stop=ok|seq=0:as,1:ax,2:af|createdid=as,ax,af	one observation
+bb	68.0	istest	Batch(a),Batch(c)	sub=ok|stop=ok|seq=0:as,1:cs,2:ax,3:cx,4:af,5:cf|createdid=as,cs,ax,cx,af,cf	one observation
+bqb	68.0	istest	Batch(a),Q(k),Batch(c)	sub=ok|stop=ok|seq=0:as,1:k,2:cs,3:ax,4:cx,5:af,6:cf|createdid=as,k,cs,ax,cx,af,cf	one observation
+bsq	68.0	istest	Batch(a; start enqueues Q asq)	sub=ok|stop=ok|seq=0:as,1:asq,2:ax,3:af|createdid=as,asq,ax,af	one observation
+bsqk	68.0	istest	Batch(a; start enqueues Q asq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:asq,3:ax,4:af|createdid=as,k,asq,ax,af	one observation
+bxq	68.0	istest	Batch(a; execute enqueues Q axq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:axq,4:af|createdid=as,k,ax,axq,af	one observation
+bfq	68.0	istest	Batch(a; finish enqueues Q afq),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:afq|createdid=as,k,ax,af,afq	one observation
+bboom	68.0	istest	Batch(a),Q(z; throws),Q(k)	sub=ok|stop=StopOrderMx.BoomException:boom|seq=0:as,1:z|createdid=as,z	one observation
+bsch	68.0	istest	Batch(a),Schedule(sc),Q(k)	sub=ok|stop=ok|seq=0:as,1:k,2:ax,3:af,4:sc|createdid=as,k,ax,af,sc	one observation
+ff2	68.0	istest	F(f; body calls future g)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException|createdid=f,f!System.AsyncException	one observation
+ff2q	68.0	istest	F(f; body calls future g),Q(k)	sub=ok|stop=ok|seq=0:f,1:f!System.AsyncException,2:k|createdid=f,f!System.AsyncException,k	one observation
+qc2	68.0	istest	Q chain m1>m2 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc3	68.0	istest	Q chain m1>m2>m3 (default depth),Q(t)	sub=ok|stop=ok|seq=0:m1,1:m1!System.AsyncException,2:t|createdid=m1,m1!System.AsyncException,t	one observation
+qc2cap	68.0	istest	Q chain m1>m2 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2|createdid=m1,t,m2	one observation
+qc3cap	68.0	istest	Q chain m1>m2>m3 (max depth 5),Q(t)	sub=ok|stop=ok|seq=0:m1,1:t,2:m2,3:m3|createdid=m1,t,m2,m3	one observation
+fc2	68.0	istest	F(f; enqueues chain m1>m2 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc3	68.0	istest	F(f; enqueues chain m1>m2>m3 default depth),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m1!System.AsyncException|createdid=f,t,m1,m1!System.AsyncException	one observation
+fc2cap	68.0	istest	F(f; enqueues chain m1>m2 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2|createdid=f,t,m1,m2	one observation
+fc3cap	68.0	istest	F(f; enqueues chain m1>m2>m3 max depth 5),Q(t)	sub=ok|stop=ok|seq=0:f,1:t,2:m1,3:m2,4:m3|createdid=f,t,m1,m2,m3	one observation

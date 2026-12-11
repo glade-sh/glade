@@ -12,3 +12,23 @@ neighbor_g2_14_14_compound_trigger_60_0	60.0	trigger	false	false	compile error: 
 neighbor_g2_14_14_compound_trigger_61_0	61.0	trigger	false	false	compile error: 3:24 Operation instanceof is always true since an instance of List<G2Family.Branch> is always an instance of System.Iterable<G2Family.Root>	n/a	61.0	n/a
 neighbor_g2_14_14_compound_trigger_62_0	62.0	trigger	false	false	compile error: 3:24 Operation instanceof is always true since an instance of List<G2Family.Branch> is always an instance of System.Iterable<G2Family.Root>	n/a	62.0	n/a
 neighbor_g2_14_14_compound_trigger_68_0	68.0	trigger	false	false	compile error: 3:24 Operation instanceof is always true since an instance of List<G2Family.Branch> is always an instance of System.Iterable<G2Family.Root>	n/a	68.0	n/a
+neighbor_g2_14_14_direct_trigger_50_0	50.0	trigger	true	true	ok	n/a	50.0	n/a
+neighbor_g2_14_14_compound_trigger_50_0	50.0	trigger	true	true	ok	n/a	50.0	n/a
+neighbor_g2_14_14_direct_trigger_51_0	51.0	trigger	true	true	ok	n/a	51.0	n/a
+neighbor_g2_14_14_compound_trigger_51_0	51.0	trigger	true	true	ok	n/a	51.0	n/a
+neighbor_g2_14_14_direct_trigger_52_0	52.0	trigger	true	true	ok	n/a	52.0	n/a
+neighbor_g2_14_14_compound_trigger_52_0	52.0	trigger	true	true	ok	n/a	52.0	n/a
+neighbor_g2_14_14_direct_trigger_53_0	53.0	trigger	true	true	ok	n/a	53.0	n/a
+neighbor_g2_14_14_compound_trigger_53_0	53.0	trigger	true	true	ok	n/a	53.0	n/a
+neighbor_g2_14_14_direct_trigger_54_0	54.0	trigger	true	true	ok	n/a	54.0	n/a
+neighbor_g2_14_14_compound_trigger_54_0	54.0	trigger	true	true	ok	n/a	54.0	n/a
+neighbor_g2_14_14_direct_trigger_55_0	55.0	trigger	true	true	ok	n/a	55.0	n/a
+neighbor_g2_14_14_compound_trigger_55_0	55.0	trigger	true	true	ok	n/a	55.0	n/a
+neighbor_g2_14_14_direct_trigger_56_0	56.0	trigger	true	true	ok	n/a	56.0	n/a
+neighbor_g2_14_14_compound_trigger_56_0	56.0	trigger	true	true	ok	n/a	56.0	n/a
+neighbor_g2_14_14_direct_trigger_57_0	57.0	trigger	true	true	ok	n/a	57.0	n/a
+neighbor_g2_14_14_compound_trigger_57_0	57.0	trigger	true	true	ok	n/a	57.0	n/a
+neighbor_g2_14_14_direct_trigger_58_0	58.0	trigger	true	true	ok	n/a	58.0	n/a
+neighbor_g2_14_14_compound_trigger_58_0	58.0	trigger	true	true	ok	n/a	58.0	n/a
+neighbor_g2_14_14_direct_trigger_59_0	59.0	trigger	true	true	ok	n/a	59.0	n/a
+neighbor_g2_14_14_compound_trigger_59_0	59.0	trigger	true	true	ok	n/a	59.0	n/a

@@ -1,0 +1,35 @@
+Original capture
+
+# Native run
+
+A fresh 30-day Developer scratch org was used on 2026-11-09. Salesforce CLI 2.156.8 deployed the object and field metadata, assigned the synthetic permission set, and ran anonymous Apex at API 62.0 and 67.0 before any flows were installed. The active flows were then deployed at API 62.0 and the case ran at 62.0; the flows were redeployed at API 67.0 and the case ran at 67.0. The org was deleted; its Dev Hub record showed Deleted and no active matching scratch org.
+
+`org.tsv` retains the captured rows, including positive and negative controls. Values in `exact_pre` are status, handler status and whether the related request lookup survived field-access filtering. Values in `exact_insert` are status, handler status, object marker, request marker, requested flag, email-sent flag, notification marker and message count. All rows are anonymous execution observations.
+
+The saved metadata is the API 67.0 variant; only its flow `apiVersion` was changed for the 62.0 deployment. The saved `captured-cases.apex` contains all deployed statements with the diagnostic prefix normalized; it is not byte-for-byte identical to the deployed source. The saved `anonymous.apex` is its exact-insert prefix, with subsequent positive-control statements removed. Neither change modifies the measured DML or values. `org.tsv` includes the original positive-control rows; this narrow replay checks only exact_pre and exact_insert. Separate confirmation and external-message positive controls did not match local execution and are not tested by this replay.
+
+This is a synthetic isolation model. It uses an unrelated marker for an account-field update and a record type developer name for a literal ID. Notification and message actions are simplified, and dependent automation and helper DML are not modeled. These observations do not prove the behavior of a complete application with additional automation.
+
+Commands, with the scratch target and local source paths omitted:
+
+```sh
+sf project deploy start --source-dir force-app --target-org <scratch-org> --wait 10 --json
+sf org assign permset --name ProbeAccess --target-org <scratch-org> --json
+sf apex run --target-org <scratch-org> --api-version 62.0 --file cases.apex --json
+sf apex run --target-org <scratch-org> --api-version 67.0 --file cases.apex --json
+sf project deploy start --source-dir force-app/main/default/flows --target-org <scratch-org> --wait 10 --json
+sf apex run --target-org <scratch-org> --api-version 62.0 --file cases.apex --json
+# Change only each flow's apiVersion to 67.0.
+sf project deploy start --source-dir force-app/main/default/flows --target-org <scratch-org> --wait 10 --json
+sf apex run --target-org <scratch-org> --api-version 67.0 --file cases.apex --json
+sf org delete scratch --target-org <scratch-org> --no-prompt --json
+```
+
+2026-12-02 recapture
+Added 238 observations at 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0.
+Developer scratch org. The four synthetic objects, profile grants and ProbeAccess permission set were provisioned once. All seven controls in captured-cases.apex ran at each source API before any flows were installed. The active-flow captures used each matching flow apiVersion and anonymous Apex API. The native logs supplied the field values and message counts.
+The Dev Hub confirmed ScratchOrgInfo.Status = Deleted for the shared Developer scratch org.
+
+2026-12-02 independent recapture
+Deployed the object, field, profile and permission set metadata and assigned ProbeAccess. Ran captured-cases.apex at each transport API before deploying any flows. For the active condition, deployed the retained flows with their apiVersion set to the same API as the anonymous call. The seven cases include the confirmation and external-message controls.
+The independent run matched all 238 observations from the previously missing APIs. The table retains the existing rows and their ordering. The Dev Hub confirmed deletion of this run's Developer scratch org.

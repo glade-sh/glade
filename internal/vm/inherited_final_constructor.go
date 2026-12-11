@@ -8,7 +8,7 @@ import (
 
 // Captured sibling constructors reject a write after base initialization.
 // Like final-local rebinding, the raw error escapes Apex catch(Exception).
-func (vm *VM) inheritedFinalConstructorWrite(object Value, field Field, owner string) error {
+func (vm *VM) inheritedFinalConstructorWrite(object Value, field Field, owner string, value Value) error {
 	if !vm.currentMethod.IsConstructor ||
 		field.Property || field.Static || !methodHasModifier(field.Modifiers, "final") ||
 		(!strings.EqualFold(field.Access, "private") && !strings.EqualFold(field.Access, "protected")) {
@@ -34,10 +34,17 @@ func (vm *VM) inheritedFinalConstructorWrite(object Value, field Field, owner st
 		strings.EqualFold(field.Type, "Integer") && field.InitializerLine != 0 && field.InitialValue.Kind == ValueInt {
 		return &RuntimeError{Type: "System.FinalException", Message: "Final variable has already been initialized"}
 	}
-	// CD-076: named sibling constructors, absent declaration initializer,
-	// zero args or one matching field-type arg. Every measured base write is
-	// non-null; null initialization is not inferred from these rows.
-	if !apexversion.AtLeast(vm.currentMethod.APIVersion, 62) || field.InitializerLine != 0 || field.InitialValue.Kind != "" && field.InitialValue.Kind != ValueNull ||
+	// g2p_final_inherited/org.tsv:38–49,123–134,207–218 captures APIs 50–61.
+	// The public no-arg child constructor rejects a second non-null write
+	// to its direct base's private final Integer, including after a base
+	// initializer. A null write leaves the field unset (lines 159–170).
+	if !apexversion.AtLeast(vm.currentMethod.APIVersion, 62) &&
+		(!apexversion.AtLeast(savedSourceAPIVersion(vm.currentMethod.SavedAPIVersion, vm.currentMethod.APIVersion), 50) || len(vm.currentMethod.Params) != 0 ||
+			!strings.EqualFold(vm.currentMethod.Access, "public") || !strings.EqualFold(field.Access, "private") ||
+			!strings.EqualFold(field.Type, "Integer") || value.Kind != ValueInt) {
+		return nil
+	}
+	if field.InitializerLine != 0 || field.InitialValue.Kind != "" && field.InitialValue.Kind != ValueNull ||
 		len(vm.currentMethod.Params) > 1 || strings.Count(caller.Name, ".") != 1 || strings.Count(base.Name, ".") != 1 ||
 		!methodHasModifier(caller.Modifiers, "public") || !vm.capturedInheritedFinalType(owner, caller.Name, field.Type) {
 		return nil

@@ -26,10 +26,10 @@ func TestNoRowSeedsNativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 5 || strings.Join(rows[0], ",") != "source_api,route,observation" {
+	if err != nil || len(rows) != 1+2*len(extendedNativeCaptureAPIs) || strings.Join(rows[0], ",") != "source_api,route,observation" {
 		t.Fatalf("invalid capture: %v", err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range extendedNativeCaptureAPIs {
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
 			err := filepath.WalkDir(filepath.Join(fixture, "project"), func(path string, entry os.DirEntry, err error) error {

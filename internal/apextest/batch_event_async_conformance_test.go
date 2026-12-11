@@ -2,6 +2,7 @@ package apextest
 
 import (
 	"encoding/json"
+	"fmt"
 	"io/fs"
 	"os"
 	"path/filepath"
@@ -15,11 +16,20 @@ import (
 // System.enqueueJob or System.schedule; the same triggers delivered outside a
 // batch; two executeBatch calls in one test method; a change event skipped at
 // Test.stopTest() and delivered later; and triggers that throw. Each row is one
-// BeProbeTest method at source API 62.0 or 67.0, observed natively through a
-// named assertion. The observation lists every Obs__c row the method wrote,
-// so jobs that natively never run must be absent here too.
+// BeProbeTest method at a source API from 50.0 through 68.0. Its assertion
+// lists every Obs__c row the method wrote. The b_execute_cdc_queue_dlv and
+// d_cdc_batch rows in batch_event_async/org.tsv cover the job principal on
+// either side of API 59.0.
 func TestBatchEventAsyncNativeConformance(t *testing.T) {
-	runObservationClassFamily(t, "batch_event_async", "BeProbeTest", 80)
+	runObservationClassFamilyWithOptions(t, "batch_event_async", "BeProbeTest", 80, Options{}, batchProbeAPIs()...)
+}
+
+func batchProbeAPIs() []string {
+	var apis []string
+	for major := 50; major <= 68; major++ {
+		apis = append(apis, fmt.Sprintf("%d.0", major))
+	}
+	return apis
 }
 
 // approval_verify: the B14 approval verify packet. Approval.lock and unlock
@@ -33,7 +43,7 @@ func TestApprovalVerifyNativeConformance(t *testing.T) {
 }
 
 // runObservationClassFamily replays every method of one probe test class at
-// source API 62.0 and 67.0 and compares each OBS| assertion observation with
+// the selected source APIs and compares each OBS| assertion observation with
 // the native org.tsv row (source_api, method, observation).
 func runObservationClassFamily(t *testing.T, family, class string, methods int) {
 	t.Helper()
@@ -42,15 +52,18 @@ func runObservationClassFamily(t *testing.T, family, class string, methods int) 
 
 // runObservationClassFamilyWithOptions is runObservationClassFamily with
 // runner options (for example the strict governor-limit mode).
-func runObservationClassFamilyWithOptions(t *testing.T, family, class string, methods int, base Options) {
+func runObservationClassFamilyWithOptions(t *testing.T, family, class string, methods int, base Options, apis ...string) {
 	t.Helper()
+	if len(apis) == 0 {
+		apis = []string{"62.0", "67.0"}
+	}
 	dir := filepath.Join("testdata", "conformance", family)
 	body, err := os.ReadFile(filepath.Join(dir, "org.tsv"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	lines := strings.Split(strings.TrimSpace(string(body)), "\n")
-	if len(lines) != 1+2*methods || lines[0] != "source_api\tmethod\tobservation" {
+	if (base.SelectedMethod == "" && len(lines) != 1+len(apis)*methods) || lines[0] != "source_api\tmethod\tobservation" {
 		t.Fatalf("incomplete native matrix: %d lines", len(lines))
 	}
 	rows := map[string]map[string]string{}
@@ -64,7 +77,7 @@ func runObservationClassFamilyWithOptions(t *testing.T, family, class string, me
 		}
 		rows[cells[0]][cells[1]] = cells[2]
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
 		if len(rows[api]) != methods {
 			t.Fatalf("API %s has %d rows", api, len(rows[api]))
 		}
@@ -91,11 +104,18 @@ func runObservationClassFamilyWithOptions(t *testing.T, family, class string, me
 			}
 			options := base
 			options.SelectedClasses, options.NoDiskCache, options.Parallelism = []string{class}, true, 1
+			wantMethods := methods
+			if options.SelectedMethod != "" {
+				wantMethods = 1
+			}
 			run := Run(loadTestIndex(t, root), options)
-			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != methods {
-				t.Fatalf("expected %d observations: %+v", methods, run.Summary())
+			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != wantMethods {
+				t.Fatalf("expected %d observations: %+v", wantMethods, run.Summary())
 			}
 			for _, result := range run.Suites[0].Cases {
+				if options.SelectedMethod != "" && result.MethodName != options.SelectedMethod {
+					t.Fatalf("expected observation for %s, got %s", options.SelectedMethod, result.MethodName)
+				}
 				observation, ok := rows[api][result.MethodName]
 				if !ok {
 					t.Fatalf("no native row for %s", result.MethodName)

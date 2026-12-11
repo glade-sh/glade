@@ -27,3 +27,13 @@ api	object	field	present
 62.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	false
 63.0	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
 63.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	true
+64.0	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
+64.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	true
+65.0	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
+65.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	true
+66.0	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
+66.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	true
+67.0	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
+67.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	true
+68.0	OutboundEngmtContentRsrc	ResourceReferenceRecordId	true
+68.0	OutboundEngmtContentRsrc	TargetReferenceRecordId	true

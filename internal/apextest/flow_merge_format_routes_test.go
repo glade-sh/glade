@@ -17,11 +17,16 @@ func TestFlowMergeFormatNativeRoutes(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for version := 50; version <= 68; version++ {
+		api := fmt.Sprintf("%d.0", version)
 		t.Run(api, func(t *testing.T) {
 			root := t.TempDir()
-			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, api))
-			for _, name := range []string{"Format_constant.flow-meta.xml", "Format_datetime.flow-meta.xml", "FormatProbe.cls", "FormatProbeTest.cls"} {
+			metadataAPI := "67.0"
+			if api == "62.0" {
+				metadataAPI = api
+			}
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), fmt.Sprintf(`{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":%q}`, metadataAPI))
+			for _, name := range []string{"Format_constant.flow-meta.xml", "Format_control.flow-meta.xml", "Format_datetime.flow-meta.xml", "FormatProbe.cls", "FormatProbeTest.cls"} {
 				b, err := os.ReadFile(filepath.Join(fixture, name))
 				if err != nil {
 					t.Fatal(err)
@@ -42,7 +47,7 @@ func TestFlowMergeFormatNativeRoutes(t *testing.T) {
 			}
 			org.APIVersion = api
 			for _, route := range []string{"anonymous", "istest"} {
-				for _, kind := range []string{"constant", "datetime"} {
+				for _, kind := range []string{"constant", "control", "datetime"} {
 					t.Run(kind, func(t *testing.T) {
 						t.Run(route, func(t *testing.T) {
 							want := ""
@@ -80,7 +85,7 @@ func TestFlowMergeFormatNativeRoutes(t *testing.T) {
 									t.Fatalf("incorrect datetime for the VM's fixed clock: %q", message)
 								}
 							} else {
-								expected := "OBS|constant|FIELD_CUSTOM_VALIDATION_EXCEPTION|" + want
+								expected := "OBS|" + kind + "|FIELD_CUSTOM_VALIDATION_EXCEPTION|" + want
 								if !strings.Contains(message, expected) {
 									t.Fatalf("got %q; want %q", message, expected)
 								}

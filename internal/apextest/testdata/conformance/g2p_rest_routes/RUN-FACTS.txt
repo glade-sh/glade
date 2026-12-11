@@ -1,0 +1,11 @@
+Captured 2026-12-02 in the disposable Salesforce scratch org created for g2p-015. The capture used the authenticated Salesforce CLI REST transport. All 45 observations ran independently at each API version from 50.0 through 68.0.
+
+Seeded 201 Accounts named G2P015 REST 000 through G2P015 REST 200, a Task with Subject G2P015 REST Task, and a Lead with LastName G2P015 REST Lead and Company G2P015. A separate Account named G2P015 unavailable was inserted and deleted for the deleted-record control.
+
+GET query and queryAll used SELECT Id, Name FROM Account WHERE Name LIKE 'G2P015 REST %' ORDER BY Name with Sforce-Query-Options batchSize=200. Each continuation used a fresh cursor. The same, newer and older cases used the issuing API, the next API and the preceding API, wrapping between 50.0 and 68.0 at the ends. The api column identifies the issuer and the route contains the requested continuation version. The malformed locator was the literal bogus.
+
+The collection method probes used the same query without a batch header. The locator method probes used a valid cursor issued by the corresponding collection with batchSize=200. The negative HEAD controls omitted q, supplied q=SELECT, or supplied the literal locator bogus. Each row records HTTP status, the Allow header and the entire decoded body. An empty Allow cell means the header was absent. A null body means the response had no content.
+
+Record GETs used the field lists in the route. Missing-record controls used an absent 15-character ID with the matching object prefix. Synthetic record IDs were replaced with stable aliases. The cursor suffix in nextRecordsUrl was replaced with @locator. For each 200-record opener, the records member stores the array length and SHA-256 of the UTF-8 JSON array after ID replacement, with sorted object keys and no insignificant whitespace. The complete terminal records and error arrays are recorded inline.
+
+After capture, the Dev Hub confirmed deletion of the scratch org.

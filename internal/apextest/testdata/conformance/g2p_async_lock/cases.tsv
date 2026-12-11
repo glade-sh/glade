@@ -1,0 +1,157 @@
+ledger_row	api	route	org_shape	source	case
+1162	61.0	anonymous	non-default	sources/lock_missing.apex	Account; Id prefix 001; Approval.lock(record)
+1162	61.0	anonymous	non-default	sources/lock_missing.apex	Contact; Id prefix 003; Approval.lock(record, false)
+1162	61.0	anonymous	non-default	sources/lock_missing.apex	Lead; Id prefix 00Q; Approval.lock(record, false)
+1162	61.0	anonymous	non-default	sources/lock_accept.apex	lock_accept
+1162	61.0	anonymous	non-default	sources/lock_null.apex	lock_null
+1162	61.0	anonymous	non-default	sources/lock_stored.apex	lock_stored
+1163	50.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	50.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	50.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	50.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	50.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	51.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	51.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	51.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	51.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	51.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	52.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	52.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	52.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	52.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	52.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	53.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	53.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	53.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	53.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	53.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	54.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	54.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	54.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	54.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	54.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	55.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	55.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	55.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	55.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	55.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	56.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	56.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	56.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	56.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	56.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	57.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	57.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	57.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	57.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	57.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	58.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	58.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	58.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	58.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	58.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1163	59.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	59.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	59.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	59.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	59.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	59.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	59.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	59.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	59.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	59.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1164	60.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	60.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	60.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	60.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	60.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	60.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	60.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	60.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	60.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	61.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	61.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	61.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	61.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	61.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	61.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	61.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	61.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	61.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	61.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	62.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	62.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	62.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	62.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	62.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	62.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	62.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	62.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	62.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	62.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	63.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	63.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	63.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	63.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	63.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	63.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	63.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	63.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	63.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	63.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	64.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	64.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	64.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	64.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	64.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	64.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	64.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	64.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	64.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	64.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	65.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	65.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	65.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	65.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	65.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	65.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	65.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	65.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	65.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	65.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	66.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	66.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	66.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	66.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	66.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	66.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	66.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	66.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	66.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	66.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	67.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	67.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	67.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	67.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	67.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	67.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	67.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	67.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	67.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	67.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1163	68.0	anonymous	default	sources/inline.apex	inline USER_MODE
+1164	68.0	anonymous	non-default	sources/direct.apex	direct USER_MODE
+1165	68.0	anonymous	default	sources/direct.apex	direct SYSTEM_MODE
+1163	68.0	anonymous	default	sources/compile_accept.apex	compile control
+1164	68.0	anonymous	non-default	sources/compile_accept.apex	compile control
+1166	68.0	anonymous	non-default	sources/runtime.apex	runtime USER_MODE
+1166	68.0	anonymous	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	68.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime USER_MODE
+1167	68.0	named-test before Test.startTest()	non-default	sources/insert_accept.apex	insert_accept USER_MODE
+1167	68.0	named-test before Test.startTest()	non-default	sources/runtime.apex	runtime SYSTEM_MODE
+1162	61.0	anonymous	default-standard-user	sources/lock_missing.apex	Account; Id prefix 001; Approval.lock(record)
+1162	61.0	anonymous	default-standard-user	sources/lock_missing.apex	Contact; Id prefix 003; Approval.lock(record, false)
+1162	61.0	anonymous	default-standard-user	sources/lock_missing.apex	Lead; Id prefix 00Q; Approval.lock(record, false)
+1162	61.0	anonymous	default-standard-user	sources/lock_accept.apex	lock_accept
+1162	61.0	anonymous	default-standard-user	sources/lock_null.apex	lock_null
+1162	61.0	anonymous	default-standard-user	sources/lock_stored.apex	lock_stored

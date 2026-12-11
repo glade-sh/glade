@@ -14,14 +14,14 @@ import (
 )
 
 // The test-route rows in testdata/conformance/string_equality_locale_change_c14
-// (captured 2026-11-07 at API 62.0 and 67.0): String == fixes the running
-// user's locale when the user context starts. A DML update of the admin's own
-// LocaleSidKey changes UserInfo.getLocale() at once but not == (p2a), and
+// show that String == fixes the running user's locale when the user context
+// starts. A DML update of the admin's own LocaleSidKey changes
+// UserInfo.getLocale() at once but not == (p2a), and
 // Test.startTest/stopTest do not refresh it (p2b). Inside System.runAs the
 // update does not change == either (p3, p3b, p4), while every new runAs block
 // reads the stored record on entry, with a re-queried or a stale User object
-// (p3, p3b, p4, p5). At 67.0 p3 and p4 failed natively before emitting
-// (method_failed rows), so only their 62.0 steps have comparison rows.
+// (p3, p3b, p4, p5). The method_failed rows record the DmlException that p3
+// and p4 return before emitting steps.
 func TestStringEqualityLocaleChangeC14NativeConformance(t *testing.T) {
 	dir := filepath.Join("testdata", "conformance", "string_equality_locale_change_c14")
 	file, err := os.Open(filepath.Join(dir, "org.tsv"))
@@ -33,11 +33,16 @@ func TestStringEqualityLocaleChangeC14NativeConformance(t *testing.T) {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 311 {
+	if err != nil || len(rows) != 3561 {
 		t.Fatalf("invalid native observations: %v (%d rows)", err, len(rows))
 	}
 	methods := map[string]string{"p2a": "p2aOwnUpdate", "p2b": "p2bOwnUpdateStartTest", "p3": "p3RunAsEnToTr", "p3b": "p3bRunAsUpdateById", "p4": "p4RunAsTrToEn", "p5": "p5AdminUpdatesThenRunAs"}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0",
+		"56.0", "57.0", "58.0", "59.0", "60.0", "61.0",
+		"62.0", "63.0", "64.0", "65.0", "66.0", "67.0",
+		"68.0",
+	} {
 		runConformanceAPIVersion(t, api, func(t *testing.T) {
 			root := t.TempDir()
 			project := filepath.Join(dir, "project")
@@ -111,6 +116,10 @@ func TestStringEqualityLocaleChangeC14NativeConformance(t *testing.T) {
 							}
 							return
 						}
+						// New captures must compare every row, including method errors.
+						if api != "62.0" && api != "67.0" {
+							t.Fatalf("%s: native emitted %d observations; Glade threw %s: %s", method, len(byProbe[probe]), result.Problem.Type, result.Problem.Message)
+						}
 						// Any other method that throws before emitting has lost its
 						// captured comparison steps and must be reported as a gap.
 						t.Logf("%s threw before emitting: %s: %s; native rows: %d", method, result.Problem.Type, result.Problem.Message, len(byProbe[probe]))
@@ -138,7 +147,11 @@ func TestStringEqualityLocaleChangeC14NativeConformance(t *testing.T) {
 					}
 				})
 			}
-			if want := map[string]int{"62.0": 161, "67.0": 79}[api]; checked != want {
+			want := 161
+			if api == "67.0" || api == "68.0" {
+				want = 79
+			}
+			if checked != want {
 				t.Fatalf("capture shape changed: %d test rows", checked)
 			}
 		})

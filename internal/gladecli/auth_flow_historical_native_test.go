@@ -298,3 +298,68 @@ func TestExecHistoricalFieldGateUsesLoadedSource(t *testing.T) {
 		t.Fatalf("captured valid read: %v", err)
 	}
 }
+
+func TestRunExecShowsNativeAuthProviderQueryCaret(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	t.Setenv("GLADE_ROOT", "")
+	dir := filepath.Join("..", "apextest", "testdata", "conformance", "auth_flow_default_positions")
+	source, err := os.ReadFile(filepath.Join(dir, "anonymous", "fd_anon_select.apex"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
+
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"exec", "--project", root, string(source)}, &stdout, &stderr)
+	// The fd_anon_select row records the Apex coordinate and the SOQL excerpt.
+	const want = `1:27
+SELECT Id, FlowDefaultAccountId FROM AuthProvider
+           ^
+ERROR at Row:1:Column:12
+No such column 'FlowDefaultAccountId' on entity 'AuthProvider'.`
+	if code == 0 || !strings.Contains(stderr.String(), want) {
+		t.Fatalf("code = %d stdout=%q stderr=%q, want %q", code, &stdout, &stderr, want)
+	}
+}
+
+func TestRunExecShowsCapturedBodyDiagnostics(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	t.Setenv("GLADE_ROOT", "")
+	for _, tc := range []struct{ api, family, id, want string }{
+		{"62.0", "auth_flow_default_positions", "fd_anon_account_read", "2:19 Variable does not exist: FlowDefaultAccountId"},
+		{"62.0", "auth_flow_default_positions", "fd_anon_profile_write", "2:8 Variable does not exist: FlowDefaultProfileId"},
+		{"62.0", "instanceof_iterable_erasure", "iter_raw", "line 12, column 20: No type arguments provided for a parameterized type: System.Iterable"},
+		{"62.0", "instanceof_iterable_erasure", "iter_typed_strings", "line 2, column 41: Operation instanceof is always true since an instance of IterStrings is always an instance of System.Iterable<String>"},
+		{"62.0", "call_stack_depth_routes", "depth_trigger_5", "GLADESEMA027: 1:8 Field does not exist: Level__c on DepthProbe__c"},
+		{"67.0", "call_stack_depth_routes", "depth_trigger_5", "GLADESEMA027: 1:8 Field does not exist: Level__c on DepthProbe__c"},
+	} {
+		t.Run(tc.api+"/"+tc.id, func(t *testing.T) {
+			fixture := filepath.Join("..", "apextest", "testdata", "conformance", tc.family)
+			root := copyLocalDependencyFixture(t, filepath.Join(fixture, "project"))
+			writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"`+tc.api+`"}`)
+			source, err := os.ReadFile(filepath.Join(fixture, "anonymous", tc.id+".apex"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			code := Run(context.Background(), []string{"exec", "--project", root, string(source)}, &stdout, &stderr)
+			if code != 1 || !strings.Contains(stderr.String(), tc.want) {
+				t.Fatalf("exit %d, stderr %q, want %q", code, &stderr, tc.want)
+			}
+		})
+	}
+}
+
+func TestRunExecPreservesUnrelatedFieldDiagnostic(t *testing.T) {
+	t.Setenv("GLADE_HOME", t.TempDir())
+	t.Setenv("GLADE_ROOT", "")
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"62.0"}`)
+	const source = "List<Account> l=[SELECT Id FROM Account LIMIT 1]; if(!l.isEmpty()){ Object v=l[0].NoSuchField; }"
+	var stdout, stderr bytes.Buffer
+	code := Run(context.Background(), []string{"exec", "--project", root, source}, &stdout, &stderr)
+	if code == 0 || !strings.Contains(stderr.String(), `GLADESEMA027: method "execute" accesses field`) || !strings.Contains(stderr.String(), "Variable does not exist: NoSuchField") {
+		t.Fatalf("exit %d, stderr %q", code, &stderr)
+	}
+}

@@ -1,0 +1,10 @@
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 63.0, 64.0, 65.0, 66.0, 68.0
+Captured at: 2026-12-07
+Observed outcomes: org.tsv
+Scratch edition: Developer
+Person Accounts: disabled
+Deployed the fixture profiles, record types, and Apex classes.
+Anonymous observations came from debug output. Named test observations came from assertion messages.
+Both class metadata versions and both invocation API versions matched the API in each row.

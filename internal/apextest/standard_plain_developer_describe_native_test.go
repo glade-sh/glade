@@ -25,19 +25,31 @@ func TestStandardPlainDeveloperDescribeNative(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 21 {
+	apis := conformanceAPIs50Through68()
+	if len(rows) != 1+len(apis)*10+170 {
 		t.Fatalf("native rows: %d", len(rows)-1)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range apis {
+		var apiRows [][]string
+		for _, row := range rows[1:] {
+			if row[2] == api {
+				apiRows = append(apiRows, row)
+			}
+		}
 		suffix := strings.TrimSuffix(api, ".0")
+		template := suffix
+		if suffix != "67" {
+			template = "62"
+		}
+		versioned := strings.NewReplacer("SchemaProbe"+template, "SchemaProbe"+suffix, "SchemaTest"+template, "SchemaTest"+suffix)
 		classes := map[string]string{}
 		for _, prefix := range []string{"SchemaProbe", "SchemaTest"} {
 			name := prefix + suffix
-			b, err := os.ReadFile(filepath.Join(dir, "classes", name+".cls"))
+			b, err := os.ReadFile(filepath.Join(dir, "classes", prefix+template+".cls"))
 			if err != nil {
 				t.Fatal(err)
 			}
-			classes[name] = string(b)
+			classes[name] = versioned.Replace(string(b))
 		}
 		index := standardDescribeDeclaredBoundaryIndex(t, api, classes, nil)
 		if index.HasErrors() {
@@ -46,12 +58,17 @@ func TestStandardPlainDeveloperDescribeNative(t *testing.T) {
 		org := orgFromIndex(index)
 		org.APIVersion = api
 		runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
-		for _, row := range rows[1:] {
-			if row[2] != api {
-				continue
+		casesSeen := map[string]bool{}
+		captureRows := map[[2]string]bool{}
+		for _, row := range apiRows {
+			key := row[3] + "/" + row[1]
+			capture := [2]string{key, row[0]}
+			if captureRows[capture] {
+				t.Fatalf("API %s duplicate native row %s/%s", api, key, row[0])
 			}
-			row := row
-			t.Run(api+"/"+row[3]+"/"+row[1], func(t *testing.T) {
+			captureRows[capture] = true
+			casesSeen[key] = true
+			t.Run(api+"/"+key, func(t *testing.T) {
 				machine := runner.newMachine()
 				var got string
 				if row[3] == "anonymous" {
@@ -99,6 +116,9 @@ func TestStandardPlainDeveloperDescribeNative(t *testing.T) {
 					t.Errorf("native row %s\ngot %s\nwant %s", row[0], got, row[4])
 				}
 			})
+		}
+		if len(casesSeen) != 10 {
+			t.Fatalf("API %s has %d native cases", api, len(casesSeen))
 		}
 	}
 }

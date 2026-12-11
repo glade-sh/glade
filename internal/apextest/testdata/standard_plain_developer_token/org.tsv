@@ -11,3 +11,96 @@ facets_d	62.0	anonymous	Tier:null:null:false
 facets_e	62.0	anonymous	false:false:false
 facets_d	67.0	anonymous	Tier:null:null:false
 facets_e	67.0	anonymous	false:false:false
+cross	50.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+facets	50.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+more	50.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+cross	51.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+facets	51.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+more	51.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+cross	52.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+facets	52.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+more	52.0	anonymous	System.SObjectException: Field Account.Tier is inaccessible in this context
+cross	53.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	53.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	53.0	anonymous	null:null:null:null:null
+facets_c	53.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	53.0	anonymous	Tier:null:null:false
+facets_e	53.0	anonymous	false:false:false
+cross	54.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	54.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	54.0	anonymous	null:null:null:null:null
+facets_c	54.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	54.0	anonymous	Tier:null:null:false
+facets_e	54.0	anonymous	false:false:false
+cross	55.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	55.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	55.0	anonymous	null:null:null:null:null
+facets_c	55.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	55.0	anonymous	Tier:null:null:false
+facets_e	55.0	anonymous	false:false:false
+cross	56.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	56.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	56.0	anonymous	null:null:null:null:null
+facets_c	56.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	56.0	anonymous	Tier:null:null:false
+facets_e	56.0	anonymous	false:false:false
+cross	57.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	57.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	57.0	anonymous	null:null:null:null:null
+facets_c	57.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	57.0	anonymous	Tier:null:null:false
+facets_e	57.0	anonymous	false:false:false
+cross	58.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	58.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	58.0	anonymous	null:null:null:null:null
+facets_c	58.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	58.0	anonymous	Tier:null:null:false
+facets_e	58.0	anonymous	false:false:false
+cross	59.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	59.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	59.0	anonymous	null:null:null:null:null
+facets_c	59.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	59.0	anonymous	Tier:null:null:false
+facets_e	59.0	anonymous	false:false:false
+cross	60.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	60.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	60.0	anonymous	null:null:null:null:null
+facets_c	60.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	60.0	anonymous	Tier:null:null:false
+facets_e	60.0	anonymous	false:false:false
+cross	61.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	61.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	61.0	anonymous	null:null:null:null:null
+facets_c	61.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	61.0	anonymous	Tier:null:null:false
+facets_e	61.0	anonymous	false:false:false
+cross	63.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	63.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	63.0	anonymous	null:null:null:null:null
+facets_c	63.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	63.0	anonymous	Tier:null:null:false
+facets_e	63.0	anonymous	false:false:false
+cross	64.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	64.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	64.0	anonymous	null:null:null:null:null
+facets_c	64.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	64.0	anonymous	Tier:null:null:false
+facets_e	64.0	anonymous	false:false:false
+cross	65.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	65.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	65.0	anonymous	null:null:null:null:null
+facets_c	65.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	65.0	anonymous	Tier:null:null:false
+facets_e	65.0	anonymous	false:false:false
+cross	66.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	66.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	66.0	anonymous	null:null:null:null:null
+facets_c	66.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	66.0	anonymous	Tier:null:null:false
+facets_e	66.0	anonymous	false:false:false
+cross	68.0	anonymous	Tier:STRING:2:true:0:0:STRING:false:false:false:false:false:false:false:false:false:false
+facets_a	68.0	anonymous	6:0:null:false:false:null:0:0
+facets_b	68.0	anonymous	null:null:null:null:null
+facets_c	68.0	anonymous	false:false:false:false:false:false:false:false
+facets_d	68.0	anonymous	Tier:null:null:false
+facets_e	68.0	anonymous	false:false:false

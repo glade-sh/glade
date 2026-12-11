@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/schema"
 )
 
@@ -12,7 +13,7 @@ func TestFrontendFieldWirePreservesPrivateMetadataAndPicklists(t *testing.T) {
 		name  string
 		field schema.Field
 	}{
-		{"ordinary", schema.Field{Name: "Sample__c"}},
+		{"ordinary", schema.Field{Name: "Sample__c", FieldStart: diagnostic.Position{Line: 3, Column: 13, Offset: 92}}},
 		{"explicit-empty", schema.Field{Name: "Choice__c", PicklistValuesConfigured: true, PicklistValues: []schema.PicklistValue{}}},
 		{"populated", schema.Field{Name: "Choice__c", PicklistValuesConfigured: true, PicklistValues: []schema.PicklistValue{{FullName: "Sample"}}}},
 	} {
@@ -26,7 +27,7 @@ func TestFrontendFieldWirePreservesPrivateMetadataAndPicklists(t *testing.T) {
 			if err := json.Unmarshal(data, &restored); err != nil {
 				t.Fatal(err)
 			}
-			if restored.Name != original.Name || restored.File != original.File || !restored.ChildRelationshipNameInferred || restored.PicklistValuesConfigured != original.PicklistValuesConfigured || len(restored.PicklistValues) != len(original.PicklistValues) {
+			if restored.Name != original.Name || restored.File != original.File || restored.FieldStart != original.FieldStart || !restored.ChildRelationshipNameInferred || restored.PicklistValuesConfigured != original.PicklistValuesConfigured || len(restored.PicklistValues) != len(original.PicklistValues) {
 				t.Fatalf("wire lost field metadata: %s; restored=%+v", data, restored)
 			}
 		})

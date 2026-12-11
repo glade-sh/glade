@@ -1,0 +1,15 @@
+@IsTest private class H060LoadAPI {
+@IsTest static void noClass() { observe(0); }
+@IsTest static void readField() { observe(1); }
+@IsTest static void callEmpty() { observe(2); }
+@IsTest static void callAndRead() { observe(3); }
+private static void observe(Integer arm) {
+    Integer before=Limits.getHeapSize();
+    if (arm==1 || arm==3) {
+        if (H060TouchAPI.field!=null) System.assert(false,'non-null');
+    }
+    if (arm==2 || arm==3) H060TouchAPI.touch();
+    Integer after=Limits.getHeapSize();
+    System.assert(false,'H060B|' + (after-before));
+}
+}

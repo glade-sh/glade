@@ -10,10 +10,12 @@ import (
 	"time"
 
 	"github.com/glade-sh/glade/internal/apextest"
+	"github.com/glade-sh/glade/internal/dap"
 	"github.com/glade-sh/glade/internal/frontendcache"
 	"github.com/glade-sh/glade/internal/inputview"
 	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/schema"
+	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/startupcache"
 	"github.com/glade-sh/glade/internal/storage"
 	"github.com/glade-sh/glade/internal/typesys"
@@ -58,22 +60,25 @@ func loadDAPStartupState(projectRoot string) (storage.OrgState, apextest.Compile
 // dapLoadSeams are test hooks inside one cold build. Each receives the
 // 1-based attempt number.
 type dapLoadSeams struct {
-	beforeLoad     func(attempt int)
-	beforeFrontend func(attempt int)
-	afterFrontend  func(attempt int)
-	afterIndex     func(attempt int)
-	beforeRecheck  func(attempt int)
+	beforeLoad           func(attempt int)
+	beforeFrontend       func(attempt int)
+	afterFrontend        func(attempt int)
+	afterIndex           func(attempt int)
+	beforeRecheck        func(attempt int)
+	beforeCompileRuntime func(attempt int)
+	beforeBuildFrontend  func(attempt int)
 }
 
 func loadDAPStartupStateWithSeams(root string, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, error) {
-	org, runtime, api, _, err := loadDAPStartupStateWithIndexAndSeams(context.Background(), root, seams)
+	org, runtime, api, _, err := loadDAPStartupStateWithIndexAndSeams(context.Background(), root, seams, nil)
 	return org, runtime, api, err
 }
 
 // loadDAPStartupStateWithIndex also returns the project index when this call
 // had to build it (a startup cache miss). On a cache hit the index is nil.
 func loadDAPStartupStateWithIndex(ctx context.Context, projectRoot string) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
-	return loadDAPStartupStateWithIndexAndSeams(ctx, projectRoot, dapLoadSeams{})
+	org, runtime, api, state, err := loadDAPStartupStateWithIndexAndSeams(ctx, projectRoot, dapLoadSeams{}, nil)
+	return org, runtime, api, state.typeIndex(), err
 }
 
 // DAPInputsChangingError reports that project inputs kept changing through
@@ -102,41 +107,18 @@ func (e *DAPInputsChangingError) Error() string {
 
 func (e *DAPInputsChangingError) Unwrap() error { return e.Last }
 
-func loadDAPStartupStateWithIndexAndSeams(ctx context.Context, projectRoot string, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
-	return loadDAPStartup(ctx, projectRoot, nil, seams)
-}
-
-func loadDAPStartup(ctx context.Context, projectRoot string, needsIndex func(api string) bool, seams dapLoadSeams) (storage.OrgState, apextest.CompiledProjectRuntime, string, *typesys.Index, error) {
+func loadDAPStartupStateWithIndexAndSeams(ctx context.Context, projectRoot string, seams dapLoadSeams, launch *dap.LaunchRequest) (storage.OrgState, apextest.CompiledProjectRuntime, string, *dapProjectIndex, error) {
 	root, err := filepath.Abs(projectRoot)
 	if err != nil {
 		return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
 	}
 	root = filepath.Clean(root)
-	header, digest, err := startupcache.ReadDAPManifest(root)
-	if err != nil {
+	cache, err := readVerifiedDAPCache(root)
+	if err != nil && launch == nil {
 		return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
 	}
-	if header != nil && startupcache.Fresh(header, root, dapCacheVersion) && dapObservationsHold(root, header) {
-		cache, err := startupcache.ReadDAPVerified(root, digest)
-		if err != nil {
-			return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
-		}
-		if cache != nil && startupcache.Fresh(cache, root, dapCacheVersion) && dapObservationsHold(root, cache) {
-			if needsIndex == nil || !needsIndex(cache.Manifest.SourceAPIVersion) {
-				return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, nil, nil
-			}
-			index, err := loadDAPWarmTestIndex(root, cache)
-			if err != nil {
-				return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
-			}
-			if err := ctx.Err(); err != nil {
-				return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
-			}
-			if index != nil {
-				return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, index, nil
-			}
-			// The index observed a different generation. Build both together.
-		}
+	if cache != nil && launch == nil {
+		return cache.Org, compiledRuntimeFromCache(cache.Runtime, cache.Manifest), cache.Manifest.SourceAPIVersion, nil, nil
 	}
 	var last error
 	for attempt := 1; attempt <= dapLoadAttempts; attempt++ {
@@ -145,13 +127,16 @@ func loadDAPStartup(ctx context.Context, projectRoot string, needsIndex func(api
 				return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
 			}
 		}
-		built, changed, err := buildDAPStateOnce(ctx, root, seams, attempt)
+		built, changed, err := buildDAPStateOnce(ctx, root, seams, attempt, cache, launch)
 		if changed != nil {
 			last = changed
 			continue
 		}
 		if err != nil {
 			return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
+		}
+		if built.entry == nil {
+			return built.org, built.runtime, built.apiVersion, &built.index, nil
 		}
 		lockRoot, _ := normalizedDAPRoot(root)
 		publish := dapPublishLock(lockRoot)
@@ -161,11 +146,38 @@ func loadDAPStartup(ctx context.Context, projectRoot string, needsIndex func(api
 			return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, err
 		}
 		// Publication is best effort; the verified state is served either way.
-		_ = startupcache.Write(&built.entry, startupcache.SubdirDAP)
+		// The debugger runtime cache carries code only. Slack needs its project catalog.
+		if built.index.SlackCatalog() == nil {
+			_ = startupcache.Write(built.entry, startupcache.SubdirDAP)
+		}
 		publish.Unlock()
 		return built.org, built.runtime, built.apiVersion, &built.index, nil
 	}
 	return storage.OrgState{}, apextest.CompiledProjectRuntime{}, "", nil, &DAPInputsChangingError{Root: root, Attempts: dapLoadAttempts, Last: last}
+}
+
+func dapManifestHasSlackSources(manifest startupcache.Manifest) bool {
+	for _, file := range manifest.Files {
+		path := strings.ToLower(filepath.ToSlash(file.Path))
+		folder := filepath.Base(filepath.Dir(path))
+		if (folder == "slackapps" && strings.HasSuffix(path, ".slackapp")) ||
+			(folder == "viewdefinitions" && strings.HasSuffix(path, ".view")) {
+			return true
+		}
+	}
+	return false
+}
+
+func readVerifiedDAPCache(root string) (*startupcache.Entry, error) {
+	header, digest, err := startupcache.ReadDAPManifest(root)
+	if err != nil || header == nil || dapManifestHasSlackSources(header.Manifest) || !startupcache.Fresh(header, root, dapCacheVersion) || !dapObservationsHold(root, header) {
+		return nil, err
+	}
+	cache, err := startupcache.ReadDAPVerified(root, digest)
+	if err != nil || !startupcache.Fresh(cache, root, dapCacheVersion) || !dapObservationsHold(root, cache) {
+		return nil, err
+	}
+	return cache, nil
 }
 
 func dapRetryWait(ctx context.Context, attempt int) error {
@@ -186,24 +198,38 @@ func dapRetryWait(ctx context.Context, attempt int) error {
 	}
 }
 
+// dapProjectIndex retains the checked launch index and selected test method.
+type dapProjectIndex struct {
+	typesys.Index
+	testErr          error
+	eventSubscribers []string
+}
+
+func (p *dapProjectIndex) typeIndex() *typesys.Index {
+	if p == nil {
+		return nil
+	}
+	return &p.Index
+}
+
 type dapBuiltState struct {
 	org        storage.OrgState
 	runtime    apextest.CompiledProjectRuntime
 	apiVersion string
-	index      typesys.Index
-	entry      startupcache.Entry
+	index      dapProjectIndex
+	entry      *startupcache.Entry
 }
 
 // buildDAPStateOnce makes one cold build from one input view. changed is set
 // when the inputs moved during the attempt; the caller then discards the
 // attempt, loader error included, and retries.
-func buildDAPStateOnce(ctx context.Context, root string, seams dapLoadSeams, attempt int) (dapBuiltState, error, error) {
+func buildDAPStateOnce(ctx context.Context, root string, seams dapLoadSeams, attempt int, cache *startupcache.Entry, launch *dap.LaunchRequest) (dapBuiltState, error, error) {
 	v := inputview.New()
 	defer v.Close()
 	if seams.beforeLoad != nil {
 		seams.beforeLoad(attempt)
 	}
-	built, err := buildDAPStateFromView(ctx, root, v, seams, attempt)
+	built, err := buildDAPStateFromView(ctx, root, v, seams, attempt, cache, launch)
 	if ctxErr := ctx.Err(); ctxErr != nil {
 		return dapBuiltState{}, nil, ctxErr
 	}
@@ -224,14 +250,16 @@ func buildDAPStateOnce(ctx context.Context, root string, seams dapLoadSeams, att
 	if err != nil {
 		return dapBuiltState{}, nil, err
 	}
-	built.entry.Inputs = v.Observations()
+	if built.entry != nil {
+		built.entry.Inputs = v.Observations()
+	}
 	if changed := v.Err(); changed != nil {
 		return dapBuiltState{}, changed, nil
 	}
 	return built, nil, nil
 }
 
-func buildDAPStateFromView(ctx context.Context, root string, v *inputview.View, seams dapLoadSeams, attempt int) (dapBuiltState, error) {
+func buildDAPStateFromView(ctx context.Context, root string, v *inputview.View, seams dapLoadSeams, attempt int, cache *startupcache.Entry, launch *dap.LaunchRequest) (dapBuiltState, error) {
 	p, err := project.LoadWithInputs(root, v)
 	if err != nil {
 		return dapBuiltState{}, err
@@ -243,13 +271,45 @@ func buildDAPStateFromView(ctx context.Context, root string, v *inputview.View, 
 		seams.beforeFrontend(attempt)
 	}
 	if schemaErr == nil && apextest.ResolveDiskRuntimeCachePolicy(apextest.Options{}).Enabled {
-		result := frontendcache.LoadOrBuild(p, s, func() (typesys.Index, typesys.BuildArtifacts) { return typesys.BuildWithArtifacts(p, s) })
+		result := frontendcache.LoadOrBuild(p, s, func() (typesys.Index, typesys.BuildArtifacts) {
+			if seams.beforeBuildFrontend != nil {
+				seams.beforeBuildFrontend(attempt)
+			}
+			return typesys.BuildWithArtifacts(p, s)
+		})
 		index, artifacts = result.Index, result.Artifacts
 	} else {
 		index, artifacts = buildProjectIndexWithArtifacts(p)
 	}
 	if seams.afterFrontend != nil {
 		seams.afterFrontend(attempt)
+	}
+	index = index.WithBuildSources(artifacts)
+	fullIndex := index
+	checked := dapProjectIndex{
+		Index:            sema.HistoricalPaymentLaunchIndex(index, &artifacts),
+		eventSubscribers: p.Test.EventSubscribers,
+	}
+	if launch != nil && strings.TrimSpace(launch.ClassName) != "" && strings.TrimSpace(launch.MethodName) != "" {
+		filtered, err := apextest.CompileSavedTestForRequest(ctx, checked.Index, p, launch.ClassName, launch.MethodName)
+		checked.testErr = err
+		if err == nil {
+			index = filtered
+			checked.Index = filtered
+		}
+	}
+	state := dapBuiltState{apiVersion: p.SourceAPIVersion, index: checked}
+	// The manifest comes from the same project and view, not a second load.
+	proof, err := startupcache.ValidateLoadedInput(root, p, artifacts.SourceDigests)
+	if err != nil {
+		return dapBuiltState{}, err
+	}
+	warm := cache != nil && schemaErr == nil && proof.MatchesManifest(cache.Manifest) &&
+		dapWarmIndexMatches(root, cache, v, fullIndex) && dapObservationsHold(root, cache)
+	if !index.Subset && warm {
+		state.org = cache.Org
+		state.runtime = compiledRuntimeFromCache(cache.Runtime, cache.Manifest).WithExpressionTypes(index)
+		return state, nil
 	}
 	org, err := orgStateFromIndex(root, p, index)
 	if err != nil {
@@ -264,21 +324,37 @@ func buildDAPStateFromView(ctx context.Context, root string, v *inputview.View, 
 	if err := v.CheckDirectories(); err != nil {
 		return dapBuiltState{}, err
 	}
+	if seams.beforeCompileRuntime != nil {
+		seams.beforeCompileRuntime(attempt)
+	}
 	runtime, err := apextest.CompileProjectRuntimeForProject(index, p, artifacts)
 	if err != nil {
 		return dapBuiltState{}, err
 	}
-	// The manifest comes from the same project and view, not a second load.
-	proof, err := startupcache.ValidateLoadedInput(root, p, artifacts.SourceDigests)
-	if err != nil {
-		return dapBuiltState{}, err
+	state.org, state.runtime = org, runtime
+	// A scoped test still starts against its filtered runtime. On a cold
+	// launch, publish the complete project runtime for later launches when
+	// it can be built from this same captured generation.
+	if index.Subset {
+		if warm || fullIndex.SlackCatalog() != nil {
+			return state, nil
+		}
+		org, err = orgStateFromIndex(root, p, fullIndex)
+		if err != nil {
+			return state, nil
+		}
+		runtime, err = apextest.CompileProjectRuntimeForProject(fullIndex, p, artifacts)
+		if err != nil {
+			return state, nil
+		}
 	}
 	entry, err := startupcache.NewEntryWithValidatedInput(proof, org, compiledRuntimeToCache(runtime))
 	if err != nil {
 		return dapBuiltState{}, err
 	}
 	entry.Version = dapCacheVersion
-	return dapBuiltState{org: org, runtime: runtime, apiVersion: p.SourceAPIVersion, index: index, entry: entry}, nil
+	state.entry = &entry
+	return state, nil
 }
 
 // dapObservationsHold re-observes the inputs a version 21 entry was built

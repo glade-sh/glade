@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"html"
 	"math"
-	"path/filepath"
 	"regexp"
 	"sort"
 	"strconv"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/project"
 	"github.com/glade-sh/glade/internal/storage"
 )
 
@@ -346,13 +346,13 @@ type flowValueXML struct {
 	Expression       string `xml:"expression"`
 }
 
-func loadFlowWith(read func(string) ([]byte, error), path string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
+func loadFlowWith(read func(string) ([]byte, error), path, metadataAPI string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
 	source, err := read(path)
 	if err != nil {
 		return Flow{}, nil, err
 	}
 	data, processBuilderSkip := normalizeProcessBuilderFlow(source, definitions...)
-	flow, diagnostics, err := compileFlowSource(path, data, processBuilderSkip, definitions...)
+	flow, diagnostics, err := compileFlowSource(path, data, processBuilderSkip, metadataAPI, definitions...)
 	if err != nil || processBuilderSkip != "" || bytes.Equal(data, source) {
 		return flow, diagnostics, err
 	}
@@ -363,7 +363,7 @@ func loadFlowWith(read func(string) ([]byte, error), path string, definitions ..
 		part = processBuilderInlineFormulaOperands(flow, data)
 	}
 	if part != "" {
-		return compileFlowSource(path, source, part, definitions...)
+		return compileFlowSource(path, source, part, metadataAPI, definitions...)
 	}
 	return flow, diagnostics, nil
 }
@@ -469,13 +469,41 @@ func processBuilderStepsUnmodeled(steps []storage.FlowStep) string {
 	return ""
 }
 
-func compileFlowSource(path string, data []byte, processBuilderSkip string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
+const flowMetadataVersionDiagnostic = "GLADEAUTO005"
+
+func (raw *flowXML) customErrorsVersionProblem(api string) string {
+	if len(raw.CustomErrors) != 0 && (apexversion.Range{Since: 50, Until: 59}).Allows(api) {
+		return fmt.Sprintf("Property 'customErrors' not valid in version %s", strings.TrimSpace(api))
+	}
+	return ""
+}
+
+// SelectedFlowDeploymentProblem checks versioned properties in the selected Flow.
+func SelectedFlowDeploymentProblem(api, path string, data []byte) string {
+	p := project.Project{RequestedSourceAPIVersion: api, FlowFiles: []string{path}}
+	shapes := project.FlowVersionShapes(p, func(string) ([]byte, error) { return data, nil })
+	if rejected := project.FlowVersionRejectionsFromShapes(p, shapes); len(rejected) > 0 {
+		return rejected[0].Message
+	}
+	var raw flowXML
+	if xml.Unmarshal(data, &raw) != nil {
+		return ""
+	}
+	return raw.customErrorsVersionProblem(api)
+}
+
+func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
 	var raw flowXML
 	if err := xml.Unmarshal(data, &raw); err != nil {
 		return Flow{}, nil, err
 	}
 	name := flowFileName(path)
 	objectName := strings.TrimSpace(raw.Start.Object)
+	// r6flow_expiry: Salesforce rejects the element during metadata compilation
+	// before the flow can be activated or invoked.
+	if message := raw.customErrorsVersionProblem(metadataAPI); message != "" {
+		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: flowMetadataVersionDiagnostic, File: path, Message: message}}, nil
+	}
 	if objectName == "" && strings.EqualFold(strings.TrimSpace(raw.ProcessType), "AutoLaunchedFlow") {
 		flowMergeFormulaStringAssignments(&raw)
 	}
@@ -849,8 +877,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip string, defi
 }
 
 func flowFileName(path string) string {
-	name := strings.TrimSuffix(filepath.Base(path), ".flow-meta.xml")
-	return strings.TrimSuffix(name, ".flow")
+	return ruleMetadataName(path, "flow")
 }
 
 // Preserve a hierarchy-setting field reference as a single Flow operand.
@@ -4723,7 +4750,7 @@ func leaveUncoveredProcessesUnrun(read func(string) ([]byte, error), idx *Index,
 		if err != nil {
 			return err
 		}
-		unrun, diagnostics, err := compileFlowSource(paths[i], source, skip, definitions)
+		unrun, diagnostics, err := compileFlowSource(paths[i], source, skip, "", definitions)
 		if err != nil {
 			return err
 		}

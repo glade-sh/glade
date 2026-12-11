@@ -121,3 +121,247 @@ api	route	case	outcome	diagnostic
 67.0	istest	webstore_fields	Pass	-
 67.0	istest	webstore_null_boundary	Pass	-
 67.0	describe	webstore_fields	accepted	"{""createable"": true, ""name"": ""OptionsAutoFacetingEnabled"", ""nillable"": false, ""type"": ""boolean"", ""updateable"": true}"
+60.0	deploy	orchestrator_override	accepted	-
+60.0	deploy	inventory_override	accepted	-
+60.0	deploy	inventory_empty	accepted	-
+60.0	deploy	inventory_construct	rejected	Abstract classes cannot be constructed: CartExtension.InventoryCartCalculator
+60.0	deploy	pricing_override	accepted	-
+60.0	deploy	pricing_empty	accepted	-
+60.0	deploy	pricing_construct	rejected	Abstract classes cannot be constructed: CartExtension.PricingCartCalculator
+60.0	deploy	promotions_override	accepted	-
+60.0	deploy	promotions_empty	accepted	-
+60.0	deploy	promotions_construct	rejected	Abstract classes cannot be constructed: CartExtension.PromotionsCartCalculator
+60.0	deploy	shipping_override	accepted	-
+60.0	deploy	shipping_empty	accepted	-
+60.0	deploy	shipping_construct	rejected	Abstract classes cannot be constructed: CartExtension.ShippingCartCalculator
+60.0	deploy	tax_override	accepted	-
+60.0	deploy	tax_empty	accepted	-
+60.0	deploy	tax_construct	rejected	Abstract classes cannot be constructed: CartExtension.TaxCartCalculator
+60.0	deploy	order_override	accepted	-
+60.0	deploy	split_override	accepted	-
+60.0	deploy	split_mock_override	accepted	-
+60.0	deploy	split_mock_empty	rejected	Class G32CommerceSplitMockEmpty must implement the abstract method: void CartExtension.SplitShipmentServiceMock.arrangeItems(CartExtension.ItemArrangementRequest)
+60.0	deploy	split_mock_construct	rejected	Abstract classes cannot be constructed: CartExtension.SplitShipmentServiceMock
+60.0	deploy	helper_prices	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPrices.prices(CartExtension.CartCalculateCalculatorRequest)
+60.0	deploy	helper_promotions	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPromotions.promotions(CartExtension.CartCalculateCalculatorRequest)
+60.0	deploy	helper_inventory	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperInventory.inventory(CartExtension.CartCalculateCalculatorRequest)
+60.0	deploy	helper_shipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperShipping.shipping(CartExtension.CartCalculateCalculatorRequest)
+60.0	deploy	helper_taxes	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperTaxes.taxes(CartExtension.CartCalculateCalculatorRequest)
+60.0	deploy	helper_postshipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPostshipping.postShipping(CartExtension.CartCalculateCalculatorRequest)
+60.0	deploy	checkout_validate_override	accepted	-
+60.0	deploy	checkout_validate_bad_signature	rejected	@Override specified for non-overriding method: CartExtension.PlaceOrderResponse G32CommerceBadValidate.validate(CartExtension.PlaceOrderRequest)
+60.0	deploy	pricing_contract_request	rejected	Type is not visible: commercestorepricing.ContractResolutionRequest
+60.0	deploy	pricing_contract_response	rejected	Type is not visible: commercestorepricing.ContractResolutionResponse
+60.0	deploy	webstore_fields	accepted	-
+60.0	deploy	webstore_missing_field	rejected	Field does not exist: OptionsSyntheticMissing on WebStore
+60.0	deploy	webstore_null_boundary	accepted	-
+60.0	anonymous	orchestrator_override	accepted	-
+60.0	anonymous	inventory_override	accepted	-
+60.0	anonymous	pricing_override	accepted	-
+60.0	anonymous	promotions_override	accepted	-
+60.0	anonymous	shipping_override	accepted	-
+60.0	anonymous	tax_override	accepted	-
+60.0	anonymous	order_override	compile_error	Compilation failed at Line 82 column 18 with the error: Field is not writeable: OrderDeliveryGroup.OrderId
+60.0	anonymous	split_override	accepted	-
+60.0	anonymous	split_mock_override	runtime_error	Execution failed at this code: System.UnsupportedOperationException: SplitShipmentServiceMock cannot be constructed directly outside of a test
+60.0	anonymous	checkout_validate_override	accepted	-
+60.0	anonymous	pricing_contract_request	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionRequest
+60.0	anonymous	pricing_contract_response	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionResponse
+60.0	anonymous	webstore_fields	accepted	-
+60.0	anonymous	webstore_missing_field	compile_error	Compilation failed at Line 1 column 12 with the error: Field does not exist: OptionsSyntheticMissing on WebStore
+60.0	anonymous	webstore_null_boundary	accepted	-
+60.0	istest	checkout_validate_override	Pass	-
+60.0	istest	inventory_override	Pass	-
+60.0	istest	orchestrator_override	Pass	-
+60.0	istest	pricing_override	Pass	-
+60.0	istest	promotions_override	Pass	-
+60.0	istest	shipping_override	Pass	-
+60.0	istest	split_mock_override	Pass	-
+60.0	istest	split_override	Pass	-
+60.0	istest	tax_override	Pass	-
+60.0	istest	webstore_fields	Pass	-
+60.0	istest	webstore_null_boundary	Pass	-
+60.0	describe	webstore_fields	accepted	"{""createable"": true, ""name"": ""OptionsAutoFacetingEnabled"", ""nillable"": false, ""type"": ""boolean"", ""updateable"": true}"
+65.0	deploy	orchestrator_override	accepted	-
+65.0	deploy	inventory_override	accepted	-
+65.0	deploy	inventory_empty	accepted	-
+65.0	deploy	inventory_construct	rejected	Abstract classes cannot be constructed: CartExtension.InventoryCartCalculator
+65.0	deploy	pricing_override	accepted	-
+65.0	deploy	pricing_empty	accepted	-
+65.0	deploy	pricing_construct	rejected	Abstract classes cannot be constructed: CartExtension.PricingCartCalculator
+65.0	deploy	promotions_override	accepted	-
+65.0	deploy	promotions_empty	accepted	-
+65.0	deploy	promotions_construct	rejected	Abstract classes cannot be constructed: CartExtension.PromotionsCartCalculator
+65.0	deploy	shipping_override	accepted	-
+65.0	deploy	shipping_empty	accepted	-
+65.0	deploy	shipping_construct	rejected	Abstract classes cannot be constructed: CartExtension.ShippingCartCalculator
+65.0	deploy	tax_override	accepted	-
+65.0	deploy	tax_empty	accepted	-
+65.0	deploy	tax_construct	rejected	Abstract classes cannot be constructed: CartExtension.TaxCartCalculator
+65.0	deploy	order_override	accepted	-
+65.0	deploy	split_override	accepted	-
+65.0	deploy	split_mock_override	accepted	-
+65.0	deploy	split_mock_empty	rejected	Class G32CommerceSplitMockEmpty must implement the abstract method: void CartExtension.SplitShipmentServiceMock.arrangeItems(CartExtension.ItemArrangementRequest)
+65.0	deploy	split_mock_construct	rejected	Abstract classes cannot be constructed: CartExtension.SplitShipmentServiceMock
+65.0	deploy	helper_prices	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPrices.prices(CartExtension.CartCalculateCalculatorRequest)
+65.0	deploy	helper_promotions	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPromotions.promotions(CartExtension.CartCalculateCalculatorRequest)
+65.0	deploy	helper_inventory	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperInventory.inventory(CartExtension.CartCalculateCalculatorRequest)
+65.0	deploy	helper_shipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperShipping.shipping(CartExtension.CartCalculateCalculatorRequest)
+65.0	deploy	helper_taxes	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperTaxes.taxes(CartExtension.CartCalculateCalculatorRequest)
+65.0	deploy	helper_postshipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPostshipping.postShipping(CartExtension.CartCalculateCalculatorRequest)
+65.0	deploy	checkout_validate_override	accepted	-
+65.0	deploy	checkout_validate_bad_signature	rejected	@Override specified for non-overriding method: CartExtension.PlaceOrderResponse G32CommerceBadValidate.validate(CartExtension.PlaceOrderRequest)
+65.0	deploy	pricing_contract_request	rejected	Type is not visible: commercestorepricing.ContractResolutionRequest
+65.0	deploy	pricing_contract_response	rejected	Type is not visible: commercestorepricing.ContractResolutionResponse
+65.0	deploy	webstore_fields	accepted	-
+65.0	deploy	webstore_missing_field	rejected	Field does not exist: OptionsSyntheticMissing on WebStore
+65.0	deploy	webstore_null_boundary	accepted	-
+65.0	anonymous	orchestrator_override	accepted	-
+65.0	anonymous	inventory_override	accepted	-
+65.0	anonymous	pricing_override	accepted	-
+65.0	anonymous	promotions_override	accepted	-
+65.0	anonymous	shipping_override	accepted	-
+65.0	anonymous	tax_override	accepted	-
+65.0	anonymous	order_override	compile_error	Compilation failed at Line 82 column 18 with the error: Field is not writeable: OrderDeliveryGroup.OrderId
+65.0	anonymous	split_override	accepted	-
+65.0	anonymous	split_mock_override	runtime_error	Execution failed at this code: System.UnsupportedOperationException: SplitShipmentServiceMock cannot be constructed directly outside of a test
+65.0	anonymous	checkout_validate_override	accepted	-
+65.0	anonymous	pricing_contract_request	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionRequest
+65.0	anonymous	pricing_contract_response	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionResponse
+65.0	anonymous	webstore_fields	accepted	-
+65.0	anonymous	webstore_missing_field	compile_error	Compilation failed at Line 1 column 12 with the error: Field does not exist: OptionsSyntheticMissing on WebStore
+65.0	anonymous	webstore_null_boundary	accepted	-
+65.0	istest	checkout_validate_override	Pass	-
+65.0	istest	inventory_override	Pass	-
+65.0	istest	orchestrator_override	Pass	-
+65.0	istest	pricing_override	Pass	-
+65.0	istest	promotions_override	Pass	-
+65.0	istest	shipping_override	Pass	-
+65.0	istest	split_mock_override	Pass	-
+65.0	istest	split_override	Pass	-
+65.0	istest	tax_override	Pass	-
+65.0	istest	webstore_fields	Pass	-
+65.0	istest	webstore_null_boundary	Pass	-
+65.0	describe	webstore_fields	accepted	"{""createable"": true, ""name"": ""OptionsAutoFacetingEnabled"", ""nillable"": false, ""type"": ""boolean"", ""updateable"": true}"
+66.0	deploy	orchestrator_override	accepted	-
+66.0	deploy	inventory_override	accepted	-
+66.0	deploy	inventory_empty	accepted	-
+66.0	deploy	inventory_construct	rejected	Abstract classes cannot be constructed: CartExtension.InventoryCartCalculator
+66.0	deploy	pricing_override	accepted	-
+66.0	deploy	pricing_empty	accepted	-
+66.0	deploy	pricing_construct	rejected	Abstract classes cannot be constructed: CartExtension.PricingCartCalculator
+66.0	deploy	promotions_override	accepted	-
+66.0	deploy	promotions_empty	accepted	-
+66.0	deploy	promotions_construct	rejected	Abstract classes cannot be constructed: CartExtension.PromotionsCartCalculator
+66.0	deploy	shipping_override	accepted	-
+66.0	deploy	shipping_empty	accepted	-
+66.0	deploy	shipping_construct	rejected	Abstract classes cannot be constructed: CartExtension.ShippingCartCalculator
+66.0	deploy	tax_override	accepted	-
+66.0	deploy	tax_empty	accepted	-
+66.0	deploy	tax_construct	rejected	Abstract classes cannot be constructed: CartExtension.TaxCartCalculator
+66.0	deploy	order_override	accepted	-
+66.0	deploy	split_override	accepted	-
+66.0	deploy	split_mock_override	accepted	-
+66.0	deploy	split_mock_empty	rejected	Class G32CommerceSplitMockEmpty must implement the abstract method: void CartExtension.SplitShipmentServiceMock.arrangeItems(CartExtension.ItemArrangementRequest)
+66.0	deploy	split_mock_construct	rejected	Abstract classes cannot be constructed: CartExtension.SplitShipmentServiceMock
+66.0	deploy	helper_prices	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPrices.prices(CartExtension.CartCalculateCalculatorRequest)
+66.0	deploy	helper_promotions	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPromotions.promotions(CartExtension.CartCalculateCalculatorRequest)
+66.0	deploy	helper_inventory	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperInventory.inventory(CartExtension.CartCalculateCalculatorRequest)
+66.0	deploy	helper_shipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperShipping.shipping(CartExtension.CartCalculateCalculatorRequest)
+66.0	deploy	helper_taxes	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperTaxes.taxes(CartExtension.CartCalculateCalculatorRequest)
+66.0	deploy	helper_postshipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPostshipping.postShipping(CartExtension.CartCalculateCalculatorRequest)
+66.0	deploy	checkout_validate_override	accepted	-
+66.0	deploy	checkout_validate_bad_signature	rejected	@Override specified for non-overriding method: CartExtension.PlaceOrderResponse G32CommerceBadValidate.validate(CartExtension.PlaceOrderRequest)
+66.0	deploy	pricing_contract_request	rejected	Type is not visible: commercestorepricing.ContractResolutionRequest
+66.0	deploy	pricing_contract_response	rejected	Type is not visible: commercestorepricing.ContractResolutionResponse
+66.0	deploy	webstore_fields	accepted	-
+66.0	deploy	webstore_missing_field	rejected	Field does not exist: OptionsSyntheticMissing on WebStore
+66.0	deploy	webstore_null_boundary	accepted	-
+66.0	anonymous	orchestrator_override	accepted	-
+66.0	anonymous	inventory_override	accepted	-
+66.0	anonymous	pricing_override	accepted	-
+66.0	anonymous	promotions_override	accepted	-
+66.0	anonymous	shipping_override	accepted	-
+66.0	anonymous	tax_override	accepted	-
+66.0	anonymous	order_override	compile_error	Compilation failed at Line 82 column 18 with the error: Field is not writeable: OrderDeliveryGroup.OrderId
+66.0	anonymous	split_override	accepted	-
+66.0	anonymous	split_mock_override	runtime_error	Execution failed at this code: System.UnsupportedOperationException: SplitShipmentServiceMock cannot be constructed directly outside of a test
+66.0	anonymous	checkout_validate_override	accepted	-
+66.0	anonymous	pricing_contract_request	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionRequest
+66.0	anonymous	pricing_contract_response	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionResponse
+66.0	anonymous	webstore_fields	accepted	-
+66.0	anonymous	webstore_missing_field	compile_error	Compilation failed at Line 1 column 12 with the error: Field does not exist: OptionsSyntheticMissing on WebStore
+66.0	anonymous	webstore_null_boundary	accepted	-
+66.0	istest	checkout_validate_override	Pass	-
+66.0	istest	inventory_override	Pass	-
+66.0	istest	orchestrator_override	Pass	-
+66.0	istest	pricing_override	Pass	-
+66.0	istest	promotions_override	Pass	-
+66.0	istest	shipping_override	Pass	-
+66.0	istest	split_mock_override	Pass	-
+66.0	istest	split_override	Pass	-
+66.0	istest	tax_override	Pass	-
+66.0	istest	webstore_fields	Pass	-
+66.0	istest	webstore_null_boundary	Pass	-
+66.0	describe	webstore_fields	accepted	"{""createable"": true, ""name"": ""OptionsAutoFacetingEnabled"", ""nillable"": false, ""type"": ""boolean"", ""updateable"": true}"
+68.0	deploy	orchestrator_override	accepted	-
+68.0	deploy	inventory_override	accepted	-
+68.0	deploy	inventory_empty	accepted	-
+68.0	deploy	inventory_construct	rejected	Abstract classes cannot be constructed: CartExtension.InventoryCartCalculator
+68.0	deploy	pricing_override	accepted	-
+68.0	deploy	pricing_empty	accepted	-
+68.0	deploy	pricing_construct	rejected	Abstract classes cannot be constructed: CartExtension.PricingCartCalculator
+68.0	deploy	promotions_override	accepted	-
+68.0	deploy	promotions_empty	accepted	-
+68.0	deploy	promotions_construct	rejected	Abstract classes cannot be constructed: CartExtension.PromotionsCartCalculator
+68.0	deploy	shipping_override	accepted	-
+68.0	deploy	shipping_empty	accepted	-
+68.0	deploy	shipping_construct	rejected	Abstract classes cannot be constructed: CartExtension.ShippingCartCalculator
+68.0	deploy	tax_override	accepted	-
+68.0	deploy	tax_empty	accepted	-
+68.0	deploy	tax_construct	rejected	Abstract classes cannot be constructed: CartExtension.TaxCartCalculator
+68.0	deploy	order_override	accepted	-
+68.0	deploy	split_override	accepted	-
+68.0	deploy	split_mock_override	accepted	-
+68.0	deploy	split_mock_empty	rejected	Class G32CommerceSplitMockEmpty must implement the abstract method: void CartExtension.SplitShipmentServiceMock.arrangeItems(CartExtension.ItemArrangementRequest)
+68.0	deploy	split_mock_construct	rejected	Abstract classes cannot be constructed: CartExtension.SplitShipmentServiceMock
+68.0	deploy	helper_prices	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPrices.prices(CartExtension.CartCalculateCalculatorRequest)
+68.0	deploy	helper_promotions	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPromotions.promotions(CartExtension.CartCalculateCalculatorRequest)
+68.0	deploy	helper_inventory	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperInventory.inventory(CartExtension.CartCalculateCalculatorRequest)
+68.0	deploy	helper_shipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperShipping.shipping(CartExtension.CartCalculateCalculatorRequest)
+68.0	deploy	helper_taxes	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperTaxes.taxes(CartExtension.CartCalculateCalculatorRequest)
+68.0	deploy	helper_postshipping	rejected	Non-virtual, non-abstract methods cannot be overridden: void G32CommerceHelperPostshipping.postShipping(CartExtension.CartCalculateCalculatorRequest)
+68.0	deploy	checkout_validate_override	accepted	-
+68.0	deploy	checkout_validate_bad_signature	rejected	@Override specified for non-overriding method: CartExtension.PlaceOrderResponse G32CommerceBadValidate.validate(CartExtension.PlaceOrderRequest)
+68.0	deploy	pricing_contract_request	rejected	Type is not visible: commercestorepricing.ContractResolutionRequest
+68.0	deploy	pricing_contract_response	rejected	Type is not visible: commercestorepricing.ContractResolutionResponse
+68.0	deploy	webstore_fields	accepted	-
+68.0	deploy	webstore_missing_field	rejected	Field does not exist: OptionsSyntheticMissing on WebStore
+68.0	deploy	webstore_null_boundary	accepted	-
+68.0	anonymous	orchestrator_override	accepted	-
+68.0	anonymous	inventory_override	accepted	-
+68.0	anonymous	pricing_override	accepted	-
+68.0	anonymous	promotions_override	accepted	-
+68.0	anonymous	shipping_override	accepted	-
+68.0	anonymous	tax_override	accepted	-
+68.0	anonymous	order_override	compile_error	Compilation failed at Line 82 column 18 with the error: Field is not writeable: OrderDeliveryGroup.OrderId
+68.0	anonymous	split_override	accepted	-
+68.0	anonymous	split_mock_override	runtime_error	Execution failed at this code: System.UnsupportedOperationException: SplitShipmentServiceMock cannot be constructed directly outside of a test
+68.0	anonymous	checkout_validate_override	accepted	-
+68.0	anonymous	pricing_contract_request	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionRequest
+68.0	anonymous	pricing_contract_response	compile_error	Compilation failed at Line 1 column 1 with the error: Type is not visible: commercestorepricing.ContractResolutionResponse
+68.0	anonymous	webstore_fields	accepted	-
+68.0	anonymous	webstore_missing_field	compile_error	Compilation failed at Line 1 column 12 with the error: Field does not exist: OptionsSyntheticMissing on WebStore
+68.0	anonymous	webstore_null_boundary	accepted	-
+68.0	istest	checkout_validate_override	Pass	-
+68.0	istest	inventory_override	Pass	-
+68.0	istest	orchestrator_override	Pass	-
+68.0	istest	pricing_override	Pass	-
+68.0	istest	promotions_override	Pass	-
+68.0	istest	shipping_override	Pass	-
+68.0	istest	split_mock_override	Pass	-
+68.0	istest	split_override	Pass	-
+68.0	istest	tax_override	Pass	-
+68.0	istest	webstore_fields	Pass	-
+68.0	istest	webstore_null_boundary	Pass	-
+68.0	describe	webstore_fields	accepted	"{""createable"": true, ""name"": ""OptionsAutoFacetingEnabled"", ""nillable"": false, ""type"": ""boolean"", ""updateable"": true}"

@@ -365,6 +365,67 @@ func TestDBCanonicalOrgOriginSeedsLegacyMetadataAndRejectsInvalidConfig(t *testi
 	}
 }
 
+func TestExecDBRefreshesProjectDeploymentOrdinals(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"first","default":true},{"path":"second"}],"sourceApiVersion":"67.0"}`)
+	names := []string{"ZebraReview__c", "AlphaReview__c"}
+	for i, pkg := range []string{"first", "second"} {
+		name := names[i]
+		writeTestFile(t, filepath.Join(root, pkg, "main/default/objects", name, name+".object-meta.xml"),
+			`<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata"><label>Example</label><pluralLabel>Examples</pluralLabel></CustomObject>`)
+	}
+	dbPath := filepath.Join(root, "org.sqlite")
+	store, org, err := openDBStore(nil, dbPath, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = store.Close() })
+	for i, name := range names {
+		object := org.Objects[name]
+		if got := object.Definition.DeploymentOrdinal; got != i+1 {
+			t.Fatalf("fresh %s ordinal = %d, want %d", name, got, i+1)
+		}
+		object.Definition.DeploymentOrdinal = 0
+		org.Objects[name] = object
+	}
+	// A runtime-only deployment is outside the project's ordering inputs.
+	const runtimeObject = "RuntimeReview__c"
+	org.Objects[runtimeObject] = storage.ObjectState{Definition: storage.ObjectDefinition{
+		APIName: runtimeObject, DeploymentOrdinal: 3,
+	}}
+	if err := store.Save(org); err != nil {
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	const source = `
+List<String> names = new List<String>();
+for (String key : Schema.getGlobalDescribe().keySet()) {
+    if (key == 'zebrareview__c' || key == 'alphareview__c') names.add(key);
+}
+System.assertEquals('zebrareview__c,alphareview__c', String.join(names, ','));
+`
+	if code := Run(context.Background(), []string{"exec", "--project", root, "--db", dbPath, source}, &stdout, &stderr); code != 0 {
+		t.Fatalf("exec exit %d\nstdout: %s\nstderr: %s", code, &stdout, &stderr)
+	}
+	reopened, err := storage.OpenSQLite(dbPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer reopened.Close()
+	org, err = reopened.Load()
+	if err != nil {
+		t.Fatal(err)
+	}
+	for i, name := range append(names, runtimeObject) {
+		if got := org.Objects[name].Definition.DeploymentOrdinal; got != i+1 {
+			t.Errorf("saved %s ordinal = %d, want %d", name, got, i+1)
+		}
+	}
+}
+
 func TestOpenDBStoreRefreshesSOQLFieldSnapshotCompleteness(t *testing.T) {
 	root := t.TempDir()
 	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
@@ -394,6 +455,65 @@ func TestOpenDBStoreRefreshesSOQLFieldSnapshotCompleteness(t *testing.T) {
 		} else if queryErr != nil {
 			t.Fatalf("open snapshot returned %v", queryErr)
 		}
+	}
+}
+
+func TestOpenDBStoreRefreshesSnapshotFieldMetadata(t *testing.T) {
+	root := t.TempDir()
+	writeTestFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}]}`)
+	dbPath := filepath.Join(root, "org.sqlite")
+	const (
+		objectName = "Widget__c"
+		fieldName  = "Account__c"
+		recordID   = storage.ID("a01000000000001")
+	)
+	writeSnapshot := func(t *testing.T, label, children string) {
+		t.Helper()
+		raw := fmt.Sprintf(`{"objects":[{"name":"Widget__c","keyPrefix":"a01","fields":[{"name":"Account__c","type":"Lookup","referenceTo":["Account"],"relationshipName":"Account__r","label":%q,"childRelationshipName":%q}]}]}`, label, children)
+		writeTestFile(t, filepath.Join(root, "snapshot.json"), raw)
+		writeTestFile(t, filepath.Join(root, "glade.yml"), fmt.Sprintf("project:\n  schemaSnapshot: snapshot.json\n  schemaSnapshotSHA256: %x\n", sha256.Sum256([]byte(raw))))
+	}
+	writeSnapshot(t, "Original Account", "OriginalWidgets__r")
+	store, org, err := openDBStore(nil, dbPath, root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	object := org.Objects[objectName]
+	object.PutRecord(recordID, storage.Record{
+		ID: recordID, Object: objectName, Fields: map[string]storage.Value{"Name": storage.StringValue("Kept")},
+	})
+	org.Objects[objectName] = object
+	if err := store.Save(org); err != nil {
+		store.Close()
+		t.Fatal(err)
+	}
+	if err := store.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, edit := range []struct {
+		name, label, children string
+	}{
+		{"label", "Current Account", "OriginalWidgets__r"},
+		{"reverse relationship", "Current Account", "CurrentWidgets__r"},
+	} {
+		t.Run(edit.name, func(t *testing.T) {
+			writeSnapshot(t, edit.label, edit.children)
+			store, org, err := openDBStore(nil, dbPath, root)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer store.Close()
+			object := org.Objects[objectName]
+			field := object.Definition.Fields[fieldName]
+			if field.Label != edit.label || field.ChildRelationshipName != edit.children {
+				t.Errorf("field label and reverse relationship = %q, %q, want %q, %q",
+					field.Label, field.ChildRelationshipName, edit.label, edit.children)
+			}
+			if got := object.Records[recordID].Fields["Name"].String; len(object.Records) != 1 || got != "Kept" {
+				t.Errorf("saved records = %d, record name = %q, want 1 record named Kept", len(object.Records), got)
+			}
+		})
 	}
 }
 

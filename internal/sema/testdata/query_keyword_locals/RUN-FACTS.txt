@@ -1,6 +1,7 @@
-apis=62.0,67.0
+apis=50.0,51.0,52.0,53.0,54.0,55.0,56.0,57.0,58.0,59.0,60.0,61.0,62.0,63.0,64.0,65.0,66.0,67.0,68.0
 routes=anonymous,named,istest
-rows=42
+rows=399
 native_complete=true
 source_sha256 cases.json f7767463cf35cd28f177665b126c28543fec5ad2c85305c668ded902816763cc
 source_sha256 classes/Find.cls 1c9b2bb85a525e65180ad9f171a05e00d58d057c3e1a4cb57db65faa45629da9
+2026-12-06: Anonymous execution, named class compilation and deployed Apex tests used these cases at the added APIs.

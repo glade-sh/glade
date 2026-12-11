@@ -48,7 +48,7 @@ func TestSOQLQuotedNumericBindsNativeConformance(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(rows) != 1+2*len(cases) {
+	if len(rows) != 1+19*len(cases) {
 		t.Fatalf("native rows=%d, cases=%d", len(rows)-1, len(cases))
 	}
 	for _, row := range rows[1:] {

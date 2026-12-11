@@ -4,6 +4,7 @@ import (
 	"encoding/xml"
 	"fmt"
 	"hash/crc32"
+	"maps"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -170,6 +171,36 @@ func NewSourceMetadataFromProject(p project.Project) (SourceMetadata, error) {
 	}
 	meta.sortAndIndexComponents()
 	return meta, nil
+}
+
+// Apply validity to the Tooling snapshot so SOQL can filter by it.
+func (m *SourceMetadata) applyApexClassValidity(invalid map[string]bool) {
+	classes := m.ToolingOrg.Objects["ApexClass"]
+	if len(classes.Records) == 0 {
+		return
+	}
+	var updated *storage.ObjectState
+	for _, component := range m.Components {
+		if component.Type != "ApexClass" {
+			continue
+		}
+		record, ok := classes.Records[component.ID]
+		valid := !invalid[filepath.Clean(component.FileName)]
+		if !ok || record.Fields["IsValid"].Boolean == valid {
+			continue
+		}
+		if updated == nil {
+			copy := classes.Clone()
+			updated = &copy
+		}
+		record = updated.Records[component.ID]
+		record.Fields["IsValid"] = storage.BooleanValue(valid)
+		updated.PutRecord(component.ID, record)
+	}
+	if updated != nil {
+		m.ToolingOrg.Objects = maps.Clone(m.ToolingOrg.Objects)
+		m.ToolingOrg.Objects["ApexClass"] = *updated
+	}
 }
 
 func (m *SourceMetadata) hasData() bool {
@@ -604,7 +635,7 @@ func loadLayout(path string, ordinal int) (layoutMetadata, error) {
 
 func (m *SourceMetadata) addToolingSchemaMetadataRecords() error {
 	for i, path := range m.Project.ObjectFiles {
-		name := trimKnownSuffix(filepath.Base(path), ".object-meta.xml")
+		name := sourceObjectName(path)
 		label, err := customObjectLabel(path, name)
 		if err != nil {
 			return err
@@ -782,7 +813,7 @@ func schemaBackedComponents(p project.Project) []metadataComponent {
 		out = append(out, metadataComponent{Type: typ, FullName: fullName, FileName: path, ID: sequenceID(prefix, n)})
 	}
 	for i, path := range p.ObjectFiles {
-		add("CustomObject", trimKnownSuffix(filepath.Base(path), ".object-meta.xml"), path, "01I", i+1)
+		add("CustomObject", sourceObjectName(path), path, "01I", i+1)
 	}
 	for i, path := range p.FieldFiles {
 		objectName := objectNameFromNestedMetadata(path, "fields")
@@ -885,6 +916,14 @@ func trimStringList(values []string) []string {
 
 func sequenceID(prefix string, ordinal int) storage.ID {
 	return storage.ID(fmt.Sprintf("%s%012d", prefix, ordinal))
+}
+
+func sourceObjectName(path string) string {
+	name := filepath.Base(path)
+	if strings.HasSuffix(strings.ToLower(name), ".object") {
+		return trimKnownSuffix(name, ".object")
+	}
+	return trimKnownSuffix(name, ".object-meta.xml")
 }
 
 func trimKnownSuffix(name, suffix string) string {

@@ -1,0 +1,12 @@
+Captured 2026-12-02 in a disposable Enterprise scratch org with Communities enabled.
+At every integer API from 50.0 through 68.0, the versioned Tooling REST
+executeAnonymous route received each adjacent synthetic Apex file. Each source
+inserts an owned Account and calls one overload with explicit SYSTEM_MODE and
+USER_MODE. The final intentional assertion transports the observations and rolls
+back the insert. Identifier values and diagnostics outside the assertion are
+excluded. Query projections cover the original read/edit fields, MaxAccessLevel
+and HasTransferAccess. Cursor and locator accept controls operate on the owned
+Account. Count controls also query the Account. The org.tsv observations retain
+the entire exception type and message for each caught exception.
+
+The Enterprise scratch org was deleted after capture. A Dev Hub query verified that its active scratch-org record was gone.

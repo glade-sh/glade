@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/glade-sh/glade/internal/diagnostic"
+	"github.com/glade-sh/glade/internal/project"
+	"github.com/glade-sh/glade/internal/schema"
 	"github.com/glade-sh/glade/internal/typesys"
 )
 
@@ -45,6 +47,11 @@ func TestCommerceExtensionShapesNativeConformance(t *testing.T) {
 	if len(rows) < 2 || strings.Join(rows[0], ",") != "api,route,case,outcome,diagnostic" {
 		t.Fatal("invalid native table")
 	}
+	profile, err := os.ReadFile(filepath.Join(dir, "profile-definition.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	apis := map[string]bool{"60.0": true, "62.0": true, "65.0": true, "66.0": true, "67.0": true, "68.0": true}
 	seen := map[string]bool{}
 	checked := 0
 	for _, row := range rows[1:] {
@@ -53,7 +60,7 @@ func TestCommerceExtensionShapesNativeConformance(t *testing.T) {
 			continue
 		}
 		key := row[0] + "/" + row[1] + "/" + row[2]
-		if seen[key] || (row[0] != "62.0" && row[0] != "67.0") {
+		if seen[key] || !apis[row[0]] {
 			t.Fatalf("invalid native key %q", key)
 		}
 		seen[key] = true
@@ -64,11 +71,25 @@ func TestCommerceExtensionShapesNativeConformance(t *testing.T) {
 		checked++
 		t.Run(key, func(t *testing.T) {
 			var result Result
-			if anonymous {
-				if c.anonymous == "" {
-					t.Fatal("missing anonymous source")
+			if strings.HasPrefix(row[2], "pricing_contract_") {
+				root := t.TempDir()
+				configDir := filepath.Join(root, "config")
+				if err := os.MkdirAll(configDir, 0700); err != nil {
+					t.Fatal(err)
 				}
-				result = AnalyzeAnonymous(typesys.Index{}, c.anonymous, row[0])
+				writeSemaFile(t, filepath.Join(configDir, "project-scratch-def.json"), string(profile))
+				probe := project.Project{Root: root, SourceAPIVersion: row[0]}
+				if anonymous {
+					if c.anonymous == "" {
+						t.Fatal("missing anonymous source")
+					}
+					result = AnalyzeAnonymous(typesys.Build(probe, schema.Schema{}), c.anonymous, row[0])
+				} else {
+					path := filepath.Join(root, c.name+".cls")
+					writeSemaFile(t, path, c.source)
+					probe.ApexFiles = []string{path}
+					result = Analyze(typesys.Build(probe, schema.Schema{}))
+				}
 			} else {
 				result = analyzeDeclarationProjectWithAPIVersion(t, map[string]string{c.name + ".cls": c.source}, row[0])
 			}
@@ -81,16 +102,22 @@ func TestCommerceExtensionShapesNativeConformance(t *testing.T) {
 			if (row[3] != "rejected" && !(anonymous && row[3] == "compile_error")) || row[4] == "" {
 				t.Fatal("unexpected native outcome: " + row[3])
 			}
+			want := strings.TrimPrefix(row[4], "Compilation failed at Line 1 column 1 with the error: ")
+			if strings.HasPrefix(row[2], "pricing_contract_") {
+				if len(result.Diagnostics) != 1 || result.Diagnostics[0].Message != want || result.Diagnostics[0].NativeMessage != want {
+					t.Fatalf("want one %q diagnostic, got %+v", want, result.Diagnostics)
+				}
+				return
+			}
 			for _, d := range result.Diagnostics {
-				if d.NativeMessage == row[4] || d.Message == row[4] ||
-					(strings.HasPrefix(row[2], "pricing_contract_") && strings.Contains(d.NativeMessage, "Invalid type: commercestorepricing.ContractResolution")) {
+				if d.NativeMessage == want || d.Message == want {
 					return
 				}
 			}
 			t.Fatalf("native rejected: %s; Glade diagnostics: %+v", row[4], result.Diagnostics)
 		})
 	}
-	if checked != 72 || len(seen) != 72 {
+	if want := len(apis) * (len(sources) + 2); checked != want || len(seen) != want {
 		t.Fatalf("incomplete native table: checked=%d keys=%d", checked, len(seen))
 	}
 }

@@ -14,12 +14,12 @@ import (
 )
 
 func TestStandardRestrictedPicklistsNativeConformance(t *testing.T) {
-	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists", "RestrictedPicklistProbeTest", 6, func(*testing.T, string, map[string]any, map[string]any) {})
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists", "RestrictedPicklistProbeTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
 }
 
 func TestStandardRestrictedPicklistLocaleNativeConformance(t *testing.T) {
 	// locale-boundary/org.tsv:2-5, API 62/67, anonymous and @IsTest.
-	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/locale-boundary", "LocaleRestrictionProbeTest", 4, func(t *testing.T, api string, got, want map[string]any) {
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/locale-boundary", "LocaleRestrictionProbeTest", 38, func(t *testing.T, api string, got, want map[string]any) {
 		// Org-specific describe sizes are not part of this DML comparison.
 		delete(got, "totalEntryCount")
 		delete(want, "totalEntryCount")
@@ -28,7 +28,7 @@ func TestStandardRestrictedPicklistLocaleNativeConformance(t *testing.T) {
 
 // locale-routes/org.tsv:2-5 covers API 62/67 and both execution routes.
 func TestStandardRestrictedPicklistLocaleRoutesNativeConformance(t *testing.T) {
-	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/locale-routes", "LocaleRoutesProbeTest", 4, func(*testing.T, string, map[string]any, map[string]any) {})
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/locale-routes", "LocaleRoutesProbeTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
 }
 
 // locale-diagnostics-{1,2}/org.tsv:2-5 record exact diagnostics for all
@@ -138,9 +138,9 @@ func runRestrictedPicklistNativeConformance(t *testing.T, fixture, testClass str
 }
 
 func TestStandardRestrictedPicklistBroadSampleNativeConformance(t *testing.T) {
-	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/broad-sample", "StandardPicklistSampleTest", 4, func(*testing.T, string, map[string]any, map[string]any) {})
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/broad-sample", "StandardPicklistSampleTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
 }
 
 func TestStandardRestrictedPicklistProjectValueSetsNativeConformance(t *testing.T) {
-	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/project-valuesets", "ProjectValueSetProbeTest", 4, func(*testing.T, string, map[string]any, map[string]any) {})
+	runRestrictedPicklistNativeConformance(t, "testdata/conformance/standard_restricted_picklists/project-valuesets", "ProjectValueSetProbeTest", 38, func(*testing.T, string, map[string]any, map[string]any) {})
 }

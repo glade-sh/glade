@@ -3,3 +3,75 @@ api	class	compilation	insert
 68.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
 68.0	EmailTxTypedStrings	OK	FIELD_INTEGRITY_EXCEPTION
 68.0	EmailTxTypedNull	OK	OK
+50.0	EmailTxTypedIds	OK	OK
+50.0	EmailTxTypedNull	OK	OK
+50.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+50.0	EmailTxTypedStrings	OK	OK
+51.0	EmailTxTypedIds	OK	OK
+51.0	EmailTxTypedNull	OK	OK
+51.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+51.0	EmailTxTypedStrings	OK	OK
+52.0	EmailTxTypedIds	OK	OK
+52.0	EmailTxTypedNull	OK	OK
+52.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+52.0	EmailTxTypedStrings	OK	OK
+53.0	EmailTxTypedIds	OK	OK
+53.0	EmailTxTypedNull	OK	OK
+53.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+53.0	EmailTxTypedStrings	OK	OK
+54.0	EmailTxTypedIds	OK	OK
+54.0	EmailTxTypedNull	OK	OK
+54.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+54.0	EmailTxTypedStrings	OK	OK
+55.0	EmailTxTypedIds	OK	OK
+55.0	EmailTxTypedNull	OK	OK
+55.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+55.0	EmailTxTypedStrings	OK	OK
+56.0	EmailTxTypedIds	OK	OK
+56.0	EmailTxTypedNull	OK	OK
+56.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+56.0	EmailTxTypedStrings	OK	OK
+57.0	EmailTxTypedIds	OK	OK
+57.0	EmailTxTypedNull	OK	OK
+57.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+57.0	EmailTxTypedStrings	OK	OK
+58.0	EmailTxTypedIds	OK	OK
+58.0	EmailTxTypedNull	OK	OK
+58.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+58.0	EmailTxTypedStrings	OK	OK
+59.0	EmailTxTypedIds	OK	OK
+59.0	EmailTxTypedNull	OK	OK
+59.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+59.0	EmailTxTypedStrings	OK	OK
+60.0	EmailTxTypedIds	OK	OK
+60.0	EmailTxTypedNull	OK	OK
+60.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+60.0	EmailTxTypedStrings	OK	OK
+61.0	EmailTxTypedIds	OK	OK
+61.0	EmailTxTypedNull	OK	OK
+61.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+61.0	EmailTxTypedStrings	OK	OK
+62.0	EmailTxTypedIds	OK	OK
+62.0	EmailTxTypedNull	OK	OK
+62.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+62.0	EmailTxTypedStrings	OK	OK
+63.0	EmailTxTypedIds	OK	OK
+63.0	EmailTxTypedNull	OK	OK
+63.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+63.0	EmailTxTypedStrings	OK	OK
+64.0	EmailTxTypedIds	OK	OK
+64.0	EmailTxTypedNull	OK	OK
+64.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+64.0	EmailTxTypedStrings	OK	OK
+65.0	EmailTxTypedIds	OK	OK
+65.0	EmailTxTypedNull	OK	OK
+65.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+65.0	EmailTxTypedStrings	OK	OK
+66.0	EmailTxTypedIds	OK	OK
+66.0	EmailTxTypedNull	OK	OK
+66.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+66.0	EmailTxTypedStrings	OK	OK
+67.0	EmailTxTypedIds	OK	FIELD_INTEGRITY_EXCEPTION
+67.0	EmailTxTypedNull	OK	OK
+67.0	EmailTxTypedObjects	Illegal assignment from List<Object> to List<Id>	(unavailable)
+67.0	EmailTxTypedStrings	OK	FIELD_INTEGRITY_EXCEPTION

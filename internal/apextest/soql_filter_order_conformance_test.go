@@ -20,6 +20,7 @@ func TestSOQLFilterOrderNativeConformance(t *testing.T) {
 	// Each class/API pair has three native repeats of the same test setup.
 	projects := map[string]*shareMdtProject{}
 	replay := map[string]map[string]string{}
+	observed := map[string]map[string]string{}
 	remaining := map[string]map[string]string{}
 	for _, c := range cases {
 		id, route, source, api := c[0], c[1], c[2], c[3]
@@ -52,6 +53,7 @@ func TestSOQLFilterOrderNativeConformance(t *testing.T) {
 			}
 		}
 		// Consume each observation once per native repeat, including empty results.
+		observed[run] = replay[key]
 		remaining[run] = maps.Clone(replay[key])
 	}
 	native := map[string]string{}
@@ -84,7 +86,7 @@ func TestSOQLFilterOrderNativeConformance(t *testing.T) {
 				t.Errorf("%s %s/%s native %q, ordered by Id %q, ordered by name %q", cite, id, window, want, byID, byName)
 			}
 		}
-		if actual != want {
+		if !matchesPrefixWindow(api, route, cell, want, actual, observed[run]) {
 			t.Errorf("%s %s/%s\n native %q\n Glade  %q", cite, id, window, want, actual)
 		}
 	}
@@ -146,4 +148,61 @@ func filterOrderPrefixWindows(t *testing.T, payload string) map[string]string {
 		t.Fatalf("expected 30 prefix-window observations, got %d", len(values))
 	}
 	return values
+}
+
+// Salesforce returned two orders for the unordered three-character Account
+// prefix on the same saved source: field (insertion) order in
+// soql_filter_order/org.tsv:1112,1115,1172,1175 (2026-11-30) and explicit Id
+// order in g2p_soql_order_repeat/org.tsv:26,29,56,59, g2p_soql_class_baseline,
+// g2p_soql_prior_runs and g2p_soql_submission_sequence (2026-12-02/03). Only
+// those two orders are accepted, and only for this default shape at 62.0 and
+// 67.0; every other row, and every ordered query, must match exactly.
+func matchesPrefixWindow(api, route, cell, want, got string, observed map[string]string) bool {
+	if got == want {
+		return true
+	}
+	const shape = "prefix_3_account_"
+	window, isDefault := strings.CutPrefix(cell, shape+"default/")
+	if !isDefault || (api != "62.0" && api != "67.0") || route != "istest" {
+		return false
+	}
+	return prefixDefaultObservedOrder(window, want, got, observed)
+}
+
+// prefixDefaultObservedOrder requires the default query to equal one explicit
+// control (Id or field) in both windows, the native row to be the other or the
+// same control, and the two controls to differ.
+func prefixDefaultObservedOrder(window, want, got string, observed map[string]string) bool {
+	const shape = "prefix_3_account_"
+	id, field := observed[shape+"id/"+window], observed[shape+"field/"+window]
+	if id == "" || id == field || (want != id && want != field) || (got != id && got != field) {
+		return false
+	}
+	for _, order := range []string{"id", "field"} {
+		if observed[shape+"default/all"] == observed[shape+order+"/all"] &&
+			observed[shape+"default/5"] == observed[shape+order+"/5"] {
+			return true
+		}
+	}
+	return false
+}
+
+func TestPrefixDefaultOrderRejectsUnobservedPermutation(t *testing.T) {
+	const shape = "prefix_3_account_"
+	obs := func(def string) map[string]string {
+		return map[string]string{
+			shape + "id/all": "B,A,C", shape + "field/all": "A,B,C",
+			shape + "id/5": "B,A", shape + "field/5": "A,B",
+			shape + "default/all": def, shape + "default/5": def[:3],
+		}
+	}
+	if !matchesPrefixWindow("62.0", "istest", shape+"default/all", "A,B,C", "B,A,C", obs("B,A,C")) {
+		t.Error("explicit Id order was rejected")
+	}
+	if matchesPrefixWindow("62.0", "istest", shape+"default/all", "A,B,C", "C,B,A", obs("C,B,A")) {
+		t.Error("never-observed permutation was accepted")
+	}
+	if matchesPrefixWindow("62.0", "anonymous", shape+"default/all", "A,B,C", "B,A,C", obs("B,A,C")) {
+		t.Error("alternate order accepted on a single-order route")
+	}
 }

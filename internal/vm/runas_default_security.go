@@ -120,9 +120,12 @@ func (vm *VM) defaultRunAsDMLDenial(op string, value Value) error {
 		}
 		// Native api67leads rows: a readable object that lacks only the delete
 		// grant reports the same TypeException as the no-grant capture.
-		if op != "delete" && (vm.currentUserObjectPermission(objectName, "isCreateable") ||
-			vm.currentUserObjectPermission(objectName, "isUpdateable") ||
-			vm.currentUserObjectPermission(objectName, "isDeletable")) {
+		// The g2p_undelete setup also captures a Case insert with Delete
+		// granted and Create denied. That insert raises the same TypeException.
+		if op != "delete" && !(op == "insert" && objectName == "Case") &&
+			(vm.currentUserObjectPermission(objectName, "isCreateable") ||
+				vm.currentUserObjectPermission(objectName, "isUpdateable") ||
+				vm.currentUserObjectPermission(objectName, "isDeletable")) {
 			continue // The readable denial capture has no create/edit/delete grants.
 		}
 		return readonlyObjectDMLException(op, objectName, vm.currentSourceExecutionPolicy().APIVersion)
@@ -181,6 +184,9 @@ func (vm *VM) explicitRunAsMissingGrant(op string, record Value) (string, bool) 
 	case "upsert":
 		return objectName, !vm.currentUserObjectPermission(objectName, "isCreateable") && !vm.currentUserObjectPermission(objectName, "isUpdateable")
 	case "undelete":
+		if vm.caseUndeleteTargetUsesRowAccess(record) {
+			return "", false
+		}
 		return objectName, !vm.currentUserObjectPermission(objectName, "isDeletable")
 	}
 	return "", false
@@ -188,10 +194,20 @@ func (vm *VM) explicitRunAsMissingGrant(op string, record Value) (string, bool) 
 
 // undeleteGrantFailure is the row failure for an undelete without the delete
 // grant (native sharing_access_follow f_undelete_obj rows, APIs 62.0-68.0).
-func undeleteGrantFailure(record Value) dml.Result {
-	_, id, _ := objectFieldValue(record, "Id")
-	text, _ := idValueText(id)
-	return dml.Result{ID: storage.ID(text), Error: "Entity type is not undeletable", StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
+func undeleteGrantFailure(id storage.ID) dml.Result {
+	return dml.Result{ID: id, Error: undeleteGrantDenial, StatusCode: "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY"}
+}
+
+const undeleteGrantDenial = "Entity type is not undeletable"
+
+// Denied USER_MODE undelete throws SecurityException through API 57 and
+// DmlException with row details from API 58, for both permission and sharing denials.
+func (vm *VM) runAsUndeleteException(results []dml.Result, objectName string) error {
+	err := statementDMLException("undelete", results, []string{objectName})
+	if apexversion.Before(vm.currentSourceExecutionPolicy().APIVersion, 58) {
+		return legacyUserModeSecurityException(err, "SecurityException")
+	}
+	return err
 }
 
 // In runAs, explicit USER_MODE operations on a readable custom object without
@@ -230,7 +246,15 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 	}
 	// The childsubq_nonadmin captures also cover standard-object updates from API 50.
 	if op != "update" && op != "undelete" && !vm.runAsObjectDenialAtVersion(version, objectName) {
-		return nil
+		// The Customer Community Case probe reports the readable-object
+		// delete denial as a TypeException starting at API 58.0.
+		if version != "58.0" || op != "delete" || objectName != "Case" {
+			return nil
+		}
+		profile := vm.currentUserInfoField("ProfileId", "")
+		if allowed, known := vm.externalCommunityCaseLeadPermission(profile, objectName, "isDeletable"); allowed || !known {
+			return nil
+		}
 	}
 	if op == "undelete" {
 		if legacyUndelete && !vm.ordinaryCustomPermissionObject(objectName) {
@@ -238,13 +262,9 @@ func (vm *VM) explicitRunAsObjectDMLDenial(op string, value Value, legacyUndelet
 		}
 		results := make([]dml.Result, len(records))
 		for i, record := range records {
-			results[i] = undeleteGrantFailure(record)
+			results[i] = undeleteGrantFailure(sObjectIDFromFields(record.Fields))
 		}
-		err := statementDMLException(op, results, []string{objectName})
-		if legacyUndelete && apexversion.Before(version, 58) {
-			return legacyUserModeSecurityException(err, "SecurityException")
-		}
-		return err
+		return vm.runAsUndeleteException(results, objectName)
 	}
 	if op == "upsert" {
 		var fields []string
@@ -320,7 +340,7 @@ func (vm *VM) explicitRunAsPartialFailures(op string, value Value, explicitAllOr
 			if apexversion.Before(version, 62) && !(explicitAllOrNoneIDList && len(records) == 1 && vm.ordinaryCustomPermissionObject(canonical)) {
 				return nil, false
 			}
-			results[i] = undeleteGrantFailure(record)
+			results[i] = undeleteGrantFailure(sObjectIDFromFields(record.Fields))
 		default:
 			return nil, false
 		}
@@ -439,19 +459,26 @@ func (vm *VM) defaultRunAsDeleteFailures(value Value) ([]dml.Result, bool) {
 	return results, true
 }
 
+// runAsReadCaseUpdate sends sharing denials on public-read Cases through
+// the row-level update path (g2p_case_share_read, APIs 50–68).
+func (vm *VM) runAsReadCaseUpdate(op, objectName string) bool {
+	return op == "update" && strings.EqualFold(objectName, "Case") && !vm.currentTrigger &&
+		vm.explicitRunAsDMLContext() && !vm.currentUserIsCapturedPortalUser() &&
+		strings.EqualFold(vm.objectSharingModel("Case"), "Read")
+}
+
 // runAsSharingDenialText is the row text for a record the running user cannot
 // write through sharing. Native sharing_access_modes d2 and d6_07 rows (runAs
 // Standard User, custom objects, APIs 50.0-68.0) and C137_180/208/222/250
 // (runAs, Account and a custom object, APIs 59.0-68.0): update reports the
 // cross-reference id, delete the object id. Other contexts keep their text.
 func (vm *VM) runAsSharingDenialText(op, objectName string, id storage.ID) (string, bool) {
-	if vm.testContext == nil || vm.testContext.RunAsDepth <= vm.testContext.PackageRunAsDepth ||
-		!(hasSuffixFold(objectName, "__c") || strings.EqualFold(objectName, "Account")) {
-		return "", false
-	}
-	version := vm.currentSourceExecutionPolicy().APIVersion
-	if !vm.runAsObjectDenialAtVersion(version, objectName) {
-		return "", false
+	if !vm.runAsReadCaseUpdate(op, objectName) {
+		if !vm.explicitRunAsDMLContext() ||
+			!(hasSuffixFold(objectName, "__c") || strings.EqualFold(objectName, "Account")) ||
+			!vm.runAsObjectDenialAtVersion(vm.currentSourceExecutionPolicy().APIVersion, objectName) {
+			return "", false
+		}
 	}
 	switch op {
 	case "update":

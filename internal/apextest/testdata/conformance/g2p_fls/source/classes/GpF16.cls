@@ -1,0 +1,16 @@
+@IsTest private class GpF16 {
+  
+  static String run(User u, String actor) { String s = '';  try { Account a = new Account(Name = 'gp', Gp_Secret__c = 'x', OwnerId = u.Id); s = Gp.sr(Database.insert(new List<Account>{a}, true)); } catch (Exception e) { s = Gp.ex(e); } return s; }
+  @IsTest static void probe() {
+    Map<String,User> users = new Map<String,User>();
+    users.put('std', Gp.mk('Standard User', new List<String>(), null));
+    users.put('stdFls', Gp.mk('Standard User', new List<String>{'GpAcctFls'}, null));
+    String out = '';
+    for (String actor : new List<String>{'std', 'stdFls'}) {
+      String s = '';
+      System.runAs(users.get(actor)) { s = run(users.get(actor), actor); }
+      out += actor + '=' + s + ' | ';
+    }
+    Gp.fin(out);
+  }
+}

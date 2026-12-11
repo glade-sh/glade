@@ -1,0 +1,39 @@
+Captured 2026-12-02 UTC in one disposable Developer scratch org using
+org_commerce_b2b/shapes/b2b.json. Its features were B2BCommerce and Communities
+with networks and commerce enabled. The source APIs were 50.0 through 68.0.
+
+For each version, the anonymous row uses sf apex run at the same API and
+the authenticated scratch administrator. The saved-test rows use @IsTest
+classes deployed at that source API using a dry-run Metadata API deployment
+and RunSpecifiedTests. The admin and limited methods call the same describe
+loop, with the limited method running as a newly inserted Minimum Access -
+Salesforce user. A missing custom type and Account serve as rejection and
+acceptance controls. The array order is createable, updateable, deletable.
+
+Each probe method tries a new permission set with the requested object's CRUD
+grant, then successively narrower grants if Salesforce refuses. It assigns the
+permission set to the restricted user. All four grant errors for BusinessHours
+and ContentDocument repeated the same message. A second dry-run returned the
+full observations by replacing identical subsequent messages with references
+to the first. The table expands those references. The rendered keys report
+each attempted grant, the seed outcome, object describe, field describe
+(accessible, createable, updateable), Security.stripInaccessible(CREATABLE),
+Database.insert(row,false,AccessLevel.USER_MODE), and direct UserRecordAccess
+(read, edit, delete) where a record was seeded. BusinessHours uses the default
+record. ContentDocument uses the parent of a synthetic ContentVersion.
+ServiceResource includes a rejected technician seed and a successful crew
+seed. The record access query targets the restricted user in both cases.
+
+The earlier g1_object_write_eligibility/describe-org.tsv records REST-derived
+flags for Report, BusinessHours and ContentDocument on P0. The earlier
+org_commerce_b2b/org.tsv records availability, type resolution and query
+success. The P0 baseline and PU nine-feature configurations were not used
+by this capture. ApprovalSubmission flags here are Apex on the B2B shape.
+
+Ledger 558 has Apex observations in all three Developer shapes at source
+APIs 62.0 and 67.0. The original B2B Commerce rows are at org.tsv:99 and
+org.tsv:139. The December 3 review recapture used the exact P0 and PU scratch
+definitions on separate Dev Hubs. The run facts and org.tsv in
+g2p_approval_write_facets cover both Apex routes.
+
+The Dev Hub reported the scratch request Deleted and no corresponding active scratch org after cleanup.

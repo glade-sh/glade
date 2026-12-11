@@ -2,6 +2,8 @@ package dml
 
 import (
 	"errors"
+	"maps"
+	"slices"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -53,12 +55,62 @@ func (e *Engine) insertInvocableFlowRecord(record storage.Record) (storage.ID, e
 	return result.ID, nil
 }
 
-func (e *Engine) updateInvocableFlowRecord(record storage.Record) error {
+func (e *Engine) updateInvocableFlowRecord(record storage.Record, targetCount int) (err error) {
 	if e.InvocableFlowRecordUpdater == nil {
 		if e.recordTriggeredFlow > 0 {
 			previous := e.Options.EnforceDuplicateRules
 			e.Options.EnforceDuplicateRules = true
 			defer func() { e.Options.EnforceDuplicateRules = previous }()
+			// NATIVE after-save Flow updates of the triggering record do not run
+			// record-triggered Flows again (flow_after_save_self_update/org.tsv). The
+			// write is a save of its own: it runs the object's before and after
+			// update Apex triggers and other automation once for the interviews of
+			// the batch (flow_after_save_self_update_triggers/org.tsv). Only the
+			// running flow's own source record is guarded; no row covers a flow
+			// chain that writes an outer flow's source record.
+			collect := false
+			if n := len(e.flowSourceRecords); n > 0 && storage.IDsEqual(e.flowSourceRecords[n-1], record.ID) {
+				e.flowReentryGuard = append(e.flowReentryGuard, record.ID)
+				defer func() { e.flowReentryGuard = e.flowReentryGuard[:len(e.flowReentryGuard)-1] }()
+				// A collecting host runs the triggers and automation of this
+				// write for the whole batch; store the values now, so that later
+				// elements of the interview read them.
+				if e.flowSourceUpdates != nil {
+					collect = true
+					finish := e.collectFlowSourceUpdate(record)
+					defer func() { finish(err) }()
+				}
+			}
+			if targetCount > 1 {
+				if collect {
+					deferred := e.DeferAutomation
+					e.DeferAutomation = true
+					defer func() { e.DeferAutomation = deferred }()
+				}
+				return e.updateOne(record)
+			}
+			// Run a single target's automation with its own prior record.
+			deferred := e.DeferAutomation
+			pending, active, priors := e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords
+			e.DeferAutomation = collect
+			e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords = nil, "", nil
+			var trigger FlowBeforeUpdateTrigger
+			var restoreEffects func()
+			if e.BeginFlowRecordUpdate != nil {
+				trigger, restoreEffects = e.BeginFlowRecordUpdate(record.Object)
+				// Only the originating create event runs the nested before-update trigger.
+				if active == "" || collect {
+					trigger = nil
+				}
+			}
+			defer func() {
+				e.DeferAutomation = deferred
+				e.pendingCreatedAutomation, e.activeCreatedAutomationID, e.PriorRecords = pending, active, priors
+				if err != nil && restoreEffects != nil {
+					restoreEffects()
+				}
+			}()
+			return e.updateFlowRecord(record, trigger)
 		}
 		return e.updateOne(record)
 	}
@@ -70,6 +122,67 @@ func (e *Engine) updateInvocableFlowRecord(record storage.Record) error {
 		return dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}
 	}
 	return nil
+}
+
+// The before-save Flow and Apex trigger see the stored record with the input
+// fields applied. Only their edits join the original Update Records write.
+func (e *Engine) updateFlowRecord(record storage.Record, trigger FlowBeforeUpdateTrigger) (err error) {
+	object, name, err := e.object(record.Object)
+	if err != nil {
+		return err
+	}
+	beforeFlow := slices.ContainsFunc(object.Definition.FlowRules, func(rule storage.FlowRule) bool {
+		return activeFlowForTrigger(rule, "RecordBeforeSave") && e.flowRefsLifecycleMatches(rule, record)
+	})
+	_, prior, found := storage.LookupRecordByID(object.Records, record.ID)
+	if !found || prior.System.IsDeleted || (!beforeFlow && trigger == nil) {
+		return e.updateOne(record)
+	}
+	record = record.Clone()
+	patch, err := canonicalizeRecord(e.Org.Namespace, object.Definition, name, record)
+	if err != nil {
+		return err
+	}
+	row := prior.Clone()
+	overlayUpdateFields(&row, patch, object.Definition, e.Org.Namespace)
+	if patch.System.OwnerID != "" {
+		row.System.OwnerID = patch.System.OwnerID
+	}
+	input := row.Clone()
+	if err := e.applyBeforeSaveFlowFieldUpdates(&row); err != nil {
+		return err
+	}
+	if trigger != nil {
+		// A handled fault must also undo DML performed by the before trigger.
+		finish := e.beginDMLTransaction(e.IsolationJournal == nil, true)
+		defer func() { err = finish(err) }()
+		rows := []storage.Record{row}
+		e.Org.IDSequences = maxSequences(e.Org.IDSequences, e.IDs.Sequences)
+		results, err := trigger(rows, []storage.Record{prior})
+		if err != nil {
+			return err
+		}
+		if len(results) != 0 && !results[0].Success {
+			r := results[0]
+			return dmlError{code: r.StatusCode, fields: r.Fields, message: r.Error}
+		}
+		// Trigger DML can allocate IDs and claim unique values in another engine.
+		e.IDs.Sequences = maxSequences(e.IDs.Sequences, e.Org.IDSequences)
+		e.clearUniqueIndexes()
+		row = rows[0]
+	}
+	maps.DeleteFunc(row.Fields, func(field string, value storage.Value) bool {
+		old, found := input.Fields[field]
+		return found && storage.ValuesEqual(old, value)
+	})
+	maps.DeleteFunc(row.ExplicitNulls, func(field string, _ bool) bool { return input.HasExplicitNull(field) })
+	overlayUpdateFields(&record, row, object.Definition, e.Org.Namespace)
+	if row.System.OwnerID != input.System.OwnerID {
+		maps.DeleteFunc(record.Fields, func(field string, _ storage.Value) bool { return isSystemOwnerField(field) })
+		maps.DeleteFunc(record.ExplicitNulls, func(field string, _ bool) bool { return isSystemOwnerField(field) })
+		record.System.OwnerID = row.System.OwnerID
+	}
+	return e.updateOne(record)
 }
 
 func (e *Engine) InvocableFlowActionError(err error) (Error, bool) {

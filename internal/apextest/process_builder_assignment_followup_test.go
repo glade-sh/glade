@@ -19,6 +19,24 @@ func TestProcessBuilderAssignmentHeaderNative(t *testing.T) {
 	if err := os.CopyFS(root, os.DirFS(filepath.Join(fixture, "project"))); err != nil {
 		t.Fatal(err)
 	}
+	versions := map[string]bool{"62.0": true, "67.0": true}
+	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
+		api, _, _ := strings.Cut(line, "\t")
+		if versions[api] {
+			continue
+		}
+		versions[api] = true
+		version := strings.TrimSuffix(api, ".0")
+		for _, suffix := range []string{".cls", ".cls-meta.xml", "Test.cls", "Test.cls-meta.xml"} {
+			dir := filepath.Join(root, "force-app/main/default/classes")
+			data, err := os.ReadFile(filepath.Join(dir, "FernLead62"+suffix))
+			if err != nil {
+				t.Fatal(err)
+			}
+			source := strings.NewReplacer("FernLead62", "FernLead"+version, "62.0", api).Replace(string(data))
+			writeFile(t, filepath.Join(dir, "FernLead"+version+suffix), source)
+		}
+	}
 	index := loadTestIndex(t, root)
 	for _, line := range strings.Split(strings.TrimSpace(string(rows)), "\n")[1:] {
 		fields := strings.Split(line, "\t")

@@ -52,6 +52,20 @@ func TestFormatInterleavesDebugWithTrace(t *testing.T) {
 	)
 }
 
+func TestFormatDebugOnlyFiltersVerboseDebug(t *testing.T) {
+	result := &vm.Result{DebugEvents: []vm.DebugEvent{
+		{Level: "FINE", Message: "fine", Line: 1},
+		{Level: "DEBUG", Message: "debug", Line: 2},
+	}}
+	out := Format(result, nil, Options{AnonymousSource: "System.debug(LoggingLevel.FINE, 'fine');\nSystem.debug('debug');"})
+	if strings.Contains(out, "USER_DEBUG|[1]|FINE|fine") {
+		t.Error("Debugonly log contains the FINE message")
+	}
+	if !strings.Contains(out, "USER_DEBUG|[2]|DEBUG|debug") {
+		t.Error("Debugonly log is missing the DEBUG message")
+	}
+}
+
 func TestFormatFatalError(t *testing.T) {
 	out := Format(&vm.Result{}, errors.New("System.NullPointerException: boom"), Options{})
 	if !strings.Contains(out, "FATAL_ERROR|System.NullPointerException: boom") {
@@ -192,6 +206,52 @@ func TestFormatLimitUsageReflectsResult(t *testing.T) {
 	mustContain(t, out, "Number of SOQL queries: 3 out of 100")
 	mustContain(t, out, "Number of DML statements: 1 out of 150")
 	mustContain(t, out, "Maximum CPU time: 42 out of 10000")
+}
+
+func TestFormatLimitUsageReflectsEffectiveCaps(t *testing.T) {
+	program, err := vm.CompileAnonymousWithOptions("System.debug('limits');", vm.CompileOptions{APIVersion: "62.0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	machine := vm.New(nil)
+	result, err := machine.Execute(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	check := func(api, name string, used, cap int) {
+		t.Helper()
+		log, err := Parse(strings.NewReader(Format(&result, nil, Options{APIVersion: api})))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := limitByName(log, name); got.Name != name || got.Used != used || got.Limit != cap {
+			t.Errorf("%s %s: got %d out of %d, want %d out of %d", api, name, got.Used, got.Limit, used, cap)
+		}
+	}
+	for _, api := range []string{"62.0", "67.0", "68.0"} {
+		check(api, "Maximum heap size", result.Limits.HeapSize, 10_000_000)
+	}
+	check("64.0", "Maximum heap size", result.Limits.HeapSize, 6_000_000)
+
+	caps, _ := vm.LimitCapsForProfile("custom")
+	caps.Queries = 11
+	caps.HeapSize = 123456
+	caps.SOSLQueries = 9
+	caps.PublishImmediateDML = 7
+	caps.Callouts = 0
+	machine.SetLimitCaps(caps)
+	result, err = machine.Execute(program)
+	if err != nil {
+		t.Fatal(err)
+	}
+	result.Limits.SOSLQueries = 2
+	result.Limits.PublishImmediateDML = 3
+	check("62.0", "Number of SOQL queries", 0, 11)
+	check("62.0", "Maximum heap size", result.Limits.HeapSize, 123456)
+	check("62.0", "Number of SOSL queries", 2, 9)
+	check("62.0", "Number of Publish Immediate DML", 3, 7)
+	check("62.0", "Number of callouts", 0, 0)
+	check("64.0", "Maximum heap size", result.Limits.HeapSize, 123456)
 }
 
 func TestFormatSanitizesNewlinesInDebug(t *testing.T) {

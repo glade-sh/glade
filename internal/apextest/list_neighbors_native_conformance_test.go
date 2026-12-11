@@ -14,6 +14,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/glade-sh/glade/internal/apexversion"
 	"github.com/glade-sh/glade/internal/diagnostic"
 	"github.com/glade-sh/glade/internal/sema"
 	"github.com/glade-sh/glade/internal/testreport"
@@ -35,7 +36,24 @@ type listNeighborCase struct {
 	body, helpers, ledger string
 }
 
-func TestListNeighborsNativeConformance(t *testing.T) {
+func TestListNeighborsNativeConformanceAPIThrough51(t *testing.T) {
+	checkListNeighborsNative(t, apexversion.Range{Until: 52})
+}
+
+func TestListNeighborsNativeConformanceAPI52To56(t *testing.T) {
+	checkListNeighborsNative(t, apexversion.Range{Since: 52, Until: 57})
+}
+
+func TestListNeighborsNativeConformanceAPI57To62(t *testing.T) {
+	checkListNeighborsNative(t, apexversion.Range{Since: 57, Until: 63})
+}
+
+func TestListNeighborsNativeConformanceAPI63AndLater(t *testing.T) {
+	checkListNeighborsNative(t, apexversion.Range{Since: 63})
+}
+
+func checkListNeighborsNative(t *testing.T, versions apexversion.Range) {
+	t.Helper()
 	const dir = "testdata/conformance/g2p_lists"
 	const wantCases, wantExisting, wantNew = 103, 207, 4505
 	cases := make(map[string]listNeighborCase)
@@ -134,6 +152,9 @@ func TestListNeighborsNativeConformance(t *testing.T) {
 	}
 	slices.Sort(apis)
 	for _, api := range apis {
+		if !versions.Allows(api) {
+			continue
+		}
 		t.Run(api, func(apiTest *testing.T) {
 			// Anonymous rows with the same deployed helper share a linked
 			// project. Each execution receives a private org and VM clone.

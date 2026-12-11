@@ -13,7 +13,7 @@ import (
 )
 
 // The anonymous rows in testdata/conformance/string_equality_locale_change_c14
-// (captured 2026-11-07 at API 62.0 and 67.0): an en_US admin updates its own
+// cover the effect of an en_US admin updating its own
 // LocaleSidKey to tr_TR with DML. UserInfo.getLocale() and a re-query report
 // tr_TR at once, but String == keeps the transaction-start locale ('I' == 'i'
 // stays true) until the next transaction, where it follows tr_TR; restoring
@@ -25,7 +25,12 @@ func TestExecNativeStringEqualityLocaleChangeRows(t *testing.T) {
 	sameTxn := inlineLocaleProbeSteps(t, readFixture(t, filepath.Join(dir, "anon", "n6_same_txn.apex")))
 	eval := readFixture(t, filepath.Join(dir, "anon", "n6_eval.apex"))
 	restore := strings.ReplaceAll(readFixture(t, filepath.Join(dir, "anon", "set_locale.apex")), "__LOCALE__", "en_US")
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range []string{
+		"50.0", "51.0", "52.0", "53.0", "54.0", "55.0",
+		"56.0", "57.0", "58.0", "59.0", "60.0", "61.0",
+		"62.0", "63.0", "64.0", "65.0", "66.0", "67.0",
+		"68.0",
+	} {
 		t.Run(api, func(t *testing.T) {
 			org := storage.NewOrgState()
 			storage.EnsureStandardObject(&org, "User")
@@ -109,7 +114,7 @@ func readLocaleChangeRows(t *testing.T, path string) [][]string {
 	reader.Comma = '\t'
 	reader.LazyQuotes = true
 	rows, err := reader.ReadAll()
-	if err != nil || len(rows) != 311 {
+	if err != nil || len(rows) != 3561 {
 		t.Fatalf("invalid native observations: %v (%d rows)", err, len(rows))
 	}
 	for _, row := range rows[1:] {

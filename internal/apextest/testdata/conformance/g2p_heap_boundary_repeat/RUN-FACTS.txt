@@ -1,0 +1,143 @@
+2026-12-03 UTC. Fresh disposable Developer scratch org. Saved synchronous
+Apex tests at source and Tooling APIs 50.0 and 67.0. This repeats two
+versions from the nineteen-version g2p_heap_class_boundary capture.
+
+Use H060COneAPI.cls.in and H060EOneAPI.cls.in from g2p_heap_class_boundary.
+Substitute the API major in both classes. For variant Ext, also replace
+H060EOne with H060EExt in the test class. Generate METHODS in TSV order,
+one line per method exactly as in the original capture. The generated
+exercise body and the external class are the same for both variants.
+Deploy to the scratch org. Run each generated test class with
+sf apex run test --class-names CLASS --synchronous --api-version API.
+Record Outcome, Message and StackTrace for each method. Join stack frames
+with a vertical bar and record <null> for the absent stack on passing tests.
+
+The 36 One outcomes, including all passing controls, are identical across
+two runs of the unchanged test classes in this org. Tooling reported 12
+unnamespaced Apex classes before the second deployment and 48 afterward.
+That deployment added the remaining 17 versions of both original classes
+and the two extended-range classes. org.tsv contains the second run.
+
+In the prior org the API 50 wrappers n08 and c08 failed. At API 67, c02
+through c05 failed at the cold class read and n08 and c08 failed at the
+wrapper. All eight passed in the new org at the same source versions,
+payloads and lines. Compare org.tsv:18 and org.tsv:25 with
+g2p_heap_class_boundary/org.tsv:18 and org.tsv:313.
+The extended-range controls produced real heap exceptions on both APIs.
+At API 67 payload 52322993 passed both arms. At 52323505 both reported
+52427562 bytes at the wrapper. See org.tsv:62 and org.tsv:64.
+
+Separate diagnostic classes measured Limits.getHeapSize() after the
+condition by appending System.assertEquals(-1, Limits.getHeapSize()) to
+exercise. With zero payload and the 100000-character base string, at API
+50 the untouched arm reported 100479 and the cold-class arm reported
+100480. At API 67 the corresponding samples were 100489 and 100490.
+All twenty measured samples across the two APIs were unchanged after the
+additional classes were deployed. The absolute starting heap of the
+earlier org at these same program points was not captured.
+
+Two further runs compared all 72 boundary outcomes and 20 paired heap
+samples at APIs 50.0 and 67.0. In the first, Tooling confirmed that the
+CaptureAsync, CaptureEvent, CaptureScheduled and CaptureTimer flows and
+the CaptureAccountChange CDC trigger were active. In the second, deploy
+the six classes and two triggers from g2p_saved_apex/project in addition
+to those components, with source API 68.0 except the fixed 60.0 helpers.
+Tooling confirmed both V060Account and V060Contact were then active.
+In both runs Tooling verified the bodies and API versions of all eight
+external and test classes against the generated sources. No trace flags
+were active. Every outcome, byte count and returned stack matched the
+prior run in this org in each configuration.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-09T15:56:40Z, 2026-12-09T16:13:02Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org. At each source API from 50.0 through 68.0,
+Tooling verified the deployed class bodies, versions and empty namespace.
+Each saved test class ran twice through separate synchronous whole-class
+requests at its source API. Each method ran in its own transaction.
+Rows 2–73 retain the earlier capture. The appended rows are ordered by API,
+then by submission (first and independent repeat), then One, Ext, Zero and
+Operands. Both submissions returned identical outcomes, messages and stacks.
+
+Generate One using the nine payloads for the corresponding API in
+../g2p_heap_class_boundary/org.tsv. For Ext, use the nine offsets from the One
+n08 payload in the original Ext rows. The offsets are the same at 50 and 67.
+For Zero, replace METHODS with the n00 and c00 wrappers calling exercise(0,
+false) and exercise(0, true). Insert System.assertEquals(-1, Limits.getHeapSize());
+immediately before the closing brace of exercise. Keep the One class name.
+The Operands rows use HeapSampleOperands.cls without substitutions.
+
+The One cases passed at every API in this org. At every API the first
+four Ext payloads passed on both arms and the last five failed at their
+wrappers. The Zero cold read added one byte. Both Zero samples increased
+by ten bytes at 67.0. In the Operands class, an Integer argument already
+evaluated at the sample added eight bytes, including when it came from a
+local. The Boolean argument added five bytes and the five-character
+string prefix added another five. Cold Integer Math added 230 bytes
+before the first sample. See org.tsv:112–118 and :1732–1738.
+
+After deletion, the Dev Hub reported ScratchOrgInfo status Deleted and zero
+matching ActiveScratchOrg records at 2026-12-09T16:13:14Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-09T20:26:35Z, 2026-12-09T20:37:56Z
+Observed outcomes: org.tsv
+
+The deployed class bodies, source APIs and empty namespaces were verified
+through Tooling. Each class ran twice in separate synchronous whole-class
+requests at its source API on one fresh Developer scratch org.
+Rows 1784–3493 contain the two submissions in the same case order as the
+preceding sweep. Both returned identical outcomes, messages and stacks.
+Every zero-payload and operand reading exceeded its prior counterpart by
+816 bytes, the difference measured by the independent setup entry control.
+All One rows reproduced the original class-boundary capture. At APIs 67.0
+and 68.0, c02 through c05 faulted at the cold field read. The untouched
+arms and the adjacent cold controls passed (org.tsv:3317–3327 and
+:3407–3417). At APIs 50.0 through 66.0 only the n08 and c08 wrappers
+faulted. In Ext, n00 and c00 passed and the other 16 wrappers faulted
+at every API.
+
+The Dev Hub confirmed Deleted and zero matching ActiveScratchOrg records
+at 2026-12-09T20:38:12Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-09T23:48:36Z, 2026-12-10T00:00:28Z
+Observed outcomes: org.tsv
+
+One fresh Developer scratch org. Tooling verified each saved class body, source
+API and empty namespace. Each test class ran twice in separate synchronous
+whole-class requests at its source API, with one transaction per test method.
+Rows 3494–5203 follow the same API, submission and case order.
+Both submissions reproduced the preceding sweep, including every passing
+control, exception message and stack frame. At APIs 67.0 and 68.0 the
+One cold reads c02 through c05 failed in exercise. The neighboring c01
+and c06 controls passed. Each Zero submission used the two-method One
+class body described above.
+
+The Dev Hub reported Deleted and zero matching ActiveScratchOrg records
+at 2026-12-10T00:01:05Z.
+
+Salesforce native run
+
+Source API versions: 50.0, 51.0, 52.0, 53.0, 54.0, 55.0, 56.0, 57.0, 58.0, 59.0, 60.0, 61.0, 62.0, 63.0, 64.0, 65.0, 66.0, 67.0, 68.0
+Captured at: 2026-12-10T00:29:19Z, 2026-12-10T00:41:29Z
+Observed outcomes: org.tsv
+
+On one fresh Developer scratch org, Tooling verified each class body, source
+API version and empty namespace. Each class ran in two separate synchronous
+requests at its source API.
+
+Rows 5204–6913 reproduce the preceding sweep, including the passing controls,
+exception messages and stack frames. At APIs 67.0 and 68.0, the One methods
+c02 through c05 failed at the cold field read on line 10. The c01 and c06
+controls passed (org.tsv:6737–6747 and :6827–6837).
+
+The Dev Hub reported ScratchOrgInfo status Deleted and zero matching
+ActiveScratchOrg records at 2026-12-10T00:41:45Z.

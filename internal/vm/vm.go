@@ -242,6 +242,33 @@ func (vm *VM) currentUserTimeZoneID() string {
 	return vm.currentUserInfoField("TimeZoneSidKey", "UTC")
 }
 
+// CurrentUserLogTimeZone returns the execution user's display name and offset at the log instant.
+func (vm *VM) CurrentUserLogTimeZone(instant time.Time) (string, string) {
+	id := vm.currentUserInfoField("TimeZoneSidKey", "")
+	model := id
+	switch id {
+	case "America/Los_Angeles":
+	case "America/Toronto":
+		model = "America/New_York"
+	case "Europe/Zurich":
+		model = "Europe/Berlin"
+	case "Asia/Hong_Kong":
+		user, _ := storage.StandardObjectDefinition("User")
+		for _, choice := range user.Fields["TimeZoneSidKey"].PicklistValues {
+			if choice.Value == id {
+				offset, _, _ := strings.Cut(strings.TrimPrefix(choice.Label, "("), ")")
+				return choice.Label, offset
+			}
+		}
+		return "", ""
+	default:
+		return "", ""
+	}
+	offset, name := supportedNamedTimeZones[model].displayNameAt(instant)
+	gmt := "GMT" + formatTimeZoneDisplayOffset(offset)
+	return fmt.Sprintf("(%s) %s (%s)", gmt, name, id), gmt
+}
+
 func stringField(value Value, field string) string {
 	if value.Kind != ValueObject {
 		return ""
@@ -1754,7 +1781,46 @@ func formatPlatformDate(value time.Time) string {
 	return value.UTC().Format("2006-01-02")
 }
 
-func formatApexDatetimePattern(value time.Time, pattern, zoneID, zoneLabel string, offset time.Duration, locale string, hybridFields *hybridDatetimeFields) (string, error) {
+type datetimeFormatZone struct {
+	id, shortName, longName string
+	offset                  time.Duration
+}
+
+// Resolve the requested ID before the unknown-ID fallback. Hybrid calendar
+// formatting uses the captured standard time, including across the cutover.
+func resolveDatetimeFormatZone(id string, raw time.Time, explicit bool) (datetimeFormatZone, time.Time, error) {
+	if raw.Year() >= 1 && raw.Before(hybridYearEnd) {
+		if zone, ok := hybridFormatZones[id]; ok {
+			offset := time.Duration(zone.minutes) * time.Minute
+			local := raw.In(time.FixedZone(zone.shortName, int(offset/time.Second)))
+			return datetimeFormatZone{id: id, shortName: zone.shortName, longName: zone.longName, offset: offset}, hybridLocal(raw, local), nil
+		}
+	}
+	if explicit {
+		zone, err := fixedTimeZone(id)
+		if err != nil {
+			return datetimeFormatZone{}, time.Time{}, err
+		}
+		id = zone.Fields["id"].Text
+	}
+	instant := julianReadInstant(raw)
+	canonical, offset, local, label, ok := resolveTimeZoneForInstant(id, instant)
+	// The one-argument overload follows a Kiritimati user's offset history,
+	// including the date-line change in 1994 (datetime_local_format F01-F06).
+	if !ok && !explicit && id == "Pacific/Kiritimati" {
+		if loc, err := time.LoadLocation(id); err == nil {
+			local = instant.In(loc)
+			_, seconds := local.Zone()
+			canonical, offset, label, ok = id, time.Duration(seconds)*time.Second, "LINT", true
+		}
+	}
+	if !ok {
+		return datetimeFormatZone{}, time.Time{}, newExceptionError("System.StringException", "Invalid timezone")
+	}
+	return datetimeFormatZone{id: canonical, shortName: label, offset: offset}, hybridLocal(raw, local), nil
+}
+
+func formatApexDatetimePattern(value time.Time, pattern string, zone datetimeFormatZone, locale string, hybridFields *hybridDatetimeFields) (string, error) {
 	var b strings.Builder
 	for i := 0; i < len(pattern); {
 		ch := pattern[i]
@@ -1784,7 +1850,7 @@ func formatApexDatetimePattern(value time.Time, pattern, zoneID, zoneLabel strin
 				continue
 			}
 		}
-		text, err := formatApexDatetimeToken(value, token, zoneID, zoneLabel, offset, locale)
+		text, err := formatApexDatetimeToken(value, token, zone, locale)
 		if err != nil {
 			return "", fmt.Errorf("Unrecognized format: %s", pattern)
 		}
@@ -1813,7 +1879,7 @@ func readApexDatePatternLiteral(pattern string, start int) (int, string, error) 
 	return 0, "", fmt.Errorf("Datetime.format unsupported unterminated quoted literal")
 }
 
-func formatApexDatetimeToken(value time.Time, token, zoneID, zoneLabel string, offset time.Duration, locale string) (string, error) {
+func formatApexDatetimeToken(value time.Time, token string, zone datetimeFormatZone, locale string) (string, error) {
 	count := len(token)
 	switch token[0] {
 	case 'y', 'Y':
@@ -1901,36 +1967,39 @@ func formatApexDatetimeToken(value time.Time, token, zoneID, zoneLabel string, o
 	case 'c', 'e':
 		return "", unsupportedCallError(fmt.Sprintf("Datetime.format locale-dependent pattern token %q", token))
 	case 'Z':
-		return formatRFC822Offset(offset), nil
+		return formatRFC822Offset(zone.offset), nil
 	case 'z':
 		if count < 4 {
-			return zoneLabel, nil
+			return zone.shortName, nil
 		}
-		if zoneID == "GMT" {
+		if zone.longName != "" {
+			return zone.longName, nil
+		}
+		if zone.id == "GMT" {
 			return "Greenwich Mean Time", nil
 		}
-		if zoneID == "UTC" {
+		if zone.id == "UTC" {
 			return "Coordinated Universal Time", nil
 		}
-		if zoneID == "Pacific/Kiritimati" {
+		if zone.id == "Pacific/Kiritimati" {
 			return "Line Is. Time", nil // Owned API 62/67 F01-F05, en_US.
 		}
-		if zone, ok := supportedNamedTimeZone(zoneID); ok {
-			_, name := zone.displayNameAt(value)
+		if named, ok := supportedNamedTimeZone(zone.id); ok {
+			_, name := named.displayNameAt(value)
 			if name == "" {
-				return "", unsupportedCallError("Datetime.format long zone name " + zoneID)
+				return "", unsupportedCallError("Datetime.format long zone name " + zone.id)
 			}
 			return name, nil
 		}
-		return zoneLabel, nil
+		return zone.shortName, nil
 	case 'X':
 		if count > 3 {
 			return "", fmt.Errorf("Datetime.format unsupported pattern token %q", token)
 		}
-		if offset == 0 {
+		if zone.offset == 0 {
 			return "Z", nil
 		}
-		text := formatRFC822Offset(offset)
+		text := formatRFC822Offset(zone.offset)
 		switch count {
 		case 1:
 			return text[:3], nil
@@ -3686,8 +3755,11 @@ func (vm *VM) buildSchemaGlobalDescribe() Value {
 	names := make([]string, 0, len(vm.Org.Objects)+len(owed))
 	seen := make(map[string]bool, cap(names))
 	omitPrivacyRequest := vm.omitHistoricalDeveloperPrivacyRequest()
+	historicalFeatureObjects := apexversion.Before(vm.currentMethod.APIVersion, 51)
 	add := func(name string) {
-		if (omitPrivacyRequest && strings.EqualFold(name, "PrivacyRTBFRequest")) || !vm.allowsStandardObject(name) {
+		if (omitPrivacyRequest && strings.EqualFold(name, "PrivacyRTBFRequest")) ||
+			(historicalFeatureObjects && vm.historicalFeatureDescribeObjectHidden(name)) ||
+			!vm.allowsStandardObject(name) {
 			return
 		}
 		key := strings.ToLower(strings.TrimSpace(name))
@@ -3703,14 +3775,20 @@ func (vm *VM) buildSchemaGlobalDescribe() Value {
 	for _, name := range owed {
 		add(name)
 	}
-	if vm.usesPlainDeveloper62Inventory() {
+	supplemented := vm.usesPlainDeveloper62Inventory()
+	if supplemented {
 		for _, name := range plainDeveloper62GlobalCatalogSupplement {
 			add(name)
 		}
 	}
 	sort.Strings(names)
 	for _, name := range names {
-		token := sObjectTypeToken(name)
+		var token Value
+		if supplemented && slices.Contains(plainDeveloper62GlobalCatalogSupplement[:], name) {
+			token = plainTestInventoryTypeToken(name)
+		} else {
+			token = sObjectTypeToken(name)
+		}
 		for _, alias := range vm.schemaDescribeMapAliases(name) {
 			vm.putSchemaGlobalDescribeAlias(&out, alias, name, token)
 		}
@@ -5200,7 +5278,7 @@ func (vm *VM) describeFromSObjectTypeToken(value Value) (Value, error) {
 	if !ok || objectValue.Kind != ValueString {
 		return Null, fmt.Errorf("Schema.SObjectType token missing object")
 	}
-	objectName, definition, ok := vm.describeAPI68ObjectDefinition(objectValue.Text)
+	objectName, definition, ok := vm.describeInventoryTokenDefinition(value, objectValue.Text)
 	if !ok {
 		return Null, fmt.Errorf("Schema.SObjectType.getDescribe unknown object %s", objectValue.Text)
 	}
@@ -5531,7 +5609,7 @@ func runtimeError(thrown Value, stack []callFrame) error {
 		err.Stack = stackFrames(dropActiveEntryFrame(stack))
 		if len(stack) == 2 && stack[1].statement && stack[0].anonymousDirectThrow &&
 			thrown.Kind == ValueObject && thrown.classInstance && !standardException && stack[0].anonymousCallerLine > 0 &&
-			thrown.exceptionAnonymousCallerLine == stack[0].anonymousCallerLine {
+			int(thrown.exceptionAnonymousCallerLine) == stack[0].anonymousCallerLine {
 			triggerBoundary := false
 			for _, frame := range stack {
 				if hasSuffixFold(frame.File, ".trigger") {

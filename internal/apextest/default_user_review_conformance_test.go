@@ -6,6 +6,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/glade-sh/glade/internal/vm"
 )
 
 // TestDefaultUserSharingCapture replays the captured test-route private-record controls.
@@ -22,13 +24,35 @@ func TestDefaultUserSharingCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		t.Run(api, func(t *testing.T) {
 			root := copyPermsetMutingProject(t, fixture, api)
 			index := loadTestIndex(t, root)
 			if index.HasErrors() {
 				t.Fatalf("project diagnostics: %v", index.Diagnostics)
 			}
+			t.Run("anonymous", func(t *testing.T) {
+				var want string
+				for _, row := range rows[1:] {
+					if row[0] == api && row[1] == "anonymous" && row[2] == "other-owned-private-object" {
+						want = row[3]
+					}
+				}
+				org := orgFromIndex(index)
+				org.APIVersion = api
+				runner := newConformanceRunner(t, index, conformanceRunnerOptions{LinkProject: true, Org: &org})
+				var machine *vm.VM
+				seed := readTestFile(t, filepath.Join(fixture, "seed.apex"))
+				if _, err := runAnonymousObservationWithMachine(t, runner, index, seed, api, &machine); err != nil {
+					t.Fatal(err)
+				}
+				source := readTestFile(t, filepath.Join(fixture, "observe.apex"))
+				source = strings.Replace(source, "System.debug(LoggingLevel.ERROR,", "System.assert(false,", 1)
+				_, err := runAnonymousObservationOnMachine(t, machine, index, source, api)
+				if got := anonymousAssertionMessage(t, err); want == "" || !strings.HasSuffix(got, want) {
+					t.Fatalf("native=%q Glade=%q", want, got)
+				}
+			})
 			run := Run(index, Options{SelectedClasses: []string{"ProbeSharingTest"}, NoDiskCache: true, Parallelism: 1})
 			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
 				t.Fatalf("missing observation: %+v", run.Summary())
@@ -65,8 +89,11 @@ func TestDefaultUserAnonymousCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, tc := range []struct{ api, name, source string }{{"62.0", "default-profile-and-upsert", "default.apex"}, {"67.0", "default-profile-and-upsert-fresh", "default_fresh.apex"}} {
-		tc := tc
+	for _, api := range nativeAPIs50Through68() {
+		tc := struct{ api, name, source string }{api, "default-profile-and-upsert-fresh", "default_fresh.apex"}
+		if api == "62.0" {
+			tc.name, tc.source = "default-profile-and-upsert", "default.apex"
+		}
 		t.Run(tc.api, func(t *testing.T) {
 			root := copyPermsetMutingProject(t, filepath.Join(fixture, "project"), tc.api)
 			index := loadTestIndex(t, root)
@@ -112,7 +139,7 @@ func TestUserManagementCapture(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, api := range []string{"62.0", "67.0"} {
+	for _, api := range nativeAPIs50Through68() {
 		for _, grant := range []string{"modify-all", "modify-all-and-manage-users", "modify-all-and-manage-internal-users", "manage-internal-users"} {
 			api, grant := api, grant
 			t.Run(api+"/"+grant, func(t *testing.T) {

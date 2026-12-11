@@ -90,10 +90,18 @@ func readCdcSetupMutationCapture(t *testing.T) (cdcSetupMutationCapture, map[str
 		t.Fatal("invalid native row header")
 	}
 	rows := map[string]map[string]any{}
+	seenAPIs := make(map[string]bool)
+	for _, api := range capture.APIs {
+		seenAPIs[api] = true
+	}
 	for _, line := range lines[1:] {
 		cells := strings.SplitN(line, "\t", 4)
 		if len(cells) != 4 || !ids[cells[2]] {
 			t.Fatalf("invalid native row: %s", line)
+		}
+		if !seenAPIs[cells[0]] {
+			seenAPIs[cells[0]] = true
+			capture.APIs = append(capture.APIs, cells[0])
 		}
 		key := strings.Join(cells[:3], "/")
 		var value map[string]any

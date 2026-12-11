@@ -14,6 +14,12 @@ import (
 	"github.com/glade-sh/glade/internal/storage"
 )
 
+const (
+	localeCollationFirstAPI = 50
+	localeCollationLastAPI  = 68
+	localeCollationAPICount = localeCollationLastAPI - localeCollationFirstAPI + 1
+)
+
 func localeCollationRows(t *testing.T) []collationRow {
 	t.Helper()
 	raw, err := os.ReadFile("testdata/locale_collation/org.tsv")
@@ -21,6 +27,7 @@ func localeCollationRows(t *testing.T) []collationRow {
 		t.Fatal(err)
 	}
 	var rows []collationRow
+	rowsByAPI := make(map[string]int)
 	for i, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
 		if i == 0 {
 			continue
@@ -30,9 +37,17 @@ func localeCollationRows(t *testing.T) []collationRow {
 			t.Fatalf("org.tsv:%d: %d cells", i+1, len(c))
 		}
 		rows = append(rows, collationRow{c[0], c[1], c[2], c[3], c[4], c[5]})
+		rowsByAPI[c[1]]++
 	}
-	if len(rows) != 224 {
-		t.Fatalf("native rows %d, want 224", len(rows))
+	const rowsPerAPI = 112
+	if want := rowsPerAPI * localeCollationAPICount; len(rows) != want {
+		t.Fatalf("native rows %d, want %d", len(rows), want)
+	}
+	for version := localeCollationFirstAPI; version <= localeCollationLastAPI; version++ {
+		api := fmt.Sprintf("%d.0", version)
+		if count := rowsByAPI[api]; count != rowsPerAPI {
+			t.Errorf("API %s native rows %d, want %d", api, count, rowsPerAPI)
+		}
 	}
 	return rows
 }
@@ -288,7 +303,7 @@ func TestLocaleTextCollationNativeRows(t *testing.T) {
 			}
 		})
 	}
-	if facts != 2 || invalid != 20 || usable != 202 {
+	if facts != localeCollationAPICount || invalid != 10*localeCollationAPICount || usable != 101*localeCollationAPICount {
 		t.Fatalf("accounting facts=%d invalid=%d usable=%d", facts, invalid, usable)
 	}
 	var locales []string

@@ -1,0 +1,9 @@
+{
+ "request": {
+  "method": "GET",
+  "path": "/services/data/v{api}/tooling/executeAnonymous/",
+  "query": {
+   "anonymousBody": "List<AuthProvider> rows = [\n    SELECT Id\n    FROM AuthProvider\n    WHERE FlowDefaultProfileId = null\n    LIMIT 1\n];\n"
+  }
+ }
+}

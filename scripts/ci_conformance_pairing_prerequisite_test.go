@@ -8,7 +8,7 @@ import (
 )
 
 func TestConformancePairingDeferredTopLevelSkip(t *testing.T) {
-	const name = "TestVerifyEngineRequiresExactSourceOffers"
+	const name = "TestNativeEngineSourceAndDenials"
 	const pkg = "github.com/glade-sh/glade/internal/dataweave"
 	for _, tc := range []struct {
 		name, value string
@@ -18,10 +18,10 @@ func TestConformancePairingDeferredTopLevelSkip(t *testing.T) {
 		{"prerequisite present", "/configured", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			t.Setenv("GLADE_DATAWEAVE_TEST_INSTALLED_ENGINE", tc.value)
+			t.Setenv("GLADE_DATAWEAVE_TEST_EXECUTABLE", tc.value)
 			script, dir, fake, carries := pairingFixture(t, "internal/dataweave", "native_test.go", "package dataweave\nimport \"testing\"\nfunc "+name+"(t *testing.T) {}\n", "", "[]")
 			events := []map[string]string{
-				{"Action": "output", "Package": pkg, "Test": name, "Output": "    native_test.go:25: explicit provisioned engine required\n"},
+				{"Action": "output", "Package": pkg, "Test": name, "Output": "    native_test.go:25: set GLADE_DATAWEAVE_TEST_EXECUTABLE to the built glade-dataweave helper\n"},
 				{"Action": "skip", "Package": pkg, "Test": name},
 				{"Action": "pass", "Package": pkg},
 			}
