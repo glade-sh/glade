@@ -809,6 +809,7 @@ deferred_dataweave = {
     (module + "/internal/vm", "TestExecDataWeaveMultipleInputsReturnsXMLString"): dataweave_helper,
     (module + "/internal/vm", "TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder"): dataweave_helper,
     (module + "/internal/vm", "TestExecDataWeaveRecipeConversionsReturnStructuredValues"): dataweave_helper,
+    (module + "/internal/vm", "TestDataWeaveRejectedOverloadIsUncatchable"): dataweave_helper,
     (module + "/internal/apextest", "TestRunDataWeaveScriptResourceExecutesRuntimeStub"): dataweave_home,
 }
 # The cli-ui lane still runs these tests. Defer only complete test identities

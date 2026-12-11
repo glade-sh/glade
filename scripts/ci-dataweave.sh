@@ -126,7 +126,8 @@ run_required ./internal/vm \
     TestExecDataWeaveExcelOutputErrorThrowsScriptException \
     TestExecDataWeaveMultipleInputsReturnsXMLString \
     TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder \
-    TestExecDataWeaveRecipeConversionsReturnStructuredValues || failed=1
+    TestExecDataWeaveRecipeConversionsReturnStructuredValues \
+    TestDataWeaveRejectedOverloadIsUncatchable || failed=1
 run_required ./internal/apextest \
     TestRunDataWeaveScriptResourceExecutesRuntimeStub \
     TestRunDataWeaveTypedAdmitted \

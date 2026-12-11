@@ -4989,6 +4989,7 @@ func TestCILocalReleaseDataWeaveDeferralsAreExactAndVisible(t *testing.T) {
 		{"internal/vm", "TestExecDataWeaveMultipleInputsReturnsXMLString"},
 		{"internal/vm", "TestExecDataWeaveJsonDateFormatPreservesRecipeFieldOrder"},
 		{"internal/vm", "TestExecDataWeaveRecipeConversionsReturnStructuredValues"},
+		{"internal/vm", "TestDataWeaveRejectedOverloadIsUncatchable"},
 		{"internal/apextest", "TestRunDataWeaveScriptResourceExecutesRuntimeStub"},
 		{"internal/dataweave", "TestNativeEngineResourceLanguageLevel"},
 	}
