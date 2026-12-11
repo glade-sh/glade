@@ -1241,8 +1241,10 @@ run_vet() {
 }
 
 # Apex release shards: the count is one of the cishard routes (2, 6, 12 or 16).
+# The default matches the Required CI Apex matrix, so a local shard carries
+# the same share of the package that the 90m shard timeout is calibrated for.
 local_release_apex_shards() {
-	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-6}"
+	local requested="${CI_LOCAL_RELEASE_APEX_SHARDS:-16}"
 	case "${requested}" in
 		2|6|12|16)
 			printf '%s\n' "${requested}"
@@ -1948,7 +1950,7 @@ run_apextest_matrix_shard() {
 	# About 280 measured-plan Apex minutes plus 25% test growth
 	# estimates 58 minutes per CI shard, or 87 with a 1.5x margin.
 	# Allow 90 minutes for cold history and runner variance.
-	# Local release runs use the six-shard default (CI_LOCAL_RELEASE_APEX_SHARDS).
+	# Local release runs default to the CI count of sixteen (CI_LOCAL_RELEASE_APEX_SHARDS).
 	run_test_matrix_shard "${index}" "github.com/glade-sh/glade/internal/apextest" "./internal/apextest" "apextest" "${label}" "${CI_APEXTEST_ARTIFACT_DIR:-ci-artifacts/apextest-${artifact_suffix}}" "${history_path}" "0" "${mode}" "${shard_count}"
 }
 

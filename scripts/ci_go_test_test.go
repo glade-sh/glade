@@ -4173,7 +4173,7 @@ func TestCILocalReleasePackageSummaryRejectsCoverageGaps(t *testing.T) {
 	}
 }
 
-const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember"
+const fixtureApexTests = "TestApexAlpha TestApexBravo TestApexCharlie TestApexDelta TestApexEcho TestApexFoxtrot TestApexGolf TestApexHotel TestApexIndia TestApexJuliet TestApexKilo TestApexLima TestApexMike TestApexNovember TestApexOscar TestApexPapa TestApexQuebec TestApexRomeo"
 
 func runLocalReleaseFixture(t *testing.T, jobs, failPackage string) (string, error, string, string) {
 	t.Helper()
@@ -4317,8 +4317,8 @@ func TestCILocalReleaseExecutesExactAuthoritativeInventory(t *testing.T) {
 	if !reflect.DeepEqual(seen, want) {
 		t.Fatalf("local-release package executions = %#v, want %#v", seen, want)
 	}
-	if apexListed != 6 {
-		t.Fatalf("apex shard discoveries = %d, want 6", apexListed)
+	if apexListed != 16 {
+		t.Fatalf("apex shard discoveries = %d, want 16", apexListed)
 	}
 	wantApex := make(map[string]int)
 	for _, name := range strings.Fields(fixtureApexTests) {
@@ -5359,6 +5359,18 @@ func TestCILocalReleaseApexSizing(t *testing.T) {
 		if !strings.Contains(script, want) {
 			t.Fatalf("shard timeout wiring missing %q", want)
 		}
+	}
+	// The local default is the Required CI Apex matrix count: fewer shards
+	// would put more of the package behind each 90m shard timeout than CI does.
+	workflow, err := os.ReadFile("../.github/workflows/ci.yml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defaultCmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)
+	defaultCmd.Env = append(os.Environ(), "CI_LOCAL_RELEASE_APEX_SHARDS=")
+	if out, err := defaultCmd.CombinedOutput(); err != nil || strings.TrimSpace(string(out)) != "16" ||
+		!strings.Contains(string(workflow), `CI_APEXTEST_SHARDS: "16"`) {
+		t.Fatalf("default local Apex shards = %q / %v, want the CI count 16", out, err)
 	}
 	for _, shards := range []string{"1", "3", "8", "x"} {
 		cmd := exec.Command("bash", "-c", `source ./ci-go-test.sh; local_release_apex_shards`)

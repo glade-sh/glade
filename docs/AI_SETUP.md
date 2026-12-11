@@ -148,7 +148,8 @@ that `GOMAXPROCS`, and the rest queue. A host with fewer CPUs keeps one job and
 scales the 90-minute timeout by cores per shard over CPUs;
 `CI_LOCAL_RELEASE_APEX_TIMEOUT`, `GOMAXPROCS` and `LOCAL_GO_TEST_JOBS` override,
 with a warning when they oversubscribe. Never more than the
-shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12 or 16). Raw
+shard count, which `CI_LOCAL_RELEASE_APEX_SHARDS` sets to 2, 6, 12 or 16; the
+default is 16, the Required CI count). Raw
 events and a validated `package-summary.json` per lane go under
 `ci-artifacts/local-release/`, with the Apex shards in `apex-N/`. Avoid running
 it alongside another broad suite on the same host.
