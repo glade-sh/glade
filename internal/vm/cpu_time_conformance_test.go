@@ -22,6 +22,10 @@ import (
 
 func TestCPUTimeNativeConformance(t *testing.T) {
 	t.Cleanup(apextest.InvalidateRuntimeCaches)
+	// The probes run 100,000-iteration loops in strict limit mode once per
+	// captured API. Sample the full-walk heap check, as the apextest binary
+	// does, so the 21 captures stay inside the package timeout.
+	t.Cleanup(vm.SampleHeapVerificationForTest())
 	root := filepath.Join("testdata", "conformance", "cpu_time")
 	type capture struct {
 		api       string
