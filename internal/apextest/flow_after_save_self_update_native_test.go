@@ -107,3 +107,57 @@ func runFlowSelfUpdateNative(t *testing.T, fixture string) {
 		})
 	}
 }
+
+// NATIVE flow_after_save_self_update_triggers/org.tsv:4,8 establishes the
+// update trigger boundary at API 67. These local controls check that the
+// boundary preserves each write and never commits a rejected save. No native
+// error text or partial-save status is assumed.
+func TestFlowSelfUpdateTriggerWrites(t *testing.T) {
+	const fixture = "testdata/conformance/flow_after_save_self_update_triggers/project/force-app"
+	for _, tc := range []struct{ name, trigger, source string }{
+		{"reject", `trigger TT on Account (after update) {
+            for(Account a: Trigger.new) a.addError('rejected self update');
+        }`, `try { insert new Account(Name='RA'); System.assert(false, 'accepted rejected save'); }
+           catch (DmlException e) { System.assert(e.getMessage().contains('rejected self update'),e.getMessage()); }
+           System.assertEquals(0,[SELECT count() FROM Account WHERE Name='RA']);
+           System.assertEquals(0,[SELECT count() FROM LG__c]);`},
+		{"successive", `trigger TT on Account (before update, after update) {
+            for(Account a: Trigger.new) {
+                System.debug((Trigger.isBefore?'before ':'after ')+Trigger.oldMap.get(a.Id).Note__c+'>'+a.Note__c);
+            }
+        }`, `Account a = new Account(Name='RA',Note__c='A'); insert a;
+           System.assertEquals('C',[SELECT Note__c FROM Account WHERE Id=:a.Id].Note__c);`},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			writeFile(t, filepath.Join(root, "sfdx-project.json"), `{"packageDirectories":[{"path":"force-app","default":true}],"sourceApiVersion":"67.0"}`)
+			writeCapturedAssignments(t, root, "RE")
+			if err := os.CopyFS(filepath.Join(root, "force-app"), os.DirFS(fixture)); err != nil {
+				t.Fatal(err)
+			}
+			base := filepath.Join(root, "force-app/main/default")
+			writeFile(t, filepath.Join(base, "triggers/TT.trigger"), tc.trigger)
+			writeFile(t, filepath.Join(base, "triggers/TT.trigger-meta.xml"), `<ApexTrigger><apiVersion>67.0</apiVersion><status>Active</status></ApexTrigger>`)
+			if tc.name == "successive" {
+				path := filepath.Join(base, "flows/RA.flow-meta.xml")
+				body := readTestFile(t, path)
+				body = strings.Replace(body, "<stringValue>x</stringValue>", "<stringValue>B</stringValue>", 1)
+				start, end := strings.Index(body, "<assignments>"), strings.Index(body, "<recordCreates>")
+				second := strings.NewReplacer("Asg", "AsgNext", "Upd<", "UpdNext<", "<stringValue>B</stringValue>", "<stringValue>C</stringValue>").Replace(body[start:end])
+				first := strings.Replace(body[start:end], "<inputReference>", "<connector><targetReference>AsgNext</targetReference></connector><inputReference>", 1)
+				writeFile(t, path, body[:start]+first+second+body[end:])
+			}
+			index := loadTestIndex(t, root)
+			org := capturedFixtureOrg(t, index, "67.0")
+			runtime := CompileProjectRuntimeForRequest(index)
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
+			observed, err := runAnonymousObservation(t, runner, index, tc.source, "67.0")
+			if err != nil {
+				t.Fatal(err)
+			}
+			if tc.name == "successive" && strings.Join(observed.Debug, ",") != "before A>B,after A>B,before B>C,after B>C" {
+				t.Fatalf("trigger images: %q", observed.Debug)
+			}
+		})
+	}
+}
