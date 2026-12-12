@@ -18,9 +18,8 @@ import (
 
 var disableDiskCache atomic.Bool
 
-// v67 requires saved class API versions, DataWeave resource visibility, Slack
-// metadata, PersonAccount record type validation, and invalidation of cached
-// duplicate AuthProvider query problems.
+// This version identifies the compiled Apex runtime stored in the startup cache.
+// Change it when a cached runtime can no longer be reused safely.
 const testRuntimeCacheABI = "apextest-runtime-v70"
 
 // TestRuntimeCacheABI is the runtime version used by the test runner and cache status.
