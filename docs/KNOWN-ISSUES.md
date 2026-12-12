@@ -34,6 +34,13 @@ At APIs 62–68, a Tooling GET whose Account child query projects
 Contacts in default mode at APIs 62 and 67, returns HTTP 200 in Glade.
 Salesforce returns HTTP 500 for those captured requests.
 
+At APIs 62–68, 298 captured REST and Tooling query cases remain deferred.
+REST `query` and `queryAll` differences include rollup ordering, custom
+grouping, aggregate aliases, parent and polymorphic projections, User
+fields, and SOQL error codes and messages. Tooling differences include
+ApexClass, User, custom object and metadata queries. The
+[case list](../scripts/ci-server-native-gaps.json) identifies each skipped request.
+
 ## Windows
 
 v0.4.2 ships native archives for macOS and Linux on amd64 and arm64. There is

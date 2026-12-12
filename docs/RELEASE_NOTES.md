@@ -16,8 +16,8 @@
   `apextest-runtime-v66` in v0.4.1.
 - Governor limits, including the heap limit, stay enforced by default in
   `glade test`, as in v0.4.1. The [v0.4.2 known issues](https://github.com/glade-sh/glade/blob/main/docs/KNOWN-ISSUES.md)
-  cover DataWeave, ConnectApi and Slack, the heap limit, two API response
-  gaps, and Windows.
+  cover DataWeave, ConnectApi and Slack, the heap limit, Flow and SOQL
+  limitations, API response gaps, and Windows.
 
 ### DataWeave, ConnectApi, and Slack
 
@@ -119,6 +119,11 @@
 - Developer scratch definitions that omit the country set the organization
   and default user country to US. Named debugger launches check the selected
   Apex test and its source dependencies before execution.
+
+### Real-project validation
+
+TODO-ADVISOR — Record the checks passed by this candidate and any known
+failures before release.
 
 ### Performance
 
