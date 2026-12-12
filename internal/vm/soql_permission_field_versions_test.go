@@ -142,3 +142,36 @@ func TestVersionedPermissionQueryReplacesInferredField(t *testing.T) {
 		})
 	}
 }
+
+// NATIVE saved_user_field_soql_dynamic/org.tsv:2-5 and
+// saved_user_field_soql_static/org.tsv:2-5 cover the prospecting checkbox.
+// A saved describe alone does not authorize adding a query column.
+func TestSavedUserQueryRequiresQueryEvidence(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
+	storage.EnsureDeterministicPlatformData(&org)
+	machine := savedPermissionTestMachine(t, "67.0")
+	machine.currentMethod.ClassName = machine.currentClass
+	machine.SetOrg(&org)
+	machine.dynamicSOQLBindRoute = "Database.query"
+	for _, name := range []string{"UserPermissionsJigsawProspectingUser", "JigsawImportLimitOverride", "UserPermissionsSiteforceContributorUser"} {
+		if _, ok := storage.SavedDeveloperFieldDetail("User", name, "67.0"); !ok {
+			t.Fatalf("missing describe control %s", name)
+		}
+		for _, from := range []string{"User", "Opportunity"} {
+			projection := name
+			if from == "Opportunity" {
+				projection = "CreatedBy." + name
+			}
+			q, err := machine.parseSOQLAt("SELECT " + projection + " FROM " + from + " LIMIT 1")
+			if err != nil {
+				t.Fatal(err)
+			}
+			got := machine.orgWithSavedInventoryQueryFields(&org, &q)
+			want := name == "UserPermissionsJigsawProspectingUser"
+			if (got != &org) != want {
+				t.Errorf("projection %s added a column = %v, want %v", projection, got != &org, want)
+			}
+		}
+	}
+}
