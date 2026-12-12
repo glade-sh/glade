@@ -59,7 +59,7 @@ func (b *case339DeadlineBody) Read(p []byte) (int, error) {
 		b.firstOnce.Do(func() { close(b.firstRead) })
 	}
 	d := b.w.currentDeadline()
-	if b.read >= (32<<20)+1 {
+	if b.read >= maxStagedRequestBytes+1 {
 		b.freshTailDeadline = !d.IsZero() && time.Now().Before(d)
 	}
 	if !d.IsZero() && time.Now().After(d) {
@@ -67,7 +67,7 @@ func (b *case339DeadlineBody) Read(p []byte) (int, error) {
 	}
 	n, err := b.r.Read(p)
 	b.read += int64(n)
-	if b.read >= (32<<20)+1 {
+	if b.read >= maxStagedRequestBytes+1 {
 		b.once.Do(func() { close(b.staged) })
 	}
 	return n, err
@@ -160,7 +160,10 @@ func TestCase339ServerBoundsConcurrentBodies(t *testing.T) {
 		server := New(&org)
 		server.mu.Lock()
 		w := &case339DeadlineTransport{ResponseRecorder: httptest.NewRecorder()}
-		payload := `{"ignored":"` + strings.Repeat("x", 32<<20) + `","compositeRequest":[]}`
+		// The handler validates the whole document, including trailing space.
+		// Cross the staging boundary without making the JSON decoder buffer and
+		// scan a 32 MiB string under the race detector.
+		payload := `{"compositeRequest":[]}` + strings.Repeat(" ", int(maxStagedRequestBytes))
 		body := &case339DeadlineBody{r: strings.NewReader(payload), w: w, staged: make(chan struct{})}
 		req := httptest.NewRequest(http.MethodPost, serverTestDataPath+"/composite", nil)
 		req.Body = body
@@ -183,6 +186,9 @@ func TestCase339ServerBoundsConcurrentBodies(t *testing.T) {
 		}
 		if w.Code != http.StatusBadRequest || !strings.Contains(w.Body.String(), "compositeRequest is required") {
 			t.Fatalf("ready upload expired while waiting for org lock: %d %s", w.Code, w.Body.String())
+		}
+		if body.read != int64(len(payload)) {
+			t.Fatalf("read %d of %d bytes", body.read, len(payload))
 		}
 		if !body.freshTailDeadline {
 			t.Fatal("tail read did not receive a fresh deadline")
