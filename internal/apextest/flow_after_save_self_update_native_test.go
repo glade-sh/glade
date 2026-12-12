@@ -109,9 +109,9 @@ func runFlowSelfUpdateNative(t *testing.T, fixture string) {
 }
 
 // NATIVE flow_after_save_self_update_triggers/org.tsv:4,8 establishes the
-// update trigger boundary at API 67. These local controls check that the
-// boundary preserves each write and never commits a rejected save. No native
-// error text or partial-save status is assumed.
+// update trigger boundary at API 67. NATIVE trigger_dml_failure/org.tsv:12,36
+// shows after-update row rollback and a surviving sibling. These local
+// controls combine those boundaries without assuming a Flow error envelope.
 func TestFlowSelfUpdateTriggerWrites(t *testing.T) {
 	const fixture = "testdata/conformance/flow_after_save_self_update_triggers/project/force-app"
 	for _, tc := range []struct{ name, trigger, source string }{
@@ -121,6 +121,17 @@ func TestFlowSelfUpdateTriggerWrites(t *testing.T) {
            catch (DmlException e) { System.assert(e.getMessage().contains('rejected self update'),e.getMessage()); }
            System.assertEquals(0,[SELECT count() FROM Account WHERE Name='RA']);
            System.assertEquals(0,[SELECT count() FROM LG__c]);`},
+		{"partial", `trigger TT on Account (after update) {
+            for (Account a : Trigger.new) {
+                if (Trigger.oldMap.get(a.Id).Note__c == 'reject') a.addError('rejected self update');
+            }
+        }`, `List<Database.SaveResult> rows = Database.insert(new List<Account>{
+               new Account(Name='RA'),new Account(Name='RA',Note__c='reject')}, false);
+           System.assertEquals(true,rows[0].isSuccess());
+           System.assertEquals(false,rows[1].isSuccess());
+           System.assertEquals('rejected self update',rows[1].getErrors()[0].getMessage());
+           System.assertEquals(1,[SELECT count() FROM Account WHERE Name='RA']);
+           System.assertEquals(1,[SELECT count() FROM LG__c]);`},
 		{"successive", `trigger TT on Account (before update, after update) {
             for(Account a: Trigger.new) {
                 System.debug((Trigger.isBefore?'before ':'after ')+Trigger.oldMap.get(a.Id).Note__c+'>'+a.Note__c);
