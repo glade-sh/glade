@@ -43,3 +43,17 @@ test('the stable download is separate from historical verification totals', asyn
   await expect(current.locator('+ p')).toContainText('Stable download')
   await expect(current.locator('+ p')).not.toContainText('477')
 })
+
+test('direct links leave the example heading below the sticky navigation', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  for (const route of ['/guide/quickstart#edit', '/guide/support-map#project-fit', '/guide/workflows/ci#case-reports']) {
+    await page.goto(route)
+    const heading = page.locator('.vp-doc :target')
+    await expect(heading).toBeInViewport()
+    await expect.poll(() => heading.evaluate(el => {
+      const bars = Array.from(document.querySelectorAll('.VPNavBar, .VPLocalNav'))
+      const bottom = Math.max(...bars.map(bar => bar.getBoundingClientRect().bottom))
+      return el.getBoundingClientRect().top - bottom
+    }), { message: route, timeout: 2500 }).toBeGreaterThanOrEqual(8)
+  }
+})
