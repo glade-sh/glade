@@ -3,11 +3,12 @@ package dml
 import "github.com/glade-sh/glade/internal/storage"
 
 // FlowSourceUpdate is a stored Update Records write of an after-save Flow to
-// its own triggering record. Prior is the record as that element found it.
+// its own triggering record. Prior and Current bracket that element's write.
 type FlowSourceUpdate struct {
-	Object string
-	ID     storage.ID
-	Prior  storage.Record
+	Object  string
+	ID      storage.ID
+	Prior   storage.Record
+	Current storage.Record
 }
 
 // CollectFlowSourceUpdates makes after-save Flows store a write to their own
@@ -64,8 +65,9 @@ func (e *Engine) BeginFlowSourceUpdateAutomation(batch []FlowSourceUpdate) func(
 	}
 }
 
-// collectFlowSourceUpdate notes the record before the write. The returned
-// function keeps the note only when the write succeeded.
+// Snapshot each successful write before the next Flow element can replace it.
+// NATIVE flow_after_save_self_update_triggers/org.tsv:2-9 runs the update
+// triggers once per batch. Deferred batches need their own Trigger.new.
 func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 	object, name, err := e.object(record.Object)
 	if err != nil {
@@ -79,7 +81,12 @@ func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 	prior.Object = name
 	return func(err error) {
 		if err == nil && e.flowSourceUpdates != nil {
-			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior})
+			_, current, found := storage.LookupRecordByID(e.Org.Objects[name].Records, prior.ID)
+			if !found {
+				return
+			}
+			current.Object = name
+			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior, Current: current.Clone()})
 		}
 	}
 }

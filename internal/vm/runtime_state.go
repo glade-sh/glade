@@ -3474,15 +3474,33 @@ func (vm *VM) applyDeferredAutomation(insertSize int, engine *dml.Engine, record
 }
 
 func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batch []dml.FlowSourceUpdate, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
-	ids := make([]storage.ID, 0, len(batch))
 	records := make([]storage.Record, 0, len(batch))
 	old := make([]storage.Record, 0, len(batch))
 	for _, update := range batch {
-		ids = append(ids, update.ID)
-		records = append(records, storage.Record{Object: update.Object, ID: update.ID})
+		records = append(records, update.Current)
 		old = append(old, update.Prior)
 	}
-	if err := vm.refireAutomationUpdateTriggersFor(batch[0].Object, ids, old, result); err != nil {
+	failures, err := vm.runAutomationUpdateTriggers(batch[0].Object, records, old, result)
+	if hasDMLFailures(failures) {
+		// NATIVE trigger_dml_failure/org.tsv:10,12,34,36. An after-update
+		// addError rejects its row. Let the owning save handle rollback and
+		// partial retries with the original trigger errors.
+		rejected := &dml.ProcessFailure{Failed: make(map[storage.ID]bool), RowResults: make(map[storage.ID]dml.Result)}
+		for i, failure := range failures {
+			if failure.Success || failure.Error == "" {
+				continue
+			}
+			id := records[i].ID
+			failure.ID = ""
+			if len(rejected.Failed) == 0 {
+				rejected.Result = failure
+			}
+			rejected.Failed[id] = true
+			rejected.RowResults[id] = failure
+		}
+		err = rejected
+	}
+	if err != nil {
 		if allOrNone {
 			if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 				return rollbackErr
@@ -3651,22 +3669,28 @@ func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage
 	if len(stored) == 0 {
 		return nil
 	}
+	_, err := vm.runAutomationUpdateTriggers(objectName, stored, before, result)
+	return err
+}
+
+func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []storage.Record, result *Result) ([]dml.Result, error) {
 	triggerRecords := vm.hydrateUpdateTriggerRecords(stored, before)
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
 	failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
 	if err != nil {
-		return dmlExceptionFromTriggerError("update", err)
+		return nil, dmlExceptionFromTriggerError("update", err)
 	}
 	if hasDMLFailures(failures) {
-		return fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failures[0].Error)
+		return nil, fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failures[0].Error)
 	}
 	if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
-		return err
+		return nil, err
 	}
-	if _, err := vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result); err != nil {
-		return dmlExceptionFromTriggerError("update", err)
+	failures, err = vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result)
+	if err != nil {
+		return nil, dmlExceptionFromTriggerError("update", err)
 	}
-	return nil
+	return failures, nil
 }
 
 // The captured action-output Flow finishes all selected record writes before
