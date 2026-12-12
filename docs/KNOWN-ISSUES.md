@@ -23,6 +23,21 @@ collections run noticeably slower than a permissive run. Use
 `glade test --project . --limit-mode permissive` for faster iteration, then
 rerun in the default strict mode. Validate heap-sensitive tests on Salesforce.
 
+## Flow triggers and saved User queries
+
+- A logged Send Email action can report an EmailMessage trigger's
+  `addError()` rejection on the triggering row. If the trigger throws,
+  Glade propagates the exception. Salesforce status codes and partial-save
+  behavior for that case are unverified.
+- For after-save Flows that update their own record, the native captures
+  cover trigger batching and reentry. They do not establish the exact error
+  message for a rejected self-update or the interaction of multiple writes
+  with trigger field changes.
+- In saved Apex tests, a User field returned by describe may still be
+  unavailable in SOQL. The additional projection for
+  `UserPermissionsJigsawProspectingUser` covers direct User queries and
+  dynamic `Opportunity.CreatedBy` queries at APIs 50, 62, 67 and 68.
+
 ## API response gaps
 
 At API 67, a REST custom lookup insert with reserved characters in a missing
