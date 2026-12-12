@@ -5232,13 +5232,11 @@ func (e *Engine) insertFlowEmailActivity(flowName string, action storage.FlowAct
 	input := insertInput{}
 	if e.FlowEmailAfterInsert != nil {
 		input.afterInsert = func(message storage.Record) error {
+			// NATIVE email_activity_routes/rejection/org.tsv:2-153 covers
+			// addError only. Keep an unhandled exception as the original error.
 			failures, err := e.FlowEmailAfterInsert(message)
 			if len(failures) != 0 {
 				return &ProcessFailure{Result: failures[0], Failed: map[storage.ID]bool{sourceID: true}}
-			}
-			var thrown *TriggerException
-			if errors.As(err, &thrown) {
-				return e.flowEmailTriggerExceptionFault(thrown, sourceID)
 			}
 			if err != nil {
 				return &flowEmailTriggerFatal{cause: err}

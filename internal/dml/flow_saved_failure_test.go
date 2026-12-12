@@ -2,7 +2,6 @@ package dml
 
 import (
 	"errors"
-	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -31,24 +30,35 @@ func TestFlowSavedRecordFailureResultIsLimitedToCapturedFailures(t *testing.T) {
 	}
 }
 
-// A Send Email fault that names its triggering row fails that row as a process
-// failure, which every operation and batch size reports per row. A fault
-// without a row keeps the singleton row error.
+// NATIVE email_activity_routes/rejection/org.tsv:6-9. Only the trigger's
+// addError result identifies a failed parent. A thrown error stays intact.
 func TestFlowEmailRowFaultFailsItsRow(t *testing.T) {
-	rule := storage.FlowRule{Name: "Synthetic", TriggerType: "RecordAfterSave"}
-	thrown := &TriggerException{Detail: "System.IllegalArgumentException: boom"}
-	err, ok := flowUnhandledTriggerError(rule, (&Engine{}).flowEmailTriggerExceptionFault(thrown, "001000000000001AAA"))
-	if !ok {
-		t.Fatal("trigger exception fault not reported")
+	engine, account, _ := flowEmailActivityTestEngine(t)
+	action := storage.FlowAction{Name: "Send", ActionType: "emailSimple", Inputs: []storage.WorkflowFieldUpdate{
+		{Name: "emailAddresses", LiteralValue: "test@example.invalid"},
+		{Name: "logEmailOnSend", LiteralValue: "true"},
+		{Name: "relatedRecordId", LiteralValue: string(account)},
+	}}
+	send := func() error {
+		return engine.executeFlowEmailSimple("Synthetic", action, storage.Record{ID: account}, storage.ObjectDefinition{}, nil, nil)
 	}
+	rejection := Result{StatusCode: "FIELD_CUSTOM_VALIDATION_EXCEPTION", Error: "rejected"}
+	engine.FlowEmailAfterInsert = func(storage.Record) ([]Result, error) { return []Result{rejection}, nil }
+	err := send()
 	var failure *ProcessFailure
-	if !errors.As(err, &failure) || !failure.Failed["001000000000001AAA"] || len(failure.Failed) != 1 {
+	if !errors.As(err, &failure) || !failure.Failed[account] || len(failure.Failed) != 1 {
 		t.Fatalf("row fault = %#v, want a process failure of its row", err)
 	}
-	if failure.Result.StatusCode != "CANNOT_EXECUTE_FLOW_TRIGGER" || !strings.Contains(failure.Result.Error, "System.IllegalArgumentException: boom") {
+	if failure.Result.StatusCode != rejection.StatusCode || failure.Result.Error != rejection.Error {
 		t.Fatalf("row result = %+v", failure.Result)
 	}
-	unnamed, ok := flowUnhandledTriggerError(rule, (&Engine{}).flowEmailTriggerExceptionFault(thrown, ""))
+	thrown := errors.New("System.IllegalArgumentException: boom")
+	engine.FlowEmailAfterInsert = func(storage.Record) ([]Result, error) { return nil, thrown }
+	if err := send(); err != thrown {
+		t.Fatalf("trigger error = %v, want original error", err)
+	}
+	rule := storage.FlowRule{Name: "Synthetic", TriggerType: "RecordAfterSave"}
+	unnamed, ok := flowUnhandledTriggerError(rule, engine.flowEmailRelatedRecordFault())
 	if !ok || errors.As(unnamed, &failure) {
 		t.Fatalf("fault without a row = %#v, want the singleton row error", unnamed)
 	}

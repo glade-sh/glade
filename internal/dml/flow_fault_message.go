@@ -239,11 +239,6 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		}
 		message := processFailureMessage(rule, detail+"\n"+errorID)
 		cause := dmlErrorf(fault.code, nil, "%s", message)
-		if fault.row != "" {
-			// The fault names its triggering row: fail that row of an insert,
-			// update or upsert of any size, as a process failure does.
-			return &ProcessFailure{Result: resultFromError("", cause), Failed: map[storage.ID]bool{fault.row: true}}, true
-		}
 		return &flowCoreRecordCreateFailure{cause: cause, saved: true}, true
 	}
 	if fault.verb == "look up" || unavailableCreateField {

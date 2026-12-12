@@ -2968,14 +2968,7 @@ func (vm *VM) newDMLEngine(result *Result) dml.Engine {
 	}
 	if len(vm.Triggers) != 0 && len(vm.triggersForOperation("EmailMessage", triggerTimingAfter, "insert")) != 0 {
 		engine.FlowEmailAfterInsert = func(message storage.Record) ([]dml.Result, error) {
-			failures, err := vm.runTriggers(triggerTimingAfter, "insert", []storage.Record{message}, nil, result)
-			// Only a trigger exception becomes a row failure; fatal errors such
-			// as limit exceptions keep their boundary.
-			var thrown *triggerExecutionError
-			if errors.As(err, &thrown) {
-				err = &dml.TriggerException{Detail: thrown.detail, Cause: err}
-			}
-			return failures, err
+			return vm.runTriggers(triggerTimingAfter, "insert", []storage.Record{message}, nil, result)
 		}
 	}
 	engine.WorkflowEmailer = func(alert storage.WorkflowEmailAlert, record storage.Record) error {

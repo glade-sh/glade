@@ -151,10 +151,6 @@ type flowElementFault struct {
 	// API 67.0 or later, which words an unhandled fault with the fault message
 	// (native rows at 62.0 and 67.0; 63.0 to 66.0 are uncaptured).
 	inTest, current bool
-	// row is the triggering record whose save a record-triggered interview
-	// fails when no connector catches the fault. Only faults that name it fail
-	// one row of any save; the others keep their singleton row error.
-	row storage.ID
 }
 
 func (f *flowElementFault) Error() string { return f.err.Error() }
