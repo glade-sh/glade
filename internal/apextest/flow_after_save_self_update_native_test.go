@@ -79,10 +79,19 @@ func runFlowSelfUpdateNative(t *testing.T, fixture string) {
 			if err != nil {
 				t.Fatal(err)
 			}
+			index := loadTestIndex(t, root)
+			org := capturedFixtureOrg(t, index, row.api)
+			runtime := CompileProjectRuntimeForRequest(index)
+			runner := newConformanceRunner(t, index, conformanceRunnerOptions{RequestRuntime: &runtime, Org: &org})
+			observed, err := runAnonymousObservation(t, runner, index, apex, row.api)
+			if err != nil || len(observed.Debug) != 1 || observed.Debug[0] != row.outcome {
+				t.Fatalf("NATIVE %s/org.tsv:%d anonymous %s: want %q, got %q, error %v", filepath.Base(fixture), line, row.api, row.outcome, observed.Debug, err)
+			}
+			// Retain the saved-class route as a separate local control.
 			probe := "@IsTest private class SelfUpdateProbe { @IsTest static void observe() {\n" +
 				debug.ReplaceAllString(apex, "System.assert(false, $1);") + "\n} }"
 			writeFile(t, filepath.Join(root, "force-app/main/default/classes/SelfUpdateProbe.cls"), probe)
-			index := loadTestIndex(t, root)
+			index = loadTestIndex(t, root)
 			run := Run(index, Options{SelectedClasses: []string{"SelfUpdateProbe"}, SelectedMethod: "observe", NoDiskCache: true, Parallelism: 1})
 			if run.Summary().Total != 1 || len(run.Suites) != 1 || len(run.Suites[0].Cases) != 1 {
 				t.Fatalf("unexpected test selection: %+v", run.Summary())
@@ -93,7 +102,7 @@ func runFlowSelfUpdateNative(t *testing.T, fixture string) {
 			}
 			got, want := problem.Message, row.outcome
 			if !strings.Contains(got, want) {
-				t.Fatalf("NATIVE %s/org.tsv:%d anonymous %s: want %q; Glade %q", filepath.Base(fixture), line, row.api, want, got)
+				t.Fatalf("NATIVE %s/org.tsv:%d saved control %s: want %q; Glade %q", filepath.Base(fixture), line, row.api, want, got)
 			}
 		})
 	}
