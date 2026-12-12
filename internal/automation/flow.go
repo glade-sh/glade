@@ -471,8 +471,8 @@ func processBuilderStepsUnmodeled(steps []storage.FlowStep) string {
 
 const flowMetadataVersionDiagnostic = "GLADEAUTO005"
 
-func (raw *flowXML) customErrorsVersionProblem(api string) string {
-	if len(raw.CustomErrors) != 0 && (apexversion.Range{Since: 50, Until: 59}).Allows(api) {
+func (raw *flowXML) customErrorsVersionProblem(path, api string) string {
+	if len(raw.CustomErrors) != 0 && (apexversion.Range{Since: 50, Until: 59}).Allows(api) && !project.IsInstalledDependencyFile(path) {
 		return fmt.Sprintf("Property 'customErrors' not valid in version %s", strings.TrimSpace(api))
 	}
 	return ""
@@ -489,7 +489,7 @@ func SelectedFlowDeploymentProblem(api, path string, data []byte) string {
 	if xml.Unmarshal(data, &raw) != nil {
 		return ""
 	}
-	return raw.customErrorsVersionProblem(api)
+	return raw.customErrorsVersionProblem(path, api)
 }
 
 func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI string, definitions ...map[string]storage.ObjectDefinition) (Flow, []diagnostic.Diagnostic, error) {
@@ -501,7 +501,7 @@ func compileFlowSource(path string, data []byte, processBuilderSkip, metadataAPI
 	objectName := strings.TrimSpace(raw.Start.Object)
 	// r6flow_expiry: Salesforce rejects the element during metadata compilation
 	// before the flow can be activated or invoked.
-	if message := raw.customErrorsVersionProblem(metadataAPI); message != "" {
+	if message := raw.customErrorsVersionProblem(path, metadataAPI); message != "" {
 		return Flow{ObjectName: objectName, File: path}, []diagnostic.Diagnostic{{Severity: diagnostic.Error, Code: flowMetadataVersionDiagnostic, File: path, Message: message}}, nil
 	}
 	if objectName == "" && strings.EqualFold(strings.TrimSpace(raw.ProcessType), "AutoLaunchedFlow") {

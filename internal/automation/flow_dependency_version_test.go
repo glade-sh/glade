@@ -24,6 +24,9 @@ func TestFlowCustomErrorsConsumerManifest(t *testing.T) {
 	}
 	for _, api := range []string{"50.0", "58.0", "59.0"} {
 		t.Run(api, func(t *testing.T) {
+			if got := SelectedFlowDeploymentProblem(api, installed, body); got != "" {
+				t.Fatalf("installed Flow rejected by consumer: %s", got)
+			}
 			idx, err := LoadProject(project.Project{Root: root, SourceAPIVersion: api, FlowFiles: []string{own, installed}})
 			if err != nil {
 				t.Fatal(err)

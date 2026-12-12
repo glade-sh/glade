@@ -133,7 +133,7 @@ func FlowVersionShapes(p Project, read func(string) ([]byte, error)) map[string]
 	checkSubflows := manifestVersion == "50.0"
 	var shapes map[string]FlowVersionShape
 	for _, file := range p.FlowFiles {
-		if isInstalledDependencyFile(file) {
+		if IsInstalledDependencyFile(file) {
 			continue
 		}
 		data, err := read(file)
@@ -261,7 +261,8 @@ func flowVersionComponentName(file string) string {
 // checks do not apply to it.
 const installedDependencyDir = ".glade-deps"
 
-func isInstalledDependencyFile(file string) bool {
+// IsInstalledDependencyFile reports whether a file belongs to a separately installed package.
+func IsInstalledDependencyFile(file string) bool {
 	for _, part := range strings.Split(filepath.ToSlash(file), "/") {
 		if part == installedDependencyDir {
 			return true
