@@ -1464,7 +1464,7 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.doesNotMatch(overview, /full Visualforce rendering or PDF generation/);
 	assert.match(quickstart, /^# Quickstart$/m);
 	assert.match(quickstart, /class="docs-intro"/);
-	assert.match(quickstart, /execute one named local Apex test/);
+	assert.match(quickstart, /<a href="\/">demo’s Case test<\/a> or your own Apex tests locally without an org login/);
 	assert.match(quickstart, /If the shell cannot\s+find Glade/);
 	assert.match(quickstart, /A clean check exits `0`/);
 	assert.match(quickstart, /glade check --project \./);

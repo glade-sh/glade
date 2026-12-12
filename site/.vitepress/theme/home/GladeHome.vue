@@ -544,10 +544,11 @@ const traceLabel = computed(() =>
                     <path d="M8 13C14 13 13 6 18 6S22 13 28 13" opacity=".8" />
                     <path d="M14 13Q18 7 22 13" opacity=".6" /></svg></span
                 >The local trace
+                <span class="sim compact">Simulated preview<span class="sr-only">. No Apex runs here.</span></span>
               </p>
               <h1 id="hero-title">Test Apex <span>locally.</span></h1>
               <p class="introtext">
-                Run supported Apex tests and debug in your Salesforce DX project without an org login.
+                Run and debug supported Apex tests in your Salesforce DX project without an org login.
               </p>
               <div class="act hero-cta">
                 <a class="button button-primary" :href="withBase('/guide/quickstart#sample-project')"
@@ -841,7 +842,7 @@ const traceLabel = computed(() =>
                   >
                     <template v-if="scenario === 'tests'"
                       ><span class="unit">Expected</span
-                      ><b>{{ state.failing ? 'Closed' : 'New' }} <small>L7</small></b></template
+                      ><b>{{ expected }} <small>L7</small></b></template
                     >
                     <template v-else
                       ><span class="unit">Local run</span
@@ -860,6 +861,7 @@ const traceLabel = computed(() =>
                       :class="{ lost: output.kind === 'failure', won: output.kind === 'success' }"
                       >{{ traceLabel }}</span
                     >
+                    <span v-if="scenario === 'tests' && traceState === 'fail'" class="cmd">Actual New</span>
                   </label>
                   <label
                     for="ridge-button-2"
@@ -1033,7 +1035,6 @@ const traceLabel = computed(() =>
                 </div>
               </div>
             </div>
-            <span class="sim compact">Simulated preview · No Apex runs here</span>
           </div>
         </div>
       </section>
@@ -1319,7 +1320,7 @@ const traceLabel = computed(() =>
             <p class="section-description">
               Keep JSON for your tools and JUnit for your CI runner, even when a test fails.
             </p>
-            <a class="text-link" :href="withBase('/guide/workflows/ci#expected-output')"
+            <a class="text-link" :href="withBase('/guide/workflows/ci#case-reports')"
               >Set up CI <span aria-hidden="true">→</span></a
             >
           </div>
@@ -1424,7 +1425,7 @@ const traceLabel = computed(() =>
         <div class="container">
           <p class="eyebrow">Install Glade</p>
           <h2 id="start-title">Run it on your machine.</h2>
-          <p>macOS and Linux · Requires <code>curl</code>, Python 3 and <code>gh</code> for release attestations</p>
+          <p>macOS and Linux · Install with <code>curl</code> and Python 3. Verify attestations with <code>gh</code>.</p>
           <div class="install-box" id="install-cmd">
             <code
               ><span class="install-prompt" aria-hidden="true">$</span

@@ -74,17 +74,14 @@ function statusClass(value: string) {
 <template>
   <section class="support-explorer" aria-labelledby="support-explorer-heading">
     <div class="support-explorer-heading">
-      <div>
-        <p class="docs-card-kicker">Selected APIs</p>
-        <h2 id="support-explorer-heading">Explore capability notes</h2>
-      </div>
+      <h2 id="support-explorer-heading">Explore capability notes</h2>
 
     </div>
 
     <div class="support-explorer-controls">
       <label>Search capability notes<input v-model="query" type="search" placeholder="Try Database.insert or Answers" autocomplete="off"></label>
       <label>Status<select v-model="status">
-        <option value="all">All raw statuses</option>
+        <option value="all">All statuses</option>
         <option value="supported">supported — Runs locally</option>
         <option value="partial">partial — Runs locally with limits</option>
         <option value="stub">stub — Local stand-in</option>
@@ -93,8 +90,8 @@ function statusClass(value: string) {
       </select></label>
       <button class="support-explorer-button" type="button" @click="clearFilters">Clear filters</button>
     </div>
-    <p class="support-explorer-scope">Behavior and limits for selected Apex APIs. Use the <a href="#drill-down">coverage guides</a> for the broader runtime, standard library and object model.</p>
-    <p>Runs locally describes a local implementation, including deterministic models. Runs locally with limits covers partial or stub rows. Requires Salesforce identifies unsupported rows. None of these labels alone establishes Salesforce parity.</p>
+    <p class="support-explorer-scope">Selected Apex APIs only. Local results do not establish Salesforce parity.
+      See the <a href="#status-key">status key</a> or <a href="#drill-down">coverage guides</a>.</p>
     <p ref="resultHeading" class="support-explorer-result" role="status" aria-live="polite" tabindex="-1">
       <template v-if="filtered.length">
         <template v-if="hasFilters">{{ filtered.length }} matching note{{ filtered.length === 1 ? '' : 's' }}.</template>

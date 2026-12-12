@@ -39,7 +39,7 @@
     letter-spacing: -0.051em;
   }
   h2 {
-    font-size: clamp(38px, 4.05vw, 61px);
+    font-size: clamp(38px, 3.85vw, 54px);
   }
   a,
   button {
@@ -578,9 +578,9 @@
     }
     .sim.compact {
       display: flex;
-      font-size: 12px;
-      padding: 10px 20px;
-      border-top: 1px solid var(--line);
+      font: 440 12px/1.4 var(--sans);
+      text-transform: none;
+      white-space: nowrap;
     }
     .file-row {
       padding-inline: 16px;
@@ -626,7 +626,7 @@
     }
     .act .button {
       padding-inline: 13px;
-      min-height: 43px;
+      min-height: 44px;
       gap: 9px;
     }
     .track-head {
@@ -683,10 +683,10 @@
       display: none;
     }
   }
+  @media (min-width: 761px) and (max-width: 940px) {
+    .kicker-mark { display: none; }
+  }
   @media (max-width: 760px) {
-    & {
-      --gutter: clamp(16px, 5vw, 36px);
-    }
     .intro::before {
       background:
         radial-gradient(ellipse 69% 40% at 59% 49%, #19286377, transparent),
@@ -703,7 +703,7 @@
       padding: 0;
     }
     .kicker {
-      font-size: 10.5px;
+      font-size: 11px;
       margin-bottom: 12px;
       gap: 9px;
     }
@@ -818,10 +818,6 @@
       width: 14px;
       height: 14px;
     }
-    .sim.compact {
-      padding: 8px 14px;
-      font-size: 11.5px;
-    }
     .shortcuts {
       padding: 22px 0;
       gap: 18px;
@@ -929,11 +925,11 @@
   #workflow,
   .records,
   .fit {
-    padding-block: clamp(80px, 8vw, 136px);
+    padding-block: clamp(64px, 6.5vw, 110px);
   }
   #workflow {
     border-top: 1px solid var(--line);
-    padding-top: clamp(56px, 6vw, 106px);
+    padding-top: clamp(48px, 5vw, 84px);
   }
   .workflow-layout,
   .receipt,
@@ -971,9 +967,6 @@
     background: radial-gradient(ellipse 49% 49%, #2c529748, #4328a324 55%, transparent);
     pointer-events: none;
     z-index: -1;
-  }
-  #workflow .workflow-copy h2 {
-    max-width: 13ch;
   }
   .tool-tabs {
     display: flex;
@@ -1399,14 +1392,18 @@
   .examples {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px 22px;
-    margin: 16px 7px 25px;
+    gap: 0 22px;
+    margin: 8px 7px 15px;
     color: #b9cbee;
     font: 13px/1.6 var(--mono);
   }
-  .examples a:hover {
+  .examples a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 38px;
     text-decoration: underline;
-    text-underline-offset: 5px;
+    text-decoration-color: #758bac;
+    text-underline-offset: 4px;
   }
   .support-handoff .barrier {
     --hatch: #8197cb4d;
@@ -1415,6 +1412,8 @@
     font-size: 14px;
   }
   .support-handoff .barrier a {
+    padding-block: 11px;
+    margin-block: -11px;
     color: #dce8ff;
   }
   .support-handoff .gate-detail {
@@ -1431,7 +1430,7 @@
       radial-gradient(ellipse 47% 129% at 48% 100%, #362b8259, transparent),
       linear-gradient(115deg, #0b162e, #0b1224 60%, #0f142d);
     border-block: 1px solid var(--line);
-    padding: clamp(80px, 8vw, 125px) 0;
+    padding: clamp(68px, 6.5vw, 102px) 0;
   }
   .get-started::before,
   .get-started::after {
@@ -1675,9 +1674,6 @@
       max-width: 44ch;
       font-size: 17px;
     }
-    #workflow .workflow-copy h2 {
-      max-width: none;
-    }
     .receipt br {
       display: none;
     }
@@ -1793,7 +1789,7 @@
       width: 16px;
     }
     .examples {
-      gap: 6px 16px;
+      gap: 0 16px;
       margin-inline: 2px;
     }
     .install-box {
@@ -2081,9 +2077,6 @@
   }
 
   @media (max-width: 1000px) {
-    & {
-      --bar-height: 64px;
-    }
     .nav-links,
     .nav-actions .github-icon {
       display: none;
@@ -2116,9 +2109,6 @@
     }
   }
   @media (max-width: 640px) {
-    & {
-      --bar-height: 60px;
-    }
     .nav-actions {
       gap: 7px;
     }
@@ -2242,7 +2232,7 @@
     font-size: 16px;
   }
   & .VPNavBarSearchButton .keys {
-    font-size: 11px;
+    font-size: 12px;
     color: inherit;
     border-color: var(--divider);
     background: none;
@@ -2290,4 +2280,15 @@
       border: none;
     }
   }
+}
+
+/* Keep responsive custom properties after the compiled base declarations. */
+@media (max-width: 1000px) {
+  .glade-home { --bar-height: 64px; }
+}
+@media (max-width: 760px) {
+  .glade-home { --gutter: clamp(16px, 5vw, 36px); }
+}
+@media (max-width: 640px) {
+  .glade-home { --bar-height: 60px; }
 }

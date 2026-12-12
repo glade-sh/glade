@@ -12,20 +12,13 @@ import LocalTrace from '../../.vitepress/theme/LocalTrace.vue'
 
 <div class="docs-intro">
   <p class="docs-intro-eyebrow">Tutorial</p>
-  <p>Install Glade, initialize one Salesforce DX project, and execute one named local Apex test.</p>
-  <ul>
-    <li>Run one sample test, break it, and fix it.</li>
-    <li>Take the same test to VS Code, a breakpoint, and CI.</li>
-    <li>Keep the local result separate from Salesforce validation.</li>
-  </ul>
+  <p>Run the <a href="/">demo’s Case test</a> or your own Apex tests locally without an org login.</p>
 </div>
 
-Packaged releases support macOS and Linux on `amd64` and `arm64`. Use a
-terminal with `curl` and a working Python 3. Install the GitHub CLI (`gh`) to
-verify release attestations. See [Installation](/guide/installation)
-for prerequisites. Both test routes run without a Salesforce login.
-
 ## 1. Install and verify
+
+On macOS or Linux, use `curl` and Python 3. Check the
+[installation requirements](/guide/installation#before-you-start).
 
 ```bash
 curl -fsSL https://glade.sh/install.sh | sh
@@ -55,6 +48,8 @@ unzip case-status.zip
 cd case-status
 ```
 
+The classes are in `force-app/main/default/classes/`.
+
 ### 3A. Verify the project {#_3-initialize-local-project-configuration}
 
 The archive includes `glade.yml` and a Salesforce DX project at API 65.0.
@@ -80,11 +75,11 @@ zero tests gives you no evidence about this assertion.
 
 ### 5A. Break an assertion {#edit}
 
-In `force-app/main/default/classes/CaseServiceTest.cls`, change only line 7 and rerun the test.
+In `CaseServiceTest.cls`, change `New` to `Closed` on line 7 and rerun the test.
 
 <LocalTrace view="quickstart" />
 
-The failed assertion exits `100`. [See the JSON and JUnit reports](/guide/workflows/ci#expected-output).
+The failed assertion exits `100`. [See the JSON and JUnit reports](/guide/workflows/ci#case-reports).
 
 ### 6A. Fix it and rerun
 

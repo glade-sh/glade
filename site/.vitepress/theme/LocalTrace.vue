@@ -63,7 +63,7 @@ async function copy(event: MouseEvent, label: string) {
           </li>
           <li>
             <div class="diagram-term">Run locally</div>
-            <code>glade test --project . --class CaseServiceTest --method savesCaseStatus --no-progress</code
+            <code>glade test --project . --class CaseServiceTest --method savesCaseStatus <span class="flag">--no-progress</span></code
             ><button
               aria-label="Copy command"
               class="copy-row"

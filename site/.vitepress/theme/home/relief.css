@@ -648,35 +648,13 @@
   .atlas[data-state='done'] .other {
     display: block;
   }
-  .atlas .meaning {
-    min-height: 1.45em;
-    align-content: center;
-    margin: -1.4cqw auto 0;
-    text-align: center;
-    font-size: clamp(13px, 2.13cqw, 16px);
-    font-weight: 425;
-    color: #c3d2ee;
-    line-height: 1.45;
-    letter-spacing: -0.01em;
-    text-wrap: balance;
-  }
-  .atlas .meaning b {
-    font: 500 0.97em var(--mono);
-    color: var(--sample);
-  }
-  .atlas .meaning code {
-    font: 450 0.94em var(--mono);
-    color: #d7e6ff;
-  }
-  .atlas .meaning b.wrong {
-    color: #ffa8b2;
-  }
-  .atlas .meaning b.target {
-    color: var(--expect);
-  }
+  .atlas[data-focus='0'] .start small,
+  .atlas[data-focus='1'] .run small,
+  .atlas[data-focus='2'] .verdict .cmd,
   .atlas:has(.layer-0[aria-pressed='true']) .start small,
   .atlas:has(.layer-1[aria-pressed='true']) .run small,
   .atlas:has(.layer-2[aria-pressed='true']) .verdict .cmd {
+    color: #fff;
     text-decoration: underline;
     text-underline-offset: 0.26em;
   }
@@ -789,7 +767,7 @@
       letter-spacing: -0.05em;
     }
     .atlas[data-scenario='tests'] .call .unit {
-      font-size: clamp(10.5px, 2.94cqw, 12.5px);
+      font-size: clamp(11px, 3.1cqw, 12.5px);
       letter-spacing: -0.005em;
     }
     .atlas[data-scenario='tests'] .call.run b,
@@ -797,7 +775,7 @@
       font-size: clamp(13px, 4.06cqw, 18px);
     }
     .atlas[data-scenario='tests'] .call b small {
-      font-size: clamp(10.5px, 2.73cqw, 12px);
+      font-size: clamp(11px, 2.9cqw, 12px);
       margin-left: 0;
     }
     .atlas[data-scenario='tests'] .call.run {
@@ -809,25 +787,13 @@
     .atlas .call.single {
       left: 80%;
     }
-    .atlas .meaning {
-      margin-top: 1.3cqw;
-    }
     .wires .operator {
       stroke-width: 5;
-    }
-  }
-  @container (max-width:440px) {
-    .atlas .meaning {
-      min-height: 2.9em;
-      margin-top: 0;
     }
   }
   @container (max-width:355px) {
     .atlas .call.single {
       left: 79%;
-    }
-    .atlas .meaning {
-      font-size: 12.5px;
     }
   }
   @container (max-width:335px) {
@@ -837,7 +803,7 @@
       font-size: 13px;
     }
     .atlas[data-scenario='tests'] .verdict .cmd {
-      font-size: 10.8px;
+      font-size: 11px;
     }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -897,7 +863,9 @@
     letter-spacing: 0.075em;
   }
   .atlas .call b small {
-    opacity: 0.78;
+    text-decoration: underline dotted;
+    text-decoration-color: #899fc5;
+    text-underline-offset: 3px;
   }
   .atlas :is(.start, .run) b {
     letter-spacing: -0.035em;
@@ -989,7 +957,7 @@
       height: 40px;
     }
     .atlas .call .unit {
-      font-size: clamp(10px, 2.9cqw, 12px);
+      font-size: clamp(11px, 3cqw, 12px);
     }
     .scape .survey {
       transform: translate(1%, 2%) scale(0.92);

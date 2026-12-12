@@ -108,8 +108,9 @@
   li + li {
     border-top: 1px solid var(--hair);
   }
+  .notes .flag { white-space: nowrap; }
   li:has(.copy-row) {
-    padding-right: 33px;
+    padding-right: 42px;
   }
   .diagram-term {
     font-weight: 550;
@@ -181,7 +182,7 @@
     place-items: center;
     position: absolute;
     top: 6px;
-    right: -6px;
+    right: 0;
     width: 40px;
     height: 40px;
     border-radius: 10px;

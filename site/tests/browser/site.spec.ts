@@ -54,7 +54,7 @@ test('homepage keeps CTAs, exact copy, and the local boundary available', async 
   await expect(page.getByRole('link', { name: 'Release evidence' })).toHaveAttribute('href', '/guide/support-map#release-evidence-and-scope')
   await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute('href', '/favicon.ico')
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png')
-  await expect(page.locator('.terminal .sim:visible')).toContainText(/Simulated preview.*No Apex runs here/)
+  await expect(page.locator('.intro .sim:visible')).toContainText(/Simulated preview.*No Apex runs here/)
   await expect(page.getByRole('main')).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'Installation options' })).toBeVisible()
   await expect(page.locator('.site-footer').getByRole('link', { name: 'Docs', exact: true })).toBeVisible()
