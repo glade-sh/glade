@@ -189,6 +189,9 @@ async function createFixture() {
   await cp(join(repoRoot, "docs", "LOCAL_TESTING.md"), join(fixtureDocs, "LOCAL_TESTING.md"));
   await cp(join(repoRoot, "scripts", "verify-release-download.sh"), join(root, "scripts", "verify-release-download.sh"));
   await symlink(join(siteRoot, "node_modules"), join(fixtureSite, "node_modules"));
+  // The isolated build skips the live manifest sync. Supply the version the
+  // pages import even when there has never been a build in the source tree.
+  await writeFile(join(fixtureSite, "release-manifest.json"), JSON.stringify({ version: "v1.2.3" }));
   await replaceFixturePackage(fixtureSite);
   return { root, siteRoot: fixtureSite, summaryPath: join(root, "release-check-summary.json"), cleanup: () => rm(root, { recursive: true, force: true }) };
 }
