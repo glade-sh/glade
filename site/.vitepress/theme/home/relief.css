@@ -927,7 +927,7 @@
     pointer-events: none;
     inset: -50%;
     z-index: -2;
-    background: url(/home/relief-field.svg) center/100% 100%;
+    background: url(/trace/relief-field.svg) center/100% 100%;
     opacity: 0.31;
     mask-image: radial-gradient(ellipse 30% 25% at 48% 55%, #000 35%, #0007 70%, transparent 100%);
   }
