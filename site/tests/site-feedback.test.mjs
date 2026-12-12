@@ -80,7 +80,7 @@ test('postdeploy smoke reconciles homepage, live manifest, latest release, check
 })
 
 test('first-run copy establishes project context before project-aware doctor', () => {
-  assert.match(home, /Test your Apex/)
+  assert.match(home, /Test Apex/)
   assert.match(home, /INSTALL_COMMAND/)
   assert.match(home, /your Salesforce DX project/i)
   assert.match(quickstart, /glade doctor --project \./)
@@ -90,7 +90,7 @@ test('first-run copy establishes project context before project-aware doctor', (
 })
 
 test('navigation uses jobs, one canonical surface location, and separate recovery', () => {
-  for (const label of ['Docs', 'Guides', 'Reference', 'Help', 'Install']) {
+  for (const label of ['Docs', 'Workflows', 'CLI reference', 'Support Map', 'Help', 'Install Glade']) {
     assert.match(config, new RegExp(`text: '${label}'`))
   }
   assert.match(config, /\{ text: 'Help', link: '\/help\/', activeMatch: '[^']+' \}/)
@@ -112,8 +112,8 @@ test('navigation uses jobs, one canonical surface location, and separate recover
 
 test('homepage labels its simulated product view and preserves task destinations', () => {
   assert.match(home, /Scripted website preview · simulated output\. No Apex runs here\./);
-  assert.match(home, /\/guide\/quickstart[^>]*>Quickstart/);
-  assert.match(home, /Use Salesforce for final validation/);
+  assert.match(home, /\/guide\/quickstart[^>]*>\s*Open Quickstart/);
+  assert.match(home, /Salesforce validation/);
   for (const scenario of ['tests', 'debug', 'check']) assert.ok(home.includes(scenario));
   assert.match(home, /Salesforce/);
   assert.match(home, /onUnmounted/);

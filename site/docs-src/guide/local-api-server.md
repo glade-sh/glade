@@ -15,7 +15,7 @@ source API 65.0, 66.0, 67.0, and 68.0.
 ## Seed, serve, request
 
 This recipe uses the bundled `refinement-service` sample from the
-[Quickstart](/guide/quickstart#sample-project). It runs from
+[Examples guide](/guide/examples#refinement-service). It runs from
 `glade-sample/workspaces/default`, uses one database file, and ends with a real
 response.
 

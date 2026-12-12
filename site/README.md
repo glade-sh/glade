@@ -20,6 +20,18 @@ npm run build
 npm run preview
 ```
 
+## The local trace
+
+Home reads the Apex classes in `examples/case-status` directly. Run the
+sample in a separate directory. Quickstart links to the same project as a ZIP.
+The CI guide links to reports in `docs-src/public/reports/` from changing the
+expectation on line 7 to Closed. Its reproduction command exits 100.
+
+Before dev and build, `scripts/render-brand-assets.mjs` packages the sample,
+renders the still image from the same points as the animation, and compiles
+separate stylesheets for Home, docs and the three guide figures. Restart the
+dev server after editing the page styles or the sample to refresh those assets.
+
 ## Checks and release proof
 
 Use `npm test` for the fast source verification and unit-test loop. Run the
@@ -36,8 +48,11 @@ and writes `.vitepress/release-check.json`. The source digest covers every file
 under `site/` except `node_modules/`, `.vitepress/cache/`, `.vitepress/dist/`
 and the gitignored files the build writes: `.vitepress/release-check.json`,
 `release-manifest.json` and the rendered `docs-src/public/apple-touch-icon.png`,
-`favicon.ico` and `social-card.png`. The SVGs they are rendered from stay
-covered, so the check passes from a fresh checkout and on a rerun:
+`favicon.ico`, `social-card.png`, `local-trace.png`, `case-status.zip`, and
+the three page stylesheets in `docs-src/public/css/` (`home-page.css`,
+`documentation.css`, and `trace-guides.css`). Their source icons, point
+geometry, sample project, and theme styles stay covered. The check runs
+from a fresh checkout and on a rerun:
 
 ```bash
 npm run release:check

@@ -247,14 +247,18 @@ function mergeReceivers(generated, curated) {
 
 function buildCatalog(markdown) {
   const rows = parseCoverageRows(markdown);
+  const receivers = mergeReceivers(parseCoverage(rows), curatedReceivers);
+  // Keep the coverage rows searchable, but suggest the Assert class for new code.
+  receivers.System.items = receivers.System.items.filter(item => !/^assert(?:Equals|NotEquals)?$/.test(item.label));
   return {
     schemaVersion: 1,
     generatedFrom: "docs/STDLIB_COVERAGE.md",
     summary: summarizeRows(rows),
     statusLabels,
     rows,
-    receivers: mergeReceivers(parseCoverage(rows), curatedReceivers),
+    receivers,
     rootCompletions: [
+      item("Assert", "class", "Test assertions", "supported", "Compare expected and actual values", "Assert"),
       item("Account", "class", "SObject", "supported", "Schema-backed local SObject", "Account"),
       item("Database", "class", "DML and SOQL", "supported", "Partial-success DML and dynamic query paths", "Database"),
       item("Schema", "class", "Metadata", "partial", "Configured metadata with named limits", "Schema"),

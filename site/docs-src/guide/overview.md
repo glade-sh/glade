@@ -30,18 +30,18 @@ canonicalTask: /guide/overview
 ## First local loop
 
 Run these from the root of a Salesforce DX project, the folder that holds
-`sfdx-project.json`. To try them without a project, create the bundled sample
+`sfdx-project.json`. To try them without a project, download and extract the Case sample
 as in the [Quickstart](/guide/quickstart#sample-project) and run
-`cd glade-sample/workspaces/default`.
+`cd case-status`.
 
 ```bash
 test -f glade.yml || glade init --project . --yes
 glade doctor --project .
 glade check --project .
-glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+glade test --project . --class CaseServiceTest --method savesCaseStatus
 ```
 
-`RefinementServiceTest.createsAndLabelsFileRow` is the sample test. In your own
+`CaseServiceTest.savesCaseStatus` is the sample test. In your own
 project, use a test class that exists there.
 
 Run changed tests only in a git repository that has your base ref locally. The

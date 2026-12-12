@@ -84,6 +84,11 @@ const generatedOutputPaths = [
   "release-manifest.json",
   "docs-src/public/apple-touch-icon.png",
   "docs-src/public/favicon.ico",
+  "docs-src/public/local-trace.png",
+  "docs-src/public/case-status.zip",
+  "docs-src/public/css/home-page.css",
+  "docs-src/public/css/documentation.css",
+  "docs-src/public/css/trace-guides.css",
   "docs-src/public/social-card.png"
 ];
 

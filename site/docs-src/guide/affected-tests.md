@@ -77,20 +77,20 @@ an empty selection does not validate the change.
 ## Example: one edit in the sample
 
 This uses the [Quickstart sample](/guide/quickstart#sample-project). Commit it,
-then edit `RefinementService.cls`, which `RefinementServiceTest` reaches
-through `RefinementService.createFileRow`:
+then edit `CaseService.cls`, which `CaseServiceTest` reaches
+through `CaseService.createCase`:
 
 ```bash
-cd glade-sample/workspaces/default
+cd case-status
 git init -q . && printf '.glade/\n' > .gitignore
 git add -A && git commit -qm base
-echo "// edit" >> force-app/main/default/classes/RefinementService.cls
+echo "// edit" >> force-app/main/default/classes/CaseService.cls
 glade test changed --project . --since HEAD --no-progress
 ```
 
 ```text
 1 selected, 1 passed, 0 failed
-  ✓  RefinementServiceTest.createsAndLabelsFileRow
+  ✓  CaseServiceTest.savesCaseStatus
 ```
 
 With no edit, the same command selects nothing and still exits `0`:
@@ -99,13 +99,13 @@ With no edit, the same command selects nothing and still exits `0`:
 0 selected, 0 passed, 0 failed
 ```
 
-Nothing to refine: no test ran.
+An empty selection means no test ran.
 
 Watch mode reports the selection as an event. After the same edit,
 `glade test --project . --watch --json` printed this line, then ran only that class:
 
 ```json
-{"schemaVersion":1,"event":"watch.tests_selected","selection":{"mode":"direct","testClasses":["RefinementServiceTest"],"reason":"changed types reach affected tests"}}
+{"schemaVersion":1,"event":"watch.tests_selected","selection":{"mode":"direct","testClasses":["CaseServiceTest"],"reason":"changed types reach affected tests"}}
 ```
 
 ## NDJSON watch events
@@ -132,7 +132,7 @@ glade test --project . --junit reports/glade-junit.xml
 During a focused edit:
 
 ```bash
-glade test --project . --class RefinementServiceTest --watch
+glade test --project . --class CaseServiceTest --watch
 ```
 
 When Glade cannot prove a smaller safe set, it runs more tests rather than risk

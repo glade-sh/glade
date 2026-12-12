@@ -68,7 +68,7 @@ glade report refactor-proof --project . --since origin/main --fail-on-api-break 
 
 ## Read a sample report
 
-On the three-class sample from the [Quickstart](/guide/quickstart#sample-project),
+On the three-class sample from the [Examples guide](/guide/examples#refinement-service),
 `glade report assess --format json` gives `status` `pass` and these values:
 
 | Section | Value | What it tells you |

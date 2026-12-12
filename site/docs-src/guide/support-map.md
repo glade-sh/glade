@@ -6,6 +6,7 @@ canonicalTask: /guide/support-map
 # What Glade runs locally
 
 <script setup>
+import LocalTrace from '../../.vitepress/theme/LocalTrace.vue'
 import GladeSupportExplorer from '../../.vitepress/theme/GladeSupportExplorer.vue'
 import releaseManifest from '../../release-manifest.json'
 
@@ -24,6 +25,8 @@ const releaseUrl = `https://github.com/glade-sh/glade/releases/tag/${stable}`
 <GladeSupportExplorer />
 
 ## Does Glade fit this project? {#project-fit}
+
+<LocalTrace view="support" />
 
 Pick the row that matches the path you want to run. Each row names the next step.
 

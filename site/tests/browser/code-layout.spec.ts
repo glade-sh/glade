@@ -85,7 +85,7 @@ test('touch tablets retain generous workflow controls without changing the deskt
         expect((await control.boundingBox())!.height, selector).toBeGreaterThanOrEqual(44)
       }
     }
-    const header = (await page.locator('.console-header').boundingBox())!
+    const header = (await page.locator('.track-head').boundingBox())!
     const action = (await page.locator('.run-button').boundingBox())!
     expect(action.y - header.y).toBeGreaterThanOrEqual(8)
     expect(header.y + header.height - action.y - action.height).toBeGreaterThanOrEqual(8)

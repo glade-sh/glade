@@ -150,7 +150,7 @@ The environment guard keeps self-replacement explicit.
 
 `glade doctor` is project-aware. Do not use it as the binary installation
 check. Follow the [Quickstart](/guide/quickstart). It
-offers [the bundled sample](/guide/quickstart#sample-project) or
+offers [the Case sample](/guide/quickstart#sample-project) or
 [your own project](/guide/quickstart#existing-project) and carries one test
 through a failure, a fix, VS Code, a breakpoint and CI. Enter or initialize a
 Salesforce DX project before running:

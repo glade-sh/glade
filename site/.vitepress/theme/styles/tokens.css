@@ -12,22 +12,22 @@
 /* Shared semantic color source; bridges VitePress and retained workbench consumers. */
 :root {
   color-scheme: light;
-  --glade-canvas: #fafbfe;
-  --glade-rail: #f3f5fa;
+  --glade-canvas: #fafbff;
+  --glade-rail: #f1f5fc;
   --glade-surface: #ffffff;
-  --glade-elevated: #eef1f8;
-  --glade-border: #d8deea;
+  --glade-elevated: #eaf0fc;
+  --glade-border: #d9e1ef;
   --glade-control: #728198;
-  --glade-text: #1d2738;
-  --glade-muted: #536278;
+  --glade-text: #101e38;
+  --glade-muted: #435574;
   --glade-subtle: #59677c;
-  --glade-link: #5e43b8;
-  --glade-action: #7361dd;
-  --glade-action-hover: #6b58d4;
+  --glade-link: #344fc0;
+  --glade-action: #4256c9;
+  --glade-action-hover: #3447ad;
   --glade-action-text: #ffffff;
-  --glade-active: #ece8fb;
+  --glade-active: #e4ecff;
   --glade-accent: #166b80;
-  --glade-focus: #4c42a1;
+  --glade-focus: #364bc2;
   --glade-success: #216b4c;
   --glade-success-bg: #eaf5ed;
   --glade-warning: #805b18;
@@ -41,20 +41,20 @@
 }
 html.dark, .glade-home {
   color-scheme: dark;
-  --glade-canvas: #0b1119;
-  --glade-rail: #0e1620;
-  --glade-surface: #121c29;
-  --glade-elevated: #182333;
-  --glade-border: #283648;
+  --glade-canvas: #0a1120;
+  --glade-rail: #0d1628;
+  --glade-surface: #111b2d;
+  --glade-elevated: #152239;
+  --glade-border: #26354e;
   --glade-control: #68788e;
-  --glade-text: #edf0f7;
-  --glade-muted: #a4afc1;
+  --glade-text: #f0f6ff;
+  --glade-muted: #b6c5df;
   --glade-subtle: #91a0b5;
-  --glade-link: #b5aafa;
-  --glade-action: #7361dd;
-  --glade-action-hover: #6b58d4;
+  --glade-link: #a9c1ff;
+  --glade-action: #4256c9;
+  --glade-action-hover: #3447ad;
   --glade-action-text: #ffffff;
-  --glade-active: #201e35;
+  --glade-active: #1b2c50;
   --glade-accent: #76d8e6;
   --glade-focus: #76d8e6;
   --glade-success: #83d8b0;

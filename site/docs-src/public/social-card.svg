@@ -1,80 +1,24 @@
-<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glade. Test your Apex before you deploy it. Open source, macOS and Linux.">
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Glade. Test Apex locally. Open source, macOS and Linux.">
   <defs>
-    <linearGradient id="card-bg" x1="0" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#0B1119"/>
-      <stop offset="0.6" stop-color="#0E1524"/>
-      <stop offset="1" stop-color="#151A36"/>
+    <linearGradient id="headline" x1="74" y1="378" x2="404" y2="446" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#85dbff"/><stop offset="1" stop-color="#b18eff"/>
     </linearGradient>
-    <radialGradient id="glow-violet" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(980 120) rotate(90) scale(460 620)">
-      <stop stop-color="#8A79FF" stop-opacity="0.34"/>
-      <stop offset="1" stop-color="#8A79FF" stop-opacity="0"/>
+    <radialGradient id="halo">
+      <stop stop-color="#20366d"/><stop offset=".55" stop-color="#111d40"/><stop offset="1" stop-color="#070b16"/>
     </radialGradient>
-    <radialGradient id="glow-cyan" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1160 600) rotate(90) scale(300 420)">
-      <stop stop-color="#76D8E6" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="#76D8E6" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="headline" x1="88" y1="0" x2="560" y2="0" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#78DDEA"/>
-      <stop offset="0.55" stop-color="#829EFF"/>
-      <stop offset="1" stop-color="#A080FF"/>
-    </linearGradient>
-    <linearGradient id="contour" x1="560" y1="0" x2="1200" y2="630" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#829EFF"/>
-      <stop offset="1" stop-color="#76D8E6"/>
-    </linearGradient>
-    <clipPath id="screen-clip">
-      <rect x="700" y="150" width="412" height="330" rx="18"/>
-    </clipPath>
   </defs>
-  <rect width="1200" height="630" fill="url(#card-bg)"/>
-  <rect width="1200" height="630" fill="url(#glow-violet)"/>
-  <rect width="1200" height="630" fill="url(#glow-cyan)"/>
-
-  <g stroke="url(#contour)" stroke-width="1.5" stroke-linecap="round">
-    <path d="M610 -20C668 84 792 62 866 -24" opacity="0.2"/>
-    <path d="M548 -20C622 152 836 128 948 -24" opacity="0.17"/>
-    <path d="M486 -20C566 226 902 196 1040 -24" opacity="0.14"/>
-    <path d="M1220 150C1108 188 1090 300 1224 352" opacity="0.2"/>
-    <path d="M1220 84C1040 150 1016 338 1224 424" opacity="0.16"/>
-    <path d="M1220 18C962 118 946 380 1224 496" opacity="0.12"/>
-    <path d="M430 650C520 548 700 520 842 566C948 600 1052 592 1220 520" opacity="0.2"/>
-    <path d="M330 650C452 506 700 468 858 522C960 556 1060 544 1220 452" opacity="0.14"/>
-    <path d="M560 650C628 596 730 578 826 606C902 628 968 634 1040 650" opacity="0.22"/>
-    <path d="M-20 560C70 520 150 532 222 586C262 616 300 636 350 650" opacity="0.12"/>
+  <rect width="1200" height="630" fill="#070b16"/>
+  <ellipse cx="870" cy="310" rx="490" ry="420" fill="url(#halo)"/>
+  <image href="logo-mark-topo.svg" x="69" y="60" width="72" height="72"/>
+  <g font-family="Inter, Arial, sans-serif" font-weight="600">
+    <text x="155" y="112" font-size="44" letter-spacing="-2" fill="#f2f6ff">glade<tspan fill="#a2afff">.sh</tspan></text>
+    <text x="72" y="318" font-size="104" letter-spacing="-5" fill="#f2f6ff">Test Apex</text>
+    <text x="72" y="424" font-size="104" letter-spacing="-5" fill="url(#headline)">locally.</text>
+    <text x="78" y="555" font-size="26" font-weight="400" fill="#b0bdd4">Open source · macOS and Linux</text>
   </g>
-
-  <image href="logo-mark-topo.svg" x="86" y="70" width="72" height="72" preserveAspectRatio="xMidYMid meet"/>
-  <text x="172" y="122" fill="#F2F5FA" font-family="Inter, Arial, sans-serif" font-size="44" font-weight="700" letter-spacing="-1.4">glade<tspan fill="#A89AFF">.sh</tspan></text>
-
-  <circle cx="94" cy="237" r="5" fill="#76D8E6"/>
-  <text x="112" y="245" fill="#76D8E6" font-family="Inter, Arial, sans-serif" font-size="22" font-weight="600" letter-spacing="4.4">LOCAL APEX RUNTIME</text>
-
-  <g font-family="Inter, Arial, sans-serif" font-size="82" font-weight="700" letter-spacing="-3.4">
-    <text x="84" y="338" fill="#F2F5FA">Test your Apex</text>
-    <text x="84" y="424" fill="url(#headline)">before you</text>
-    <text x="84" y="510" fill="url(#headline)">deploy it.</text>
-  </g>
-  <text x="88" y="574" fill="#9AA8BB" font-family="Inter, Arial, sans-serif" font-size="24" font-weight="500">Open source · macOS &amp; Linux · No org login needed</text>
-
-  <rect x="700" y="150" width="412" height="330" rx="18" fill="#0C131C" stroke="#8A79FF" stroke-opacity="0.34" stroke-width="1.5"/>
-  <g clip-path="url(#screen-clip)">
-    <rect x="700" y="150" width="412" height="52" fill="#121B28"/>
-    <rect x="700" y="202" width="412" height="1" fill="#8A79FF" fill-opacity="0.2"/>
-    <circle cx="730" cy="176" r="6" fill="#E5737D"/>
-    <circle cx="752" cy="176" r="6" fill="#DDB56A"/>
-    <circle cx="774" cy="176" r="6" fill="#6FC39A"/>
-    <text x="1084" y="182" text-anchor="end" fill="#7F8DA3" font-family="IBM Plex Mono, monospace" font-size="15">local workspace</text>
-    <text x="728" y="252" fill="#A89AFF" font-family="IBM Plex Mono, monospace" font-size="20">$</text>
-    <text x="752" y="252" fill="#E8EDF5" font-family="IBM Plex Mono, monospace" font-size="20">glade test --project .</text>
-    <rect x="728" y="280" width="356" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
-    <circle cx="737" cy="319" r="9" stroke="#7DDBA9" stroke-width="1.8"/>
-    <path d="M732.6 319.4L735.8 322.6L741.6 316.2" stroke="#7DDBA9" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="758" y="325" fill="#7DDBA9" font-family="IBM Plex Mono, monospace" font-size="17">RefinementServiceTest</text>
-    <text x="758" y="351" fill="#7DDBA9" font-family="IBM Plex Mono, monospace" font-size="17">.createsAndLabelsFileRow</text>
-    <rect x="1002" y="302" width="82" height="32" rx="7" fill="#7DDBA9" fill-opacity="0.1" stroke="#7DDBA9" stroke-opacity="0.4"/>
-    <text x="1043" y="324" text-anchor="middle" fill="#7DDBA9" font-family="IBM Plex Mono, monospace" font-size="15">Passed</text>
-    <rect x="728" y="384" width="356" height="1" fill="#FFFFFF" fill-opacity="0.08"/>
-    <text x="728" y="424" fill="#9AA8BB" font-family="IBM Plex Mono, monospace" font-size="16">1 test executed · 1 passed</text>
-    <text x="728" y="452" fill="#7F8DA3" font-family="IBM Plex Mono, monospace" font-size="16">0 failed · no deploy</text>
+  <image href="local-trace.png" x="563" y="73" width="756" height="448"/>
+  <g font-family="IBM Plex Mono, monospace" font-size="20">
+    <text x="682" y="553" fill="#bbcbe4">CaseServiceTest</text>
+    <text x="944" y="553" fill="#83e3c6">1 passed locally</text>
   </g>
 </svg>

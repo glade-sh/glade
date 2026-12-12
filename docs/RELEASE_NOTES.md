@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- The glade.sh demo and Quickstart now share a downloadable Case test. The
+  Support Map and CI guide show what the local result covers, with sample
+  JSON and JUnit reports and a separate Salesforce validation step.
+
 <a name="v041"></a>
 
 ## v0.4.1 - 2026-12-08

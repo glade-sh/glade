@@ -3,6 +3,10 @@ pageType: guide
 canonicalTask: /guide/workflows/ci
 ---
 
+<script setup>
+import LocalTrace from '../../../.vitepress/theme/LocalTrace.vue'
+</script>
+
 # Glade CI quickstart
 
 Use Glade in CI when pull requests need local checks, affected tests, saved
@@ -64,6 +68,22 @@ glade test --project . --junit reports/glade-junit.xml --no-progress
 `glade check` writes SARIF to the report path. Changed tests write JSON to
 `reports/glade-test-changed.json`. JUnit output lands in `reports/glade-junit.xml`. Non-zero exit codes
 mark failed gates.
+
+The [Quickstart edit](/guide/quickstart#edit) produces these three results
+from one local run of the API 65.0 sample.
+
+<LocalTrace view="ci" />
+
+::: details Reproduce these reports
+With `Closed` on line 7 of `CaseServiceTest.cls`, run this in `case-status`.
+
+```bash
+mkdir -p reports
+glade test --project . --class CaseServiceTest --method savesCaseStatus --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
+```
+
+The command exits `100`. Both files remain in `reports/`.
+:::
 
 ## Common wrong turn
 

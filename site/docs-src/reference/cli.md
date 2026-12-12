@@ -443,7 +443,7 @@ only this standard socket, even when the server uses a custom socket.
 
 Discover and run local Apex tests. The
 `RefinementServiceTest.createsAndLabelsFileRow` examples match the bundled
-[Quickstart sample](/guide/quickstart#sample-project); substitute a class and
+[Refinement Service example](/guide/examples#refinement-service); substitute a class and
 method that exist in your project. Read
 JSON counts: an empty selection can exit `0`, and an unsupported test outcome
 exits `1` as a test error.
