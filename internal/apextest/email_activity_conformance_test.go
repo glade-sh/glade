@@ -317,14 +317,10 @@ func loggedFlowEmailTriggerProject(t *testing.T, dir, api string) string {
 	return root
 }
 
-// An EmailMessage after-insert trigger that throws fails the logged Flow send.
-// The parent save reports a failed row (allOrNone=false) or a catchable
-// DmlException (allOrNone=true) and rolls back the activity, for insert, update
-// and upsert and for each row of a partial bulk save, as the captured addError
-// rejection does. The status code is the one the Send Email action's captured
-// faults report; the native text of this case is not captured, so only the
-// trigger's message is checked. Correct the code if a capture disagrees.
-func TestLoggedFlowEmailTriggerExceptionFailsTheRow(t *testing.T) {
+// NATIVE email_activity_routes/rejection/org.tsv:2-153 covers addError.
+// Exercise the same operations with an unhandled throw as a local control.
+// Its original error must escape the send instead of becoming a row result.
+func TestLoggedFlowEmailTriggerFailureBoundary(t *testing.T) {
 	const dir = "testdata/conformance/email_activity_routes/rejection"
 	const trigger = `trigger U0083EmailMarker on EmailMessage (after insert) {
     for (EmailMessage message : Trigger.new) {
@@ -343,7 +339,7 @@ private class U0083ThrowTest {
         Account parent = new Account(Name = 'U0083 send Throw partial', Description = UserInfo.getUserEmail());
         Database.SaveResult saved = Database.insert(parent, false);
         System.assertEquals(false, saved.isSuccess());
-        System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, saved.getErrors()[0].getStatusCode());
+        System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, saved.getErrors()[0].getStatusCode());
         System.assert(saved.getErrors()[0].getMessage().contains('U0083 thrown EmailMessage'), saved.getErrors()[0].getMessage());
         assertRolledBack('U0083 send Throw partial');
     }
@@ -353,7 +349,7 @@ private class U0083ThrowTest {
             insert parent;
             System.assert(false, 'expected DmlException');
         } catch (DmlException err) {
-            System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, err.getDmlType(0));
+            System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, err.getDmlType(0));
             System.assert(err.getMessage().contains('U0083 thrown EmailMessage'), err.getMessage());
         }
         assertRolledBack('U0083 send Throw all');
@@ -362,7 +358,7 @@ private class U0083ThrowTest {
         Account parent = new Account(Name = 'U0083 send Throw upsert new', Description = UserInfo.getUserEmail());
         Database.UpsertResult saved = Database.upsert(parent, false);
         System.assertEquals(false, saved.isSuccess());
-        System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, saved.getErrors()[0].getStatusCode());
+        System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, saved.getErrors()[0].getStatusCode());
         System.assert(saved.getErrors()[0].getMessage().contains('U0083 thrown EmailMessage'), saved.getErrors()[0].getMessage());
         assertRolledBack('U0083 send Throw upsert new');
     }
@@ -372,7 +368,7 @@ private class U0083ThrowTest {
         parent.Name = 'U0083 send Throw upsert existing';
         Database.UpsertResult saved = Database.upsert(parent, false);
         System.assertEquals(false, saved.isSuccess());
-        System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, saved.getErrors()[0].getStatusCode());
+        System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, saved.getErrors()[0].getStatusCode());
         assertRolledBack('U0083 send Throw upsert existing');
         System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'U0083 seed upsert existing']);
     }
@@ -382,7 +378,7 @@ private class U0083ThrowTest {
             upsert parent;
             System.assert(false, 'expected DmlException');
         } catch (DmlException err) {
-            System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, err.getDmlType(0));
+            System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, err.getDmlType(0));
             System.assert(err.getMessage().contains('U0083 thrown EmailMessage'), err.getMessage());
         }
         assertRolledBack('U0083 send Throw upsert all');
@@ -392,14 +388,9 @@ private class U0083ThrowTest {
             new Account(Name = 'U0083 send Throw bulk', Description = UserInfo.getUserEmail()),
             new Account(Name = 'U0083 send Keep bulk', Description = UserInfo.getUserEmail())
         };
-        List<Database.SaveResult> saved;
-        try {
-            saved = Database.insert(parents, false);
-        } catch (Exception err) {
-            System.assert(false, 'partial bulk insert threw ' + err.getTypeName() + ': ' + err.getMessage());
-        }
+        List<Database.SaveResult> saved = Database.insert(parents, false);
         System.assertEquals(false, saved[0].isSuccess());
-        System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, saved[0].getErrors()[0].getStatusCode());
+        System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, saved[0].getErrors()[0].getStatusCode());
         System.assert(saved[0].getErrors()[0].getMessage().contains('U0083 thrown EmailMessage'), saved[0].getErrors()[0].getMessage());
         assertRolledBack('U0083 send Throw bulk');
         assertSibling(saved[1].isSuccess(), saved[1].getErrors(), 'U0083 send Keep bulk');
@@ -425,7 +416,7 @@ private class U0083ThrowTest {
         parents[1].Name = 'U0083 send Keep bulk update';
         List<Database.SaveResult> saved = Database.update(parents, false);
         System.assertEquals(false, saved[0].isSuccess());
-        System.assertEquals(StatusCode.CANNOT_EXECUTE_FLOW_TRIGGER, saved[0].getErrors()[0].getStatusCode());
+        System.assertEquals(StatusCode.FIELD_CUSTOM_VALIDATION_EXCEPTION, saved[0].getErrors()[0].getStatusCode());
         assertRolledBack('U0083 send Throw bulk update');
         System.assertEquals(1, [SELECT COUNT() FROM Account WHERE Name = 'U0083 seed bulk update throw']);
         assertSibling(saved[1].isSuccess(), saved[1].getErrors(), 'U0083 send Keep bulk update');
@@ -447,22 +438,32 @@ private class U0083ThrowTest {
 }
 `
 	for _, api := range []string{"62.0", "67.0"} {
-		t.Run(api, func(t *testing.T) {
-			root := loggedFlowEmailTriggerProject(t, dir, api)
-			base := filepath.Join(root, "force-app/main/default")
-			writeFile(t, filepath.Join(base, "triggers", "U0083EmailMarker.trigger"), trigger)
-			writeFile(t, filepath.Join(base, "classes", "U0083ThrowTest.cls"), class)
-			writeFile(t, filepath.Join(base, "classes", "U0083ThrowTest.cls-meta.xml"), fmt.Sprintf("<ApexClass><apiVersion>%s</apiVersion><status>Active</status></ApexClass>", api))
-			run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"U0083ThrowTest"}, ToolingAPIVersion: api, Parallelism: 1, NoDiskCache: true})
-			if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 8 {
-				t.Fatalf("expected eight saved methods: %+v", run.Summary())
-			}
-			for _, result := range run.Suites[0].Cases {
-				if result.Status != testreport.StatusPass {
-					t.Errorf("%s: %s %+v", result.MethodName, result.Status, result.Problem)
+		for _, throwing := range []bool{false, true} {
+			t.Run(fmt.Sprintf("%s/throw=%t", api, throwing), func(t *testing.T) {
+				root := loggedFlowEmailTriggerProject(t, dir, api)
+				base := filepath.Join(root, "force-app/main/default")
+				source := trigger
+				if !throwing {
+					source = strings.Replace(source, "throw new IllegalArgumentException(", "message.addError(", 1)
 				}
-			}
-		})
+				writeFile(t, filepath.Join(base, "triggers", "U0083EmailMarker.trigger"), source)
+				writeFile(t, filepath.Join(base, "classes", "U0083ThrowTest.cls"), class)
+				writeFile(t, filepath.Join(base, "classes", "U0083ThrowTest.cls-meta.xml"), fmt.Sprintf("<ApexClass><apiVersion>%s</apiVersion><status>Active</status></ApexClass>", api))
+				run := Run(loadTestIndex(t, root), Options{SelectedClasses: []string{"U0083ThrowTest"}, ToolingAPIVersion: api, Parallelism: 1, NoDiskCache: true})
+				if len(run.Suites) != 1 || len(run.Suites[0].Cases) != 8 {
+					t.Fatalf("expected eight saved methods: %+v", run.Summary())
+				}
+				for _, result := range run.Suites[0].Cases {
+					if throwing && result.MethodName != "partialBulkReject" {
+						if result.Status != testreport.StatusFail || result.Problem == nil || !strings.Contains(result.Problem.Message, "U0083 thrown EmailMessage") || strings.Contains(result.Problem.Message, "CANNOT_EXECUTE_FLOW_TRIGGER") || result.Problem.Type == "System.AssertException" {
+							t.Errorf("%s: expected unhandled trigger exception, got %s %+v", result.MethodName, result.Status, result.Problem)
+						}
+					} else if result.Status != testreport.StatusPass {
+						t.Errorf("%s: %s %+v", result.MethodName, result.Status, result.Problem)
+					}
+				}
+			})
+		}
 	}
 }
 
