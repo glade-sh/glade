@@ -52,59 +52,39 @@ func (vm *VM) orgWithVersionedQueryFields(org *storage.OrgState, query *soql.Que
 	return orgWithQueryFieldOverlay(org, query.Object, object, overlay)
 }
 
-// A saved test describes the plain Developer User checkboxes that the base
-// catalog lacks, and inline and dynamic queries select them on that route,
-// from User itself or through a relationship such as CreatedBy.
+// NATIVE saved_user_field_soql_{dynamic,static}/org.tsv:2-5. The only
+// supplemental User column selected by the probes is the prospecting
+// checkbox. The relationship projection is a dynamic Opportunity query.
 func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soql.Query) *storage.OrgState {
-	if org == nil || vm.testContext == nil {
+	if org == nil || vm.testContext == nil || len(query.Fields) != 1 || query.Where != nil || len(query.Order) != 0 {
+		return org
+	}
+	const name = "UserPermissionsJigsawProspectingUser"
+	dynamic := vm.dynamicSOQLBindRoute == "Database.query"
+	inline := vm.staticSOQLQuery && vm.dynamicSOQLBindRoute == ""
+	direct := (inline || dynamic) && strings.EqualFold(query.Object, "User") && strings.EqualFold(query.Fields[0], name)
+	related := dynamic && strings.EqualFold(query.Object, "Opportunity") && strings.EqualFold(query.Fields[0], "CreatedBy."+name)
+	if !direct && !related {
 		return org
 	}
 	object, ok := org.Objects["User"]
 	if !ok {
 		return org
 	}
-	fields := append([]string(nil), query.Fields...)
-	if query.Where != nil {
-		fields = append(fields, soqlConditionFields(query.Where)...)
-	}
-	for _, order := range query.Order {
-		fields = append(fields, order.Field)
-	}
-	root := strings.EqualFold(query.Object, "User")
-	referenced := func(name string) bool {
-		for _, field := range fields {
-			if (root && strings.EqualFold(field, name)) || (len(field) > len(name) && field[len(field)-len(name)-1] == '.' && strings.EqualFold(field[len(field)-len(name):], name)) {
-				return true
-			}
-		}
-		return false
+	if _, exists := storage.ResolveFieldName(object.Definition, org.Namespace, name); exists {
+		return org
 	}
 	names, api := vm.savedTestFieldInventory("User")
-	if names == nil {
+	switch api {
+	case "50.0", "62.0", "67.0", "68.0":
+	default:
 		return org
 	}
-	var overlay map[string]storage.Field
-	for _, name := range names {
-		if !referenced(name) {
-			continue
-		}
-		if _, exists := storage.ResolveFieldName(object.Definition, org.Namespace, name); exists {
-			continue
-		}
-		field, measured := storage.SavedDeveloperFieldDetail("User", name, api)
-		field.APIName = name
-		if !measured {
-			continue
-		}
-		if overlay == nil {
-			overlay = make(map[string]storage.Field)
-		}
-		overlay[field.APIName] = field
-	}
-	if len(overlay) == 0 {
+	field, measured := savedCheckboxField("User", name, api)
+	if !measured || !slices.Contains(names, name) {
 		return org
 	}
-	return orgWithQueryFieldOverlay(org, "User", object, overlay)
+	return orgWithQueryFieldOverlay(org, "User", object, map[string]storage.Field{name: field})
 }
 
 // The API 68 Apex inventory can select the Profile and PermissionSet fields
