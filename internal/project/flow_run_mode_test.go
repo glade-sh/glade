@@ -93,7 +93,7 @@ func TestFlowTransactionModelManifestVersion(t *testing.T) {
 func TestFlowVersionRejectionsSkipInstalledDependencies(t *testing.T) {
 	const body = `<Flow><apiVersion>54.0</apiVersion><actionCalls><actionType>apex</actionType><nameSegment>X</nameSegment><offset>0</offset></actionCalls></Flow>`
 	own := "force-app/main/default/flows/Own.flow-meta.xml"
-	dep := "/r/.glade-deps/pkg/force-app/main/default/flows/UN_UserNotification_AfterUpdate.flow-meta.xml"
+	dep := "/r/.glade-deps/pkg/force-app/main/default/flows/InstalledAction.flow-meta.xml"
 	p := Project{RequestedSourceAPIVersion: "54.0", SourceAPIVersion: "54.0", FlowFiles: []string{own, dep}}
 	shapes := FlowVersionShapes(p, func(string) ([]byte, error) { return []byte(body), nil })
 	if _, ok := shapes[dep]; ok {
@@ -136,7 +136,7 @@ func TestFlowActionPropertyManifestVersionNative(t *testing.T) {
 			native[cells[0]] = ""
 		}
 	}
-	const file = "String_Normaliser_Demo_Subflow.flow-meta.xml"
+	const file = "VersionedAction.flow-meta.xml"
 	const body = `<Flow><actionCalls><actionType>apex</actionType><nameSegment>Act</nameSegment><offset>0</offset></actionCalls><apiVersion>63.0</apiVersion></Flow>`
 	for major := 51; major <= 68; major++ {
 		api := strconv.Itoa(major) + ".0"
