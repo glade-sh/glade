@@ -3465,40 +3465,76 @@ func (vm *VM) applyDeferredAutomation(insertSize int, engine *dml.Engine, record
 	if err != nil {
 		return err
 	}
+	if len(batches) == 0 {
+		return nil
+	}
+	return vm.finishFlowSourceUpdates(engine, batches, allOrNone, rollback, result)
+}
+
+// finishFlowSourceUpdates replays the collected self-update writes of one
+// save through their write log (flow_write_log.go): the store is rewound to
+// the records as the interviews found them, then each batch (the n-th write
+// of each record) is applied on top of the replayed records and saved with
+// its update triggers and other automation before the next batch writes.
+// Trigger.old is the record as that element found it, trigger edits of one
+// element are kept under the next element's write, and a rejected or failed
+// interview's whole log is unwound before the surviving rows' after-update
+// triggers run.
+func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batches [][]dml.FlowSourceUpdate, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	log := vm.newFlowWriteLog()
+	excluded := log.rewind(batches)
 	for _, batch := range batches {
-		if err := vm.finishFlowSourceUpdates(engine, batch, allOrNone, rollback, result); err != nil {
+		if err := vm.replayFlowSourceBatch(engine, log, batch, excluded, allOrNone, rollback, result); err != nil {
 			return err
 		}
 	}
-	return nil
+	return log.flushOwners()
 }
 
-func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batch []dml.FlowSourceUpdate, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
-	records := make([]storage.Record, 0, len(batch))
-	old := make([]storage.Record, 0, len(batch))
-	for _, update := range batch {
-		records = append(records, update.Current)
-		old = append(old, update.Prior)
+func (vm *VM) replayFlowSourceBatch(engine *dml.Engine, log *flowWriteLog, batch []dml.FlowSourceUpdate, excluded map[flowLogField]bool, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	objectName := batch[0].Object
+	records := make([]storage.Record, len(batch))
+	old := make([]storage.Record, len(batch))
+	origins := make([]storage.ID, len(batch))
+	for i, update := range batch {
+		old[i], records[i] = log.apply(update, excluded)
+		origins[i] = storage.IDIdentityKey(update.SourceID())
 	}
-	failures, err := vm.runAutomationUpdateTriggers(batch[0].Object, records, old, true, result)
-	if hasDMLFailures(failures) {
-		// NATIVE trigger_dml_failure/org.tsv:10,12,34,36. An after-update
-		// addError rejects its row. Let the owning save handle rollback and
-		// partial retries with the original trigger errors.
+	if err := log.flushOwners(); err != nil {
+		return err
+	}
+	unwind := func(rejected []int) error {
+		failed := make(map[storage.ID]bool, len(rejected))
+		for _, i := range rejected {
+			failed[origins[i]] = true
+		}
+		// This batch's writes of the failed interviews, then their earlier ones.
+		for i := len(batch) - 1; i >= 0; i-- {
+			if failed[origins[i]] {
+				log.undo(flowWrite{object: objectName, id: batch[i].ID, keys: flowSourceUpdateKeys(batch[i]), before: old[i], after: records[i]})
+			}
+		}
+		log.unwindOrigins(failed)
+		return log.flushOwners()
+	}
+	failures, err := vm.replayFlowWriteTriggers(objectName, records, old, origins, !allOrNone, log, unwind, result)
+	if err == nil && hasDMLFailures(failures) {
+		// NATIVE trigger_dml_failure/org.tsv:10,12,34,36. An update trigger's
+		// addError or exception fails its row. Let the owning save handle
+		// rollback and partial retries with the original trigger errors.
+		// A nested Flow's write fails its outer interview's source row.
 		rejected := &dml.ProcessFailure{Failed: make(map[storage.ID]bool), RowResults: make(map[storage.ID]dml.Result)}
 		for i, failure := range failures {
 			if failure.Success || failure.Error == "" {
 				continue
 			}
-			// A nested Flow's write fails its outer interview's source row.
-			id := batch[i].SourceID()
 			failure.ID = ""
 			if len(rejected.Failed) == 0 {
 				rejected.Result = failure
 			}
-			if !rejected.Failed[id] {
-				rejected.Failed[id] = true
-				rejected.RowResults[id] = failure
+			if !rejected.Failed[origins[i]] {
+				rejected.Failed[origins[i]] = true
+				rejected.RowResults[origins[i]] = failure
 			}
 		}
 		err = rejected
@@ -3511,8 +3547,37 @@ func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batch []dml.FlowSource
 		}
 		return err
 	}
-	defer engine.BeginFlowSourceUpdateAutomation(batch)()
+	replayed := make([]dml.FlowSourceUpdate, len(batch))
+	for i, update := range batch {
+		_, stored, ok := log.lookup(objectName, update.ID)
+		if !ok {
+			stored = records[i]
+		}
+		log.applied[origins[i]] = append(log.applied[origins[i]], flowWrite{
+			object: objectName, id: update.ID, before: old[i], after: stored.Clone(),
+			keys: mergeFlowWriteKeys(flowSourceUpdateKeys(update), flowWriteKeys(old[i], stored, nil)),
+		})
+		records[i] = stored
+		update.Prior = old[i]
+		update.Current = stored
+		replayed[i] = update
+	}
+	defer engine.BeginFlowSourceUpdateAutomation(replayed)()
 	return vm.applyDeferredAutomation(0, engine, records, old, allOrNone, rollback, result)
+}
+
+func mergeFlowWriteKeys(a, b []string) []string {
+	seen := make(map[string]bool, len(a)+len(b))
+	out := make([]string, 0, len(a)+len(b))
+	for _, keys := range [][]string{a, b} {
+		for _, key := range keys {
+			if !seen[key] {
+				seen[key] = true
+				out = append(out, key)
+			}
+		}
+	}
+	return out
 }
 
 func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
@@ -3678,56 +3743,115 @@ func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage
 
 // runAutomationUpdateTriggers runs the update triggers of stored, whose
 // images the store already holds. Without deferred the first before-update
-// rejection aborts with an error. With deferred set (a replayed self-update
-// batch) each row is tracked against three images: before (Trigger.old, the
-// record as the Flow element found it), stored (the Flow's write) and the
-// trigger output. A before-update rejection reverts only its own row's Flow
-// write before the surviving rows are saved, so their after-update triggers
-// cannot see it. Survivors store only what their triggers changed relative to
-// the pre-trigger image, so later writes and restored values both survive.
-// Every row's outcome is returned in one slice: an after-update exception on
-// the survivors is merged with the earlier rejections through the trigger
-// failure handling of an ordinary DML statement.
+// rejection aborts with an error. With deferred set each row is one logged
+// write from before to stored (replayFlowWriteTriggers): a failed row's write
+// is undone before the surviving rows' after-update triggers run.
 func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []storage.Record, deferred bool, result *Result) ([]dml.Result, error) {
-	triggerRecords := vm.hydrateUpdateTriggerRecords(stored, before)
-	var preTrigger []storage.Record
 	if deferred {
-		preTrigger = cloneStorageRecords(triggerRecords)
+		log := vm.newFlowWriteLog()
+		unwind := func(rejected []int) error {
+			for k := len(rejected) - 1; k >= 0; k-- {
+				i := rejected[k]
+				if i < len(stored) && i < len(before) {
+					log.undo(flowWrite{object: objectName, id: stored[i].ID, keys: flowWriteKeys(before[i], stored[i], nil), before: before[i], after: stored[i]})
+				}
+			}
+			return log.flushOwners()
+		}
+		rows, err := vm.replayFlowWriteTriggers(objectName, stored, before, nil, true, log, unwind, result)
+		if err != nil {
+			return nil, err
+		}
+		return rows, log.flushOwners()
 	}
+	triggerRecords := vm.hydrateUpdateTriggerRecords(stored, before)
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
 	failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}
-	if !deferred {
-		for _, failure := range failures {
-			if !failure.Success && failure.Error != "" {
-				return nil, fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failure.Error)
-			}
+	for _, failure := range failures {
+		if !failure.Success && failure.Error != "" {
+			return nil, fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failure.Error)
 		}
-		if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
-			return nil, err
-		}
-		afterFailures, err := vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result)
-		if err != nil {
+	}
+	if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
+		return nil, err
+	}
+	afterFailures, err := vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result)
+	if err != nil {
+		return nil, dmlExceptionFromTriggerError("update", err)
+	}
+	return afterFailures, nil
+}
+
+// replayFlowWriteTriggers saves one round of logged writes: stored holds each
+// row's written record, before the record as its element found it
+// (Trigger.old). Rows with the same group (the origin of their writes) fail
+// together. A before-update rejection, or an exception in either trigger
+// phase, fails its rows; unwind undoes the failed groups' writes before the
+// surviving rows are saved, so their after-update triggers cannot see them.
+// Survivors store only what their triggers changed relative to the
+// pre-trigger image, owner included, so restored values and explicit nulls
+// survive. Every row's outcome is returned in one slice. Without partial an
+// exception with no earlier failure stays the DML exception of the save.
+func (vm *VM) replayFlowWriteTriggers(objectName string, stored, before []storage.Record, groups []storage.ID, partial bool, log *flowWriteLog, unwind func([]int) error, result *Result) ([]dml.Result, error) {
+	triggerRecords := vm.hydrateUpdateTriggerRecords(stored, before)
+	preTrigger := cloneStorageRecords(triggerRecords)
+	vm.applyBeforeDMLDerivedFields(triggerRecords)
+	failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
+	if err != nil {
+		if !partial {
 			return nil, dmlExceptionFromTriggerError("update", err)
 		}
-		return afterFailures, nil
+		rows, convErr := vm.triggerDMLFailure("update", false, triggerRecords, nil, Value{}, 0, err)
+		if convErr != nil {
+			return nil, convErr
+		}
+		all := make([]int, len(triggerRecords))
+		for i := range all {
+			all[i] = i
+		}
+		if err := unwind(all); err != nil {
+			return nil, err
+		}
+		return rows, nil
+	}
+	group := func(i int) storage.ID {
+		if i < len(groups) {
+			return groups[i]
+		}
+		return storage.IDIdentityKey(triggerRecords[i].ID)
 	}
 	rows := make([]dml.Result, len(triggerRecords))
-	survivors := make([]int, 0, len(triggerRecords))
+	failedGroups := make(map[storage.ID]dml.Result)
 	for i := range triggerRecords {
 		if i < len(failures) && !failures[i].Success && failures[i].Error != "" {
 			rows[i] = failures[i]
-			if i < len(stored) && i < len(before) {
-				if err := vm.revertFlowSourceWrite(objectName, stored[i], before[i]); err != nil {
-					return nil, err
-				}
+			if _, seen := failedGroups[group(i)]; !seen {
+				failedGroups[group(i)] = failures[i]
 			}
+		}
+	}
+	var rejected, survivors []int
+	for i := range triggerRecords {
+		if !rows[i].Success && rows[i].Error != "" {
+			rejected = append(rejected, i)
+			continue
+		}
+		if failure, ok := failedGroups[group(i)]; ok {
+			failure.ID = triggerRecords[i].ID
+			rows[i] = failure
+			rejected = append(rejected, i)
 			continue
 		}
 		rows[i] = dml.Result{Success: true}
 		survivors = append(survivors, i)
+	}
+	if len(rejected) > 0 {
+		if err := unwind(rejected); err != nil {
+			return nil, err
+		}
 	}
 	if len(survivors) == 0 {
 		return rows, nil
@@ -3745,9 +3869,23 @@ func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []st
 	if err := vm.storeTriggerRecords(objectName, changes); err != nil {
 		return nil, err
 	}
+	for _, i := range survivors {
+		owner := triggerRecords[i].System.OwnerID
+		if owner == "" || storage.IDsEqual(owner, preTrigger[i].System.OwnerID) {
+			continue
+		}
+		if storedID, current, ok := log.lookup(objectName, triggerRecords[i].ID); ok && !storage.IDsEqual(current.System.OwnerID, owner) {
+			current.System.OwnerID = owner
+			log.put(objectName, storedID, current)
+			log.ownerChanged(objectName, triggerRecords[i].ID)
+		}
+	}
+	if err := log.flushOwners(); err != nil {
+		return nil, err
+	}
 	afterFailures, err := vm.runTriggers(triggerTimingAfter, "update", kept, keptBefore, result)
 	if err != nil {
-		if !hasDMLFailures(rows) {
+		if !partial && !hasDMLFailures(rows) {
 			return nil, dmlExceptionFromTriggerError("update", err)
 		}
 		return vm.triggerDMLFailure("update", false, kept, rows, Value{}, 0, err)
@@ -3776,70 +3914,6 @@ func triggerChangedFields(record, preTrigger storage.Record) storage.Record {
 		}
 	}
 	return image
-}
-
-// revertFlowSourceWrite undoes, field by field, the stored Flow write of a
-// row its before-update triggers rejected: each field the write changed goes
-// back to its prior state unless something has written it since.
-func (vm *VM) revertFlowSourceWrite(objectName string, written, prior storage.Record) error {
-	if vm == nil || vm.Org == nil || written.ID == "" {
-		return nil
-	}
-	storage.EnsureMutableObjectRecords(vm.Org, objectName)
-	object, ok := vm.Org.Objects[objectName]
-	if !ok {
-		return nil
-	}
-	storedID, current, ok := storage.LookupRecordByID(object.Records, written.ID)
-	if !ok {
-		return nil
-	}
-	state := func(record storage.Record, field string) (storage.Value, bool, bool) {
-		value, has := record.Fields[field]
-		return value, has, record.ExplicitNulls[field]
-	}
-	same := func(a, b storage.Record, field string) bool {
-		av, ah, an := state(a, field)
-		bv, bh, bn := state(b, field)
-		return ah == bh && an == bn && (!ah || reflect.DeepEqual(av, bv))
-	}
-	fields := make(map[string]bool, len(written.Fields)+len(written.ExplicitNulls))
-	for field := range written.Fields {
-		fields[field] = true
-	}
-	for field := range written.ExplicitNulls {
-		fields[field] = true
-	}
-	reverted := current.Clone()
-	changed := false
-	for field := range fields {
-		if same(written, prior, field) || !same(written, current, field) {
-			continue
-		}
-		if reverted.Fields == nil {
-			reverted.Fields = make(map[string]storage.Value)
-		}
-		if reverted.ExplicitNulls == nil {
-			reverted.ExplicitNulls = make(map[string]bool)
-		}
-		if value, has := prior.Fields[field]; has {
-			reverted.Fields[field] = value.Clone()
-		} else {
-			delete(reverted.Fields, field)
-		}
-		if prior.ExplicitNulls[field] {
-			reverted.ExplicitNulls[field] = true
-		} else {
-			delete(reverted.ExplicitNulls, field)
-		}
-		changed = true
-	}
-	if !changed {
-		return nil
-	}
-	object.PutRecord(storedID, reverted)
-	vm.Org.Objects[objectName] = object
-	return nil
 }
 
 // The captured action-output Flow finishes all selected record writes before

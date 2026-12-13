@@ -9,6 +9,9 @@ type FlowSourceUpdate struct {
 	ID      storage.ID
 	Prior   storage.Record
 	Current storage.Record
+	// Input is the element's own write, so a field it assigns to the value
+	// the record already held still counts as written.
+	Input storage.Record
 	// Origin is the triggering record of the outermost interview of the
 	// collecting save. A nested Flow (an interview of a record the outer
 	// interview wrote) writes its own record, but a failure of that write
@@ -93,6 +96,7 @@ func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 	}
 	prior = prior.Clone()
 	prior.Object = name
+	input := record.Clone()
 	origin := prior.ID
 	if e.flowSourceBase < len(e.flowSourceRecords) {
 		origin = e.flowSourceRecords[e.flowSourceBase]
@@ -104,7 +108,7 @@ func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 				return
 			}
 			current.Object = name
-			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior, Current: current.Clone(), Origin: origin})
+			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior, Current: current.Clone(), Input: input, Origin: origin})
 		}
 	}
 }

@@ -23,6 +23,19 @@ func privateOwnerShareObject(org *storage.OrgState, definition storage.ObjectDef
 	return name, share.Metadata["kind"] == "generatedShare" && strings.EqualFold(share.Metadata["parentObject"], definition.APIName)
 }
 
+// ReconcileOwnerShares brings the owner share rows of one record in line
+// with its stored owner, as a change of owner through DML does. The host uses
+// it when it replays or unwinds a stored owner change outside a DML save.
+func ReconcileOwnerShares(org *storage.OrgState, objectName string, id storage.ID) error {
+	if org == nil {
+		return nil
+	}
+	engine := NewEngine(org)
+	err := engine.reconcilePrivateOwnerShares(objectName, id)
+	org.IDSequences = maxSequences(org.IDSequences, engine.IDs.Sequences)
+	return err
+}
+
 func (e *Engine) reconcilePrivateOwnerShares(objectName string, parentID storage.ID) error {
 	object := e.Org.Objects[objectName]
 	shareName, ok := privateOwnerShareObject(e.Org, object.Definition)
