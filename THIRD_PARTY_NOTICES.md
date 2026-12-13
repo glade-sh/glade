@@ -97,9 +97,9 @@ Run scripts/release-licenses.py to check it.
 | Module | Version | Replacement | License | Release scope |
 | --- | --- | --- | --- | --- |
 | github.com/aymanbagabas/go-osc52/v2 | v2.0.1 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/bubbletea | v1.3.10 | - | MIT | Linux and macOS |
+| github.com/charmbracelet/bubbletea | v1.3.11 | - | MIT | Linux and macOS |
 | github.com/charmbracelet/colorprofile | v0.4.1 | - | MIT | Linux and macOS |
-| github.com/charmbracelet/lipgloss | v1.1.0 | - | MIT | Linux and macOS |
+| github.com/charmbracelet/lipgloss | v1.1.1 | - | MIT | Linux and macOS |
 | github.com/charmbracelet/x/ansi | v0.11.6 | - | MIT | Linux and macOS |
 | github.com/charmbracelet/x/cellbuf | v0.0.15 | - | MIT | Linux and macOS |
 | github.com/charmbracelet/x/term | v0.2.2 | - | MIT | Linux and macOS |
@@ -126,15 +126,15 @@ Run scripts/release-licenses.py to check it.
 | github.com/rivo/uniseg | v0.4.7 | - | MIT | Linux and macOS |
 | github.com/tree-sitter/go-tree-sitter | v0.25.0 | github.com/tree-sitter/go-tree-sitter@v0.24.1-0.20251112173626-72007cfc03d1 | MIT | Linux and macOS |
 | github.com/xo/terminfo | v0.0.0-20220910002029-abceb7e1c41e | - | MIT | Linux and macOS |
-| golang.org/x/net | v0.64.0 | - | BSD-3-Clause | Linux and macOS |
-| golang.org/x/sys | v0.50.0 | - | BSD-3-Clause | Linux and macOS |
-| golang.org/x/text | v0.44.0 | - | BSD-3-Clause | Linux and macOS |
+| golang.org/x/net | v0.65.0 | - | BSD-3-Clause | Linux and macOS |
+| golang.org/x/sys | v0.51.0 | - | BSD-3-Clause | Linux and macOS |
+| golang.org/x/text | v0.45.0 | - | BSD-3-Clause | Linux and macOS |
 | gopkg.in/yaml.v3 | v3.0.1 | - | MIT AND Apache-2.0 | Outside release matrix |
 | modernc.org/libc | v1.80.1 | - | BSD-3-Clause | Linux and macOS |
 | modernc.org/libz | v0.22.0 | - | BSD-3-Clause AND Zlib | Linux and macOS |
 | modernc.org/mathutil | v1.7.1 | - | BSD-3-Clause | Linux and macOS |
 | modernc.org/memory | v1.12.1 | - | BSD-3-Clause | Linux and macOS |
-| modernc.org/sqlite | v1.62.0 | - | BSD-3-Clause | Linux and macOS |
+| modernc.org/sqlite | v1.64.0 | - | BSD-3-Clause | Linux and macOS |
 
 
 ## LWC toolchain packages
