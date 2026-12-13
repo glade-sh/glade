@@ -2222,6 +2222,10 @@
     .header-inner {
       width: calc(100% - 24px);
     }
+    .brand {
+      font-size: 20px;
+      gap: 5px;
+    }
     .header-inner .nav-actions a.button-primary {
       padding-inline: 9px;
     }

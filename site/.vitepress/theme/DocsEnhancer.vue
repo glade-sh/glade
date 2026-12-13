@@ -252,19 +252,24 @@ function observeSearchDismissal() {
 let tableObserver: ResizeObserver | undefined
 function observeTables() {
   tableObserver?.disconnect()
+  tableObserver = undefined
   const tables = document.querySelectorAll<HTMLTableElement>('.vp-doc table:not(.glade-step-table table, .glade-limits-table)')
   if (!tables.length) return
 
   const observer = new ResizeObserver(entries => {
-    for (const { target } of entries) {
-      const table = target as HTMLTableElement
-      const wide = table.scrollWidth > table.clientWidth + 1
-      const label = table.rows[0]?.cells[0]
-      table.toggleAttribute('data-overflow', wide)
-      table.toggleAttribute('data-sticky-column', wide && !!label && label.offsetWidth <= table.clientWidth * 0.55)
-      if (wide) table.tabIndex = 0
-      else table.removeAttribute('tabindex')
-    }
+    // The scroll cue changes the table's height. Apply it after resize delivery.
+    requestAnimationFrame(() => {
+      if (observer !== tableObserver) return
+      for (const { target } of entries) {
+        const table = target as HTMLTableElement
+        const wide = table.scrollWidth > table.clientWidth + 1
+        const label = table.rows[0]?.cells[0]
+        table.toggleAttribute('data-overflow', wide)
+        table.toggleAttribute('data-sticky-column', wide && !!label && label.offsetWidth <= table.clientWidth * 0.55)
+        if (wide) table.tabIndex = 0
+        else table.removeAttribute('tabindex')
+      }
+    })
   })
   tableObserver = observer
   tables.forEach(table => observer.observe(table))
@@ -311,6 +316,7 @@ onUnmounted(() => {
   enhancementRevision++
   window.removeEventListener('hashchange', updateInstallReturn)
   tableObserver?.disconnect()
+  tableObserver = undefined
   document.removeEventListener('keydown', closeMobileNavigationOnEscape)
   document.removeEventListener('click', rememberSearchOpener, true)
   document.removeEventListener('keydown', rememberSearchOpener, true)
