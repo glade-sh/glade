@@ -4,7 +4,12 @@ canonicalTask: /reference/cli
 ---
 
 <script setup>
+import { onMounted } from 'vue'
+import { setupCommandFilter, setupCommandLookup } from '../../.vitepress/theme/commandSearch'
 import releaseManifest from '../../release-manifest.json'
+
+onMounted(setupCommandFilter)
+onMounted(setupCommandLookup)
 </script>
 
 # CLI reference
