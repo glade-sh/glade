@@ -60,9 +60,9 @@ func TestDeferredSelfUpdateRecordsEveryBeforeUpdateRejection(t *testing.T) {
 		prior[i] = row.Clone()
 		current[i] = row.Clone()
 	}
-	current[0].Fields["Name"] = storage.String("bad first")
-	current[1].Fields["Name"] = storage.String("fine")
-	current[2].Fields["Name"] = storage.String("bad third")
+	current[0].Fields["Name"] = storage.StringValue("bad first")
+	current[1].Fields["Name"] = storage.StringValue("fine")
+	current[2].Fields["Name"] = storage.StringValue("bad third")
 	failures, err := machine.runAutomationUpdateTriggers("Account", current, prior, true, &Result{})
 	if err != nil {
 		t.Fatal(err)
@@ -92,12 +92,12 @@ func TestDeferredSelfUpdateReplayKeepsLaterFieldUpdates(t *testing.T) {
 	machine, rows := selfUpdateReplayVM(t, triggerTimingAfter)
 	prior := rows[0].Clone()
 	current := rows[0].Clone()
-	current.Fields["Name"] = storage.String("renamed")
+	current.Fields["Name"] = storage.StringValue("renamed")
 	// A later write to a field the replayed update never touched.
 	object := machine.Org.Objects["Account"]
 	_, stored, _ := storage.LookupRecordByID(object.Records, rows[0].ID)
 	stored = stored.Clone()
-	stored.Fields["Rating"] = storage.String("Later")
+	stored.Fields["Rating"] = storage.StringValue("Later")
 	object.PutRecord(rows[0].ID, stored)
 	machine.Org.Objects["Account"] = object
 	current.Fields["Rating"] = prior.Fields["Rating"]
