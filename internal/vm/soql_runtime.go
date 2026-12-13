@@ -736,7 +736,11 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 		syntheticOrg := vm.orgWithSyntheticFlowMetadata()
 		executeOrg = &syntheticOrg
 	}
-	if versioned := vm.orgWithVersionedQueryFields(executeOrg, &executeQuery); versioned != executeOrg {
+	versioned, versionedErr := vm.orgWithVersionedQueryFields(executeOrg, &executeQuery, accessLevelMode != "" || options.directAccessLevel || options.explicitBindAccessLevel)
+	if versionedErr != nil {
+		return nil, versionedErr
+	}
+	if versioned != executeOrg {
 		executeOrg = versioned
 		// Validate fields supplied by the source API after projecting them.
 		order := executeQuery.Order

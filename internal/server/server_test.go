@@ -7007,3 +7007,20 @@ func userRecordForTest(id storage.ID, username, email, name string) storage.Reco
 		},
 	}
 }
+
+func TestMetadataDeployEmailActionSkipsInstalledDependency(t *testing.T) {
+	const flow = `<Flow><actionCalls><name>a</name><actionType>emailSimple</actionType><offset>0</offset></actionCalls></Flow>`
+	root := t.TempDir()
+	own := filepath.Join(root, "force-app", "main", "default", "flows", "Own.flow-meta.xml")
+	dep := filepath.Join(root, ".glade-deps", "pkg", "flows", "Dep.flow-meta.xml")
+	for _, path := range []string{own, dep} {
+		writeServerTestFile(t, path, flow)
+	}
+	writeServerTestFile(t, filepath.Join(root, "package.xml"), `<Package><types><members>Own</members><members>Dep</members><name>Flow</name></types><version>57.0</version></Package>`)
+	source := SourceMetadata{Project: project.Project{Root: root, SourceAPIVersion: "57.0", FlowFiles: []string{own, dep}}}
+	var job metadataLocalJob
+	source.selectDeployComponents(&job)
+	if len(job.Failures) != 1 || job.Failures[0].FileName != own {
+		t.Fatalf("failures = %v, want only the project flow", job.Failures)
+	}
+}

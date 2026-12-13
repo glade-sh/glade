@@ -79,7 +79,7 @@ func (source *SourceMetadata) selectDeployComponents(job *metadataLocalJob) {
 		var problem string
 		if err != nil {
 			problem = err.Error()
-		} else if problem = flowActionDeploymentProblem(data, major); problem == "" {
+		} else if problem = installedDependencyAwareActionProblem(path, data, major); problem == "" {
 			if problem = versionProblems[path]; problem == "" {
 				problem = automation.SelectedFlowDeploymentProblem(api, path, data)
 			}
@@ -99,6 +99,15 @@ func (source *SourceMetadata) selectDeployComponents(job *metadataLocalJob) {
 	}
 	job.Components = components
 	job.Failures = failures
+}
+
+// Installed dependency packages deploy under their own version, so the
+// manifest-version email-action check does not apply to them.
+func installedDependencyAwareActionProblem(path string, data []byte, major int) string {
+	if project.IsInstalledDependencyFile(path) {
+		return ""
+	}
+	return flowActionDeploymentProblem(data, major)
 }
 
 // The Flow criteria deployments use package.xml's version to validate email actions.

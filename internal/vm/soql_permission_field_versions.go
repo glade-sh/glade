@@ -15,22 +15,23 @@ const bundlingPermissionField = "PermissionsAcceptInboundBundling"
 
 // Supply missing fields from native dynamic-query observations for this
 // source API, including the versioned Profile and PermissionSet inventories.
-func (vm *VM) orgWithVersionedQueryFields(org *storage.OrgState, query *soql.Query) *storage.OrgState {
-	if saved := vm.orgWithSavedInventoryQueryFields(org, query); saved != org {
-		return saved
+func (vm *VM) orgWithVersionedQueryFields(org *storage.OrgState, query *soql.Query, accessMode bool) (*storage.OrgState, error) {
+	saved, err := vm.orgWithSavedInventoryQueryFields(org, query, accessMode)
+	if err != nil || saved != org {
+		return saved, err
 	}
 	if org == nil || vm.dynamicSOQLBindRoute != "Database.query" {
-		return org
+		return org, nil
 	}
 	if strings.EqualFold(query.Object, "Profile") || strings.EqualFold(query.Object, "PermissionSet") {
-		return vm.orgWithVersionedPermissionQueryFields(org, query)
+		return vm.orgWithVersionedPermissionQueryFields(org, query), nil
 	}
 	// A captured lookup may be queryable before it enters the base catalog.
 	// Add only measured dynamic-query fields to this query's schema view.
 	observations := vm.capturedApexSchemaFields(query.Object)
 	object, ok := org.Objects[query.Object]
 	if !ok || len(observations) == 0 {
-		return org
+		return org, nil
 	}
 	var overlay map[string]storage.Field
 	for name, observed := range observations {
@@ -47,17 +48,17 @@ func (vm *VM) orgWithVersionedQueryFields(org *storage.OrgState, query *soql.Que
 		overlay[observed.Field.APIName] = *observed.Field
 	}
 	if len(overlay) == 0 {
-		return org
+		return org, nil
 	}
-	return orgWithQueryFieldOverlay(org, query.Object, object, overlay)
+	return orgWithQueryFieldOverlay(org, query.Object, object, overlay), nil
 }
 
 // NATIVE saved_user_field_soql_{dynamic,static}/org.tsv:2-5. The only
 // supplemental User column selected by the probes is the prospecting
 // checkbox. The relationship projection is a dynamic Opportunity query.
-func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soql.Query) *storage.OrgState {
+func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soql.Query, accessMode bool) (*storage.OrgState, error) {
 	if org == nil || vm.testContext == nil || len(query.Fields) != 1 || query.Where != nil || len(query.Order) != 0 {
-		return org
+		return org, nil
 	}
 	const name = "UserPermissionsJigsawProspectingUser"
 	dynamic := vm.dynamicSOQLBindRoute == "Database.query"
@@ -65,26 +66,32 @@ func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soq
 	direct := (inline || dynamic) && strings.EqualFold(query.Object, "User") && strings.EqualFold(query.Fields[0], name)
 	related := dynamic && strings.EqualFold(query.Object, "Opportunity") && strings.EqualFold(query.Fields[0], "CreatedBy."+name)
 	if !direct && !related {
-		return org
+		return org, nil
 	}
 	object, ok := org.Objects["User"]
 	if !ok {
-		return org
+		return org, nil
 	}
 	if _, exists := storage.ResolveFieldName(object.Definition, org.Namespace, name); exists {
-		return org
+		return org, nil
 	}
 	names, api := vm.savedTestFieldInventory("User")
 	switch api {
 	case "50.0", "62.0", "67.0", "68.0":
 	default:
-		return org
+		return org, nil
 	}
 	field, measured := savedCheckboxField("User", name, api)
 	if !measured || !slices.Contains(names, name) {
-		return org
+		return org, nil
 	}
-	return orgWithQueryFieldOverlay(org, "User", object, map[string]storage.Field{name: field})
+	// Only the plain single-column projection has a native capture. Child
+	// queries, security modes, access levels and other clauses do not.
+	if accessMode || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 || query.SecurityMode != "" || query.Count || query.ForUpdate ||
+		query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" || len(query.Aggregates) != 0 || len(query.GroupBy) != 0 {
+		return nil, unsupportedCallError("SOQL " + name + " projection variant without a native capture")
+	}
+	return orgWithQueryFieldOverlay(org, "User", object, map[string]storage.Field{name: field}), nil
 }
 
 // The API 68 Apex inventory can select the Profile and PermissionSet fields

@@ -167,11 +167,46 @@ func TestSavedUserQueryRequiresQueryEvidence(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			got := machine.orgWithSavedInventoryQueryFields(&org, &q)
+			got, err := machine.orgWithSavedInventoryQueryFields(&org, &q, false)
+			if err != nil {
+				t.Fatal(err)
+			}
 			want := name == "UserPermissionsJigsawProspectingUser"
 			if (got != &org) != want {
 				t.Errorf("projection %s added a column = %v, want %v", projection, got != &org, want)
 			}
+		}
+	}
+}
+
+// Only the plain projection has a native capture; child-query, security-mode
+// and access-level variants of the same column are explicitly unsupported.
+func TestSavedUserQueryRejectsUncapturedVariants(t *testing.T) {
+	org := storage.NewOrgState()
+	storage.ApplyProjectOrgShape(&org, []string{project.StandardFieldEditionDeveloper, project.PlainDeveloperObjectShape})
+	storage.EnsureDeterministicPlatformData(&org)
+	machine := savedPermissionTestMachine(t, "67.0")
+	machine.currentMethod.ClassName = machine.currentClass
+	machine.SetOrg(&org)
+	machine.dynamicSOQLBindRoute = "Database.query"
+	const col = "UserPermissionsJigsawProspectingUser"
+	for _, tc := range []struct {
+		name, text string
+		access     bool
+	}{
+		{"child query", "SELECT " + col + ", (SELECT Id FROM Opportunities) FROM User LIMIT 1", false},
+		{"security mode", "SELECT " + col + " FROM User WITH USER_MODE LIMIT 1", false},
+		{"access level", "SELECT " + col + " FROM User LIMIT 1", true},
+	} {
+		q, err := machine.parseSOQLAt(tc.text)
+		if err != nil {
+			t.Fatalf("%s: %v", tc.name, err)
+		}
+		if len(q.Fields) != 1 || q.Where != nil {
+			t.Fatalf("%s: parsed shape %v does not reach the capture gate", tc.name, q.Fields)
+		}
+		if _, err := machine.orgWithSavedInventoryQueryFields(&org, &q, tc.access); err == nil {
+			t.Errorf("%s: want an unsupported error", tc.name)
 		}
 	}
 }
