@@ -315,6 +315,7 @@ func processFailureDMLResults(op string, results []dml.Result, records []storage
 	}
 	failures := append([]dml.Result(nil), results...)
 	index := 0
+	attributed := false
 	for i, saved := range failures {
 		if !saved.Success {
 			continue
@@ -327,6 +328,7 @@ func processFailureDMLResults(op string, results []dml.Result, records []storage
 		if !failure.Failed[id] {
 			continue
 		}
+		attributed = true
 		row := failure.Result
 		if specific, ok := failure.RowResults[id]; ok {
 			row = specific
@@ -336,6 +338,11 @@ func processFailureDMLResults(op string, results []dml.Result, records []storage
 			row.ID = saved.ID
 		}
 		failures[i] = row
+	}
+	if !attributed {
+		// The rejection belongs to a record this save did not write (a
+		// nested Flow's own record): keep it an error instead of dropping it.
+		return nil, false
 	}
 	return failures, true
 }

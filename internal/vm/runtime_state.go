@@ -3480,7 +3480,7 @@ func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batch []dml.FlowSource
 		records = append(records, update.Current)
 		old = append(old, update.Prior)
 	}
-	failures, err := vm.runAutomationUpdateTriggers(batch[0].Object, records, old, result)
+	failures, err := vm.runAutomationUpdateTriggers(batch[0].Object, records, old, true, result)
 	if hasDMLFailures(failures) {
 		// NATIVE trigger_dml_failure/org.tsv:10,12,34,36. An after-update
 		// addError rejects its row. Let the owning save handle rollback and
@@ -3669,28 +3669,105 @@ func (vm *VM) refireAutomationUpdateTriggersFor(objectName string, ids []storage
 	if len(stored) == 0 {
 		return nil
 	}
-	_, err := vm.runAutomationUpdateTriggers(objectName, stored, before, result)
+	_, err := vm.runAutomationUpdateTriggers(objectName, stored, before, false, result)
 	return err
 }
 
-func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []storage.Record, result *Result) ([]dml.Result, error) {
+// runAutomationUpdateTriggers runs the update triggers of stored. With
+// deferred set (a replayed self-update image) a before-update rejection only
+// removes its own row: the other rows continue and every row's failure is
+// returned. Otherwise the first before-update rejection aborts with an error.
+// A deferred replay writes back only the fields its update changed, so later
+// writes to the record survive the historical image.
+func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []storage.Record, deferred bool, result *Result) ([]dml.Result, error) {
 	triggerRecords := vm.hydrateUpdateTriggerRecords(stored, before)
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
 	failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}
-	if hasDMLFailures(failures) {
-		return nil, fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failures[0].Error)
+	rows := make([]dml.Result, len(triggerRecords))
+	for i := range rows {
+		rows[i] = dml.Result{Success: true}
 	}
-	if err := vm.storeTriggerRecords(objectName, triggerRecords); err != nil {
+	if hasDMLFailures(failures) {
+		if !deferred {
+			for _, failure := range failures {
+				if !failure.Success && failure.Error != "" {
+					return nil, fmt.Errorf("workflow update trigger failed for %s: %s", objectName, failure.Error)
+				}
+			}
+		}
+		survivors := make([]int, 0, len(triggerRecords))
+		for i := range triggerRecords {
+			if i < len(failures) && !failures[i].Success && failures[i].Error != "" {
+				rows[i] = failures[i]
+				continue
+			}
+			survivors = append(survivors, i)
+		}
+		kept := make([]storage.Record, 0, len(survivors))
+		keptBefore := make([]storage.Record, 0, len(survivors))
+		for _, i := range survivors {
+			kept = append(kept, triggerRecords[i])
+			if i < len(before) {
+				keptBefore = append(keptBefore, before[i])
+			}
+		}
+		afterRows, err := vm.storeAndRunAfterUpdateTriggers(objectName, kept, keptBefore, deferred, result)
+		if err != nil {
+			return nil, err
+		}
+		for k, i := range survivors {
+			if k < len(afterRows) {
+				rows[i] = afterRows[k]
+			}
+		}
+		return rows, nil
+	}
+	return vm.storeAndRunAfterUpdateTriggers(objectName, triggerRecords, before, deferred, result)
+}
+
+func (vm *VM) storeAndRunAfterUpdateTriggers(objectName string, triggerRecords, before []storage.Record, deferred bool, result *Result) ([]dml.Result, error) {
+	if len(triggerRecords) == 0 {
+		return nil, nil
+	}
+	toStore := triggerRecords
+	if deferred {
+		toStore = changedFieldImages(triggerRecords, before)
+	}
+	if err := vm.storeTriggerRecords(objectName, toStore); err != nil {
 		return nil, err
 	}
-	failures, err = vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result)
+	failures, err := vm.runTriggers(triggerTimingAfter, "update", triggerRecords, before, result)
 	if err != nil {
 		return nil, dmlExceptionFromTriggerError("update", err)
 	}
 	return failures, nil
+}
+
+// changedFieldImages keeps, for each record, only the fields whose value
+// differs from the prior image, so storing it cannot overwrite fields that
+// the replayed update never changed.
+func changedFieldImages(records, before []storage.Record) []storage.Record {
+	out := make([]storage.Record, len(records))
+	for i, record := range records {
+		image := record.Clone()
+		if i < len(before) {
+			for field, value := range image.Fields {
+				if prior, ok := before[i].Fields[field]; ok && reflect.DeepEqual(prior, value) {
+					delete(image.Fields, field)
+				}
+			}
+			for field := range image.ExplicitNulls {
+				if before[i].ExplicitNulls[field] {
+					delete(image.ExplicitNulls, field)
+				}
+			}
+		}
+		out[i] = image
+	}
+	return out
 }
 
 // The captured action-output Flow finishes all selected record writes before
