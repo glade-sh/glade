@@ -4,6 +4,7 @@ import { withBase, useRouter } from 'vitepress'
 import VPNavBarSearch from 'vitepress/dist/client/theme-default/components/VPNavBarSearch.vue'
 import releaseManifest from '../../../release-manifest.json'
 import { INSTALL_COMMAND, commands, tokenize } from './home-demo'
+import { crests, elevation, markPoints } from './points.mjs'
 
 // The checked classes supply the two source views. The assertion is the only test edit.
 import caseSource from '../../../examples/case-status/force-app/main/default/classes/CaseService.cls?raw'
@@ -32,6 +33,7 @@ const header = ref<HTMLElement>()
 const menuToggle = ref<HTMLButtonElement>()
 const installCommand = ref<HTMLElement>()
 const hero = ref<HTMLElement>()
+const contourPath = 'M' + markPoints[0] + 'C' + markPoints.slice(1).join(' ')
 
 const copied = ref(false)
 const toast = ref('')
@@ -590,9 +592,56 @@ const traceLabel = computed(() =>
                 <div class="scape" @keydown.esc="clearSelection">
                   <div class="ambient" aria-hidden="true"></div>
                   <div class="survey" aria-hidden="true"></div>
+                  <!-- Paint with the HTML. These curves fit both the first animation frame
+                       and the raised, annotated map when motion is unavailable. -->
+                  <svg class="relief" viewBox="0 0 760 450" preserveAspectRatio="none" aria-hidden="true">
+                    <defs>
+                      <linearGradient id="crest-ink" x2="0" y2="1">
+                        <stop stop-color="#c49aff" />
+                        <stop offset=".54" stop-color="#a3bcff" />
+                        <stop offset="1" stop-color="#62edff" />
+                      </linearGradient>
+                      <pattern id="crest-points" width="3.4" height="3.9" patternUnits="userSpaceOnUse">
+                        <path
+                          d="M.3 .2h.01M1.1 1h.01M2.4 .6h.01M.6 1.3h.01M3 1.8h.01M1.8 2.1h.01M2.6 2.9h.01M.2 3.4h.01M1.6 3.2h.01"
+                          stroke="#d3edff" stroke-width=".16" stroke-linecap="round"
+                        />
+                      </pattern>
+                      <path id="crest" :d="contourPath" />
+                    </defs>
+                    <g
+                      v-for="level in crests"
+                      :key="level"
+                      class="contour"
+                      :transform="'matrix(10.2 .96 -3.5 5.9 305 ' + (292 - elevation(level)) + ')'"
+                      stroke="url(#crest-ink)"
+                      stroke-linecap="round"
+                    >
+                      <g :transform="'scale(' + level + ')'" fill="none">
+                        <use href="#crest" :stroke-width="1 / level" stroke-dasharray=".01 .38" opacity=".1" />
+                        <use
+                          href="#crest"
+                          :stroke-width="0.24 / level"
+                          :stroke-dasharray="'.01 ' + 0.28 / level"
+                          :fill="level === 1 || level === 0.54 ? 'url(#crest-points)' : 'none'"
+                        />
+                      </g>
+                    </g>
+                    <path
+                      class="flat-leads"
+                      display="none"
+                      d="M12 126H128C192 126 204 227 267 227M12 247H118C167 247 170 316 210 316M439 263H604M481 277H604"
+                      fill="none"
+                      stroke="#b7daff"
+                      stroke-width="1.8"
+                      stroke-dasharray="1 4"
+                      stroke-linecap="round"
+                      opacity=".68"
+                    />
+                  </svg>
                   <img
                     :src="withBase('/local-trace.png')"
-                    fetchpriority="low"
+                    loading="lazy"
                     class="relief"
                     width="760"
                     height="450"

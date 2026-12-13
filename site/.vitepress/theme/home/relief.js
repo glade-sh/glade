@@ -77,6 +77,8 @@ export function initRelief(figure) {
   const playing = () => visible && !document.hidden && !reduced && !figure.classList.contains('is-paused')
   function restore() {
     opening = 2
+    // Keep a raised frame during pause, resume and context recovery.
+    figure.dataset.raised = ''
     easeIn.fill(0)
     pose.focus = [0, 0, 0]
     pose.spread = zero
@@ -201,6 +203,7 @@ export function initRelief(figure) {
     if (!reduced) {
       restore()
       opening = 0
+      delete figure.dataset.raised
       mode = figure.dataset.state
       update()
     }
