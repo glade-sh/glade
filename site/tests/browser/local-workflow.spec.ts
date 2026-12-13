@@ -106,8 +106,15 @@ test('limits and workarounds stay together on a phone', async ({ page, isMobile 
   const limits = page.locator('.glade-limits-table')
   await expect(limits).toBeVisible()
   expect(await limits.evaluate(table => table.scrollWidth - table.clientWidth)).toBeLessThanOrEqual(1)
+  const errors: string[] = []
+  page.on('pageerror', error => errors.push(error.message))
   await page.goto('/reference/config')
-  await expect(page.locator('.vp-doc table[data-overflow]').first()).toHaveAttribute('tabindex', '0')
+  const tables = page.locator('.vp-doc table')
+  await expect(tables.first()).toHaveAttribute('data-overflow', '')
+  await expect(tables.first()).toHaveAttribute('tabindex', '0')
+  await page.setViewportSize({ width: 768, height: 1024 })
+  await expect(tables.nth(1)).not.toHaveAttribute('tabindex', '0')
+  expect(errors).toEqual([])
 })
 
 test('switching paths after opening an installation link keeps one return action', async ({ page }) => {
@@ -132,4 +139,13 @@ test('keyboard activation follows a ridge to an offscreen source line', async ({
   await ridge.press('Enter')
   await expect(line).toBeInViewport({ ratio: 1 })
   await expect(line).toBeFocused()
+})
+
+test('the Home wordmark fits next to Search on a small phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'Uses a phone header.')
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/')
+  await page.evaluate(() => document.fonts.ready)
+  const brand = page.locator('.header-inner .brand')
+  expect(await brand.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
 })
