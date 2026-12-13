@@ -29,7 +29,7 @@ func nestedFlowAttributionVM(t *testing.T, startTrigger string) *VM {
 	}, {
 		Name: "TouchSelf", Active: true, TriggerType: "RecordAfterSave", RecordTriggerType: "Update", Criteria: named("Updated"),
 		Steps: []storage.FlowStep{{Kind: "recordUpdate", RecordUpdate: storage.FlowRecordUpdate{
-			Name: "TouchRecord", ObjectName: "Account", InputReference: "$Record",
+			Name: "TouchRecord", ObjectName: "Account", Criteria: []storage.WorkflowCriteriaItem{{Field: "Id", Operation: "equals", SourceField: "$Record.Id"}},
 			InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Description", LiteralValue: "touched"}},
 		}}},
 	}}
