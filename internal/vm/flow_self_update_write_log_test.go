@@ -186,10 +186,13 @@ System.assertEquals(original, [SELECT OwnerId FROM Account WHERE Id = :a.Id].Own
 	}
 }
 
-// Finding r3-3: an exception in a nested update trigger, with no earlier
-// rejection, fails the participating row and the partial save keeps its
-// sibling instead of aborting.
-func TestFlowWriteLogNestedTriggerExceptionFailsOriginRow(t *testing.T) {
+// An exception in a nested update trigger fails every row of the owning
+// partial save with CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, rolls it back and
+// retries nothing, as a Flow-created child's trigger exception does in
+// NATIVE all rows fail, nothing commits
+// internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
+// anonymous 50.0 62.0 67.0 68.0 (exc_upd_false).
+func TestFlowWriteLogNestedTriggerExceptionFailsWholeSave(t *testing.T) {
 	for _, timing := range []string{triggerTimingBefore, triggerTimingAfter} {
 		t.Run(timing, func(t *testing.T) {
 			machine := flowWriteLogVM(t, [][]storage.WorkflowFieldUpdate{{literal("Rating", "B")}},
@@ -207,10 +210,14 @@ insert new List<Account>{plain, boom};
 plain.Description = 'plain';
 boom.Description = 'go';
 List<Database.SaveResult> results = Database.update(new List<Account>{plain, boom}, false);
-System.assert(results[0].isSuccess(), results[0].getErrors());
-System.assert(!results[1].isSuccess(), 'failing row saved');
-System.assert(results[1].getErrors()[0].getMessage().contains('synthetic boom'), results[1].getErrors()[0].getMessage());
-System.assertEquals('plain', [SELECT Description FROM Account WHERE Id = :plain.Id].Description);
+for (Database.SaveResult result : results) {
+	System.assert(!result.isSuccess(), 'row saved');
+	Database.Error e = result.getErrors()[0];
+	System.assertEquals(StatusCode.CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY, e.getStatusCode());
+	System.assert(e.getMessage().contains('synthetic boom'), e.getMessage());
+	System.assertEquals(0, e.getFields().size(), e.getFields());
+}
+System.assertEquals(null, [SELECT Description FROM Account WHERE Id = :plain.Id].Description);
 Account stored = [SELECT Rating, Description FROM Account WHERE Id = :boom.Id];
 System.assertEquals(null, stored.Rating);
 System.assertEquals(null, stored.Description);
