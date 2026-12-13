@@ -3864,18 +3864,21 @@ func (vm *VM) replayFlowWriteTriggers(objectName string, stored, before []storag
 		if i < len(before) {
 			keptBefore = append(keptBefore, before[i])
 		}
-		changes = append(changes, triggerChangedFields(triggerRecords[i], preTrigger[i]))
+		change := triggerChangedFields(triggerRecords[i], preTrigger[i])
+		dropFlowOwnerFields(&change)
+		changes = append(changes, change)
 	}
 	if err := vm.storeTriggerRecords(objectName, changes); err != nil {
 		return nil, err
 	}
 	for _, i := range survivors {
-		owner := triggerRecords[i].System.OwnerID
-		if owner == "" || storage.IDsEqual(owner, preTrigger[i].System.OwnerID) {
+		owner := flowRecordOwner(triggerRecords[i])
+		if owner == "" || storage.IDsEqual(owner, flowRecordOwner(preTrigger[i])) {
 			continue
 		}
-		if storedID, current, ok := log.lookup(objectName, triggerRecords[i].ID); ok && !storage.IDsEqual(current.System.OwnerID, owner) {
-			current.System.OwnerID = owner
+		triggerRecords[i].System.OwnerID = owner
+		if storedID, current, ok := log.lookup(objectName, triggerRecords[i].ID); ok && !storage.IDsEqual(flowRecordOwner(current), owner) {
+			setFlowField(&current, flowWriteOwner, flowFieldState{owner: owner, has: true})
 			log.put(objectName, storedID, current)
 			log.ownerChanged(objectName, triggerRecords[i].ID)
 		}

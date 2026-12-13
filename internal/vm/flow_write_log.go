@@ -31,9 +31,46 @@ type flowFieldState struct {
 	has, null bool
 }
 
+// flowRecordOwner is the record's owner: an OwnerId field (an Apex trigger's
+// assignment) wins over System.OwnerID.
+func flowRecordOwner(record storage.Record) storage.ID {
+	for field, value := range record.Fields {
+		if !strings.EqualFold(field, "OwnerId") {
+			continue
+		}
+		switch value.Kind {
+		case storage.ValueID:
+			if value.ID != "" {
+				return value.ID
+			}
+		case storage.ValueString:
+			if value.String != "" {
+				return storage.ID(value.String)
+			}
+		}
+	}
+	return record.System.OwnerID
+}
+
+// dropFlowOwnerFields removes OwnerId field aliases; the store keeps the
+// owner in System.OwnerID.
+func dropFlowOwnerFields(record *storage.Record) {
+	for field := range record.Fields {
+		if strings.EqualFold(field, "OwnerId") {
+			delete(record.Fields, field)
+		}
+	}
+	for field := range record.ExplicitNulls {
+		if strings.EqualFold(field, "OwnerId") {
+			delete(record.ExplicitNulls, field)
+		}
+	}
+}
+
 func flowField(record storage.Record, key string) flowFieldState {
 	if key == flowWriteOwner {
-		return flowFieldState{owner: record.System.OwnerID, has: record.System.OwnerID != ""}
+		owner := flowRecordOwner(record)
+		return flowFieldState{owner: owner, has: owner != ""}
 	}
 	value, has := record.Fields[key]
 	return flowFieldState{value: value, has: has, null: record.ExplicitNulls[key]}
@@ -54,6 +91,7 @@ func (s flowFieldState) same(other flowFieldState, key string) bool {
 
 func setFlowField(record *storage.Record, key string, state flowFieldState) {
 	if key == flowWriteOwner {
+		dropFlowOwnerFields(record)
 		record.System.OwnerID = state.owner
 		return
 	}
@@ -80,6 +118,9 @@ func setFlowField(record *storage.Record, key string, state flowFieldState) {
 func flowWriteKeys(before, after storage.Record, input *storage.Record) []string {
 	keys := make(map[string]bool)
 	consider := func(key string) {
+		if strings.EqualFold(key, "OwnerId") {
+			key = flowWriteOwner
+		}
 		if !keys[key] && !flowField(before, key).same(flowField(after, key), key) {
 			keys[key] = true
 		}
