@@ -48,3 +48,16 @@ func TestCollectFlowSourceUpdatesBatchesInterviewWrites(t *testing.T) {
 		}
 	}
 }
+
+// Round 4: the Flow's prior image is found by Id identity, so a criteria
+// check by a 15-character Id sees the 18-character prior and the reverse.
+func TestFlowPriorRecordMatchesIDWidths(t *testing.T) {
+	const long storage.ID = "001000000000042AAA"
+	short := storage.IDIdentityKey(long)
+	for _, tc := range []struct{ stored, asked storage.ID }{{long, short}, {short, long}} {
+		e := &Engine{PriorRecords: map[storage.ID]storage.Record{tc.stored: {ID: tc.stored, Object: "Account"}}}
+		if e.flowPriorRecord(tc.asked) == nil {
+			t.Fatalf("prior stored under %s not found by %s", tc.stored, tc.asked)
+		}
+	}
+}

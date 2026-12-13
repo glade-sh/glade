@@ -250,3 +250,88 @@ func TestProcessFailureDMLResultsMatchesIDWidths(t *testing.T) {
 		})
 	}
 }
+
+// Round 4: three successive writes A->B->C->D, each followed by a before
+// trigger edit of another field. The third element's trigger rejects the
+// row, so its whole log (every element's write and that element's trigger
+// edit) is unwound newest first before the survivors' after-update triggers
+// of that element run. The survivor keeps every write and trigger edit in
+// save order.
+func TestFlowWriteLogUnwindsTriggerEditsOfEveryElement(t *testing.T) {
+	machine := flowWriteLogVM(t, [][]storage.WorkflowFieldUpdate{{literal("Rating", "B")}, {literal("Rating", "C")}, {literal("Rating", "D")}},
+		selfUpdateReplayTrigger{triggerTimingBefore, `
+for (Account a : Trigger.new) {
+	String prior = Trigger.oldMap.get(a.Id).Industry;
+	if (a.Rating == 'B') {
+		a.Industry = 'edit-B';
+	} else if (a.Rating == 'C') {
+		a.Industry = prior + '+C';
+	} else if (a.Rating == 'D') {
+		if (a.Name == 'Bad') {
+			a.addError('synthetic rejection at D');
+		} else {
+			a.Industry = prior + '+D';
+		}
+	}
+}
+`},
+		selfUpdateReplayTrigger{triggerTimingAfter, `
+for (Account a : Trigger.new) {
+	if (a.Rating == 'D') {
+		Integer seen = [SELECT count() FROM Account WHERE Name = 'Bad' AND (Rating != null OR Industry != null)];
+		if (seen > 0) {
+			a.addError('survivor saw ' + seen + ' rejected writes');
+		}
+	}
+}
+`})
+	machine.Org.Objects["Account"].Definition.Fields["Industry"] = storage.Field{APIName: "Industry", Type: storage.FieldString}
+	runNestedFlowAttribution(t, machine, `
+Account good = new Account(Name = 'Good');
+Account bad = new Account(Name = 'Bad');
+insert new List<Account>{good, bad};
+good.Description = 'go';
+bad.Description = 'go';
+List<Database.SaveResult> results = Database.update(new List<Account>{good, bad}, false);
+System.assert(results[0].isSuccess(), results[0].getErrors());
+System.assert(!results[1].isSuccess(), 'rejected row saved');
+System.assert(results[1].getErrors()[0].getMessage().contains('synthetic rejection at D'), results[1].getErrors()[0].getMessage());
+Account kept = [SELECT Rating, Industry FROM Account WHERE Id = :good.Id];
+System.assertEquals('D', kept.Rating);
+System.assertEquals('edit-B+C+D', kept.Industry);
+Account stored = [SELECT Rating, Industry, Description FROM Account WHERE Id = :bad.Id];
+System.assertEquals(null, stored.Rating);
+System.assertEquals(null, stored.Industry);
+System.assertEquals(null, stored.Description);
+`)
+}
+
+// Round 4: the log is keyed by Id identity, so an origin given in either
+// width unwinds the writes logged under the other.
+func TestFlowWriteLogUnwindOriginsMatchesIDWidths(t *testing.T) {
+	const long storage.ID = "001000000000042AAA"
+	for _, given := range []storage.ID{long, storage.IDIdentityKey(long)} {
+		t.Run(string(given), func(t *testing.T) {
+			machine := flowWriteLogVM(t, nil)
+			before := storage.Record{ID: long, Object: "Account", Fields: map[string]storage.Value{"Name": storage.StringValue("Keyed")}}
+			after := before.Clone()
+			after.Fields["Rating"] = storage.StringValue("C")
+			accounts := machine.Org.Objects["Account"]
+			accounts.PutRecord(long, after.Clone())
+			machine.Org.Objects["Account"] = accounts
+			log := machine.newFlowWriteLog()
+			log.applied[storage.IDIdentityKey(long)] = []flowWrite{{object: "Account", id: long, keys: []string{"Rating"}, before: before, after: after}}
+			log.unwindOrigins(map[storage.ID]bool{given: true})
+			_, stored, ok := log.lookup("Account", long)
+			if !ok {
+				t.Fatal("record missing")
+			}
+			if value, has := stored.Fields["Rating"]; has && value.String != "" {
+				t.Fatalf("write not unwound: %+v", value)
+			}
+			if len(log.applied) != 0 {
+				t.Fatalf("log not cleared: %v", log.applied)
+			}
+		})
+	}
+}

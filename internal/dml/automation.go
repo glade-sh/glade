@@ -4867,7 +4867,8 @@ func (e *Engine) flowPriorRecord(id storage.ID) *storage.Record {
 	if id == "" {
 		return nil
 	}
-	if prior, ok := e.PriorRecords[id]; ok {
+	// Id identity: a 15-character Id finds its 18-character prior and the reverse.
+	if _, prior, ok := storage.LookupRecordByID(e.PriorRecords, id); ok {
 		return &prior
 	}
 	return nil

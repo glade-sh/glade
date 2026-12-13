@@ -292,8 +292,10 @@ func (l *flowWriteLog) undo(write flowWrite) {
 // unwindOrigins undoes the applied writes of each origin, newest first.
 func (l *flowWriteLog) unwindOrigins(origins map[storage.ID]bool) {
 	keys := make([]storage.ID, 0, len(origins))
-	for origin := range origins {
-		keys = append(keys, origin)
+	for origin, failed := range origins {
+		if failed {
+			keys = append(keys, storage.IDIdentityKey(origin))
+		}
 	}
 	sort.Slice(keys, func(i, j int) bool { return keys[i] < keys[j] })
 	for _, origin := range keys {
