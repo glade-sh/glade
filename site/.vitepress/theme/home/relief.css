@@ -13,6 +13,7 @@
     position: relative;
     width: 100%;
     aspect-ratio: 760/450;
+    isolation: isolate;
   }
   .relief,
   .wires {
@@ -33,90 +34,21 @@
     line-height: 1.17;
     color: #f0f5ff;
   }
-  .call .unit {
-    font-size: clamp(11px, 1.78cqw, 14px);
-    letter-spacing: 0.075em;
-    color: #b6c6e0;
-  }
-  .call b {
-    font-weight: 500;
-  }
-  .call del {
-    color: #adbeda;
-    text-decoration-thickness: 1.5px;
-  }
-  .scape .start {
-    left: 3.4%;
-    bottom: 77%;
-  }
-  .scape .run {
-    left: 0;
-    bottom: 1%;
-    gap: 0.24cqw;
-    color: #d0ebff;
-    font-size: clamp(13px, 2.65cqw, 23px);
-  }
-  .scape .expected,
-  .scape .actual,
   .scape .single {
-    left: 82%;
     transform: translateY(-50%);
-  }
-  .scape .expected {
-    top: 44%;
-    color: #ff9093;
-  }
-  .scape .actual {
-    top: 69.3%;
-  }
-  .scape .single {
-    top: 56.65%;
     font-size: clamp(13px, 2.92cqw, 25px);
   }
   .scape .verdict {
-    top: 16%;
-    right: 1%;
-    align-items: center;
     gap: 1.2cqw;
-    flex-direction: row;
-    letter-spacing: -0.035em;
-    font: 590 clamp(16px, 3.45cqw, 30px) / 1.2 var(--sans);
-  }
-  .verdict.lost {
-    color: #ff999c;
-  }
-  .verdict.won {
-    color: #89e6c4;
-  }
-  .verdict:before {
-    content: '···';
-    font: 500 1em var(--mono);
-  }
-  .verdict.lost:before {
-    content: '×';
-    font: 400 1.28em/0.7 var(--sans);
-  }
-  .verdict.won:before {
-    content: '✓';
-    font-size: 1em;
-  }
-  .atlas .barrier {
-    padding: 22px 1% 7px;
-    margin-top: 16px;
-    gap: 14px;
-    font-size: 15px;
+    font-family: var(--sans);
   }
   .barrier a {
     font-size: 13px;
     color: #b2c4ea;
   }
-  .atlas .statusnote {
-    font-size: 13px;
-  }
   .atlas .pair,
   .atlas .same,
-  .atlas .wait,
-  .atlas .pulse {
+  .atlas .wait {
     display: none;
   }
   [data-state='fail'] .pair,
@@ -127,46 +59,10 @@
   [data-state='inspect'] .wait {
     display: block;
   }
-  [data-state='pending'] .base,
   [data-state='pending'] .run {
     opacity: 0.78;
   }
 
-  .scape {
-    isolation: isolate;
-  }
-  .motion {
-    position: absolute;
-    right: 0;
-    bottom: 0;
-    background: transparent;
-    width: 44px;
-    height: 44px;
-    padding: 5px;
-    border: none;
-    color: #b1c5ec;
-    z-index: 3;
-  }
-  .motion {
-    display: grid;
-    place-items: center;
-  }
-  .motion svg {
-    width: 30px;
-    height: 30px;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    padding: 5px;
-    border-radius: 50%;
-    border: 1px solid #a9c3ff45;
-    background: #abbaff0a;
-  }
-  .motion:hover svg {
-    background: #e6f5ff26;
-  }
   .motion path + path,
   .is-paused .motion path:first-child {
     display: none;
@@ -179,26 +75,17 @@
   }
   .atlas .call .unit {
     font-weight: 430;
-    color: #b7c7e1;
   }
   .atlas .call b {
     font-weight: 440;
     letter-spacing: -0.04em;
-  }
-  .atlas .call.verdict {
-    font-weight: 500;
-  }
-  .atlas .barrier {
-    margin-top: 13px;
-    padding-top: 20px;
-    font-weight: 430;
   }
   .barrier strong {
     font-weight: 510;
   }
   .atlas .barrier:before {
     height: 4px;
-    opacity: 0.86;
+    opacity: 0.7;
     mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent);
   }
   .atlas .portal {
@@ -210,7 +97,10 @@
     font-weight: 440;
   }
 
-  /* Hover changes the slope while labels stay fixed. */
+  /* The inline contours are raised by default, behind the static poster. */
+  svg.relief {
+    opacity: 0.54;
+  }
   .terrain-dots {
     opacity: 0;
     visibility: hidden;
@@ -220,19 +110,40 @@
     visibility: visible;
   }
   .scape:has(.terrain-dots.lit) img.relief {
-    visibility: hidden;
+    display: none;
+  }
+  .scape:has(.terrain-dots.lit) svg.relief {
+    opacity: 0;
+  }
+  /* Match the worker's flat pose until its first painted frame. Keep the
+     raised poster out of the download queue and its leaders out of view. */
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .atlas:not(.is-paused, [data-fallback], [data-raised]) {
+      img.relief {
+        display: none;
+      }
+      .contour {
+        transform: translate(305px, 250px) scale(8.52);
+      }
+      /* If startup stalls, connect the labels to the flat contours. */
+      .flat-leads {
+        display: inline;
+        animation: trace-leads 0.25s 1.5s backwards;
+      }
+      .scape:not(:has(.lit)) svg.relief {
+        opacity: 1;
+      }
+      .terrain-dots:not(.lit) ~ .wires {
+        opacity: 0;
+      }
+      .scape:has(.lit) svg.relief,
+      .terrain-dots.lit {
+        transition: opacity 140ms linear;
+      }
+    }
   }
   .atlas[data-fallback] .map-tools {
     display: none;
-  }
-  .scape .ambient {
-    position: absolute;
-    inset: -16%;
-    pointer-events: none;
-    z-index: -1;
-    background:
-      radial-gradient(ellipse 33% 42% at 47% 45%, #16397a62, transparent 96%),
-      radial-gradient(ellipse 29% 29% at 45% 77%, #35258842, transparent);
   }
   .atlas .call.start,
   .atlas .call.run {
@@ -249,7 +160,6 @@
   }
   .atlas .call.verdict {
     top: 22%;
-    right: auto;
     left: 79.7%;
     font-size: clamp(16px, 3.23cqw, 25px);
     font-weight: 510;
@@ -258,25 +168,17 @@
   .atlas:not([data-state='fail']) .call.verdict {
     top: 36%;
   }
-  .atlas .call.expected {
-    top: 45.78%;
-  }
-  .atlas .call.actual {
-    top: 74%;
-  }
   .atlas .call.single {
     top: 60%;
-  }
-  .atlas .call.single,
-  .atlas .call.expected,
-  .atlas .call.actual {
     left: 82.1%;
   }
   .atlas .map-tools {
     position: absolute;
-    top: 3.3%;
-    right: 0;
+    top: 2.2%;
+    right: -0.15%;
     display: flex;
+    gap: 6px;
+    opacity: 0.82;
     z-index: 4;
     align-items: center;
   }
@@ -303,22 +205,15 @@
     stroke-linejoin: round;
     padding: 5px;
     border-radius: 50%;
-    border: 1px solid #c3d9ff35;
-    background: #adbeff0b;
+    color: #a5bade;
   }
   .map-tools button:hover svg {
     background: #d4e3ff22;
-  }
-  .wires .thread {
-    stroke-width: 1.65px;
+    color: #f3f7ff;
   }
   .wires .streak,
   .wires .thread {
     filter: drop-shadow(0 0 3px #82d9ff7a);
-  }
-  .wires .in {
-    stroke-dasharray: 1 3.3;
-    stroke-width: 2.05px;
   }
   .wires .streak .thread {
     stroke-dasharray: 0.1 2.8;
@@ -327,9 +222,6 @@
   .wires .arc-0 .thread,
   .wires .arc-1 .thread {
     stroke-dasharray: 0.1 4;
-  }
-  .wires .in {
-    opacity: 0.8;
   }
   .wires .thread.join-end {
     opacity: 0.76;
@@ -358,25 +250,9 @@
     .atlas .call.run b {
       font-size: clamp(12px, 3.5cqw, 16px);
     }
-    .wires .thread {
-      stroke-width: 2.45px;
-    }
-    .wires .in {
-      stroke-width: 2.5px;
-      stroke-dasharray: 1 5;
-    }
-    .atlas .map-tools {
-      right: -1.5%;
-      top: -4%;
-    }
     .map-tools button svg {
       width: 27px;
       height: 27px;
-    }
-  }
-  @container (max-width:395px) {
-    .atlas .barrier {
-      margin-top: 12px;
     }
   }
   @container (max-width:331px) {
@@ -385,9 +261,6 @@
     }
     .atlas .call.start b {
       font-size: 12px;
-    }
-    .atlas .map-tools {
-      top: -6%;
     }
   }
   @media (max-width: 375px) {
@@ -468,19 +341,8 @@
       bottom: 48.7%;
       left: 1%;
     }
-    .atlas .call.single,
-    .atlas .call.expected,
-    .atlas .call.actual {
-      left: 81%;
-    }
-    .atlas .call.expected {
-      top: 49%;
-    }
     .atlas .call.single {
       top: 62.4%;
-    }
-    .atlas .call.actual {
-      top: 75.56%;
     }
     .atlas .call.verdict {
       top: 22%;
@@ -518,11 +380,6 @@
     .atlas .call.run {
       bottom: 49%;
     }
-    .atlas .call.single,
-    .atlas .call.expected,
-    .atlas .call.actual {
-      left: 80%;
-    }
     .scape .layer-0 {
       left: 34%;
       width: 23%;
@@ -545,11 +402,6 @@
     }
     .atlas .call.run {
       bottom: 50%;
-    }
-    .atlas .call.single,
-    .atlas .call.expected,
-    .atlas .call.actual {
-      left: 79.7%;
     }
     .scape .layer-0 {
       left: 36%;
@@ -602,9 +454,6 @@
     color: #a4b6d4;
     letter-spacing: 0;
     margin-left: 3px;
-  }
-  .atlas .call.verdict:before {
-    display: none;
   }
   .atlas .call.verdict {
     flex-direction: column;
@@ -808,7 +657,7 @@
       opacity: 0;
     }
     .scape:has(.terrain-dots.lit) img.relief {
-      visibility: visible;
+      display: block;
     }
   }
   /* The same horizontal projection ties the terrain to the two result paths. */
@@ -825,6 +674,8 @@
   .atlas .barrier {
     margin: 5px 0 0;
     padding: 19px 7px 4px;
+    font-size: 15px;
+    font-weight: 430;
     color: #aabbd6;
     --hatch: #859cd080;
     gap: 14px;
@@ -848,9 +699,6 @@
     font-size: 12px;
     letter-spacing: 0.09em;
   }
-  .atlas .barrier:before {
-    opacity: 0.7;
-  }
   .atlas .call.verdict {
     line-height: 1.1;
   }
@@ -867,21 +715,10 @@
   .atlas :is(.start, .run) b {
     letter-spacing: -0.035em;
   }
-  .atlas .map-tools {
-    top: 2.2%;
-    gap: 6px;
-    right: -0.15%;
-    opacity: 0.82;
-  }
-  .map-tools button svg {
-    border: 0;
-    background: none;
-    color: #a5bade;
-  }
-  .map-tools button:hover svg {
-    color: #f3f7ff;
-  }
   .scape .ambient {
+    position: absolute;
+    pointer-events: none;
+    z-index: -1;
     inset: -13%;
     background:
       radial-gradient(ellipse 34% 42% at 49% 47%, #18378f73, transparent 93%),
@@ -947,11 +784,6 @@
     .atlas .map-tools {
       top: -3%;
       right: -3%;
-      gap: 6px;
-    }
-    .atlas .map-tools button {
-      width: 44px;
-      height: 44px;
     }
     .atlas .call .unit {
       font-size: clamp(11px, 3cqw, 12px);
@@ -970,6 +802,11 @@
     .atlas .barrier .statusnote {
       font-size: 11px;
     }
+  }
+}
+@keyframes trace-leads {
+  from {
+    opacity: 0;
   }
 }
 @keyframes edit-crest {

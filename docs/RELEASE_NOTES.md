@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The home page draws the Glade contours on first paint and keeps them in
+  place until the animation is ready.
+
 <a name="v041"></a>
 
 ## v0.4.1 - 2026-12-08
