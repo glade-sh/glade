@@ -1,0 +1,81 @@
+import { expect, test } from '@playwright/test'
+
+test('the local trace follows the assertion and stops before Salesforce', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const trace = page.locator('.atlas')
+  await expect(trace).toHaveAttribute('data-state', 'pass')
+  await expect(trace.locator('.start')).toContainText('New')
+  await expect(trace.locator('.run')).toContainText('New')
+  await expect(page.locator('#sample-line-7')).toContainText("Assert.areEqual('New', ticket.Status)")
+  await page.locator('#demo-change').click()
+  await expect(trace).toHaveAttribute('data-state', 'pending')
+  await expect(trace.locator('.run')).toContainText('Closed')
+  await page.locator('#run-demo').click()
+  await expect(trace).toHaveAttribute('data-state', 'fail')
+  await expect(trace.locator('.verdict')).toContainText('1 failed')
+  await expect(trace.locator('.statusnote')).toHaveText('Not run')
+  await expect(trace.locator('img.relief')).toBeVisible()
+  await expect(trace.locator('canvas')).toBeHidden()
+  await page.locator('#demo-change').click()
+  await page.locator('#run-demo').click()
+  await expect(trace).toHaveAttribute('data-state', 'pass')
+  await expect(trace.locator('.statusnote')).toHaveText('Not run')
+  await page.locator('input[name=q]').fill('Assert.areEqual')
+  await page.locator('input[name=q]').press('Enter')
+  await expect(page).toHaveURL(/\/guide\/support-map\?q=Assert\.areEqual#support-explorer-heading/)
+  await expect(page.locator('#support-explorer-heading')).toBeVisible()
+})
+
+test('guides render the same edit, boundary and evidence without JavaScript', async ({ browser }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false })
+  try {
+    const page = await context.newPage()
+    for (const route of ['/guide/quickstart', '/guide/support-map', '/guide/workflows/ci']) {
+      await page.goto(route)
+      const figure = page.locator('.local-trace')
+      await expect(figure).toContainText('Closed')
+      await expect(figure).toContainText('New')
+      await expect(figure).toContainText(/not run/i)
+      if (route.endsWith('/ci')) {
+        for (const name of ['glade-test.json', 'glade-junit.xml']) {
+          const url = await figure.getByRole('link', { name }).getAttribute('href')
+          const report = await page.request.get(url!)
+          expect(report.ok()).toBeTruthy()
+          expect(await report.text()).toContain('Expected: Closed, Actual: New')
+        }
+      }
+    }
+  } finally {
+    await context.close()
+  }
+})
+
+test('replaying a paused relief starts a fresh rise', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const map = page.locator('.atlas')
+  await expect(map.locator('canvas.lit')).toBeVisible()
+  await map.getByRole('button', { name: 'Pause motion' }).click()
+  await expect(map.locator('img.relief')).toBeVisible()
+  await map.getByRole('button', { name: 'Replay map rise' }).click()
+  await expect(map).toHaveClass(/rising/)
+  await expect(map).not.toHaveClass(/rising/)
+  await expect(map.locator('canvas.lit')).toBeVisible()
+})
+
+test('the sample link lands below the header even when guide styles arrive late', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  await page.route('**/css/documentation.css', async route => {
+    await new Promise(resolve => setTimeout(resolve, 250))
+    await route.continue()
+  })
+  await page.locator('.hero-cta').getByRole('link', { name: 'Try the sample' }).click()
+  await expect(page).toHaveURL(/\/guide\/quickstart#sample-project$/)
+  const sample = page.locator('#sample-project')
+  await expect(sample).toBeVisible()
+  await page.waitForFunction(() => document.querySelector<HTMLLinkElement>('link[href="/css/documentation.css"][rel="stylesheet"]')?.sheet != null)
+  await expect.poll(() => sample.evaluate(el => Math.round(el.getBoundingClientRect().top))).toBeLessThan(160)
+  expect((await sample.boundingBox())!.y).toBeGreaterThan(56)
+})

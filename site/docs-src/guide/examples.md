@@ -14,8 +14,10 @@ glade examples show refinement-service
 glade examples run refinement-service
 ```
 
-The [Quickstart](/guide/quickstart#sample-project) uses `refinement-service`
-for its first journey. `--once` writes it to disk without starting a server:
+## Refinement Service {#refinement-service}
+
+Several guides use the bundled `refinement-service` project.
+`--once` writes it to disk without starting a server:
 
 ```bash
 glade playground --example refinement-service --once --data-root glade-sample

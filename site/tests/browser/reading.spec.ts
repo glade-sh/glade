@@ -21,7 +21,7 @@ test('reading theme survives repeated home, docs, workbench, and history navigat
   await page.reload()
   for (let round = 0; round < 2; round++) {
     await page.locator('.VPNavBarTitle a').click()
-    await expect(page.locator('.glade-home')).toHaveCSS('background-color', 'rgb(11, 17, 25)')
+    await expect(page.locator('.glade-home')).toHaveCSS('background-color', 'rgb(7, 11, 22)')
     await page.locator('.site-footer a[href="/guide/"]').click()
     await expect(page.locator('html')).not.toHaveClass(/dark/)
     await page.goto('/guide/workbench#test')
@@ -73,7 +73,7 @@ test('articles and initial capability rows remain useful without JavaScript', as
   const context = await browser.newContext({ javaScriptEnabled: false })
   const page = await context.newPage()
   await page.goto('/guide/quickstart')
-  await expect(page.locator('main')).toContainText('RefinementServiceTest')
+  await expect(page.locator('main')).toContainText('CaseServiceTest')
   await expect(page.locator('main')).toContainText('glade init --project . --yes')
   await page.goto('/reference/lwc-support')
   expect(await page.locator('main table tbody tr').count()).toBeGreaterThan(10)
@@ -86,10 +86,10 @@ test('articles and initial capability rows remain useful without JavaScript', as
 test('deep pages retain section navigation and readable article outlines', async ({ page }) => {
   for (const [path, section] of [
     ['/guide/quickstart', 'Docs'],
-    ['/guide/workflows/apex-tests', 'Guides'],
-    ['/reference/config', 'Reference'],
+    ['/guide/workflows/apex-tests', 'Workflows'],
+    ['/reference/config', 'CLI reference'],
     ['/help/ci-setup', 'Help'],
-    ['/guide/workbench', 'Compatibility']
+    ['/guide/workbench', 'Support Map']
   ]) {
     await page.goto(path)
     await expect(page.locator('.VPNavBarMenuLink.active')).toHaveText(section)
@@ -97,7 +97,7 @@ test('deep pages retain section navigation and readable article outlines', async
   }
   await page.goto('/guide/quickstart')
   if (page.viewportSize()!.width >= 1280) {
-    const outline = page.locator('.VPDocAsideOutline .outline-link').filter({ hasText: 'Initialize local project configuration' })
+    const outline = page.locator('.VPDocAsideOutline .outline-link').filter({ hasText: 'Verify the project' })
     await expect(outline).toBeVisible()
     await expect(outline).toHaveCSS('white-space', 'normal')
     expect(await outline.evaluate((link) => link.scrollWidth - link.clientWidth)).toBeLessThanOrEqual(1)
@@ -115,5 +115,5 @@ test('Help leads with recovery and CI symptoms before the illustrated setup', as
   await expect(links.nth(1)).toHaveText('Fix a problem')
   await expect(page.locator('.vp-doc h2').first()).toHaveText(/Diagnose a failed run/)
   await page.locator('.vp-doc').getByRole('link', { name: 'Quickstart', exact: true }).click()
-  await expect(page.locator('#_3-initialize-local-project-configuration')).toBeInViewport()
+  await expect(page.locator('#initialize-existing-project')).toBeInViewport()
 })

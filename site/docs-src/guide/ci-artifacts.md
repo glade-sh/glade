@@ -15,7 +15,7 @@ const testsOutcome = '${{ steps.tests.outcome }}'
 Glade writes machine-readable check results and saved test reports for CI.
 The table below names the command that wrote each report and the tests it
 describes. To see the files before wiring CI, run the commands on the
-[bundled sample](/guide/quickstart#sample-project).
+[Case sample](/guide/quickstart#sample-project).
 
 ## Which file is which
 
@@ -23,7 +23,7 @@ describes. To see the files before wiring CI, run the commands on the
 | --- | --- | --- |
 | `reports/glade-check.sarif` | `glade check --format sarif` | Semantic diagnostics for the whole project. |
 | `reports/glade-test-changed.json` | `glade test --changed-since origin/main --json` | One run. Only the tests that the git diff against `origin/main` selects. |
-| `reports/glade-test.json` | `glade test --json` | One run. The full suite. |
+| `reports/glade-test.json` | `glade test --json` | The full suite by default. The sample workflow selects one test. |
 | `reports/glade-junit.xml` | the same `glade test` command, with `--junit` | The same run as the JSON file written beside it. Same tests, same counts. |
 
 In the advisory workflow the changed-tests JSON and the JUnit file come from one
@@ -88,17 +88,17 @@ contract below.
 
 ### What a failure does
 
-Results from running each case on the bundled sample:
+Check the command exit and the report together.
 
 | Case | Exit | Files written |
 | --- | ---: | --- |
-| A selected test fails an assertion | 1 | `glade-test-changed.json` (`status` is `failed`) and `glade-junit.xml` (with a `<failure>` element) |
+| A selected test fails an assertion | 100 | `glade-test-changed.json` (`status` is `failed`) and `glade-junit.xml` (with a `<failure>` element) |
 | `glade check` reports an error | 1 | `glade-check.sarif` with the diagnostic in `results` |
 | The diff selects no test | 0 | `glade-test-changed.json` with `status` `empty` and `total` `0` |
 | `origin/main` is missing (shallow clone) | 1 | An empty `glade-test-changed.json`. No JUnit file. Glade prints `git diff --name-status origin/main: exit status 128`. |
 
-In the advisory job each of these leaves the step outcome as `failure` and the
-job green. The upload step has `if: always()`, so it uploads whatever exists. An
+In the advisory job, a nonzero exit marks the step as `failure` while the job stays green.
+The upload step has `if: always()`, so it uploads whatever exists. An
 empty JSON file or a missing JUnit file means the test step stopped before it
 ran any test. Fix `fetch-depth: 0` first.
 
@@ -107,7 +107,7 @@ A zero-test run exits 0. Read `total` before you treat it as evidence.
 ## Run the sample in CI {#run-the-sample-in-ci}
 
 This runs the [Quickstart sample](/guide/quickstart#sample-project) test in the
-advisory workflow. From `glade-sample/workspaces/default`, commit the project
+advisory workflow. From `case-status`, commit the project
 as its own repository, for example `macrodata-apex`:
 
 ```bash
@@ -127,7 +127,7 @@ has no changed tests to select:
       - name: Run the named test
         id: tests
         continue-on-error: true
-        run: glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
+        run: glade test --project . --class CaseServiceTest --method savesCaseStatus --json --junit reports/glade-junit.xml --no-progress > reports/glade-test.json
 ```
 
 Commit the workflow, push the repository to GitHub, and open a pull request.
@@ -189,7 +189,7 @@ reports produced so far.
 
 Before adopting either variant, intentionally fail a public test and confirm
 that the advisory job keeps the reports and the enforcing job fails. On the
-sample, change `F-100` to `F-101` in the assertion. Expected: the enforcing job
+sample, change `New` to `Closed` in the assertion. Expected: the enforcing job
 fails, and `glade-results` holds `glade-test.json` with `status` `failed` and
 a JUnit file with one `<failure>`. Choose the test scope your team has
 validated; a local gate does not replace the final Salesforce validation.

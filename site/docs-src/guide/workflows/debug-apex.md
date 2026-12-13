@@ -19,20 +19,14 @@ adapter.
 Use the sample from the [Quickstart](/guide/quickstart#sample-project).
 
 1. [Install the bundled extension](/guide/editor) and open
-   `glade-sample/workspaces/default` in VS Code.
-2. In `RefinementService.cls`, click the gutter beside line 4,
-   `insert account;`.
-3. In `RefinementServiceTest.cls`, select the CodeLens
-   `Debug Local Test RefinementServiceTest.createsAndLabelsFileRow`.
+   `case-status` in VS Code.
+2. In `CaseService.cls`, click the gutter beside line 4,
+   `insert ticket;`.
+3. In `CaseServiceTest.cls`, select the CodeLens
+   `Debug Local Test CaseServiceTest.savesCaseStatus`.
 
-Expected: execution stops on line 4 in `RefinementService.createFileRow`. In
-Variables, Locals show:
-
-| Variable | Value |
-| --- | --- |
-| `name` | `Refine 01` |
-| `accountNumber` | `F-100` |
-| `account` | `Account:{AccountNumber=F-100, Name=Refine 01}` |
+Expected: execution stops on line 4 in `CaseService.createCase`. In
+Variables, check that `status` and `ticket.Status` are both `New`.
 
 Select Continue to finish the test. [The illustrated walkthrough](/help/debug-apex-vscode)
 shows these native editor surfaces.

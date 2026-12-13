@@ -7,7 +7,7 @@ description: Install Glade, run a small local Apex test, or choose a workflow fo
 
 # Glade documentation
 
-Choose the shortest path for the job in front of you.
+Test Apex locally, check what Glade supports, and keep Salesforce validation separate.
 
 ## Run your first test
 
@@ -17,7 +17,7 @@ Salesforce login.
 <div class="docs-route-grid">
   <a class="docs-route-card" href="/guide/quickstart#sample-project">
     <strong>Try the sample</strong>
-    <span>Run <code>RefinementServiceTest.createsAndLabelsFileRow</code> from the bundled example, then break it, fix it, debug it, and run it in CI.</span>
+    <span>Run the Case test from the demo. Change one assertion, debug it, and take it to CI.</span>
   </a>
   <a class="docs-route-card" href="/guide/quickstart#existing-project">
     <strong>Use my project</strong>

@@ -44,17 +44,17 @@ async function expectNoHorizontalOverflow(page: Page) {
 test('homepage keeps CTAs, exact copy, and the local boundary available', async ({ page }) => {
   const errors = observeBrowserErrors(page)
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test your Apex before you deploy it.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Apex locally.')
   await expect(page).toHaveTitle('Glade — Local Apex Runtime for Salesforce Developers')
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://glade.sh/')
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Glade — Local Apex Runtime for Salesforce Developers')
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://glade.sh/social-card.png')
-  await expect(page.locator('.hero-cta').getByRole('link', { name: 'Run a first test', exact: true })).toHaveAttribute('href', '/guide/quickstart')
+  await expect(page.locator('.hero-cta').getByRole('link', { name: 'Try the sample', exact: true })).toHaveAttribute('href', '/guide/quickstart#sample-project')
   await expect(page.locator('.hero-cta').getByRole('link', { name: 'Use my project', exact: true })).toHaveAttribute('href', '/guide/quickstart#existing-project')
   await expect(page.getByRole('link', { name: 'Release evidence' })).toHaveAttribute('href', '/guide/support-map#release-evidence-and-scope')
   await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute('href', '/favicon.ico')
   await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', '/apple-touch-icon.png')
-  await expect(page.getByText('Scripted website preview · simulated output. No Apex runs here.', { exact: false })).toBeVisible()
+  await expect(page.locator('.intro .sim:visible')).toContainText(/Simulated preview.*No Apex runs here/)
   await expect(page.getByRole('main')).toHaveCount(1)
   await expect(page.getByRole('link', { name: 'Installation options' })).toBeVisible()
   await expect(page.locator('.site-footer').getByRole('link', { name: 'Docs', exact: true })).toBeVisible()
@@ -63,8 +63,8 @@ test('homepage keeps CTAs, exact copy, and the local boundary available', async 
   await page.getByRole('button', { name: 'Copy Glade install command' }).click()
   await expect(page.getByRole('status')).toContainText('Nothing has been installed.')
   expect(await page.evaluate(() => (window as any).__copied)).toBe('curl -fsSL https://glade.sh/install.sh | sh')
-  await expect(page.getByText('Hosted services & final validation', { exact: true })).toBeVisible()
-  await expect(page.locator('.compatibility-table').getByText('Salesforce', { exact: true })).toBeVisible()
+  await expect(page.locator('.atlas .gate-link')).toHaveAttribute('href', '/guide/support-map#project-fit')
+  await expect(page.locator('.atlas .statusnote')).toHaveText('Not run')
   await expectNoHorizontalOverflow(page)
   expect(errors).toEqual([])
 })
@@ -85,7 +85,7 @@ test('header install action stays compact while mobile navigation keeps a full t
     expect(box?.height).toBeLessThanOrEqual(40)
   } else {
     await page.getByRole('button', { name: /mobile navigation/i }).click()
-    const mobileInstall = page.locator('.VPNavScreen').getByRole('link', { name: 'Install', exact: true })
+    const mobileInstall = page.locator('.VPNavScreen').getByRole('link', { name: 'Install Glade', exact: true })
     const box = await mobileInstall.boundingBox()
     expect(box?.height).toBeGreaterThanOrEqual(44)
   }
@@ -226,7 +226,7 @@ test('light appearance preserves normal-text contrast on the approved command an
   await page.reload()
   for (const scenario of ['tests', 'debug', 'check']) {
     await page.locator(`[data-demo="${scenario}"]`).click()
-    for (const selector of ['.editor-title', '.demo-tab', '#demo-code .line-code > span', '#console-title', '#demo-command', '.output-line > span', '.output-note', '.capability h2', '.capability p', '.compatibility-table [role="cell"]']) {
+    for (const selector of ['#demo-filename', '.demo-tab', '#demo-code .line-code > span', '#demo-command', '.output-line > span', '.output-note', '#workflow h2', '.atlas .call b', '.atlas .statusnote']) {
       // Read every match in one page call. The demo replaces its code and
       // output rows while it plays, so a handle per element can go stale.
       const samples = await page.locator(selector).evaluateAll((nodes) => nodes.map((node) => {
@@ -234,7 +234,15 @@ test('light appearance preserves normal-text contrast on the approved command an
         let current: Element | null = node
         while (current) {
           const style = getComputedStyle(current)
-          if (style.backgroundImage !== 'none') throw new Error('Contrast test requires flat command/workflow surfaces')
+          // Use the light end of the hero's translucent gradients, read from the
+          // --glade-hero-floor token (pinned in tests/theme.test.mjs).
+          if (current.matches('.terminal, .intro')) {
+            const floor = getComputedStyle(document.documentElement).getPropertyValue('--glade-hero-floor').trim()
+            const hex = floor.match(/^#([0-9a-f]{6})$/i)?.[1]
+            if (!hex) throw new Error('--glade-hero-floor must be a 6-digit hex colour')
+            layers.push([0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16)).concat(1))
+            break
+          }
           const channels = style.backgroundColor.match(/[\d.]+/g)!.map(Number)
           const rgba = [...channels.slice(0, 3), channels[3] ?? 1]
           layers.push(rgba)
@@ -305,23 +313,29 @@ test('light preference survives the dark home and forced-color content remains a
   await page.goto('/')
   await page.evaluate(() => localStorage.setItem('vitepress-theme-appearance', 'light'))
   await page.reload()
-  await expect(page.locator('.glade-home')).toHaveCSS('background-color', 'rgb(11, 17, 25)')
+  await expect(page.locator('.glade-home')).toHaveCSS('background-color', 'rgb(7, 11, 22)')
   expect(await page.evaluate(() => localStorage.getItem('vitepress-theme-appearance'))).toBe('light')
   await page.emulateMedia({ forcedColors: 'active' })
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test your Apex before you deploy it.')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Test Apex locally.')
   await expect(page.getByRole('link', { name: 'Installation options' })).toBeVisible()
 })
 
 test('hero terrain returns to the static map when it stops while offscreen', async ({ page }) => {
-  test.skip(page.viewportSize()!.width <= 760, 'The live terrain runs on wide, fine-pointer screens only.')
+  // Capture the native context inside the renderer so we can force GPU loss.
+  await page.route('**/assets/relief.worker*.js', async route => {
+    const response = await route.fetch()
+    const hook = 'const createContext = OffscreenCanvas.prototype.getContext; ' +
+      'OffscreenCanvas.prototype.getContext = function(...args) { return self.testContext = createContext.apply(this, args) };'
+    await route.fulfill({ response, body: hook + await response.text() })
+  })
   for (const stop of ['reduced motion', 'context loss']) {
     await page.emulateMedia({ reducedMotion: 'no-preference' })
     await page.goto('/')
-    const hero = page.locator('.hero')
-    const canvas = page.locator('canvas.hero-terrain')
+    const hero = page.locator('.atlas')
+    const canvas = page.locator('canvas.terrain-dots')
     const live = await hero.evaluate((node) => new Promise<boolean>((resolve) => {
       const started = Date.now()
-      const check = () => node.hasAttribute('data-terrain') ? resolve(true) : Date.now() - started > 6000 ? resolve(false) : setTimeout(check, 50)
+      const check = () => node.querySelector('canvas.lit') ? resolve(true) : Date.now() - started > 6000 ? resolve(false) : setTimeout(check, 50)
       check()
     }))
     // CI browsers render WebGL in software, so a missing live map there is a failure, not a skip.
@@ -331,11 +345,15 @@ test('hero terrain returns to the static map when it stops while offscreen', asy
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await page.waitForTimeout(400)
     if (stop === 'reduced motion') await page.emulateMedia({ reducedMotion: 'reduce' })
-    else await canvas.evaluate((node: HTMLCanvasElement) => node.getContext('webgl')!.getExtension('WEBGL_lose_context')!.loseContext())
-    await expect(hero, stop).not.toHaveAttribute('data-terrain')
-    await expect(canvas, stop).not.toHaveAttribute('data-live')
+    else {
+      const renderer = page.workers().find(worker => worker.url().includes('relief.worker'))
+      expect(renderer).toBeDefined()
+      await renderer!.evaluate(() => (self as any).testContext.getExtension('WEBGL_lose_context').loseContext())
+      await expect(hero).toHaveAttribute('data-fallback', 'true')
+    }
+    await expect(canvas, stop).not.toHaveClass(/\blit\b/)
     await page.evaluate(() => window.scrollTo(0, 0))
     await expect(canvas, stop).toBeHidden()
-    expect(await page.locator('.hero-topo').evaluate((node) => getComputedStyle(node).maskImage), stop).toBe('none')
+    await expect(hero.locator('img.relief'), stop).toBeVisible()
   }
 })

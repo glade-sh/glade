@@ -14,9 +14,9 @@ const performanceTests = await readFile(new URL('./browser/performance.spec.ts',
 const builtSiteCheck = await readFile(new URL('../scripts/check-built-site.mjs', import.meta.url), 'utf8')
 const performanceBaseline = JSON.parse(await readFile(new URL('./performance-baseline.json', import.meta.url), 'utf8'))
 
-test('public IA has a guide landing, five-destination navigation, and scoped sidebars', () => {
+test('public IA has a guide landing, consistent navigation, and scoped sidebars', () => {
   assert.match(guide, /^# Glade documentation/m)
-  for (const label of ['Docs', 'Install', 'Guides', 'Reference', 'Help']) assert.match(config, new RegExp(`text: '${label}'`))
+  for (const label of ['Docs', 'Install Glade', 'Workflows', 'CLI reference', 'Support Map', 'Help']) assert.match(config, new RegExp(`text: '${label}'`))
   assert.match(config, /\{ text: 'Help', link: '\/help\/', activeMatch: '[^']+' \}/)
   assert.match(config, /\{ text: 'Documentation home', link: '\/guide\/' \}/)
   for (const prefix of ['/guide/', '/reference/', '/help/', '/maintainer/']) assert.match(config, new RegExp(`'${prefix}': \\[`))
@@ -26,8 +26,8 @@ test('public IA has a guide landing, five-destination navigation, and scoped sid
 
 test('homepage preserves approved composition and honest release trust links', () => {
   for (const section of ['features', 'workflow', 'extend', 'get-started']) assert.ok(home.includes(`id="${section}"`));
-  assert.match(home, /Test your Apex/);
-  assert.match(home, /before you deploy it\./);
+  assert.match(home, /Test Apex/);
+  assert.match(home, /locally\./);
   assert.match(home, /simulated output/);
   assert.match(home, /Checksums, SBOM, and attestations/);
 });

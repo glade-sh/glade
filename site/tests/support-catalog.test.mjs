@@ -54,3 +54,9 @@ test('support catalog rejects duplicate ledger identities', () => {
     /duplicate support ledger row/i
   )
 })
+
+test('the workbench suggests the Assert API for new assertions', () => {
+  assert.ok(catalog.rootCompletions.some(item => item.label === 'Assert'))
+  assert.ok(catalog.receivers.Assert.items.some(item => item.apply === 'areEqual()'))
+  assert.ok(catalog.receivers.System.items.every(item => !item.label.startsWith('assert')))
+})

@@ -58,6 +58,8 @@ Open a test class file. Click `Run Local Test` above the method or class.
 
 ![VS Code showing Glade local test CodeLens](/help/screenshots/run-one-apex-test-02-codelens.png)
 
+*Screenshot from an example project; your test class will differ.*
+
 ### 3. Debug from Test Explorer
 
 Open the Apex code path you want to inspect. Set a breakpoint on the line you want to inspect before starting the debug action. Then open VS Code Testing, expand the test class, select the method, and start the debug action. VS Code switches to Run and Debug when the local test stops.

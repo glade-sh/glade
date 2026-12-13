@@ -44,12 +44,12 @@ explicit relevant class or suite when you need execution evidence.
 
 ![Terminal showing changed local tests](/help/screenshots/changed-tests-before-pr-01-changed-tests.png)
 
-If a test fails, the summary names it, the assertion and the line, and the command exits `1`:
+If a test fails, the summary names it, the assertion and the line, and the command exits `100`:
 
 ```text
 1 selected, 0 passed, 1 failed
   ✗  <TestClass>.<testMethod>
-  System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100
+  System.AssertException: Assertion Failed: Expected: Closed, Actual: New
 ```
 
 Fix the source, then rerun only the failures:

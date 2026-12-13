@@ -32,18 +32,18 @@ limits](/guide/local-testing#running-user-and-limits).
 
 ## Steps
 
-Run one named test. These names are the bundled sample from the
+Run one named test. These names are the Case sample from the
 [Quickstart](/guide/quickstart#sample-project). Run from
-`glade-sample/workspaces/default`:
+`case-status`:
 
 ```bash
-glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+glade test --project . --class CaseServiceTest --method savesCaseStatus
 ```
 
 Expected: `1 selected, 1 passed, 0 failed`.
 
-On your own project, replace `RefinementServiceTest` and
-`createsAndLabelsFileRow` with a test class and method that exist in your
+On your own project, replace `CaseServiceTest` and
+`savesCaseStatus` with a test class and method that exist in your
 project:
 
 ```bash
@@ -53,7 +53,7 @@ glade test --project . --class <YourTestClass> --method <yourTestMethod>
 Run one class:
 
 ```bash
-glade test --project . --class RefinementServiceTest
+glade test --project . --class CaseServiceTest
 ```
 
 Run the full local suite:
@@ -127,7 +127,7 @@ glade test --project . --junit reports/glade-junit.xml
 Check `total`, `passed`, `failed`, `errors`, `skipped`, and `unsupported` in
 `--json` output. An affected selection can exit `0` with zero tests; run an
 explicit relevant class or suite before claiming execution evidence.
-`RefinementServiceTest.createsAndLabelsFileRow` is the bundled sample test; the
+`CaseServiceTest.savesCaseStatus` is the Case sample test; the
 [Quickstart](/guide/quickstart#sample-project) walks through running, failing,
 fixing, debugging and running it in CI.
 

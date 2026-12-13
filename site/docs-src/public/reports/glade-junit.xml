@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="glade test" tests="1" failures="1" errors="0" skipped="0" time="0.387">
+  <testsuite name="CaseServiceTest" tests="1" failures="1" errors="0" skipped="0" time="0.008">
+    <testcase name="savesCaseStatus" classname="CaseServiceTest" time="0.008">
+      <failure reason="assertion" type="System.AssertException" message="Assertion Failed: Expected: Closed, Actual: New">at CaseServiceTest.savesCaseStatus (force-app/main/default/classes/CaseServiceTest.cls:7:5)</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

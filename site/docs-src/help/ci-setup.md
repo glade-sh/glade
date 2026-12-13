@@ -18,7 +18,7 @@ import releaseManifest from '../../release-manifest.json'
 | Symptom | Check next |
 | --- | --- |
 | `glade: command not found` | Confirm installation succeeded and `$HOME/.local/bin` was added to `$GITHUB_PATH` before the Glade steps. |
-| Project discovery fails | Run from the Salesforce DX project root. Use [Quickstart](/guide/quickstart#_3-initialize-local-project-configuration) to create missing configuration safely, then rerun `glade doctor --project .`. |
+| Project discovery fails | Run from the Salesforce DX project root. Use [Quickstart](/guide/quickstart#initialize-existing-project) to initialize the existing project, then rerun `glade doctor --project .`. |
 | Changed-test selection cannot find its base | Confirm `origin/main` exists locally with `git rev-parse --verify origin/main`. Fetch the intended base and enough history; substitute your repository's actual base ref. |
 | No tests are selected | Check the changed files and base ref. Follow [changed-test recovery](/help/changed-tests-before-pr); an empty selection does not prove the whole suite passes. |
 | Reports are missing after a failed gate | Create `reports` before writing files and upload with `if: always()`. A step that never ran cannot produce its report. |
@@ -83,7 +83,9 @@ Each report has its own scope:
 | `reports/glade-test-changed.json` | Only tests selected from the diff against `origin/main` |
 | `reports/glade-junit.xml` | Every test Glade finds in the project, with no class or method filter |
 
-A step that fails stops the steps after it, so a failed `check` leaves no test reports. The upload step still runs and attaches what exists.
+A failed `check` leaves no test reports. A failing changed test skips the full
+suite, so there’s no JUnit file. The upload step still attaches existing files.
+For JSON and JUnit from the same run, use the [enforcing gate](/guide/ci-artifacts#enforcing-gate).
 
 ![Terminal showing a Glade GitHub Actions workflow](/help/screenshots/ci-setup-01-workflow.png)
 
