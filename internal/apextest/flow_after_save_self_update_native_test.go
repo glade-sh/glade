@@ -112,6 +112,10 @@ func runFlowSelfUpdateNative(t *testing.T, fixture string) {
 // update trigger boundary at API 67. NATIVE trigger_dml_failure/org.tsv:12,36
 // shows after-update row rollback and a surviving sibling. These local
 // controls combine those boundaries without assuming a Flow error envelope.
+// The before-partial and after-exception-partial controls follow the
+// documented order of execution: a row rejected in before update is not
+// saved, so the survivors' after-update triggers cannot see its Flow write,
+// and an after-update exception fails only the rows that reached it.
 func TestFlowSelfUpdateTriggerWrites(t *testing.T) {
 	const fixture = "testdata/conformance/flow_after_save_self_update_triggers/project/force-app"
 	for _, tc := range []struct{ name, trigger, source string }{
@@ -132,6 +136,38 @@ func TestFlowSelfUpdateTriggerWrites(t *testing.T) {
            System.assertEquals('rejected self update',rows[1].getErrors()[0].getMessage());
            System.assertEquals(1,[SELECT count() FROM Account WHERE Name='RA']);
            System.assertEquals(1,[SELECT count() FROM LG__c]);`},
+		{"before-partial", `trigger TT on Account (before update, after update) {
+            if (Trigger.isBefore) {
+                for (Account a : Trigger.new) {
+                    if (Trigger.oldMap.get(a.Id).Note__c == 'reject') a.addError('rejected before update');
+                }
+            } else {
+                Integer seen = [SELECT count() FROM Account WHERE Note__c = 'x' AND Id NOT IN :Trigger.newMap.keySet()];
+                for (Account a : Trigger.new) { if (seen > 0) a.addError('survivor saw rejected write'); }
+            }
+        }`, `List<Database.SaveResult> rows = Database.insert(new List<Account>{
+               new Account(Name='RA'),new Account(Name='RA',Note__c='reject')}, false);
+           System.assertEquals(true,rows[0].isSuccess());
+           System.assertEquals(false,rows[1].isSuccess());
+           System.assertEquals('rejected before update',rows[1].getErrors()[0].getMessage());
+           System.assertEquals(1,[SELECT count() FROM Account WHERE Name='RA']);
+           System.assertEquals('x',[SELECT Note__c FROM Account WHERE Name='RA'].Note__c);
+           System.assertEquals(1,[SELECT count() FROM LG__c]);`},
+		{"after-exception-partial", `trigger TT on Account (before update, after update) {
+            if (Trigger.isBefore) {
+                for (Account a : Trigger.new) {
+                    if (Trigger.oldMap.get(a.Id).Note__c == 'reject') a.addError('rejected before update');
+                }
+            } else {
+                throw new IllegalArgumentException('after update failed');
+            }
+        }`, `List<Database.SaveResult> rows = Database.insert(new List<Account>{
+               new Account(Name='RA'),new Account(Name='RA',Note__c='reject')}, false);
+           System.assertEquals(false,rows[0].isSuccess());
+           System.assert(rows[0].getErrors()[0].getMessage().contains('after update failed'),rows[0].getErrors()[0].getMessage());
+           System.assertEquals('rejected before update',rows[1].getErrors()[0].getMessage());
+           System.assertEquals(0,[SELECT count() FROM Account WHERE Name='RA']);
+           System.assertEquals(0,[SELECT count() FROM LG__c]);`},
 		{"successive", `trigger TT on Account (before update, after update) {
             for(Account a: Trigger.new) {
                 System.debug((Trigger.isBefore?'before ':'after ')+Trigger.oldMap.get(a.Id).Note__c+'>'+a.Note__c);
