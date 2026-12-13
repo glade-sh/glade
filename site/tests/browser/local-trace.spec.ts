@@ -60,6 +60,9 @@ test('replaying a paused relief starts a fresh rise', async ({ page }) => {
   await expect(map.locator('img.relief')).toBeVisible()
   await map.getByRole('button', { name: 'Replay map rise' }).click()
   await expect(map).toHaveClass(/rising/)
+  for (const label of ['.start', '.run', '.verdict']) {
+    await expect(map.locator('.call' + label)).toHaveCSS('opacity', '1')
+  }
   await expect(map).not.toHaveClass(/rising/)
   await expect(map.locator('canvas.lit')).toBeVisible()
 })
@@ -71,7 +74,7 @@ test('the sample link lands below the header even when guide styles arrive late'
     await new Promise(resolve => setTimeout(resolve, 250))
     await route.continue()
   })
-  await page.locator('.hero-cta').getByRole('link', { name: 'Try the sample' }).click()
+  await page.locator('.hero-cta').getByRole('link', { name: 'Run sample locally' }).click()
   await expect(page).toHaveURL(/\/guide\/quickstart#sample-project$/)
   const sample = page.locator('#sample-project')
   await expect(sample).toBeVisible()

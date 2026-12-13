@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The website now keeps local test results in view on smaller screens, links
+  both Quickstart paths to installation, and finds CLI commands with flags.
+
 <a name="v041"></a>
 
 ## v0.4.1 - 2026-12-08

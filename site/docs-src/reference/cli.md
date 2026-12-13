@@ -524,6 +524,7 @@ mkdir -p reports
 glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --junit reports/glade-junit.xml
 glade test --project . --connect --class RefinementServiceTest
 glade test changed --project . --since origin/main --json --no-progress
+glade test --project . --changed-since origin/main --junit reports/glade-junit.xml
 glade test failed --project .
 glade test --project . --wizard
 glade test --project . --watch
@@ -531,6 +532,10 @@ glade test --project . --daemon --watch
 glade test --project . --limit-mode permissive --json
 glade test daemon stop --project .
 ```
+
+Use `--changed-since <ref>` with `glade test` to generate JUnit for the
+tests selected by a Git diff. The `glade test changed` shorthand accepts
+`--since` but does not accept `--junit`. See [the CI commands](/guide/ci-artifacts).
 
 The persistent test server uses daemon protocol **4**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:

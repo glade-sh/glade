@@ -112,7 +112,7 @@ test('navigation uses jobs, one canonical surface location, and separate recover
 
 test('homepage labels its simulated product view and preserves task destinations', () => {
   assert.match(home, /Scripted website preview · simulated output\. No Apex runs here\./);
-  assert.match(home, /\/guide\/quickstart[^>]*>\s*Open Quickstart/);
+  assert.match(home, /\/guide\/quickstart[^>]*>\s*Verify and run a test/);
   assert.match(home, /Salesforce validation/);
   for (const scenario of ['tests', 'debug', 'check']) assert.ok(home.includes(scenario));
   assert.match(home, /Salesforce/);

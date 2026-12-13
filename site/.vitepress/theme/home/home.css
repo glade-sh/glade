@@ -295,8 +295,7 @@
   }
   .track-head {
     gap: 26px;
-    min-height: 62px;
-    padding: 0 23px 0 25px;
+    padding: 0 24px;
     border-bottom: 1px solid var(--line);
     background: #a6b2ff05;
   }
@@ -338,7 +337,12 @@
   }
   .actionline {
     margin-left: auto;
-    gap: 23px;
+    gap: 20px;
+    padding-block: 14px;
+  }
+  .debug-position {
+    font: 13px/1.5 var(--mono);
+    color: #c4d6fc;
   }
   .demo-change {
     color: #c4d6fc;
@@ -351,7 +355,8 @@
   .run-button {
     min-height: 44px;
     font-size: 14px;
-    padding: 0 17px;
+    font-weight: 520;
+    padding: 0 18px;
     box-shadow:
       inset 0 0 3px #fff3,
       inset 0 3px 10px #bad6ff19,
@@ -365,9 +370,16 @@
     width: 15px;
     height: 15px;
   }
-  .run-button:hover {
+  .run-button[aria-disabled='true'] {
+    cursor: progress;
+  }
+  .run-button:hover:not([aria-disabled='true']) {
     background-color: #909def45;
   }
+  .run-button span {
+    min-width: 5.15em;
+  }
+  .run-button[aria-disabled='true'],
   .run-button:disabled,
   .demo-change:disabled {
     opacity: 0.67;
@@ -496,6 +508,8 @@
   }
   .console-output {
     display: grid;
+    /* Reserve the detail line while the single running status is shown. */
+    grid-template-rows: auto minmax(1lh, auto);
     gap: 4px;
     font-size: 13.5px;
     min-width: 0;
@@ -552,6 +566,31 @@
     opacity: 0.67;
     margin-left: -4px;
   }
+  /* Leave the assertion and console visible together on short laptops. */
+  @media (min-width: 1060px) and (max-height: 835px) {
+    .lead {
+      padding-block: 22px 16px;
+    }
+    .platemount {
+      width: min(100%, max(540px, 132vh - 370px));
+      justify-self: center;
+    }
+    .pitch {
+      padding-bottom: 14px;
+    }
+    #hero-title {
+      font-size: clamp(62px, min(6.85vw, 11.25vh), 96px);
+    }
+    .introtext {
+      margin-top: 20px;
+    }
+    .act {
+      margin-top: 25px;
+    }
+    .kicker {
+      margin-bottom: 16px;
+    }
+  }
   @media (max-width: 1120px) {
     .act {
       gap: 17px;
@@ -572,6 +611,7 @@
     }
     .actionline {
       gap: 16px;
+      padding-block: 12px;
     }
     .sim {
       display: none;
@@ -628,9 +668,6 @@
       padding-inline: 13px;
       min-height: 44px;
       gap: 9px;
-    }
-    .track-head {
-      min-height: 56px;
     }
     .demo-tab,
     .demo-change,
@@ -697,7 +734,7 @@
       flex-direction: column;
       align-items: stretch;
       gap: 10px;
-      padding: clamp(22px, 5vw, 36px) 0 13px;
+      padding: clamp(16px, 4vw, 32px) 0 12px;
     }
     .pitch {
       padding: 0;
@@ -722,15 +759,16 @@
     .introtext {
       font-size: clamp(15px, 3.65vw, 18px);
       max-width: 33em;
-      margin-top: 12px;
+      text-wrap: balance;
+      margin-top: 11px;
       line-height: 1.43;
     }
     .act {
       margin-top: 16px;
-      gap: 21px;
+      gap: 18px;
     }
     .act .button {
-      min-height: 43px;
+      min-height: 44px;
     }
     .act a {
       font-size: 14px;
@@ -760,7 +798,7 @@
       font-weight: 470;
     }
     .actionline {
-      padding: 5px 14px 0;
+      padding: 12px 15px 6px;
       gap: 10px;
       justify-content: space-between;
     }
@@ -786,7 +824,7 @@
       padding: 0 0 7px;
     }
     .file-row {
-      padding: 0 14px;
+      padding: 0 15px;
     }
     .viewSource {
       font-size: 12px;
@@ -800,10 +838,11 @@
       white-space: pre-line;
     }
     .evidence {
-      padding: 11px 14px;
+      padding: 11px 15px;
     }
     .console-command {
-      gap: 6px;
+      gap: 5px;
+      letter-spacing: -0.045em;
       line-height: 1.4;
       margin-bottom: 7px;
     }
@@ -856,23 +895,23 @@
       gap: 7px;
     }
     .demo-tabs {
-      padding-inline: 11px;
+      padding-inline: 12px;
     }
     .demo-tab {
       font-size: 12px;
     }
     .demo-change,
     .run-button {
-      font-size: 12px;
+      font-size: 13px;
       gap: 5px;
     }
     .actionline,
     .file-row,
     .evidence {
-      padding-inline: 11px;
+      padding-inline: 12px;
     }
     .run-button {
-      padding-inline: 10px;
+      padding-inline: 11px;
     }
   }
   @media (max-width: 345px) {
@@ -1259,6 +1298,15 @@
     color: #b4c5df;
     font: 13px var(--mono);
   }
+  .run-mark {
+    padding-block: 10px;
+    margin-block: -10px;
+  }
+  .run-mark:hover {
+    color: var(--light);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .report-top .unit {
     color: var(--rose);
     letter-spacing: 0.075em;
@@ -1344,7 +1392,7 @@
   .support-handoff form {
     display: flex;
     align-items: center;
-    padding: 7px 9px 7px 18px;
+    padding: 9px 9px 9px 18px;
     gap: 13px;
     background: linear-gradient(122deg, #172443, #12182e);
     border-radius: 35px;
@@ -1392,8 +1440,8 @@
   .examples {
     display: flex;
     flex-wrap: wrap;
-    gap: 0 22px;
-    margin: 8px 7px 15px;
+    gap: 4px 22px;
+    margin: 6px 7px 15px;
     color: #b9cbee;
     font: 13px/1.6 var(--mono);
   }
@@ -1460,6 +1508,11 @@
     margin: 20px 0 30px;
     text-wrap: balance;
   }
+  .get-started h2 + p a {
+    color: var(--glade-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
   .install-box {
     display: flex;
     align-items: center;
@@ -1468,7 +1521,7 @@
     gap: 12px;
     margin: auto;
     max-width: 548px;
-    padding: 8px 9px 8px 21px;
+    padding: 11px 11px 11px 21px;
     border-radius: 15px;
     border: 1px solid #afbcff48;
     background: #060c19a8;
@@ -1553,12 +1606,13 @@
   .footer-links li {
     list-style: none;
     line-height: 1.6;
-    margin-block: 8px;
+    margin: 0;
   }
   .footer-links ul {
     padding: 0;
   }
   .footer-links a {
+    min-height: 32px;
     font-size: 14px;
     color: #d3def3;
     display: inline-flex;
@@ -1632,7 +1686,7 @@
       gap: 8px;
       font-size: 12px;
     }
-    .artifacts a .icon:last-child {
+    .artifacts a .icon:first-child {
       display: none;
     }
     .run-result {
@@ -1649,6 +1703,9 @@
     }
     .footer-main {
       display: block;
+    }
+    .footer-links a {
+      min-height: 40px;
     }
     .footer-links {
       margin-top: 36px;
@@ -1789,9 +1846,14 @@
       width: 16px;
     }
     .examples {
-      gap: 0 16px;
+      gap: 4px 16px;
       margin-inline: 2px;
     }
+    .get-started h2 + p a {
+    color: var(--glade-link);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
     .install-box {
       padding-left: 14px;
     }
@@ -1845,6 +1907,12 @@
     }
   }
   @media (max-width: 365px) {
+    .install-box {
+      gap: 8px;
+    }
+    .install-box code {
+      font-size: 12px;
+    }
     .artifacts a .icon {
       display: none;
     }
@@ -2082,7 +2150,6 @@
       display: none;
     }
     .nav-actions {
-      margin-left: auto;
       gap: 10px;
     }
     .nav-actions .menu-toggle {
@@ -2124,15 +2191,6 @@
     .nav-actions .theme {
       display: none;
     }
-    .nav-actions .menu-toggle {
-      width: 38px;
-      min-width: 38px;
-      height: 38px;
-    }
-    .nav-actions .search-site {
-      min-width: 33px;
-      width: 33px;
-    }
     .nav-actions a.button-primary .icon {
       display: none;
     }
@@ -2159,17 +2217,8 @@
       font-size: 12px;
       padding: 0 10px;
     }
-    .header-inner .nav-actions .menu-toggle {
-      width: 35px;
-      min-width: 35px;
-      height: 35px;
-    }
   }
   @media (max-width: 345px) {
-    .nav-actions .VPNavBarSearchButton {
-      min-width: 29px;
-      width: 29px;
-    }
     .header-inner {
       width: calc(100% - 24px);
     }
@@ -2195,10 +2244,17 @@
   & [id] {
     scroll-margin-top: calc(var(--bar-height) + 18px);
   }
+  & #hero-demo [tabindex='-1']:focus-visible {
+    outline: 2px solid #97dfff;
+    outline-offset: -2px;
+  }
+  & #hero-demo [id] {
+    scroll-margin-bottom: 24px;
+  }
   & .kicker-mark svg {
     display: block;
   }
-  & .nav-actions .VPNavBarSearch {
+  & .header-inner .VPNavBarSearch {
     width: auto !important;
     min-width: 0;
     max-width: none;
@@ -2255,16 +2311,39 @@
       font-size: 18px;
     }
   }
+  @media (max-width: 1000px) {
+    .header-inner .VPNavBarSearch {
+      margin-left: auto;
+    }
+    .header-inner .VPNavBarSearchButton,
+    .header-inner .nav-actions .menu-toggle {
+      width: 44px;
+      min-width: 44px;
+      height: 44px;
+    }
+    .header-inner .nav-actions .menu-toggle {
+      border-color: transparent;
+    }
+  }
+  @media (max-width: 375px) {
+    .header-inner {
+      gap: 4px;
+    }
+  }
   @media (pointer: coarse) {
+    .support-handoff button {
+      width: 44px;
+      height: 44px;
+    }
+    .copy-button {
+      min-width: 44px;
+    }
     .copy-button,
     .tool-tab,
     .demo-tab,
     .demo-change,
     .header-inner .nav-actions a.button-primary {
       min-height: 44px;
-    }
-    .track-head {
-      min-height: 62px;
     }
   }
   @media (forced-colors: active) {
@@ -2288,7 +2367,4 @@
 }
 @media (max-width: 760px) {
   .glade-home { --gutter: clamp(16px, 5vw, 36px); }
-}
-@media (max-width: 640px) {
-  .glade-home { --bar-height: 60px; }
 }

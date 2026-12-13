@@ -76,7 +76,7 @@ test('documentation header destinations fit and mobile navigation remains usable
     }
 
     if (!(await page.locator('.VPNavBarMenu').isVisible())) {
-      const menu = page.getByRole('button', { name: /mobile navigation/i })
+      const menu = page.getByRole('button', { name: 'Site navigation' })
       await menu.click()
       await expect(menu).toHaveAttribute('aria-expanded', 'true')
       const install = page.locator('.VPNavScreen').getByRole('link', { name: 'Install Glade', exact: true })

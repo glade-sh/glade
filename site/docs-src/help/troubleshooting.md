@@ -56,7 +56,7 @@ before initialization when the project file is missing.
 
 Initialization can create `glade.yml`. Inspect that file before committing it.
 A failure here does not establish that your Apex source is invalid. Continue
-with the [Quickstart](/guide/quickstart).
+with [checking and testing your project](/guide/quickstart#_4b-check-and-run-one-project-test).
 
 ## `glade doctor` fails
 

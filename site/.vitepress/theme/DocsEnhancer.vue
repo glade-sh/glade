@@ -132,16 +132,44 @@ function setupCommandLookup() {
         status.textContent = 'Search command names, flags, and reference details. The complete reference stays below.'
         return
       }
-      const matches = sections.filter((section) => `${section.title} ${section.text}`.toLowerCase().includes(needle))
-      status.textContent = `${matches.length} reference section${matches.length === 1 ? '' : 's'} match “${input.value.trim()}”.${matches.length ? '' : ' Try a command name or a shorter flag.'}`
+      const terms = needle.split(/\s+/)
+      const command = sections.find(({ title }) => {
+        const name = title.toLowerCase()
+        return name.startsWith('glade ') && needle.startsWith(name + ' ')
+      })
+      const matches = sections.flatMap((section) => {
+        const title = section.title.toLowerCase()
+        const body = section.text.toLowerCase()
+        const index = `${title} ${body}`
+        if (!terms.every((term) => index.includes(term))) return []
+        let rank = index.includes(needle) ? 3 : 4
+        if (title === needle || title === `glade ${needle}`) rank = 0
+        else if (section === command) rank = 1
+        else if (terms.every((term) => title.includes(term))) rank = 2
+        return [{ ...section, body, rank }]
+      }).sort((a, b) => a.rank - b.rank)
+      status.textContent = matches.length === 1
+        ? `1 reference section matches “${input.value.trim()}”.`
+        : `${matches.length} reference sections match “${input.value.trim()}”.`
       results.hidden = matches.length === 0
+      if (!matches.length) {
+        const reference = document.createElement('a')
+        reference.href = command ? '#' + command.id : '#common-flags'
+        reference.textContent = command ? 'see ' + command.title : 'browse flags'
+        const workflows = document.createElement('a')
+        workflows.href = withBase('/guide/workflows')
+        workflows.textContent = 'choose a workflow'
+        status.append(' Try a command name or a shorter flag, ', reference, ', or ', workflows, '.')
+      }
       for (const match of matches) {
         const item = document.createElement('li')
         const link = document.createElement('a')
         link.href = `#${match.id}`
         link.textContent = match.title
         const detail = document.createElement('p')
-        const offset = Math.max(0, match.text.toLowerCase().indexOf(needle) - 60)
+        const phraseMatch = match.body.indexOf(needle)
+        const termMatch = terms.slice().reverse().map((term) => match.body.indexOf(term)).find((index) => index >= 0) ?? 0
+        const offset = Math.max(0, (phraseMatch >= 0 ? phraseMatch : termMatch) - 60)
         detail.textContent = `${offset ? '…' : ''}${match.text.slice(offset, offset + 140)}${match.text.length > offset + 140 ? '…' : ''}`
         item.append(link, detail)
         results.append(item)
@@ -220,6 +248,34 @@ function observeSearchDismissal() {
   searchObserver.observe(document.body, { childList: true })
 }
 
+// Only tables that actually scroll need a keyboard stop and a scroll cue.
+let tableObserver: ResizeObserver | undefined
+function observeTables() {
+  tableObserver?.disconnect()
+  const tables = document.querySelectorAll<HTMLTableElement>('.vp-doc table:not(.glade-step-table table, .glade-limits-table)')
+  if (!tables.length) return
+
+  const observer = new ResizeObserver(entries => {
+    for (const { target } of entries) {
+      const table = target as HTMLTableElement
+      const wide = table.scrollWidth > table.clientWidth + 1
+      const label = table.rows[0]?.cells[0]
+      table.toggleAttribute('data-overflow', wide)
+      table.toggleAttribute('data-sticky-column', wide && !!label && label.offsetWidth <= table.clientWidth * 0.55)
+      if (wide) table.tabIndex = 0
+      else table.removeAttribute('tabindex')
+    }
+  })
+  tableObserver = observer
+  tables.forEach(table => observer.observe(table))
+}
+
+// VitePress uses pushState for same-page navigation, so :target alone is not enough.
+function updateInstallReturn() {
+  const links = document.querySelector<HTMLElement>('.quickstart-install-return')
+  if (links) links.dataset.route = location.hash.replace('#install-for-', '')
+}
+
 let enhancementRevision = 0
 async function enhanceDocs() {
   if (typeof document === 'undefined') return
@@ -229,7 +285,10 @@ async function enhanceDocs() {
 
   nextTick(() => {
     if (revision !== enhancementRevision) return
+    document.querySelector('.VPNavBarHamburger')?.setAttribute('aria-label', 'Site navigation')
     repairSidebarDisclosureControls()
+    updateInstallReturn()
+    observeTables()
     demoteArticleFooter()
     updateSidebarCurrent()
     setupCommandFilter()
@@ -244,11 +303,14 @@ onMounted(() => {
   document.addEventListener('keydown', closeMobileNavigationOnEscape)
   document.addEventListener('click', rememberSearchOpener, true)
   document.addEventListener('keydown', rememberSearchOpener, true)
+  window.addEventListener('hashchange', updateInstallReturn)
   observeSearchDismissal()
   enhanceDocs()
 })
 onUnmounted(() => {
   enhancementRevision++
+  window.removeEventListener('hashchange', updateInstallReturn)
+  tableObserver?.disconnect()
   document.removeEventListener('keydown', closeMobileNavigationOnEscape)
   document.removeEventListener('click', rememberSearchOpener, true)
   document.removeEventListener('keydown', rememberSearchOpener, true)

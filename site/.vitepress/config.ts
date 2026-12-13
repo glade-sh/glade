@@ -256,6 +256,7 @@ export default defineConfig({
   ],
   themeConfig: {
     siteTitle: 'glade.sh',
+    sidebarMenuLabel: 'Guides',
     logo: { light: '/logo-mark-topo-light.svg', dark: '/logo-mark-topo.svg' },
     search: { provider: 'local' },
     nav: [

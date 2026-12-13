@@ -15,6 +15,8 @@ import LocalTrace from '../../.vitepress/theme/LocalTrace.vue'
   <p>Run the <a href="/">demo’s Case test</a> or your own Apex tests locally without an org login.</p>
 </div>
 
+<div class="quickstart-install-targets"><span id="install-for-sample"></span><span id="install-for-project"></span></div>
+
 ## 1. Install and verify
 
 On macOS or Linux, use `curl` and Python 3. Check the
@@ -28,16 +30,23 @@ glade version
 
 Expected: `glade version` prints the installed release. If the shell cannot
 find Glade in a new terminal, add the default install directory to your shell
-configuration.
+configuration. If installation stops, see [installer troubleshooting](/help/troubleshooting#the-installer-stops).
+
+<nav class="quickstart-install-return" aria-label="Continue after installing Glade">
+  <a class="quickstart-return-sample" href="#_2a-open-the-sample-project">Continue with the Case sample</a>
+  <a class="quickstart-return-project" href="#_2b-enter-the-project">Continue with my project</a>
+</nav>
 
 ## Choose a route
 
 <div class="docs-route-grid docs-install-grid">
-  <a class="docs-route-card docs-install-card" href="#sample-project"><strong>Try the sample</strong><span>Download the Case project from the Home demo.</span></a>
+  <a class="docs-route-card docs-install-card" href="#sample-project"><strong>Try the sample</strong><span>Download the Case project and run one test.</span></a>
   <a class="docs-route-card docs-install-card" href="#existing-project"><strong>Use my project</strong><span>Run one test from your own Salesforce DX project.</span></a>
 </div>
 
 ## Route A: Try the sample {#sample-project}
+
+New to Glade? [Install and verify Glade](#install-for-sample) before downloading the sample.
 
 ### 2A. Open the sample project
 
@@ -71,7 +80,7 @@ glade test --project . --class CaseServiceTest --method savesCaseStatus --no-pro
 
 A clean check exits `0`. Look for `1 selected, 1 passed, 0 failed`.
 With `--json`, summary fields `total` and `passed` are `1`. A run with
-zero tests gives you no evidence about this assertion.
+zero tests gives you no evidence about this assertion. [Troubleshoot an empty run](/help/troubleshooting#a-test-command-exits-zero-but-runs-no-tests).
 
 ### 5A. Break an assertion {#edit}
 
@@ -100,7 +109,7 @@ code .
 
 Open `CaseServiceTest.cls` and select the CodeLens
 `Run Local Test CaseServiceTest.savesCaseStatus`.
-See [Use Glade in VS Code](/guide/editor#2-run-one-local-test) for editor setup.
+See [Use Glade in VS Code](/guide/editor#_2-run-one-local-test) for editor setup.
 
 ### 8A. Stop at a breakpoint
 
@@ -113,8 +122,9 @@ In `CaseServiceTest.cls`, select `Debug Local Test CaseServiceTest.savesCaseStat
 Commit the sample as its own repository, then follow
 [Run the sample in CI](/guide/ci-artifacts#run-the-sample-in-ci).
 
-
 ## Route B: Use my Salesforce DX project {#existing-project}
+
+New to Glade? [Install and verify Glade](#install-for-project) before setting up your project.
 
 ### 2B. Enter the project
 
@@ -150,8 +160,12 @@ glade test --project . --class <YourTestClass> --json --no-progress
 Choose an existing `@IsTest` class. A clean check exits `0`; a source diagnostic
 names its file and line and exits `1`. For the test, require at least one named
 method in the result and inspect `failed`, `errors`, and `unsupported` as well
-as the process exit code. Steps 5A to 9A work the same on your own test. Run the whole suite only when
-that is the intended next step:
+as the process exit code. [Troubleshoot an empty run](/help/troubleshooting#a-test-command-exits-zero-but-runs-no-tests).
+
+From a passing run, you can [try the edit-and-rerun steps](#edit) with your own
+test, [debug in VS Code](/guide/workflows/debug-apex), or [set up CI](/guide/workflows/ci).
+Use [Run Apex tests](/guide/workflows/apex-tests) to choose the next scope. To
+run the whole suite:
 
 ```bash
 glade test --project .

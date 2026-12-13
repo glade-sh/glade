@@ -49,7 +49,7 @@ test('homepage keeps CTAs, exact copy, and the local boundary available', async 
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', 'https://glade.sh/')
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', 'Glade — Local Apex Runtime for Salesforce Developers')
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute('content', 'https://glade.sh/social-card.png')
-  await expect(page.locator('.hero-cta').getByRole('link', { name: 'Try the sample', exact: true })).toHaveAttribute('href', '/guide/quickstart#sample-project')
+  await expect(page.locator('.hero-cta').getByRole('link', { name: 'Run sample locally', exact: true })).toHaveAttribute('href', '/guide/quickstart#sample-project')
   await expect(page.locator('.hero-cta').getByRole('link', { name: 'Use my project', exact: true })).toHaveAttribute('href', '/guide/quickstart#existing-project')
   await expect(page.getByRole('link', { name: 'Release evidence' })).toHaveAttribute('href', '/guide/support-map#release-evidence-and-scope')
   await expect(page.locator('link[rel="icon"][sizes="32x32"]')).toHaveAttribute('href', '/favicon.ico')
@@ -84,7 +84,7 @@ test('header install action stays compact while mobile navigation keeps a full t
     const box = await desktopInstall.boundingBox()
     expect(box?.height).toBeLessThanOrEqual(40)
   } else {
-    await page.getByRole('button', { name: /mobile navigation/i }).click()
+    await page.getByRole('button', { name: 'Site navigation' }).click()
     const mobileInstall = page.locator('.VPNavScreen').getByRole('link', { name: 'Install Glade', exact: true })
     const box = await mobileInstall.boundingBox()
     expect(box?.height).toBeGreaterThanOrEqual(44)
@@ -122,7 +122,7 @@ test('support status legend remains readable in light mode', async ({ page }) =>
 test('quickstart supports direct navigation and code copy', async ({ page }) => {
   const errors = observeBrowserErrors(page)
   await page.goto('/guide/')
-  await page.locator('.vp-doc').getByRole('link', { name: /Try the sample/ }).click()
+  await page.locator('.vp-doc').getByRole('link', { name: /Run the sample locally/ }).click()
   await expect(page).toHaveURL(/\/guide\/quickstart/)
 	await expect(page.getByRole('heading', { level: 1, name: /^Quickstart\b/ })).toBeVisible()
   const copyButton = page.locator('.vp-doc button.copy').first()
