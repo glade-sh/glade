@@ -100,7 +100,6 @@ func TestDeferredSelfUpdateReplayKeepsLaterFieldUpdates(t *testing.T) {
 	stored.Fields["Rating"] = storage.StringValue("Later")
 	object.PutRecord(rows[0].ID, stored)
 	machine.Org.Objects["Account"] = object
-	current.Fields["Rating"] = prior.Fields["Rating"]
 	if _, err := machine.runAutomationUpdateTriggers("Account", []storage.Record{current}, []storage.Record{prior}, true, &Result{}); err != nil {
 		t.Fatal(err)
 	}
