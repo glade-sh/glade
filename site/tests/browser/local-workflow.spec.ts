@@ -18,12 +18,13 @@ test('Run has room for focus and stays in place while busy', async ({ page }) =>
   expect.soft(Math.abs(before.width - (await run.boundingBox())!.width)).toBeLessThan(1)
   await expect(page.locator('.atlas')).toHaveAttribute('data-state', 'pass')
   expect.soft(await run.evaluate(el => el === document.activeElement)).toBe(true)
-  await run.press('Enter')
+  await run.press('Space')
   await page.keyboard.press('Tab')
   await expect(page.locator('.atlas')).toHaveAttribute('data-state', 'pass')
   await expect(run).not.toBeFocused()
   await page.locator('#demo-tab-debug').click()
   await run.click()
+  await expect(page.locator('.debug-position')).not.toContainText('Paused')
   await expect(page.locator('#demo-output')).toContainText('Local debug session completed')
   expect(await page.locator('.actionline button:visible').count()).toBe(1)
   await run.click()
@@ -66,6 +67,8 @@ test('a command copied from CI finds the test command first', async ({ page }) =
     const matches = await page.locator('.docs-command-lookup-results a').allTextContents()
     expect.soft(matches[0], query).toBe('glade test')
   }
+  await field.fill('glade test --unknown-flag')
+  await expect(page.locator('[data-command-lookup-status] a').first()).toHaveAttribute('href', '#glade-test')
 })
 
 test('the CI counts occupy their own row below the JUnit endpoint', async ({ page }) => {
@@ -79,4 +82,54 @@ test('the CI counts occupy their own row below the JUnit endpoint', async ({ pag
     expect((await result.boundingBox())!.y).toBeGreaterThanOrEqual(end.y + end.height + 4)
   }
   await expect(figure).toContainText('Expected Closed')
+})
+
+test('both Quickstart paths return from installation to the chosen first step', async ({ page }) => {
+  for (const [route, path, step] of [
+    ['sample-project', 'sample', '_2a-open-the-sample-project'],
+    ['existing-project', 'project', '_2b-enter-the-project']
+  ]) {
+    await page.goto('/guide/quickstart#' + route)
+    await page.locator('a[href="#install-for-' + path + '"]').click()
+    const next = page.locator('.quickstart-install-return a:visible')
+    await expect(next).toHaveCount(1)
+    await expect(next).toHaveAttribute('href', '#' + step)
+    await next.click()
+    await expect(page).toHaveURL(new RegExp('#' + step + '$'))
+    await expect(page.locator('#' + step)).toBeInViewport()
+  }
+})
+
+test('limits and workarounds stay together on a phone', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The table stacks on phones.')
+  await page.goto('/guide/known-limitations')
+  const limits = page.locator('.glade-limits-table')
+  await expect(limits).toBeVisible()
+  expect(await limits.evaluate(table => table.scrollWidth - table.clientWidth)).toBeLessThanOrEqual(1)
+  await page.goto('/reference/config')
+  await expect(page.locator('.vp-doc table[data-overflow]').first()).toHaveAttribute('tabindex', '0')
+})
+
+test('switching paths after opening an installation link keeps one return action', async ({ page }) => {
+  await page.goto('/guide/quickstart#install-for-sample')
+  const links = page.locator('.quickstart-install-return')
+  await expect(links).toHaveAttribute('data-route', 'sample')
+  await page.locator('a[href="#install-for-project"]').click()
+  await expect(links).toHaveAttribute('data-route', 'project')
+  await expect(links.locator('a:visible')).toHaveText('Continue with my project')
+})
+
+test('keyboard activation follows a ridge to an offscreen source line', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'The code is below the fold on a short phone.')
+  await page.setViewportSize({ width: 375, height: 667 })
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.goto('/')
+  const ridge = page.locator('#ridge-button-1')
+  await expect(ridge).toBeEnabled()
+  await ridge.focus()
+  const line = page.locator('#sample-line-7')
+  await expect(line).not.toBeInViewport()
+  await ridge.press('Enter')
+  await expect(line).toBeInViewport({ ratio: 1 })
+  await expect(line).toBeFocused()
 })
