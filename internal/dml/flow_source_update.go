@@ -9,6 +9,19 @@ type FlowSourceUpdate struct {
 	ID      storage.ID
 	Prior   storage.Record
 	Current storage.Record
+	// Origin is the triggering record of the outermost interview of the
+	// collecting save. A nested Flow (an interview of a record the outer
+	// interview wrote) writes its own record, but a failure of that write
+	// belongs to the outer source row, the record the caller saved.
+	Origin storage.ID
+}
+
+// SourceID names the saved row a failure of this write belongs to.
+func (u FlowSourceUpdate) SourceID() storage.ID {
+	if u.Origin != "" {
+		return u.Origin
+	}
+	return u.ID
 }
 
 // CollectFlowSourceUpdates makes after-save Flows store a write to their own
@@ -21,11 +34,12 @@ type FlowSourceUpdate struct {
 // Interviews run one after another here, so the n-th write of each record of
 // an object stands for the n-th such element of the interviews.
 func (e *Engine) CollectFlowSourceUpdates() func() [][]FlowSourceUpdate {
-	outer := e.flowSourceUpdates
+	outer, outerBase := e.flowSourceUpdates, e.flowSourceBase
 	collected := []FlowSourceUpdate{}
 	e.flowSourceUpdates = &collected
+	e.flowSourceBase = len(e.flowSourceRecords)
 	return func() [][]FlowSourceUpdate {
-		e.flowSourceUpdates = outer
+		e.flowSourceUpdates, e.flowSourceBase = outer, outerBase
 		type key struct {
 			object string
 			round  int
@@ -79,6 +93,10 @@ func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 	}
 	prior = prior.Clone()
 	prior.Object = name
+	origin := prior.ID
+	if e.flowSourceBase < len(e.flowSourceRecords) {
+		origin = e.flowSourceRecords[e.flowSourceBase]
+	}
 	return func(err error) {
 		if err == nil && e.flowSourceUpdates != nil {
 			_, current, found := storage.LookupRecordByID(e.Org.Objects[name].Records, prior.ID)
@@ -86,7 +104,7 @@ func (e *Engine) collectFlowSourceUpdate(record storage.Record) func(error) {
 				return
 			}
 			current.Object = name
-			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior, Current: current.Clone()})
+			*e.flowSourceUpdates = append(*e.flowSourceUpdates, FlowSourceUpdate{Object: name, ID: prior.ID, Prior: prior, Current: current.Clone(), Origin: origin})
 		}
 	}
 }

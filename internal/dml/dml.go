@@ -154,7 +154,9 @@ type Engine struct {
 	// flowReentryGuard holds source records whose running after-save Flow is writing them.
 	flowReentryGuard []storage.ID
 	// flowSourceUpdates collects those writes while the host batches their save.
-	flowSourceUpdates    *[]FlowSourceUpdate
+	flowSourceUpdates *[]FlowSourceUpdate
+	// flowSourceBase is the depth of flowSourceRecords when the collection began.
+	flowSourceBase       int
 	summaryOrder         []string
 	summaryUpdates       map[string]SummaryUpdate
 	summaryHold          *storage.SummaryHold

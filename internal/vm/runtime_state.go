@@ -3490,13 +3490,16 @@ func (vm *VM) finishFlowSourceUpdates(engine *dml.Engine, batch []dml.FlowSource
 			if failure.Success || failure.Error == "" {
 				continue
 			}
-			id := records[i].ID
+			// A nested Flow's write fails its outer interview's source row.
+			id := batch[i].SourceID()
 			failure.ID = ""
 			if len(rejected.Failed) == 0 {
 				rejected.Result = failure
 			}
-			rejected.Failed[id] = true
-			rejected.RowResults[id] = failure
+			if !rejected.Failed[id] {
+				rejected.Failed[id] = true
+				rejected.RowResults[id] = failure
+			}
 		}
 		err = rejected
 	}
