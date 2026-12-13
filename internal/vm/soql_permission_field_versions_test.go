@@ -195,7 +195,7 @@ func TestSavedUserQueryRejectsUncapturedVariants(t *testing.T) {
 		access     bool
 	}{
 		{"child query", "SELECT " + col + ", (SELECT Id FROM Opportunities) FROM User LIMIT 1", false},
-		{"security mode", "SELECT " + col + " FROM User WITH USER_MODE LIMIT 1", false},
+		{"security mode", "SELECT " + col + " FROM User WITH USER_MODE LIMIT 1", true},
 		{"access level", "SELECT " + col + " FROM User LIMIT 1", true},
 	} {
 		q, err := machine.parseSOQLAt(tc.text)

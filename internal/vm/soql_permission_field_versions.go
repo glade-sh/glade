@@ -86,8 +86,9 @@ func (vm *VM) orgWithSavedInventoryQueryFields(org *storage.OrgState, query *soq
 		return org, nil
 	}
 	// Only the plain single-column projection has a native capture. Child
-	// queries, security modes, access levels and other clauses do not.
-	if accessMode || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 || query.SecurityMode != "" || query.Count || query.ForUpdate ||
+	// queries, explicit security or access modes (accessMode, computed before
+	// the default mode is applied) and other clauses do not.
+	if accessMode || len(query.ChildQueries) != 0 || len(query.Typeofs) != 0 || query.Count || query.ForUpdate ||
 		query.ForView || query.ForReference || query.AllRows || query.UsingScope != "" || len(query.Aggregates) != 0 || len(query.GroupBy) != 0 {
 		return nil, unsupportedCallError("SOQL " + name + " projection variant without a native capture")
 	}

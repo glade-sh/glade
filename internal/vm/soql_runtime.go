@@ -736,7 +736,7 @@ func (vm *VM) executeSOQLRowsWithSecurityDetails(raw string, execResult *Result,
 		syntheticOrg := vm.orgWithSyntheticFlowMetadata()
 		executeOrg = &syntheticOrg
 	}
-	versioned, versionedErr := vm.orgWithVersionedQueryFields(executeOrg, &executeQuery, accessLevelMode != "" || options.directAccessLevel || options.explicitBindAccessLevel)
+	versioned, versionedErr := vm.orgWithVersionedQueryFields(executeOrg, &executeQuery, explicitMode != "" || options.directAccessLevel || options.explicitBindAccessLevel)
 	if versionedErr != nil {
 		return nil, versionedErr
 	}
