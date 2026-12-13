@@ -1,5 +1,45 @@
 import { expect, test } from '@playwright/test'
 
+test('the first paint holds the flat mark until the relief can rise', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  const app = Promise.withResolvers<void>()
+  const worker = Promise.withResolvers<void>()
+  await page.route('**/assets/app.*.js', async route => { await app.promise; await route.continue() })
+  await page.route('**/assets/relief.worker*.js', async route => { await worker.promise; await route.continue() })
+  const map = page.locator('.atlas')
+  const contours = map.locator('svg.relief')
+  const wires = map.locator('.wires')
+  try {
+    await page.goto('/', { waitUntil: 'commit' })
+    await expect(wires).toHaveCSS('opacity', '0')
+    await expect(contours).toHaveCSS('opacity', '1')
+    await expect(contours.locator('.contour')).toHaveCount(4)
+    await expect(contours.locator('.contour').first()).toBeVisible()
+    await expect(map.locator('img.relief')).toBeHidden()
+    app.resolve()
+    await expect(map.locator('.map-tools')).toBeVisible()
+    await expect(contours).toHaveCSS('opacity', '1')
+    await expect(wires).toHaveCSS('opacity', '0')
+  } finally {
+    app.resolve()
+    worker.resolve()
+  }
+  await expect(map.locator('canvas.lit')).toBeVisible()
+  await expect(contours).toHaveCSS('opacity', '0')
+  await expect(wires).toHaveCSS('opacity', '1')
+  expect(await page.evaluate(() => performance.getEntriesByName(location.origin + '/local-trace.png'))).toHaveLength(0)
+})
+
+test('the static relief has connected contours even before the poster loads', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' })
+  await page.route('**/local-trace.png', route => route.abort())
+  await page.goto('/')
+  const map = page.locator('.atlas')
+  await expect(map.locator('svg.relief .contour').first()).toBeVisible()
+  await expect(map.locator('.wires')).toHaveCSS('opacity', '1')
+  await expect(map.locator('canvas')).toBeHidden()
+})
+
 test('the local trace follows the assertion and stops before Salesforce', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' })
   await page.goto('/')
