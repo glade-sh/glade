@@ -187,8 +187,9 @@ func (vm *VM) runProcessCohort(engine *dml.Engine, objectName string, cohort, ol
 	flowCohort := cohort
 	if failure != nil {
 		flowCohort = make([]storage.Record, 0, len(cohort))
+		failed, _ := processFailureIdentities(failure)
 		for _, record := range cohort {
-			if !processFailureFailed(failure, record.ID) {
+			if !failed[storage.IDIdentityKey(record.ID)] {
 				flowCohort = append(flowCohort, record)
 			}
 		}
@@ -362,18 +363,6 @@ func processFailureIdentities(failure *dml.ProcessFailure) (map[storage.ID]bool,
 		rows[storage.IDIdentityKey(id)] = row
 	}
 	return failed, rows
-}
-
-func processFailureFailed(failure *dml.ProcessFailure, id storage.ID) bool {
-	if failure.Failed[id] {
-		return true
-	}
-	for failedID, isFailed := range failure.Failed {
-		if isFailed && storage.IDsEqual(failedID, id) {
-			return true
-		}
-	}
-	return false
 }
 
 // processUpsertRetry asks applyDMLWithAccessPolicy to rerun a partial upsert on

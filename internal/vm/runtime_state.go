@@ -3517,10 +3517,11 @@ func (vm *VM) replayFlowSourceBatch(engine *dml.Engine, log *flowWriteLog, batch
 		log.unwindOrigins(failed)
 		return log.flushOwners()
 	}
-	failures, err := vm.replayFlowWriteTriggers(objectName, records, old, origins, !allOrNone, log, unwind, result)
+	failures, err := vm.replayFlowWriteTriggers(objectName, records, old, origins, log, unwind, result)
 	if err == nil && hasDMLFailures(failures) {
 		// NATIVE trigger_dml_failure/org.tsv:10,12,34,36. An update trigger's
-		// addError or exception fails its row. Let the owning save handle
+		// addError fails its row (an exception is the save's DmlException,
+		// see replayFlowWriteTriggers). Let the owning save handle
 		// rollback and partial retries with the original trigger errors.
 		// A nested Flow's write fails its outer interview's source row.
 		rejected := &dml.ProcessFailure{Failed: make(map[storage.ID]bool), RowResults: make(map[storage.ID]dml.Result)}
@@ -3758,7 +3759,7 @@ func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []st
 			}
 			return log.flushOwners()
 		}
-		rows, err := vm.replayFlowWriteTriggers(objectName, stored, before, nil, true, log, unwind, result)
+		rows, err := vm.replayFlowWriteTriggers(objectName, stored, before, nil, log, unwind, result)
 		if err != nil {
 			return nil, err
 		}
@@ -3793,29 +3794,19 @@ func (vm *VM) runAutomationUpdateTriggers(objectName string, stored, before []st
 // surviving rows are saved, so their after-update triggers cannot see them.
 // Survivors store only what their triggers changed relative to the
 // pre-trigger image, owner included, so restored values and explicit nulls
-// survive. Every row's outcome is returned in one slice. Without partial an
-// exception with no earlier failure stays the DML exception of the save.
-func (vm *VM) replayFlowWriteTriggers(objectName string, stored, before []storage.Record, groups []storage.ID, partial bool, log *flowWriteLog, unwind func([]int) error, result *Result) ([]dml.Result, error) {
+// survive. Every row's outcome is returned in one slice. An exception with
+// no earlier failure stays the DML exception of the owning save, partial or
+// not: it fails every row of that save and rolls it back (NATIVE all rows
+// fail, nothing commits
+// internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
+// anonymous 50.0 62.0 67.0 68.0).
+func (vm *VM) replayFlowWriteTriggers(objectName string, stored, before []storage.Record, groups []storage.ID, log *flowWriteLog, unwind func([]int) error, result *Result) ([]dml.Result, error) {
 	triggerRecords := vm.hydrateUpdateTriggerRecords(stored, before)
 	preTrigger := cloneStorageRecords(triggerRecords)
 	vm.applyBeforeDMLDerivedFields(triggerRecords)
 	failures, err := vm.runTriggers(triggerTimingBefore, "update", triggerRecords, before, result)
 	if err != nil {
-		if !partial {
-			return nil, dmlExceptionFromTriggerError("update", err)
-		}
-		rows, convErr := vm.triggerDMLFailure("update", false, triggerRecords, nil, Value{}, 0, err)
-		if convErr != nil {
-			return nil, convErr
-		}
-		all := make([]int, len(triggerRecords))
-		for i := range all {
-			all[i] = i
-		}
-		if err := unwind(all); err != nil {
-			return nil, err
-		}
-		return rows, nil
+		return nil, vm.nestedTriggerSaveFailure(triggerRecords, err)
 	}
 	group := func(i int) storage.ID {
 		if i < len(groups) {
@@ -3888,8 +3879,8 @@ func (vm *VM) replayFlowWriteTriggers(objectName string, stored, before []storag
 	}
 	afterFailures, err := vm.runTriggers(triggerTimingAfter, "update", kept, keptBefore, result)
 	if err != nil {
-		if !partial && !hasDMLFailures(rows) {
-			return nil, dmlExceptionFromTriggerError("update", err)
+		if !hasDMLFailures(rows) {
+			return nil, vm.nestedTriggerSaveFailure(kept, err)
 		}
 		return vm.triggerDMLFailure("update", false, kept, rows, Value{}, 0, err)
 	}
@@ -3904,6 +3895,51 @@ func (vm *VM) replayFlowWriteTriggers(objectName string, stored, before []storag
 // triggerChangedFields keeps only the fields the triggers (or derived-field
 // rules) assigned relative to the pre-trigger image, explicit nulls included.
 // An assignment back to the record's earlier value is still an assignment.
+// nestedTriggerSaveFailureField marks the DmlException of an exception
+// thrown by the update triggers of a replayed Flow write. It holds the row
+// error a partial owning save gives every row (applyDMLWithAccessPolicy).
+const nestedTriggerSaveFailureField = "__nestedTriggerSaveFailure"
+
+func (vm *VM) nestedTriggerSaveFailure(records []storage.Record, err error) error {
+	dmlErr := dmlExceptionFromTriggerError("update", err)
+	thrown, ok := dmlErr.(*apexThrowError)
+	if !ok || thrown == err {
+		return dmlErr
+	}
+	rows, convErr := vm.triggerDMLFailure("update", false, records, nil, Value{}, 0, err)
+	if convErr != nil || len(rows) == 0 || rows[0].Error == "" {
+		return dmlErr
+	}
+	thrown.value.Fields[nestedTriggerSaveFailureField] = String(rows[0].Error)
+	return dmlErr
+}
+
+// nestedTriggerSaveFailureResults fails every row of a partial save that a
+// nested trigger exception aborted. Rows that already failed keep their
+// errors.
+func nestedTriggerSaveFailureResults(op string, results []dml.Result, err error) ([]dml.Result, bool) {
+	var thrown *apexThrowError
+	if !errors.As(err, &thrown) {
+		return nil, false
+	}
+	message, ok := thrown.value.Fields[nestedTriggerSaveFailureField]
+	if !ok || message.Kind != ValueString {
+		return nil, false
+	}
+	failures := append([]dml.Result(nil), results...)
+	for i, saved := range failures {
+		if !saved.Success {
+			continue
+		}
+		id := storage.ID("")
+		if op == "update" || op == "upsert" && !saved.Created {
+			id = saved.ID
+		}
+		failures[i] = dmlFailure(id, message.Text, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil)
+	}
+	return failures, true
+}
+
 func triggerChangedFields(record, preTrigger storage.Record) storage.Record {
 	image := record.Clone()
 	for field, value := range image.Fields {

@@ -4336,6 +4336,16 @@ func (vm *VM) applyDMLWithAccessPolicy(op string, value Value, allOrNone bool, e
 				}
 				return vm.retryPartialTriggerDML(op, triggerInput, externalIDField, options, result, checkRecordAccess, checkApexIdentity, resolvedMode, failures, rollback, pass)
 			}
+			if failures, ok := nestedTriggerSaveFailureResults(op, results, err); ok && !allOrNone {
+				// NATIVE all rows fail, nothing commits
+				// internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
+				// anonymous 50.0 62.0 67.0 68.0: no retry of the other rows.
+				if rollbackErr := restoreRollback(); rollbackErr != nil {
+					return nil, rollbackErr
+				}
+				vm.clearDMLResultFieldsForFailures(targets, failures, []string{op})
+				return failures, nil
+			}
 			return nil, vm.failPartialAutomation(allOrNone, rollback, err)
 		}
 	}
