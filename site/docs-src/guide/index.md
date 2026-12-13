@@ -16,7 +16,7 @@ Salesforce login.
 
 <div class="docs-route-grid">
   <a class="docs-route-card" href="/guide/quickstart#sample-project">
-    <strong>Try the sample</strong>
+    <strong>Run the sample locally</strong>
     <span>Run the Case test from the demo. Change one assertion, debug it, and take it to CI.</span>
   </a>
   <a class="docs-route-card" href="/guide/quickstart#existing-project">
@@ -30,7 +30,7 @@ Salesforce login.
 - [Terminal installation](/guide/installation) verifies the local binary.
 - [VS Code setup](/guide/editor) installs the bundled extension and connects local tests and debugging.
 - [Local Playground](/guide/playground) runs Apex in a browser served by your own machine.
-- [Website capability explorer](/guide/workbench) looks up local behavior and shows illustrative replay.
+- [Support Map](/guide/support-map) looks up local behavior and Salesforce limits.
 
 ## Choose a workflow
 

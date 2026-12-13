@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { withBase } from 'vitepress'
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { editorSupportCatalog } from './generated/editorSupport'
 
@@ -9,6 +10,7 @@ const resultHeading = ref<HTMLElement | null>(null)
 const pageSize = 25
 const statuses = ['all', 'supported', 'partial', 'stub', 'unsupported', 'unknown']
 const entries = editorSupportCatalog.rows
+const isConnectApiQuery = computed(() => /^connectapi(?:[.\s]|$)/i.test(query.value.trim()))
 const hasFilters = computed(() => query.value.trim() !== '' || status.value !== 'all')
 const filtered = computed(() => {
   const needle = query.value.trim().toLowerCase()
@@ -95,11 +97,19 @@ function statusClass(value: string) {
     <p ref="resultHeading" class="support-explorer-result" role="status" aria-live="polite" tabindex="-1">
       <template v-if="filtered.length">
         <template v-if="hasFilters">{{ filtered.length }} matching note{{ filtered.length === 1 ? '' : 's' }}.</template>
-        Page {{ page }} of {{ pageCount }}.
+        <template v-if="pageCount > 1"> Page {{ page }} of {{ pageCount }}.</template>
       </template>
-      <template v-else>No matching notes. An API can be implemented without a note here. <a href="#drill-down">Browse the coverage guides</a> or clear the filters.</template>
+      <template v-else-if="isConnectApiQuery">
+        No matching notes. Glade has ConnectApi types and selected local test behavior.
+        Hosted ConnectApi services require Salesforce. <a :href="withBase('/guide/known-limitations#api-versions-and-hosted-services')">Read the ConnectApi limits</a>.
+      </template>
+      <template v-else>
+        No matching notes. An API can be implemented without a note here.
+        <a href="#drill-down">Browse the coverage guides</a>, check
+        <a :href="withBase('/guide/known-limitations')">known limitations</a> or clear the filters.
+      </template>
     </p>
-    <ul class="support-explorer-list" tabindex="0" aria-label="Capability notes">
+    <ul v-if="shown.length" class="support-explorer-list" tabindex="0" aria-label="Capability notes">
       <li v-for="entry in shown" :key="entry.id">
         <div><code>{{ entry.api }}</code><span :class="['docs-status-chip', statusClass(entry.status)]">{{ editorSupportCatalog.statusLabels[entry.status] }}</span></div>
         <dl class="support-row-detail">
@@ -109,7 +119,7 @@ function statusClass(value: string) {
         </dl>
       </li>
     </ul>
-    <nav class="support-explorer-pagination" aria-label="Capability result pages">
+    <nav v-if="pageCount > 1" class="support-explorer-pagination" aria-label="Capability result pages">
       <button class="support-explorer-button" type="button" :disabled="page === 1" @click="changePage(1)">First</button>
       <button class="support-explorer-button" type="button" aria-label="Previous" :disabled="page === 1" @click="changePage(page - 1)">Prev</button>
       <span>Page {{ page }} of {{ pageCount }}</span>

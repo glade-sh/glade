@@ -14,6 +14,7 @@ const tokensCss = await readFile(new URL("../.vitepress/theme/styles/tokens.css"
 const index = await readFile(new URL("../.vitepress/theme/home/GladeHome.vue", import.meta.url), "utf8");
 const theme = await readFile(new URL("../.vitepress/theme/index.ts", import.meta.url), "utf8");
 const docsEnhancer = await readFile(new URL("../.vitepress/theme/DocsEnhancer.vue", import.meta.url), "utf8");
+const commandSearch = await readFile(new URL("../.vitepress/theme/commandSearch.ts", import.meta.url), "utf8");
 const codeMirrorWorkbench = await readFile(new URL("../.vitepress/theme/GladeEditorWorkbench.vue", import.meta.url), "utf8").catch(() => "");
 const editorSupportTs = await readFile(new URL("../.vitepress/theme/generated/editorSupport.ts", import.meta.url), "utf8").catch(() => "");
 const editorSupportJsonText = await readFile(new URL("../docs-src/public/data/editor-support.json", import.meta.url), "utf8").catch(() => "{}");
@@ -1432,8 +1433,11 @@ test("docs shell uses a dedicated docs header and stronger navigation states", (
   assert.match(docsEnhancer, /gladeHighlightAllCodeBlocks/);
   assert.match(docsEnhancer, /gladeInitHomeDemos/);
   assert.match(docsEnhancer, /dispatchEvent\(new CustomEvent\('glade:content-updated'\)\)/);
-  assert.match(docsEnhancer, /data-command-filter/);
-  assert.match(docsEnhancer, /card\.hidden = query\.length > 0/);
+  assert.match(cliReference, /onMounted\(setupCommandFilter\)/);
+  assert.match(cliReference, /onMounted\(setupCommandLookup\)/);
+  assert.doesNotMatch(docsEnhancer, /setupCommandFilter|setupCommandLookup/);
+  assert.match(commandSearch, /data-command-filter/);
+  assert.match(commandSearch, /card\.hidden = query\.length > 0/);
   assert.match(css, /\.VPSidebarItem\.is-active > \.item > \.link\s*\{[\s\S]*background: var\(--glade-active\);/);
   assert.match(css, /\.VPSidebarItem\.is-active > \.item > \.link \.text\s*\{[\s\S]*color: var\(--glade-strong\) !important;/);
   assert.match(css, /\.home-run-button:hover\s*\{[\s\S]*color: var\(--glade-action-text\);/);

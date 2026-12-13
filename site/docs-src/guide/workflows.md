@@ -13,9 +13,9 @@ canonicalTask: /guide/workflows
 ## Daily code loop
 
 <div class="docs-route-grid docs-workflow-grid">
-  <a class="docs-route-card" href="/guide/quickstart"><strong>Check Apex source</strong><span>Get a named local diagnostic or a clean result.<br>Start: <code>glade check --project .</code><br>Interface: CLI or VS Code · Requires: project</span></a>
+  <a class="docs-route-card" href="/guide/quickstart#_4b-check-and-run-one-project-test"><strong>Check Apex source</strong><span>Get a named local diagnostic or a clean result.<br>Start: <code>glade check --project .</code><br>Interface: CLI or VS Code · Requires: project</span></a>
   <a class="docs-route-card" href="/guide/workflows/apex-tests"><strong>Run Apex tests</strong><span>Run all, focused, changed, or failed tests locally.<br>Start: <code>glade test --project .</code><br>Interface: CLI or VS Code · Requires: project</span></a>
-  <a class="docs-route-card" href="/guide/workflows/debug-apex"><strong>Debug Apex</strong><span>Use breakpoints or profile a saved log or local trace.<br>Start: <code>glade dap --project .</code><br>Interface: CLI or VS Code · Requires: project</span></a>
+  <a class="docs-route-card" href="/guide/workflows/debug-apex"><strong>Debug Apex</strong><span>Stop on a breakpoint and inspect local variables.<br>Start: <code>Debug Local Test</code> in CodeLens<br>Interface: VS Code · Requires: project and Glade extension</span></a>
   <a class="docs-route-card" href="/guide/playground"><strong>Execute Apex and SOQL</strong><span>Run anonymous Apex and queries with the CLI or your locally hosted Playground.<br>Start: <code>glade exec --project . "System.debug('local');"</code><br>Interface: CLI, VS Code, or local Playground · Requires: project</span></a>
 </div>
 
@@ -42,7 +42,7 @@ canonicalTask: /guide/workflows
 ## Team automation
 
 <div class="docs-route-grid docs-workflow-grid">
-  <a class="docs-route-card" href="/guide/workflows/ci"><strong>Glade CI quickstart</strong><span>Publish JSON, SARIF, JUnit, and stable exit-code evidence. Changed-test and full-suite reports are separate.<br>Start: <code>glade check --project . --json</code><br>Interface: CI · Requires: project and pinned binary</span></a>
+  <a class="docs-route-card" href="/guide/workflows/ci"><strong>Glade CI quickstart</strong><span>Choose a GitHub Actions workflow and retain JSON and JUnit after failures.<br>Interface: CI · Requires: project and pinned binary</span></a>
 </div>
 
 Use [How Glade works](/guide/modules) for subsystem boundaries, the [CLI

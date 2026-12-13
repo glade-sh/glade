@@ -66,9 +66,9 @@ function lineClass(index: number) {
 }
 const output = computed(() => {
   const result = (kind: string, message: string, note: string, pill = '') => ({ kind, message, note, pill })
-  if (busy.value) return result('neutral', 'Running…', commands[scenario.value])
+  if (busy.value) return result('neutral', 'Running…', '')
   if (scenario.value === 'tests') {
-    if (state.testsPending) return result('neutral', 'Expectation updated', 'Run the example to refresh the result.')
+    if (state.testsPending) return result('neutral', 'Expectation updated', 'Run the demo to refresh the result.')
     return state.failing
       ? result('failure', 'CaseServiceTest.savesCaseStatus', 'Expected: Closed, Actual: New · L7')
       : result('success', 'CaseServiceTest.savesCaseStatus', '1 selected, 1 passed, 0 failed', 'Passed')
@@ -89,7 +89,7 @@ const output = computed(() => {
 })
 const runLabel = computed(() =>
   scenario.value === 'tests'
-    ? 'Run example'
+    ? 'Run demo'
     : scenario.value === 'debug'
       ? state.debugCompleted
         ? 'Restart'
@@ -101,11 +101,9 @@ const editLabel = computed(() =>
     ? state.failing
       ? "Expect 'New'"
       : "Expect 'Closed'"
-    : scenario.value === 'debug'
-      ? 'Restart debugging'
-      : state.fixed
-        ? 'Restore typo'
-        : 'Fix typo'
+    : state.fixed
+      ? 'Restore typo'
+      : 'Fix typo'
 )
 function selectScenario(value: Scenario) {
   clearTimeout(runTimer)
@@ -114,14 +112,16 @@ function selectScenario(value: Scenario) {
   clearSelection()
 }
 function run() {
-  clearSelection()
   if (busy.value) return
+  clearSelection()
   if (scenario.value === 'debug' && state.debugCompleted) {
     state.debugCompleted = false
     return
   }
   busy.value = true
   const selected = scenario.value
+  const startY = window.scrollY
+  const startFocus = document.activeElement
   runTimer = setTimeout(
     () => {
       if (!alive || scenario.value !== selected) return
@@ -129,6 +129,10 @@ function run() {
       if (selected === 'debug') state.debugCompleted = true
       if (selected === 'tests') state.testsPending = false
       if (selected === 'check') state.checkPending = false
+      // Respect anyone who scrolled or moved focus while the preview ran.
+      nextTick(() => {
+        if (window.scrollY === startY && document.activeElement === startFocus) reveal('demo-output')
+      })
     },
     reducedMotion.value ? 0 : 750
   )
@@ -142,7 +146,7 @@ function edit() {
   } else if (scenario.value === 'check') {
     state.fixed = !state.fixed
     state.checkPending = true
-  } else state.debugCompleted = false
+  }
 }
 function tabKey(event: KeyboardEvent) {
   const tabs = Array.from((event.currentTarget as HTMLElement).querySelectorAll<HTMLButtonElement>('[role="tab"]'))
@@ -301,8 +305,18 @@ function clearSelection() {
   focused.value = null
   over.value = null
 }
-function pin(k: number) {
+function reveal(id: string, followFocus = false) {
+  const target = document.getElementById(id)
+  if (!target) return
+  const { bottom, top } = target.getBoundingClientRect()
+  if (bottom > window.innerHeight || top < (header.value?.offsetHeight ?? 0)) {
+    if (followFocus) target.focus({ preventScroll: true })
+    target.scrollIntoView({ block: 'nearest', behavior: reducedMotion.value ? 'instant' : 'smooth' })
+  }
+}
+function pin(k: number, event: MouseEvent) {
   pinned.value = pinned.value === k ? null : k
+  if (pinned.value !== null) reveal(layerTargets.value[k], event.detail === 0)
 }
 function hoverLayer(e: PointerEvent, k: number) {
   if (e.pointerType === 'touch') return
@@ -472,6 +486,7 @@ const traceLabel = computed(() =>
         <path d="M4 19a9 9 0 1 1 16 0M12 13l5-5M7 18h10" />
         <circle cx="12" cy="13" r="1.5" />
       </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4" /></symbol>
       <symbol id="i-external" viewBox="0 0 24 24"><path d="M14 3h7v7m0-7L10 14M10 3H3v18h18v-7" /></symbol>
     </svg>
     <a class="skip-link" href="#main">Skip to content</a>
@@ -482,13 +497,13 @@ const traceLabel = computed(() =>
             >glade<span class="brand-domain">.sh</span></span
           ></a
         >
+        <VPNavBarSearch @click="closeMenu()" />
         <nav class="nav-links" aria-label="Main navigation">
           <a :href="withBase('/guide/')">Docs</a><a :href="withBase('/guide/workflows')">Workflows</a
           ><a :href="withBase('/reference/cli')">CLI reference</a
           ><a :href="withBase('/guide/support-map')">Support Map</a><a :href="withBase('/help/')">Help</a>
         </nav>
         <div class="nav-actions">
-          <VPNavBarSearch @click="closeMenu()" />
           <a class="github-icon" href="https://github.com/glade-sh/glade" aria-label="Glade on GitHub"
             ><svg class="icon" aria-hidden="true"><use href="#i-github" /></svg
           ></a>
@@ -500,7 +515,7 @@ const traceLabel = computed(() =>
             id="menu-toggle"
             ref="menuToggle"
             :disabled="!hydrated"
-            :aria-label="menuOpen ? 'Close navigation' : 'Open navigation'"
+            :aria-label="menuOpen ? 'Close site navigation' : 'Open site navigation'"
             aria-controls="mobile-nav"
             :aria-expanded="menuOpen"
             @click="menuOpen = !menuOpen"
@@ -548,13 +563,13 @@ const traceLabel = computed(() =>
               </p>
               <h1 id="hero-title">Test Apex <span>locally.</span></h1>
               <p class="introtext">
-                Run and debug supported Apex tests in your Salesforce DX project without an org login.
+                Run and debug supported Apex tests without deploying or signing in to an org.
               </p>
               <div class="act hero-cta">
                 <a class="button button-primary" :href="withBase('/guide/quickstart#sample-project')"
-                  >Try the sample <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a
+                  >Run sample locally <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg></a
                 ><a class="project" :href="withBase('/guide/quickstart#existing-project')"
-                  >Use my project <svg class="icon" aria-hidden="true"><use href="#i-arrow-up" /></svg
+                  >Use my project <svg class="icon" aria-hidden="true"><use href="#i-arrow" /></svg
                 ></a>
               </div>
             </div>
@@ -818,7 +833,7 @@ const traceLabel = computed(() =>
                     @pointerleave="exitLayer"
                     @focus="onFocus($event, k)"
                     @blur="focused = null"
-                    @click="pin(k)"
+                    @click="pin(k, $event)"
                   ></button>
                   <label
                     for="ridge-button-0"
@@ -827,7 +842,7 @@ const traceLabel = computed(() =>
                     @pointerleave="exitLayer"
                   >
                     <template v-if="scenario === 'tests'"
-                      ><span class="unit">Case status</span><b>New <small>L5</small></b></template
+                      ><span class="unit">Actual</span><b>New <small>L5</small></b></template
                     >
                     <template v-else
                       ><span class="unit">{{ scenario === 'debug' ? 'Insert · L4' : 'Source · L3' }}</span
@@ -877,7 +892,7 @@ const traceLabel = computed(() =>
                       ><span class="unit">Debug</span><b>{{ state.debugCompleted ? 'Done' : 'Line 4' }}</b></template
                     >
                     <template v-else
-                      ><span class="unit">Source</span><b>{{ state.fixed ? 'Clean' : 'stats' }}</b></template
+                      ><span class="unit">{{ state.fixed ? 'Source' : 'Unknown' }}</span><b>{{ state.fixed ? 'Clean' : 'stats' }}</b></template
                     >
                   </label>
                 </div>
@@ -944,7 +959,11 @@ const traceLabel = computed(() =>
                 >Simulated preview<span class="sr-only">. No Apex runs here.</span></span
               >
               <div class="actionline">
+                <span v-if="scenario === 'debug'" class="debug-position">
+                  {{ busy ? 'Resuming…' : state.debugCompleted ? 'Finished' : 'Paused · L4' }}
+                </span>
                 <button
+                  v-else
                   id="demo-change"
                   @pointerenter="hoverLayer($event, scenario === 'tests' ? 1 : 0)"
                   @pointerleave="exitLayer"
@@ -962,7 +981,8 @@ const traceLabel = computed(() =>
                   id="run-demo"
                   @pointerenter="hoverLayer($event, 2)"
                   @pointerleave="exitLayer"
-                  :disabled="!hydrated || busy"
+                  :disabled="!hydrated"
+                  :aria-disabled="busy"
                   :aria-label="`${runLabel} — simulated ${scenario} preview`"
                   @click="run"
                 >
@@ -1000,6 +1020,7 @@ const traceLabel = computed(() =>
                     :key="index"
                     class="code-line"
                     :id="'sample-line-' + (index + 1)"
+                    :tabindex="sourceLayer(index) !== null ? -1 : undefined"
                     :data-ridge="sourceLayer(index)"
                     @pointerenter="hoverLine($event, index)"
                     @pointerleave="exitLayer"
@@ -1014,14 +1035,14 @@ const traceLabel = computed(() =>
                   </div>
                 </div>
               </div>
-              <div class="evidence" id="trace-result">
+              <div class="evidence" id="trace-result" tabindex="-1">
                 <div @pointerenter="hoverLayer($event, scenario === 'tests' ? 2 : 1)" @pointerleave="exitLayer">
                   <p class="console-command">
-                    <span class="prompt">$</span><span id="demo-command">{{ commands[scenario] }}</span>
+                    <span class="prompt">$</span><span id="demo-command" tabindex="-1">{{ commands[scenario] }}</span>
                   </p>
                 </div>
                 <div @pointerenter="hoverLayer($event, 2)" @pointerleave="exitLayer">
-                  <div class="console-output" id="demo-output" aria-live="polite" aria-atomic="true">
+                  <div class="console-output" id="demo-output" tabindex="-1" aria-live="polite" aria-atomic="true">
                     <div class="output-line" :class="output.kind">
                       <svg class="icon" aria-hidden="true">
                         <use
@@ -1030,7 +1051,7 @@ const traceLabel = computed(() =>
                       ><span>{{ output.message }}</span
                       ><span v-if="output.pill" class="result-pill">{{ output.pill }}</span>
                     </div>
-                    <div class="output-note">{{ output.note }}</div>
+                    <div v-if="output.note" class="output-note">{{ output.note }}</div>
                   </div>
                 </div>
               </div>
@@ -1047,13 +1068,13 @@ const traceLabel = computed(() =>
             <use href="#i-arrow-up" /></svg
         ></a>
         <a :href="withBase('/guide/affected-tests')"
-          ><svg class="icon" aria-hidden="true"><use href="#i-branch" /></svg>Test affected code<svg
+          ><svg class="icon" aria-hidden="true"><use href="#i-branch" /></svg>Run affected tests<svg
             class="icon"
             aria-hidden="true"
           >
             <use href="#i-arrow-up" /></svg
         ></a>
-        <a :href="withBase('/guide/local-testing')"
+        <a :href="withBase('/guide/local-testing#watch-mode')"
           ><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg>Watch for edits<svg
             class="icon"
             aria-hidden="true"
@@ -1077,7 +1098,7 @@ const traceLabel = computed(() =>
             <p class="section-description">
               {{
                 tool === 'terminal'
-                  ? 'Check your project and run the same test from the terminal.'
+                  ? 'Check your Salesforce DX project and run the same test from the terminal.'
                   : tool === 'agent'
                     ? 'Use the CLI’s JSON output to give your agent a precise failure to work with.'
                     : 'Set a breakpoint, inspect the case and step through the insert in VS Code.'
@@ -1318,17 +1339,17 @@ const traceLabel = computed(() =>
               Two reports.
             </h2>
             <p class="section-description">
-              Keep JSON for your tools and JUnit for your CI runner, even when a test fails.
+              Run Apex tests in CI without org credentials. Keep JSON and JUnit reports even when a test fails.
             </p>
-            <a class="text-link" :href="withBase('/guide/workflows/ci#case-reports')"
+            <a class="text-link" :href="withBase('/guide/ci-artifacts#run-the-sample-in-ci')"
               >Set up CI <span aria-hidden="true">→</span></a
             >
           </div>
           <figure class="proof" aria-label="An example failure from the case status test with its two reports">
             <div class="report-frame">
               <div class="report-top">
-                <span class="run-mark"
-                  ><svg class="icon" aria-hidden="true"><use href="#i-branch" /></svg> Sample run</span
+                <a class="run-mark" :href="withBase('/guide/workflows/ci#case-reports')"
+                  ><svg class="icon" aria-hidden="true"><use href="#i-branch" /></svg> Saved failing run ↗</a
                 ><span class="unit">exit 100</span>
               </div>
               <div class="run-result">
@@ -1356,19 +1377,19 @@ const traceLabel = computed(() =>
               />
             </svg>
             <div class="artifacts">
-              <a :href="withBase('/reports/glade-test.json')"
+              <a download :href="withBase('/reports/glade-test.json')"
                 ><svg class="icon" aria-hidden="true"><use href="#i-braces" /></svg>glade-test.json<svg
                   class="icon"
                   aria-hidden="true"
                 >
-                  <use href="#i-arrow-up" /></svg
+                  <use href="#i-download" /></svg
               ></a>
-              <a :href="withBase('/reports/glade-junit.xml')"
+              <a download :href="withBase('/reports/glade-junit.xml')"
                 ><svg class="icon" aria-hidden="true"><use href="#i-code" /></svg>glade-junit.xml<svg
                   class="icon"
                   aria-hidden="true"
                 >
-                  <use href="#i-arrow-up" /></svg
+                  <use href="#i-download" /></svg
               ></a>
             </div>
           </figure>
@@ -1425,7 +1446,7 @@ const traceLabel = computed(() =>
         <div class="container">
           <p class="eyebrow">Install Glade</p>
           <h2 id="start-title">Run it on your machine.</h2>
-          <p>macOS and Linux · Install with <code>curl</code> and Python 3. Verify attestations with <code>gh</code>.</p>
+          <p>macOS and Linux · Install with <code>curl</code> and Python 3. <a :href="withBase('/guide/installation#require-release-attestations')">Require attestations</a> with <code>gh</code>.</p>
           <div class="install-box" id="install-cmd">
             <code
               ><span class="install-prompt" aria-hidden="true">$</span
@@ -1437,13 +1458,13 @@ const traceLabel = computed(() =>
               :aria-label="copied ? 'Install command copied' : 'Copy Glade install command'"
               @click="copyInstall"
             >
-              <svg class="icon" aria-hidden="true"><use href="#i-copy" /></svg
+              <svg class="icon" aria-hidden="true"><use :href="copied ? '#i-check-circle' : '#i-copy'" /></svg
               ><span class="copy-label">{{ copied ? 'Copied' : 'Copy' }}</span>
             </button>
           </div>
           <div class="finish-links">
-            <a class="button button-primary" :href="withBase('/guide/quickstart')"
-              >Open Quickstart <span aria-hidden="true">→</span></a
+            <a class="button button-primary" :href="withBase('/guide/quickstart#_1-install-and-verify')"
+              >Verify and run a test <span aria-hidden="true">→</span></a
             ><a class="project" :href="withBase('/case-status.zip')" download>Download sample ZIP ↓</a>
           </div>
           <div class="install-links">

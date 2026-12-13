@@ -51,7 +51,7 @@ Salesforce validation gate for your project.
 <a :href="authorityUrl">release authority</a> for the tagged commit and
 its checks, or read the <a :href="releaseUrl">release notes</a>.
 
-### Verified example {#verified-example}
+### Historical Salesforce validation {#verified-example}
 
 **{{ verifiedVersion }}** passed 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks.
 The [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45769809160/attempts/1)
@@ -90,8 +90,9 @@ Explicit LWC bundle versions must be whole versions from 59.0 through 68.0;
 unversioned bundles use compiler default 68.0. The supported LWC window still
 ends at 67.0. Local HTTP endpoints
 separately support 60.0, 65.0, 66.0, 67.0, and 68.0 (default 65.0).
-DataWeave and Slack are excluded and unsupported. ConnectApi types are passive
-shapes; its hosted services are not implemented. Do not change
+DataWeave and Slack are unsupported. Glade provides ConnectApi types and
+[selected local test behavior](/guide/known-limitations#api-versions-and-hosted-services).
+Hosted ConnectApi services require Salesforce. Do not change
 project metadata merely to avoid a version error. See the
 [quickstart version box](/guide/quickstart#api-versions-are-separate-contracts)
 and [known limitations](/guide/known-limitations).

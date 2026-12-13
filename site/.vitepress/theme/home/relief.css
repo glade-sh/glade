@@ -433,11 +433,8 @@
     height: 26%;
   }
   @media (prefers-reduced-motion: no-preference) {
-    .atlas.rising :is(.wires, .call) {
+    .atlas.rising .wires {
       opacity: var(--annotations, 1);
-    }
-    .atlas.rising .layer {
-      pointer-events: none;
     }
     .atlas[data-scenario='tests']:not(.is-paused)[data-state='pending'] .run-arc,
     .atlas:not([data-scenario='tests']):not(.is-paused)[data-state='pending'] .edit-arc {
@@ -834,10 +831,10 @@
   }
   .atlas .barrier .gate-link {
     font-size: 14px;
-    padding-block: 9px;
-    margin-block: -9px;
+    min-height: 44px;
+    margin-block: -12px;
     display: inline-flex;
-    align-items: baseline;
+    align-items: center;
     gap: 6px;
   }
   .atlas .barrier strong {
@@ -872,7 +869,7 @@
   }
   .atlas .map-tools {
     top: 2.2%;
-    gap: 0;
+    gap: 6px;
     right: -0.15%;
     opacity: 0.82;
   }
@@ -950,11 +947,11 @@
     .atlas .map-tools {
       top: -3%;
       right: -3%;
-      gap: 0;
+      gap: 6px;
     }
     .atlas .map-tools button {
-      width: 38px;
-      height: 40px;
+      width: 44px;
+      height: 44px;
     }
     .atlas .call .unit {
       font-size: clamp(11px, 3cqw, 12px);

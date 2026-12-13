@@ -1,27 +1,36 @@
 <script setup lang="ts">
-import { onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import { withBase } from 'vitepress'
 
 defineProps<{ view: 'quickstart' | 'support' | 'ci' }>()
 
-const copied = ref('')
+type CopyTarget = 'assertion' | 'command'
+
+const ready = ref(false)
+const feedback = ref<{ target: CopyTarget, message: string, copied: boolean }>()
 let reset: ReturnType<typeof setTimeout>
+onMounted(() => { ready.value = true })
 onUnmounted(() => clearTimeout(reset))
 
-async function copy(event: MouseEvent, label: string) {
+async function copy(event: MouseEvent, target: CopyTarget) {
   const code = (event.currentTarget as HTMLButtonElement).parentElement?.querySelector('code')
   if (!code) return
+  let copied = false
   try {
     await navigator.clipboard.writeText(code.textContent || '')
-    copied.value = label
-    clearTimeout(reset)
-    reset = setTimeout(() => {
-      copied.value = ''
-    }, 1800)
+    copied = true
   } catch {
-    const selection = window.getSelection()
-    selection?.selectAllChildren(code)
+    if (code.isConnected) window.getSelection()?.selectAllChildren(code)
   }
+  if (!code.isConnected) return
+
+  clearTimeout(reset)
+  feedback.value = {
+    target,
+    copied,
+    message: copied ? 'Copied ' + target : 'Copy unavailable. Select and copy the text.'
+  }
+  reset = setTimeout(() => { feedback.value = undefined }, 3000)
 }
 </script>
 
@@ -46,37 +55,51 @@ async function copy(event: MouseEvent, label: string) {
               <div class="diagram-term">Line 7</div>
               <span class="change"><del>New</del> → <strong>Closed</strong></span>
             </div>
-            <code>Assert.areEqual('Closed', ticket.Status);</code>
-            <button
-              aria-label="Copy assertion"
-              class="copy-row"
-              :data-copied="copied === 'assertion' || undefined"
-              @click="copy($event, 'assertion')"
-              type="button"
-              title="Copy assertion"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <rect height="13" rx="2" width="12" x="8" y="8"></rect>
-                <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10h2"></path>
-              </svg>
-            </button>
+            <div class="copy-source">
+              <code>Assert.areEqual('Closed', ticket.Status);</code>
+              <button
+                aria-label="Copy assertion"
+                class="copy-row"
+                :data-copied="feedback?.target === 'assertion' && feedback.copied || undefined"
+                :disabled="!ready"
+                @click="copy($event, 'assertion')"
+                type="button"
+                title="Copy assertion"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path v-if="feedback?.target === 'assertion' && feedback.copied" d="m5 12 4 4L19 6" />
+                  <template v-else>
+                    <rect height="13" rx="2" width="12" x="8" y="8"></rect>
+                    <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10h2"></path>
+                  </template>
+                </svg>
+              </button>
+              <span class="copy-feedback" role="status">{{ feedback?.target === 'assertion' ? feedback.message : '' }}</span>
+            </div>
           </li>
           <li>
             <div class="diagram-term">Run locally</div>
-            <code>glade test --project . --class CaseServiceTest --method savesCaseStatus <span class="flag">--no-progress</span></code
-            ><button
-              aria-label="Copy command"
-              class="copy-row"
-              :data-copied="copied === 'command' || undefined"
-              @click="copy($event, 'command')"
-              type="button"
-              title="Copy command"
-            >
-              <svg aria-hidden="true" viewBox="0 0 24 24">
-                <rect height="13" rx="2" width="12" x="8" y="8"></rect>
-                <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10h2"></path>
-              </svg>
-            </button>
+            <div class="copy-source">
+              <code>glade test --project . --class CaseServiceTest --method savesCaseStatus <span class="flag">--no-progress</span></code>
+              <button
+                aria-label="Copy command"
+                class="copy-row"
+                :data-copied="feedback?.target === 'command' && feedback.copied || undefined"
+                :disabled="!ready"
+                @click="copy($event, 'command')"
+                type="button"
+                title="Copy command"
+              >
+                <svg aria-hidden="true" viewBox="0 0 24 24">
+                  <path v-if="feedback?.target === 'command' && feedback.copied" d="m5 12 4 4L19 6" />
+                  <template v-else>
+                    <rect height="13" rx="2" width="12" x="8" y="8"></rect>
+                    <path d="M15 5V4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10h2"></path>
+                  </template>
+                </svg>
+              </button>
+              <span class="copy-feedback" role="status">{{ feedback?.target === 'command' ? feedback.message : '' }}</span>
+            </div>
           </li>
           <li>
             <div class="failure diagram-term">1 selected, 0 passed, 1 failed</div>
@@ -85,7 +108,6 @@ async function copy(event: MouseEvent, label: string) {
             </p>
           </li>
         </ol>
-        <span class="visually-hidden" role="status">{{ copied && 'Copied ' + copied }}</span>
       </div>
       <figcaption>
         <div class="barrier">
@@ -176,12 +198,13 @@ async function copy(event: MouseEvent, label: string) {
         <span>CaseServiceTest.<wbr />savesCaseStatus</span><span class="unit">Local job</span>
       </div>
       <div class="plotbody">
-        <div class="paperplot">
-          <img :src="withBase('/trace/ci.svg')" alt="" width="473" height="355" /><span class="nodeid a"
-            >Exit 100</span
-          ><span class="nodeid b">JSON</span><span class="nodeid c">JUnit</span>
-          <div class="e-edit">
-            L7  <span class="change"><del>New</del> → <strong>Closed</strong></span>
+        <div class="proof-run">
+          <div class="paperplot">
+            <img :src="withBase('/trace/ci.svg')" alt="" width="473" height="355" />
+            <span class="nodeid a">Exit 100</span><span class="nodeid b">JSON</span><span class="nodeid c">JUnit</span>
+            <div class="e-edit">
+              L7  <span class="change"><del>New</del> → <strong>Closed</strong></span>
+            </div>
           </div>
           <div class="e-fail">
             <div class="resultline"><code>glade test</code><strong>1 selected, 0 passed, 1 failed</strong></div>

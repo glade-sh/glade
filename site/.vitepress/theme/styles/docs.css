@@ -144,6 +144,32 @@ html:not(.dark) .glade-docs .VPContent::after { filter: saturate(1.5) brightness
 .glade-docs .VPSidebarItem.level-0.collapsible.collapsed > .item:hover .caret-icon { transform: translateX(2px); }
 .glade-docs .VPDocAsideOutline .outline-marker { width: 2px; border-radius: 2px; background: linear-gradient(180deg, var(--glade-accent), var(--glade-action)); }
 
+/* A direct link to either tutorial route can pass through the shared installer. */
+.glade-docs .vp-doc :is(#sample-project, #existing-project) { margin-top: 92px; }
+.glade-docs .quickstart-install-targets { position: relative; }
+.glade-docs .quickstart-install-targets span { position: absolute; scroll-margin-top: 125px; }
+.glade-docs .quickstart-install-return { display: none; }
+.glade-docs .vp-doc:has(#install-for-sample:target) .quickstart-install-return:not([data-route]),
+.glade-docs .vp-doc:has(#install-for-project:target) .quickstart-install-return:not([data-route]),
+.glade-docs .quickstart-install-return:is([data-route="sample"], [data-route="project"]) {
+  display: flex;
+  margin: 16px 0;
+}
+.glade-docs .vp-doc:has(#install-for-sample:target) .quickstart-install-return:not([data-route]) .quickstart-return-project,
+.glade-docs .vp-doc:has(#install-for-project:target) .quickstart-install-return:not([data-route]) .quickstart-return-sample,
+.glade-docs .quickstart-install-return[data-route="sample"] .quickstart-return-project,
+.glade-docs .quickstart-install-return[data-route="project"] .quickstart-return-sample {
+  display: none;
+}
+.glade-docs .quickstart-install-return a {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 550;
+}
+.glade-docs .quickstart-install-return a::after { content: '→'; }
+
 /* Reading surface: code, tables and callouts share one frame. */
 .glade-docs .vp-doc a { text-underline-offset: 3px; text-decoration-thickness: 1px; transition: color .18s, text-decoration-color .18s; }
 /* Inline code: a quiet neutral chip, so a paragraph full of them still reads as prose. */
@@ -160,6 +186,99 @@ html:not(.dark) .glade-docs .VPContent::after { filter: saturate(1.5) brightness
 .glade-docs .vp-doc div[class*='language-'] > button.copy.copied::before { top: 0; height: 28px; padding: 0 8px; border: 0; background: transparent; color: var(--glade-muted); font-size: 12px; transform: translateX(-100%); }
 .glade-docs .vp-doc :is(th, td) { border: 0; border-bottom: 1px solid var(--glade-border); }
 .glade-docs .vp-doc tr:last-child td { border-bottom: 0; }
+/* Wide matrices keep their table structure and expose the inline scroll area. */
+.glade-docs .vp-doc table[data-overflow] {
+  scrollbar-width: thin;
+}
+.glade-docs .vp-doc table[data-overflow]::before {
+  content: '↔ Scroll to see all columns';
+  display: block;
+  position: sticky;
+  inset-inline-start: 0;
+  width: 100%;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--glade-border);
+  background: var(--glade-rail);
+  color: var(--glade-muted);
+  font: 500 12px/1.4 var(--sans);
+}
+.glade-docs .vp-doc table[data-overflow]:focus-visible {
+  outline: 2px solid var(--glade-focus);
+  outline-offset: 2px;
+}
+.glade-docs .vp-doc table[data-sticky-column] tr > :first-child {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  background: var(--glade-canvas);
+  border-inline-end: 1px solid var(--glade-control);
+}
+.glade-docs .vp-doc table[data-sticky-column] tbody tr:nth-child(even) > :first-child {
+  background: var(--glade-surface);
+}
+.glade-docs .vp-doc table[data-sticky-column] thead tr > :first-child {
+  background: var(--glade-rail);
+}
+
+/* Keep each risk together with its checks and workaround. */
+.glade-docs .vp-doc .glade-limits-table {
+  display: table;
+  table-layout: fixed;
+  overflow-wrap: anywhere;
+}
+.glade-docs .vp-doc .glade-limits-table tbody th {
+  text-align: start;
+  background: transparent;
+}
+.glade-docs .vp-doc .glade-limits-table tbody tr:last-child th {
+  border-bottom: 0;
+}
+.glade-docs .vp-doc .glade-limits-table .limit-label {
+  display: none;
+}
+@media (max-width: 767px) {
+  .glade-docs .vp-doc .glade-limits-table {
+    display: block;
+    position: relative;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+  .glade-docs .vp-doc .glade-limits-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .glade-docs .vp-doc .glade-limits-table :is(tbody, tr, th, td) {
+    display: block;
+  }
+  .glade-docs .vp-doc .glade-limits-table tbody tr {
+    padding: 18px 0;
+    border-top: 1px solid var(--glade-border);
+    background: transparent;
+  }
+  .glade-docs .vp-doc .glade-limits-table tbody :is(th, td) {
+    padding: 0;
+    border: 0;
+  }
+  .glade-docs .vp-doc .glade-limits-table tbody th {
+    font-size: 17px;
+    line-height: 1.4;
+  }
+  .glade-docs .vp-doc .glade-limits-table td {
+    margin-top: 10px;
+    color: var(--glade-muted);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+  .glade-docs .vp-doc .glade-limits-table .limit-label {
+    display: block;
+    color: var(--glade-text);
+    font-weight: 550;
+  }
+}
 /* Keep the symptom, check and next action together at narrow widths. */
 @media (max-width: 640px) {
   .glade-docs .vp-doc .glade-step-table table {
