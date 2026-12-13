@@ -98,6 +98,8 @@ glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME
 
 ![VS Code Apex editor showing Glade Run Local Test CodeLens actions](/help/screenshots/run-one-apex-test-02-codelens.png)
 
+*Screenshot from a separate example project; your sample shows `CaseServiceTest` instead.*
+
 Expected: the test node shows pass or fail status and Glade Output includes the
 selected class, method, and local result. Changed and warm-watch runs use:
 

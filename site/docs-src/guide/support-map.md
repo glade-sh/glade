@@ -56,6 +56,7 @@ its checks, or read the <a :href="releaseUrl">release notes</a>.
 **{{ verifiedVersion }}** passed 477 of 477 required checks, including 412 compiler, 53 runtime, and 12 lifecycle checks.
 The [Salesforce Correctness run](https://github.com/glade-sh/glade-tools/actions/runs/45769809160/attempts/1)
 records those totals in `salesforce-correctness-evidence`.
+These are Salesforce-run release checks for that version; they are not results of the local sample on this page.
 
 The full CodeQL scan for v0.3.16 did not finish, so its results were not
 uploaded. Required CI, the Security workflow, and the Salesforce Correctness

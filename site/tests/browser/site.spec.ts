@@ -234,9 +234,13 @@ test('light appearance preserves normal-text contrast on the approved command an
         let current: Element | null = node
         while (current) {
           const style = getComputedStyle(current)
-          // Use the light end of the hero's translucent gradients.
+          // Use the light end of the hero's translucent gradients, read from the
+          // --glade-hero-floor token (pinned in tests/theme.test.mjs).
           if (current.matches('.terminal, .intro')) {
-            layers.push([35, 46, 81, 1])
+            const floor = getComputedStyle(document.documentElement).getPropertyValue('--glade-hero-floor').trim()
+            const hex = floor.match(/^#([0-9a-f]{6})$/i)?.[1]
+            if (!hex) throw new Error('--glade-hero-floor must be a 6-digit hex colour')
+            layers.push([0, 2, 4].map((offset) => parseInt(hex.slice(offset, offset + 2), 16)).concat(1))
             break
           }
           const channels = style.backgroundColor.match(/[\d.]+/g)!.map(Number)

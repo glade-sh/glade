@@ -35,6 +35,9 @@
   --glade-error: #a33048;
   --glade-error-bg: #faeaf0;
   --glade-code: #f2f5fa;
+  /* Lightest effective colour behind text on the hero terminal and intro. The
+     browser contrast test reads this; tests/theme.test.mjs pins its value. */
+  --glade-hero-floor: #232e51;
   --glade-keyword: #6d3bad;
   --glade-string: #286339;
   --glade-number: #89581a;

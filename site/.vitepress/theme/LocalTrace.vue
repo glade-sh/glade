@@ -79,7 +79,7 @@ async function copy(event: MouseEvent, label: string) {
             </button>
           </li>
           <li>
-            <div class="failure diagram-term">1 selected, 1 failed</div>
+            <div class="failure diagram-term">1 selected, 0 passed, 1 failed</div>
             <p>
               Expected <code class="failure">Closed</code> · Actual <code>New</code> · Exit <code>100</code>
             </p>
@@ -184,7 +184,7 @@ async function copy(event: MouseEvent, label: string) {
             L7  <span class="change"><del>New</del> → <strong>Closed</strong></span>
           </div>
           <div class="e-fail">
-            <div class="resultline"><code>glade test</code><strong>1 failed</strong></div>
+            <div class="resultline"><code>glade test</code><strong>1 selected, 0 passed, 1 failed</strong></div>
             <span>Expected Closed · Actual New</span>
           </div>
         </div>
@@ -203,7 +203,7 @@ async function copy(event: MouseEvent, label: string) {
                 ><code>glade-test.json</code></a
               >
             </div>
-            <p>1 selected, 0 passed, 1 failed</p>
+            <p><code>summary</code>: total 1, passed 0, failed 1</p>
           </li>
           <li>
             <div>

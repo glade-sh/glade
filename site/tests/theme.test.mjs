@@ -1814,3 +1814,9 @@ test('reading background stays flat without decorative contours', () => {
   assert.doesNotMatch(baseCss, /body::before/);
   assert.match(tokensCss, /--glade-contour-opacity: 0/);
 });
+
+test("hero contrast floor token stays pinned to the colour the browser contrast check relies on", () => {
+  const match = tokensCss.match(/--glade-hero-floor:\s*(#[0-9a-fA-F]{6});/);
+  assert.ok(match, "tokens.css must define --glade-hero-floor");
+  assert.equal(match[1].toLowerCase(), "#232e51", "update the contrast review before changing the hero floor");
+});
