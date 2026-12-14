@@ -45,6 +45,7 @@ func flowWriteLogVM(t *testing.T, steps [][]storage.WorkflowFieldUpdate, trigger
 	if users.Records == nil {
 		users.SetRecords(make(map[storage.ID]storage.Record))
 	}
+	putFlowWriteLogRunningUser(&users)
 	users.PutRecord(flowWriteLogOtherOwner, storage.Record{ID: flowWriteLogOtherOwner, Object: "User", Fields: map[string]storage.Value{
 		"IsActive": storage.BooleanValue(true), "UserType": storage.StringValue("Standard"), "LastName": storage.StringValue("Other"),
 	}})
@@ -63,6 +64,15 @@ func flowWriteLogVM(t *testing.T, steps [][]storage.WorkflowFieldUpdate, trigger
 		}
 	}
 	return machine
+}
+
+// putFlowWriteLogRunningUser stores the running user under its default Id.
+// Without it the lowest User Id runs the test and owns its inserts, so an
+// owner write to that user would change nothing.
+func putFlowWriteLogRunningUser(users *storage.ObjectState) {
+	users.PutRecord(storage.DefaultUserID, storage.Record{ID: storage.DefaultUserID, Object: "User", Fields: map[string]storage.Value{
+		"IsActive": storage.BooleanValue(true), "UserType": storage.StringValue("Standard"), "LastName": storage.StringValue("Running"),
+	}})
 }
 
 func literal(field, value string) storage.WorkflowFieldUpdate {

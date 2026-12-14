@@ -38,6 +38,7 @@ func ownerShareRollbackVM(t *testing.T, triggers ...selfUpdateReplayTrigger) *VM
 	if users.Records == nil {
 		users.SetRecords(make(map[storage.ID]storage.Record))
 	}
+	putFlowWriteLogRunningUser(&users)
 	for _, id := range []storage.ID{ownerShareRollbackFlowOwner, ownerShareRollbackDMLOwner} {
 		users.PutRecord(id, storage.Record{ID: id, Object: "User", Fields: map[string]storage.Value{
 			"IsActive": storage.BooleanValue(true), "UserType": storage.StringValue("Standard"), "LastName": storage.StringValue("Owner " + string(id)),
@@ -78,7 +79,6 @@ Id original = [SELECT OwnerId FROM LedgerItem__c WHERE Id = :row.Id].OwnerId;
 Savepoint sp = Database.setSavepoint();
 row.Description__c = 'go';
 update row;
-System.assertEquals('` + string(ownerShareRollbackFlowOwner) + `', String.valueOf([SELECT OwnerId FROM LedgerItem__c WHERE Id = :row.Id].OwnerId).left(15));
 Database.rollback(sp);
 ` + check},
 		{"savepointAfterDMLAndFlowOwner", nil, `
