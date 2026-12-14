@@ -236,3 +236,135 @@ func TestAfterSaveFlowCreateWithReadIDSavesPerInterview(t *testing.T) {
 		storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "NewChildId"}})
 	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
 }
+
+// A decision-routed later flow (branches with no steps) runs its Get Records
+// outside applyFlowStep. It still sees the row an earlier flow of the save
+// staged: a later flow's Get Records counts an earlier flow's created record
+// (NATIVE flow_core/ordering.json F1_001 62.0 67.0 68.0; r6c-probes
+// org.tsv:14-17 p4_anon, p4d_anon 62.0 67.0: a decision on the later flow's
+// Get Records takes the hit path).
+func TestAfterSaveDecisionRoutedLaterFlowSeesStagedCreate(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	org := machine.Org
+	org.Objects["Seen__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Seen__c", KeyPrefix: "a03", Fields: map[string]storage.Field{
+		"Name": {APIName: "Name", Type: storage.FieldString},
+	}}, Records: map[storage.ID]storage.Record{}}
+	object := org.Objects["Account"]
+	object.Definition.FlowRules[0].TriggerOrder = 1
+	object.Definition.FlowRules = append(object.Definition.FlowRules, storage.FlowRule{
+		Name: "AcctSeeChild", Label: "AcctSeeChild", Active: true, TriggerOrder: 2,
+		TriggerType: "RecordAfterSave", RecordTriggerType: "Create",
+		Branches: []storage.FlowBranch{{
+			Name: "Always", Default: true,
+			RecordLookups: []storage.FlowRecordLookup{{
+				Name: "Find", ObjectName: "Child__c", GetFirstRecordOnly: true, StoreOutputAutomatically: true,
+				Criteria: []storage.WorkflowCriteriaItem{{Field: "Acct__c", Operation: "equals", SourceField: "Id"}},
+			}},
+			RecordCreates: []storage.FlowRecordCreate{{
+				Name: "Note", ObjectName: "Seen__c",
+				InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Name", SourceField: "Find.Name"}},
+			}},
+		}},
+	})
+	org.Objects["Account"] = object
+	runNestedFlowAttribution(t, machine, `
+insert new List<Account>{new Account(Name = 'One'), new Account(Name = 'Two')};
+System.assertEquals(2, [SELECT COUNT() FROM Child__c]);
+Set<String> seen = new Set<String>();
+for (Seen__c s : [SELECT Name FROM Seen__c]) {
+	seen.add(s.Name);
+}
+System.assertEquals(new Set<String>{'One', 'Two'}, seen);
+`)
+}
+
+// A later flow's create that saves at once (its Id is read) runs its
+// object's triggers, which see the row an earlier flow staged (NATIVE
+// r6c-probes org.tsv:2-5 p1_anon, p1n_anon 62.0 67.0: seen=1).
+func TestAfterSaveImmediateCreateTriggerSeesStagedCreate(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	org := machine.Org
+	org.Objects["Seen__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Seen__c", KeyPrefix: "a03", Fields: map[string]storage.Field{
+		"Name": {APIName: "Name", Type: storage.FieldString},
+	}}, Records: map[storage.ID]storage.Record{}}
+	object := org.Objects["Account"]
+	object.Definition.FlowRules[0].TriggerOrder = 1
+	object.Definition.FlowRules = append(object.Definition.FlowRules, storage.FlowRule{
+		Name: "AcctNoteNow", Label: "AcctNoteNow", Active: true, TriggerOrder: 2,
+		TriggerType: "RecordAfterSave", RecordTriggerType: "Create",
+		Steps: []storage.FlowStep{
+			{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{
+				Name: "Note", ObjectName: "Seen__c", AssignRecordIDToReference: "SeenId",
+				InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Name", LiteralValue: "x"}},
+			}},
+			{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "SeenId"}},
+		},
+	})
+	org.Objects["Account"] = object
+	program, err := CompileAnonymous(`
+for (Seen__c s : Trigger.new) {
+	s.Name = String.valueOf([SELECT COUNT() FROM Child__c]);
+}
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterTrigger(Trigger{Name: "SeenCount", Object: "Seen__c", Timing: triggerTimingBefore, Operation: "insert", Program: program}); err != nil {
+		t.Fatal(err)
+	}
+	runNestedFlowAttribution(t, machine, `
+insert new Account(Name = 'One');
+System.assertEquals('1', [SELECT Name FROM Seen__c].Name);
+`)
+}
+
+// A Flow self-update after a staged create re-fires the Account update
+// triggers, which see the created rows: 1 for a single save and 3 for a bulk
+// of 3, in both the before and after triggers (NATIVE r6c-probes
+// org.tsv:6-9 p2_anon, p2b_anon 62.0 67.0).
+func TestAfterSaveSelfUpdateRefireSeesStagedCreates(t *testing.T) {
+	for _, size := range []int{1, 3} {
+		t.Run(fmt.Sprint(size), func(t *testing.T) {
+			machine := flowCreateBatchVM(t)
+			org := machine.Org
+			org.Objects["Seen__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Seen__c", KeyPrefix: "a03", Fields: map[string]storage.Field{
+				"Name": {APIName: "Name", Type: storage.FieldString},
+			}}, Records: map[storage.ID]storage.Record{}}
+			object := org.Objects["Account"]
+			rule := &object.Definition.FlowRules[0]
+			rule.Variables = []storage.FlowVariable{{Name: "uv", DataType: "SObject", ObjectType: "Account"}}
+			rule.Steps = append(rule.Steps,
+				storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "AsgId", Target: "uv.Id", Operator: "Assign", SourceField: "$Record.Id"}},
+				storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "AsgDesc", Target: "uv.Description", Operator: "Assign", LiteralValue: "p2"}},
+				storage.FlowStep{Kind: "recordUpdate", RecordUpdate: storage.FlowRecordUpdate{Name: "Upd", ObjectName: "Account", InputReference: "uv"}},
+			)
+			org.Objects["Account"] = object
+			program, err := CompileAnonymous(`
+List<Seen__c> l = new List<Seen__c>();
+for (Account a : Trigger.new) {
+	Integer n = [SELECT COUNT() FROM Child__c];
+	l.add(new Seen__c(Name = (Trigger.isBefore ? 'B-' : 'A-') + n));
+}
+insert l;
+`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			for _, timing := range []string{triggerTimingBefore, triggerTimingAfter} {
+				if err := machine.RegisterTrigger(Trigger{Name: "AcctRefire" + timing, Object: "Account", Timing: timing, Operation: "update", Program: program}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			runNestedFlowAttribution(t, machine, fmt.Sprintf(`
+List<Account> a = new List<Account>();
+for (Integer i = 0; i < %[1]d; i++) {
+	a.add(new Account(Name = 'P2'));
+}
+insert a;
+System.assertEquals(%[1]d, [SELECT COUNT() FROM Child__c]);
+System.assertEquals(%[1]d, [SELECT COUNT() FROM Seen__c WHERE Name = 'A-%[1]d'], [SELECT Name FROM Seen__c]);
+System.assertEquals(%[1]d, [SELECT COUNT() FROM Seen__c WHERE Name = 'B-%[1]d'], [SELECT Name FROM Seen__c]);
+`, size))
+		})
+	}
+}
