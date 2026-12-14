@@ -3583,6 +3583,18 @@ func mergeFlowWriteKeys(a, b []string) []string {
 
 func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
 	records, oldRecords = vm.withoutRunningProcessRecords(records, oldRecords)
+	// A record-triggered Flow's Create Records is a save of its own: the
+	// created record runs its before and after insert Apex triggers in this
+	// transaction, and a trigger exception faults the Flow (NATIVE all rows
+	// fail, nothing commits
+	// internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
+	// anonymous 50.0 62.0 67.0 68.0).
+	if engine.InvocableFlowRecordCreator == nil {
+		engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
+			return vm.insertRecordFlowRecord(record, result)
+		}
+		defer func() { engine.InvocableFlowRecordCreator = nil }()
+	}
 	if handled, err := vm.applyProcessObjectAutomation(engine, records, oldRecords, allOrNone, rollback, result); handled {
 		return err
 	}
@@ -3918,13 +3930,20 @@ func (vm *VM) nestedTriggerSaveFailure(records []storage.Record, err error) erro
 // nested trigger exception aborted. Rows that already failed keep their
 // errors.
 func nestedTriggerSaveFailureResults(op string, results []dml.Result, err error) ([]dml.Result, bool) {
-	var thrown *apexThrowError
-	if !errors.As(err, &thrown) {
-		return nil, false
-	}
-	message, ok := thrown.value.Fields[nestedTriggerSaveFailureField]
-	if !ok || message.Kind != ValueString {
-		return nil, false
+	var message Value
+	if row, ok := dml.FlowTriggerExceptionFailureResult(err); ok {
+		// A Flow-created record's trigger threw.
+		message = String(row.Error)
+	} else {
+		var thrown *apexThrowError
+		if !errors.As(err, &thrown) {
+			return nil, false
+		}
+		var ok bool
+		message, ok = thrown.value.Fields[nestedTriggerSaveFailureField]
+		if !ok || message.Kind != ValueString {
+			return nil, false
+		}
 	}
 	failures := append([]dml.Result(nil), results...)
 	for i, saved := range failures {

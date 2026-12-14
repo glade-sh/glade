@@ -16,7 +16,11 @@ type invocableFlowActionCreateError struct {
 	cause  dmlError
 }
 
-type invocableFlowActionInsertError struct{ cause dmlError }
+type invocableFlowActionInsertError struct {
+	cause dmlError
+	// triggerException marks a record whose trigger threw (Result.TriggerException).
+	triggerException bool
+}
 
 func (e *invocableFlowActionInsertError) Error() string { return e.cause.Error() }
 func (e *invocableFlowActionInsertError) Unwrap() error { return e.cause }
@@ -50,7 +54,7 @@ func (e *Engine) insertInvocableFlowRecord(record storage.Record) (storage.ID, e
 		return "", err
 	}
 	if !result.Success {
-		return "", &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}}
+		return "", &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
 	}
 	return result.ID, nil
 }

@@ -161,6 +161,7 @@ func (vm *VM) triggerDMLFailure(op string, allOrNone bool, records []storage.Rec
 	failures := make([]dml.Result, len(records))
 	for i, record := range records {
 		failures[i] = dmlFailure(record.ID, failure.detail, "CANNOT_INSERT_UPDATE_ACTIVATE_ENTITY", nil)
+		failures[i].TriggerException = true
 	}
 	if hasDMLFailures(prior) {
 		failures = mergeDMLResults(prior, failures)

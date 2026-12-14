@@ -44,7 +44,7 @@ for (Child__c c : Trigger.new) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := machine.RegisterTrigger(Trigger{Name: "ChildGuard", Object: "Child__c", Timing: triggerTimingBefore, Operation: "insert", Program: program}); err != nil {
+	if err := machine.RegisterTrigger(Trigger{Name: "ChildGuard", Object: "Child__c", Timing: triggerTimingBefore, Operation: "insert", Program: program, File: "ChildGuard.trigger"}); err != nil {
 		t.Fatal(err)
 	}
 	return machine
@@ -72,7 +72,6 @@ for (Integer i = 0; i < 3; i++) {
 // Flow-created child in a partial update fails every row of the save with
 // the same error, rolls the save back and retries nothing.
 func TestNestedFlowChildTriggerExceptionFailsWholePartialUpdate(t *testing.T) {
-	t.Skip("record-triggered Flow Create Records does not fire Apex triggers on the created record yet (dml executeFlowRecordCreateRecord inserts without them)")
 	machine := nestedFlowTriggerExceptionVM(t)
 	runNestedFlowAttribution(t, machine, `
 List<Account> a = new List<Account>{new Account(Name = 'Seed1'), new Account(Name = 'Seed2'), new Account(Name = 'Seed3')};
@@ -94,7 +93,6 @@ System.assertEquals(new List<String>{'Seed1', 'Seed2', 'Seed3'}, kids);
 // envelope per NATIVE internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
 // anonymous 50.0 62.0 67.0 68.0: every row fails, no Account or child commits.
 func TestNestedFlowChildTriggerExceptionFailsWholePartialInsert(t *testing.T) {
-	t.Skip("record-triggered Flow Create Records does not fire Apex triggers on the created record yet (dml executeFlowRecordCreateRecord inserts without them)")
 	machine := nestedFlowTriggerExceptionVM(t)
 	runNestedFlowAttribution(t, machine, `
 List<Account> a = new List<Account>{new Account(Name = 'Ok1'), new Account(Name = 'EXC2'), new Account(Name = 'Ok3')};

@@ -61,6 +61,14 @@ func (e *Engine) flowFaultInTest() bool {
 
 // flowCreateError reports a Create Records element that the save rejected.
 func (e *Engine) flowCreateError(failure, cause error) error {
+	var inserted *invocableFlowActionInsertError
+	if errors.As(cause, &inserted) && inserted.triggerException {
+		// NATIVE nested-flow-partial/org.tsv:18-21 anonymous 50.0 62.0 67.0
+		// 68.0: the created record's trigger threw. The element fails with the
+		// trigger's row error.
+		code, text := inserted.cause.code, inserted.cause.message
+		return &flowElementFault{err: failure, message: flowCreateFaultText(code, text), verb: "create", code: code, text: text, inTest: e.flowFaultInTest(), current: e.flowFaultCurrentAPI(), triggerException: true}
+	}
 	var rejected dmlError
 	if !errors.As(cause, &rejected) || !flowFaultCreateCodes[rejected.code] {
 		return &flowElementFault{err: failure}
@@ -226,7 +234,7 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 		return nil, false
 	}
 	errorID := ""
-	if !fault.inTest && (fault.verb == "delete" || fault.verb == "look up" || unavailableCreateField || fault.code == "DUPLICATES_DETECTED") {
+	if !fault.inTest && (fault.verb == "delete" || fault.verb == "look up" || unavailableCreateField || fault.code == "DUPLICATES_DETECTED") || fault.triggerException {
 		errorID = " Error ID: 0-0 (0)"
 	}
 	if fault.verb == flowApexActionVerb || fault.verb == flowEmailActionVerb {
@@ -247,11 +255,13 @@ func flowUnhandledTriggerError(rule storage.FlowRule, fault *flowElementFault) (
 	}
 	detail := "This error occurred when the flow tried to " + fault.verb + " records: " + fault.code + ": " + fault.text +
 		". You can look up ExceptionCode values in the SOAP API Developer Guide."
-	if fault.current {
+	// A trigger exception keeps the plain link text at every API
+	// (nested-flow-partial/org.tsv:18-21, 50.0 to 68.0).
+	if fault.current && !fault.triggerException {
 		detail = fault.message
 	}
 	message := processFailureMessage(rule, "CANNOT_EXECUTE_FLOW_TRIGGER: "+detail+errorID)
-	return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: fault.savedRowFailure()}, true
+	return &flowCoreRecordCreateFailure{cause: dmlErrorf(fault.code, nil, "%s", message), saved: fault.savedRowFailure(), triggerException: fault.triggerException}, true
 }
 
 // FlowUnhandledDetail is the FlowException message that Flow.Interview.start
@@ -306,5 +316,5 @@ func (f *flowElementFault) unhandledCaptured() bool {
 	if f.verb == flowApexActionVerb || f.verb == flowEmailActionVerb {
 		return true
 	}
-	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.testRequiredFieldCreate()
+	return f.verb != "create" || f.code == "STRING_TOO_LONG" || f.code == "DUPLICATES_DETECTED" || f.triggerException || f.testRequiredFieldCreate()
 }

@@ -378,6 +378,9 @@ type Result struct {
 	PlatformFault bool `json:"-"`
 	// TriggerAddError identifies a row rejected by SObject.addError in a trigger.
 	TriggerAddError bool `json:"-"`
+	// TriggerException identifies a row failed by an exception its trigger
+	// left unhandled.
+	TriggerException bool `json:"-"`
 	// A late validation failure can require replaying a partial Apex trigger batch.
 	RetryPartialTriggers bool `json:"-"`
 }

@@ -372,7 +372,18 @@ func (vm *VM) insertInvocableFlowRecord(record storage.Record, executionResult *
 	return vm.mutateInvocableFlowRecord("insert", record, executionResult)
 }
 
+// insertRecordFlowRecord saves a record-triggered Flow's Create Records
+// through Apex DML, so the record's insert triggers run. Like the engine's own
+// Flow insert, it enforces the duplicate rules.
+func (vm *VM) insertRecordFlowRecord(record storage.Record, executionResult *Result) (dml.Result, error) {
+	return vm.mutateFlowRecord("insert", record, false, dml.Options{EnforceDuplicateRules: true}, executionResult)
+}
+
 func (vm *VM) mutateInvocableFlowRecord(operation string, record storage.Record, executionResult *Result) (dml.Result, error) {
+	return vm.mutateFlowRecord(operation, record, true, dml.Options{}, executionResult)
+}
+
+func (vm *VM) mutateFlowRecord(operation string, record storage.Record, allOrNone bool, options dml.Options, executionResult *Result) (dml.Result, error) {
 	value := vmValueFromRecord(record)
 	for field := range record.Fields {
 		markExplicitSObjectField(&value, field)
@@ -382,7 +393,7 @@ func (vm *VM) mutateInvocableFlowRecord(operation string, record storage.Record,
 			markExplicitSObjectField(&value, field)
 		}
 	}
-	results, err := vm.applyDML(operation, value, true, "", dml.Options{}, executionResult)
+	results, err := vm.applyDML(operation, value, allOrNone, "", options, executionResult)
 	if err != nil {
 		return dml.Result{}, err
 	}

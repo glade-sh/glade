@@ -151,6 +151,9 @@ type flowElementFault struct {
 	// API 67.0 or later, which words an unhandled fault with the fault message
 	// (native rows at 62.0 and 67.0; 63.0 to 66.0 are uncaptured).
 	inTest, current bool
+	// triggerException marks a Create Records element whose record's
+	// trigger threw.
+	triggerException bool
 }
 
 func (f *flowElementFault) Error() string { return f.err.Error() }
