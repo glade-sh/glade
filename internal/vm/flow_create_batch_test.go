@@ -345,3 +345,128 @@ System.assertEquals(0, [SELECT COUNT() FROM Other__c]);
 		})
 	}
 }
+
+// flowCreateBatchAddNamedRule (harvested from rel042-r6 9b99579) adds an after-save Flow to the Account Flows. Rules
+// of one trigger order run by name, so it runs after AcctMakeChild.
+func flowCreateBatchAddNamedRule(machine *VM, rule storage.FlowRule) {
+	rule.Label, rule.Active, rule.TriggerType = rule.Name, true, "RecordAfterSave"
+	if rule.RecordTriggerType == "" {
+		rule.RecordTriggerType = "Create"
+	}
+	object := machine.Org.Objects["Account"]
+	object.Definition.FlowRules = append(object.Definition.FlowRules, rule)
+	machine.Org.Objects["Account"] = object
+}
+
+// flowCreateBatchSeen adds Seen__c, whose Name records how many Child__c rows
+// the Apex that saved it could query, and registers a trigger on object.
+func flowCreateBatchSeen(t *testing.T, machine *VM, object string, timing string, operation string, source string) {
+	t.Helper()
+	if _, ok := machine.Org.Objects["Seen__c"]; !ok {
+		machine.Org.Objects["Seen__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Seen__c", KeyPrefix: "a03", Fields: map[string]storage.Field{
+			"Name": {APIName: "Name", Type: storage.FieldString},
+		}}, Records: map[storage.ID]storage.Record{}}
+	}
+	program, err := CompileAnonymous(source)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterTrigger(Trigger{Name: object + "Seen", Object: object, Timing: timing, Operation: operation, Program: program}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+// An earlier interview's staged row that fails while a later Flow's element
+// runs is the staging interview's own fault, as when the row saved at once:
+// the later element's fault connector does not handle it, the error names
+// the staging Flow, and the partial save fails every row with nothing
+// committed. Envelope per NATIVE
+// internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
+// anonymous 50.0 62.0 67.0 68.0.
+func TestStagedFlowCreateFailureFaultsItsOwnFlow(t *testing.T) {
+	lookup := storage.FlowStep{Kind: "recordLookup", RecordLookup: storage.FlowRecordLookup{Name: "Find", ObjectName: "Child__c", StoreOutputAutomatically: true}}
+	faulted := lookup
+	faulted.FaultBranch = []storage.FlowStep{{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Handled", Target: "Handled", LiteralValue: "yes"}}}
+	for name, step := range map[string]storage.FlowStep{
+		"fault connector":    faulted,
+		"no fault connector": lookup,
+	} {
+		t.Run(name, func(t *testing.T) {
+			machine := nestedFlowTriggerExceptionVM(t)
+			flowCreateBatchAddNamedRule(machine, storage.FlowRule{Name: "AcctZLookup", RecordTriggerType: "CreateAndUpdate", Steps: []storage.FlowStep{step}})
+			runNestedFlowAttribution(t, machine, `
+List<Account> a = new List<Account>{new Account(Name = 'Ok1'), new Account(Name = 'EXC2'), new Account(Name = 'Ok3')};
+List<Database.SaveResult> r = Database.insert(a, false);
+`+nestedFlowTriggerExceptionEnvelope+`
+System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name IN ('Ok1', 'EXC2', 'Ok3')]);
+System.assertEquals(0, [SELECT COUNT() FROM Child__c]);
+`)
+		})
+	}
+}
+
+// A later Flow without steps (a decision-routed rule, or plain lookups and
+// updates) runs its Get Records after the earlier Flow's staged create is
+// saved, so it finds the created record, as when the create saved at once: a
+// later flow's Get Records counts an earlier flow's created record (NATIVE
+// flow_core/ordering.json F1_001 62.0 67.0 68.0).
+func TestLaterFlowWithoutStepsSeesStagedCreate(t *testing.T) {
+	find := storage.FlowRecordLookup{Name: "Find", ObjectName: "Child__c", GetFirstRecordOnly: true, StoreOutputAutomatically: true, Criteria: []storage.WorkflowCriteriaItem{
+		{Field: "Acct__c", Operation: "equals", SourceField: "Id"},
+	}}
+	update := storage.WorkflowFieldUpdate{Field: "Description", SourceField: "Find.Name"}
+	for name, rule := range map[string]storage.FlowRule{
+		"plain":    {Name: "AcctNameFromChild", RecordLookups: []storage.FlowRecordLookup{find}, FieldUpdates: []storage.WorkflowFieldUpdate{update}},
+		"decision": {Name: "AcctNameFromChild", Branches: []storage.FlowBranch{{Name: "Always", Default: true, RecordLookups: []storage.FlowRecordLookup{find}, FieldUpdates: []storage.WorkflowFieldUpdate{update}}}},
+	} {
+		t.Run(name, func(t *testing.T) {
+			machine := flowCreateBatchVM(t)
+			flowCreateBatchAddNamedRule(machine, rule)
+			runNestedFlowAttribution(t, machine, `
+Account a = new Account(Name = 'One');
+insert a;
+System.assertEquals('One', [SELECT Description FROM Account WHERE Id = :a.Id].Description);
+System.assertEquals(1, [SELECT COUNT() FROM Child__c]);
+`)
+		})
+	}
+}
+
+// A later Flow's Create Records that saves at once (its Id is read) runs the
+// created record's triggers after the earlier Flow's staged create is saved,
+// so a trigger query sees it, as when each create saved at once.
+func TestImmediateFlowCreateTriggerSeesStagedCreate(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	flowCreateBatchSeen(t, machine, "Seen__c", triggerTimingBefore, "insert", `
+for (Seen__c s : Trigger.new) {
+	s.Name = String.valueOf([SELECT COUNT() FROM Child__c]);
+}
+`)
+	flowCreateBatchAddNamedRule(machine, storage.FlowRule{Name: "AcctSeen", Steps: []storage.FlowStep{
+		{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{Name: "MakeSeen", ObjectName: "Seen__c", AssignRecordIDToReference: "SeenId",
+			InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Name", LiteralValue: "unset"}}}},
+		{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "SeenId"}},
+	}})
+	runNestedFlowAttribution(t, machine, `
+insert new Account(Name = 'One');
+System.assertEquals('1', [SELECT Name FROM Seen__c].Name);
+`)
+}
+
+// A later Flow's write to its source record runs the Account update triggers
+// again; they run after the earlier Flow's staged create is saved, so a
+// trigger query sees it, as when the create saved at once.
+func TestRefiredUpdateTriggerSeesStagedCreate(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	flowCreateBatchSeen(t, machine, "Account", triggerTimingAfter, "update", `
+insert new Seen__c(Name = String.valueOf([SELECT COUNT() FROM Child__c]));
+`)
+	flowCreateBatchAddNamedRule(machine, storage.FlowRule{Name: "AcctTouch", FieldUpdates: []storage.WorkflowFieldUpdate{{Field: "Description", LiteralValue: "Touched"}}})
+	runNestedFlowAttribution(t, machine, `
+Account a = new Account(Name = 'One');
+insert a;
+System.assertEquals('Touched', [SELECT Description FROM Account WHERE Id = :a.Id].Description);
+System.assertEquals('1', [SELECT Name FROM Seen__c].Name);
+System.assertEquals(1, [SELECT COUNT() FROM Child__c]);
+`)
+}
