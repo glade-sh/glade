@@ -230,6 +230,9 @@ func (l *flowWriteLog) lookup(object string, id storage.ID) (storage.ID, storage
 
 func (l *flowWriteLog) put(object string, storedID storage.ID, record storage.Record) {
 	state := l.vm.Org.Objects[object]
+	if before, ok := state.Records[storedID]; ok {
+		l.vm.recordIsolationJournalMutation(object, storedID, before, true)
+	}
 	state.PutRecord(storedID, record)
 	l.vm.Org.Objects[object] = state
 }
@@ -254,7 +257,7 @@ func (l *flowWriteLog) flushOwners() error {
 		if !ok {
 			continue
 		}
-		if err := dml.ReconcileOwnerShares(l.vm.Org, ref.object, storedID); err != nil {
+		if err := dml.ReconcileOwnerShares(l.vm.Org, l.vm.isolationJournal, ref.object, storedID); err != nil {
 			return err
 		}
 	}
