@@ -236,3 +236,55 @@ func TestAfterSaveFlowCreateWithReadIDSavesPerInterview(t *testing.T) {
 		storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "NewChildId"}})
 	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
 }
+
+// flowCreateBatchAddRule adds a second after-save Account Flow that runs
+// after AcctMakeChild on each record.
+func flowCreateBatchAddRule(machine *VM, rule storage.FlowRule) {
+	object := machine.Org.Objects["Account"]
+	object.Definition.FlowRules[0].TriggerOrder = 10
+	rule.Label, rule.Active = rule.Name, true
+	rule.TriggerType, rule.RecordTriggerType, rule.TriggerOrder = "RecordAfterSave", "Create", 20
+	object.Definition.FlowRules = append(object.Definition.FlowRules, rule)
+	machine.Org.Objects["Account"] = object
+}
+
+// A staged row that fails when a later flow's Get Records saves it is the
+// staging flow's own fault: the later element's fault connector does not
+// handle it (the save fails), and the trigger exception names
+// AcctMakeChild, the staging flow, as when the row saved inside its own
+// interview. NATIVE-UNCAPTURED: no row pins a staged create; native Create
+// Records faults its own interview (nested-flow-partial/org.tsv:18-21 pins
+// the per-interview message).
+func TestAfterSaveFlowStagedCreateFailureEscapesOtherFlowFaultConnector(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	program, err := CompileAnonymous(`throw new IllegalArgumentException('child refused');`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterTrigger(Trigger{Name: "ChildRefuse", Object: "Child__c", Timing: triggerTimingBefore, Operation: "insert", Program: program}); err != nil {
+		t.Fatal(err)
+	}
+	flowCreateBatchAddRule(machine, storage.FlowRule{Name: "AcctZGuard", Steps: []storage.FlowStep{{
+		Kind:         "recordLookup",
+		RecordLookup: storage.FlowRecordLookup{Name: "FindLog", ObjectName: "Log__c", StoreOutputAutomatically: true},
+		FaultBranch: []storage.FlowStep{{
+			Kind:         "recordLookup",
+			RecordLookup: storage.FlowRecordLookup{Name: "FindLogAgain", ObjectName: "Log__c", StoreOutputAutomatically: true},
+		}},
+	}}})
+	runNestedFlowAttribution(t, machine, `
+List<Account> a = new List<Account>{new Account(Name = 'F0'), new Account(Name = 'F1')};
+String message;
+try {
+	insert a;
+} catch (DmlException e) {
+	message = e.getMessage();
+}
+System.assertNotEquals(null, message, 'the staged create failure was handled by another flow');
+System.assert(message.contains('AcctMakeChild'), message);
+System.assert(!message.contains('AcctZGuard'), message);
+System.assert(message.contains('child refused'), message);
+System.assertEquals(0, [SELECT COUNT() FROM Account]);
+System.assertEquals(0, [SELECT COUNT() FROM Child__c]);
+`)
+}

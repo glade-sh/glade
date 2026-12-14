@@ -1079,6 +1079,11 @@ func (e *Engine) applyFlowStepsWithFrame(flowName, objectName string, record *st
 		step := steps[i]
 		stepChanged, err := e.applyFlowStep(flowName, objectName, record, definition, step, frame)
 		if err != nil {
+			if flowStagedCreateFailed(err) {
+				// Another interview's staged row failed: its own fault, never
+				// this element's fault connector.
+				return changed, err
+			}
 			if len(step.FaultBranch) > 0 {
 				// Fault paths can read the Salesforce global fault message. Keep it
 				// in the same frame so a following assignment can materialize it in

@@ -2,6 +2,7 @@ package dml
 
 import (
 	"encoding/json"
+	"errors"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -17,6 +18,23 @@ type FlowCreateRow struct {
 	fault  func(Result) error
 	// wrap is the element's error for a row saved on its own.
 	wrap func(error) error
+	// flushFault is the staging interview's Flow fault for a row that failed
+	// when a later element saved it (saveStagedFlowCreates).
+	flushFault func(error) error
+}
+
+// flowStagedCreateFailure is the Flow fault of a staged row that failed when
+// a later element, possibly of another flow, saved it. It is the staging
+// flow's own unhandled fault, named for that flow and its source record:
+// no other element's fault connector handles it, and no other flow rewraps it.
+type flowStagedCreateFailure struct{ err error }
+
+func (f *flowStagedCreateFailure) Error() string { return f.err.Error() }
+func (f *flowStagedCreateFailure) Unwrap() error { return f.err }
+
+func flowStagedCreateFailed(err error) bool {
+	var staged *flowStagedCreateFailure
+	return errors.As(err, &staged)
 }
 
 // Fault is the error the row's interview reports for a failed insert result,
@@ -104,11 +122,18 @@ func (e *Engine) stageFlowCreate(create storage.FlowRecordCreate, targetName str
 		defer func() { e.activeFlowAPIVersion = previous }()
 		return e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, cause), cause)
 	}
+	source := e.flowSourceRecords[len(e.flowSourceRecords)-1]
 	*e.flowCreates = append(*e.flowCreates, FlowCreateRow{
 		Object: targetName,
 		Record: record.Clone(),
-		Source: e.flowSourceRecords[len(e.flowSourceRecords)-1],
+		Source: source,
 		wrap:   wrap,
+		flushFault: func(cause error) error {
+			// Report the row as its own interview: its flow, its source record.
+			e.flowSourceRecords = append(e.flowSourceRecords, source)
+			defer func() { e.flowSourceRecords = e.flowSourceRecords[:len(e.flowSourceRecords)-1] }()
+			return &flowStagedCreateFailure{err: flowCoreRecordTriggerError(rule, wrap(cause))}
+		},
 		fault: func(result Result) error {
 			cause := &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
 			return flowCoreRecordTriggerError(rule, wrap(cause))
@@ -131,7 +156,7 @@ func (e *Engine) saveStagedFlowCreates() error {
 	*e.flowCreates = (*e.flowCreates)[:0]
 	for _, row := range pending {
 		if _, err := e.insertInvocableFlowRecord(row.Record); err != nil {
-			return row.wrap(err)
+			return row.flushFault(err)
 		}
 	}
 	return nil
