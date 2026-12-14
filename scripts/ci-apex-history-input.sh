@@ -78,9 +78,15 @@ if [[ ! -s "$CI_APEXTEST_HISTORY_PATH" ]]; then
       shards="$tmp/shards-$run_id"
       gh run download "$run_id" --pattern 'apex-shard-*' --dir "$shards" || continue
       profile="$tmp/predecessor-profile-$run_id.json"
-      # The predecessor may predate the 14-shard layout; accept either.
-      if GITHUB_EVENT_NAME=push CI_APEXTEST_HISTORY_COMPLETE=1 CI_APEXTEST_SCHEDULING_PROFILE="$profile" bash "$script_dir/ci-go-test.sh" apex-history-refresh "$CI_APEXTEST_HISTORY_PATH" "$shards"/apex-shard-{0..13} ||
-        GITHUB_EVENT_NAME=push CI_APEXTEST_HISTORY_COMPLETE=1 CI_APEXTEST_SCHEDULING_PROFILE="$profile" bash "$script_dir/ci-go-test.sh" apex-history-refresh "$CI_APEXTEST_HISTORY_PATH" "$shards"/apex-shard-{0..11}; then
+      # Pass every contiguous shard directory the predecessor uploaded, so the
+      # seed follows the push layout (12 or 16 shards) instead of hardcoding
+      # one. apex-history-refresh validates the count against the run's plan.
+      local -a shard_dirs=()
+      while [[ -d "$shards/apex-shard-${#shard_dirs[@]}" ]]; do
+        shard_dirs+=("$shards/apex-shard-${#shard_dirs[@]}")
+      done
+      if (( ${#shard_dirs[@]} )) &&
+        GITHUB_EVENT_NAME=push CI_APEXTEST_HISTORY_COMPLETE=1 CI_APEXTEST_SCHEDULING_PROFILE="$profile" bash "$script_dir/ci-go-test.sh" apex-history-refresh "$CI_APEXTEST_HISTORY_PATH" "${shard_dirs[@]}"; then
         break
       fi
       rm -f "$CI_APEXTEST_HISTORY_PATH"

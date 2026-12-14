@@ -7,7 +7,7 @@ LWC table covers the entire pinned tree because the release copies it. The
 website, frontend build tools (except shipped runtime snippets), and tests
 are outside these artifact inventories.
 
-Go archives include the Go 1.27.4 toolchain license (BSD-3-Clause), notices
+Go archives include the Go 1.27.5 toolchain license (BSD-3-Clause), notices
 for its standard-library vendored golang.org/x/crypto, golang.org/x/net,
 golang.org/x/sys, and golang.org/x/text snapshots (BSD-3-Clause), and original
 module notices in THIRD_PARTY_NOTICES/. The compiled stablemath fork carries
