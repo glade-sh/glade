@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Source and package checks previously run by CI and Security. Use Go 1.27.4,
+# Source and package checks previously run by CI and Security. Use Go 1.27.5,
 # a C compiler, Node 22, and CodeQL 2.27.5 with the bundled Go packs.
 # For the complete gate, use a reviewed copy of release-gate-trusted.sh.
 # On Linux amd64 the workflow installer supplies actionlint.
