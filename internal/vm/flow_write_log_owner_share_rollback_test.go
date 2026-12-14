@@ -48,6 +48,9 @@ func ownerShareRollbackVM(t *testing.T, triggers ...selfUpdateReplayTrigger) *VM
 	machine := New(nil)
 	machine.SetOrg(&org)
 	machine.EnableTestContext()
+	// Apex test methods run on an isolation journal (apextest), so a
+	// savepoint or failed statement rolls back through it, not a snapshot.
+	machine.SetIsolationJournal(storage.NewIsolationJournal(machine.Org))
 	for i, trigger := range triggers {
 		program, err := CompileAnonymous(trigger.body)
 		if err != nil {
@@ -91,6 +94,41 @@ row.OwnerId = '` + string(ownerShareRollbackDMLOwner) + `';
 update row;
 Database.rollback(sp);
 ` + check},
+		{"savepointAfterTriggerRestoresOwner", []selfUpdateReplayTrigger{{triggerTimingBefore, `
+for (LedgerItem__c r : (List<LedgerItem__c>) Trigger.new) {
+	r.OwnerId = ((LedgerItem__c) Trigger.oldMap.get(r.Id)).OwnerId;
+}
+`}}, `
+LedgerItem__c row = new LedgerItem__c(Name = 'Row');
+insert row;
+Id original = [SELECT OwnerId FROM LedgerItem__c WHERE Id = :row.Id].OwnerId;
+Savepoint sp = Database.setSavepoint();
+row.Description__c = 'go';
+row.OwnerId = '` + string(ownerShareRollbackDMLOwner) + `';
+update row;
+Database.rollback(sp);
+` + check},
+		{"savepointAfterRejectedOriginUnwound", []selfUpdateReplayTrigger{{triggerTimingBefore, `
+for (LedgerItem__c r : (List<LedgerItem__c>) Trigger.new) {
+	if (r.Name == 'Bad' && String.valueOf(r.OwnerId).left(15) == '` + string(ownerShareRollbackFlowOwner) + `') {
+		r.addError('synthetic rejection');
+	}
+}
+`}}, `
+LedgerItem__c good = new LedgerItem__c(Name = 'Good');
+LedgerItem__c row = new LedgerItem__c(Name = 'Bad');
+insert new List<LedgerItem__c>{good, row};
+Id original = [SELECT OwnerId FROM LedgerItem__c WHERE Id = :row.Id].OwnerId;
+Savepoint sp = Database.setSavepoint();
+good.Description__c = 'go';
+row.Description__c = 'go';
+row.OwnerId = '` + string(ownerShareRollbackDMLOwner) + `';
+List<Database.SaveResult> results = Database.update(new List<LedgerItem__c>{good, row}, false);
+System.assert(!results[1].isSuccess(), 'rejected row saved');
+Database.rollback(sp);
+` + check + `
+System.assertEquals(1, [SELECT count() FROM LedgerItem__Share WHERE ParentId = :good.Id AND RowCause = 'Owner']);
+`},
 		{"triggerExceptionAfterFlowOwner", []selfUpdateReplayTrigger{{triggerTimingAfter, `
 for (LedgerItem__c r : (List<LedgerItem__c>) Trigger.new) {
 	if (String.valueOf(r.OwnerId).left(15) == '` + string(ownerShareRollbackFlowOwner) + `') {
@@ -125,8 +163,8 @@ try {
 					owners++
 				}
 			}
-			if owners != 1 {
-				t.Fatalf("stored Owner share rows = %d, want 1", owners)
+			if want := len(machine.Org.Objects["LedgerItem__c"].Records); owners != want {
+				t.Fatalf("stored Owner share rows = %d, want one per record (%d)", owners, want)
 			}
 		})
 	}
