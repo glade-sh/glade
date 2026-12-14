@@ -80,15 +80,14 @@ func (e *Engine) WithSharedIDSequences(fn func() error) error {
 // beginFlowCreateRule marks the interview of rule as one whose Create Records
 // rows may join the save's batch, and names the elements that may stage.
 func (e *Engine) beginFlowCreateRule(rule storage.FlowRule) func() {
-	previous, previousMark, previousNames := e.flowCreateRule, e.flowCreateMark, e.flowCreateNames
+	previous, previousNames := e.flowCreateRule, e.flowCreateNames
 	e.flowCreateRule, e.flowCreateNames = nil, nil
 	if e.flowCreates != nil && e.flowDepth == 1 {
 		if names := flowRuleBatchableCreates(rule); len(names) > 0 {
 			e.flowCreateRule, e.flowCreateNames = &rule, names
-			e.flowCreateMark = len(*e.flowCreates)
 		}
 	}
-	return func() { e.flowCreateRule, e.flowCreateMark, e.flowCreateNames = previous, previousMark, previousNames }
+	return func() { e.flowCreateRule, e.flowCreateNames = previous, previousNames }
 }
 
 // stageFlowCreate adds a Create Records row to the save's batch. It reports
@@ -118,16 +117,18 @@ func (e *Engine) stageFlowCreate(create storage.FlowRecordCreate, targetName str
 	return true
 }
 
-// saveStagedFlowCreates saves, one by one, the rows the running interview
-// staged, before it runs an element that could observe them (a Get Records,
-// an update, an action, a subflow): the interview then sees its records as
-// an element that saved them at once would have left them.
+// saveStagedFlowCreates saves, one by one, every row staged so far, before
+// an element runs that could observe them (a Get Records, an update, an
+// action, a subflow). The element then sees the rows the earlier interviews
+// and the earlier flows of the save created, as it did when each Create
+// Records saved at once: a later flow's Get Records counts an earlier flow's
+// created record (NATIVE flow_core/ordering.json F1_001 62.0 67.0 68.0).
 func (e *Engine) saveStagedFlowCreates() error {
-	if e.flowCreates == nil || e.flowCreateRule == nil || len(*e.flowCreates) <= e.flowCreateMark {
+	if e.flowCreates == nil || len(*e.flowCreates) == 0 {
 		return nil
 	}
-	pending := append([]FlowCreateRow(nil), (*e.flowCreates)[e.flowCreateMark:]...)
-	*e.flowCreates = (*e.flowCreates)[:e.flowCreateMark]
+	pending := append([]FlowCreateRow(nil), (*e.flowCreates)...)
+	*e.flowCreates = (*e.flowCreates)[:0]
 	for _, row := range pending {
 		if _, err := e.insertInvocableFlowRecord(row.Record); err != nil {
 			return row.wrap(err)
@@ -147,7 +148,8 @@ func flowStepObservesCreates(kind string) bool {
 }
 
 // flowRuleBatchableCreates names the Create Records elements of rule that
-// may stage their row: a field-assignment create with no fault connector
+// may stage their row: a field-assignment create, in a rule with no fault
+// connector,
 // whose created Id nothing in the flow reads. The elements around them may
 // be anything; an element that could observe a staged row saves it first
 // (saveStagedFlowCreates).
@@ -157,6 +159,8 @@ func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
 	}
 	var reads string
 	names := make(map[string]bool)
+	// Set when an element of any kind has a fault connector.
+	faulted := false
 	consider := func(create storage.FlowRecordCreate, fault bool) {
 		if fault || strings.TrimSpace(create.InputReference) != "" {
 			return
@@ -184,6 +188,9 @@ func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
 		for _, step := range steps {
 			if step.Kind == "recordCreate" {
 				consider(step.RecordCreate, step.FaultTarget != "" || len(step.FaultBranch) != 0)
+			}
+			if step.FaultTarget != "" || len(step.FaultBranch) != 0 {
+				faulted = true
 			}
 			walk(step.FaultBranch)
 			walk(step.Loop.Steps)
@@ -227,6 +234,12 @@ func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
 	}
 	for _, branch := range rule.Branches {
 		count(branch.Steps)
+	}
+	if faulted {
+		// A fault connector routes the interview by the element's own save;
+		// a rule with one keeps every create on its own save (NATIVE
+		// platform_event_flow_elements/faults R01-R04, R18, R19 62.0 67.0).
+		return nil
 	}
 	for name, n := range seen {
 		if n > 1 {
