@@ -309,6 +309,11 @@ type Options struct {
 	// Apex insert/update statements enforce duplicate rules; explicit
 	// Database.DMLOptions.DuplicateRuleHeader.allowSave saves Allow+Alert matches.
 	EnforceDuplicateRules, AllowDuplicateSave bool
+	// RecordTriggeredFlowCreate marks the host save of a record-triggered
+	// Flow's Create Records rows: it checks and reports them as the Flow's own
+	// insert did before the rows saved through Apex DML (no duplicate report;
+	// the Flow-only custom-price check).
+	RecordTriggeredFlowCreate bool
 	// Captured Apex upsert duplicate rules cover unmatched Id insertion and
 	// scalar custom-key insertion. Matched updates retain their existing policy.
 	EnforceUpsertIDInsertDuplicateRules bool

@@ -984,7 +984,7 @@ func (e *Engine) noteDuplicateInsert(stamp *string, report *DuplicateReport, obj
 	}
 	e.duplicates.batch[id] = true
 	e.duplicates.peers = append(e.duplicates.peers, duplicatePeer{object: object, id: id})
-	if report != nil {
+	if report != nil && !e.Options.RecordTriggeredFlowCreate {
 		report.RecordID = id
 		e.duplicates.reports = append(e.duplicates.reports, *report)
 	}

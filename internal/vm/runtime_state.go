@@ -3591,8 +3591,9 @@ func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, o
 	if engine.InvocableFlowRecordCreator != nil {
 		return vm.applySaveAutomationRules(insertSize, engine, records, oldRecords, allOrNone, rollback, result)
 	}
+	options := flowCreateDMLOptions(engine)
 	engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
-		return vm.insertRecordFlowRecord(record, result)
+		return vm.mutateFlowRecord("insert", record, false, options, result)
 	}
 	defer func() { engine.InvocableFlowRecordCreator = nil }()
 	// The interviews of the batch stage their Create Records rows; each
@@ -3604,6 +3605,17 @@ func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, o
 		return err
 	}
 	return vm.saveFlowCreates(engine, batches, allOrNone, rollback, result)
+}
+
+// flowCreateDMLOptions are the options of a record-triggered Flow's Create
+// Records save. The created rows keep the owning save's
+// DuplicateRuleHeader.allowSave (NATIVE automation_residual_paths/org.tsv:11
+// dupFlowAlertAllowSave anonymous 51.0: an Alert match saves) and its
+// Flow-only custom-price check (NATIVE flow_criteria_shapes/org.tsv:24,25
+// pbcustom_test 62.0 67.0:
+// STANDARD_PRICE_NOT_DEFINED).
+func flowCreateDMLOptions(engine *dml.Engine) dml.Options {
+	return dml.Options{EnforceDuplicateRules: true, AllowDuplicateSave: engine.Options.AllowDuplicateSave, RecordTriggeredFlowCreate: true}
 }
 
 // saveFlowCreates saves the Create Records rows the after-save Flow
@@ -3618,7 +3630,7 @@ func (vm *VM) saveFlowCreates(engine *dml.Engine, batches [][]dml.FlowCreateRow,
 		}
 		var results []dml.Result
 		err := engine.WithSharedIDSequences(func() (err error) {
-			results, err = vm.applyDML("insert", list, false, "", dml.Options{EnforceDuplicateRules: true}, result)
+			results, err = vm.applyDML("insert", list, false, "", flowCreateDMLOptions(engine), result)
 			return err
 		})
 		if err == nil && len(results) != len(batch) {

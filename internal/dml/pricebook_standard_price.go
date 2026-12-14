@@ -19,7 +19,7 @@ func (e *Engine) validateCustomPriceInsert(objectName string, record storage.Rec
 	allActivityStates := e.SavedApexTest && !multiCurrency && (apexversion.Range{Since: 50, Until: 69}).Allows(e.ApexSourceVersion)
 	if !allActivityStates {
 		active, ok := record.GetField("IsActive")
-		if !ok || active.Kind != storage.ValueBoolean || (!active.Boolean && !(e.recordTriggeredFlow > 0 && e.flowFaultInTest())) {
+		if !ok || active.Kind != storage.ValueBoolean || (!active.Boolean && !((e.recordTriggeredFlow > 0 || e.Options.RecordTriggeredFlowCreate) && e.flowFaultInTest())) {
 			return nil
 		}
 	}
