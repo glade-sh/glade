@@ -15,7 +15,10 @@ type FlowCreateRow struct {
 	Record storage.Record
 	// Source is the triggering record of the interview that staged the row.
 	Source storage.ID
-	fault  func(Result) error
+	// Seq is the row's position in the batch's staging order: interview
+	// order, then element order within an interview.
+	Seq   int
+	fault func(Result) error
 	// wrap is the element's error for a row saved on its own.
 	wrap func(error) error
 	// flushFault is the staging interview's Flow fault for a row that failed
@@ -70,7 +73,8 @@ func (e *Engine) CollectFlowCreates() func() [][]FlowCreateRow {
 		e.flowCreates = outer
 		var batches [][]FlowCreateRow
 		index := make(map[string]int)
-		for _, row := range collected {
+		for i, row := range collected {
+			row.Seq = i
 			key := strings.ToLower(row.Object)
 			at, found := index[key]
 			if !found {
