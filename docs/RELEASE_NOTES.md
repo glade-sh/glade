@@ -124,11 +124,11 @@
 
 Checks on candidate commit ee1a894650 (this commit changes only these notes):
 - CI run 49352956234 on ee1a894650 passed every package except the release-notes placeholder check that this commit resolves.
-- Targeted no-bmo re-gate (vm and cfg lanes) against rel042r6 reported no new and no fixed failures on the bucket2 and broad sets, with zero equivalence mismatches.
+- Targeted re-gate (vm and cfg lanes) against the prior candidate reported no new and no fixed failures on the bucket2 and broad sets, with zero equivalence mismatches.
 - Against rel042final, bucket2 compared 20 repos with no new failures, no fixed failures, and no timeouts.
 - Leakgate on the candidate reported CLEAN.
 - Fable review of ee1a894650 returned APPROVE with rec.sh rc0; the two P1s from the earlier r6 review are fixed in ee1a894650.
-- The full no-bmo corpus gate and the priv-B full-completion lane on rel042r6 (2440f91a5a) were still running when these notes were written.
+- A full corpus gate and a private-corpus completion run on the prior candidate were still running when these notes were written.
 
 ### Performance
 
