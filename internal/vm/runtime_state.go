@@ -3622,8 +3622,25 @@ func flowCreateDMLOptions(engine *dml.Engine) dml.Options {
 // interviews of one save batch staged: one insert, so one DML statement and
 // one trigger invocation per chunk, for each object. A failed row faults its
 // own interview, as an element that saved the row alone would.
+//
+// The reported fault is the first failing row in staging order (interview
+// order, then element order), as when each interview saved its rows in
+// turn: there the first failure stopped the save, and no later row ran.
+// After a row fails, a later object saves only its rows staged before the
+// failed one, so a fault staged earlier still wins.
+// NATIVE-UNCAPTURED: no conformance row pins which fault reports when two
+// staged creates on different objects both fail.
 func (vm *VM) saveFlowCreates(engine *dml.Engine, batches [][]dml.FlowCreateRow, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	cut := -1
+	var fault error
+	var faultBatch []dml.FlowCreateRow
 	for _, batch := range batches {
+		if cut >= 0 {
+			batch = flowCreateRowsBefore(batch, cut)
+			if len(batch) == 0 {
+				continue
+			}
+		}
 		list := typedList("List<SObject>")
 		for _, row := range batch {
 			list.List = append(list.List, flowRecordDMLValue(row.Record))
@@ -3636,27 +3653,45 @@ func (vm *VM) saveFlowCreates(engine *dml.Engine, batches [][]dml.FlowCreateRow,
 		if err == nil && len(results) != len(batch) {
 			err = fmt.Errorf("Flow %s insert returned %d results for %d rows", batch[0].Object, len(results), len(batch))
 		}
-		if err == nil {
-			for i, row := range batch {
-				if !results[i].Success {
-					err = row.Fault(results[i])
-					break
-				}
-			}
-		}
 		if err != nil {
-			if allOrNone {
-				if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
-					return rollbackErr
-				}
-				appendTrace(result, "apex.automation.rollback", "apex.automation", map[string]any{
-					"object": batch[0].Object, "count": len(batch), "reason": err.Error(),
-				})
+			return vm.failFlowCreates(batch, err, allOrNone, rollback, result)
+		}
+		for i, row := range batch {
+			if !results[i].Success {
+				cut, fault, faultBatch = row.Seq, row.Fault(results[i]), batch
+				break
 			}
-			return err
 		}
 	}
+	if fault != nil {
+		return vm.failFlowCreates(faultBatch, fault, allOrNone, rollback, result)
+	}
 	return nil
+}
+
+// flowCreateRowsBefore returns the rows of batch staged before position cut.
+func flowCreateRowsBefore(batch []dml.FlowCreateRow, cut int) []dml.FlowCreateRow {
+	var rows []dml.FlowCreateRow
+	for _, row := range batch {
+		if row.Seq < cut {
+			rows = append(rows, row)
+		}
+	}
+	return rows
+}
+
+// failFlowCreates rolls an all-or-none save back for err, the fault of a
+// Flow create batch, and returns err.
+func (vm *VM) failFlowCreates(batch []dml.FlowCreateRow, err error, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	if allOrNone {
+		if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+			return rollbackErr
+		}
+		appendTrace(result, "apex.automation.rollback", "apex.automation", map[string]any{
+			"object": batch[0].Object, "count": len(batch), "reason": err.Error(),
+		})
+	}
+	return err
 }
 
 func (vm *VM) applySaveAutomationRules(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {

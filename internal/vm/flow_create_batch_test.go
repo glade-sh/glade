@@ -2,6 +2,7 @@ package vm
 
 import (
 	"fmt"
+	"strings"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -235,4 +236,60 @@ func TestAfterSaveFlowCreateWithReadIDSavesPerInterview(t *testing.T) {
 	flowCreateBatchSteps(machine, flowCreateBatchMake(storage.FlowRecordCreate{AssignRecordIDToReference: "NewChildId"}),
 		storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "NewChildId"}})
 	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
+}
+
+// Two staged creates on different objects both fail. The reported fault is
+// the first failing row in interview order, then element order, as when each
+// interview saved its own rows: the Child__c rows save first as one batch,
+// but an earlier interview's Other__c failure still wins. NATIVE-UNCAPTURED:
+// no conformance row pins the fault order of staged Flow creates.
+func TestAfterSaveFlowCreatesReportFirstFaultInInterviewOrder(t *testing.T) {
+	for _, tc := range []struct {
+		name, childFails, otherFails, want, notWant string
+	}{
+		// Rows stage A.Child, A.Other, B.Child, B.Other: A.Other fails first.
+		{"later object first", "B", "A", "other fails", "child fails"},
+		// A.Child fails first.
+		{"earlier object first", "A", "B", "child fails", "other fails"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			machine := flowCreateBatchVM(t)
+			machine.Org.Objects["Other__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Other__c", KeyPrefix: "a03", Fields: map[string]storage.Field{
+				"Name": {APIName: "Name", Type: storage.FieldString},
+			}}, Records: map[storage.ID]storage.Record{}}
+			flowCreateBatchSteps(machine, flowCreateBatchMake(storage.FlowRecordCreate{}),
+				storage.FlowStep{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{
+					Name: "MakeOther", ObjectName: "Other__c",
+					InputAssignments: []storage.WorkflowFieldUpdate{{Field: "Name", SourceField: "$Record.Name"}},
+				}})
+			for object, fails := range map[string][2]string{"Child__c": {tc.childFails, "child fails"}, "Other__c": {tc.otherFails, "other fails"}} {
+				program, err := CompileAnonymous(fmt.Sprintf(`
+for (SObject s : Trigger.new) {
+	if ((String) s.get('Name') == '%s') {
+		s.addError('%s');
+	}
+}
+`, fails[0], fails[1]))
+				if err != nil {
+					t.Fatal(err)
+				}
+				if err := machine.RegisterTrigger(Trigger{Name: object + "Reject", Object: object, Timing: triggerTimingBefore, Operation: "insert", Program: program}); err != nil {
+					t.Fatal(err)
+				}
+			}
+			program, err := CompileAnonymous(`insert new List<Account>{new Account(Name = 'A'), new Account(Name = 'B')};`)
+			if err != nil {
+				t.Fatal(err)
+			}
+			_, err = machine.Execute(program)
+			if err == nil || !strings.Contains(err.Error(), tc.want) || strings.Contains(err.Error(), tc.notWant) {
+				t.Fatalf("insert fault = %v, want %q", err, tc.want)
+			}
+			runNestedFlowAttribution(t, machine, `
+System.assertEquals(0, [SELECT COUNT() FROM Account WHERE Name IN ('A', 'B')]);
+System.assertEquals(0, [SELECT COUNT() FROM Child__c]);
+System.assertEquals(0, [SELECT COUNT() FROM Other__c]);
+`)
+		})
+	}
 }
