@@ -1337,8 +1337,8 @@ func TestSecurityWorkflowContract(t *testing.T) {
 		"- go/allocation-size-overflow",
 		"build-mode: manual",
 		`run: go build -o "${RUNNER_TEMP}/glade-codeql" ./cmd/glade`,
-		"github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4",
-		"github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4",
+		"github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6",
+		"github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6",
 	} {
 		if !strings.Contains(codeql, want) {
 			t.Errorf("codeql job missing %q", want)
@@ -1367,7 +1367,7 @@ func TestSecurityWorkflowContract(t *testing.T) {
 		"go/cookie-httponly-not-set",
 		"go/cookie-secure-not-set",
 	}
-	const initPin = "uses: github/codeql-action/init@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4"
+	const initPin = "uses: github/codeql-action/init@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6"
 	if count := strings.Count(codeql, initPin); count != 2 {
 		t.Fatalf("codeql init step count = %d, want 2", count)
 	}
@@ -1521,10 +1521,10 @@ func TestSecurityWorkflowContract(t *testing.T) {
 	coverageMarkers := map[string][]string{
 		"govulncheck":       {"go run golang.org/x/vuln/cmd/govulncheck@v1.6.0 ./... # v1.6.0"},
 		"codeql":            {"uses: ./.github/workflows/codeql.yml", "profile: full", "actions: read", "contents: read", "security-events: write"},
-		"gosec":             {"actions: read", "contents: read", "security-events: write", gosecPin, "args: -no-fail -fmt sarif -out gosec.sarif ./...", "github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4", "sarif_file: gosec.sarif"},
+		"gosec":             {"actions: read", "contents: read", "security-events: write", gosecPin, "args: -no-fail -fmt sarif -out gosec.sarif ./...", "github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6", "sarif_file: gosec.sarif"},
 		"npm-audit":         {"actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6.5.0", `node-version: "22"`, "npm audit --omit=dev --audit-level=high", "working-directory: third_party/lwc", "working-directory: contrib/vscode-glade"},
 		"dependency-review": {"if: github.event_name == 'pull_request'", "contents: read", "actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1", "fail-on-severity: high"},
-		"scorecard":         {"actions: read", "contents: read", "id-token: write", "security-events: write", scorecardPin, "results_file: scorecard.sarif", "results_format: sarif", "publish_results: true", "github/codeql-action/upload-sarif@1bd86f2fdb4b86187fa4059f16f31a3202acc9ea # v4.39.4", "sarif_file: scorecard.sarif"},
+		"scorecard":         {"actions: read", "contents: read", "id-token: write", "security-events: write", scorecardPin, "results_file: scorecard.sarif", "results_format: sarif", "publish_results: true", "github/codeql-action/upload-sarif@819595899d1cfe1cc8699600736abce75d59edb3 # v4.39.6", "sarif_file: scorecard.sarif"},
 	}
 	for jobName, markers := range coverageMarkers {
 		for _, marker := range markers {
