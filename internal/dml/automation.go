@@ -542,6 +542,40 @@ func (e *Engine) hasActiveObjectAutomationFor(objectName string, definition stor
 	return active
 }
 
+// applyAfterSaveFlowRule runs one matched after-save Flow rule's interview on
+// record. A rule with branches runs the effects of its selected branch.
+func (e *Engine) applyAfterSaveFlowRule(rule storage.FlowRule, objectName string, record *storage.Record, definition storage.ObjectDefinition) (bool, error) {
+	if len(rule.Branches) > 0 {
+		branch, matched, branchErr := e.selectFlowBranch(rule, *record, definition)
+		if branchErr != nil {
+			return false, flowCoreRecordTriggerError(rule, branchErr)
+		}
+		e.traceAutomation("apex.flow.decision", map[string]any{
+			"flow":    rule.Name,
+			"object":  objectName,
+			"record":  string(record.ID),
+			"branch":  branch.Name,
+			"default": branch.Default,
+			"matched": matched,
+		})
+		if !matched {
+			return false, nil
+		}
+		branchLookups := append([]storage.FlowRecordLookup(nil), rule.RecordLookups...)
+		branchLookups = append(branchLookups, branch.RecordLookups...)
+		changed, err := e.applyFlowEffects(rule.Name, objectName, record, definition, branch.Steps, branch.FieldUpdates, branch.Actions, branchLookups, branch.RecordCreates, rule.TextTemplates, rule.Variables)
+		if err != nil {
+			return false, flowCoreRecordTriggerError(rule, err)
+		}
+		return changed, nil
+	}
+	changed, err := e.applyFlowEffects(rule.Name, objectName, record, definition, rule.Steps, rule.FieldUpdates, rule.Actions, rule.RecordLookups, rule.RecordCreates, rule.TextTemplates, rule.Variables)
+	if err != nil {
+		return false, flowCoreRecordTriggerError(rule, err)
+	}
+	return changed, nil
+}
+
 func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, error) {
 	// A running after-save Flow's write to its own source record does not run
 	// record-triggered Flows again.
@@ -598,37 +632,11 @@ func (e *Engine) applyFlowFieldUpdates(objectName string, id storage.ID) (bool, 
 		if e.FlowPathEnqueuer != nil && len(rule.Paths) > 0 {
 			deferred = append(deferred, rule)
 		}
-		if len(rule.Branches) > 0 {
-			branch, matched, branchErr := e.selectFlowBranch(rule, record, object.Definition)
-			if branchErr != nil {
-				return false, flowCoreRecordTriggerError(rule, branchErr)
-			}
-			e.traceAutomation("apex.flow.decision", map[string]any{
-				"flow":    rule.Name,
-				"object":  objectName,
-				"record":  string(record.ID),
-				"branch":  branch.Name,
-				"default": branch.Default,
-				"matched": matched,
-			})
-			if !matched {
-				continue
-			}
-			branchLookups := append([]storage.FlowRecordLookup(nil), rule.RecordLookups...)
-			branchLookups = append(branchLookups, branch.RecordLookups...)
-			branchChanged, err := e.applyFlowEffects(rule.Name, objectName, &record, object.Definition, branch.Steps, branch.FieldUpdates, branch.Actions, branchLookups, branch.RecordCreates, rule.TextTemplates, rule.Variables)
-			if err != nil {
-				return false, flowCoreRecordTriggerError(rule, err)
-			}
-			changed = changed || branchChanged
-			if branchChanged {
-				changedRule = rule
-			}
-			continue
-		}
-		ruleChanged, err := e.applyFlowEffects(rule.Name, objectName, &record, object.Definition, rule.Steps, rule.FieldUpdates, rule.Actions, rule.RecordLookups, rule.RecordCreates, rule.TextTemplates, rule.Variables)
+		endCreateRule := e.beginFlowCreateRule(rule)
+		ruleChanged, err := e.applyAfterSaveFlowRule(rule, objectName, &record, object.Definition)
+		endCreateRule()
 		if err != nil {
-			return false, flowCoreRecordTriggerError(rule, err)
+			return false, err
 		}
 		changed = changed || ruleChanged
 		if ruleChanged {
@@ -3723,6 +3731,9 @@ func (e *Engine) executeFlowRecordCreate(create storage.FlowRecordCreate, source
 	}
 	if published, err := e.publishFlowEvent(targetName, record); published || err != nil {
 		return "", err
+	}
+	if e.stageFlowCreate(create, targetName, record) {
+		return "", nil
 	}
 	createdID, err := e.insertInvocableFlowRecord(record)
 	if err != nil {

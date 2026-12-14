@@ -383,7 +383,9 @@ func (vm *VM) mutateInvocableFlowRecord(operation string, record storage.Record,
 	return vm.mutateFlowRecord(operation, record, true, dml.Options{}, executionResult)
 }
 
-func (vm *VM) mutateFlowRecord(operation string, record storage.Record, allOrNone bool, options dml.Options, executionResult *Result) (dml.Result, error) {
+// flowRecordDMLValue is the SObject a Flow record write saves through Apex
+// DML, with its assigned fields and explicit nulls marked as written.
+func flowRecordDMLValue(record storage.Record) Value {
 	value := vmValueFromRecord(record)
 	for field := range record.Fields {
 		markExplicitSObjectField(&value, field)
@@ -393,6 +395,11 @@ func (vm *VM) mutateFlowRecord(operation string, record storage.Record, allOrNon
 			markExplicitSObjectField(&value, field)
 		}
 	}
+	return value
+}
+
+func (vm *VM) mutateFlowRecord(operation string, record storage.Record, allOrNone bool, options dml.Options, executionResult *Result) (dml.Result, error) {
+	value := flowRecordDMLValue(record)
 	results, err := vm.applyDML(operation, value, allOrNone, "", options, executionResult)
 	if err != nil {
 		return dml.Result{}, err

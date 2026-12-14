@@ -1,0 +1,151 @@
+package vm
+
+import (
+	"testing"
+
+	"github.com/glade-sh/glade/internal/storage"
+)
+
+// flowCreateBatchVM has an after-save Flow on Account that creates one
+// Child__c per Account, and an after-insert trigger on Child__c that logs the
+// size of each Trigger.new it sees as one Log__c row.
+func flowCreateBatchVM(t *testing.T) *VM {
+	t.Helper()
+	org := testDataOrg()
+	object := org.Objects["Account"]
+	object.Definition.FlowRules = []storage.FlowRule{{
+		Name: "AcctMakeChild", Label: "AcctMakeChild", Active: true,
+		TriggerType: "RecordAfterSave", RecordTriggerType: "Create",
+		Steps: []storage.FlowStep{{Kind: "recordCreate", RecordCreate: storage.FlowRecordCreate{
+			Name: "Make", ObjectName: "Child__c",
+			InputAssignments: []storage.WorkflowFieldUpdate{
+				{Field: "Name", SourceField: "$Record.Name"},
+				{Field: "Acct__c", SourceField: "$Record.Id"},
+			},
+		}}},
+	}}
+	org.Objects["Account"] = object
+	org.Objects["Child__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Child__c", KeyPrefix: "a01", Fields: map[string]storage.Field{
+		"Name":    {APIName: "Name", Type: storage.FieldString},
+		"Acct__c": {APIName: "Acct__c", Type: storage.FieldReference, DisplayType: "REFERENCE", ReferenceTo: []string{"Account"}, RelationshipName: "Acct__r"},
+	}}, Records: map[storage.ID]storage.Record{}}
+	org.Objects["Log__c"] = storage.ObjectState{Definition: storage.ObjectDefinition{APIName: "Log__c", KeyPrefix: "a02", Fields: map[string]storage.Field{
+		"Name": {APIName: "Name", Type: storage.FieldString},
+	}}, Records: map[storage.ID]storage.Record{}}
+	machine := New(nil)
+	machine.SetOrg(&org)
+	machine.EnableTestContext()
+	program, err := CompileAnonymous(`
+insert new Log__c(Name = String.valueOf(Trigger.new.size()));
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterTrigger(Trigger{Name: "ChildLog", Object: "Child__c", Timing: triggerTimingAfter, Operation: "insert", Program: program}); err != nil {
+		t.Fatal(err)
+	}
+	return machine
+}
+
+// NATIVE-UNCAPTURED: no conformance row pins Limits for a record-triggered
+// Flow's Create Records (none of the bulk or limit fixtures ships one).
+// Documented Salesforce behavior ("Flow Bulkification in Transactions",
+// Salesforce Help): the interviews of one save batch run together, and each
+// Create Records element performs one DML statement for all of them. A
+// 200-row insert whose after-save Flow creates one record per row uses 1 DML
+// statement and 200 DML rows for the creates, and the created object's
+// triggers run once for the 200 rows.
+func TestAfterSaveFlowCreatesSaveAsOneDMLPerBatch(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	runNestedFlowAttribution(t, machine, `
+List<Account> a = new List<Account>();
+for (Integer i = 0; i < 200; i++) {
+	a.add(new Account(Name = 'Bulk' + i));
+}
+Integer statements = Limits.getDmlStatements();
+Integer rows = Limits.getDmlRows();
+insert a;
+// The Account insert, the Flow's one Child__c insert, and the trigger's one
+// Log__c insert.
+System.assertEquals(statements + 3, Limits.getDmlStatements());
+System.assertEquals(rows + 200 + 200 + 1, Limits.getDmlRows());
+System.assertEquals(200, [SELECT COUNT() FROM Child__c]);
+List<Log__c> logs = [SELECT Name FROM Log__c];
+System.assertEquals(1, logs.size(), logs);
+System.assertEquals('200', logs[0].Name);
+Set<Id> accounts = new Map<Id, Account>(a).keySet();
+for (Child__c c : [SELECT Name, Acct__c FROM Child__c]) {
+	System.assert(accounts.contains(c.Acct__c), c);
+}
+`)
+}
+
+// A 201-row insert is two chunks of the save: each chunk's interviews create
+// their records with one statement, and the trigger runs once per chunk.
+func TestAfterSaveFlowCreatesSaveOncePerChunk(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	runNestedFlowAttribution(t, machine, `
+List<Account> a = new List<Account>();
+for (Integer i = 0; i < 201; i++) {
+	a.add(new Account(Name = 'Bulk' + i));
+}
+insert a;
+System.assertEquals(201, [SELECT COUNT() FROM Child__c]);
+Set<String> sizes = new Set<String>();
+for (Log__c l : [SELECT Name FROM Log__c]) {
+	sizes.add(l.Name);
+}
+System.assertEquals(new Set<String>{'200', '1'}, sizes);
+System.assertEquals(2, [SELECT COUNT() FROM Log__c]);
+`)
+}
+
+// An insert in the engine running the save's automation (a workflow rule's
+// Task) and the Flow creator's insert of a Task draw Ids from one sequence.
+// Both Tasks of each Account exist, with distinct Ids.
+func TestWorkflowTaskAndFlowCreateTaskDrawUniqueIDs(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		create storage.FlowRecordCreate
+	}{
+		// Staged with the batch and saved after the interviews.
+		{"batched", storage.FlowRecordCreate{Name: "MakeTask", ObjectName: "Task"}},
+		// Not batchable (its output is stored), so saved by the element at once.
+		{"immediate", storage.FlowRecordCreate{Name: "MakeTask", ObjectName: "Task", StoreOutputAutomatically: true}},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			org := testDataOrg()
+			storage.EnsureStandardObject(&org, "Task")
+			object := org.Objects["Account"]
+			object.Definition.WorkflowRules = []storage.WorkflowRule{{
+				Name: "FollowUp", Active: true,
+				Tasks: []storage.WorkflowTask{{Name: "FollowUpTask", Subject: "Workflow", Status: "Not Started", Priority: "Normal"}},
+			}}
+			create := tc.create
+			create.InputAssignments = []storage.WorkflowFieldUpdate{
+				{Field: "Subject", LiteralValue: "Flow"},
+				{Field: "WhatId", SourceField: "$Record.Id"},
+			}
+			object.Definition.FlowRules = []storage.FlowRule{{
+				Name: "AcctMakeTask", Label: "AcctMakeTask", Active: true,
+				TriggerType: "RecordAfterSave", RecordTriggerType: "Create",
+				Steps: []storage.FlowStep{{Kind: "recordCreate", RecordCreate: create}},
+			}}
+			org.Objects["Account"] = object
+			machine := New(nil)
+			machine.SetOrg(&org)
+			machine.EnableTestContext()
+			runNestedFlowAttribution(t, machine, `
+List<Account> a = new List<Account>{new Account(Name = 'One'), new Account(Name = 'Two')};
+insert a;
+List<Task> tasks = [SELECT Id, Subject, WhatId FROM Task];
+System.assertEquals(4, tasks.size(), tasks);
+System.assertEquals(4, new Map<Id, Task>(tasks).size(), tasks);
+for (Account acct : a) {
+	System.assertEquals(1, [SELECT COUNT() FROM Task WHERE WhatId = :acct.Id AND Subject = 'Workflow']);
+	System.assertEquals(1, [SELECT COUNT() FROM Task WHERE WhatId = :acct.Id AND Subject = 'Flow']);
+}
+`)
+		})
+	}
+}

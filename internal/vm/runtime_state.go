@@ -3582,19 +3582,73 @@ func mergeFlowWriteKeys(a, b []string) []string {
 }
 
 func (vm *VM) applySaveAutomation(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
-	records, oldRecords = vm.withoutRunningProcessRecords(records, oldRecords)
 	// A record-triggered Flow's Create Records is a save of its own: the
 	// created record runs its before and after insert Apex triggers in this
 	// transaction, and a trigger exception faults the Flow (NATIVE all rows
 	// fail, nothing commits
 	// internal/apextest/testdata/conformance/nested-flow-partial/org.tsv:18-21
 	// anonymous 50.0 62.0 67.0 68.0).
-	if engine.InvocableFlowRecordCreator == nil {
-		engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
-			return vm.insertRecordFlowRecord(record, result)
-		}
-		defer func() { engine.InvocableFlowRecordCreator = nil }()
+	if engine.InvocableFlowRecordCreator != nil {
+		return vm.applySaveAutomationRules(insertSize, engine, records, oldRecords, allOrNone, rollback, result)
 	}
+	engine.InvocableFlowRecordCreator = func(record storage.Record) (dml.Result, error) {
+		return vm.insertRecordFlowRecord(record, result)
+	}
+	defer func() { engine.InvocableFlowRecordCreator = nil }()
+	// The interviews of the batch stage their Create Records rows; each
+	// object's rows then save with one insert (dml.CollectFlowCreates).
+	finish := engine.CollectFlowCreates()
+	err := vm.applySaveAutomationRules(insertSize, engine, records, oldRecords, allOrNone, rollback, result)
+	batches := finish()
+	if err != nil {
+		return err
+	}
+	return vm.saveFlowCreates(engine, batches, allOrNone, rollback, result)
+}
+
+// saveFlowCreates saves the Create Records rows the after-save Flow
+// interviews of one save batch staged: one insert, so one DML statement and
+// one trigger invocation per chunk, for each object. A failed row faults its
+// own interview, as an element that saved the row alone would.
+func (vm *VM) saveFlowCreates(engine *dml.Engine, batches [][]dml.FlowCreateRow, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	for _, batch := range batches {
+		list := typedList("List<SObject>")
+		for _, row := range batch {
+			list.List = append(list.List, flowRecordDMLValue(row.Record))
+		}
+		var results []dml.Result
+		err := engine.WithSharedIDSequences(func() (err error) {
+			results, err = vm.applyDML("insert", list, false, "", dml.Options{EnforceDuplicateRules: true}, result)
+			return err
+		})
+		if err == nil && len(results) != len(batch) {
+			err = fmt.Errorf("Flow %s insert returned %d results for %d rows", batch[0].Object, len(results), len(batch))
+		}
+		if err == nil {
+			for i, row := range batch {
+				if !results[i].Success {
+					err = row.Fault(results[i])
+					break
+				}
+			}
+		}
+		if err != nil {
+			if allOrNone {
+				if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
+					return rollbackErr
+				}
+				appendTrace(result, "apex.automation.rollback", "apex.automation", map[string]any{
+					"object": batch[0].Object, "count": len(batch), "reason": err.Error(),
+				})
+			}
+			return err
+		}
+	}
+	return nil
+}
+
+func (vm *VM) applySaveAutomationRules(insertSize int, engine *dml.Engine, records, oldRecords []storage.Record, allOrNone bool, rollback vmDMLRollbackPoint, result *Result) error {
+	records, oldRecords = vm.withoutRunningProcessRecords(records, oldRecords)
 	if handled, err := vm.applyProcessObjectAutomation(engine, records, oldRecords, allOrNone, rollback, result); handled {
 		return err
 	}

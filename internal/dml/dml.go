@@ -156,7 +156,12 @@ type Engine struct {
 	// flowSourceUpdates collects those writes while the host batches their save.
 	flowSourceUpdates *[]FlowSourceUpdate
 	// flowSourceBase is the depth of flowSourceRecords when the collection began.
-	flowSourceBase       int
+	flowSourceBase int
+	// flowCreates collects the batchable Create Records rows of the running
+	// save's after-save Flow interviews; flowCreateRule is the rule of the
+	// running interview when its creates may join that batch.
+	flowCreates          *[]FlowCreateRow
+	flowCreateRule       *storage.FlowRule
 	summaryOrder         []string
 	summaryUpdates       map[string]SummaryUpdate
 	summaryHold          *storage.SummaryHold

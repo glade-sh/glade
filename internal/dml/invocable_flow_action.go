@@ -49,7 +49,14 @@ func (e *Engine) insertInvocableFlowRecord(record storage.Record) (storage.ID, e
 		}
 		return e.insertOne(record, nil)
 	}
-	result, err := e.InvocableFlowRecordCreator(record)
+	// The creator saves through the host's DML, which draws Ids from the org
+	// sequences. Share one sequence with this engine both ways, so an insert
+	// here and a creator insert of the same object never draw the same Id.
+	var result Result
+	err := e.WithSharedIDSequences(func() (err error) {
+		result, err = e.InvocableFlowRecordCreator(record)
+		return err
+	})
 	if err != nil {
 		return "", err
 	}
