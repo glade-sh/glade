@@ -3742,10 +3742,21 @@ func (vm *VM) applySaveAutomationRules(insertSize int, engine *dml.Engine, recor
 				before = append(before, old)
 				positions = append(positions, i)
 			}
+			if len(changed) > 0 {
+				// The re-fired update triggers see the rows staged so far
+				// (NATIVE r6c-probes org.tsv:6-9 p2_anon, p2b_anon
+				// 62.0 67.0).
+				if err := engine.SaveStagedFlowCreates(); err != nil {
+					return err
+				}
+			}
 			return vm.refireAutomationUpdateTriggerBatch(insertSize == len(records), changed, before, positions, len(records), rule, result)
 		})
 		if handled && err == nil && len(refireIDs) > 0 {
-			err = vm.refireAutomationUpdateTriggersFor(records[0].Object, refireIDs, refireOld, result)
+			err = engine.SaveStagedFlowCreates()
+			if err == nil {
+				err = vm.refireAutomationUpdateTriggersFor(records[0].Object, refireIDs, refireOld, result)
+			}
 		}
 		if handled {
 			if err != nil && allOrNone {
@@ -3788,7 +3799,11 @@ func (vm *VM) applySaveAutomationRules(insertSize int, engine *dml.Engine, recor
 			if i < len(oldRecords) {
 				oldRecord = oldRecords[i]
 			}
-			if err := vm.refireAutomationUpdateTriggers(record.Object, record.ID, oldRecord, result); err != nil {
+			err := engine.SaveStagedFlowCreates()
+			if err == nil {
+				err = vm.refireAutomationUpdateTriggers(record.Object, record.ID, oldRecord, result)
+			}
+			if err != nil {
 				if allOrNone {
 					if rollbackErr := vm.restoreDMLRollbackPoint(rollback); rollbackErr != nil {
 						return rollbackErr

@@ -545,6 +545,17 @@ func (e *Engine) hasActiveObjectAutomationFor(objectName string, definition stor
 // applyAfterSaveFlowRule runs one matched after-save Flow rule's interview on
 // record. A rule with branches runs the effects of its selected branch.
 func (e *Engine) applyAfterSaveFlowRule(rule storage.FlowRule, objectName string, record *storage.Record, definition storage.ObjectDefinition) (bool, error) {
+	if flowRuleObservesCreatesOutsideSteps(rule) {
+		// A decision-routed or step-less rule runs its lookups, actions,
+		// updates and deletes outside applyFlowStep, so the rows earlier
+		// interviews and flows staged are saved first: a later flow's Get
+		// Records counts an earlier flow's created record (NATIVE
+		// flow_core/ordering.json F1_001 62.0 67.0 68.0; r6c-probes
+		// org.tsv:14-17 p4_anon, p4d_anon 62.0 67.0).
+		if err := e.saveStagedFlowCreates(); err != nil {
+			return false, flowCoreRecordTriggerError(rule, err)
+		}
+	}
 	if len(rule.Branches) > 0 {
 		branch, matched, branchErr := e.selectFlowBranch(rule, *record, definition)
 		if branchErr != nil {
@@ -3744,6 +3755,13 @@ func (e *Engine) executeFlowRecordCreate(create storage.FlowRecordCreate, source
 	}
 	if e.stageFlowCreate(create, targetName, record) {
 		return "", nil
+	}
+	// A create saved at once runs its object's triggers, which can query
+	// the rows staged so far, so those save first, as when every Create
+	// Records saved at once (NATIVE r6c-probes org.tsv:2-5 p1_anon,
+	// p1n_anon 62.0 67.0: the trigger sees seen=1).
+	if err := e.saveStagedFlowCreates(); err != nil {
+		return "", err
 	}
 	createdID, err := e.insertInvocableFlowRecord(record)
 	if err != nil {

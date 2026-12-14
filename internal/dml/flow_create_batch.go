@@ -166,6 +166,14 @@ func (e *Engine) saveStagedFlowCreates() error {
 	return nil
 }
 
+// SaveStagedFlowCreates saves the rows staged so far before the host re-fires
+// the update triggers of a Flow self-update or workflow field update: those
+// triggers see the created rows, 1 for a single save and 3 for a bulk of 3
+// (NATIVE r6c-probes org.tsv:6-9 p2_anon, p2b_anon 62.0 67.0).
+func (e *Engine) SaveStagedFlowCreates() error {
+	return e.saveStagedFlowCreates()
+}
+
 // flowStepObservesCreates reports a step kind that can read, write or act on
 // records, so a staged row of its interview must be saved before it runs.
 func flowStepObservesCreates(kind string) bool {
@@ -174,6 +182,22 @@ func flowStepObservesCreates(kind string) bool {
 		return false
 	}
 	return true
+}
+
+// flowRuleObservesCreatesOutsideSteps reports a rule whose rule-level or
+// branch-level (non-step) elements can observe staged rows: a Get Records,
+// an action, a field update or a delete. Branch selection itself reads only
+// the triggering record and global values, which a staged row cannot be.
+func flowRuleObservesCreatesOutsideSteps(rule storage.FlowRule) bool {
+	if len(rule.RecordLookups) > 0 || len(rule.Actions) > 0 || len(rule.FieldUpdates) > 0 || len(rule.RecordDeletes) > 0 {
+		return true
+	}
+	for _, branch := range rule.Branches {
+		if len(branch.RecordLookups) > 0 || len(branch.Actions) > 0 || len(branch.FieldUpdates) > 0 || len(branch.RecordDeletes) > 0 {
+			return true
+		}
+	}
+	return false
 }
 
 // flowRuleBatchableCreates names the Create Records elements of rule that
