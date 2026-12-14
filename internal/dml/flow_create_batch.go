@@ -1,6 +1,7 @@
 package dml
 
 import (
+	"encoding/json"
 	"strings"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -14,6 +15,8 @@ type FlowCreateRow struct {
 	// Source is the triggering record of the interview that staged the row.
 	Source storage.ID
 	fault  func(Result) error
+	// wrap is the element's error for a row saved on its own.
+	wrap func(error) error
 }
 
 // Fault is the error the row's interview reports for a failed insert result,
@@ -38,8 +41,9 @@ func (r FlowCreateRow) Fault(result Result) error {
 // statement and 200 DML rows, and the created object's triggers run once
 // for the 200 rows ("Flow Bulkification in Transactions", Salesforce Help).
 // No captured row pins the counts. Interviews run one after another here, so
-// only interviews whose later elements cannot observe the created record
-// stage it (flowRuleCreatesBatchable); others save each row at once.
+// a row stages only when nothing reads its Id and no fault connector handles
+// its element (flowRuleBatchableCreates), and an interview saves its staged
+// rows itself before any element that could observe them.
 func (e *Engine) CollectFlowCreates() func() [][]FlowCreateRow {
 	outer := e.flowCreates
 	collected := []FlowCreateRow{}
@@ -74,83 +78,226 @@ func (e *Engine) WithSharedIDSequences(fn func() error) error {
 }
 
 // beginFlowCreateRule marks the interview of rule as one whose Create Records
-// rows may join the save's batch.
+// rows may join the save's batch, and names the elements that may stage.
 func (e *Engine) beginFlowCreateRule(rule storage.FlowRule) func() {
-	previous := e.flowCreateRule
-	e.flowCreateRule = nil
-	if e.flowCreates != nil && e.flowDepth == 1 && flowRuleCreatesBatchable(rule) {
-		e.flowCreateRule = &rule
+	previous, previousMark, previousNames := e.flowCreateRule, e.flowCreateMark, e.flowCreateNames
+	e.flowCreateRule, e.flowCreateNames = nil, nil
+	if e.flowCreates != nil && e.flowDepth == 1 {
+		if names := flowRuleBatchableCreates(rule); len(names) > 0 {
+			e.flowCreateRule, e.flowCreateNames = &rule, names
+			e.flowCreateMark = len(*e.flowCreates)
+		}
 	}
-	return func() { e.flowCreateRule = previous }
+	return func() { e.flowCreateRule, e.flowCreateMark, e.flowCreateNames = previous, previousMark, previousNames }
 }
 
 // stageFlowCreate adds a Create Records row to the save's batch. It reports
 // false when the row must be saved at once.
 func (e *Engine) stageFlowCreate(create storage.FlowRecordCreate, targetName string, record storage.Record) bool {
-	if e.flowCreates == nil || e.flowCreateRule == nil || e.flowDepth != 1 || e.recordTriggeredFlow == 0 || e.InvocableFlowRecordCreator == nil || len(e.flowSourceRecords) == 0 || !flowCreateBatchable(create) {
+	if e.flowCreates == nil || e.flowCreateRule == nil || e.flowDepth != 1 || e.recordTriggeredFlow == 0 || e.InvocableFlowRecordCreator == nil || len(e.flowSourceRecords) == 0 || !e.flowCreateNames[flowFrameKey(create.Name)] {
 		return false
 	}
 	rule := *e.flowCreateRule
 	version := e.activeFlowAPIVersion
+	wrap := func(cause error) error {
+		previous := e.activeFlowAPIVersion
+		e.activeFlowAPIVersion = version
+		defer func() { e.activeFlowAPIVersion = previous }()
+		return e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, cause), cause)
+	}
 	*e.flowCreates = append(*e.flowCreates, FlowCreateRow{
 		Object: targetName,
 		Record: record.Clone(),
 		Source: e.flowSourceRecords[len(e.flowSourceRecords)-1],
+		wrap:   wrap,
 		fault: func(result Result) error {
-			previous := e.activeFlowAPIVersion
-			e.activeFlowAPIVersion = version
-			defer func() { e.activeFlowAPIVersion = previous }()
 			cause := &invocableFlowActionInsertError{cause: dmlError{code: result.StatusCode, fields: append([]string(nil), result.Fields...), message: result.Error}, triggerException: result.TriggerException}
-			return flowCoreRecordTriggerError(rule, e.flowCreateError(invocableFlowActionRecordCreateError(targetName, create.Name, cause), cause))
+			return flowCoreRecordTriggerError(rule, wrap(cause))
 		},
 	})
 	return true
 }
 
-func flowCreateBatchable(create storage.FlowRecordCreate) bool {
-	return strings.TrimSpace(create.InputReference) == "" && strings.TrimSpace(create.AssignRecordIDToReference) == "" && !create.StoreOutputAutomatically
+// saveStagedFlowCreates saves, one by one, the rows the running interview
+// staged, before it runs an element that could observe them (a Get Records,
+// an update, an action, a subflow): the interview then sees its records as
+// an element that saved them at once would have left them.
+func (e *Engine) saveStagedFlowCreates() error {
+	if e.flowCreates == nil || e.flowCreateRule == nil || len(*e.flowCreates) <= e.flowCreateMark {
+		return nil
+	}
+	pending := append([]FlowCreateRow(nil), (*e.flowCreates)[e.flowCreateMark:]...)
+	*e.flowCreates = (*e.flowCreates)[:e.flowCreateMark]
+	for _, row := range pending {
+		if _, err := e.insertInvocableFlowRecord(row.Record); err != nil {
+			return row.wrap(err)
+		}
+	}
+	return nil
 }
 
-// flowRuleCreatesBatchable admits a rule whose interview only assigns,
-// decides and creates records it never reads back: no element after a
-// Create Records can observe whether the row is saved yet, and no fault
-// connector handles the create.
-func flowRuleCreatesBatchable(rule storage.FlowRule) bool {
-	if len(rule.Paths) != 0 || len(rule.FieldUpdates) != 0 || len(rule.Actions) != 0 || len(rule.RecordLookups) != 0 || len(rule.RecordDeletes) != 0 || len(rule.CustomErrors) != 0 || len(rule.ApexPlugins) != 0 {
+// flowStepObservesCreates reports a step kind that can read, write or act on
+// records, so a staged row of its interview must be saved before it runs.
+func flowStepObservesCreates(kind string) bool {
+	switch kind {
+	case "assignment", "decision", "loop", "reference", "recordCreate":
 		return false
 	}
-	creates := len(rule.RecordCreates)
+	return true
+}
+
+// flowRuleBatchableCreates names the Create Records elements of rule that
+// may stage their row: a field-assignment create with no fault connector
+// whose created Id nothing in the flow reads. The elements around them may
+// be anything; an element that could observe a staged row saves it first
+// (saveStagedFlowCreates).
+func flowRuleBatchableCreates(rule storage.FlowRule) map[string]bool {
+	if len(rule.Paths) != 0 {
+		return nil
+	}
+	var reads string
+	names := make(map[string]bool)
+	consider := func(create storage.FlowRecordCreate, fault bool) {
+		if fault || strings.TrimSpace(create.InputReference) != "" {
+			return
+		}
+		if ref := strings.TrimSpace(create.AssignRecordIDToReference); ref != "" {
+			if reads == "" {
+				reads = flowRuleReadText(rule)
+			}
+			if flowTextReads(reads, ref) {
+				return
+			}
+		}
+		if create.StoreOutputAutomatically {
+			if reads == "" {
+				reads = flowRuleReadText(rule)
+			}
+			if flowTextReads(reads, create.Name) {
+				return
+			}
+		}
+		names[flowFrameKey(create.Name)] = true
+	}
+	var walk func([]storage.FlowStep)
+	walk = func(steps []storage.FlowStep) {
+		for _, step := range steps {
+			if step.Kind == "recordCreate" {
+				consider(step.RecordCreate, step.FaultTarget != "" || len(step.FaultBranch) != 0)
+			}
+			walk(step.FaultBranch)
+			walk(step.Loop.Steps)
+			for _, branch := range step.Branches {
+				walk(branch.Steps)
+			}
+		}
+	}
+	walk(rule.Steps)
+	for _, target := range rule.StepTargets {
+		walk(target)
+	}
 	for _, create := range rule.RecordCreates {
-		if !flowCreateBatchable(create) {
-			return false
-		}
-	}
-	step := func(step storage.FlowStep, _ bool) bool {
-		switch step.Kind {
-		case "assignment", "decision":
-			return true
-		case "recordCreate":
-			creates++
-			return step.FaultTarget == "" && len(step.FaultBranch) == 0 && flowCreateBatchable(step.RecordCreate)
-		}
-		return false
-	}
-	if !flowStepsSatisfy(rule.Steps, rule.StepTargets, step) {
-		return false
+		consider(create, false)
 	}
 	for _, branch := range rule.Branches {
-		if len(branch.FieldUpdates) != 0 || len(branch.Actions) != 0 || len(branch.RecordLookups) != 0 || len(branch.RecordDeletes) != 0 {
-			return false
-		}
+		walk(branch.Steps)
 		for _, create := range branch.RecordCreates {
-			if !flowCreateBatchable(create) {
-				return false
-			}
-			creates++
-		}
-		if !flowStepsSatisfy(branch.Steps, rule.StepTargets, step) {
-			return false
+			consider(create, false)
 		}
 	}
-	return creates > 0
+	// A name used by two elements is not batched: a fault connector on one
+	// would otherwise admit the other's row.
+	var count func([]storage.FlowStep)
+	seen := make(map[string]int)
+	count = func(steps []storage.FlowStep) {
+		for _, step := range steps {
+			if step.Kind == "recordCreate" {
+				seen[flowFrameKey(step.RecordCreate.Name)]++
+			}
+			count(step.FaultBranch)
+			count(step.Loop.Steps)
+			for _, branch := range step.Branches {
+				count(branch.Steps)
+			}
+		}
+	}
+	count(rule.Steps)
+	for _, target := range rule.StepTargets {
+		count(target)
+	}
+	for _, branch := range rule.Branches {
+		count(branch.Steps)
+	}
+	for name, n := range seen {
+		if n > 1 {
+			// Shared connector targets repeat an element only through
+			// references, so a repeat here is a second element.
+			delete(names, name)
+		}
+	}
+	return names
+}
+
+// flowRuleReadText is the rule's metadata without its variable declarations
+// and element names: what is left can read a variable or an element output.
+func flowRuleReadText(rule storage.FlowRule) string {
+	rule.Variables = nil
+	raw, err := json.Marshal(rule)
+	if err != nil {
+		return "\x00unreadable"
+	}
+	var tree any
+	if json.Unmarshal(raw, &tree) != nil {
+		return "\x00unreadable"
+	}
+	var b strings.Builder
+	var visit func(any)
+	visit = func(node any) {
+		switch v := node.(type) {
+		case map[string]any:
+			for key, value := range v {
+				if key == "name" || key == "assignRecordIdToReference" {
+					continue
+				}
+				visit(value)
+			}
+		case []any:
+			for _, value := range v {
+				visit(value)
+			}
+		case string:
+			b.WriteString(v)
+			b.WriteByte(0)
+		}
+	}
+	visit(tree)
+	return strings.ToLower(b.String())
+}
+
+// flowTextReads reports ref as a whole identifier in text. An unreadable
+// rule reads everything.
+func flowTextReads(text, ref string) bool {
+	if strings.HasPrefix(text, "\x00unreadable") {
+		return true
+	}
+	ref = strings.ToLower(strings.TrimSpace(ref))
+	if ref == "" {
+		return false
+	}
+	for at := 0; ; {
+		i := strings.Index(text[at:], ref)
+		if i < 0 {
+			return false
+		}
+		i += at
+		end := i + len(ref)
+		if (i == 0 || !flowIdentifierByte(text[i-1])) && (end == len(text) || !flowIdentifierByte(text[end])) {
+			return true
+		}
+		at = i + 1
+	}
+}
+
+func flowIdentifierByte(c byte) bool {
+	return c == '_' || c >= '0' && c <= '9' || c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z'
 }

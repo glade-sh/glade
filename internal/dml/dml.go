@@ -162,6 +162,8 @@ type Engine struct {
 	// running interview when its creates may join that batch.
 	flowCreates          *[]FlowCreateRow
 	flowCreateRule       *storage.FlowRule
+	flowCreateMark       int
+	flowCreateNames      map[string]bool
 	summaryOrder         []string
 	summaryUpdates       map[string]SummaryUpdate
 	summaryHold          *storage.SummaryHold

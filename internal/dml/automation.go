@@ -1167,6 +1167,11 @@ func (e *Engine) applyFlowStep(flowName, objectName string, record *storage.Reco
 	previousVersion := e.activeFlowAPIVersion
 	e.activeFlowAPIVersion = frame.apiVersion
 	defer func() { e.activeFlowAPIVersion = previousVersion }()
+	if flowStepObservesCreates(step.Kind) {
+		if err := e.saveStagedFlowCreates(); err != nil {
+			return false, err
+		}
+	}
 	switch step.Kind {
 	case "reference":
 		key := flowFrameKey(step.Target)

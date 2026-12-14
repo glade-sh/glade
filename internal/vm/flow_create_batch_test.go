@@ -1,6 +1,7 @@
 package vm
 
 import (
+	"fmt"
 	"testing"
 
 	"github.com/glade-sh/glade/internal/storage"
@@ -148,4 +149,90 @@ for (Account acct : a) {
 `)
 		})
 	}
+}
+
+// A trigger on the Flow-created object that queries runs once for the
+// batch, so a 200-row save spends one SOQL query on it, not 200 (the
+// per-row creates threw Too many SOQL queries: 101). NATIVE-UNCAPTURED:
+// documented Flow bulkification, as above.
+func TestAfterSaveFlowCreatesRunQueryingTriggerOncePerBatch(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	program, err := CompileAnonymous(`
+Integer n = [SELECT COUNT() FROM Account WHERE Id IN (SELECT Acct__c FROM Child__c WHERE Id IN :Trigger.new)];
+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := machine.RegisterTrigger(Trigger{Name: "ChildQuery", Object: "Child__c", Timing: triggerTimingAfter, Operation: "insert", Program: program}); err != nil {
+		t.Fatal(err)
+	}
+	runNestedFlowAttribution(t, machine, `
+List<Account> a = new List<Account>();
+for (Integer i = 0; i < 200; i++) {
+	a.add(new Account(Name = 'Bulk' + i));
+}
+Integer queries = Limits.getQueries();
+insert a;
+System.assertEquals(queries + 1, Limits.getQueries());
+System.assertEquals(1, [SELECT COUNT() FROM Log__c]);
+`)
+}
+
+// flowCreateBatchSteps replaces the Account Flow's steps.
+func flowCreateBatchSteps(machine *VM, steps ...storage.FlowStep) {
+	object := machine.Org.Objects["Account"]
+	object.Definition.FlowRules[0].Steps = steps
+	machine.Org.Objects["Account"] = object
+}
+
+func flowCreateBatchMake(create storage.FlowRecordCreate) storage.FlowStep {
+	create.Name, create.ObjectName = "Make", "Child__c"
+	create.InputAssignments = []storage.WorkflowFieldUpdate{
+		{Field: "Name", SourceField: "$Record.Name"},
+		{Field: "Acct__c", SourceField: "$Record.Id"},
+	}
+	return storage.FlowStep{Kind: "recordCreate", RecordCreate: create}
+}
+
+const flowCreateBatchCount = `
+List<Account> a = new List<Account>();
+for (Integer i = 0; i < 200; i++) {
+	a.add(new Account(Name = 'Bulk' + i));
+}
+Integer statements = Limits.getDmlStatements();
+insert a;
+System.assertEquals(statements + %d, Limits.getDmlStatements());
+System.assertEquals(200, [SELECT COUNT() FROM Child__c]);
+System.assertEquals(%d, [SELECT COUNT() FROM Log__c]);
+`
+
+// A created Id that the flow stores but never reads still batches.
+func TestAfterSaveFlowCreateWithUnreadIDOutputBatches(t *testing.T) {
+	for name, create := range map[string]storage.FlowRecordCreate{
+		"assign": {AssignRecordIDToReference: "NewChildId"},
+		"auto":   {StoreOutputAutomatically: true},
+	} {
+		t.Run(name, func(t *testing.T) {
+			machine := flowCreateBatchVM(t)
+			flowCreateBatchSteps(machine, flowCreateBatchMake(create))
+			runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 3, 1))
+		})
+	}
+}
+
+// A Get Records after the create could observe the row, so each interview
+// saves its own row before it: one insert, one trigger call per interview.
+func TestAfterSaveFlowCreateBeforeLookupSavesPerInterview(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	flowCreateBatchSteps(machine, flowCreateBatchMake(storage.FlowRecordCreate{}),
+		storage.FlowStep{Kind: "recordLookup", RecordLookup: storage.FlowRecordLookup{Name: "Find", ObjectName: "Child__c", StoreOutputAutomatically: true}})
+	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
+}
+
+// A created Id the flow reads keeps the per-row save.
+func TestAfterSaveFlowCreateWithReadIDSavesPerInterview(t *testing.T) {
+	machine := flowCreateBatchVM(t)
+	flowCreateBatchSteps(machine, flowCreateBatchMake(storage.FlowRecordCreate{AssignRecordIDToReference: "NewChildId"}),
+		storage.FlowStep{Kind: "assignment", Assignment: storage.FlowAssignment{Name: "Keep", Target: "Copy", SourceField: "NewChildId"}})
+	runNestedFlowAttribution(t, machine, fmt.Sprintf(flowCreateBatchCount, 1+200+200, 200))
 }
