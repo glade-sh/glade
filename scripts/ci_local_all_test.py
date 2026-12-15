@@ -27,6 +27,14 @@ runner = importlib.util.module_from_spec(spec)
 loader.exec_module(runner)
 
 
+# Hang guard for the apextest-shards.sh timeout fixtures. The dispatcher may
+# legitimately spend shard setup, the shard timeout and kill-after grace, the
+# wrapper's bounded detached cleanup (10s discovery plus a 2s snapshot) and its
+# own 15s+5s drain watchdog before it exits, so a guard near 20s fails on
+# loaded hosts before the script reaches its own deadlines.
+APEX_DISPATCHER_HANG_SECONDS = 60
+
+
 class LocalAllTest(unittest.TestCase):
     def test_required_mapping_tracks_workflow(self):
         required = runner.required_jobs((ROOT / '.github/workflows/ci.yml').read_text())
@@ -602,11 +610,16 @@ signal.pause()
                 'GLADE_APEXTEST_SHARD_TIMEOUT_SECONDS': '60' if terminate or kill_wrapper else '1',
             }
             if not (terminate or kill_wrapper):
-                # Signal the real timeout at readiness and keep its kill-after grace.
+                # Signal the real timeout at readiness. Slow or blocked discovery
+                # keeps the dispatcher's one-second kill-after so the wrapper is
+                # killed mid-cleanup. The plain case checks that the wrapper's own
+                # TERM cleanup stops the worker, so a loaded host must not turn
+                # that into a race with the one-second grace.
+                kill_after = '"$1"' if discovery else '--kill-after=10s'
                 timeout = root / 'gtimeout'
                 timeout.write_text(
                     f'#!/bin/bash\nexport FIXTURE_TIMEOUT_PID=$$\n'
-                    f'exec {shlex.quote(real_timeout)} "$1" 0 "${{@:3}}"\n'
+                    f'exec {shlex.quote(real_timeout)} {kill_after} 0 "${{@:3}}"\n'
                 )
                 timeout.chmod(0o755)
             if kill_wrapper:
@@ -641,7 +654,7 @@ fi
                                         release_sibling.touch()
                             else:
                                 proc.terminate()
-                            rc = proc.wait(timeout=20)
+                            rc = proc.wait(timeout=APEX_DISPATCHER_HANG_SECONDS)
                             state = subprocess.run(['ps', '-o', 'stat=', '-p', marker.read_text()],
                                                    capture_output=True, text=True).stdout.strip()
                         finally:
@@ -670,7 +683,8 @@ fi
                         self.assert_process_stopped(discovery_marker)
                     return
 
-                result = subprocess.run(command, env=env, capture_output=True, text=True, timeout=20)
+                result = subprocess.run(command, env=env, capture_output=True, text=True,
+                                        timeout=APEX_DISPATCHER_HANG_SECONDS)
                 self.assertEqual(result.returncode, 1, result.stderr)
                 self.assertTrue(marker.is_file(), 'JSON worker did not publish its PID before timeout')
                 status = (evidence / 'shard-0' / 'exit-status.txt').read_text().strip()
