@@ -12,7 +12,7 @@ hosted Visualforce behavior.
 ## Before you start
 
 Run from the project root. The sample project from the
-[Quickstart](/guide/quickstart#sample-project) has no Visualforce page. Add one
+[Examples guide](/guide/examples#refinement-service) has no Visualforce page. Add one
 that reuses its `RefinementService` and `FileRow` classes.
 
 Pick a fixed port for manual browser work or an ephemeral address with a ready

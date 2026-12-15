@@ -1,0 +1,493 @@
+.local-trace {
+  --navy: var(--glade-text);
+  --mid: var(--glade-muted);
+  --blue: var(--glade-link);
+  --red: var(--glade-error);
+  --hair: var(--glade-border);
+  --dust: var(--glade-control);
+  --tint: var(--glade-active);
+  --sheet: var(--glade-canvas);
+  --hatch: color-mix(in srgb, var(--dust) 65%, transparent);
+  container: trace / inline-size;
+}
+
+.glade-docs .vp-doc .local-trace {
+  .plate {
+    margin: 20px 0;
+    border-bottom: 1px solid var(--hair);
+    color: var(--navy);
+  }
+  .plothead,
+  .detail,
+  .zonename,
+  .signals li div,
+  .resultline {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .plothead,
+  .zonename,
+  .signals li div {
+    justify-content: space-between;
+  }
+  .plothead {
+    font: 500 14px/1.45 var(--mono);
+    color: var(--blue);
+    letter-spacing: -0.022em;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+    overflow-wrap: anywhere;
+  }
+  .plothead::before {
+    content: '';
+    width: 20px;
+    height: 20px;
+    flex: none;
+    background: url(/logo-mark-topo.svg) center / contain no-repeat;
+  }
+  .plothead > :first-child {
+    margin-right: auto;
+  }
+  .unit {
+    color: var(--mid);
+    white-space: nowrap;
+  }
+  .plotbody,
+  .zones {
+    display: grid;
+    grid-template-columns: 39% minmax(0, 1fr);
+    gap: 3%;
+  }
+  .plotbody {
+    margin: 12px 0;
+  }
+  .paperplot,
+  .map {
+    position: relative;
+    align-self: center;
+    container-type: inline-size;
+  }
+  img,
+  .org-figure svg {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+  img {
+    background: radial-gradient(
+      ellipse 45% 50% at 40% 55%,
+      color-mix(in srgb, var(--tint) 60%, transparent),
+      transparent
+    );
+  }
+  ol,
+  ul {
+    display: grid;
+    grid-template-rows: repeat(3, 1fr);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 8px;
+    margin: 0;
+    padding: 15px 0;
+  }
+  li + li {
+    border-top: 1px solid var(--hair);
+  }
+  .notes .flag { white-space: nowrap; }
+  .notes { grid-template-rows: repeat(3, auto); }
+  .diagram-term {
+    font-weight: 550;
+    line-height: 1.22;
+    font-size: 18px;
+    letter-spacing: -0.025em;
+  }
+  .change {
+    color: var(--mid);
+    font: 500 14px/1.4 var(--mono);
+    white-space: nowrap;
+  }
+  .change strong,
+  .artifact code,
+  .resultline code,
+  .localzone .zonename .diagram-term {
+    color: var(--blue);
+  }
+  code {
+    background: none;
+    color: inherit;
+    padding: 0;
+    font: 500 13px/1.6 var(--mono);
+    word-break: normal;
+    overflow-wrap: anywhere;
+    letter-spacing: -0.02em;
+  }
+  p {
+    color: var(--mid);
+    margin: 0;
+    font-size: 15px;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  p code {
+    font-size: 0.95em;
+    color: var(--navy);
+  }
+  .failure,
+  .maplabel.bad b,
+  .e-fail strong {
+    color: var(--red);
+  }
+  .diagram-term.failure::before,
+  .e-fail strong::before {
+    content: '×';
+    margin-right: 0.3em;
+  }
+  .barrier {
+    padding: 22px 0 18px;
+  }
+  .barrier:before {
+    height: 4px;
+  }
+  .barrier strong {
+    font-weight: 550;
+  }
+  .portal {
+    height: 16px;
+    width: 17px;
+    border-inline-width: 1.4px;
+  }
+  .micro,
+  .nodeid {
+    display: none;
+  }
+  .copy-source {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 44px;
+    align-items: center;
+    column-gap: 8px;
+  }
+  .copy-row {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: var(--mid);
+  }
+  .copy-row:is(:hover, :focus-visible) {
+    background: var(--tint);
+    color: var(--blue);
+  }
+  .copy-row svg {
+    width: 17px;
+    height: 17px;
+    stroke: currentColor;
+    stroke-width: 1.6;
+    stroke-linecap: round;
+    fill: none;
+  }
+  .copy-row[data-copied] {
+    color: var(--glade-success);
+  }
+  .copy-feedback {
+    grid-column: 1 / -1;
+    font: 500 13px/1.4 var(--sans);
+    color: var(--mid);
+  }
+  .copy-row[data-copied] + .copy-feedback {
+    color: var(--glade-success);
+  }
+
+  .zones {
+    grid-template-columns: 55% 45%;
+    gap: 0;
+  }
+  .zonename .diagram-term {
+    font-size: 21px;
+  }
+  .localzone,
+  .orgzone {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 18px;
+    padding: 25px 4cqw 25px 0;
+  }
+  .orgzone {
+    position: relative;
+    padding: 25px 0 25px 5cqw;
+  }
+  .orgzone::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 8px;
+    background: repeating-linear-gradient(-48deg, transparent 0 5px, var(--hatch) 5px 6px);
+  }
+  .org-figure {
+    width: 67%;
+    margin: auto;
+  }
+  .caption .diagram-term {
+    margin-bottom: 7px;
+  }
+  .editline,
+  .localrun,
+  .maplabel,
+  .e-edit {
+    position: absolute;
+    font: 500 clamp(12px, 3.4cqw, 16px) / 1.35 var(--mono);
+  }
+  .editline {
+    top: 1%;
+    left: 1.8%;
+    transform: translateY(-50%);
+  }
+  .localrun {
+    bottom: 0;
+    color: var(--blue);
+  }
+  .maplabel {
+    top: 41.4%;
+    left: 75%;
+    transform: translateY(-50%);
+    color: var(--mid);
+  }
+  .maplabel b {
+    display: block;
+    font-size: clamp(16px, 5cqw, 25px);
+    color: var(--navy);
+    letter-spacing: -0.05em;
+  }
+  .maplabel.got {
+    top: 75%;
+  }
+  .proof .plotbody {
+    grid-template-columns: 50% minmax(0, 1fr);
+    margin-bottom: 26px;
+  }
+  .signals li div {
+    gap: 7px;
+    flex-wrap: wrap;
+  }
+  .signals li p {
+    font-size: 14px;
+  }
+  .e-edit {
+    top: 12%;
+    left: 2.4%;
+  }
+  .e-edit .change,
+  .editline .change,
+  .resultline code {
+    font-size: inherit;
+  }
+  .proof-run {
+    min-width: 0;
+  }
+  .e-fail {
+    margin-top: 12px;
+    font: 500 13px/1.5 var(--mono);
+  }
+  .resultline {
+    flex-wrap: wrap;
+    column-gap: 8px;
+    row-gap: 2px;
+  }
+  .e-fail strong {
+    font: 550 clamp(15px, 2.1cqw, 17px) / 1.3 var(--sans);
+    letter-spacing: -0.04em;
+  }
+  @container trace (max-width: 660px) {
+    .gate-detail,
+    .plothead .unit {
+      display: none;
+    }
+    .zonename {
+      align-items: start;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diagram-term {
+      font-size: 17px;
+    }
+    .notes code,
+    .change {
+      font-size: 12px;
+    }
+  }
+  @container trace (max-width: 550px) {
+    .plothead {
+      font-size: 12.5px;
+      gap: 7px;
+    }
+    .plothead::before {
+      width: 17px;
+      height: 17px;
+    }
+    .barrier {
+      font-size: 13px;
+      padding: 18px 0 14px;
+      gap: 9px;
+    }
+    .barrier .statusnote {
+      font-size: 11.5px;
+      gap: 6px;
+    }
+    .plotbody,
+    ol,
+    ul,
+    .zones,
+    .localzone {
+      display: block;
+      margin: 0;
+    }
+    .annotated .paperplot {
+      max-width: 410px;
+      margin: 10px auto;
+    }
+    .annotated img {
+      width: 59%;
+    }
+    .micro,
+    .nodeid {
+      display: block;
+      position: absolute;
+      transform: translateY(-50%);
+      font-size: 13px;
+      left: 63%;
+      color: var(--mid);
+    }
+    .micro b {
+      display: block;
+      font: 500 clamp(11px, 3.6cqw, 15px) / 1.55 var(--mono);
+      color: var(--navy);
+    }
+    .m1 {
+      top: 15%;
+    }
+    .m2 {
+      top: 48%;
+    }
+    .m3 {
+      top: 87%;
+    }
+    .m3 b:first-child,
+    .nodeid.a {
+      color: var(--red);
+    }
+    li {
+      padding: 12px 0;
+      gap: 5px;
+      border-top: 1px solid var(--hair);
+    }
+    .notes code,
+    .notes .change {
+      font-size: 13px;
+    }
+    .notes p,
+    .caption p {
+      font-size: 14px;
+    }
+    .localzone {
+      padding: 17px 0;
+    }
+    .map {
+      max-width: 405px;
+      margin: 20px auto 12px;
+    }
+    .zonename {
+      flex-direction: row;
+      align-items: center;
+    }
+    .zonename .diagram-term {
+      font-size: 19px;
+    }
+    .orgzone {
+      grid-template-columns: 1fr 26%;
+      grid-template-rows: auto auto;
+      gap: 8px 4%;
+      padding: 20px 0;
+    }
+    .orgzone::before {
+      width: 100%;
+      height: 6px;
+    }
+    .orgzone .zonename {
+      grid-column: 1/-1;
+    }
+    .org-figure {
+      grid-column: 2;
+      grid-row: 2;
+      width: 100%;
+    }
+    .orgzone .caption {
+      grid-column: 1;
+    }
+    .proof-run {
+      margin: 12px 0 16px;
+    }
+    .proof .paperplot {
+      max-width: 410px;
+      margin-inline: auto;
+    }
+    .proof img {
+      width: 75%;
+    }
+    .e-edit {
+      left: 1.5%;
+      top: 7%;
+    }
+    .nodeid {
+      left: 76.5%;
+      font-weight: 550;
+    }
+    .nodeid.a {
+      top: 15.8%;
+    }
+    .nodeid.b {
+      top: 50.7%;
+    }
+    .nodeid.c {
+      top: 84.5%;
+    }
+    .signals li div {
+      justify-content: start;
+      gap: 12px;
+    }
+    .artifact {
+      padding-block: 11px;
+      margin-block: -11px;
+    }
+  }
+  @container trace (max-width: 315px) {
+    .barrier {
+      gap: 6px;
+      font-size: 12px;
+    }
+    .detail {
+      gap: 6px;
+    }
+    .notes .change {
+      font-size: 12px;
+    }
+    .notes code {
+      font-size: 12px;
+    }
+    .e-edit {
+      top: 4%;
+    }
+  }
+}
+@media print {
+  .local-trace .copy-row {
+    display: none;
+  }
+}

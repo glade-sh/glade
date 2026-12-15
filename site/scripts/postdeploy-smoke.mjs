@@ -32,6 +32,9 @@ for (const entry of routes.filter((route) => ['nav', 'deep-link', 'noindex'].inc
   const response = await get(entry.route)
   assert.equal(response.status, 200, `${entry.route} should return 200`)
   const body = await response.text()
+  if (entry.route === '/guide/quickstart') {
+    assert.match(body, /id="_1-install-and-verify"/, 'Quickstart should expose the installation target')
+  }
   assert.match(body, new RegExp(`<link[^>]+rel="canonical"[^>]+href="https://glade\\.sh${entry.route.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`))
   assert.doesNotMatch(body, /&lt;[a-z0-9-]+ [a-z0-9-]+&gt;/i, `${entry.route} contains a malformed copy token`)
   // Cloudflare email obfuscation must not rewrite code tokens such as @scope/pkg@1.2.0.
@@ -55,8 +58,8 @@ assert.match(homeResponse.headers.get('permissions-policy') || '', /camera=\(\)/
 const home = await homeResponse.text()
 const commit = home.match(/<meta[^>]+name="glade:commit"[^>]+content="([^"]+)"/)?.[1]
 assert.equal(commit, expectedCommit, 'deployed commit marker does not match the requested commit')
-assert.match(home, /class="button button-primary[^"]*"[^>]+href="\/guide\/quickstart"/, 'homepage primary CTA should reach the first local test')
-assert.match(home, /href="\/guide\/quickstart"/, 'installation should lead to the first local check')
+assert.match(home, /class="button button-primary[^"]*"[^>]+href="\/guide\/quickstart#sample-project"/, 'homepage primary CTA should reach the first local test')
+assert.match(home, /href="\/guide\/quickstart#_1-install-and-verify"[^>]*>\s*Verify and run a test/, 'installation should lead to the first local check')
 
 const assetPath = home.match(/(?:src|href)="(\/assets\/[^"]+\.(?:js|css))"/)?.[1]
 assert.ok(assetPath, 'homepage should reference a fingerprinted asset')

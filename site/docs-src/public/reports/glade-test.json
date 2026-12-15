@@ -1,0 +1,97 @@
+{
+  "schemaVersion": "1.0",
+  "command": "test",
+  "status": "failed",
+  "exitCode": 100,
+  "summary": {
+    "total": 1,
+    "passed": 0,
+    "failed": 1,
+    "skipped": 0,
+    "compileErrors": 0,
+    "runtimeErrors": 0,
+    "unsupported": 0,
+    "errors": 0,
+    "durationMs": 387
+  },
+  "artifacts": [
+    {
+      "kind": "junit",
+      "path": "reports/glade-junit.xml"
+    }
+  ],
+  "suggestions": [
+    "glade test --watch",
+    "glade test failed"
+  ],
+  "tests": [
+    {
+      "className": "CaseServiceTest",
+      "durationMs": 8,
+      "methodName": "savesCaseStatus",
+      "name": "CaseServiceTest.savesCaseStatus",
+      "problem": {
+        "type": "System.AssertException",
+        "message": "Assertion Failed: Expected: Closed, Actual: New",
+        "stack": [
+          {
+            "symbol": "CaseServiceTest.savesCaseStatus",
+            "file": "force-app/main/default/classes/CaseServiceTest.cls",
+            "line": 7,
+            "column": 5
+          }
+        ],
+        "stackTrace": "Class.CaseServiceTest.savesCaseStatus: line 7, column 1"
+      },
+      "reason": "assertion",
+      "selectedSourceFile": "force-app/main/default/classes/CaseServiceTest.cls",
+      "sourceFile": "force-app/main/default/classes/CaseServiceTest.cls",
+      "status": "fail"
+    }
+  ],
+  "data": {
+    "runtimeRestApiVersion": "68.0",
+    "name": "glade test",
+    "durationMs": 387,
+    "summary": {
+      "total": 1,
+      "passed": 0,
+      "failed": 1,
+      "skipped": 0,
+      "compileErrors": 0,
+      "runtimeErrors": 0,
+      "unsupported": 0,
+      "errors": 0,
+      "durationMs": 387
+    },
+    "suites": [
+      {
+        "name": "CaseServiceTest",
+        "cases": [
+          {
+            "className": "CaseServiceTest",
+            "methodName": "savesCaseStatus",
+            "sourceFile": "force-app/main/default/classes/CaseServiceTest.cls",
+            "selectedSourceFile": "force-app/main/default/classes/CaseServiceTest.cls",
+            "status": "fail",
+            "reason": "assertion",
+            "durationMs": 8,
+            "problem": {
+              "type": "System.AssertException",
+              "message": "Assertion Failed: Expected: Closed, Actual: New",
+              "stack": [
+                {
+                  "symbol": "CaseServiceTest.savesCaseStatus",
+                  "file": "force-app/main/default/classes/CaseServiceTest.cls",
+                  "line": 7,
+                  "column": 5
+                }
+              ],
+              "stackTrace": "Class.CaseServiceTest.savesCaseStatus: line 7, column 1"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

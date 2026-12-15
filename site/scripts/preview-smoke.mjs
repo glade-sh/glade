@@ -44,7 +44,7 @@ assert.equal(redirectRules.size, routes.filter((route) => route.classification =
 
 const home = await get('/')
 const headline = home.body.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1]
-assert.equal(headline?.replace(/<[^>]+>/g, '').trim(), 'Test your Apex before you deploy it.')
+assert.equal(headline?.replace(/<[^>]+>/g, '').trim(), 'Test Apex locally.')
 assert.match(home.body, new RegExp(`https://github\\.com/glade-sh/glade/releases/tag/${releaseManifest.version}`))
 
 const install = await get('/install.sh')

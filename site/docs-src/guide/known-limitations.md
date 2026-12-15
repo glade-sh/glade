@@ -12,14 +12,54 @@ the checks for each release.
 
 ## Highest-impact limits
 
-| Limit | Impact | How to check | Workaround |
-| --- | --- | --- | --- |
-| CPU time is estimated from work performed | A test near a governor limit can pass locally and fail in an org. | Run the limit-sensitive test in Salesforce and compare governor use. | Keep an org run for those tests. |
-| Without profile metadata, custom-object and field permissions are more permissive than a Standard User's | A test that expects a permission error can pass locally when it should fail, or the reverse. | Run the test as the same user and profile in Salesforce. | Set explicit [test-user permissions](/reference/config#org-features-and-test-permissions) and `test.permissionSets`. |
-| Local Flow omits screen and wait nodes, after-delete flows, and hosted scheduling | A Flow path that depends on those nodes does not run locally. | Check the Flow's nodes against this list, then run the path in Salesforce. | None locally. Keep that path as an org test. |
-| Live OAuth, deployment, retrieval, and email, notification and event delivery need Salesforce | Local runs cannot show that these work. | Test them in an org. | Mock callouts and side effects in local tests. |
-| Null ordering and index order follow captured cases only | Unordered or `NULLS FIRST`/`NULLS LAST` queries can return a different order than Salesforce. | Compare the result order in Salesforce. | Add `ORDER BY` when order matters. |
-| `SeeAllData=true` and other price books | Local tests isolate only the standard price book in the documented cases. | Run tests that read existing org records in Salesforce. | Create the records the test needs inside the test. |
+<table class="glade-limits-table" role="table" aria-labelledby="highest-impact-limits">
+  <thead role="rowgroup">
+    <tr role="row">
+      <th scope="col" role="columnheader">Limit</th>
+      <th scope="col" role="columnheader">Impact</th>
+      <th scope="col" role="columnheader">How to check</th>
+      <th scope="col" role="columnheader">Workaround</th>
+    </tr>
+  </thead>
+  <tbody role="rowgroup">
+    <tr role="row">
+      <th scope="row" role="rowheader">CPU time is estimated from work performed</th>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>A test near a governor limit can pass locally and fail in an org.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Run the limit-sensitive test in Salesforce and compare governor use.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Keep an org run for those tests.</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">Without profile metadata, custom-object and field permissions are more permissive than a Standard User's</th>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>A test that expects a permission error can pass locally when it should fail, or the reverse.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Run the test as the same user and profile in Salesforce.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Set explicit <a href="/reference/config#org-features-and-test-permissions">test-user permissions</a> and <code>test.permissionSets</code>.</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">Local Flow omits screen and wait nodes, after-delete flows, and hosted scheduling</th>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>A Flow path that depends on those nodes does not run locally.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Check the Flow's nodes against this list, then run the path in Salesforce.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>None locally. Keep that path as an org test.</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">Live OAuth, deployment, retrieval, and email, notification and event delivery need Salesforce</th>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>Local runs cannot show that these work.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Test them in an org.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Mock callouts and side effects in local tests.</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader">Null ordering and index order follow captured cases only</th>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>Unordered or <code>NULLS FIRST</code>/<code>NULLS LAST</code> queries can return a different order than Salesforce.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Compare the result order in Salesforce.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Add <code>ORDER BY</code> when order matters.</td>
+    </tr>
+    <tr role="row">
+      <th scope="row" role="rowheader"><code>SeeAllData=true</code> and other price books</th>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Impact</span>Local tests isolate only the standard price book in the documented cases.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">How to check</span>Run tests that read existing org records in Salesforce.</td>
+      <td role="cell"><span aria-hidden="true" class="limit-label">Workaround</span>Create the records the test needs inside the test.</td>
+    </tr>
+  </tbody>
+</table>
 
 The sections below list the rest.
 

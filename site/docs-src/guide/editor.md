@@ -32,9 +32,9 @@ Extension prerequisites:
 - A Glade release install. The extension ships inside it; there is no
   Marketplace step.
 
-The steps below use the bundled sample from the
+The steps below use the Case sample from the
 [Quickstart](/guide/quickstart#sample-project): open
-`glade-sample/workspaces/default` in VS Code. Any Salesforce DX project works
+`case-status` in VS Code. Any Salesforce DX project works
 the same way.
 
 ## VS Code extension
@@ -89,14 +89,16 @@ and rerun `glade doctor --project .` in the integrated terminal.
 
 Local Apex tests appear under `Glade Apex` in the native VS Code Testing view.
 Use Test Explorer or a `Local` CodeLens action. In the sample, open
-`RefinementServiceTest.cls` and select `Run Local Test
-RefinementServiceTest.createsAndLabelsFileRow`. Focused runs call:
+`CaseServiceTest.cls` and select `Run Local Test
+CaseServiceTest.savesCaseStatus`. Focused runs call:
 
 ```bash
 glade test --project PROJECT_ROOT --json --class CLASS_NAME --method METHOD_NAME
 ```
 
 ![VS Code Apex editor showing Glade Run Local Test CodeLens actions](/help/screenshots/run-one-apex-test-02-codelens.png)
+
+*Screenshot from a separate example project; your sample shows `CaseServiceTest` instead.*
 
 Expected: the test node shows pass or fail status and Glade Output includes the
 selected class, method, and local result. Changed and warm-watch runs use:
@@ -121,9 +123,9 @@ file and source location. Without the language server, run
 
 Set a breakpoint in the normal editor gutter, then choose a local debug action
 from Test Explorer, CodeLens, or Apex & SOQL. In the sample, click the gutter
-beside line 4 of `RefinementService.cls` (`insert account;`), then select
-`Debug Local Test RefinementServiceTest.createsAndLabelsFileRow` in
-`RefinementServiceTest.cls`. Anonymous and test debugging use
+beside line 4 of `CaseService.cls` (`insert ticket;`), then select
+`Debug Local Test CaseServiceTest.savesCaseStatus` in
+`CaseServiceTest.cls`. Anonymous and test debugging use
 the active local data environment:
 
 ```bash

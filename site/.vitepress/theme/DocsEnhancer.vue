@@ -62,97 +62,6 @@ function closeMobileNavigationOnEscape(event: KeyboardEvent) {
   button.focus({ preventScroll: true })
 }
 
-function setupCommandFilter() {
-  document.querySelectorAll<HTMLInputElement>('[data-command-filter]').forEach((input) => {
-    if (input.dataset.enhanced === 'true') return
-
-    const targetSelector = input.dataset.commandFilter || '.docs-command-card'
-    const cards = Array.from(document.querySelectorAll<HTMLElement>(targetSelector))
-    let result = input.parentElement?.querySelector<HTMLElement>('[data-command-filter-status]')
-    if (!result) {
-      result = document.createElement('p')
-      result.dataset.commandFilterStatus = ''
-      result.className = 'docs-command-filter-status'
-      result.setAttribute('role', 'status')
-      result.setAttribute('aria-live', 'polite')
-      input.insertAdjacentElement('afterend', result)
-    }
-
-    const update = () => {
-      const query = input.value.trim().toLowerCase()
-      let visible = 0
-
-      cards.forEach((card) => {
-        const haystack = card.textContent?.toLowerCase() || ''
-        card.hidden = query.length > 0 && !haystack.includes(query)
-        if (!card.hidden) visible += 1
-      })
-      result!.textContent = query.length > 0
-        ? `${visible} command group${visible === 1 ? '' : 's'} match “${input.value.trim()}”.${visible === 0 ? ' Try a different command or browse the full list.' : ''}`
-        : `${visible} command groups available.`
-    }
-
-    input.dataset.enhanced = 'true'
-    input.addEventListener('input', update)
-    update()
-  })
-}
-
-function setupCommandLookup() {
-  document.querySelectorAll<HTMLInputElement>('[data-command-lookup]').forEach((input) => {
-    if (input.dataset.enhanced === 'true') return
-    const article = input.closest('.vp-doc')
-    if (!article) return
-    // Index the rendered reference itself so results cannot drift from its anchors.
-    const sections = Array.from(article.querySelectorAll<HTMLElement>('h2[id], h3[id]')).map((heading) => {
-      const fragments: string[] = []
-      let sibling = heading.nextElementSibling
-      while (sibling && !/^H[23]$/.test(sibling.tagName)) {
-        fragments.push(sibling.textContent || '')
-        sibling = sibling.nextElementSibling
-      }
-      return { id: heading.id, title: heading.textContent?.replace(/[\u200B-\u200D\uFEFF]/g, '').replace(/\s*#\s*$/, '').trim() || '', text: fragments.join(' ').replace(/\s+/g, ' ') }
-    })
-    const status = document.createElement('p')
-    status.dataset.commandLookupStatus = ''
-    status.setAttribute('role', 'status')
-    status.setAttribute('aria-live', 'polite')
-    const results = document.createElement('ul')
-    results.className = 'docs-command-lookup-results'
-    results.setAttribute('aria-label', 'Command and flag matches')
-    results.tabIndex = 0
-    results.hidden = true
-    input.insertAdjacentElement('afterend', status)
-    status.insertAdjacentElement('afterend', results)
-    const update = () => {
-      const needle = input.value.trim().toLowerCase()
-      results.replaceChildren()
-      results.hidden = !needle
-      if (!needle) {
-        status.textContent = 'Search command names, flags, and reference details. The complete reference stays below.'
-        return
-      }
-      const matches = sections.filter((section) => `${section.title} ${section.text}`.toLowerCase().includes(needle))
-      status.textContent = `${matches.length} reference section${matches.length === 1 ? '' : 's'} match “${input.value.trim()}”.${matches.length ? '' : ' Try a command name or a shorter flag.'}`
-      results.hidden = matches.length === 0
-      for (const match of matches) {
-        const item = document.createElement('li')
-        const link = document.createElement('a')
-        link.href = `#${match.id}`
-        link.textContent = match.title
-        const detail = document.createElement('p')
-        const offset = Math.max(0, match.text.toLowerCase().indexOf(needle) - 60)
-        detail.textContent = `${offset ? '…' : ''}${match.text.slice(offset, offset + 140)}${match.text.length > offset + 140 ? '…' : ''}`
-        item.append(link, detail)
-        results.append(item)
-      }
-    }
-    input.dataset.enhanced = 'true'
-    input.addEventListener('input', update)
-    update()
-  })
-}
-
 async function loadRouteAssets() {
   await loadScript(withBase('/js/highlight.js'))
   if (route.path === withBase('/guide/workbench') || route.path === withBase('/guide/workbench.html')) {
@@ -220,6 +129,39 @@ function observeSearchDismissal() {
   searchObserver.observe(document.body, { childList: true })
 }
 
+// Only tables that actually scroll need a keyboard stop and a scroll cue.
+let tableObserver: ResizeObserver | undefined
+function observeTables() {
+  tableObserver?.disconnect()
+  tableObserver = undefined
+  const tables = document.querySelectorAll<HTMLTableElement>('.vp-doc table:not(.glade-step-table table, .glade-limits-table)')
+  if (!tables.length) return
+
+  const observer = new ResizeObserver(entries => {
+    // The scroll cue changes the table's height. Apply it after resize delivery.
+    requestAnimationFrame(() => {
+      if (observer !== tableObserver) return
+      for (const { target } of entries) {
+        const table = target as HTMLTableElement
+        const wide = table.scrollWidth > table.clientWidth + 1
+        const label = table.rows[0]?.cells[0]
+        table.toggleAttribute('data-overflow', wide)
+        table.toggleAttribute('data-sticky-column', wide && !!label && label.offsetWidth <= table.clientWidth * 0.55)
+        if (wide) table.tabIndex = 0
+        else table.removeAttribute('tabindex')
+      }
+    })
+  })
+  tableObserver = observer
+  tables.forEach(table => observer.observe(table))
+}
+
+// VitePress uses pushState for same-page navigation, so :target alone is not enough.
+function updateInstallReturn() {
+  const links = document.querySelector<HTMLElement>('.quickstart-install-return')
+  if (links) links.dataset.route = location.hash.replace('#install-for-', '')
+}
+
 let enhancementRevision = 0
 async function enhanceDocs() {
   if (typeof document === 'undefined') return
@@ -229,11 +171,12 @@ async function enhanceDocs() {
 
   nextTick(() => {
     if (revision !== enhancementRevision) return
+    document.querySelector('.VPNavBarHamburger')?.setAttribute('aria-label', 'Site navigation')
     repairSidebarDisclosureControls()
+    updateInstallReturn()
+    observeTables()
     demoteArticleFooter()
     updateSidebarCurrent()
-    setupCommandFilter()
-    setupCommandLookup()
     window.gladeHighlightAllCodeBlocks?.()
     window.gladeInitHomeDemos?.()
     window.dispatchEvent(new CustomEvent('glade:content-updated'))
@@ -244,11 +187,15 @@ onMounted(() => {
   document.addEventListener('keydown', closeMobileNavigationOnEscape)
   document.addEventListener('click', rememberSearchOpener, true)
   document.addEventListener('keydown', rememberSearchOpener, true)
+  window.addEventListener('hashchange', updateInstallReturn)
   observeSearchDismissal()
   enhanceDocs()
 })
 onUnmounted(() => {
   enhancementRevision++
+  window.removeEventListener('hashchange', updateInstallReturn)
+  tableObserver?.disconnect()
+  tableObserver = undefined
   document.removeEventListener('keydown', closeMobileNavigationOnEscape)
   document.removeEventListener('click', rememberSearchOpener, true)
   document.removeEventListener('keydown', rememberSearchOpener, true)

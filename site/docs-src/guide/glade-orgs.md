@@ -12,7 +12,7 @@ org, and Salesforce remains the validation gate.
 ## Before you start
 
 Use a Salesforce DX project for source and schema. The examples use the
-bundled sample from the [Quickstart](/guide/quickstart#sample-project); run them
+bundled sample from the [Examples guide](/guide/examples#refinement-service); run them
 from `glade-sample/workspaces/default`. Install the Salesforce CLI only for the
 sf integration steps. Choose a new local org name. Creating a local org does not
 provision a Salesforce org.

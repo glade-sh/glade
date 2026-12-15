@@ -7,8 +7,8 @@ canonicalTask: /guide/workflows/apex-tests
 
 `glade test` discovers Apex test classes from a Salesforce DX project, compiles supported code, runs tests in the local VM, and reports stable outcomes. It uses the same project loader, parser, semantic analyzer, storage, DML, SOQL, trigger, and limit stack as the rest of the CLI.
 
-The `RefinementServiceTest.createsAndLabelsFileRow` selectors below are the
-bundled sample from the [quickstart](/guide/quickstart#sample-project). Your
+The `CaseServiceTest.savesCaseStatus` selectors below are the
+Case sample from the [quickstart](/guide/quickstart#sample-project). Your
 project must contain that class and method, or you must substitute its actual
 test names. For a first run, create the sample there.
 Timings in the output below are from one local run; they are not a benchmark.
@@ -18,7 +18,7 @@ Timings in the output below are from one local run; they are not a benchmark.
 Most days you need four commands. Everything after this section is reference.
 
 ```bash
-glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+glade test --project . --class CaseServiceTest --method savesCaseStatus
 glade test --project .
 glade test failed --project .
 glade test changed --project . --since <base-ref>
@@ -43,7 +43,7 @@ Passed:   1
 Failed:   0
 Runtime:  628ms
 
-  ✓  RefinementServiceTest.createsAndLabelsFileRow  39ms
+  ✓  CaseServiceTest.savesCaseStatus  39ms
 
 Next:
   glade test --watch
@@ -104,13 +104,13 @@ validation still runs before a cached result is published or returned.
 Run a test class:
 
 ```bash
-glade test --project . --class RefinementServiceTest
+glade test --project . --class CaseServiceTest
 ```
 
 Run a single method (replace the example names with a test in your project):
 
 ```bash
-glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow
+glade test --project . --class CaseServiceTest --method savesCaseStatus
 ```
 
 Use exact class and method selectors for the short inner loop. Then run the wider suite before shipping.
@@ -274,10 +274,10 @@ created, how it stays up to date, when it can be wrong, and how to recover.
 ```bash
 glade test serve --project .
 glade test daemon status --project .
-glade test --project . --class RefinementServiceTest
+glade test --project . --class CaseServiceTest
 glade test daemon stop --project .
 glade test clear-cache --project .
-glade test --project . --no-cache --class RefinementServiceTest
+glade test --project . --no-cache --class CaseServiceTest
 ```
 
 `glade test clear-cache` removes the startup and semantic caches for the
@@ -368,18 +368,18 @@ suite if an affected selection is empty. JSON `status=partial` means at least
 one selected test was skipped without a failure; inspect the skipped cases
 before treating the run as CI evidence.
 
-This is the sample after changing the expected account number in the
-assertion from `F-100` to `F-101`. The run exits `1`:
+This is the sample after changing the expected status in the
+assertion from `New` to `Closed`. The run exits `100`:
 
 ```text
 1 selected, 0 passed, 1 failed
 
-  ✗  RefinementServiceTest.createsAndLabelsFileRow  14ms
+  ✗  CaseServiceTest.savesCaseStatus  14ms
 
-  RefinementServiceTest.createsAndLabelsFileRow
-  System.AssertException: Assertion Failed: Expected: F-101, Actual: F-100
+  CaseServiceTest.savesCaseStatus
+  System.AssertException: Assertion Failed: Expected: Closed, Actual: New
 
-  force-app/main/default/classes/RefinementServiceTest.cls:7
+  force-app/main/default/classes/CaseServiceTest.cls:7
 
 Next:
   glade test --watch

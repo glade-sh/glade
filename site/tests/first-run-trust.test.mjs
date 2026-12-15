@@ -29,7 +29,7 @@ test('homepage install copy preserves executable command line breaks', () => {
   assert.match(homeScript, /return target\.getAttribute\("data-copy-text"\) \|\| target\.textContent\.trim\(\)/);
 });
 
-test("first-run docs initialize a project before doctor and execute the bundled sample test", () => {
+test("first-run docs initialize a project before doctor and execute the downloadable sample test", () => {
 	for (const firstRunDoc of [quickstart, helpFirstLocalCheck, repoInstallation]) {
 		const commandBlocks = [...firstRunDoc.matchAll(/```bash\n([\s\S]*?)```/g)].map((match) => match[1]);
 		const initBlocks = commandBlocks.map((block, index) => ({ block, index })).filter(({ block }) => block.includes("glade init --project"));
@@ -44,8 +44,8 @@ test("first-run docs initialize a project before doctor and execute the bundled 
 	}
 	assert.match(quickstart, /Route A: Try the sample/);
 	assert.match(quickstart, /Route B: Use my Salesforce DX project/);
-	assert.match(quickstart, /--class RefinementServiceTest --method createsAndLabelsFileRow/);
-	assert.match(quickstart, /--example refinement-service --once --data-root glade-sample/);
+	assert.match(quickstart, /--class CaseServiceTest --method savesCaseStatus/);
+	assert.match(quickstart, /unzip case-status\.zip\ncd case-status/);
 	assert.match(examplesGuide, /GLADE_EXAMPLE_DIR="\$\(mktemp -d\)"/);
 	assert.match(examplesGuide, /--data-root "\$GLADE_EXAMPLE_DIR\/playground"/);
 	assert.doesNotMatch(quickstart, /GLADE_EXAMPLE_DIR/);
@@ -55,7 +55,7 @@ test("first-run docs initialize a project before doctor and execute the bundled 
 	assert.match(quickstart, /API versions are separate contracts/);
 	assert.match(quickstart, /Salesforce was not contacted|did not log in to Salesforce/);
 	assert.match(quickstart, /Report a reproducible issue/);
-	assert.match(quickstart, /rm -r glade-sample/);
+	assert.match(quickstart, /rm -r case-status/);
 	assert.match(siteInstallation, /\[Quickstart\]\(\/guide\/quickstart\)/);
 	assert.doesNotMatch(siteInstallation, /```bash\nglade doctor\n/);
 });
@@ -117,8 +117,8 @@ test("CLI, JSON schema, and release notes describe first-run contracts", () => {
 	for (const reference of [quickstart, examplesGuide, cliReference, jsonSchema]) {
 		assert.doesNotMatch(reference, /v0\.2\.15 stable|Unreleased (?:source|doctor)|next Glade release adds/);
 	}
-	assert.match(localTesting, /`RefinementServiceTest\.createsAndLabelsFileRow` selectors below are the\s+bundled sample from the \[quickstart\]/);
-	assert.match(cliReference, /bundled\s+\[Quickstart sample\]/);
+	assert.match(localTesting, /`CaseServiceTest\.savesCaseStatus` selectors below are the\s+Case sample from the \[quickstart\]/);
+	assert.match(cliReference, /bundled\s+\[Refinement Service example\]/);
 	for (const reference of [quickstart, localTesting, cliReference]) {
 		assert.doesNotMatch(reference, /SampleTest\.adds|opensFile/);
 	}

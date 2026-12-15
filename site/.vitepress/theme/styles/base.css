@@ -1,0 +1,150 @@
+:root {
+  --glade-font-accent: var(--vp-font-family-base);
+  --font-sans: var(--vp-font-family-base);
+  --font-mono: var(--vp-font-family-mono);
+  --font-accent: var(--glade-font-accent);
+  --heading-track: 0em;
+  --body-track: 0em;
+  --code-track: 0em;
+  --heading-weight: 700;
+  --body-weight: 400;
+  --fs-micro: 0.75rem;
+  --fs-label: 0.8125rem;
+  --fs-ui: 0.875rem;
+  --fs-body: 1rem;
+  --fs-code: 0.875rem;
+  --fs-table: 0.875rem;
+  --fs-helper: 0.875rem;
+  --lh-tight: 1.1;
+  --lh-ui: 1.35;
+  --lh-body: 1.65;
+  --lh-code: 1.6;
+  --text-xs: 0.75rem;
+  --text-sm: 0.875rem;
+  --text-base: 1rem;
+  --text-md: 1.0625rem;
+  --text-lg: 1.25rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 2rem;
+  --text-3xl: 3rem;
+  --text-hero: clamp(2.85rem, 5.2vw, 4.1rem);
+  --glade-page-max: 1280px;
+  --space-0: 0;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 28px;
+  --space-8: 32px;
+  --space-9: 36px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-14: 56px;
+  --space-16: 64px;
+  --space-20: 80px;
+  --radius-card: 16px;
+  --radius-panel: 12px;
+  --radius-pill: 999px;
+  --text-disabled: #5f6f66;
+  --glade-page-gutter: 48px;
+  --glade-shell-width: min(var(--glade-page-max), calc(100vw - var(--glade-page-gutter)));
+  --glade-text-primary: var(--text);
+  --glade-text-secondary: var(--text-muted);
+  --glade-text-muted: var(--text-soft);
+  --glade-focus-ring: var(--focus);
+  --glade-status-success: var(--success);
+  --glade-status-warning: var(--warning);
+  --glade-status-danger: var(--danger);
+  --glade-action-border: var(--glade-strong);
+  --glade-action-soft: var(--glade-active);
+  --glade-surface-code: var(--surface);
+  --glade-command-bg: var(--terminal);
+  --glade-command-surface: var(--surface);
+  --glade-command-text: var(--text);
+  --glade-command-muted: var(--text-muted);
+  --glade-state-supported: var(--success);
+  --glade-state-partial: var(--warning);
+  --glade-state-failed: var(--danger);
+  --glade-state-info: var(--info);
+  --glade-home-surface: var(--surface);
+  --glade-home-surface-soft: var(--bg-soft);
+  --glade-home-panel: var(--surface-raised);
+  --glade-home-border: var(--line);
+  --glade-home-shadow: 0 22px 52px rgba(0, 0, 0, 0.30);
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+:root,
+.dark {
+  --vp-c-bg: var(--bg);
+  --vp-c-bg-alt: var(--bg-soft);
+  --vp-c-bg-elv: var(--surface-raised);
+  --vp-c-bg-soft: var(--surface);
+  --vp-c-border: var(--line);
+  --vp-c-divider: var(--line);
+  --vp-c-gutter: var(--line);
+  --vp-c-text-1: var(--text);
+  --vp-c-text-2: var(--text-muted);
+  --vp-c-text-3: var(--text-soft);
+  --vp-button-alt-border: var(--line);
+  --vp-button-alt-text: var(--text);
+  --vp-button-alt-bg: rgba(255,255,255,0.04);
+  --vp-button-alt-hover-border: var(--line-strong);
+  --vp-button-alt-hover-text: var(--text);
+  --vp-button-alt-hover-bg: var(--surface);
+  --vp-code-block-bg: var(--terminal);
+  --vp-code-line-highlight-color: var(--glade-active);
+  --vp-home-hero-name-color: var(--glade);
+  --vp-home-hero-name-background: none;
+  --vp-home-hero-image-background-image: none;
+  --vp-home-hero-image-filter: none;
+  --glade-moss: var(--glade);
+  --glade-moss-soft: var(--glade-active);
+  --glade-lichen: var(--glade-strong);
+  --glade-bark: var(--surface-active);
+  --glade-bg-grid-line: rgba(155,232,112,0.035);
+  --glade-bg-grid-line-soft: rgba(255,255,255,0.024);
+  --glade-border-strong: var(--line-strong);
+  --glade-syntax-comment: var(--text-soft);
+  --glade-home-surface: var(--surface);
+  --glade-home-surface-soft: var(--bg-soft);
+  --glade-home-panel: var(--surface-raised);
+  --glade-home-border: var(--line);
+  --glade-home-shadow: 0 22px 52px rgba(0, 0, 0, 0.30);
+}
+
+body {
+  position: relative;
+  min-height: 100vh;
+  letter-spacing: var(--body-track);
+  overflow-x: clip;
+  background: var(--vp-c-bg);
+  font-weight: var(--body-weight);
+  isolation: isolate;
+}
+
+:focus-visible {
+  outline: 2px solid var(--glade-focus-ring);
+  outline-offset: 3px;
+}
+
+:where(a, button, [tabindex]):focus-visible {
+  outline: 2px solid var(--glade-focus-ring);
+  outline-offset: 3px;
+}
+
+#app {
+  position: relative;
+  z-index: 1;
+  overflow-x: clip;
+}
+
+:root {
+  --vp-nav-bg-color: var(--glade-nav-bg);
+  --vp-nav-screen-bg-color: var(--glade-nav-bg);
+}

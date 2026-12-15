@@ -4570,28 +4570,6 @@ export const editorSupportCatalog = {
       "detail": "System support",
       "items": [
         {
-          "label": "assert",
-          "apply": "assert()",
-          "type": "method",
-          "detail": "System API",
-          "status": "supported",
-          "statusLabel": "Runs locally",
-          "info": "Assertion failure returns runtime error.",
-          "signature": "assert",
-          "source": "docs/STDLIB_COVERAGE.md"
-        },
-        {
-          "label": "assertEquals",
-          "apply": "assertEquals()",
-          "type": "method",
-          "detail": "System API",
-          "status": "supported",
-          "statusLabel": "Runs locally",
-          "info": "Assertion failure returns runtime error.",
-          "signature": "assertEquals",
-          "source": "docs/STDLIB_COVERAGE.md"
-        },
-        {
           "label": "debug",
           "apply": "debug()",
           "type": "method",
@@ -5370,6 +5348,15 @@ export const editorSupportCatalog = {
     }
   },
   "rootCompletions": [
+    {
+      "label": "Assert",
+      "apply": "Assert",
+      "type": "class",
+      "detail": "Test assertions",
+      "status": "supported",
+      "statusLabel": "Runs locally",
+      "info": "Compare expected and actual values"
+    },
     {
       "label": "Account",
       "apply": "Account",

@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { defineConfig } from 'vitepress'
+import { pageStyles } from './pageStyles'
 import routeManifest from '../routes.json'
 
 const tunnelAllowedHosts = [
@@ -31,7 +32,7 @@ const descriptions: Record<string, string> = {
   'index.md': homeDescription,
   'guide/index.md': 'Install Glade, run a small local Apex test, or choose a workflow for your Salesforce DX project. Find support boundaries and recovery steps.',
   'guide/installation.md': 'Choose a Glade release for macOS or Linux, review the installer, verify downloads, and resolve PATH or platform setup problems.',
-  'guide/quickstart.md': 'Choose a small sample, a local browser example, or your own Salesforce DX project. Check the named test and executed count before moving on.',
+  'guide/quickstart.md': 'Install Glade and run your first Apex test locally. Try the Case sample or use your own Salesforce DX project.',
   'guide/workflows.md': 'Choose a local Glade workflow for Apex tests, debugging, local data, UI previews, or CI.',
   'guide/known-limitations.md': 'Review known limits for Apex, automation, local data, permissions, and LWC and Visualforce previews.',
   'guide/support-map.md': 'Read supported local Apex paths, deterministic models, named limitations, and behaviors that still need Salesforce validation.',
@@ -180,6 +181,9 @@ export default defineConfig({
       ['meta', { name: 'twitter:title', content: title }],
       ['meta', { name: 'twitter:description', content: description }]
     ]
+    for (const href of pageStyles(route)) {
+      generated.push(['link', { rel: 'stylesheet', href }])
+    }
     if (pageData.isNotFound || noindexRoutes.has(route)) {
       generated.push(['meta', { name: 'robots', content: 'noindex' }])
     }
@@ -237,30 +241,31 @@ export default defineConfig({
     ['link', { rel: 'icon', type: 'image/x-icon', sizes: '32x32', href: '/favicon.ico' }],
     ['link', { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' }],
     ['link', { rel: 'icon', type: 'image/svg+xml', href: '/logo-mark-topo.svg' }],
-    ['meta', { name: 'theme-color', content: '#0b1119' }],
+    ['meta', { name: 'theme-color', content: '#0a1120' }],
     ['meta', { property: 'og:site_name', content: 'Glade' }],
     ['meta', { property: 'og:image', content: 'https://glade.sh/social-card.png' }],
     ['meta', { property: 'og:image:secure_url', content: 'https://glade.sh/social-card.png' }],
     ['meta', { property: 'og:image:type', content: 'image/png' }],
     ['meta', { property: 'og:image:width', content: '1200' }],
     ['meta', { property: 'og:image:height', content: '630' }],
-    ['meta', { property: 'og:image:alt', content: 'Glade. Test your Apex before you deploy it. Open source, macOS and Linux.' }],
+    ['meta', { property: 'og:image:alt', content: 'Glade. Test Apex locally. Open source, macOS and Linux.' }],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
     ['meta', { name: 'twitter:image', content: 'https://glade.sh/social-card.png' }],
-    ['meta', { name: 'twitter:image:alt', content: 'Glade. Test your Apex before you deploy it. Open source, macOS and Linux.' }],
+    ['meta', { name: 'twitter:image:alt', content: 'Glade. Test Apex locally. Open source, macOS and Linux.' }],
     ['meta', { name: 'glade:commit', content: buildCommit }]
   ],
   themeConfig: {
     siteTitle: 'glade.sh',
+    sidebarMenuLabel: 'Guides',
     logo: { light: '/logo-mark-topo-light.svg', dark: '/logo-mark-topo.svg' },
     search: { provider: 'local' },
     nav: [
       { text: 'Docs', link: '/guide/', activeMatch: '^/guide/(?!workflows(?:/|$)|support-map$|known-limitations$|workbench$|installation$)' },
-      { text: 'Guides', link: '/guide/workflows', activeMatch: '^/guide/workflows(?:/|$)' },
-      { text: 'Reference', link: '/reference/cli', activeMatch: '^/reference/' },
-      { text: 'Compatibility', link: '/guide/support-map', activeMatch: '^/guide/(?:support-map|known-limitations|workbench)$' },
+      { text: 'Workflows', link: '/guide/workflows', activeMatch: '^/guide/workflows(?:/|$)' },
+      { text: 'CLI reference', link: '/reference/cli', activeMatch: '^/reference/' },
+      { text: 'Support Map', link: '/guide/support-map', activeMatch: '^/guide/(?:support-map|known-limitations|workbench)$' },
       { text: 'Help', link: '/help/', activeMatch: '^/help/' },
-      { text: 'Install', link: '/guide/installation' }
+      { text: 'Install Glade', link: '/guide/installation' }
     ],
     sidebar: {
       '/guide/': [

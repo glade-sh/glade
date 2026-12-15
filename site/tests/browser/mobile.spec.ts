@@ -17,7 +17,7 @@ test('mobile navigation, skip link, sidebar, and search remain reachable', async
   const skipLink = page.getByText(/skip to content/i)
   await expect(skipLink).toBeFocused()
 
-  const menuButton = page.getByRole('button', { name: /mobile navigation/i })
+  const menuButton = page.getByRole('button', { name: 'Site navigation' })
   await expect(menuButton).toBeVisible()
   await menuButton.click()
   await expect(page.locator('.VPNavScreen')).toBeVisible()
@@ -29,11 +29,10 @@ test('mobile navigation, skip link, sidebar, and search remain reachable', async
   await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
   await expect(menuButton).toBeFocused()
 
-  const localNav = page.getByRole('button', { name: /menu/i }).last()
-  if (await localNav.isVisible()) {
-    await localNav.click()
-    await expect(page.getByRole('link', { name: 'Quickstart', exact: true })).toBeVisible()
-  }
+  const localNav = page.getByRole('button', { name: 'Guides', exact: true })
+  await expect(localNav).toBeVisible()
+  await localNav.click()
+  await expect(page.getByRole('link', { name: 'Quickstart', exact: true })).toBeVisible()
   const dimensions = await page.evaluate(() => ({
     viewport: document.documentElement.clientWidth,
     page: document.documentElement.scrollWidth

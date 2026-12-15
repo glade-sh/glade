@@ -84,6 +84,11 @@ const generatedOutputPaths = [
   "release-manifest.json",
   "docs-src/public/apple-touch-icon.png",
   "docs-src/public/favicon.ico",
+  "docs-src/public/local-trace.png",
+  "docs-src/public/case-status.zip",
+  "docs-src/public/css/home-page.css",
+  "docs-src/public/css/documentation.css",
+  "docs-src/public/css/trace-guides.css",
   "docs-src/public/social-card.png"
 ];
 
@@ -184,6 +189,9 @@ async function createFixture() {
   await cp(join(repoRoot, "docs", "LOCAL_TESTING.md"), join(fixtureDocs, "LOCAL_TESTING.md"));
   await cp(join(repoRoot, "scripts", "verify-release-download.sh"), join(root, "scripts", "verify-release-download.sh"));
   await symlink(join(siteRoot, "node_modules"), join(fixtureSite, "node_modules"));
+  // The isolated build skips the live manifest sync. Supply the version the
+  // pages import even when there has never been a build in the source tree.
+  await writeFile(join(fixtureSite, "release-manifest.json"), JSON.stringify({ version: "v1.2.3" }));
   await replaceFixturePackage(fixtureSite);
   return { root, siteRoot: fixtureSite, summaryPath: join(root, "release-check-summary.json"), cleanup: () => rm(root, { recursive: true, force: true }) };
 }

@@ -28,7 +28,7 @@ test('sealed assurance preserves its rows, filters, empty feedback, and reading 
   await page.getByRole('button', { name: 'Switch to dark appearance' }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)
   expect(await page.evaluate(() => localStorage.getItem('vitepress-theme-appearance'))).toBe('dark')
-  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(11, 17, 25)')
+  await expect(page.locator('body')).toHaveCSS('background-color', 'rgb(10, 17, 32)')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await page.getByRole('link', { name: 'What runs locally', exact: true }).click()
   await expect(page.locator('html')).toHaveClass(/dark/)

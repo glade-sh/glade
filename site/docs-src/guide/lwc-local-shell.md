@@ -27,7 +27,7 @@ fixtures from the project on disk.
 ## Minimal example
 
 One component, one context, one record. It extends the
-[Quickstart sample](/guide/quickstart#sample-project) and reuses the seeded
+[Refinement Service example](/guide/examples#refinement-service) and reuses the seeded
 database file from [Run local Salesforce API routes](/guide/local-api-server#seed-serve-request).
 Run from `glade-sample/workspaces/default`. The component and context file are
 yours to copy; the sample does not ship them.

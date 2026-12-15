@@ -4,7 +4,12 @@ canonicalTask: /reference/cli
 ---
 
 <script setup>
+import { onMounted } from 'vue'
+import { setupCommandFilter, setupCommandLookup } from '../../.vitepress/theme/commandSearch'
 import releaseManifest from '../../release-manifest.json'
+
+onMounted(setupCommandFilter)
+onMounted(setupCommandLookup)
 </script>
 
 # CLI reference
@@ -471,7 +476,7 @@ only this standard socket, even when the server uses a custom socket.
 
 Discover and run local Apex tests. The
 `RefinementServiceTest.createsAndLabelsFileRow` examples match the bundled
-[Quickstart sample](/guide/quickstart#sample-project); substitute a class and
+[Refinement Service example](/guide/examples#refinement-service); substitute a class and
 method that exist in your project. Read
 JSON counts: an empty selection can exit `0`, and an unsupported test outcome
 exits `1` as a test error.
@@ -552,6 +557,7 @@ mkdir -p reports
 glade test --project . --class RefinementServiceTest --method createsAndLabelsFileRow --junit reports/glade-junit.xml
 glade test --project . --connect --class RefinementServiceTest
 glade test changed --project . --since origin/main --json --no-progress
+glade test --project . --changed-since origin/main --junit reports/glade-junit.xml
 glade test failed --project .
 glade test --project . --wizard
 glade test --project . --watch
@@ -559,6 +565,10 @@ glade test --project . --daemon --watch
 glade test --project . --limit-mode permissive --json
 glade test daemon stop --project .
 ```
+
+Use `--changed-since <ref>` with `glade test` to generate JUnit for the
+tests selected by a Git diff. The `glade test changed` shorthand accepts
+`--since` but does not accept `--junit`. See [the CI commands](/guide/ci-artifacts).
 
 The persistent test server requires daemon protocol **5**. Stop a server started by
 an older binary before upgrading, then restart it with the new binary:

@@ -960,7 +960,7 @@ func readCompressionZipEntriesWithLimits(data string, limits compressionZipReadL
 }
 
 // The directory scan below mirrors archive/zip/reader.go of the Go toolchain
-// this module builds with (go 1.27.4): readDirectoryEnd, findSignatureInBlock,
+// this module builds with (go 1.27.5): readDirectoryEnd, findSignatureInBlock,
 // findDirectory64End, readDirectory64End, the header loop of (*Reader).init and
 // the failure points of readDirectoryHeader. It must locate the same directory
 // and stop at the same header as zip.NewReader, so re-check it against that

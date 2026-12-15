@@ -5,13 +5,16 @@ import { test } from "node:test";
 import vm from "node:vm";
 import { renderBrandAssets } from "../scripts/render-brand-assets.mjs";
 
-const baseCss = await readFile(new URL("../.vitepress/theme/custom.css", import.meta.url), "utf8");
+const baseCss = (await Promise.all(["styles/base.css", "custom.css"].map(path =>
+  readFile(new URL("../.vitepress/theme/" + path, import.meta.url), "utf8")
+))).join("\n");
 const workbenchCss = await readFile(new URL("../docs-src/public/css/workbench.css", import.meta.url), "utf8");
 const css = [baseCss, workbenchCss].join("\n");
 const tokensCss = await readFile(new URL("../.vitepress/theme/styles/tokens.css", import.meta.url), "utf8");
 const index = await readFile(new URL("../.vitepress/theme/home/GladeHome.vue", import.meta.url), "utf8");
 const theme = await readFile(new URL("../.vitepress/theme/index.ts", import.meta.url), "utf8");
 const docsEnhancer = await readFile(new URL("../.vitepress/theme/DocsEnhancer.vue", import.meta.url), "utf8");
+const commandSearch = await readFile(new URL("../.vitepress/theme/commandSearch.ts", import.meta.url), "utf8");
 const codeMirrorWorkbench = await readFile(new URL("../.vitepress/theme/GladeEditorWorkbench.vue", import.meta.url), "utf8").catch(() => "");
 const editorSupportTs = await readFile(new URL("../.vitepress/theme/generated/editorSupport.ts", import.meta.url), "utf8").catch(() => "");
 const editorSupportJsonText = await readFile(new URL("../docs-src/public/data/editor-support.json", import.meta.url), "utf8").catch(() => "{}");
@@ -233,7 +236,7 @@ test("launch docs use current examples and retain historical release notes", () 
 
   for (const page of [repoReadme, quickstart, examples]) {
     const pageText = page.replace(/\s+/g, " ");
-    assert.match(pageText, /RefinementServiceTest/);
+    assert.match(pageText, page === quickstart ? /CaseServiceTest/ : /RefinementServiceTest/);
     assert.doesNotMatch(pageText, /v0\.2\.14|v0\.3\.0 release/);
   }
   assert.doesNotMatch(plugins, /licensing decision pending/i);
@@ -508,12 +511,12 @@ test("social share metadata exposes a raster preview card and route identity", a
   assert.match(config, /\['meta', \{ property: 'og:image:type', content: 'image\/png' \}\]/);
   assert.match(config, /\['meta', \{ property: 'og:image:width', content: '1200' \}\]/);
   assert.match(config, /\['meta', \{ property: 'og:image:height', content: '630' \}\]/);
-  assert.match(config, /\['meta', \{ property: 'og:image:alt', content: 'Glade\. Test your Apex before you deploy it\. Open source, macOS and Linux\.' \}\]/);
+  assert.match(config, /\['meta', \{ property: 'og:image:alt', content: 'Glade\. Test Apex locally\. Open source, macOS and Linux\.' \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:card', content: 'summary_large_image' \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:title', content: title \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:description', content: description \}\]/);
   assert.match(config, /\['meta', \{ name: 'twitter:image', content: 'https:\/\/glade\.sh\/social-card\.png' \}\]/);
-  assert.match(config, /\['meta', \{ name: 'twitter:image:alt', content: 'Glade\. Test your Apex before you deploy it\. Open source, macOS and Linux\.' \}\]/);
+  assert.match(config, /\['meta', \{ name: 'twitter:image:alt', content: 'Glade\. Test Apex locally\. Open source, macOS and Linux\.' \}\]/);
   const imageTags = config.match(/\['meta', \{ (?:property|name): '(?:og|twitter):image[^']*', content: '[^']+' \}\]/g) || [];
   assert.ok(imageTags.every((tag) => !tag.includes("logo-mark.svg")));
 });
@@ -545,8 +548,8 @@ test("home page keeps marketing icons out of the first proof", () => {
 
 test('homepage preserves approved sections and Salesforce boundary', () => {
   assert.equal((index.match(/<h1(?: [^>]*)?>/g) || []).length, 1);
-  assert.match(index, /Test your Apex/);
-  assert.match(index, /before you deploy it\./);
+  assert.match(index, /Test Apex/);
+  assert.match(index, /locally\./);
   for (const section of ['features', 'workflow', 'extend', 'get-started']) assert.ok(index.includes(`id="${section}"`));
   assert.match(index, /simulated output/);
   assert.match(index, /Salesforce/);
@@ -554,7 +557,7 @@ test('homepage preserves approved sections and Salesforce boundary', () => {
   assert.match(index, /INSTALL_COMMAND/);
 });
 
-test("navigation exposes five top-level tasks and route-scoped sidebars", () => {
+test("navigation exposes six top-level tasks and route-scoped sidebars", () => {
   function assertConfigLink(text, link) {
     const escapedText = text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
     const escapedLink = link.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -562,9 +565,9 @@ test("navigation exposes five top-level tasks and route-scoped sidebars", () => 
   }
 
   assertConfigLink("Docs", "/guide/");
-  assertConfigLink("Install", "/guide/installation");
-  assertConfigLink("Guides", "/guide/workflows");
-  assertConfigLink("Reference", "/reference/cli");
+  assertConfigLink("Install Glade", "/guide/installation");
+  assertConfigLink("Workflows", "/guide/workflows");
+  assertConfigLink("CLI reference", "/reference/cli");
   assertConfigLink("Help", "/help/");
   assertConfigLink("Run Apex tests", "/guide/workflows/apex-tests");
   assertConfigLink("Debug Apex", "/guide/workflows/debug-apex");
@@ -663,10 +666,10 @@ test("Apex language compatibility docs publish the checked identifier contract",
 });
 
 test("public copy states the local Apex outcome and its Salesforce boundary", () => {
-  assert.match(index, /Test your Apex/);
-  assert.match(index, /before you deploy it\./);
+  assert.match(index, /Test Apex/);
+  assert.match(index, /locally\./);
   assert.match(index, /Salesforce/);
-  assert.match(index, /supported tests/);
+  assert.match(index, /supported Apex tests/);
   for (const stale of [
     /AI edit check|Proof now/i,
     new RegExp("10" + "-minute", "i"),
@@ -1376,7 +1379,7 @@ test('theme uses bundled fonts, readable type, and task-oriented navigation', ()
   assert.doesNotMatch(config, /fonts\.googleapis|fonts\.gstatic/);
   assert.match(tokensCss, /--vp-font-family-base: 'Inter Variable'/);
   assert.match(tokensCss, /--vp-font-family-mono: 'IBM Plex Mono'/);
-  for (const destination of ['Docs','Guides','Reference','Compatibility','Help','Contributors']) assert.ok(config.includes(`text: '${destination}'`));
+  for (const destination of ['Docs','Workflows','CLI reference','Support Map','Help','Contributors']) assert.ok(config.includes(`text: '${destination}'`));
   assert.match(config, /lastUpdated: false/);
   assert.match(config, /logo-mark-topo.svg/);
   assert.match(theme, /frontmatter.value.gladeHomepage/);
@@ -1430,8 +1433,11 @@ test("docs shell uses a dedicated docs header and stronger navigation states", (
   assert.match(docsEnhancer, /gladeHighlightAllCodeBlocks/);
   assert.match(docsEnhancer, /gladeInitHomeDemos/);
   assert.match(docsEnhancer, /dispatchEvent\(new CustomEvent\('glade:content-updated'\)\)/);
-  assert.match(docsEnhancer, /data-command-filter/);
-  assert.match(docsEnhancer, /card\.hidden = query\.length > 0/);
+  assert.match(cliReference, /onMounted\(setupCommandFilter\)/);
+  assert.match(cliReference, /onMounted\(setupCommandLookup\)/);
+  assert.doesNotMatch(docsEnhancer, /setupCommandFilter|setupCommandLookup/);
+  assert.match(commandSearch, /data-command-filter/);
+  assert.match(commandSearch, /card\.hidden = query\.length > 0/);
   assert.match(css, /\.VPSidebarItem\.is-active > \.item > \.link\s*\{[\s\S]*background: var\(--glade-active\);/);
   assert.match(css, /\.VPSidebarItem\.is-active > \.item > \.link \.text\s*\{[\s\S]*color: var\(--glade-strong\) !important;/);
   assert.match(css, /\.home-run-button:hover\s*\{[\s\S]*color: var\(--glade-action-text\);/);
@@ -1462,7 +1468,7 @@ test("guide landing, quickstart, and support map explain the current product", (
   assert.doesNotMatch(overview, /full Visualforce rendering or PDF generation/);
 	assert.match(quickstart, /^# Quickstart$/m);
 	assert.match(quickstart, /class="docs-intro"/);
-	assert.match(quickstart, /execute one named local Apex test/);
+	assert.match(quickstart, /<a href="\/">demo’s Case test<\/a> or your own Apex tests locally without an org login/);
 	assert.match(quickstart, /If the shell cannot\s+find Glade/);
 	assert.match(quickstart, /A clean check exits `0`/);
 	assert.match(quickstart, /glade check --project \./);
@@ -1797,12 +1803,12 @@ test("route and content checks enforce the public documentation contract", () =>
   }
 });
 
-test('site palette separates violet actions from operational states', () => {
-  assert.match(tokensCss, /--glade-canvas: #0b1119/);
-  assert.match(tokensCss, /--glade-canvas: #fafbfe/);
-  assert.match(tokensCss, /--glade-action: #7361dd/);
-  assert.match(tokensCss, /--glade-link: #b5aafa/);
-  assert.match(tokensCss, /--glade-link: #5e43b8/);
+test('site palette separates indigo actions from operational states', () => {
+  assert.match(tokensCss, /--glade-canvas: #0a1120/);
+  assert.match(tokensCss, /--glade-canvas: #fafbff/);
+  assert.match(tokensCss, /--glade-action: #4256c9/);
+  assert.match(tokensCss, /--glade-link: #a9c1ff/);
+  assert.match(tokensCss, /--glade-link: #344fc0/);
   assert.match(tokensCss, /--glade-status-supported: var\(--glade-success\)/);
   assert.match(css, /:focus-visible\s*\{[\s\S]*outline: 2px solid var\(--glade-focus-ring\)/);
 });
@@ -1811,4 +1817,10 @@ test('reading background stays flat without decorative contours', () => {
   assert.match(baseCss, /body\s*\{[\s\S]*background: var\(--vp-c-bg\)/);
   assert.doesNotMatch(baseCss, /body::before/);
   assert.match(tokensCss, /--glade-contour-opacity: 0/);
+});
+
+test("hero contrast floor token stays pinned to the colour the browser contrast check relies on", () => {
+  const match = tokensCss.match(/--glade-hero-floor:\s*(#[0-9a-fA-F]{6});/);
+  assert.ok(match, "tokens.css must define --glade-hero-floor");
+  assert.equal(match[1].toLowerCase(), "#232e51", "update the contrast review before changing the hero floor");
 });

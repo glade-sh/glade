@@ -10,3 +10,12 @@ release-manifest.json
 /docs-src/public/favicon.ico
 /docs-src/public/social-card.png
 test-results/
+
+# Derived from the point sampler and the Case project.
+/docs-src/public/local-trace.png
+/docs-src/public/case-status.zip
+
+# Page styles compiled alongside the brand assets.
+/docs-src/public/css/home-page.css
+/docs-src/public/css/documentation.css
+/docs-src/public/css/trace-guides.css

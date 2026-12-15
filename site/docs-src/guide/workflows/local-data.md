@@ -14,7 +14,7 @@ the command line, from the local REST API, and from the browser record manager.
 ## Before you start
 
 Run from the root of the sample project from the
-[Quickstart](/guide/quickstart#sample-project), `glade-sample/workspaces/default`.
+[Examples guide](/guide/examples#refinement-service), `glade-sample/workspaces/default`.
 Any Salesforce DX project works the same way.
 
 Three things take part. Keep them apart:

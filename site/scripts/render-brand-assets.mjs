@@ -1,3 +1,5 @@
+import { transform } from 'esbuild'
+import { renderLocalTrace, renderPoster } from './render-local-trace.mjs'
 import { readFile, writeFile } from 'node:fs/promises'
 import { pathToFileURL } from 'node:url'
 import { Resvg, initWasm } from '@resvg/resvg-wasm'
@@ -17,7 +19,7 @@ for (const name of cardFonts) {
   fontBuffers.push(Buffer.from(await decompress(font)))
 }
 
-export async function renderBrandAssets() {
+export async function renderBrandAssets(poster = renderPoster()) {
   const [cardSVG, iconSVG] = await Promise.all(
     ['social-card.svg', 'logo-mark-topo.svg']
       .map(name => readFile(new URL(name, publicDir)))
@@ -29,7 +31,7 @@ export async function renderBrandAssets() {
   if (!cardSVG.includes(markRef)) throw new Error('social-card.svg no longer references logo-mark-topo.svg')
   const card = cardSVG.toString('utf8').replace(
     markRef, `href="data:image/png;base64,${cardMark}"`
-  )
+  ).replace('href="local-trace.png"', 'href="data:image/png;base64,' + poster.toString('base64') + '"')
 
   return {
     'social-card.png': renderPNG(card, {
@@ -67,8 +69,27 @@ function wrapICO(png, size) {
   return Buffer.concat([header, png])
 }
 
+// VitePress otherwise includes every page's styles in the shared stylesheet.
+// Keep the full theme available on first paint, including without JavaScript.
+async function renderPageStyles() {
+  const groups = {
+    'home-page': ['home/home.css', 'home/relief.css'],
+    documentation: ['custom.css', 'styles/docs.css'],
+    'trace-guides': ['styles/guides.css']
+  }
+  for (const [name, files] of Object.entries(groups)) {
+    const css = await Promise.all(files.map(file =>
+      readFile(new URL('../.vitepress/theme/' + file, import.meta.url), 'utf8')
+    ))
+    const { code } = await transform(css.join('\n'), { loader: 'css', minify: true })
+    await writeFile(new URL('css/' + name + '.css', publicDir), code)
+  }
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const assets = await renderBrandAssets()
+  await renderPageStyles()
+  const trace = await renderLocalTrace()
+  const assets = { ...await renderBrandAssets(trace['local-trace.png']), ...trace }
   await Promise.all(Object.entries(assets).map(([name, data]) =>
     writeFile(new URL(name, publicDir), data)
   ))

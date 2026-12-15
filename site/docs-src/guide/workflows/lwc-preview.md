@@ -26,7 +26,7 @@ source-copy installation belongs to the source-development workflow.
 
 ## Preview one component
 
-The sample project from the [Quickstart](/guide/quickstart#sample-project) has
+The sample project from the [Examples guide](/guide/examples#refinement-service) has
 no LWC. Add one. Create `force-app/main/default/lwc/fileRowCard/fileRowCard.html`:
 
 ```html

@@ -15,7 +15,7 @@ Tooling GET at API 38.0–68.0, Tooling POST at 65.0–68.0, and native Apex SOA
 ## Seed, serve, request
 
 This recipe uses the bundled `refinement-service` sample from the
-[Quickstart](/guide/quickstart#sample-project). It runs from
+[Examples guide](/guide/examples#refinement-service). It runs from
 `glade-sample/workspaces/default`, uses one database file, and ends with a real
 response.
 

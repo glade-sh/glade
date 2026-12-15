@@ -84,7 +84,7 @@ test('home page custom layout hands metadata to docs routes and back', async ({ 
   const homeTitle = 'Glade — Local Apex Runtime for Salesforce Developers'
   await page.goto('/')
   expect((await expectRoute(page, '/', true, homeTitle)).ogType.value).toBe('website')
-  await page.locator('main a[href="/guide/quickstart"]').first().click()
+  await page.locator('main a[href="/guide/quickstart#_1-install-and-verify"]').click()
   const quick = await expectRoute(page, '/guide/quickstart', true)
   expect(quick.ogType.value).toBe('article')
   await page.locator('.VPNavBarMenu a[href="/reference/cli"]').click()
